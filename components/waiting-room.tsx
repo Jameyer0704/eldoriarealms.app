@@ -33,7 +33,7 @@ export function WaitingRoom({
       ) {
         console.log("[v0] Auto-starting single player game")
         setIsStarting(true)
-        await startGame(session.id)
+        await startGame(session.id, initialPlayer.player_token || "")
         window.location.reload()
       }
     }
@@ -61,12 +61,12 @@ export function WaitingRoom({
   const handleReadyToggle = async () => {
     const newReadyState = !isReady
     setIsReady(newReadyState)
-    await updatePlayerReady(initialPlayer.id, newReadyState)
+    await updatePlayerReady(session.id, initialPlayer.player_token || "", newReadyState)
   }
 
   const handleStartGame = async () => {
     setIsStarting(true)
-    await startGame(session.id)
+    await startGame(session.id, initialPlayer.player_token || "")
   }
 
   const allReady = players.every((p) => p.is_ready && p.character_name)

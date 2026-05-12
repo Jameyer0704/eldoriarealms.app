@@ -3,9 +3,12 @@
 import { sql } from "@/lib/db"
 import type { Player, CharacterClass, CharacterRace, CharacterBackground, CharacterAlignment } from "@/lib/types"
 import { revalidatePath } from "next/cache"
+import { createCharacterSchema } from "@/lib/game/schemas"
+import { armorClass, startingHitPoints } from "@/lib/game/progression"
+import { normalizePlayer, requirePlayerToken } from "@/lib/player-access"
 
 interface CreateCharacterData {
-  playerId: string
+  playerToken: string
   characterName: string
   characterClass: CharacterClass
   characterRace: CharacterRace
@@ -21,8 +24,9 @@ interface CreateCharacterData {
 }
 
 export async function createCharacter(data: CreateCharacterData): Promise<Player> {
+  const parsed = createCharacterSchema.parse(data)
   const {
-    playerId,
+    playerToken,
     characterName,
     characterClass,
     characterRace,
@@ -35,13 +39,13 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
     intelligence,
     wisdom,
     charisma,
-  } = data
+  } = parsed
+  const currentPlayer = await requirePlayerToken(playerToken)
+  const playerId = currentPlayer.id
 
   // Calculate derived stats
-  const constitutionModifier = Math.floor((constitution - 10) / 2)
-  const maxHp = 10 + constitutionModifier
-  const dexterityModifier = Math.floor((dexterity - 10) / 2)
-  const armorClass = 10 + dexterityModifier
+  const maxHp = startingHitPoints(constitution)
+  const calculatedArmorClass = armorClass(dexterity)
 
   const [sessionData] = await sql`
     SELECT gs.max_players 
@@ -68,7 +72,7 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
       charisma = ${charisma},
       max_hit_points = ${maxHp},
       hit_points = ${maxHp},
-      armor_class = ${armorClass},
+      armor_class = ${calculatedArmorClass},
       gold = 15,
       is_ready = ${isSinglePlayer}
     WHERE id = ${playerId}
@@ -172,37 +176,12 @@ async function giveStartingEquipment(playerId: string, characterClass: Character
   }
 }
 
-export async function getPlayer(playerId: string): Promise<Player | null> {
-  const [player] = await sql`
-    SELECT * FROM players WHERE id = ${playerId}
-  `
-
-  if (player && player.spells && typeof player.spells === "string") {
-    try {
-      player.spells = JSON.parse(player.spells)
-    } catch {
-      player.spells = []
-    }
-  }
-
-  return player as Player | null
-}
-
 export async function getSessionPlayers(sessionId: string): Promise<Player[]> {
-  const players = await sql`
+  const players = await sql<Player>`
     SELECT * FROM players
     WHERE session_id = ${sessionId}
     ORDER BY created_at ASC
   `
 
-  return players.map((p: Player) => {
-    if (p.spells && typeof p.spells === "string") {
-      try {
-        p.spells = JSON.parse(p.spells as unknown as string)
-      } catch {
-        p.spells = []
-      }
-    }
-    return p
-  }) as Player[]
+  return players.map((p: Player) => normalizePlayer(p)) as Player[]
 }

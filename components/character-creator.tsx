@@ -23,7 +23,7 @@ import { createCharacter } from "@/app/actions/character-actions"
 import { Dice6, Sparkles, Wand2, ChevronRight, Check } from "lucide-react"
 
 interface CharacterCreatorProps {
-  playerId: string
+  playerToken: string
   onComplete: () => void
 }
 
@@ -195,7 +195,7 @@ const STARTING_EQUIPMENT: Record<string, string[]> = {
   Warlock: ["Light Crossbow", "Arcane Focus", "Scholar's Pack", "Leather Armor", "Dagger"],
 }
 
-export function CharacterCreator({ playerId, onComplete }: CharacterCreatorProps) {
+export function CharacterCreator({ playerToken, onComplete }: CharacterCreatorProps) {
   const [step, setStep] = useState(1)
   const [characterName, setCharacterName] = useState("")
   const [selectedClass, setSelectedClass] = useState<CharacterClass | null>(null)
@@ -258,7 +258,7 @@ export function CharacterCreator({ playerId, onComplete }: CharacterCreatorProps
     setIsCreating(true)
     try {
       await createCharacter({
-        playerId,
+        playerToken,
         characterName,
         characterClass: selectedClass,
         characterRace: selectedRace,
@@ -454,7 +454,7 @@ export function CharacterCreator({ playerId, onComplete }: CharacterCreatorProps
           <Card className="animate-in fade-in slide-in-from-right duration-300">
             <CardHeader>
               <CardTitle>Background & Alignment</CardTitle>
-              <CardDescription>Define your character's history and moral compass</CardDescription>
+              <CardDescription>Define your character&apos;s history and moral compass</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>

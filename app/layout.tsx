@@ -1,17 +1,12 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
-
 export const metadata: Metadata = {
-  title: "Dungeons & Dragons - AI Dungeon Master",
+  title: "Eldoria: Living Realms",
   description:
-    "Multiplayer D&D game with AI as your Dungeon Master. Create characters, fight monsters, and embark on epic adventures from level 1 to 20.",
-  generator: "v0.app",
+    "An original multiplayer AI fantasy RPG where heroes, quests, travel, combat, and consequences persist across sessions.",
   icons: {
     icon: [
       {
@@ -38,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans antialiased`}>
+      <body className="font-sans antialiased">
         {children}
         <Analytics />
       </body>

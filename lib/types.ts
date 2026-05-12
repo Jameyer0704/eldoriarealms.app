@@ -3,6 +3,9 @@ export interface GameSession {
   name: string
   status: "waiting" | "playing" | "finished"
   max_players: number
+  owner_user_id?: string | null
+  invite_token?: string | null
+  content_mode?: "standard" | "mature"
   current_story_step: string | null
   created_at: string
   started_at: string | null
@@ -12,6 +15,8 @@ export interface GameSession {
 export interface Player {
   id: string
   session_id: string
+  user_id?: string | null
+  player_token?: string | null
   player_name: string
   character_name: string | null
   character_class: string | null
@@ -55,6 +60,7 @@ export interface GameEvent {
   event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll"
   message: string
   player_id: string | null
+  engine_output_id?: string | null
   created_at: string
   dice_data?: DiceRoll | null
 }

@@ -3,12 +3,20 @@
 import { sql } from "@/lib/db"
 import type { GameSession, Player } from "@/lib/types"
 import { revalidatePath } from "next/cache"
-import { initializeGameStory, deleteGameSession } from "./game-engine-actions"
+import { initializeGameStory } from "./game-engine-actions"
+import { getCurrentUser } from "@/lib/auth"
+import { createOpaqueToken } from "@/lib/tokens"
+import { createGameSessionSchema, joinGameSessionSchema, readyStateSchema, playerSessionAccessSchema } from "@/lib/game/schemas"
+import { normalizePlayer, requireSessionPlayer } from "@/lib/player-access"
 
 export async function createGameSession(sessionName: string, isSinglePlayer = false): Promise<GameSession> {
+  const input = createGameSessionSchema.parse({ sessionName, isSinglePlayer })
+  const user = await getCurrentUser()
+  const inviteToken = createOpaqueToken()
+
   const [session] = await sql`
-    INSERT INTO game_sessions (name, status, max_players)
-    VALUES (${sessionName}, ${isSinglePlayer ? "playing" : "waiting"}, ${isSinglePlayer ? 1 : 4})
+    INSERT INTO game_sessions (name, status, max_players, owner_user_id, invite_token)
+    VALUES (${input.sessionName}, ${input.isSinglePlayer ? "playing" : "waiting"}, ${input.isSinglePlayer ? 1 : 4}, ${user?.id || null}, ${inviteToken})
     RETURNING *
   `
 
@@ -26,7 +34,8 @@ export async function createGameSession(sessionName: string, isSinglePlayer = fa
 
 export async function getGameSessions(): Promise<GameSession[]> {
   const sessions = await sql`
-    SELECT * FROM game_sessions
+    SELECT id, name, status, max_players, created_at, started_at, owner_user_id, content_mode
+    FROM game_sessions
     WHERE status != 'finished'
     ORDER BY created_at DESC
   `
@@ -44,12 +53,18 @@ export async function getGameSession(sessionId: string): Promise<GameSession | n
 }
 
 export async function joinGameSession(sessionId: string, playerName: string): Promise<Player> {
+  const input = joinGameSessionSchema
+    .omit({ inviteToken: true })
+    .parse({ sessionId, playerName })
+  const user = await getCurrentUser()
+  const playerToken = createOpaqueToken()
+
   // Check if session is full
   const players = await sql`
-    SELECT COUNT(*) as count FROM players WHERE session_id = ${sessionId}
+    SELECT COUNT(*) as count FROM players WHERE session_id = ${input.sessionId}
   `
 
-  const session = await getGameSession(sessionId)
+  const session = await getGameSession(input.sessionId)
 
   if (!session) {
     throw new Error("Game session not found")
@@ -60,13 +75,31 @@ export async function joinGameSession(sessionId: string, playerName: string): Pr
   }
 
   const [player] = await sql`
-    INSERT INTO players (session_id, player_name)
-    VALUES (${sessionId}, ${playerName})
+    INSERT INTO players (session_id, player_name, user_id, player_token)
+    VALUES (${input.sessionId}, ${input.playerName}, ${user?.id || null}, ${playerToken})
     RETURNING *
   `
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${input.sessionId}`)
   return player as Player
+}
+
+export async function joinGameSessionWithToken(
+  sessionId: string,
+  playerName: string,
+  inviteToken: string,
+): Promise<Player> {
+  const input = joinGameSessionSchema.parse({ sessionId, playerName, inviteToken })
+  const [session] = await sql`
+    SELECT id FROM game_sessions
+    WHERE id = ${input.sessionId} AND invite_token = ${input.inviteToken}
+  `
+
+  if (!session) {
+    throw new Error("Invalid invite link")
+  }
+
+  return joinGameSession(input.sessionId, input.playerName)
 }
 
 export async function getSessionPlayers(sessionId: string): Promise<Player[]> {
@@ -79,27 +112,52 @@ export async function getSessionPlayers(sessionId: string): Promise<Player[]> {
   return players as Player[]
 }
 
-export async function updatePlayerReady(playerId: string, isReady: boolean): Promise<void> {
-  await sql`
-    UPDATE players
-    SET is_ready = ${isReady}
-    WHERE id = ${playerId}
+export async function getPlayerByToken(sessionId: string, playerToken: string): Promise<Player | null> {
+  const [player] = await sql`
+    SELECT * FROM players
+    WHERE session_id = ${sessionId} AND player_token = ${playerToken}
   `
 
-  const [player] = await sql`SELECT session_id FROM players WHERE id = ${playerId}`
-  revalidatePath(`/game/${player.session_id}`)
+  return player ? normalizePlayer(player as Player) : null
 }
 
-export async function startGame(sessionId: string): Promise<void> {
+export async function updatePlayerReady(sessionId: string, playerToken: string, isReady: boolean): Promise<void> {
+  const input = readyStateSchema.parse({ sessionId, playerToken, isReady })
+  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
+
+  await sql`
+    UPDATE players
+    SET is_ready = ${input.isReady}
+    WHERE id = ${player.id}
+  `
+
+  revalidatePath(`/game/${input.sessionId}`)
+}
+
+export async function startGame(sessionId: string, playerToken: string): Promise<void> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
+  const players = await sql<Player>`SELECT * FROM players WHERE session_id = ${input.sessionId}`
+  const [session] = await sql<GameSession>`SELECT * FROM game_sessions WHERE id = ${input.sessionId}`
+
+  if (!session) {
+    throw new Error("Game session not found")
+  }
+
+  const minimumPlayers = session.max_players === 1 ? 1 : 2
+  const canStart =
+    players.length >= minimumPlayers && players.every((player) => player.is_ready && player.character_name)
+  if (!canStart) {
+    throw new Error("All players must create characters and be ready before starting")
+  }
+
   await sql`
     UPDATE game_sessions
     SET status = 'playing', started_at = CURRENT_TIMESTAMP
-    WHERE id = ${sessionId}
+    WHERE id = ${input.sessionId}
   `
 
-  await initializeGameStory(sessionId)
+  await initializeGameStory(input.sessionId, input.playerToken)
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${input.sessionId}`)
 }
-
-export { deleteGameSession }

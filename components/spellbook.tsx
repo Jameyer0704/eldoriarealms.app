@@ -180,6 +180,7 @@ export function Spellbook({ spells, characterClass, onCastSpell, onClose }: Spel
           <BookOpen className="w-5 h-5" />
           Spellbook
         </CardTitle>
+        <span className="text-xs text-muted-foreground">{characterClass}</span>
         {onClose && (
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="w-4 h-4" />

@@ -27,7 +27,7 @@ export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) 
   useEffect(() => {
     if (characterCreated && session.status === "playing" && !gameInitialized) {
       setGameInitialized(true)
-      initializeGameStory(session.id)
+      initializeGameStory(session.id, currentPlayer.player_token || "")
         .then(() => {
           console.log("[v0] Game story initialized")
         })
@@ -35,14 +35,14 @@ export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) 
           console.error("[v0] Game initialization failed:", error)
         })
     }
-  }, [characterCreated, session.status, session.id, gameInitialized])
+  }, [characterCreated, session.status, session.id, gameInitialized, currentPlayer.player_token])
 
   // Show character creator if player hasn't created character yet
   if (!characterCreated) {
     console.log("[v0] Showing character creator")
     return (
       <CharacterCreator
-        playerId={currentPlayer.id}
+        playerToken={currentPlayer.player_token || ""}
         onComplete={() => {
           console.log("[v0] Character creation complete, showing game")
           setCharacterCreated(true)
