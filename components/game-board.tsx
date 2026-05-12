@@ -1,5 +1,6 @@
 "use client"
 
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef } from "react"
 import type { GameSession, Player, GameEvent, InventoryItem, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -26,9 +27,17 @@ import {
   Package,
   ChevronRight,
 } from "lucide-react"
-import { getGameEvents, sendPlayerAction, initializeGameStory, rollDice } from "@/app/actions/game-engine-actions"
-import { getPlayer, getSessionPlayers } from "@/app/actions/character-actions"
+import {
+  getGameEvents,
+  getGameEventsSince,
+  sendPlayerAction,
+  initializeGameStory,
+  rollDice,
+} from "@/app/actions/game-engine-actions"
+import { getSessionPlayers } from "@/app/actions/character-actions"
+import { getPlayerByToken } from "@/app/actions/game-actions"
 import { getPlayerInventory } from "@/app/actions/inventory-actions"
+import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
 import { DiceRoller } from "@/components/dice-roller"
 import { WorldMap } from "@/components/world-map"
 import { Spellbook } from "@/components/spellbook"
@@ -62,6 +71,7 @@ export function GameBoard({
   currentPlayer: initialPlayer,
   allPlayers: initialPlayers,
 }: GameBoardProps) {
+  const currentPlayerToken = initialPlayer.player_token || ""
   const [currentPlayer, setCurrentPlayer] = useState(initialPlayer)
   const [allPlayers, setAllPlayers] = useState(initialPlayers)
   const [events, setEvents] = useState<GameEvent[]>([])
@@ -88,6 +98,7 @@ export function GameBoard({
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
+  const eventCursorRef = useRef<string | null>(null)
 
   const handleAgeVerification = (isVerified: boolean) => {
     if (isVerified) {
@@ -110,7 +121,7 @@ export function GameBoard({
         const existingEvents = await getGameEvents(initialSession.id)
 
         if (existingEvents.length === 0) {
-          await initializeGameStory(initialSession.id)
+          await initializeGameStory(initialSession.id, currentPlayerToken)
         }
 
         await loadGameData()
@@ -127,7 +138,7 @@ export function GameBoard({
 
   useEffect(() => {
     if (!isInitializing) {
-      const interval = setInterval(loadGameData, 3000)
+      const interval = setInterval(loadGameData, 5000)
       return () => clearInterval(interval)
     }
   }, [isInitializing])
@@ -220,15 +231,19 @@ export function GameBoard({
   const loadGameData = async () => {
     try {
       const [updatedPlayer, updatedPlayers, updatedEvents, updatedInventory] = await Promise.all([
-        getPlayer(currentPlayer.id),
+        getPlayerByToken(initialSession.id, currentPlayerToken),
         getSessionPlayers(initialSession.id),
-        getGameEvents(initialSession.id),
-        getPlayerInventory(currentPlayer.id),
+        eventCursorRef.current ? getGameEventsSince(initialSession.id, eventCursorRef.current) : getGameEvents(initialSession.id),
+        getPlayerInventory(initialSession.id, currentPlayerToken),
       ])
 
       if (updatedPlayer) setCurrentPlayer(updatedPlayer)
       setAllPlayers(updatedPlayers)
-      setEvents(updatedEvents)
+      setEvents((existingEvents) => {
+        const mergedEvents = eventCursorRef.current ? mergeEventsById(existingEvents, updatedEvents) : updatedEvents
+        eventCursorRef.current = latestEventCursor(mergedEvents)
+        return mergedEvents
+      })
       setInventory(updatedInventory)
     } catch (err) {
       console.error("Error loading game data:", err)
@@ -260,7 +275,7 @@ export function GameBoard({
       // Record the dice roll
       const rollResult = await rollDice(
         initialSession.id,
-        currentPlayer.id,
+        currentPlayerToken,
         pendingDiceRoll.dice,
         pendingDiceRoll.modifier,
         pendingDiceRoll.purpose,
@@ -277,7 +292,7 @@ export function GameBoard({
 
       console.log("[v0] Sending roll result to AI:", rollMessage)
 
-      await sendPlayerAction(initialSession.id, currentPlayer.id, rollMessage, nsfwMode)
+      await sendPlayerAction(initialSession.id, currentPlayerToken, rollMessage, nsfwMode)
 
       console.log("[v0] Roll processed successfully, clearing pending roll")
       // Clear pending roll and allow player actions again
@@ -306,7 +321,7 @@ export function GameBoard({
     setError(null)
 
     try {
-      await sendPlayerAction(initialSession.id, currentPlayer.id, action, nsfwMode)
+      await sendPlayerAction(initialSession.id, currentPlayerToken, action, nsfwMode)
       setPlayerAction("")
       await loadGameData()
     } catch (err) {

@@ -8,3 +8,9 @@ node_modules
 .next/
 .env*.local
 .DS_Store
+test-results/
+playwright-report/
+*.tsbuildinfo
+dev-server.*.log
+
+.vercel

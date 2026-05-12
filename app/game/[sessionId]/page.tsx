@@ -1,5 +1,4 @@
-import { getGameSession, getSessionPlayers } from "@/app/actions/game-actions"
-import { getPlayer } from "@/app/actions/character-actions"
+import { getGameSession, getPlayerByToken, getSessionPlayers } from "@/app/actions/game-actions"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 
@@ -8,22 +7,22 @@ export const revalidate = 0
 
 interface GamePageProps {
   params: Promise<{ sessionId: string }>
-  searchParams: Promise<{ playerId?: string }>
+  searchParams: Promise<{ token?: string }>
 }
 
 export default async function GamePage({ params, searchParams }: GamePageProps) {
   const { sessionId } = await params
-  const { playerId } = await searchParams
+  const { token } = await searchParams
 
-  console.log("[v0] GamePage loading:", { sessionId, playerId })
+  console.log("[v0] GamePage loading:", { sessionId, hasToken: !!token })
 
-  if (!playerId) {
-    console.log("[v0] No playerId, redirecting to home")
+  if (!token) {
+    console.log("[v0] No player identity token, redirecting to home")
     redirect("/")
   }
 
   const session = await getGameSession(sessionId)
-  const player = await getPlayer(playerId)
+  const player = await getPlayerByToken(sessionId, token)
   const players = await getSessionPlayers(sessionId)
 
   console.log("[v0] GamePage data loaded:", {

@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import Image from "next/image"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -22,6 +23,14 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
 
+  const gameUrl = (sessionId: string, player: { id: string; player_token?: string | null }) => {
+    if (!player.player_token) {
+      throw new Error("Player token was not created")
+    }
+
+    return `/game/${sessionId}?token=${player.player_token}`
+  }
+
   const handleSinglePlayer = async () => {
     if (!playerName.trim()) return
 
@@ -29,7 +38,7 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     try {
       const session = await createGameSession("Solo Adventure", true)
       const player = await joinGameSession(session.id, playerName)
-      router.push(`/game/${session.id}?playerId=${player.id}`)
+      router.push(gameUrl(session.id, player))
     } catch (error) {
       console.error("Failed to create single player game:", error)
       setIsCreating(false)
@@ -43,7 +52,7 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     try {
       const session = await createGameSession(newGameName)
       const player = await joinGameSession(session.id, playerName)
-      router.push(`/game/${session.id}?playerId=${player.id}`)
+      router.push(gameUrl(session.id, player))
     } catch (error) {
       console.error("Failed to create game:", error)
       setIsCreating(false)
@@ -59,7 +68,7 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     setJoiningSessionId(sessionId)
     try {
       const player = await joinGameSession(sessionId, playerName)
-      router.push(`/game/${sessionId}?playerId=${player.id}`)
+      router.push(gameUrl(sessionId, player))
     } catch (error) {
       console.error("Failed to join game:", error)
       alert(error instanceof Error ? error.message : "Failed to join game")
@@ -73,65 +82,40 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950">
-      {/* Hero Section */}
-      <div className="relative w-full py-16 overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-950/40 via-orange-950/30 to-red-950/40" />
-
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="absolute w-[800px] h-[600px] bg-gradient-to-r from-amber-500/20 to-orange-500/20 blur-[120px] rounded-full animate-pulse" />
-          <div className="absolute w-[600px] h-[400px] bg-gradient-to-br from-orange-600/15 to-red-500/15 blur-[100px] rounded-full" />
-          <div className="absolute w-[400px] h-[300px] bg-yellow-500/10 blur-[80px] rounded-full animate-pulse [animation-delay:1s]" />
-        </div>
-
-        <div className="relative w-full max-w-4xl mx-auto px-8">
-          <div className="relative aspect-[3/4] w-full max-w-lg mx-auto">
-            {/* Layered glow effects behind image */}
-            <div className="absolute -inset-4 bg-gradient-radial from-amber-500/30 via-orange-500/20 to-transparent blur-2xl rounded-3xl" />
-            <div className="absolute -inset-8 bg-gradient-conic from-amber-500/10 via-orange-500/10 to-red-500/10 blur-3xl rounded-full animate-spin-slow" />
-
-            <div className="relative rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-[0_0_60px_rgba(251,191,36,0.4)]">
-              <img
-                src="/images/dungeons-20-26-20daggers-20in-20action.png"
-                alt="Dungeons & Daggers"
-                className="w-full h-full object-cover"
-              />
-              {/* Overlay gradient for depth */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+    <div className="min-h-screen bg-stone-950 text-stone-100">
+      <div className="relative min-h-[52vh] overflow-hidden border-b border-stone-800">
+        <Image
+          src="/images/hero-banner.png"
+          alt="Adventurers overlooking the realm of Eldoria"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,8,0.92),rgba(8,8,8,0.64),rgba(8,8,8,0.2))]" />
+        <div className="relative z-10 mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 py-10">
+          <div className="max-w-3xl">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-md border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium uppercase text-emerald-200">
+              <Sparkles className="h-3.5 w-3.5" />
+              Original AI fantasy campaign
             </div>
-          </div>
-        </div>
-
-        {/* Title with enhanced styling */}
-        <div className="relative z-10 flex flex-col items-center mt-12 px-4">
-          <div className="flex items-center gap-4 mb-3">
-            <Sparkles className="w-10 h-10 text-amber-400 animate-pulse drop-shadow-[0_0_15px_rgba(251,191,36,1)]" />
-            <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(251,191,36,0.6)] [text-shadow:_0_2px_10px_rgb(0,0,0,0.8)]">
-              Dungeons & Daggers
-            </h1>
-            <Sparkles className="w-10 h-10 text-amber-400 animate-pulse [animation-delay:0.5s] drop-shadow-[0_0_15px_rgba(251,191,36,1)]" />
-          </div>
-          <p className="text-xl md:text-2xl text-amber-100 text-center max-w-3xl font-medium tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-            A Text-Based Singleplayer & Multiplayer AI D&D Experience
-          </p>
-          {/* Decorative elements */}
-          <div className="flex gap-2 mt-6">
-            <div className="w-20 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent rounded-full" />
-            <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-            <div className="w-20 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent rounded-full" />
+            <h1 className="text-4xl font-bold text-stone-50 md:text-6xl">Eldoria: Living Realms</h1>
+            <p className="mt-4 max-w-2xl text-base text-stone-200 md:text-xl">
+              Create a hero, join a party, and push a persistent AI-led realm through battles, bargains, travel, and
+              consequences.
+            </p>
           </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="container px-4 py-12 mx-auto max-w-6xl relative z-10">
+      <div className="container px-4 py-10 mx-auto max-w-6xl relative z-10">
         {/* Single Player Card */}
         <Card className="mb-8 border-amber-500/30 bg-card/95 backdrop-blur">
           <CardHeader>
             <div className="flex items-center gap-2">
               <User className="w-6 h-6 text-amber-500" />
-              <CardTitle className="text-2xl">Begin Your Quest</CardTitle>
+              <h2 className="text-2xl font-semibold leading-none">Begin Your Quest</h2>
             </div>
             <CardDescription>Enter your name and embark on a solo adventure</CardDescription>
           </CardHeader>
@@ -162,10 +146,10 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
           {/* Create Multiplayer */}
           <Card className="border-primary/20 bg-card/95 backdrop-blur">
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <Swords className="w-6 h-6 text-primary" />
-                <CardTitle className="text-2xl">Create Multiplayer Game</CardTitle>
-              </div>
+            <div className="flex items-center gap-2">
+              <Swords className="w-6 h-6 text-primary" />
+              <h2 className="text-2xl font-semibold leading-none">Create Multiplayer Game</h2>
+            </div>
               <CardDescription>Start a party and invite friends</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -207,10 +191,10 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
             <CardHeader>
               <div className="flex justify-between items-center">
                 <div>
-                  <CardTitle className="text-2xl flex items-center gap-2">
+                  <h2 className="text-2xl font-semibold leading-none flex items-center gap-2">
                     <Users className="w-6 h-6" />
                     Available Games
-                  </CardTitle>
+                  </h2>
                   <CardDescription>Join an ongoing adventure</CardDescription>
                 </div>
                 <Button variant="outline" size="sm" onClick={handleRefresh}>

@@ -5,6 +5,32 @@ import type { GameEvent, DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText } from "ai"
 import { WORLD_LOCATIONS } from "@/lib/types"
+import { createHash } from "crypto"
+import { rollDiceExpression } from "@/lib/game/dice"
+import { playerActionSchema, playerSessionAccessSchema } from "@/lib/game/schemas"
+import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
+import { requireSessionPlayer } from "@/lib/player-access"
+
+type PlayerPromptRow = {
+  character_name: string | null
+  level: number
+  character_race: string | null
+  character_class: string | null
+  background: string | null
+  alignment: string | null
+  hit_points: number
+  max_hit_points: number
+  gold: number
+  location: string | null
+  armor_class: number
+  dexterity: number
+  strength: number
+  constitution: number
+  intelligence: number
+  wisdom: number
+  charisma: number
+  spells: string[] | string | null
+}
 
 export async function getGameEvents(sessionId: string): Promise<GameEvent[]> {
   const events = await sql`
@@ -16,7 +42,22 @@ export async function getGameEvents(sessionId: string): Promise<GameEvent[]> {
   return events as GameEvent[]
 }
 
-export async function addGameEvent(
+export async function getGameEventsSince(sessionId: string, cursor?: string | null): Promise<GameEvent[]> {
+  if (!cursor) {
+    return []
+  }
+
+  const events = await sql`
+    SELECT * FROM game_events
+    WHERE session_id = ${sessionId}
+      AND created_at > ${cursor}
+    ORDER BY created_at ASC
+  `
+
+  return events as GameEvent[]
+}
+
+async function addGameEvent(
   sessionId: string,
   eventType: "narration" | "combat" | "player_action" | "system" | "dice_roll",
   message: string,
@@ -39,25 +80,16 @@ async function callDungeonMasterAI(
 ): Promise<string> {
   const [player] = await sql`SELECT * FROM players WHERE id = ${playerId}`
   const [session] = await sql`SELECT * FROM game_sessions WHERE id = ${sessionId}`
-  const allPlayers = await sql`SELECT * FROM players WHERE session_id = ${sessionId}`
-  const recentEvents = await sql`
+  const allPlayers = await sql<PlayerPromptRow>`SELECT * FROM players WHERE session_id = ${sessionId}`
+  const recentEvents = await sql<{ event_type: string; message: string }>`
     SELECT * FROM game_events 
     WHERE session_id = ${sessionId} 
     ORDER BY created_at DESC 
     LIMIT 15
   `
 
-  let playerSpells: string[] = []
-  if (player.spells) {
-    try {
-      playerSpells = typeof player.spells === "string" ? JSON.parse(player.spells) : player.spells
-    } catch {
-      playerSpells = []
-    }
-  }
-
   const partyInfo = allPlayers
-    .map((p: any) => {
+    .map((p: PlayerPromptRow) => {
       let spellList: string[] = []
       if (p.spells) {
         try {
@@ -249,7 +281,7 @@ GOOD - Do this:
 "${action}"
 
 ${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`,
-    maxTokens: 1200,
+    maxOutputTokens: 1200,
   })
 
   return text
@@ -257,61 +289,83 @@ ${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll
 
 export async function sendPlayerAction(
   sessionId: string,
-  playerId: string,
+  playerToken: string,
   action: string,
   nsfwMode = false,
 ): Promise<void> {
-  const [player] = await sql`SELECT * FROM players WHERE id = ${playerId}`
+  const input = playerActionSchema.parse({ sessionId, playerToken, action, nsfwMode })
+  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
 
-  if (!player) {
-    throw new Error("Player not found")
+  await sql`
+    INSERT INTO ai_audit_log (session_id, player_id, action_hash, content_mode, model_name)
+    VALUES (
+      ${input.sessionId},
+      ${player.id},
+      ${createHash("sha256").update(input.action).digest("hex")},
+      ${input.nsfwMode ? "mature" : "standard"},
+      'anthropic/claude-sonnet-4-20250514'
+    )
+  `
+
+  if (!input.action.startsWith("[DICE ROLL RESULT]")) {
+    await addGameEvent(input.sessionId, "player_action", `**${player.character_name}:** ${input.action}`, player.id)
   }
 
-  if (!action.startsWith("[DICE ROLL RESULT]")) {
-    await addGameEvent(sessionId, "player_action", `**${player.character_name}:** ${action}`, playerId)
-  }
+  const narration = await callDungeonMasterAI(input.sessionId, player.id, input.action, input.nsfwMode)
 
-  const narration = await callDungeonMasterAI(sessionId, playerId, action, nsfwMode)
+  const [engineOutput] = await sql`
+    INSERT INTO game_engine_outputs (session_id, player_id, content_mode, narration, model_name)
+    VALUES (
+      ${input.sessionId},
+      ${player.id},
+      ${input.nsfwMode ? "mature" : "standard"},
+      ${narration},
+      'anthropic/claude-sonnet-4-20250514'
+    )
+    RETURNING id
+  `
 
-  await addGameEvent(sessionId, "narration", narration)
+  await sql`
+    INSERT INTO game_events (session_id, event_type, message, engine_output_id)
+    VALUES (${input.sessionId}, 'narration', ${narration}, ${engineOutput.id})
+  `
 
   const xpMatch = narration.match(/gain\s*(\d+)\s*XP|(\d+)\s*XP!/i)
   if (xpMatch) {
-    const xpGained = Number.parseInt(xpMatch[1] || xpMatch[2])
+      const xpGained = Number.parseInt(xpMatch[1] || xpMatch[2])
     if (xpGained > 0) {
       const newXp = player.experience_points + xpGained
-      await sql`UPDATE players SET experience_points = ${newXp} WHERE id = ${playerId}`
+      await sql`UPDATE players SET experience_points = ${newXp} WHERE id = ${player.id}`
 
-      const xpForNextLevel = player.level * 1000
-      if (newXp >= xpForNextLevel && player.level < 20) {
+      if (shouldLevelUp(player.level, newXp)) {
         const newLevel = player.level + 1
-        const hpIncrease = Math.floor(Math.random() * 10) + 1 + Math.floor((player.constitution - 10) / 2)
+        const hpIncrease = rollHitPointIncrease(player.constitution)
         await sql`
           UPDATE players 
           SET level = ${newLevel}, max_hit_points = max_hit_points + ${hpIncrease}, hit_points = hit_points + ${hpIncrease}
-          WHERE id = ${playerId}
+          WHERE id = ${player.id}
         `
-        await addGameEvent(sessionId, "system", `🎉 **${player.character_name} has reached Level ${newLevel}!**`)
+        await addGameEvent(input.sessionId, "system", `Level up: **${player.character_name} has reached Level ${newLevel}!**`)
       }
     }
   }
 
   const damageMatch = narration.match(/take\s*(\d+)\s*damage|(\d+)\s*damage!/i)
   if (damageMatch) {
-    const damageTaken = Number.parseInt(damageMatch[1] || damageMatch[2])
+      const damageTaken = Number.parseInt(damageMatch[1] || damageMatch[2])
     if (damageTaken > 0) {
       const newHp = Math.max(0, player.hit_points - damageTaken)
-      await sql`UPDATE players SET hit_points = ${newHp} WHERE id = ${playerId}`
+      await sql`UPDATE players SET hit_points = ${newHp} WHERE id = ${player.id}`
 
       if (newHp === 0) {
         await addGameEvent(
-          sessionId,
+          input.sessionId,
           "system",
           `💀 **${player.character_name} has fallen! The adventure ends here...**`,
         )
 
         // Delete game session and all related data
-        await deleteGameSession(sessionId)
+        await deleteGameSession(input.sessionId)
 
         throw new Error("CHARACTER_DEATH")
       }
@@ -320,32 +374,38 @@ export async function sendPlayerAction(
 
   const healMatch = narration.match(/recover\s*(\d+)\s*hit\s*points|heal\s*(\d+)|regain\s*(\d+)\s*HP/i)
   if (healMatch) {
-    const healing = Number.parseInt(healMatch[1] || healMatch[2] || healMatch[3])
+      const healing = Number.parseInt(healMatch[1] || healMatch[2] || healMatch[3])
     if (healing > 0) {
       const newHp = Math.min(player.max_hit_points, player.hit_points + healing)
-      await sql`UPDATE players SET hit_points = ${newHp} WHERE id = ${playerId}`
+      await sql`UPDATE players SET hit_points = ${newHp} WHERE id = ${player.id}`
     }
   }
 
   const goldMatch = narration.match(/receive\s*(\d+)\s*gold|(\d+)\s*gold!|find\s*(\d+)\s*gold/i)
   if (goldMatch) {
-    const goldGained = Number.parseInt(goldMatch[1] || goldMatch[2] || goldMatch[3])
+      const goldGained = Number.parseInt(goldMatch[1] || goldMatch[2] || goldMatch[3])
     if (goldGained > 0) {
       const newGold = player.gold + goldGained
-      await sql`UPDATE players SET gold = ${newGold} WHERE id = ${playerId}`
+      await sql`UPDATE players SET gold = ${newGold} WHERE id = ${player.id}`
     }
   }
 
   const locationMatch = narration.match(/(travel to|arrive at|enter|reach)\s+([A-Z][a-zA-Z\s]+)/i)
   if (locationMatch) {
     const newLocation = locationMatch[2].trim()
-    await sql`UPDATE players SET location = ${newLocation} WHERE id = ${playerId}`
+    await sql`UPDATE players SET location = ${newLocation} WHERE id = ${player.id}`
   }
 
-  revalidatePath(`/game/${sessionId}`, "page")
+  revalidatePath(`/game/${input.sessionId}`, "page")
 }
 
-export async function initializeGameStory(sessionId: string): Promise<void> {
+export async function initializeGameStory(sessionId: string, playerToken: string): Promise<void> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
+  await ensureGameStoryInitialized(input.sessionId)
+}
+
+async function ensureGameStoryInitialized(sessionId: string): Promise<void> {
   const existingEvents = await sql`
     SELECT * FROM game_events WHERE session_id = ${sessionId} AND event_type = 'narration' LIMIT 1
   `
@@ -388,56 +448,26 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
   await addGameEvent(sessionId, "narration", narration)
 }
 
-export async function updatePlayerStats(
-  playerId: string,
-  updates: {
-    hit_points?: number
-    experience_points?: number
-    gold?: number
-    location?: string
-  },
-): Promise<void> {
-  if (updates.hit_points !== undefined) {
-    await sql`UPDATE players SET hit_points = ${updates.hit_points} WHERE id = ${playerId}`
-  }
-  if (updates.experience_points !== undefined) {
-    await sql`UPDATE players SET experience_points = ${updates.experience_points} WHERE id = ${playerId}`
-  }
-  if (updates.gold !== undefined) {
-    await sql`UPDATE players SET gold = ${updates.gold} WHERE id = ${playerId}`
-  }
-  if (updates.location !== undefined) {
-    await sql`UPDATE players SET location = ${updates.location} WHERE id = ${playerId}`
-  }
-
-  const [player] = await sql`SELECT session_id FROM players WHERE id = ${playerId}`
-  revalidatePath(`/game/${player.session_id}`)
-}
-
 export async function rollDice(
   sessionId: string,
-  playerId: string,
+  playerToken: string,
   dice: string,
   modifier = 0,
   purpose: string,
   dc?: number,
 ): Promise<DiceRoll> {
-  const [diceCount, sides] = dice.includes("d") ? dice.split("d").map(Number) : [1, 20]
-  const results: number[] = []
-
-  for (let i = 0; i < (diceCount || 1); i++) {
-    results.push(Math.floor(Math.random() * sides) + 1)
-  }
-
-  const rawTotal = results.reduce((sum, val) => sum + val, 0)
-  const total = rawTotal + modifier
-  const success = dc ? total >= dc : undefined
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
+  const roll = rollDiceExpression(dice, modifier)
+  const success = dc !== undefined ? roll.total >= dc : undefined
+  const total = roll.total
+  const results = roll.results
 
   const rollData: DiceRoll = {
     dice,
-    results,
+    results: roll.results,
     modifier,
-    total,
+    total: roll.total,
     purpose,
     success,
     dc,
@@ -448,14 +478,14 @@ Results: [${results.join(", ")}]`
 
   await sql`
     INSERT INTO game_events (session_id, event_type, message, player_id, dice_data)
-    VALUES (${sessionId}, 'dice_roll', ${rollMessage}, ${playerId}, ${JSON.stringify(rollData)})
+    VALUES (${input.sessionId}, 'dice_roll', ${rollMessage}, ${player.id}, ${JSON.stringify(rollData)})
   `
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${input.sessionId}`)
   return rollData
 }
 
-export async function deleteGameSession(sessionId: string): Promise<void> {
+async function deleteGameSession(sessionId: string): Promise<void> {
   // Delete in reverse order of foreign key dependencies
   await sql`DELETE FROM game_events WHERE session_id = ${sessionId}`
   await sql`DELETE FROM inventory WHERE player_id IN (SELECT id FROM players WHERE session_id = ${sessionId})`

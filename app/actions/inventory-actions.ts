@@ -2,38 +2,17 @@
 
 import { sql } from "@/lib/db"
 import type { InventoryItem } from "@/lib/types"
+import { playerSessionAccessSchema } from "@/lib/game/schemas"
+import { requireSessionPlayer } from "@/lib/player-access"
 
-export async function getPlayerInventory(playerId: string): Promise<InventoryItem[]> {
+export async function getPlayerInventory(sessionId: string, playerToken: string): Promise<InventoryItem[]> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
   const items = await sql`
     SELECT * FROM inventory
-    WHERE player_id = ${playerId}
+    WHERE player_id = ${player.id}
     ORDER BY created_at ASC
   `
 
   return items as InventoryItem[]
-}
-
-export async function addItemToInventory(
-  playerId: string,
-  itemName: string,
-  itemType: string,
-  description: string,
-  options?: {
-    damage?: string
-    armorBonus?: number
-    quantity?: number
-  },
-): Promise<void> {
-  await sql`
-    INSERT INTO inventory (player_id, item_name, item_type, description, damage, armor_bonus, quantity)
-    VALUES (
-      ${playerId},
-      ${itemName},
-      ${itemType},
-      ${description},
-      ${options?.damage || null},
-      ${options?.armorBonus || 0},
-      ${options?.quantity || 1}
-    )
-  `
 }

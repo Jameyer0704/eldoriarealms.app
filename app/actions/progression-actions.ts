@@ -2,16 +2,17 @@
 
 import { sql } from "@/lib/db"
 import { revalidatePath } from "next/cache"
+import { playerSessionAccessSchema } from "@/lib/game/schemas"
+import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
+import { requireSessionPlayer } from "@/lib/player-access"
 
-export async function checkAndLevelUp(playerId: string): Promise<boolean> {
-  const [player] = await sql`SELECT * FROM players WHERE id = ${playerId}`
+export async function checkAndLevelUp(sessionId: string, playerToken: string): Promise<boolean> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
 
-  const xpNeeded = player.level * 1000
-
-  if (player.experience_points >= xpNeeded && player.level < 20) {
+  if (shouldLevelUp(player.level, player.experience_points)) {
     const newLevel = player.level + 1
-    const constitutionModifier = Math.floor((player.constitution - 10) / 2)
-    const hpIncrease = Math.floor(Math.random() * 10) + 1 + constitutionModifier
+    const hpIncrease = rollHitPointIncrease(player.constitution)
     const newMaxHp = player.max_hit_points + hpIncrease
 
     await sql`
@@ -20,7 +21,7 @@ export async function checkAndLevelUp(playerId: string): Promise<boolean> {
         level = ${newLevel}, 
         max_hit_points = ${newMaxHp}, 
         hit_points = hit_points + ${hpIncrease}
-      WHERE id = ${playerId}
+      WHERE id = ${player.id}
     `
 
     await sql`
@@ -32,29 +33,31 @@ export async function checkAndLevelUp(playerId: string): Promise<boolean> {
       )
     `
 
-    revalidatePath(`/game/${player.session_id}`)
+    revalidatePath(`/game/${input.sessionId}`)
     return true
   }
 
   return false
 }
 
-export async function healPlayer(playerId: string, amount: number): Promise<void> {
-  const [player] = await sql`SELECT * FROM players WHERE id = ${playerId}`
+export async function healPlayer(sessionId: string, playerToken: string, amount: number): Promise<void> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
 
   const newHp = Math.min(player.hit_points + amount, player.max_hit_points)
 
   await sql`
     UPDATE players
     SET hit_points = ${newHp}
-    WHERE id = ${playerId}
+    WHERE id = ${player.id}
   `
 
-  revalidatePath(`/game/${player.session_id}`)
+  revalidatePath(`/game/${input.sessionId}`)
 }
 
 export async function updateStoryProgress(
   sessionId: string,
+  playerToken: string,
   updates: {
     chapter?: number
     location?: string
@@ -64,7 +67,9 @@ export async function updateStoryProgress(
     storyContext?: string
   },
 ): Promise<void> {
-  const [current] = await sql`SELECT * FROM story_progress WHERE session_id = ${sessionId}`
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
+  const [current] = await sql`SELECT * FROM story_progress WHERE session_id = ${input.sessionId}`
 
   if (!current) return
 
@@ -93,33 +98,39 @@ export async function updateStoryProgress(
       boss_defeated = ${bossDefeated},
       story_context = ${storyContext},
       updated_at = CURRENT_TIMESTAMP
-    WHERE session_id = ${sessionId}
+    WHERE session_id = ${input.sessionId}
   `
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${input.sessionId}`)
 }
 
-export async function getStoryProgress(sessionId: string) {
+export async function getStoryProgress(sessionId: string, playerToken: string) {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
   const [progress] = await sql`
-    SELECT * FROM story_progress WHERE session_id = ${sessionId}
+    SELECT * FROM story_progress WHERE session_id = ${input.sessionId}
   `
 
   return progress
 }
 
-export async function saveGameState(sessionId: string): Promise<void> {
+export async function saveGameState(sessionId: string, playerToken: string): Promise<void> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
   await sql`
     UPDATE game_sessions
     SET updated_at = CURRENT_TIMESTAMP
-    WHERE id = ${sessionId}
+    WHERE id = ${input.sessionId}
   `
 }
 
-export async function restoreGameState(sessionId: string) {
-  const session = await sql`SELECT * FROM game_sessions WHERE id = ${sessionId}`
-  const players = await sql`SELECT * FROM players WHERE session_id = ${sessionId}`
-  const progress = await sql`SELECT * FROM story_progress WHERE session_id = ${sessionId}`
-  const events = await sql`SELECT * FROM game_events WHERE session_id = ${sessionId} ORDER BY created_at ASC`
+export async function restoreGameState(sessionId: string, playerToken: string) {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
+  const session = await sql`SELECT * FROM game_sessions WHERE id = ${input.sessionId}`
+  const players = await sql`SELECT * FROM players WHERE session_id = ${input.sessionId}`
+  const progress = await sql`SELECT * FROM story_progress WHERE session_id = ${input.sessionId}`
+  const events = await sql`SELECT * FROM game_events WHERE session_id = ${input.sessionId} ORDER BY created_at ASC`
 
   return {
     session: session[0],
@@ -129,17 +140,19 @@ export async function restoreGameState(sessionId: string) {
   }
 }
 
-export async function finishGame(sessionId: string): Promise<void> {
+export async function finishGame(sessionId: string, playerToken: string): Promise<void> {
+  const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
+  await requireSessionPlayer(input.sessionId, input.playerToken)
   await sql`
     UPDATE game_sessions
     SET status = 'finished'
-    WHERE id = ${sessionId}
+    WHERE id = ${input.sessionId}
   `
 
   await sql`
     INSERT INTO game_events (session_id, event_type, message)
-    VALUES (${sessionId}, 'system', 'The adventure has concluded! Your party has reached the end of their journey.')
+    VALUES (${input.sessionId}, 'system', 'The adventure has concluded! Your party has reached the end of their journey.')
   `
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${input.sessionId}`)
 }
