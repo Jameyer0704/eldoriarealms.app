@@ -242,7 +242,7 @@ GOOD - Do this:
 `
 
   const { text } = await generateText({
-    model: "anthropic/claude-sonnet-4-20250514",
+    model: "xai/grok-4.1-fast-reasoning",
     system: systemPrompt,
     prompt: `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
 
