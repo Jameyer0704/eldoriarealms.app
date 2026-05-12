@@ -4,18 +4,7 @@ import { sql } from "@/lib/db"
 import type { GameEvent, DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText } from "ai"
-import { createAnthropic } from "@ai-sdk/anthropic"
 import { WORLD_LOCATIONS } from "@/lib/types"
-
-function getAnthropicClient() {
-  const apiKey = process.env.ANTHROPIC_API_KEY
-  if (!apiKey) {
-    throw new Error(
-      "ANTHROPIC_API_KEY environment variable is not set. Please add your Claude API key in the Vars section.",
-    )
-  }
-  return createAnthropic({ apiKey })
-}
 
 export async function getGameEvents(sessionId: string): Promise<GameEvent[]> {
   const events = await sql`
@@ -48,8 +37,6 @@ async function callDungeonMasterAI(
   action: string,
   nsfwMode = false,
 ): Promise<string> {
-  const anthropic = getAnthropicClient()
-
   const [player] = await sql`SELECT * FROM players WHERE id = ${playerId}`
   const [session] = await sql`SELECT * FROM game_sessions WHERE id = ${sessionId}`
   const allPlayers = await sql`SELECT * FROM players WHERE session_id = ${sessionId}`
@@ -255,7 +242,7 @@ GOOD - Do this:
 `
 
   const { text } = await generateText({
-    model: anthropic("claude-sonnet-4-20250514"),
+    model: "anthropic/claude-sonnet-4-20250514",
     system: systemPrompt,
     prompt: `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
 
