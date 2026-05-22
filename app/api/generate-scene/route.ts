@@ -1,5 +1,5 @@
 import { generateText } from "ai"
-import { getModel, hasXAI, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { getModel, getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
 
 export const maxDuration = 60
 
@@ -16,7 +16,7 @@ interface ImageGenerationResponse {
 }
 
 /**
- * Generate a scene image using xAI (primary) or DALL-E (fallback)
+ * Generate a scene image using xAI (primary with XAI_API_KEY) or DALL-E (fallback)
  */
 export async function POST(req: Request) {
   try {
@@ -39,14 +39,15 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       maxOutputTokens: 150,
     })
 
-    // Try xAI image generation first if configured
-    if (hasXAI() && process.env.XAI_API_KEY) {
+    // Try xAI image generation first if configured with XAI_API_KEY
+    const xaiServicesKey = getXAIServicesKey()
+    if (xaiServicesKey) {
       try {
         const xaiResponse = await fetch(XAI_ENDPOINTS.IMAGES, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+            Authorization: `Bearer ${xaiServicesKey}`,
           },
           body: JSON.stringify({
             model: "grok-vision",
@@ -86,7 +87,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       )
     }
 
-    const dalleResponse = await fetch(XAI_ENDPOINTS.IMAGES.replace("x.ai", "openai.com") || "https://api.openai.com/v1/images/generations", {
+    const dalleResponse = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

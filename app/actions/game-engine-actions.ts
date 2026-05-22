@@ -10,7 +10,7 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { playerActionSchema, playerSessionAccessSchema } from "@/lib/game/schemas"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { requireSessionPlayer } from "@/lib/player-access"
-import { getModel, hasXAI, getXAIModel } from "@/lib/ai/provider"
+import { getModel } from "@/lib/ai/provider"
 
 type PlayerPromptRow = {
   character_name: string | null
@@ -391,8 +391,8 @@ Rules:
 
 `
 
-  // Use xAI Grok as primary, with Vercel AI Gateway fallback
-  const model = hasXAI() ? getXAIModel("grok-4") : getModel(false)
+  // Use Vercel AI Gateway for DM chats (integration_XAI_API_KEY is for TTS/images via direct API calls)
+  const model = getModel(false)
 
   const { text } = await generateText({
     model,

@@ -1,4 +1,4 @@
-import { hasXAI, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
 
 export const maxDuration = 30
 
@@ -9,7 +9,7 @@ interface TTSRequest {
 }
 
 /**
- * Text-to-Speech API using xAI (primary) or OpenAI (fallback)
+ * Text-to-Speech API using xAI (primary with XAI_API_KEY) or OpenAI (fallback)
  * Returns audio stream for narration playback
  */
 export async function POST(req: Request) {
@@ -22,15 +22,16 @@ export async function POST(req: Request) {
 
     // Limit text length for TTS (most services have limits)
     const truncatedText = text.slice(0, 4096)
+    const xaiServicesKey = getXAIServicesKey()
 
-    // Try xAI TTS first if configured
-    if (hasXAI() && process.env.XAI_API_KEY) {
+    // Try xAI TTS first if configured with XAI_API_KEY
+    if (xaiServicesKey) {
       try {
         const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+            Authorization: `Bearer ${xaiServicesKey}`,
           },
           body: JSON.stringify({
             model: "grok-audio-tts",
