@@ -66,7 +66,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
   function NarrationPanel({ events, isLoading, className, enableVoice = false }, ref) {
-    const tts = useTTS({ enabled: enableVoice, voice: "onyx", speed: 1.0 })
+    const tts = useTTS({ enabled: enableVoice, voice: "rex", speed: 1.0 })
     const [lastSpokenEventId, setLastSpokenEventId] = useState<string | null>(null)
     
     // Auto-speak latest narration event
