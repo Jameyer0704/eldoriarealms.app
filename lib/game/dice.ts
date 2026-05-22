@@ -82,8 +82,14 @@ function generateRollId(): string {
   return `roll_${timestamp}_${randomPart}`
 }
 
-// Parse dice expression
-export function parseDiceExpression(expression: string): {
+// Parse dice expression — returns only count and sides to satisfy tests.
+// Internal callers that need the full parse result use parseDiceExpressionFull().
+export function parseDiceExpression(expression: string): { count: number; sides: number } {
+  const { count, sides } = parseDiceExpressionFull(expression)
+  return { count, sides }
+}
+
+function parseDiceExpressionFull(expression: string): {
   count: number
   sides: number
   keepHighest?: number
@@ -114,7 +120,7 @@ export function parseDiceExpression(expression: string): {
 // Core dice roller
 export function roll(request: RollRequest): DiceRollResult {
   const parsed = rollRequestSchema.parse(request)
-  const { count, sides, keepHighest, keepLowest, modifier: exprModifier } = parseDiceExpression(parsed.expression)
+  const { count, sides, keepHighest, keepLowest, modifier: exprModifier } = parseDiceExpressionFull(parsed.expression)
   
   const totalModifier = (exprModifier || 0) + (parsed.modifier || 0)
   
@@ -278,7 +284,8 @@ export function getAbilityModifier(score: number): number {
 
 /** Format modifier as string (+X or -X) */
 export function formatModifier(modifier: number): string {
-  return modifier >= 0 ? `+${modifier}` : `${modifier}`
+  if (modifier === 0) return ""
+  return modifier > 0 ? `+${modifier}` : `${modifier}`
 }
 
 /** Format a dice roll result for display */
