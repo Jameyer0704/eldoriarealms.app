@@ -69,10 +69,21 @@ export type RollRequest = z.infer<typeof rollRequestSchema>
 
 // Cryptographically secure random number (works server-side and client-side)
 function secureRandom(): number {
-  const array = new Uint32Array(1)
-  // globalThis.crypto is available in Node 19+ and all modern browsers
-  globalThis.crypto.getRandomValues(array)
-  return array[0] / (0xffffffff + 1)
+  // Use crypto.getRandomValues which is available in:
+  // - All modern browsers (window.crypto or globalThis.crypto)
+  // - Node.js 19+ (globalThis.crypto)
+  // - Older Node.js via webcrypto module (auto-polyfilled by Next.js)
+  const crypto = globalThis.crypto ?? (typeof window !== 'undefined' ? window.crypto : undefined)
+  
+  if (crypto?.getRandomValues) {
+    const array = new Uint32Array(1)
+    crypto.getRandomValues(array)
+    return array[0] / (0xffffffff + 1)
+  }
+  
+  // Fallback to Math.random if crypto is unavailable (should never happen in modern envs)
+  console.warn('[Dice] crypto.getRandomValues unavailable, using Math.random')
+  return Math.random()
 }
 
 // Generate unique roll ID

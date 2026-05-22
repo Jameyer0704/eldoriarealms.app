@@ -1,31 +1,27 @@
 /**
  * AI Provider Configuration
- * Primary: xAI (Grok) - used for chat, images, and TTS
- * Fallback: Vercel AI Gateway - if xAI fails or is unavailable
+ * - XAI_API_KEY: used for images and TTS (grok-vision, grok-audio-tts)
+ * - integration_XAI_API_KEY: used for direct API calls to xAI TTS/images if needed
+ * - Fallback: Vercel AI Gateway (OpenAI) for all services
  */
 
 import { xai } from "@ai-sdk/xai"
 
-// Check if xAI is configured
-export const hasXAI = () => !!process.env.XAI_API_KEY
+// Check if xAI keys are configured
+export const hasXAIServices = () => !!process.env.XAI_API_KEY
+export const hasXAIChatKey = () => !!process.env.integration_XAI_API_KEY
+export const hasXAI = () => hasXAIServices() || hasXAIChatKey()
 
-// Primary model: xAI Grok-4
-export const getXAIModel = (modelId = "grok-4") => {
-  if (!process.env.XAI_API_KEY) {
-    throw new Error("XAI_API_KEY is not configured")
-  }
-  return xai(modelId)
-}
+// Services API key: use XAI_API_KEY for images/TTS
+export const getXAIServicesKey = () => process.env.XAI_API_KEY
+export const getXAIChatKey = () => process.env.integration_XAI_API_KEY
 
 // Fallback: Vercel AI Gateway (use model string directly with AI SDK)
 export const getGatewayModelId = (modelId = "openai/gpt-4.1-mini") => modelId
 
-// Get the best available model (xAI preferred, gateway fallback)
-export const getModel = (preferXAI = true) => {
-  if (preferXAI && hasXAI()) {
-    return getXAIModel("grok-4")
-  }
-  // Return gateway model ID string for use with AI SDK
+// Get the best available model (Gateway is reliable default)
+export const getModel = (preferXAI = false) => {
+  // Use gateway by default for stability, since we have two separate xAI keys
   return "openai/gpt-4.1-mini" as const
 }
 
@@ -37,7 +33,7 @@ export const MODELS = {
   
   // Vercel AI Gateway models (fallback)
   GATEWAY_GPT4_MINI: "openai/gpt-4.1-mini",
-  GATEWAY_GPT4: "openai/gpt-4.1",
+  GATEWAY_GPT4: "openai/grok-4.1",
   GATEWAY_CLAUDE: "anthropic/claude-opus-4.6",
 } as const
 

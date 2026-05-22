@@ -1,5 +1,5 @@
 import { generateText } from "ai"
-import { getModel, hasXAI, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { getModel, getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
 
 export const maxDuration = 60
 
@@ -7,18 +7,16 @@ interface ImageGenerationRequest {
   narration: string
   location?: string
   characterClass?: string
-  matureMode?: boolean // Enable NSFW/mature content
+  matureMode?: boolean
 }
 
 interface ImageGenerationResponse {
   imageUrl: string
   prompt: string
-  usedFallback: boolean
 }
 
 /**
- * Generate a scene image using xAI Aurora (primary) or DALL-E (fallback)
- * Supports mature/NSFW mode when enabled
+ * Generate a scene image using xAI (primary with XAI_API_KEY) or DALL-E (fallback)
  */
 export async function POST(req: Request) {
   try {
@@ -35,93 +33,92 @@ export async function POST(req: Request) {
 Convert the given story narration into a concise image generation prompt (max 100 words).
 Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
 Style: "epic dark fantasy digital painting, detailed, dramatic lighting, painterly style, concept art quality"
-${matureMode ? "This is for mature audiences. Include appropriate dark/violent/sensual themes if relevant to the scene." : "Keep content suitable for general audiences."}
+${matureMode ? "This is for mature audiences. Include appropriate dark/violent themes if relevant to the scene." : "Keep content suitable for general audiences."}
 Do NOT include text, UI elements, or player stats. Only describe the visual scene.`,
       prompt: `Location: ${location || "Eldoria"}\nCharacter Class: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`,
       maxOutputTokens: 150,
     })
 
-    let imageUrl: string
-    let usedFallback = false
-
-    // Try xAI Aurora first (supports mature content)
-    if (hasXAI()) {
+    // Try xAI image generation first if configured with XAI_API_KEY
+    const xaiServicesKey = getXAIServicesKey()
+    if (xaiServicesKey) {
       try {
         const xaiResponse = await fetch(XAI_ENDPOINTS.IMAGES, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+            Authorization: `Bearer ${xaiServicesKey}`,
           },
           body: JSON.stringify({
-            model: "aurora", // xAI's image generation model
-            prompt: `${imagePrompt}, epic dark fantasy RPG artwork, detailed digital painting, dramatic cinematic lighting, high quality concept art`,
+            model: "grok-vision",
+            prompt: `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`,
             n: 1,
             size: "1024x1024",
-            // Aurora supports mature content when explicitly requested
-            ...(matureMode && { content_filter: "none" }),
+            quality: "standard",
           }),
         })
 
         if (xaiResponse.ok) {
           const xaiData = await xaiResponse.json()
-          imageUrl = xaiData?.data?.[0]?.url
-          
+          const imageUrl = xaiData?.data?.[0]?.url
+
           if (imageUrl) {
-            return Response.json({ 
-              imageUrl, 
-              prompt: imagePrompt, 
-              usedFallback: false 
+            return Response.json({
+              imageUrl,
+              prompt: imagePrompt,
             } satisfies ImageGenerationResponse)
           }
         } else {
           const errorText = await xaiResponse.text()
-          console.warn("[Image] xAI Aurora failed:", errorText)
+          console.warn("[Image] xAI failed:", errorText)
         }
       } catch (xaiError) {
-        console.warn("[Image] xAI Aurora error:", xaiError)
+        console.warn("[Image] xAI error:", xaiError)
       }
     }
 
-    // Fallback to Vercel AI Gateway / DALL-E
-    usedFallback = true
-    const gatewayResponse = await fetch(
-      "https://ai-gateway.vercel.sh/v1/images/generate",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.AI_GATEWAY_API_KEY || ""}`,
-        },
-        body: JSON.stringify({
-          model: "openai/dall-e-3",
-          prompt: `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`,
-          n: 1,
-          size: "1024x1024",
-          quality: "standard",
-        }),
-      },
-    )
+    // Fallback to DALL-E via OpenAI API
+    const fallbackKey = process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY
 
-    if (!gatewayResponse.ok) {
-      const error = await gatewayResponse.text()
-      console.error("[Image] Gateway fallback failed:", error)
+    if (!fallbackKey) {
+      return Response.json(
+        { error: "Image generation not configured - please set XAI_API_KEY or OPENAI_API_KEY" },
+        { status: 503 },
+      )
+    }
+
+    const dalleResponse = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${fallbackKey}`,
+      },
+      body: JSON.stringify({
+        model: "dall-e-3",
+        prompt: `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`,
+        n: 1,
+        size: "1024x1024",
+        quality: "standard",
+      }),
+    })
+
+    if (!dalleResponse.ok) {
+      const error = await dalleResponse.text()
+      console.error("[Image] DALL-E failed:", error)
       return Response.json({ error: "Image generation failed" }, { status: 500 })
     }
 
-    const gatewayData = await gatewayResponse.json()
-    imageUrl = gatewayData?.data?.[0]?.url
+    const dalleData = await dalleResponse.json()
+    const imageUrl = dalleData?.data?.[0]?.url
 
     if (!imageUrl) {
       return Response.json({ error: "No image URL returned" }, { status: 500 })
     }
 
-    return Response.json({ 
-      imageUrl, 
-      prompt: imagePrompt, 
-      usedFallback 
+    return Response.json({
+      imageUrl,
+      prompt: imagePrompt,
     } satisfies ImageGenerationResponse)
-    
   } catch (error) {
     console.error("[Image] Generation error:", error)
     return Response.json(

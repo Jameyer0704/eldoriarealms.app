@@ -1,4 +1,4 @@
-import "server-only"
+// Server-only module - only import in server components and server actions
 
 import { sql } from "@/lib/db"
 import type { Player } from "@/lib/types"
