@@ -52,7 +52,20 @@ export async function getGameSession(sessionId: string): Promise<GameSession | n
   return session as GameSession | null
 }
 
-export async function joinGameSession(sessionId: string, playerName: string): Promise<Player> {
+export async function joinGameSession(
+  sessionId: string, 
+  playerName: string,
+  quickstartOptions?: {
+    quickstart?: boolean
+    characterName?: string
+    characterClass?: string
+    characterRace?: string
+    stats?: { str: number; dex: number; con: number; int: number; wis: number; cha: number }
+    enableVoice?: boolean
+    enableImages?: boolean
+    matureMode?: boolean
+  }
+): Promise<Player> {
   const input = joinGameSessionSchema
     .omit({ inviteToken: true })
     .parse({ sessionId, playerName })
@@ -74,6 +87,42 @@ export async function joinGameSession(sessionId: string, playerName: string): Pr
     throw new Error("Game session is full")
   }
 
+  // Handle quickstart character creation
+  if (quickstartOptions?.quickstart && quickstartOptions.characterName) {
+    const stats = quickstartOptions.stats || { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }
+    const conMod = Math.floor((stats.con - 10) / 2)
+    const baseHp = 10 + conMod // Level 1 starting HP
+    
+    const [player] = await sql`
+      INSERT INTO players (
+        session_id, player_name, user_id, player_token,
+        character_name, character_class, character_race,
+        strength, dexterity, constitution, intelligence, wisdom, charisma,
+        hit_points, max_hit_points, armor_class, level, gold, experience_points,
+        is_ready
+      )
+      VALUES (
+        ${input.sessionId}, ${input.playerName}, ${user?.id || null}, ${playerToken},
+        ${quickstartOptions.characterName}, ${quickstartOptions.characterClass || "Fighter"}, ${quickstartOptions.characterRace || "Human"},
+        ${stats.str}, ${stats.dex}, ${stats.con}, ${stats.int}, ${stats.wis}, ${stats.cha},
+        ${baseHp}, ${baseHp}, ${10 + Math.floor((stats.dex - 10) / 2)}, 1, 50, 0,
+        true
+      )
+      RETURNING *
+    `
+    
+    // Update session content mode if mature mode enabled
+    if (quickstartOptions.matureMode) {
+      await sql`
+        UPDATE game_sessions SET content_mode = 'mature' WHERE id = ${input.sessionId}
+      `
+    }
+
+    revalidatePath(`/game/${input.sessionId}`)
+    return player as Player
+  }
+
+  // Standard player creation (will need to create character separately)
   const [player] = await sql`
     INSERT INTO players (session_id, player_name, user_id, player_token)
     VALUES (${input.sessionId}, ${input.playerName}, ${user?.id || null}, ${playerToken})

@@ -1,0 +1,182 @@
+"use client"
+
+import { useState, useEffect, useCallback, useRef } from "react"
+
+export interface GameEventData {
+  type: string
+  data: unknown
+  timestamp: number
+}
+
+export interface PlayerSync {
+  id: string
+  playerName: string
+  characterName?: string
+  characterClass?: string
+  characterRace?: string
+  isReady: boolean
+  level: number
+  currentHp?: number
+  maxHp?: number
+}
+
+export interface SyncData {
+  sessionStatus: "waiting" | "playing" | "finished"
+  players: PlayerSync[]
+}
+
+interface UseGameEventsOptions {
+  sessionId: string
+  playerToken: string
+  onEvent?: (event: GameEventData) => void
+  onSync?: (data: SyncData) => void
+  onConnect?: () => void
+  onDisconnect?: () => void
+  onError?: (error: Error) => void
+  enabled?: boolean
+}
+
+interface UseGameEventsReturn {
+  isConnected: boolean
+  lastEvent: GameEventData | null
+  players: PlayerSync[]
+  sessionStatus: "waiting" | "playing" | "finished" | null
+  reconnect: () => void
+}
+
+export function useGameEvents({
+  sessionId,
+  playerToken,
+  onEvent,
+  onSync,
+  onConnect,
+  onDisconnect,
+  onError,
+  enabled = true,
+}: UseGameEventsOptions): UseGameEventsReturn {
+  const [isConnected, setIsConnected] = useState(false)
+  const [lastEvent, setLastEvent] = useState<GameEventData | null>(null)
+  const [players, setPlayers] = useState<PlayerSync[]>([])
+  const [sessionStatus, setSessionStatus] = useState<"waiting" | "playing" | "finished" | null>(null)
+  
+  const eventSourceRef = useRef<EventSource | null>(null)
+  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const reconnectAttempts = useRef(0)
+  const maxReconnectAttempts = 5
+
+  const connect = useCallback(() => {
+    if (!enabled || !sessionId || !playerToken) return
+
+    // Close existing connection
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close()
+    }
+
+    const url = `/api/game/${sessionId}/events?token=${encodeURIComponent(playerToken)}`
+    const eventSource = new EventSource(url)
+    eventSourceRef.current = eventSource
+
+    eventSource.onopen = () => {
+      setIsConnected(true)
+      reconnectAttempts.current = 0
+      onConnect?.()
+    }
+
+    eventSource.onmessage = (event) => {
+      try {
+        const data: GameEventData = JSON.parse(event.data)
+        setLastEvent(data)
+
+        // Handle sync events specially
+        if (data.type === "sync") {
+          const syncData = data.data as SyncData
+          setPlayers(syncData.players)
+          setSessionStatus(syncData.sessionStatus)
+          onSync?.(syncData)
+        } else if (data.type !== "ping" && data.type !== "connected") {
+          onEvent?.(data)
+        }
+      } catch (error) {
+        console.error("[SSE] Error parsing event:", error)
+      }
+    }
+
+    eventSource.onerror = () => {
+      setIsConnected(false)
+      onDisconnect?.()
+      
+      // Attempt to reconnect with exponential backoff
+      if (reconnectAttempts.current < maxReconnectAttempts) {
+        const delay = Math.min(1000 * Math.pow(2, reconnectAttempts.current), 30000)
+        reconnectAttempts.current++
+        
+        reconnectTimeoutRef.current = setTimeout(() => {
+          connect()
+        }, delay)
+      } else {
+        onError?.(new Error("Max reconnection attempts reached"))
+      }
+    }
+  }, [enabled, sessionId, playerToken, onConnect, onDisconnect, onEvent, onSync, onError])
+
+  const reconnect = useCallback(() => {
+    reconnectAttempts.current = 0
+    connect()
+  }, [connect])
+
+  useEffect(() => {
+    connect()
+
+    return () => {
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close()
+      }
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current)
+      }
+    }
+  }, [connect])
+
+  return {
+    isConnected,
+    lastEvent,
+    players,
+    sessionStatus,
+    reconnect,
+  }
+}
+
+/**
+ * Hook for broadcasting game events
+ */
+export function useBroadcastEvent(sessionId: string, playerToken: string) {
+  const broadcastEvent = useCallback(async (
+    eventType: string,
+    eventData: Record<string, unknown>
+  ) => {
+    try {
+      const response = await fetch(`/api/game/${sessionId}/broadcast`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          token: playerToken,
+          eventType,
+          eventData,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to broadcast event")
+      }
+
+      return await response.json()
+    } catch (error) {
+      console.error("[Broadcast] Error:", error)
+      throw error
+    }
+  }, [sessionId, playerToken])
+
+  return { broadcastEvent }
+}

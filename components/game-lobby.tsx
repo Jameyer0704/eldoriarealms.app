@@ -1,15 +1,18 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
 import { createGameSession, getGameSessions, joinGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles } from "lucide-react"
+import { Users, Swords, User, Sparkles, History, X, RefreshCw, LogIn, Plus, Shield } from "lucide-react"
+import { getAllStoredSessions, clearSession, type StoredSession } from "@/lib/storage"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -18,22 +21,25 @@ interface GameLobbyProps {
 export function GameLobby({ initialSessions }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
-  const [newGameName, setNewGameName] = useState("")
+  const [storedSessions, setStoredSessions] = useState<StoredSession[]>([])
   const [playerName, setPlayerName] = useState("")
+  const [newGameName, setNewGameName] = useState("")
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [activeTab, setActiveTab] = useState<"solo" | "multiplayer">("solo")
+
+  useEffect(() => {
+    setStoredSessions(getAllStoredSessions())
+  }, [])
 
   const gameUrl = (sessionId: string, player: { id: string; player_token?: string | null }) => {
-    if (!player.player_token) {
-      throw new Error("Player token was not created")
-    }
-
+    if (!player.player_token) throw new Error("Player token was not created")
     return `/game/${sessionId}?token=${player.player_token}`
   }
 
   const handleSinglePlayer = async () => {
     if (!playerName.trim()) return
-
     setIsCreating(true)
     try {
       const session = await createGameSession("Solo Adventure", true)
@@ -47,7 +53,6 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
 
   const handleCreateGame = async () => {
     if (!newGameName.trim() || !playerName.trim()) return
-
     setIsCreating(true)
     try {
       const session = await createGameSession(newGameName)
@@ -60,188 +65,309 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   }
 
   const handleJoinGame = async (sessionId: string) => {
-    if (!playerName.trim()) {
-      alert("Please enter your name")
-      return
-    }
-
+    if (!playerName.trim()) return
     setJoiningSessionId(sessionId)
     try {
       const player = await joinGameSession(sessionId, playerName)
       router.push(gameUrl(sessionId, player))
     } catch (error) {
-      console.error("Failed to join game:", error)
       alert(error instanceof Error ? error.message : "Failed to join game")
       setJoiningSessionId(null)
     }
   }
 
   const handleRefresh = async () => {
+    setIsRefreshing(true)
     const updatedSessions = await getGameSessions()
     setSessions(updatedSessions)
+    setIsRefreshing(false)
   }
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100">
-      <div className="relative min-h-[52vh] overflow-hidden border-b border-stone-800">
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* ── Hero Banner ── */}
+      <div className="relative h-[45vh] min-h-[280px] overflow-hidden border-b border-border">
         <Image
           src="/images/hero-banner.png"
-          alt="Adventurers overlooking the realm of Eldoria"
+          alt="Eldoria fantasy realm banner"
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,8,0.92),rgba(8,8,8,0.64),rgba(8,8,8,0.2))]" />
-        <div className="relative z-10 mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 py-10">
-          <div className="max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-md border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium uppercase text-emerald-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              Original AI fantasy campaign
-            </div>
-            <h1 className="text-4xl font-bold text-stone-50 md:text-6xl">Eldoria: Living Realms</h1>
-            <p className="mt-4 max-w-2xl text-base text-stone-200 md:text-xl">
-              Create a hero, join a party, and push a persistent AI-led realm through battles, bargains, travel, and
-              consequences.
-            </p>
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/40 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/30 to-transparent" />
+
+        {/* Hero text */}
+        <div className="relative z-10 flex flex-col justify-end h-full px-4 pb-6 sm:px-8 sm:pb-10 max-w-5xl mx-auto">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 w-fit">
+            <Sparkles className="size-3.5 text-accent" />
+            <span className="text-xs font-medium text-accent">AI-Powered Fantasy Campaign</span>
           </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-bold text-foreground leading-tight text-balance">
+            Eldoria: Living Realms
+          </h1>
+          <p className="mt-2 max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed text-pretty">
+            Enter a persistent world where every choice echoes. Battle monsters, forge alliances, and carve your legend.
+          </p>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="container px-4 py-10 mx-auto max-w-6xl relative z-10">
-        {/* Single Player Card */}
-        <Card className="mb-8 border-amber-500/30 bg-card/95 backdrop-blur">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <User className="w-6 h-6 text-amber-500" />
-              <h2 className="text-2xl font-semibold leading-none">Begin Your Quest</h2>
+      {/* ── Main Content ── */}
+      <div className="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+        {/* Resume Card */}
+        {storedSessions.length > 0 && (
+          <Card className="border-accent/30 bg-accent/5">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-base font-display tracking-wide">
+                <History className="size-5 text-accent" />
+                Resume Adventure
+              </CardTitle>
+              <CardDescription>Continue where you left off</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {storedSessions.map((stored) => (
+                <div
+                  key={stored.sessionId}
+                  className="flex items-center justify-between p-3 rounded-lg border border-accent/20 bg-accent/5 hover:bg-accent/10 transition-colors gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="size-8 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
+                      <Shield className="size-4 text-accent" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-sm truncate">
+                        {stored.characterName || "Unnamed Hero"}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Last played {new Date(stored.timestamp).toLocaleDateString()}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      className="bg-accent text-accent-foreground hover:bg-accent/90 h-8"
+                      onClick={() => router.push(`/game/${stored.sessionId}?token=${stored.playerToken}`)}
+                    >
+                      Resume
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-8 text-muted-foreground hover:text-destructive"
+                      onClick={() => {
+                        clearSession(stored.sessionId)
+                        setStoredSessions(getAllStoredSessions())
+                      }}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Player Name (shared) */}
+        <Card className="border-border">
+          <CardContent className="pt-4 pb-4">
+            <div className="flex flex-col sm:flex-row gap-3 items-end">
+              <div className="flex-1 space-y-1.5">
+                <Label htmlFor="player-name" className="text-sm font-medium">
+                  Your Adventurer Name
+                </Label>
+                <Input
+                  id="player-name"
+                  placeholder="Enter your name..."
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && playerName.trim()) handleSinglePlayer()
+                  }}
+                  disabled={isCreating}
+                  className="bg-input text-base"
+                />
+              </div>
             </div>
-            <CardDescription>Enter your name and embark on a solo adventure</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="solo-player-name">Adventurer Name</Label>
-              <Input
-                id="solo-player-name"
-                placeholder="Enter your name..."
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
-                disabled={isCreating}
-                className="bg-background/50"
-              />
-            </div>
-            <Button
-              className="w-full bg-amber-600 hover:bg-amber-700 text-white"
-              size="lg"
-              onClick={handleSinglePlayer}
-              disabled={isCreating || !playerName.trim()}
-            >
-              {isCreating ? "Creating Adventure..." : "Play Now"}
-            </Button>
           </CardContent>
         </Card>
 
-        <div className="gap-8 grid lg:grid-cols-2">
-          {/* Create Multiplayer */}
-          <Card className="border-primary/20 bg-card/95 backdrop-blur">
-            <CardHeader>
-            <div className="flex items-center gap-2">
-              <Swords className="w-6 h-6 text-primary" />
-              <h2 className="text-2xl font-semibold leading-none">Create Multiplayer Game</h2>
-            </div>
-              <CardDescription>Start a party and invite friends</CardDescription>
+        {/* Mode Tabs */}
+        <div className="flex gap-2 p-1 bg-muted rounded-lg">
+          <button
+            onClick={() => setActiveTab("solo")}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-all ${
+              activeTab === "solo"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <User className="size-4" />
+            Solo Adventure
+          </button>
+          <button
+            onClick={() => setActiveTab("multiplayer")}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-all ${
+              activeTab === "multiplayer"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Users className="size-4" />
+            Multiplayer
+          </button>
+        </div>
+
+        {/* Solo Tab */}
+        {activeTab === "solo" && (
+          <Card className="border-primary/30">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 font-display tracking-wide text-lg">
+                <Sparkles className="size-5 text-primary" />
+                Begin Your Quest
+              </CardTitle>
+              <CardDescription>
+                Dive into a solo AI-led campaign. Your world, your legend.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="player-name">Your Name</Label>
-                <Input
-                  id="player-name"
-                  placeholder="Enter your name"
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  disabled={isCreating}
-                  className="bg-background/50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="game-name">Game Name</Label>
-                <Input
-                  id="game-name"
-                  placeholder="Epic Quest"
-                  value={newGameName}
-                  onChange={(e) => setNewGameName(e.target.value)}
-                  disabled={isCreating}
-                  className="bg-background/50"
-                />
-              </div>
+            <CardContent>
               <Button
                 className="w-full"
                 size="lg"
-                onClick={handleCreateGame}
-                disabled={isCreating || !newGameName.trim() || !playerName.trim()}
+                onClick={handleSinglePlayer}
+                disabled={isCreating || !playerName.trim()}
               >
-                {isCreating ? "Creating..." : "Create Game"}
+                {isCreating ? (
+                  <>
+                    <Sparkles data-icon="inline-start" className="animate-spin" />
+                    Creating your world...
+                  </>
+                ) : (
+                  <>
+                    <Swords data-icon="inline-start" />
+                    Play Now
+                  </>
+                )}
               </Button>
+              {!playerName.trim() && (
+                <p className="text-xs text-muted-foreground text-center mt-2">
+                  Enter your name above to begin
+                </p>
+              )}
             </CardContent>
           </Card>
+        )}
 
-          {/* Join Game */}
-          <Card className="bg-card/95 backdrop-blur">
-            <CardHeader>
-              <div className="flex justify-between items-center">
-                <div>
-                  <h2 className="text-2xl font-semibold leading-none flex items-center gap-2">
-                    <Users className="w-6 h-6" />
-                    Available Games
-                  </h2>
-                  <CardDescription>Join an ongoing adventure</CardDescription>
+        {/* Multiplayer Tab */}
+        {activeTab === "multiplayer" && (
+          <div className="grid sm:grid-cols-2 gap-4">
+            {/* Create Game */}
+            <Card className="border-primary/20">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 font-display tracking-wide text-base">
+                  <Plus className="size-4 text-primary" />
+                  Create Game
+                </CardTitle>
+                <CardDescription>Start a party for up to 4 players</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="game-name" className="text-xs">Campaign Name</Label>
+                  <Input
+                    id="game-name"
+                    placeholder="The Dragon's Lair..."
+                    value={newGameName}
+                    onChange={(e) => setNewGameName(e.target.value)}
+                    disabled={isCreating}
+                    className="bg-input"
+                  />
                 </div>
-                <Button variant="outline" size="sm" onClick={handleRefresh}>
-                  Refresh
+                <Button
+                  className="w-full"
+                  onClick={handleCreateGame}
+                  disabled={isCreating || !newGameName.trim() || !playerName.trim()}
+                >
+                  {isCreating ? "Creating..." : "Create Game"}
                 </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {!playerName.trim() && (
-                <div className="p-4 mb-4 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">Enter your name above to join a game</p>
+              </CardContent>
+            </Card>
+
+            {/* Join Game */}
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 font-display tracking-wide text-base">
+                      <LogIn className="size-4" />
+                      Join Game
+                    </CardTitle>
+                    <CardDescription>Join an open lobby</CardDescription>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleRefresh}
+                    disabled={isRefreshing}
+                    className="size-8"
+                  >
+                    <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
+                  </Button>
                 </div>
-              )}
-              <div className="space-y-3">
+              </CardHeader>
+              <CardContent>
                 {sessions.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <Users className="mx-auto mb-3 w-12 h-12 text-muted-foreground/50" />
-                    <p className="text-muted-foreground">No games available</p>
-                    <p className="text-sm text-muted-foreground">Create a new game to start playing</p>
+                  <div className="text-center py-8">
+                    <Users className="size-10 mx-auto text-muted-foreground/40 mb-3" />
+                    <p className="text-sm text-muted-foreground">No games available</p>
+                    <p className="text-xs text-muted-foreground/70 mt-1">Create one to get started</p>
                   </div>
                 ) : (
-                  sessions.map((session) => (
-                    <Card key={session.id} className="hover:border-primary/50 transition-colors">
-                      <CardContent className="flex justify-between items-center p-4">
-                        <div>
-                          <h3 className="font-semibold">{session.name}</h3>
-                          <p className="text-sm text-muted-foreground">
-                            {session.status === "waiting" ? "Waiting for players" : "In progress"}
-                          </p>
+                  <div className="space-y-2">
+                    {sessions.map((session) => (
+                      <div
+                        key={session.id}
+                        className="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/40 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium truncate">{session.name}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <Badge
+                              variant={session.status === "waiting" ? "secondary" : "outline"}
+                              className="text-[10px]"
+                            >
+                              {session.status === "waiting" ? "Open" : "In Progress"}
+                            </Badge>
+                          </div>
                         </div>
                         <Button
+                          size="sm"
                           onClick={() => handleJoinGame(session.id)}
                           disabled={
-                            !playerName.trim() || joiningSessionId === session.id || session.status !== "waiting"
+                            !playerName.trim() ||
+                            joiningSessionId === session.id ||
+                            session.status !== "waiting"
                           }
-                          size="sm"
+                          className="ml-3 shrink-0"
                         >
                           {joiningSessionId === session.id ? "Joining..." : "Join"}
                         </Button>
-                      </CardContent>
-                    </Card>
-                  ))
+                      </div>
+                    ))}
+                  </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Footer */}
+        <Separator />
+        <p className="text-center text-xs text-muted-foreground pb-4">
+          Eldoria: Living Realms — Powered by AI. Every adventure is unique.
+        </p>
       </div>
     </div>
   )

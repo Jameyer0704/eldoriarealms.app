@@ -20,11 +20,12 @@ import {
   type CharacterAlignment,
 } from "@/lib/types"
 import { createCharacter } from "@/app/actions/character-actions"
-import { Dice6, Sparkles, Wand2, ChevronRight, Check } from "lucide-react"
+import { performAbilityScoreRolls } from "@/app/actions/dice-actions"
+import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2 } from "lucide-react"
 
 interface CharacterCreatorProps {
   playerToken: string
-  onComplete: () => void
+  onComplete: (characterName?: string) => void
 }
 
 const CLASS_INFO: Record<
@@ -213,26 +214,29 @@ export function CharacterCreator({ playerToken, onComplete }: CharacterCreatorPr
   })
   const [pointsRemaining, setPointsRemaining] = useState(27)
   const [isCreating, setIsCreating] = useState(false)
+  const [isRollingStats, setIsRollingStats] = useState(false)
 
   const isSpellcaster = selectedClass && CLASS_INFO[selectedClass]?.isSpellcaster
   const maxSpells = isSpellcaster ? 5 : 0
 
-  const rollStats = () => {
-    const rollDice = () => {
-      const rolls = Array.from({ length: 4 }, () => Math.floor(Math.random() * 6) + 1)
-      rolls.sort((a, b) => b - a)
-      return rolls.slice(0, 3).reduce((sum, val) => sum + val, 0)
+  const rollStats = async () => {
+    setIsRollingStats(true)
+    try {
+      const { scores } = await performAbilityScoreRolls()
+      setStats({
+        strength: scores[0],
+        dexterity: scores[1],
+        constitution: scores[2],
+        intelligence: scores[3],
+        wisdom: scores[4],
+        charisma: scores[5],
+      })
+      setPointsRemaining(0)
+    } catch (error) {
+      console.error("Failed to roll stats:", error)
+    } finally {
+      setIsRollingStats(false)
     }
-
-    setStats({
-      strength: rollDice(),
-      dexterity: rollDice(),
-      constitution: rollDice(),
-      intelligence: rollDice(),
-      wisdom: rollDice(),
-      charisma: rollDice(),
-    })
-    setPointsRemaining(0)
   }
 
   const adjustStat = (stat: keyof typeof stats, change: number) => {
@@ -267,7 +271,7 @@ export function CharacterCreator({ playerToken, onComplete }: CharacterCreatorPr
         spells: selectedSpells,
         ...stats,
       })
-      onComplete()
+      onComplete(characterName)
     } catch (error) {
       console.error("Failed to create character:", error)
       setIsCreating(false)
@@ -503,9 +507,13 @@ export function CharacterCreator({ playerToken, onComplete }: CharacterCreatorPr
                   <CardTitle>Ability Scores</CardTitle>
                   <CardDescription>Points remaining: {pointsRemaining}</CardDescription>
                 </div>
-                <Button variant="outline" onClick={rollStats} size="sm">
-                  <Dice6 className="mr-2 w-4 h-4" />
-                  Roll Stats
+                <Button variant="outline" onClick={rollStats} size="sm" disabled={isRollingStats}>
+                  {isRollingStats ? (
+                    <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                  ) : (
+                    <Dice6 className="mr-2 w-4 h-4" />
+                  )}
+                  {isRollingStats ? "Rolling..." : "Roll Stats"}
                 </Button>
               </div>
             </CardHeader>

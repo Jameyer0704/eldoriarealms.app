@@ -1,81 +1,140 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback } from "react"
 import { cn } from "@/lib/utils"
+import { performRoll } from "@/app/actions/dice-actions"
+import { DICE_CONFIG, formatRollResult, type DiceRollResult, type RollType } from "@/lib/game/dice"
+import { Loader2 } from "lucide-react"
 
 interface DiceRollerProps {
-  onRoll?: (dice: string, results: number[], total: number) => void
+  sessionId?: string
+  playerToken?: string
+  onRoll?: (result: DiceRollResult) => void
   className?: string
+  showHistory?: boolean
+  compact?: boolean
 }
 
-const DICE_TYPES = [
-  { name: "d4", sides: 4, color: "from-emerald-500 to-emerald-700", icon: "▲" },
-  { name: "d6", sides: 6, color: "from-blue-500 to-blue-700", icon: "⬡" },
-  { name: "d8", sides: 8, color: "from-purple-500 to-purple-700", icon: "◆" },
-  { name: "d10", sides: 10, color: "from-amber-500 to-amber-700", icon: "◇" },
-  { name: "d12", sides: 12, color: "from-rose-500 to-rose-700", icon: "⬢" },
-  { name: "d20", sides: 20, color: "from-red-500 to-red-700", icon: "⬟" },
-]
+const DICE_TYPES = Object.entries(DICE_CONFIG).filter(([key]) => key !== "d100") as Array<
+  [keyof typeof DICE_CONFIG, (typeof DICE_CONFIG)[keyof typeof DICE_CONFIG]]
+>
 
-export function DiceRoller({ onRoll, className }: DiceRollerProps) {
+export function DiceRoller({ 
+  sessionId, 
+  playerToken, 
+  onRoll, 
+  className,
+  showHistory = true,
+  compact = false,
+}: DiceRollerProps) {
   const [rolling, setRolling] = useState<string | null>(null)
-  const [lastRoll, setLastRoll] = useState<{ dice: string; result: number; color: string } | null>(null)
-  const [rollHistory, setRollHistory] = useState<{ dice: string; result: number }[]>([])
+  const [lastRoll, setLastRoll] = useState<DiceRollResult | null>(null)
+  const [rollHistory, setRollHistory] = useState<DiceRollResult[]>([])
   const [animatedNumber, setAnimatedNumber] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  const rollDice = (diceName: string, sides: number, color: string) => {
+  const rollDice = useCallback(async (diceName: string, sides: number) => {
     setRolling(diceName)
     setLastRoll(null)
+    setError(null)
 
+    // Animation sequence
     let count = 0
     const interval = setInterval(() => {
-      setAnimatedNumber(Math.floor(Math.random() * sides) + 1)
+      // Use crypto for even the animation to feel more random
+      const array = new Uint32Array(1)
+      window.crypto.getRandomValues(array)
+      setAnimatedNumber((array[0] % sides) + 1)
       count++
-      // Faster animation - 8 iterations instead of 10
       if (count > 8) {
         clearInterval(interval)
-        const finalResult = Math.floor(Math.random() * sides) + 1
-        setAnimatedNumber(null)
-        setRolling(null)
-        setLastRoll({ dice: diceName, result: finalResult, color })
-        setRollHistory((prev) => [{ dice: diceName, result: finalResult }, ...prev.slice(0, 4)])
-
-        console.log("[v0] Dice roll complete, calling onRoll callback")
-        onRoll?.(diceName, [finalResult], finalResult)
       }
-    }, 40) // Faster interval - 40ms instead of 50ms
+    }, 50)
+
+    try {
+      let result: DiceRollResult
+
+      if (sessionId && playerToken) {
+        // Server-side roll with audit trail
+        result = await performRoll(sessionId, playerToken, {
+          expression: diceName,
+          rollType: "generic",
+        })
+      } else {
+        // Client-side roll for preview/standalone mode
+        const { roll } = await import("@/lib/game/dice")
+        result = roll({ expression: diceName, rollType: "generic" })
+      }
+
+      clearInterval(interval)
+      setAnimatedNumber(null)
+      setRolling(null)
+      setLastRoll(result)
+      setRollHistory(prev => [result, ...prev.slice(0, 9)])
+      onRoll?.(result)
+    } catch (err) {
+      clearInterval(interval)
+      setAnimatedNumber(null)
+      setRolling(null)
+      setError(err instanceof Error ? err.message : "Roll failed")
+    }
+  }, [sessionId, playerToken, onRoll])
+
+  const getDiceColor = (diceName: string): string => {
+    const config = DICE_CONFIG[diceName as keyof typeof DICE_CONFIG]
+    return config?.color || "from-gray-500 to-gray-700"
   }
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="text-xs font-medium text-stone-400 text-center mb-2">Click to Roll</div>
-      <div className="grid grid-cols-3 gap-2">
-        {DICE_TYPES.map((dice) => (
+      <div className="text-xs font-medium text-muted-foreground text-center mb-2">
+        Click to Roll
+      </div>
+      
+      <div className={cn("grid gap-2", compact ? "grid-cols-6" : "grid-cols-3")}>
+        {DICE_TYPES.map(([diceName, config]) => (
           <button
-            key={dice.name}
-            onClick={() => rollDice(dice.name, dice.sides, dice.color)}
+            key={diceName}
+            onClick={() => rollDice(diceName, config.sides)}
             disabled={rolling !== null}
             className={cn(
-              "relative aspect-square rounded-lg text-white font-bold transition-all",
+              "relative rounded-lg text-white font-bold transition-all",
               "bg-gradient-to-br shadow-lg border border-white/10",
-              dice.color,
+              config.color,
               "hover:scale-105 hover:shadow-xl hover:brightness-110",
               "active:scale-95",
-              rolling === dice.name && "animate-bounce scale-110",
+              rolling === diceName && "animate-bounce scale-110",
               "disabled:opacity-50 disabled:cursor-not-allowed",
               "flex flex-col items-center justify-center gap-1",
+              compact ? "aspect-square p-1" : "aspect-square p-2",
             )}
           >
-            <span className="text-2xl opacity-30">{dice.icon}</span>
-            <span className="text-xs font-bold">{dice.name}</span>
-            {rolling === dice.name && animatedNumber && (
+            <span className={cn("opacity-30", compact ? "text-lg" : "text-2xl")}>
+              {config.icon}
+            </span>
+            <span className={cn("font-bold", compact ? "text-[10px]" : "text-xs")}>
+              {diceName}
+            </span>
+            {rolling === diceName && animatedNumber && (
               <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold bg-black/50 rounded-lg">
                 {animatedNumber}
+              </span>
+            )}
+            {rolling === diceName && !animatedNumber && (
+              <span className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
+                <Loader2 className="w-5 h-5 animate-spin" />
               </span>
             )}
           </button>
         ))}
       </div>
+
+      {/* Error display */}
+      {error && (
+        <div className="text-center p-2 rounded-lg bg-destructive/10 text-destructive text-sm">
+          {error}
+        </div>
+      )}
 
       {/* Last Roll Result */}
       {lastRoll && (
@@ -83,28 +142,50 @@ export function DiceRoller({ onRoll, className }: DiceRollerProps) {
           className={cn(
             "text-center p-4 rounded-lg animate-in fade-in zoom-in duration-300",
             "bg-gradient-to-br border border-white/10",
-            lastRoll.color,
+            getDiceColor(lastRoll.expression),
           )}
         >
-          <div className="text-xs text-white/70 mb-1">{lastRoll.dice} result</div>
-          <div className="text-4xl font-bold text-white drop-shadow-lg">{lastRoll.result}</div>
-          {lastRoll.dice === "d20" && lastRoll.result === 20 && (
-            <div className="text-sm font-bold text-yellow-300 animate-pulse mt-1">⚔️ CRITICAL HIT! ⚔️</div>
+          <div className="text-xs text-white/70 mb-1">
+            {lastRoll.expression} result
+          </div>
+          <div className="text-4xl font-bold text-white drop-shadow-lg">
+            {lastRoll.total}
+          </div>
+          <div className="text-xs text-white/60 mt-1">
+            [{lastRoll.dice.map(d => d.value).join(", ")}]
+            {lastRoll.modifier !== 0 && (
+              <span> {lastRoll.modifier > 0 ? "+" : ""}{lastRoll.modifier}</span>
+            )}
+          </div>
+          {lastRoll.criticalHit && (
+            <div className="text-sm font-bold text-yellow-300 animate-pulse mt-2">
+              CRITICAL HIT!
+            </div>
           )}
-          {lastRoll.dice === "d20" && lastRoll.result === 1 && (
-            <div className="text-sm font-bold text-red-300 mt-1">💀 Critical Fail! 💀</div>
+          {lastRoll.criticalFail && (
+            <div className="text-sm font-bold text-red-300 mt-2">
+              Critical Fail
+            </div>
           )}
         </div>
       )}
 
       {/* Roll History */}
-      {rollHistory.length > 0 && (
+      {showHistory && rollHistory.length > 0 && (
         <div className="space-y-1">
-          <div className="text-xs text-stone-500">Recent Rolls</div>
+          <div className="text-xs text-muted-foreground">Recent Rolls</div>
           <div className="flex gap-1 flex-wrap">
-            {rollHistory.map((roll, i) => (
-              <span key={i} className="text-xs px-2 py-1 rounded bg-stone-800 text-stone-300">
-                {roll.dice}: {roll.result}
+            {rollHistory.slice(0, 5).map((roll) => (
+              <span 
+                key={roll.rollId} 
+                className={cn(
+                  "text-xs px-2 py-1 rounded",
+                  "bg-muted text-muted-foreground",
+                  roll.criticalHit && "bg-yellow-500/20 text-yellow-400",
+                  roll.criticalFail && "bg-red-500/20 text-red-400",
+                )}
+              >
+                {roll.expression}: {roll.total}
               </span>
             ))}
           </div>
@@ -115,19 +196,57 @@ export function DiceRoller({ onRoll, className }: DiceRollerProps) {
 }
 
 // Visual dice display component for showing rolls in chat
-export function DiceDisplay({ dice, result, isRolling }: { dice: string; result?: number; isRolling?: boolean }) {
-  const diceConfig = DICE_TYPES.find((d) => d.name === dice) || DICE_TYPES[5]
+export function DiceDisplay({ 
+  result,
+  size = "md",
+}: { 
+  result: DiceRollResult
+  size?: "sm" | "md" | "lg"
+}) {
+  const diceConfig = DICE_CONFIG[result.expression as keyof typeof DICE_CONFIG] || DICE_CONFIG.d20
+
+  const sizeClasses = {
+    sm: "w-8 h-8 text-xs",
+    md: "w-10 h-10 text-sm",
+    lg: "w-14 h-14 text-lg",
+  }
 
   return (
-    <div
+    <div className="inline-flex items-center gap-2">
+      <div
+        className={cn(
+          "flex items-center justify-center rounded text-white font-bold",
+          "bg-gradient-to-br shadow-md",
+          diceConfig.color,
+          sizeClasses[size],
+        )}
+      >
+        {result.total}
+      </div>
+      <span className="text-xs text-muted-foreground">
+        {formatRollResult(result)}
+      </span>
+    </div>
+  )
+}
+
+// Inline dice result for chat messages
+export function InlineDiceResult({ result }: { result: DiceRollResult }) {
+  const diceConfig = DICE_CONFIG[result.expression as keyof typeof DICE_CONFIG]
+  
+  return (
+    <span 
       className={cn(
-        "inline-flex items-center justify-center w-10 h-10 rounded text-white font-bold text-sm",
-        "bg-gradient-to-br shadow-md",
-        diceConfig.color,
-        isRolling && "animate-spin",
+        "inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium",
+        result.criticalHit && "bg-yellow-500/20 text-yellow-400",
+        result.criticalFail && "bg-red-500/20 text-red-400",
+        !result.criticalHit && !result.criticalFail && "bg-muted text-muted-foreground",
       )}
     >
-      {isRolling ? "?" : result || dice}
-    </div>
+      <span className="opacity-60">{diceConfig?.icon || "🎲"}</span>
+      <span>{result.expression}:</span>
+      <span className="font-bold">{result.total}</span>
+      {result.criticalHit && <span className="ml-1">CRIT!</span>}
+    </span>
   )
 }
