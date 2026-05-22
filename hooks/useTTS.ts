@@ -3,13 +3,13 @@
 import { useState, useRef, useCallback } from "react"
 
 interface UseTTSOptions {
-  voice?: "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer"
+  voice?: "eve" | "ara" | "rex" | "sal" | "leo" // xAI voices
   speed?: number
   enabled?: boolean
 }
 
 export function useTTS(options: UseTTSOptions = {}) {
-  const { voice = "onyx", speed = 1.0, enabled = true } = options
+  const { voice = "rex", speed = 1.0, enabled = true } = options
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)

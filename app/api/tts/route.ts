@@ -4,7 +4,7 @@ export const maxDuration = 30
 
 interface TTSRequest {
   text: string
-  voice?: "eve" | "ara" | "rex" | "sal" | "leo" // xAI voice IDs
+  voice?: "eve" | "ara" | "rex" | "sal" | "leo" // xAI voices
   speed?: number // 0.7 to 1.5
 }
 
@@ -77,8 +77,16 @@ export async function POST(req: Request) {
       )
     }
 
-    // Map xAI voice to OpenAI voice
-    const openaiVoice = voice === "rex" ? "onyx" : voice === "leo" ? "echo" : voice === "ara" ? "nova" : "alloy"
+    // Fallback to OpenAI TTS via Gateway (if xAI not available or fails)
+    // Note: OpenAI has different voice names, so we map xAI voices to similar OpenAI voices
+    const voiceMap: Record<string, "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer"> = {
+      rex: "onyx",    // professional
+      eve: "nova",    // upbeat
+      ara: "nova",    // friendly
+      sal: "fable",   // balanced
+      leo: "echo",    // authoritative
+    }
+    const openaiVoice = voiceMap[voice] || "onyx"
 
     const gatewayResponse = await fetch(
       "https://api.openai.com/v1/audio/speech",
