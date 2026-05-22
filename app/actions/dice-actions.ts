@@ -20,25 +20,22 @@ export async function performRoll(
   const result = roll(validatedRequest)
   
   // Store roll in game_events for audit trail
+  // Format data to match the DiceRoll type expected by the UI
   await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, event_data)
+    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
     VALUES (
       ${sessionId}, 
       ${player.id}, 
       'dice_roll',
       ${JSON.stringify({
-        rollId: result.rollId,
-        expression: result.expression,
-        dice: result.dice,
+        dice: result.expression, // e.g., "d20", "2d6" 
+        results: result.dice.map(d => d.value), // Array of numbers
         modifier: result.modifier,
         total: result.total,
-        rollType: result.rollType,
-        criticalHit: result.criticalHit,
-        criticalFail: result.criticalFail,
-        advantage: result.advantage,
-        disadvantage: result.disadvantage,
-        description: validatedRequest.description,
-      })}
+        purpose: validatedRequest.description,
+        success: result.criticalHit ? true : result.criticalFail ? false : undefined,
+      })},
+      ${`Rolled ${result.expression}: ${result.total}`}
     )
   `
   
@@ -58,15 +55,19 @@ export async function performAttackRoll(
   const result = rollAttack(modifier, options)
   
   await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, event_data)
+    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
     VALUES (
       ${sessionId}, 
       ${player.id}, 
       'attack_roll',
       ${JSON.stringify({
-        ...result,
-        description: options?.description,
-      })}
+        dice: result.expression,
+        results: result.dice.map(d => d.value),
+        modifier: result.modifier,
+        total: result.total,
+        purpose: options?.description || 'Attack Roll',
+      })},
+      ${`Attack roll: ${result.total}${options?.description ? ` (${options.description})` : ''}`}
     )
   `
   
@@ -87,15 +88,19 @@ export async function performDamageRoll(
   const result = rollDamage(expression, modifier)
   
   await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, event_data)
+    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
     VALUES (
       ${sessionId}, 
       ${player.id}, 
       'damage_roll',
       ${JSON.stringify({
-        ...result,
-        description,
-      })}
+        dice: expression,
+        results: result.dice.map(d => d.value),
+        modifier: modifier,
+        total: result.total,
+        purpose: description || 'Damage',
+      })},
+      ${`Damage roll ${expression}: ${result.total}${description ? ` (${description})` : ''}`}
     )
   `
   
@@ -114,21 +119,28 @@ export async function performInitiativeRoll(
   const result = rollInitiative(dexModifier)
   
   await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, event_data)
+    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
     VALUES (
       ${sessionId}, 
       ${player.id}, 
       'initiative_roll',
-      ${JSON.stringify(result)}
+      ${JSON.stringify({
+        dice: 'd20',
+        results: result.dice.map(d => d.value),
+        modifier: result.modifier,
+        total: result.total,
+        purpose: 'Initiative',
+      })},
+      ${`Initiative roll: ${result.total}`}
     )
   `
   
-  // Update player's current initiative
-  await sql`
-    UPDATE players 
-    SET initiative = ${result.total}
-    WHERE id = ${player.id}
-  `
+  // Update player's current initiative - but the column might not exist
+  // await sql`
+  //   UPDATE players 
+  //   SET initiative = ${result.total}
+  //   WHERE id = ${player.id}
+  // `
   
   return result
 }
@@ -150,17 +162,21 @@ export async function performSavingThrowRoll(
   const success = dc !== undefined ? result.total >= dc : undefined
   
   await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, event_data)
+    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
     VALUES (
       ${sessionId}, 
       ${player.id}, 
       'saving_throw',
       ${JSON.stringify({
-        ...result,
-        abilityType,
-        dc,
-        success,
-      })}
+        dice: 'd20',
+        results: result.dice.map(d => d.value),
+        modifier: modifier,
+        total: result.total,
+        purpose: `${abilityType} Saving Throw`,
+        dc: dc,
+        success: success,
+      })},
+      ${`${abilityType} saving throw: ${result.total}${dc ? ` (DC ${dc}: ${success ? 'SUCCESS' : 'FAIL'})` : ''}`}
     )
   `
   
@@ -184,17 +200,21 @@ export async function performSkillCheckRoll(
   const success = dc !== undefined ? result.total >= dc : undefined
   
   await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, event_data)
+    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
     VALUES (
       ${sessionId}, 
       ${player.id}, 
       'skill_check',
       ${JSON.stringify({
-        ...result,
-        skillName,
-        dc,
-        success,
-      })}
+        dice: 'd20',
+        results: result.dice.map(d => d.value),
+        modifier: modifier,
+        total: result.total,
+        purpose: `${skillName} Check`,
+        dc: dc,
+        success: success,
+      })},
+      ${`${skillName} check: ${result.total}${dc ? ` (DC ${dc}: ${success ? 'SUCCESS' : 'FAIL'})` : ''}`}
     )
   `
   
@@ -224,7 +244,7 @@ export async function getRecentRolls(
     SELECT 
       ge.player_id,
       p.player_name,
-      ge.event_data,
+      ge.dice_data,
       ge.created_at
     FROM game_events ge
     JOIN players p ON ge.player_id = p.id
@@ -237,7 +257,7 @@ export async function getRecentRolls(
   return events.map(e => ({
     playerId: e.player_id,
     playerName: e.player_name,
-    eventData: typeof e.event_data === 'string' ? JSON.parse(e.event_data) : e.event_data,
+    eventData: typeof e.dice_data === 'string' ? JSON.parse(e.dice_data) : e.dice_data,
     createdAt: e.created_at,
   }))
 }

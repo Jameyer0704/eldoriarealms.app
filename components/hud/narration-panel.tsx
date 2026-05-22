@@ -294,10 +294,14 @@ function EventMessage({ event, isLatest }: { event: GameEvent; isLatest: boolean
 }
 
 function DiceRollDisplay({ roll }: { roll: DiceRoll }) {
+  // Handle both old format (dice array of objects) and new format (results array of numbers)
+  const results = roll.results || (Array.isArray(roll.dice) ? (roll.dice as unknown as Array<{value: number}>).map(d => d.value) : [])
+  const diceStr = typeof roll.dice === 'string' ? roll.dice : (roll as unknown as {expression?: string}).expression || 'd20'
+  
   const isSuccess = roll.success === true
   const isFail = roll.success === false
-  const isCrit = roll.results.includes(20) && roll.dice.includes("d20")
-  const isCritFail = roll.results.every((r) => r === 1) && roll.dice.includes("d20")
+  const isCrit = results.includes(20) && diceStr.includes("d20")
+  const isCritFail = results.every((r) => r === 1) && diceStr.includes("d20")
 
   return (
     <div
@@ -310,9 +314,9 @@ function DiceRollDisplay({ roll }: { roll: DiceRoll }) {
       )}
     >
       <Dice6 className="size-3.5 text-chart-3 shrink-0" />
-      <span className="text-muted-foreground">{roll.dice}:</span>
+      <span className="text-muted-foreground">{diceStr}:</span>
       <span className="font-bold">
-        [{roll.results.join(", ")}]
+        [{results.join(", ")}]
         {roll.modifier !== undefined && roll.modifier !== 0 && (
           <span className="text-muted-foreground font-normal">
             {roll.modifier > 0 ? ` +${roll.modifier}` : ` ${roll.modifier}`}
