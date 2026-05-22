@@ -1,5 +1,5 @@
 import { generateText } from "ai"
-import { getModel } from "@/lib/ai/provider"
+import { getModel, hasXAI, XAI_ENDPOINTS } from "@/lib/ai/provider"
 
 export const maxDuration = 60
 
@@ -16,7 +16,7 @@ interface ImageGenerationResponse {
 }
 
 /**
- * Generate a scene image using DALL-E via Vercel AI Gateway
+ * Generate a scene image using xAI (primary) or DALL-E (fallback)
  */
 export async function POST(req: Request) {
   try {
@@ -39,18 +39,58 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       maxOutputTokens: 150,
     })
 
-    // Use OpenAI DALL-E for image generation
-    const apiKey = process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY
-    
-    if (!apiKey) {
-      return Response.json({ error: "Image generation not configured - missing API key" }, { status: 503 })
+    // Try xAI image generation first if configured
+    if (hasXAI() && process.env.XAI_API_KEY) {
+      try {
+        const xaiResponse = await fetch(XAI_ENDPOINTS.IMAGES, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+          },
+          body: JSON.stringify({
+            model: "grok-vision",
+            prompt: `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`,
+            n: 1,
+            size: "1024x1024",
+            quality: "standard",
+          }),
+        })
+
+        if (xaiResponse.ok) {
+          const xaiData = await xaiResponse.json()
+          const imageUrl = xaiData?.data?.[0]?.url
+
+          if (imageUrl) {
+            return Response.json({
+              imageUrl,
+              prompt: imagePrompt,
+            } satisfies ImageGenerationResponse)
+          }
+        } else {
+          const errorText = await xaiResponse.text()
+          console.warn("[Image] xAI failed:", errorText)
+        }
+      } catch (xaiError) {
+        console.warn("[Image] xAI error:", xaiError)
+      }
     }
 
-    const dalleResponse = await fetch("https://api.openai.com/v1/images/generations", {
+    // Fallback to DALL-E via OpenAI API
+    const fallbackKey = process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY
+
+    if (!fallbackKey) {
+      return Response.json(
+        { error: "Image generation not configured - please set XAI_API_KEY or OPENAI_API_KEY" },
+        { status: 503 },
+      )
+    }
+
+    const dalleResponse = await fetch(XAI_ENDPOINTS.IMAGES.replace("x.ai", "openai.com") || "https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${fallbackKey}`,
       },
       body: JSON.stringify({
         model: "dall-e-3",
@@ -74,11 +114,10 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       return Response.json({ error: "No image URL returned" }, { status: 500 })
     }
 
-    return Response.json({ 
-      imageUrl, 
+    return Response.json({
+      imageUrl,
       prompt: imagePrompt,
     } satisfies ImageGenerationResponse)
-    
   } catch (error) {
     console.error("[Image] Generation error:", error)
     return Response.json(

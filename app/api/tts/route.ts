@@ -23,8 +23,8 @@ export async function POST(req: Request) {
     // Limit text length for TTS (most services have limits)
     const truncatedText = text.slice(0, 4096)
 
-    // Try xAI TTS first
-    if (hasXAI()) {
+    // Try xAI TTS first if configured
+    if (hasXAI() && process.env.XAI_API_KEY) {
       try {
         const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
           method: "POST",
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
             Authorization: `Bearer ${process.env.XAI_API_KEY}`,
           },
           body: JSON.stringify({
-            model: "tts-1", // xAI TTS model
+            model: "grok-audio-tts",
             input: truncatedText,
             voice: voice,
             speed: Math.max(0.25, Math.min(4.0, speed)),
@@ -60,13 +60,21 @@ export async function POST(req: Request) {
     }
 
     // Fallback to OpenAI TTS via Gateway
+    const fallbackKey = process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY
+    if (!fallbackKey) {
+      return Response.json(
+        { error: "TTS not configured - please set XAI_API_KEY or OPENAI_API_KEY" },
+        { status: 503 },
+      )
+    }
+
     const gatewayResponse = await fetch(
       "https://api.openai.com/v1/audio/speech",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY || ""}`,
+          Authorization: `Bearer ${fallbackKey}`,
         },
         body: JSON.stringify({
           model: "tts-1",
