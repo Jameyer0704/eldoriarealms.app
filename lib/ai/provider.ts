@@ -25,10 +25,9 @@ export const getModel = (preferXAI = false) => {
   return "openai/gpt-4.1-mini" as const
 }
 
-// Get model for mature/NSFW mode - uses Vercel AI Gateway with a more capable model
+// Get model for mature/NSFW mode - uses xAI Grok via Vercel AI Gateway
 export const getMatureModel = () => {
-  // Use Claude for mature content - it handles creative adult content well
-  return "anthropic/claude-sonnet-4-20250514" as const
+  return "xai/grok-4.1-fast-reasoning" as const
 }
 
 // Model IDs for reference
