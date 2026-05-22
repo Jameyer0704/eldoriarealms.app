@@ -56,6 +56,170 @@ import {
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 
+interface DicePanelContentProps {
+  pendingDiceRoll: { dice: string; modifier: number; purpose: string; dc?: number } | null
+  sessionId: string
+  playerToken: string
+  onRoll: (result: { expression: string; dice: { value: number }[]; total: number }) => Promise<void>
+}
+
+function DicePanelContent({ pendingDiceRoll, sessionId, playerToken, onRoll }: DicePanelContentProps) {
+  return (
+    <div className="flex-1 overflow-auto">
+      {pendingDiceRoll && (
+        <div className="p-3 bg-destructive/10 border-b border-destructive/30">
+          <div className="text-destructive font-bold text-sm mb-1 flex items-center gap-2">
+            <AlertCircle className="size-4" />
+            Roll Required!
+          </div>
+          <div className="text-foreground text-xs space-y-1">
+            <div>
+              <span className="text-muted-foreground">Roll:</span>{" "}
+              <span className="font-mono">{pendingDiceRoll.dice}</span>
+              {pendingDiceRoll.modifier !== 0 && (
+                <span className="text-primary">
+                  {pendingDiceRoll.modifier > 0 ? "+" : ""}
+                  {pendingDiceRoll.modifier}
+                </span>
+              )}
+            </div>
+            <div>
+              <span className="text-muted-foreground">For:</span> {pendingDiceRoll.purpose}
+            </div>
+            {pendingDiceRoll.dc && (
+              <div>
+                <span className="text-muted-foreground">DC:</span> {pendingDiceRoll.dc}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="p-3">
+        <DiceRoller sessionId={sessionId} playerToken={playerToken} onRoll={onRoll} />
+      </div>
+    </div>
+  )
+}
+
+interface MobileDrawerContentProps {
+  mobileDrawerTab: "character" | "inventory" | "party" | "tools"
+  setMobileDrawerTab: (tab: "character" | "inventory" | "party" | "tools") => void
+  currentPlayer: Player
+  inventory: InventoryItem[]
+  allPlayers: Player[]
+  playerSpells: string[]
+  isWaitingForRoll: boolean
+  nsfwMode: boolean
+  setNsfwMode: (val: boolean) => void
+  setRightPanelContent: (val: "dice" | "map" | "spellbook" | "inventory" | null) => void
+  setMobileDrawerOpen: (val: boolean) => void
+  setShowAgeVerification: (val: boolean) => void
+}
+
+function MobileDrawerContent({
+  mobileDrawerTab,
+  setMobileDrawerTab,
+  currentPlayer,
+  inventory,
+  allPlayers,
+  playerSpells,
+  isWaitingForRoll,
+  nsfwMode,
+  setNsfwMode,
+  setRightPanelContent,
+  setMobileDrawerOpen,
+  setShowAgeVerification,
+}: MobileDrawerContentProps) {
+  return (
+    <Tabs
+      value={mobileDrawerTab}
+      onValueChange={(v) => setMobileDrawerTab(v as "character" | "inventory" | "party" | "tools")}
+      className="flex flex-col h-full"
+    >
+      <TabsList className="w-full rounded-none border-b border-border h-11 shrink-0">
+        <TabsTrigger value="character" className="flex-1 gap-1.5 text-xs">
+          <User className="size-3.5" />
+          <span className="hidden xs:inline">Character</span>
+        </TabsTrigger>
+        <TabsTrigger value="inventory" className="flex-1 gap-1.5 text-xs">
+          <Package className="size-3.5" />
+          <span className="hidden xs:inline">Items</span>
+        </TabsTrigger>
+        <TabsTrigger value="party" className="flex-1 gap-1.5 text-xs" disabled={allPlayers.length <= 1}>
+          <Users className="size-3.5" />
+          <span className="hidden xs:inline">Party</span>
+        </TabsTrigger>
+        <TabsTrigger value="tools" className="flex-1 gap-1.5 text-xs">
+          <Dice6 className="size-3.5" />
+          <span className="hidden xs:inline">Tools</span>
+        </TabsTrigger>
+      </TabsList>
+
+      <div className="flex-1 overflow-auto">
+        <TabsContent value="character" className="m-0 p-3">
+          <CharacterPanel player={currentPlayer} />
+        </TabsContent>
+        <TabsContent value="inventory" className="m-0 p-3">
+          <InventoryPanel items={inventory} gold={currentPlayer.gold} />
+        </TabsContent>
+        <TabsContent value="party" className="m-0 p-3">
+          {allPlayers.length > 1 && (
+            <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
+          )}
+        </TabsContent>
+        <TabsContent value="tools" className="m-0">
+          <div className="p-3 space-y-3">
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setRightPanelContent("map"); setMobileDrawerOpen(false) }}
+                className="flex-col h-auto py-3 gap-1"
+              >
+                <Map className="size-5" />
+                <span className="text-[11px]">Map</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
+                className="flex-col h-auto py-3 gap-1"
+                disabled={playerSpells.length === 0}
+              >
+                <BookOpen className="size-5" />
+                <span className="text-[11px]">Spells</span>
+              </Button>
+              <Button
+                variant={isWaitingForRoll ? "destructive" : "outline"}
+                size="sm"
+                onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
+                className={cn("flex-col h-auto py-3 gap-1", isWaitingForRoll && "animate-pulse")}
+              >
+                <Dice6 className="size-5" />
+                <span className="text-[11px]">Dice</span>
+              </Button>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
+                  setShowAgeVerification(true)
+                } else {
+                  setNsfwMode(!nsfwMode)
+                }
+              }}
+              className={cn("w-full", nsfwMode && "bg-destructive/20 border-destructive text-destructive")}
+            >
+              {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
+            </Button>
+          </div>
+        </TabsContent>
+      </div>
+    </Tabs>
+  )
+}
+
 interface GameBoardProps {
   session: GameSession
   currentPlayer: Player
@@ -229,7 +393,7 @@ export function GameBoard({
         return mergedEvents
       })
       setInventory(updatedInventory)
-    } catch (err) {
+    } catch {
       // silent fail — next poll will retry
     }
   }
@@ -262,7 +426,7 @@ export function GameBoard({
         setPendingDiceRoll(null)
         setIsWaitingForRoll(false)
         await loadGameData()
-      } catch (err) {
+      } catch {
         setError("Failed to process roll")
       } finally {
         setIsSending(false)
@@ -313,145 +477,8 @@ export function GameBoard({
   const playerSpells = currentPlayer.spells || []
   const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
 
-  // ─────────────────────────────────────────────
-  // Dice Panel (shared between desktop + mobile)
-  // ─────────────────────────────────────────────
-  const DicePanelContent = () => (
-    <div className="flex-1 overflow-auto">
-      {pendingDiceRoll && (
-        <div className="p-3 bg-destructive/10 border-b border-destructive/30">
-          <div className="text-destructive font-bold text-sm mb-1 flex items-center gap-2">
-            <AlertCircle className="size-4" />
-            Roll Required!
-          </div>
-          <div className="text-foreground text-xs space-y-1">
-            <div>
-              <span className="text-muted-foreground">Roll:</span>{" "}
-              <span className="font-mono">{pendingDiceRoll.dice}</span>
-              {pendingDiceRoll.modifier !== 0 && (
-                <span className="text-primary">
-                  {pendingDiceRoll.modifier > 0 ? "+" : ""}
-                  {pendingDiceRoll.modifier}
-                </span>
-              )}
-            </div>
-            <div>
-              <span className="text-muted-foreground">For:</span> {pendingDiceRoll.purpose}
-            </div>
-            {pendingDiceRoll.dc && (
-              <div>
-                <span className="text-muted-foreground">DC:</span> {pendingDiceRoll.dc}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      <div className="p-3">
-        <DiceRoller
-          sessionId={initialSession.id}
-          playerToken={currentPlayerToken}
-          onRoll={handleDiceRoll}
-        />
-      </div>
-    </div>
-  )
-
-  // ─────────────────────────────────────────────
-  // Mobile Character Drawer Tabs
-  // ─────────────────────────────────────────────
-  const MobileDrawerContent = () => (
-    <Tabs
-      value={mobileDrawerTab}
-      onValueChange={(v) => setMobileDrawerTab(v as typeof mobileDrawerTab)}
-      className="flex flex-col h-full"
-    >
-      <TabsList className="w-full rounded-none border-b border-border h-11 shrink-0">
-        <TabsTrigger value="character" className="flex-1 gap-1.5 text-xs">
-          <User className="size-3.5" />
-          <span className="hidden xs:inline">Character</span>
-        </TabsTrigger>
-        <TabsTrigger value="inventory" className="flex-1 gap-1.5 text-xs">
-          <Package className="size-3.5" />
-          <span className="hidden xs:inline">Items</span>
-        </TabsTrigger>
-        <TabsTrigger value="party" className="flex-1 gap-1.5 text-xs" disabled={allPlayers.length <= 1}>
-          <Users className="size-3.5" />
-          <span className="hidden xs:inline">Party</span>
-        </TabsTrigger>
-        <TabsTrigger value="tools" className="flex-1 gap-1.5 text-xs">
-          <Dice6 className="size-3.5" />
-          <span className="hidden xs:inline">Tools</span>
-        </TabsTrigger>
-      </TabsList>
-
-      <div className="flex-1 overflow-auto">
-        <TabsContent value="character" className="m-0 p-3">
-          <CharacterPanel player={currentPlayer} />
-        </TabsContent>
-        <TabsContent value="inventory" className="m-0 p-3">
-          <InventoryPanel items={inventory} gold={currentPlayer.gold} />
-        </TabsContent>
-        <TabsContent value="party" className="m-0 p-3">
-          {allPlayers.length > 1 && (
-            <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
-          )}
-        </TabsContent>
-        <TabsContent value="tools" className="m-0">
-          <div className="p-3 space-y-3">
-            {/* Tool Buttons */}
-            <div className="grid grid-cols-3 gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setRightPanelContent("map"); setMobileDrawerOpen(false) }}
-                className="flex-col h-auto py-3 gap-1"
-              >
-                <Map className="size-5" />
-                <span className="text-[11px]">Map</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
-                className="flex-col h-auto py-3 gap-1"
-                disabled={playerSpells.length === 0}
-              >
-                <BookOpen className="size-5" />
-                <span className="text-[11px]">Spells</span>
-              </Button>
-              <Button
-                variant={isWaitingForRoll ? "destructive" : "outline"}
-                size="sm"
-                onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
-                className={cn("flex-col h-auto py-3 gap-1", isWaitingForRoll && "animate-pulse")}
-              >
-                <Dice6 className="size-5" />
-                <span className="text-[11px]">Dice</span>
-              </Button>
-            </div>
-            {/* NSFW Toggle */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
-                  setShowAgeVerification(true)
-                } else {
-                  setNsfwMode(!nsfwMode)
-                }
-              }}
-              className={cn(
-                "w-full",
-                nsfwMode && "bg-destructive/20 border-destructive text-destructive",
-              )}
-            >
-              {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
-            </Button>
-          </div>
-        </TabsContent>
-      </div>
-    </Tabs>
-  )
+  // DicePanelContent and MobileDrawerContent are defined as module-level
+  // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
 
   return (
     <div className="flex h-dvh bg-background overflow-hidden">
@@ -763,7 +790,7 @@ export function GameBoard({
 
       {/* ══════════════════════════════════════
           DESKTOP RIGHT PANEL
-         ══════════════════════════════════════ */}
+         ═════════════════════════════════���════ */}
       {rightPanelContent && (
         <aside className="hidden md:flex w-80 border-l border-border bg-card flex-col animate-in slide-in-from-right duration-200 shrink-0">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
@@ -789,7 +816,14 @@ export function GameBoard({
             </Button>
           </div>
 
-          {rightPanelContent === "dice" && <DicePanelContent />}
+          {rightPanelContent === "dice" && (
+            <DicePanelContent
+              pendingDiceRoll={pendingDiceRoll}
+              sessionId={initialSession.id}
+              playerToken={currentPlayerToken}
+              onRoll={handleDiceRoll}
+            />
+          )}
           {rightPanelContent === "map" && (
             <WorldMap
               currentLocation={currentPlayer.location}
@@ -819,7 +853,20 @@ export function GameBoard({
       <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DrawerContent className="h-[75dvh] flex flex-col">
           <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
-          <MobileDrawerContent />
+          <MobileDrawerContent
+            mobileDrawerTab={mobileDrawerTab}
+            setMobileDrawerTab={setMobileDrawerTab}
+            currentPlayer={currentPlayer}
+            inventory={inventory}
+            allPlayers={allPlayers}
+            playerSpells={playerSpells}
+            isWaitingForRoll={isWaitingForRoll}
+            nsfwMode={nsfwMode}
+            setNsfwMode={setNsfwMode}
+            setRightPanelContent={setRightPanelContent}
+            setMobileDrawerOpen={setMobileDrawerOpen}
+            setShowAgeVerification={setShowAgeVerification}
+          />
         </DrawerContent>
       </Drawer>
 
@@ -850,7 +897,14 @@ export function GameBoard({
             </Button>
           </div>
           <div className="flex-1 overflow-auto">
-            {rightPanelContent === "dice" && <DicePanelContent />}
+            {rightPanelContent === "dice" && (
+              <DicePanelContent
+                pendingDiceRoll={pendingDiceRoll}
+                sessionId={initialSession.id}
+                playerToken={currentPlayerToken}
+                onRoll={handleDiceRoll}
+              />
+            )}
             {rightPanelContent === "map" && (
               <WorldMap
                 currentLocation={currentPlayer.location}

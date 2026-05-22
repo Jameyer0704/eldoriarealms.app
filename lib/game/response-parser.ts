@@ -96,13 +96,21 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   return parsed
 }
 
+interface PlayerSnapshot {
+  hit_points: number
+  max_hit_points: number
+  gold: number
+  experience_points: number
+  level: number
+  inventory_notes?: string | null
+}
+
 /** Apply parsed state changes to player */
 export async function applyStateChanges(
-  player: any,
+  player: PlayerSnapshot,
   parsed: ParsedDMResponse,
-  db: any
-) {
-  const updates: Record<string, any> = {}
+): Promise<Record<string, number | string>> {
+  const updates: Record<string, number | string> = {}
 
   if (parsed.damageTaken > 0) {
     updates.hit_points = Math.max(0, player.hit_points - parsed.damageTaken)

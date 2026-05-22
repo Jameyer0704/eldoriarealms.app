@@ -67,20 +67,12 @@ export const rollRequestSchema = z.object({
 
 export type RollRequest = z.infer<typeof rollRequestSchema>
 
-// Cryptographically secure random number (server-side)
+// Cryptographically secure random number (works server-side and client-side)
 function secureRandom(): number {
-  if (typeof window === "undefined") {
-    // Server-side: use crypto
-    const crypto = require("crypto")
-    const array = new Uint32Array(1)
-    crypto.getRandomValues(array)
-    return array[0] / (0xffffffff + 1)
-  } else {
-    // Client-side: use Web Crypto API
-    const array = new Uint32Array(1)
-    window.crypto.getRandomValues(array)
-    return array[0] / (0xffffffff + 1)
-  }
+  const array = new Uint32Array(1)
+  // globalThis.crypto is available in Node 19+ and all modern browsers
+  globalThis.crypto.getRandomValues(array)
+  return array[0] / (0xffffffff + 1)
 }
 
 // Generate unique roll ID
