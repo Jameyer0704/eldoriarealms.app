@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createGameSession, getGameSessions, joinGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles } from "lucide-react"
+import { Users, Swords, User, Sparkles, History, X } from "lucide-react"
+import { getAllStoredSessions, clearSession, type StoredSession } from "@/lib/storage"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -18,10 +19,16 @@ interface GameLobbyProps {
 export function GameLobby({ initialSessions }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
+  const [storedSessions, setStoredSessions] = useState<StoredSession[]>([])
   const [newGameName, setNewGameName] = useState("")
   const [playerName, setPlayerName] = useState("")
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
+
+  // Load stored sessions on mount
+  useEffect(() => {
+    setStoredSessions(getAllStoredSessions())
+  }, [])
 
   const gameUrl = (sessionId: string, player: { id: string; player_token?: string | null }) => {
     if (!player.player_token) {
@@ -110,6 +117,58 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
 
       {/* Content */}
       <div className="container px-4 py-10 mx-auto max-w-6xl relative z-10">
+        {/* Resume Game Card - Only show if there are stored sessions */}
+        {storedSessions.length > 0 && (
+          <Card className="mb-8 border-emerald-500/30 bg-card/95 backdrop-blur">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <History className="w-6 h-6 text-emerald-500" />
+                <h2 className="text-2xl font-semibold leading-none">Resume Adventure</h2>
+              </div>
+              <CardDescription>Continue where you left off</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {storedSessions.map((stored) => (
+                  <div 
+                    key={stored.sessionId} 
+                    className="flex items-center justify-between p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors"
+                  >
+                    <div>
+                      <div className="font-medium">
+                        {stored.characterName || "Unnamed Hero"}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Last played {new Date(stored.timestamp).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-emerald-600 hover:bg-emerald-700"
+                        onClick={() => router.push(`/game/${stored.sessionId}?token=${stored.playerToken}`)}
+                      >
+                        Resume
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-muted-foreground hover:text-destructive"
+                        onClick={() => {
+                          clearSession(stored.sessionId)
+                          setStoredSessions(getAllStoredSessions())
+                        }}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Single Player Card */}
         <Card className="mb-8 border-amber-500/30 bg-card/95 backdrop-blur">
           <CardHeader>

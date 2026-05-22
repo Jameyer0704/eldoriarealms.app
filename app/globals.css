@@ -3,75 +3,95 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* D&D Dark Fantasy Theme - Always dark mode */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Base colors - Dark stone/slate foundation */
+  --background: oklch(0.12 0.01 240);
+  --foreground: oklch(0.93 0.01 90);
+  
+  /* Card surfaces - Slightly elevated dark surfaces */
+  --card: oklch(0.15 0.01 240);
+  --card-foreground: oklch(0.93 0.01 90);
+  
+  /* Popover - For dropdowns and menus */
+  --popover: oklch(0.17 0.01 240);
+  --popover-foreground: oklch(0.93 0.01 90);
+  
+  /* Primary - Amber/gold accent for fantasy feel */
+  --primary: oklch(0.75 0.15 75);
+  --primary-foreground: oklch(0.15 0.01 240);
+  
+  /* Secondary - Muted stone for secondary actions */
+  --secondary: oklch(0.25 0.01 240);
+  --secondary-foreground: oklch(0.85 0.01 90);
+  
+  /* Muted - For subtle text and backgrounds */
+  --muted: oklch(0.22 0.01 240);
+  --muted-foreground: oklch(0.60 0.01 90);
+  
+  /* Accent - Emerald for success/positive states */
+  --accent: oklch(0.65 0.15 160);
+  --accent-foreground: oklch(0.15 0.01 240);
+  
+  /* Destructive - Red for danger/damage */
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.95 0.01 90);
+  
+  /* Borders and inputs */
+  --border: oklch(0.28 0.01 240);
+  --input: oklch(0.20 0.01 240);
+  --ring: oklch(0.75 0.15 75);
+  
+  /* Chart colors - Fantasy themed */
+  --chart-1: oklch(0.75 0.15 75);   /* Gold/Amber */
+  --chart-2: oklch(0.65 0.15 160);  /* Emerald */
+  --chart-3: oklch(0.60 0.18 280);  /* Purple/Magic */
+  --chart-4: oklch(0.55 0.2 25);    /* Red/Danger */
+  --chart-5: oklch(0.60 0.15 220);  /* Blue/Ice */
+  
+  /* Border radius */
+  --radius: 0.5rem;
+  
+  /* Sidebar - Darker variant */
+  --sidebar: oklch(0.10 0.01 240);
+  --sidebar-foreground: oklch(0.90 0.01 90);
+  --sidebar-primary: oklch(0.75 0.15 75);
+  --sidebar-primary-foreground: oklch(0.15 0.01 240);
+  --sidebar-accent: oklch(0.20 0.01 240);
+  --sidebar-accent-foreground: oklch(0.90 0.01 90);
+  --sidebar-border: oklch(0.25 0.01 240);
+  --sidebar-ring: oklch(0.75 0.15 75);
 }
 
+/* Light mode overrides - Keep same as dark for consistency */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --background: oklch(0.12 0.01 240);
+  --foreground: oklch(0.93 0.01 90);
+  --card: oklch(0.15 0.01 240);
+  --card-foreground: oklch(0.93 0.01 90);
+  --popover: oklch(0.17 0.01 240);
+  --popover-foreground: oklch(0.93 0.01 90);
+  --primary: oklch(0.75 0.15 75);
+  --primary-foreground: oklch(0.15 0.01 240);
+  --secondary: oklch(0.25 0.01 240);
+  --secondary-foreground: oklch(0.85 0.01 90);
+  --muted: oklch(0.22 0.01 240);
+  --muted-foreground: oklch(0.60 0.01 90);
+  --accent: oklch(0.65 0.15 160);
+  --accent-foreground: oklch(0.15 0.01 240);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.95 0.01 90);
+  --border: oklch(0.28 0.01 240);
+  --input: oklch(0.20 0.01 240);
+  --ring: oklch(0.75 0.15 75);
+  --sidebar: oklch(0.10 0.01 240);
+  --sidebar-foreground: oklch(0.90 0.01 90);
+  --sidebar-primary: oklch(0.75 0.15 75);
+  --sidebar-primary-foreground: oklch(0.15 0.01 240);
+  --sidebar-accent: oklch(0.20 0.01 240);
+  --sidebar-accent-foreground: oklch(0.90 0.01 90);
+  --sidebar-border: oklch(0.25 0.01 240);
+  --sidebar-ring: oklch(0.75 0.15 75);
 }
 
 @theme inline {
@@ -122,18 +142,100 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Scrollbar styling for dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: oklch(0.15 0.01 240);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.30 0.01 240);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.40 0.01 240);
+  }
 
-  /* Added custom animations for hero section */
+  /* Custom animations */
   @keyframes spin-slow {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px oklch(0.75 0.15 75 / 0.3); }
+    50% { box-shadow: 0 0 20px oklch(0.75 0.15 75 / 0.6); }
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
   }
 
   .animate-spin-slow {
     animation: spin-slow 20s linear infinite;
   }
+  
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  .animate-shake {
+    animation: shake 0.3s ease-in-out;
+  }
+}
+
+/* Narration text styling */
+.narration-text {
+  @apply text-foreground leading-relaxed;
+}
+
+.narration-text p {
+  @apply mb-4 last:mb-0;
+}
+
+.narration-text strong {
+  @apply text-primary font-semibold;
+}
+
+.narration-text em {
+  @apply text-muted-foreground italic;
+}
+
+/* Combat highlight */
+.combat-active {
+  @apply border-destructive/50 bg-destructive/5;
+}
+
+/* HP bar color utilities */
+.hp-critical {
+  --tw-gradient-from: oklch(0.55 0.2 25);
+  --tw-gradient-to: oklch(0.45 0.2 25);
+}
+
+.hp-low {
+  --tw-gradient-from: oklch(0.70 0.15 75);
+  --tw-gradient-to: oklch(0.60 0.15 75);
+}
+
+.hp-healthy {
+  --tw-gradient-from: oklch(0.65 0.15 160);
+  --tw-gradient-to: oklch(0.55 0.15 160);
 }
