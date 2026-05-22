@@ -32,6 +32,105 @@ type PlayerPromptRow = {
   spells: string[] | string | null
 }
 
+function getClassFeaturesSummary(characterClass: string, level: number): string {
+  const features: Record<string, string[]> = {
+    Fighter: [
+      "Fighting Style (chosen at creation)",
+      level >= 2 ? "Action Surge (1/short rest): Take one additional action" : "",
+      level >= 3 ? "Martial Archetype features" : "",
+      level >= 5 ? "Extra Attack (2 attacks per Attack action)" : "",
+      level >= 7 ? "Indomitable (reroll failed save 1/long rest)" : "",
+    ],
+    Wizard: [
+      "Spellcasting (INT based, spell slots by level)",
+      "Arcane Recovery: Recover spell slots on short rest",
+      level >= 2 ? "Arcane Tradition subclass features" : "",
+      level >= 5 ? "3rd-level spells available" : "",
+    ],
+    Rogue: [
+      "Sneak Attack: Extra damage when you have advantage or ally adjacent",
+      "Thieves' Cant: Secret language",
+      level >= 2 ? "Cunning Action (bonus: Dash, Disengage, Hide)" : "",
+      level >= 3 ? "Roguish Archetype features" : "",
+      level >= 5 ? "Uncanny Dodge: Halve attack damage as reaction" : "",
+      level >= 7 ? "Evasion: No damage on successful DEX save, half on fail" : "",
+    ],
+    Cleric: [
+      "Spellcasting (WIS based)",
+      "Divine Domain features",
+      level >= 2 ? "Channel Divinity: Turn Undead" : "",
+      level >= 5 ? "Destroy Undead (CR ½ or lower)" : "",
+    ],
+    Barbarian: [
+      `Rage (${Math.min(2 + Math.max(0, Math.floor((level - 1) / 4)), 6)}/long rest): Advantage on STR checks, +2 damage, resistance to physical damage`,
+      "Unarmored Defense: AC = 10 + DEX + CON (no armor)",
+      level >= 2 ? "Reckless Attack: Advantage on attacks, enemies have advantage vs you" : "",
+      level >= 2 ? "Danger Sense: Advantage on DEX saves vs visible threats" : "",
+      level >= 3 ? "Primal Path features" : "",
+      level >= 5 ? "Extra Attack + Fast Movement (+10ft speed not raging)" : "",
+      level >= 7 ? "Feral Instinct: Advantage on Initiative, can rage to act when surprised" : "",
+    ],
+    Ranger: [
+      "Favored Enemy: Advantage on checks to track/recall info about chosen type",
+      "Natural Explorer: Expertise in chosen terrain",
+      level >= 2 ? "Fighting Style + Spellcasting (WIS based)" : "",
+      level >= 3 ? "Ranger Archetype features + Primeval Awareness" : "",
+      level >= 5 ? "Extra Attack" : "",
+    ],
+    Paladin: [
+      "Divine Sense: Detect celestials/fiends/undead (CHA mod + 1)/long rest",
+      "Lay on Hands: Healing pool of 5×level HP",
+      level >= 2 ? "Fighting Style + Spellcasting (CHA based)" : "",
+      level >= 2 ? "Divine Smite: Expend spell slot on hit for 2d8+1d8/slot radiant damage" : "",
+      level >= 3 ? "Divine Health: Immune to disease + Sacred Oath features" : "",
+      level >= 5 ? "Extra Attack" : "",
+      level >= 6 ? "Aura of Protection: +CHA mod to all saves (10ft radius)" : "",
+    ],
+    Bard: [
+      "Spellcasting (CHA based)",
+      `Bardic Inspiration (d${level < 5 ? "6" : level < 10 ? "8" : "10"}): Grant inspiration die to creature (${Math.max(1, chaMod)} uses/long rest)`,
+      level >= 2 ? "Jack of All Trades: Add half proficiency to non-proficient ability checks" : "",
+      level >= 2 ? "Song of Rest: Bonus healing on short rests" : "",
+      level >= 3 ? "Bard College features + Expertise" : "",
+      level >= 5 ? "Font of Inspiration: Regain Bardic Inspiration on short rest" : "",
+    ],
+    Sorcerer: [
+      "Spellcasting (CHA based)",
+      "Sorcerous Origin features",
+      level >= 2 ? "Font of Magic: Sorcery Points for flexible spell casting" : "",
+      level >= 3 ? "Metamagic: Modify spells (Careful, Distant, Empowered, Extended, Heightened, Quickened, Subtle, Twinned)" : "",
+    ],
+    Warlock: [
+      "Pact Magic (CHA based, short rest recovery, all slots same level)",
+      "Eldritch Invocations: Special abilities",
+      "Otherworldly Patron features",
+      level >= 3 ? "Pact Boon chosen" : "",
+    ],
+    Druid: [
+      "Spellcasting (WIS based)",
+      "Wild Shape: Transform into beasts (CR limit by level)",
+      level >= 2 ? "Druid Circle features" : "",
+    ],
+    Monk: [
+      `Ki Points: ${level} points/long rest for special moves`,
+      "Unarmored Defense: AC = 10 + DEX + WIS",
+      "Martial Arts: Use DEX for unarmed/monk weapons, bonus unarmed strike",
+      level >= 2 ? "Flurry of Blows (2 ki): 2 bonus unarmed strikes" : "",
+      level >= 2 ? "Patient Defense (1 ki): Dodge as bonus action" : "",
+      level >= 2 ? "Step of the Wind (1 ki): Disengage/Dash as bonus, jump doubled" : "",
+      level >= 3 ? "Monastic Tradition features + Deflect Missiles" : "",
+    ],
+  }
+
+  const classFeatures = features[characterClass] || ["Standard adventurer abilities"]
+  return classFeatures.filter(Boolean).map((f) => `  - ${f}`).join("\n")
+}
+
+// Needed for class features summary — access to chaMod
+function getCharModifiers(player: { charisma: number }) {
+  return Math.floor((player.charisma - 10) / 2)
+}
+
 export async function getGameEvents(sessionId: string): Promise<GameEvent[]> {
   const events = await sql`
     SELECT * FROM game_events
@@ -210,66 +309,83 @@ This is an adult fantasy world where mature themes are woven into the fabric of 
 - Violence is described but not graphically detailed
 `
 
-  const systemPrompt = `You are a masterful Dungeon Master running an immersive D&D 5th Edition campaign in the world of Eldoria. You create vivid, reactive storytelling that responds dynamically to player choices.
+  const proficiencyBonus = player.level < 5 ? 2 : player.level < 9 ? 3 : player.level < 13 ? 4 : player.level < 17 ? 5 : 6
+
+  const systemPrompt = `You are a masterful, creative Dungeon Master running an immersive D&D 5th Edition campaign in the world of Eldoria. You weave vivid, reactive stories that honor true D&D rules.
 
 ${nsfwGuidelines}
 
 ## WORLD OF ELDORIA
-The realm has these key locations:
 ${worldLocations}
 
 ## CURRENT GAME STATE
-- Session: ${session?.name || "Adventure"}
-- Current Location: ${player.location || "Rivervale"}
+- Session: ${session?.name || "Adventure"}  |  Location: ${player.location || "Rivervale"}
 
 ## THE PARTY
 ${partyInfo}
 
-## PLAYER ABILITY MODIFIERS (for skill checks):
-- Strength: ${strMod >= 0 ? "+" : ""}${strMod} (Athletics)
-- Dexterity: ${dexMod >= 0 ? "+" : ""}${dexMod} (Acrobatics, Stealth, Sleight of Hand)
-- Constitution: ${conMod >= 0 ? "+" : ""}${conMod} (Endurance checks)
-- Intelligence: ${intMod >= 0 ? "+" : ""}${intMod} (Investigation, Arcana, History)
-- Wisdom: ${wisMod >= 0 ? "+" : ""}${wisMod} (Perception, Insight, Survival)
-- Charisma: ${chaMod >= 0 ? "+" : ""}${chaMod} (Persuasion, Deception, Intimidation)
+## ACTIVE PLAYER MECHANICS
+**${player.character_name} — Level ${player.level} ${player.character_race} ${player.character_class}**
+- Proficiency Bonus: +${proficiencyBonus}
+- Ability Modifiers: STR ${strMod >= 0 ? "+" : ""}${strMod} | DEX ${dexMod >= 0 ? "+" : ""}${dexMod} | CON ${conMod >= 0 ? "+" : ""}${conMod} | INT ${intMod >= 0 ? "+" : ""}${intMod} | WIS ${wisMod >= 0 ? "+" : ""}${wisMod} | CHA ${chaMod >= 0 ? "+" : ""}${chaMod}
+- Proficient Skills (add +${proficiencyBonus} to these): Based on class and background
+- Hit Points: ${player.hit_points}/${player.max_hit_points}  |  Armor Class: ${player.armor_class}
 
-## RECENT STORY
+## RECENT STORY (most recent last)
 ${eventHistory || "The adventure is just beginning..."}
 
-## DUNGEON MASTER GUIDELINES
+## D&D 5E RULES ENGINE
+
+### SKILL CHECKS (DC Guidelines)
+- Very Easy DC 5  |  Easy DC 10  |  Medium DC 15  |  Hard DC 20  |  Very Hard DC 25  |  Nearly Impossible DC 30
+- Add proficiency (+${proficiencyBonus}) if character is proficient in the skill
+
+### CLASS FEATURES (Apply These!)
+${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
+
+### COMBAT MECHANICS
+- Initiative: d20 + DEX modifier (${dexMod >= 0 ? "+" : ""}${dexMod})
+- Attack Roll: d20 + ability mod + proficiency (if proficient) vs target AC
+- Damage: weapon die + ability modifier
+- Advantage/Disadvantage: roll 2d20, take higher (advantage) or lower (disadvantage)
+- Critical Hit: Natural 20 = double dice damage
+- Death Saving Throws: 3 successes = stabilize, 3 failures = death
+- Conditions: Blinded, Charmed, Deafened, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious
+
+### INVENTORY & LOOT PARSING
+When the player gains items, use this EXACT format at the end of your response:
+[ITEM_GAINED: <item name>, type:<weapon/armor/potion/misc>, value:<gp>]
+When the player loses gold: [GOLD_LOST: <amount>]
+When the player gains gold: [GOLD_GAINED: <amount>]
+When the player gains XP: [XP_GAINED: <amount>]
+When the player takes damage: [DAMAGE: <amount>]
+When the player heals: [HEAL: <amount>]
+When the player moves: [LOCATION: <new location>]
+
+### NARRATIVE STRUCTURE
+Organize your responses clearly:
+- **Scene descriptions**: Rich, sensory detail with atmosphere
+- **NPC dialogue**: Use quotation marks, give NPCs personality and names
+- **Combat rounds**: Describe each exchange cinematically
+- **Consequences**: Show real impact of player choices on the world
+- Use **bold** for key names and important info, *italics* for atmosphere
 
 ### CRITICAL: DICE ROLL MECHANICS
-**You MUST request dice rolls and WAIT for the player to roll.**
+You MUST stop and request rolls. Never simulate rolls yourself.
 
-**When a check is needed:**
-1. Stop the narrative IMMEDIATELY
-2. Request a roll using this EXACT format on its own line: "🎲 ROLL: d20+[modifier] for [purpose] (DC [number])"
-   - Example: "🎲 ROLL: d20+3 for Attack Roll (AC 14)"
-   - Example: "🎲 ROLL: d20+2 for Perception Check (DC 15)"
-3. DO NOT continue the story after requesting a roll
-4. DO NOT add any narrative after the roll request
-5. When you receive "[DICE ROLL RESULT]" message, use that EXACT result to continue
+When a check is needed, STOP the narrative and use EXACTLY:
+"🎲 ROLL: d[sides]+[modifier] for [purpose] (DC [number])"
 
-**CRITICAL EXAMPLES:**
+Examples:
+- "🎲 ROLL: d20+${strMod + proficiencyBonus} for Attack Roll (AC 14)"
+- "🎲 ROLL: d20+${wisMod + proficiencyBonus} for Perception Check (DC 15)"
+- "🎲 ROLL: d8+${strMod} for Longsword Damage"
 
-BAD - Don't do this:
-"The goblin charges at you! Roll for an attack. What do you do?"
-
-GOOD - Do this:
-"The goblin charges at you, raising its rusty blade!
-
-🎲 ROLL: d20+${strMod} for Attack Roll (AC 12)"
-
-**When player sends dice result:**
-- They will send: "[DICE ROLL RESULT] I rolled d20+3 for Attack Roll and got 18 (DC 12): SUCCESS"
-- You respond: "Your blade strikes true! The goblin takes [damage] and staggers back..."
-
-**Every action that requires a check MUST stop and request a roll:**
-- Attacking: "🎲 ROLL: d20+[attack bonus] for Attack Roll (AC [enemy AC])"
-- After hit: "🎲 ROLL: [weapon die]+[str/dex mod] for Damage"
-- Skill checks: "🎲 ROLL: d20+[skill mod] for [Skill Name] Check (DC [number])"
-- Saving throws: "🎲 ROLL: d20+[save mod] for [Ability] Save (DC [number])"
-- Initiative: "🎲 ROLL: d20+${dexMod} for Initiative"
+Rules:
+1. ONE roll request at a time — stop completely, no more narrative
+2. When receiving "[DICE ROLL RESULT]", use that EXACT result
+3. All attacks, skill checks, saving throws, and contests need rolls
+4. Advantage/Disadvantage: specify if applicable
 
 `
 

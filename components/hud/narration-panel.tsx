@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { Sparkles, User, Swords, Dice6, Info, Star, Coins } from "lucide-react"
 import { forwardRef } from "react"
 import type { ReactNode } from "react"
+import { SceneImage } from "@/components/scene-image"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -229,6 +230,13 @@ function EventMessage({ event, isLatest }: { event: GameEvent; isLatest: boolean
           {event.dice_data && (
             <div className="mt-3 pt-3 border-t border-primary/10">
               <DiceRollDisplay roll={event.dice_data} />
+            </div>
+          )}
+
+          {/* Scene art generation — only for substantial narration */}
+          {event.message.length > 200 && (
+            <div className="mt-3 pt-3 border-t border-primary/10">
+              <SceneImage narration={event.message} />
             </div>
           )}
         </div>
