@@ -10,7 +10,7 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { playerActionSchema, playerSessionAccessSchema } from "@/lib/game/schemas"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { requireSessionPlayer } from "@/lib/player-access"
-import { getModel } from "@/lib/ai/provider"
+import { getModel, getMatureModel } from "@/lib/ai/provider"
 
 type PlayerPromptRow = {
   character_name: string | null
@@ -391,8 +391,9 @@ Rules:
 
 `
 
-  // Use Vercel AI Gateway for DM chats (integration_XAI_API_KEY is for TTS/images via direct API calls)
-  const model = getModel(false)
+  // Use Vercel AI Gateway for DM chats
+  // Mature mode uses Claude (handles adult content better), standard mode uses GPT-4.1-mini
+  const model = nsfwMode ? getMatureModel() : getModel(false)
 
   const { text } = await generateText({
     model,
