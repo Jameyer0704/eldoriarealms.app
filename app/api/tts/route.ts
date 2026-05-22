@@ -1,11 +1,11 @@
-import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { getXAIServicesKey, XAI_ENDPOINTS, XAI_TTS_VOICES } from "@/lib/ai/provider"
 
 export const maxDuration = 30
 
 interface TTSRequest {
   text: string
-  voice?: "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer"
-  speed?: number // 0.25 to 4.0
+  voice?: "eve" | "ara" | "rex" | "sal" | "leo" // xAI voice IDs
+  speed?: number // 0.7 to 1.5
 }
 
 /**
@@ -14,19 +14,20 @@ interface TTSRequest {
  */
 export async function POST(req: Request) {
   try {
-    const { text, voice = "onyx", speed = 1.0 }: TTSRequest = await req.json()
+    const { text, voice = "rex", speed = 1.0 }: TTSRequest = await req.json()
 
     if (!text || text.length === 0) {
       return Response.json({ error: "No text provided" }, { status: 400 })
     }
 
-    // Limit text length for TTS (most services have limits)
-    const truncatedText = text.slice(0, 4096)
+    // Limit text length for TTS (xAI max is 15,000 characters)
+    const truncatedText = text.slice(0, 15000)
     const xaiServicesKey = getXAIServicesKey()
 
     // Try xAI TTS first if configured with XAI_API_KEY
     if (xaiServicesKey) {
       try {
+        console.log("[v0] Calling xAI TTS API:", XAI_ENDPOINTS.TTS)
         const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
           method: "POST",
           headers: {
@@ -34,15 +35,20 @@ export async function POST(req: Request) {
             Authorization: `Bearer ${xaiServicesKey}`,
           },
           body: JSON.stringify({
-            model: "grok-audio-tts",
-            input: truncatedText,
-            voice: voice,
-            speed: Math.max(0.25, Math.min(4.0, speed)),
-            response_format: "mp3",
+            text: truncatedText,
+            voice_id: voice, // xAI uses voice_id, not voice
+            language: "en",
+            speed: Math.max(0.7, Math.min(1.5, speed)),
+            output_format: {
+              codec: "mp3",
+              sample_rate: 24000,
+              bit_rate: 128000,
+            },
           }),
         })
 
         if (xaiResponse.ok) {
+          console.log("[v0] xAI TTS success")
           // Stream the audio directly
           return new Response(xaiResponse.body, {
             headers: {
@@ -53,11 +59,13 @@ export async function POST(req: Request) {
           })
         } else {
           const errorText = await xaiResponse.text()
-          console.warn("[TTS] xAI failed:", errorText)
+          console.warn("[TTS] xAI failed:", xaiResponse.status, errorText)
         }
       } catch (xaiError) {
         console.warn("[TTS] xAI error:", xaiError)
       }
+    } else {
+      console.warn("[TTS] XAI_API_KEY not configured")
     }
 
     // Fallback to OpenAI TTS via Gateway
@@ -69,6 +77,9 @@ export async function POST(req: Request) {
       )
     }
 
+    // Map xAI voice to OpenAI voice
+    const openaiVoice = voice === "rex" ? "onyx" : voice === "leo" ? "echo" : voice === "ara" ? "nova" : "alloy"
+
     const gatewayResponse = await fetch(
       "https://api.openai.com/v1/audio/speech",
       {
@@ -79,8 +90,8 @@ export async function POST(req: Request) {
         },
         body: JSON.stringify({
           model: "tts-1",
-          input: truncatedText,
-          voice: voice,
+          input: truncatedText.slice(0, 4096), // OpenAI limit is 4096
+          voice: openaiVoice,
           speed: Math.max(0.25, Math.min(4.0, speed)),
           response_format: "mp3",
         }),

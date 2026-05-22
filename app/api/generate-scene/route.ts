@@ -1,5 +1,5 @@
 import { generateText } from "ai"
-import { getModel, getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { getModel, getXAIServicesKey, XAI_ENDPOINTS, XAI_MODELS } from "@/lib/ai/provider"
 
 export const maxDuration = 60
 
@@ -16,7 +16,7 @@ interface ImageGenerationResponse {
 }
 
 /**
- * Generate a scene image using xAI (primary with XAI_API_KEY) or DALL-E (fallback)
+ * Generate a scene image using xAI Grok Imagine (primary) or DALL-E (fallback)
  */
 export async function POST(req: Request) {
   try {
@@ -39,10 +39,11 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       maxOutputTokens: 150,
     })
 
-    // Try xAI image generation first if configured with XAI_API_KEY
+    // Try xAI Grok Imagine first if configured with XAI_API_KEY
     const xaiServicesKey = getXAIServicesKey()
     if (xaiServicesKey) {
       try {
+        console.log("[v0] Calling xAI Grok Imagine API:", XAI_ENDPOINTS.IMAGES)
         const xaiResponse = await fetch(XAI_ENDPOINTS.IMAGES, {
           method: "POST",
           headers: {
@@ -50,19 +51,20 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
             Authorization: `Bearer ${xaiServicesKey}`,
           },
           body: JSON.stringify({
-            model: "grok-vision",
+            model: XAI_MODELS.IMAGE, // "grok-imagine-image-quality"
             prompt: `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`,
             n: 1,
-            size: "1024x1024",
-            quality: "standard",
+            aspect_ratio: "1:1",
           }),
         })
 
         if (xaiResponse.ok) {
           const xaiData = await xaiResponse.json()
+          console.log("[v0] xAI image response:", JSON.stringify(xaiData).slice(0, 200))
           const imageUrl = xaiData?.data?.[0]?.url
 
           if (imageUrl) {
+            console.log("[v0] xAI image success, URL:", imageUrl.slice(0, 50))
             return Response.json({
               imageUrl,
               prompt: imagePrompt,
@@ -70,11 +72,13 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
           }
         } else {
           const errorText = await xaiResponse.text()
-          console.warn("[Image] xAI failed:", errorText)
+          console.warn("[Image] xAI failed:", xaiResponse.status, errorText)
         }
       } catch (xaiError) {
         console.warn("[Image] xAI error:", xaiError)
       }
+    } else {
+      console.warn("[Image] XAI_API_KEY not configured")
     }
 
     // Fallback to DALL-E via OpenAI API
