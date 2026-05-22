@@ -32,7 +32,8 @@ type PlayerPromptRow = {
   spells: string[] | string | null
 }
 
-function getClassFeaturesSummary(characterClass: string, level: number): string {
+function getClassFeaturesSummary(characterClass: string, level: number, chaMod?: number): string {
+  const chaBonus = chaMod ?? 0
   const features: Record<string, string[]> = {
     Fighter: [
       "Fighting Style (chosen at creation)",
@@ -88,7 +89,7 @@ function getClassFeaturesSummary(characterClass: string, level: number): string 
     ],
     Bard: [
       "Spellcasting (CHA based)",
-      `Bardic Inspiration (d${level < 5 ? "6" : level < 10 ? "8" : "10"}): Grant inspiration die to creature (${Math.max(1, chaMod)} uses/long rest)`,
+      `Bardic Inspiration (d${level < 5 ? "6" : level < 10 ? "8" : "10"}): Grant inspiration die to creature (${Math.max(1, chaBonus)} uses/long rest)`,
       level >= 2 ? "Jack of All Trades: Add half proficiency to non-proficient ability checks" : "",
       level >= 2 ? "Song of Rest: Bonus healing on short rests" : "",
       level >= 3 ? "Bard College features + Expertise" : "",

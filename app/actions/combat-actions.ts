@@ -1,6 +1,5 @@
 "use server"
 
-import { db } from "@/lib/db"
 import { rollInitiative, rollAttack, WEAPON_DAMAGE } from "@/lib/game/combat"
 import { roll as rollDice } from "@/lib/game/dice"
 import type { Enemy } from "@/lib/game/combat"
@@ -25,7 +24,7 @@ export async function startCombat(input: StartCombatInput) {
 
   // Create enemies
   const enemies: Enemy[] = input.enemyNames.map((name, idx) => {
-    const roll = rollDice({ expression: "1d8+2", rollType: "enemy_hp" })
+    const roll = rollDice({ expression: "1d8+2", rollType: "generic" })
     return {
       id: `enemy_${idx}`,
       name,
