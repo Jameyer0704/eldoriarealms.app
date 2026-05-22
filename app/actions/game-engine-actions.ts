@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache"
 import { generateText } from "ai"
 import { WORLD_LOCATIONS } from "@/lib/types"
 import { createHash } from "crypto"
-import { rollDiceExpression } from "@/lib/game/dice"
+import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { playerActionSchema, playerSessionAccessSchema } from "@/lib/game/schemas"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { requireSessionPlayer } from "@/lib/player-access"
@@ -458,16 +458,16 @@ export async function rollDice(
 ): Promise<DiceRoll> {
   const input = playerSessionAccessSchema.parse({ sessionId, playerToken })
   const player = await requireSessionPlayer(input.sessionId, input.playerToken)
-  const roll = rollDiceExpression(dice, modifier)
-  const success = dc !== undefined ? roll.total >= dc : undefined
-  const total = roll.total
-  const results = roll.results
+  const rollResult = rollDiceRoll({ expression: dice, rollType: "generic" })
+  const total = rollResult.total + modifier
+  const results = rollResult.dice.map((d) => d.value)
+  const success = dc !== undefined ? total >= dc : undefined
 
   const rollData: DiceRoll = {
     dice,
-    results: roll.results,
+    results,
     modifier,
-    total: roll.total,
+    total,
     purpose,
     success,
     dc,

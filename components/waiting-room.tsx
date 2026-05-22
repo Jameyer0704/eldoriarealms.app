@@ -56,8 +56,8 @@ export function WaitingRoom({
         characterRace: p.character_race || undefined,
         isReady: p.is_ready,
         level: p.level,
-        currentHp: p.current_hp,
-        maxHp: p.max_hp,
+        currentHp: p.hit_points,
+        maxHp: p.max_hit_points,
       }))
 
   // Auto-start for single player

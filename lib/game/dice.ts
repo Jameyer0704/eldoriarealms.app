@@ -277,6 +277,9 @@ export function rollAbilityScores(): { scores: number[]; rolls: DiceRollResult[]
 }
 
 /** Calculate ability modifier from ability score */
+/** @deprecated Use parseDiceExpression instead */
+export const rollDiceExpression = parseDiceExpression
+
 export function getAbilityModifier(score: number): number {
   return Math.floor((score - 10) / 2)
 }

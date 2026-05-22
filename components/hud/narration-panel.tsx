@@ -3,16 +3,11 @@
 import type { GameEvent, DiceRoll } from "@/lib/types"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-import { 
-  Sparkles, 
-  User, 
-  Swords, 
-  Dice6, 
-  Info,
-  ChevronRight,
-} from "lucide-react"
+import { Sparkles, User, Swords, Dice6, Info, Star, Coins } from "lucide-react"
 import { forwardRef } from "react"
+import type { ReactNode } from "react"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -20,101 +15,222 @@ interface NarrationPanelProps {
   className?: string
 }
 
-const EVENT_TYPE_CONFIG: Record<string, { icon: typeof Sparkles; color: string; label: string }> = {
-  narration: { icon: Sparkles, color: "text-primary", label: "Story" },
-  player_action: { icon: User, color: "text-chart-5", label: "Action" },
-  combat: { icon: Swords, color: "text-destructive", label: "Combat" },
-  dice_roll: { icon: Dice6, color: "text-chart-3", label: "Roll" },
-  system: { icon: Info, color: "text-muted-foreground", label: "System" },
+const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
+  narration: {
+    icon: Sparkles,
+    bgColor: "bg-primary/10",
+    borderColor: "border-primary/20",
+    label: "Dungeon Master",
+  },
+  player_action: {
+    icon: User,
+    bgColor: "bg-chart-5/10",
+    borderColor: "border-chart-5/20",
+    label: "Your Action",
+  },
+  combat: {
+    icon: Swords,
+    bgColor: "bg-destructive/10",
+    borderColor: "border-destructive/20",
+    label: "Combat",
+  },
+  dice_roll: {
+    icon: Dice6,
+    bgColor: "bg-chart-3/10",
+    borderColor: "border-chart-3/20",
+    label: "Dice Roll",
+  },
+  system: {
+    icon: Info,
+    bgColor: "bg-muted",
+    borderColor: "border-border",
+    label: "System",
+  },
+  loot: {
+    icon: Coins,
+    bgColor: "bg-primary/10",
+    borderColor: "border-primary/20",
+    label: "Loot",
+  },
+  level_up: {
+    icon: Star,
+    bgColor: "bg-accent/10",
+    borderColor: "border-accent/20",
+    label: "Level Up!",
+  },
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
   function NarrationPanel({ events, isLoading, className }, ref) {
     return (
       <ScrollArea className={cn("h-full", className)} ref={ref}>
-        <div className="space-y-4 p-4">
+        <div className="px-4 py-3 space-y-1">
           {events.length === 0 && !isLoading && (
-            <div className="text-center py-12">
-              <Sparkles className="w-10 h-10 mx-auto text-primary/50 mb-3" />
-              <p className="text-muted-foreground">Your adventure awaits...</p>
-              <p className="text-xs text-muted-foreground/70 mt-1">
-                The story will appear here
-              </p>
+            <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
+              <div className="size-14 rounded-full bg-primary/10 flex items-center justify-center">
+                <Sparkles className="size-6 text-primary/60" />
+              </div>
+              <p className="font-display text-lg text-foreground/60">Your adventure awaits...</p>
+              <p className="text-xs text-muted-foreground">The story will appear here as you play</p>
             </div>
           )}
 
-          {events.map((event, index) => (
-            <EventMessage 
-              key={event.id} 
-              event={event} 
-              isLatest={index === events.length - 1}
-            />
-          ))}
+          {events.map((event, index) => {
+            const prevEvent = events[index - 1]
+            const showDateDivider =
+              index === 0 ||
+              (prevEvent && new Date(event.created_at).toDateString() !== new Date(prevEvent.created_at).toDateString())
+
+            return (
+              <div key={event.id}>
+                {showDateDivider && (
+                  <div className="flex items-center gap-3 my-4">
+                    <Separator className="flex-1" />
+                    <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                      {new Date(event.created_at).toLocaleDateString([], {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                    <Separator className="flex-1" />
+                  </div>
+                )}
+                <EventMessage event={event} isLatest={index === events.length - 1} />
+              </div>
+            )
+          })}
 
           {isLoading && (
-            <div className="flex items-center gap-3 p-4 rounded-lg bg-muted/30 animate-pulse">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-primary animate-spin" />
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10 animate-pulse">
+              <div className="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                <Sparkles className="size-3.5 text-primary animate-spin" />
               </div>
-              <div className="flex-1">
-                <div className="h-4 bg-muted rounded w-3/4 mb-2" />
-                <div className="h-4 bg-muted rounded w-1/2" />
+              <div className="flex-1 space-y-2 pt-1">
+                <div className="h-3.5 bg-primary/10 rounded-full w-3/4" />
+                <div className="h-3.5 bg-primary/10 rounded-full w-full" />
+                <div className="h-3.5 bg-primary/10 rounded-full w-2/3" />
               </div>
             </div>
           )}
+          {/* Scroll anchor */}
+          <div className="h-2" />
         </div>
       </ScrollArea>
     )
-  }
+  },
 )
 
 function EventMessage({ event, isLatest }: { event: GameEvent; isLatest: boolean }) {
-  const config = EVENT_TYPE_CONFIG[event.event_type] || EVENT_TYPE_CONFIG.system
+  const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
-
-  // Parse message for special formatting
-  const formattedMessage = formatNarration(event.message)
+  const isNarration = event.event_type === "narration"
+  const isAction = event.event_type === "player_action"
+  const isSystem = event.event_type === "system"
+  const isLevelUp = event.message.toLowerCase().includes("level up") || event.message.toLowerCase().includes("reached level")
 
   return (
-    <div className={cn(
-      "group transition-colors rounded-lg",
-      isLatest && "animate-in fade-in slide-in-from-bottom duration-500",
-    )}>
-      {/* Event type indicator */}
-      <div className="flex items-center gap-2 mb-2">
+    <div
+      className={cn(
+        "group rounded-xl transition-all duration-300",
+        isLatest && "animate-in fade-in slide-in-from-bottom-2 duration-500",
+        isNarration && "my-3",
+        isAction && "my-2",
+        isSystem && "my-1",
+      )}
+    >
+      {/* Player action — compact inline style */}
+      {isAction && (
         <div className={cn(
-          "w-6 h-6 rounded-full flex items-center justify-center",
-          event.event_type === "narration" && "bg-primary/10",
-          event.event_type === "player_action" && "bg-chart-5/10",
-          event.event_type === "combat" && "bg-destructive/10",
-          event.event_type === "dice_roll" && "bg-chart-3/10",
-          event.event_type === "system" && "bg-muted",
+          "flex items-center gap-2.5 px-3 py-2 rounded-lg border",
+          config.bgColor,
+          config.borderColor,
         )}>
-          <Icon className={cn("w-3.5 h-3.5", config.color)} />
+          <div className="size-6 rounded-full bg-chart-5/20 flex items-center justify-center shrink-0">
+            <Icon className="size-3 text-chart-5" />
+          </div>
+          <p className="text-sm text-chart-5 italic leading-snug flex-1">{event.message}</p>
+          <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
         </div>
-        <Badge variant="outline" className="text-[9px] border-border">
-          {config.label}
-        </Badge>
-        <span className="text-[10px] text-muted-foreground ml-auto">
-          {formatTime(event.created_at)}
-        </span>
-      </div>
+      )}
 
-      {/* Message content */}
-      <div className={cn(
-        "pl-8 text-sm leading-relaxed",
-        event.event_type === "narration" && "text-foreground narration-text",
-        event.event_type === "player_action" && "text-chart-5 italic",
-        event.event_type === "combat" && "text-destructive font-medium",
-        event.event_type === "system" && "text-muted-foreground text-xs",
-      )}>
-        {formattedMessage}
-      </div>
+      {/* System message — minimal */}
+      {isSystem && (
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
+          <Icon className="size-3 text-muted-foreground shrink-0" />
+          <p className={cn(
+            "text-xs text-muted-foreground flex-1 leading-snug",
+            isLevelUp && "text-accent font-semibold",
+          )}>
+            {event.message}
+          </p>
+          <span className="text-[10px] text-muted-foreground/60 shrink-0">{formatTime(event.created_at)}</span>
+        </div>
+      )}
 
-      {/* Dice roll display */}
-      {event.dice_data && (
-        <div className="pl-8 mt-2">
-          <DiceRollDisplay roll={event.dice_data} />
+      {/* Dice roll — styled result card */}
+      {event.event_type === "dice_roll" && (
+        <div className={cn(
+          "flex items-start gap-2.5 px-3 py-2.5 rounded-lg border",
+          config.bgColor,
+          config.borderColor,
+        )}>
+          <div className="size-6 rounded-full bg-chart-3/20 flex items-center justify-center shrink-0 mt-0.5">
+            <Dice6 className="size-3 text-chart-3" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-foreground leading-snug">{event.message}</p>
+            {event.dice_data && <DiceRollDisplay roll={event.dice_data} />}
+          </div>
+          <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
+        </div>
+      )}
+
+      {/* Combat — red-accented card */}
+      {event.event_type === "combat" && (
+        <div className={cn(
+          "px-4 py-3 rounded-xl border",
+          config.bgColor,
+          config.borderColor,
+        )}>
+          <div className="flex items-center gap-2 mb-2">
+            <Icon className="size-4 text-destructive" />
+            <Badge variant="destructive" className="text-[10px]">Combat</Badge>
+            <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
+          </div>
+          <div className="text-sm text-foreground leading-relaxed">{formatNarration(event.message)}</div>
+        </div>
+      )}
+
+      {/* Narration — main story block with full formatting */}
+      {isNarration && (
+        <div className={cn(
+          "px-4 py-4 rounded-xl border",
+          config.bgColor,
+          config.borderColor,
+        )}>
+          {/* Header */}
+          <div className="flex items-center gap-2 mb-3">
+            <div className="size-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+              <Sparkles className="size-3.5 text-primary" />
+            </div>
+            <span className="text-xs font-medium font-display text-primary tracking-wide">
+              {config.label}
+            </span>
+            <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
+          </div>
+
+          {/* Story text */}
+          <div className="text-[15px] sm:text-base text-foreground font-sans leading-[1.75]">
+            {formatNarration(event.message)}
+          </div>
+
+          {event.dice_data && (
+            <div className="mt-3 pt-3 border-t border-primary/10">
+              <DiceRollDisplay roll={event.dice_data} />
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -125,68 +241,83 @@ function DiceRollDisplay({ roll }: { roll: DiceRoll }) {
   const isSuccess = roll.success === true
   const isFail = roll.success === false
   const isCrit = roll.results.includes(20) && roll.dice.includes("d20")
-  const isCritFail = roll.results.every(r => r === 1) && roll.dice.includes("d20")
+  const isCritFail = roll.results.every((r) => r === 1) && roll.dice.includes("d20")
 
   return (
-    <div className={cn(
-      "inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs",
-      "bg-chart-3/10 border border-chart-3/20",
-      isSuccess && "bg-accent/10 border-accent/20",
-      isFail && "bg-destructive/10 border-destructive/20",
-    )}>
-      <Dice6 className="w-3.5 h-3.5 text-chart-3" />
+    <div
+      className={cn(
+        "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs mt-2",
+        "border font-mono",
+        isSuccess && "bg-accent/10 border-accent/30 text-accent",
+        isFail && "bg-destructive/10 border-destructive/30 text-destructive",
+        !isSuccess && !isFail && "bg-chart-3/10 border-chart-3/20 text-foreground",
+      )}
+    >
+      <Dice6 className="size-3.5 text-chart-3 shrink-0" />
       <span className="text-muted-foreground">{roll.dice}:</span>
-      <span className="font-mono font-bold text-foreground">
+      <span className="font-bold">
         [{roll.results.join(", ")}]
         {roll.modifier !== undefined && roll.modifier !== 0 && (
-          <span className="text-muted-foreground">
-            {roll.modifier > 0 ? ` + ${roll.modifier}` : ` - ${Math.abs(roll.modifier)}`}
+          <span className="text-muted-foreground font-normal">
+            {roll.modifier > 0 ? ` +${roll.modifier}` : ` ${roll.modifier}`}
           </span>
         )}
         {" = "}
-        <span className={cn(
-          isCrit && "text-primary",
-          isCritFail && "text-destructive",
-        )}>
-          {roll.total}
-        </span>
+        <span className={cn(isCrit && "text-primary", isCritFail && "text-destructive")}>{roll.total}</span>
       </span>
-      {roll.purpose && (
-        <span className="text-muted-foreground">({roll.purpose})</span>
-      )}
+      {roll.purpose && <span className="text-muted-foreground font-sans">({roll.purpose})</span>}
       {roll.dc && (
-        <Badge variant={isSuccess ? "default" : "destructive"} className="text-[9px]">
-          DC {roll.dc}
+        <Badge variant={isSuccess ? "default" : "destructive"} className="text-[9px] ml-1">
+          DC {roll.dc} — {isSuccess ? "Pass" : "Fail"}
         </Badge>
       )}
       {isCrit && (
-        <Badge variant="default" className="text-[9px] bg-primary">
-          CRITICAL!
-        </Badge>
+        <Badge className="text-[9px] bg-primary animate-pulse">CRITICAL!</Badge>
+      )}
+      {isCritFail && (
+        <Badge variant="destructive" className="text-[9px]">Fumble</Badge>
       )}
     </div>
   )
 }
 
-function formatNarration(text: string): React.ReactNode {
-  // Split by paragraphs
-  const paragraphs = text.split(/\n\n+/)
-  
+function formatNarration(text: string): ReactNode {
+  // Split on double newlines for paragraphs
+  const paragraphs = text.split(/\n{2,}/)
+
   return (
     <div className="space-y-3">
       {paragraphs.map((paragraph, i) => {
-        // Handle dialogue (text in quotes)
-        const formatted = paragraph
-          .split(/(".*?")/)
-          .map((part, j) => {
-            if (part.startsWith('"') && part.endsWith('"')) {
-              return <span key={j} className="text-primary font-medium">{part}</span>
-            }
-            return part
-          })
+        // Skip empty paragraphs
+        if (!paragraph.trim()) return null
+
+        // Detect section headers like "**Combat:**" or "### Section"
+        if (/^\*{2}[^*]+\*{2}:?\s*$/.test(paragraph.trim()) || /^#{1,3}\s/.test(paragraph.trim())) {
+          const clean = paragraph.replace(/^#+\s/, "").replace(/\*\*/g, "")
+          return (
+            <p key={i} className="font-display text-primary font-semibold text-sm tracking-wide mt-4 mb-1">
+              {clean}
+            </p>
+          )
+        }
+
+        // Format inline: **bold**, *italic*, "dialogue"
+        const parts = paragraph.split(/(\*\*[^*]+\*\*|\*[^*]+\*|"[^"]+")/)
+        const formatted = parts.map((part, j) => {
+          if (part.startsWith("**") && part.endsWith("**")) {
+            return <strong key={j} className="text-primary font-semibold">{part.slice(2, -2)}</strong>
+          }
+          if (part.startsWith("*") && part.endsWith("*")) {
+            return <em key={j} className="text-muted-foreground italic">{part.slice(1, -1)}</em>
+          }
+          if (part.startsWith('"') && part.endsWith('"')) {
+            return <span key={j} className="text-primary/90 font-medium">{part}</span>
+          }
+          return part
+        })
 
         return (
-          <p key={i} className="text-foreground">
+          <p key={i} className="text-foreground leading-[1.75]">
             {formatted}
           </p>
         )
@@ -196,6 +327,5 @@ function formatNarration(text: string): React.ReactNode {
 }
 
 function formatTime(dateString: string): string {
-  const date = new Date(dateString)
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  return new Date(dateString).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
 }

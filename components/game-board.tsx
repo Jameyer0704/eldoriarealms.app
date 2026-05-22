@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import {
   Sparkles,
   Send,
@@ -20,7 +23,9 @@ import {
   Menu,
   X,
   ChevronLeft,
-  ChevronRight,
+  User,
+  Users,
+  Swords,
 } from "lucide-react"
 import {
   getGameEvents,
@@ -40,10 +45,10 @@ import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 
 // HUD Components
-import { 
-  CharacterPanel, 
-  InventoryPanel, 
-  PartyPanel, 
+import {
+  CharacterPanel,
+  InventoryPanel,
+  PartyPanel,
   CombatPanel,
   QuickActions,
   NarrationPanel,
@@ -61,7 +66,7 @@ export function GameBoard({
   allPlayers: initialPlayers,
 }: GameBoardProps) {
   const currentPlayerToken = initialPlayer.player_token || ""
-  
+
   // Core state
   const [currentPlayer, setCurrentPlayer] = useState(initialPlayer)
   const [allPlayers, setAllPlayers] = useState(initialPlayers)
@@ -72,13 +77,17 @@ export function GameBoard({
   const [error, setError] = useState<string | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
 
-  // UI state
+  // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
   const [rightPanelContent, setRightPanelContent] = useState<"dice" | "map" | "spellbook" | "inventory" | null>(null)
+
+  // Mobile drawer state
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
+
+  // Game state
   const [inCombat, setInCombat] = useState(false)
   const [nsfwMode, setNsfwMode] = useState(false)
-
-  // Dice roll state
   const [pendingDiceRoll, setPendingDiceRoll] = useState<{
     dice: string
     modifier: number
@@ -86,8 +95,6 @@ export function GameBoard({
     dc?: number
   } | null>(null)
   const [isWaitingForRoll, setIsWaitingForRoll] = useState(false)
-
-  // Combat & Level state
   const [enemies, setEnemies] = useState<Enemy[]>([])
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
@@ -96,13 +103,13 @@ export function GameBoard({
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
   const eventCursorRef = useRef<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   // Initialize game
   useEffect(() => {
     const initGame = async () => {
       if (initAttempted.current) return
       initAttempted.current = true
-
       setIsInitializing(true)
       try {
         const existingEvents = await getGameEvents(initialSession.id)
@@ -111,7 +118,6 @@ export function GameBoard({
         }
         await loadGameData()
       } catch (err) {
-        console.error("Failed to initialize game:", err)
         setError(err instanceof Error ? err.message : "Failed to start adventure")
       } finally {
         setIsInitializing(false)
@@ -135,7 +141,7 @@ export function GameBoard({
     }
   }, [events])
 
-  // Detect combat state
+  // Combat detection
   useEffect(() => {
     const recentEvents = events.slice(-5)
     const hasCombat = recentEvents.some(
@@ -146,14 +152,11 @@ export function GameBoard({
         e.message.toLowerCase().includes("initiative"),
     )
     setInCombat(hasCombat)
-
     if (hasCombat) {
       const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
       if (lastNarration) {
         const extractedEnemies = extractEnemiesFromMessage(lastNarration.message)
-        if (extractedEnemies.length > 0) {
-          setEnemies(extractedEnemies)
-        }
+        if (extractedEnemies.length > 0) setEnemies(extractedEnemies)
       }
     } else {
       setEnemies([])
@@ -167,8 +170,7 @@ export function GameBoard({
       const levelMatch = lastSystem.message.match(/Level (\d+)/)
       if (levelMatch) {
         const newLevel = Number.parseInt(levelMatch[1])
-        const reward = generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter")
-        setLevelUpReward(reward)
+        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
       }
     }
   }, [events, currentPlayer.character_class])
@@ -177,21 +179,17 @@ export function GameBoard({
   useEffect(() => {
     const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
     if (!lastNarration) return
-
     const rollRequestMatch = lastNarration.message.match(
       /🎲\s*ROLL:\s*(d\d+)([+-]\d+)?\s*for\s*([^(]+)(?:$$DC\s*(\d+)$$)?/i,
     )
-
     if (rollRequestMatch) {
       const [, baseDice, modifierStr, purposeStr, dcStr] = rollRequestMatch
       const modifier = modifierStr ? Number.parseInt(modifierStr) : 0
       const purpose = purposeStr.trim()
       const dc = dcStr ? Number.parseInt(dcStr) : undefined
-
       const rollResultExists = events.some(
         (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
       )
-
       if (!rollResultExists) {
         setPendingDiceRoll({ dice: baseDice, modifier, purpose, dc })
         setIsWaitingForRoll(true)
@@ -200,108 +198,102 @@ export function GameBoard({
         setPendingDiceRoll(null)
         setIsWaitingForRoll(false)
       }
-    } else if (isWaitingForRoll && !rollRequestMatch) {
+    } else if (isWaitingForRoll) {
       setPendingDiceRoll(null)
       setIsWaitingForRoll(false)
     }
   }, [events])
 
-  // Data loading
   const loadGameData = async () => {
     try {
       const [updatedPlayer, updatedPlayers, updatedEvents, updatedInventory] = await Promise.all([
         getPlayerByToken(initialSession.id, currentPlayerToken),
         getSessionPlayers(initialSession.id),
-        eventCursorRef.current ? getGameEventsSince(initialSession.id, eventCursorRef.current) : getGameEvents(initialSession.id),
+        eventCursorRef.current
+          ? getGameEventsSince(initialSession.id, eventCursorRef.current)
+          : getGameEvents(initialSession.id),
         getPlayerInventory(initialSession.id, currentPlayerToken),
       ])
-
       if (updatedPlayer) setCurrentPlayer(updatedPlayer)
       setAllPlayers(updatedPlayers)
       setEvents((existingEvents) => {
-        const mergedEvents = eventCursorRef.current ? mergeEventsById(existingEvents, updatedEvents) : updatedEvents
+        const mergedEvents = eventCursorRef.current
+          ? mergeEventsById(existingEvents, updatedEvents)
+          : updatedEvents
         eventCursorRef.current = latestEventCursor(mergedEvents)
         return mergedEvents
       })
       setInventory(updatedInventory)
     } catch (err) {
-      console.error("Error loading game data:", err)
+      // silent fail — next poll will retry
     }
   }
 
-  // Handlers
-  const handleDiceRoll = useCallback(async (result: { expression: string; dice: { value: number }[]; total: number }) => {
-    if (!pendingDiceRoll) return
-
-    const diceType = result.expression.toLowerCase()
-    if (diceType !== pendingDiceRoll.dice.toLowerCase()) {
-      setError(`Wrong dice! Roll ${pendingDiceRoll.dice}, not ${result.expression}`)
-      return
-    }
-
-    setIsSending(true)
-    setError(null)
-
-    try {
-      const total = result.total
-      const finalTotal = total + pendingDiceRoll.modifier
-
-      const rollResult = await rollDice(
-        initialSession.id,
-        currentPlayerToken,
-        pendingDiceRoll.dice,
-        pendingDiceRoll.modifier,
-        pendingDiceRoll.purpose,
-        pendingDiceRoll.dc,
-      )
-
-      const rollOutcome =
-        rollResult.success !== undefined ? (rollResult.success ? "SUCCESS" : "FAILURE") : `${rollResult.total}`
-
-      const rollMessage = `[DICE ROLL RESULT] I rolled ${pendingDiceRoll.dice} and got ${total}${pendingDiceRoll.modifier !== 0 ? ` + ${pendingDiceRoll.modifier} = ${finalTotal}` : ""} for ${pendingDiceRoll.purpose}${rollResult.dc ? ` (DC ${rollResult.dc}): ${rollOutcome}` : ""}. What happens?`
-
-      await sendPlayerAction(initialSession.id, currentPlayerToken, rollMessage, nsfwMode)
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
-      await loadGameData()
-    } catch (err) {
-      console.error("Failed to process dice roll:", err)
-      setError("Failed to process roll")
-    } finally {
-      setIsSending(false)
-    }
-  }, [pendingDiceRoll, initialSession.id, currentPlayerToken, nsfwMode])
-
-  const handleSendAction = useCallback(async (actionText?: string) => {
-    if (isWaitingForRoll) {
-      setError("Complete the dice roll first!")
-      setRightPanelContent("dice")
-      return
-    }
-
-    const action = actionText || playerAction
-    if (!action.trim() || isSending) return
-
-    setIsSending(true)
-    setError(null)
-
-    try {
-      await sendPlayerAction(initialSession.id, currentPlayerToken, action, nsfwMode)
-      setPlayerAction("")
-      await loadGameData()
-    } catch (err) {
-      if (err instanceof Error && err.message === "CHARACTER_DEATH") {
-        setError("Your character has died. Returning to lobby...")
-        setTimeout(() => {
-          window.location.href = "/"
-        }, 3000)
+  const handleDiceRoll = useCallback(
+    async (result: { expression: string; dice: { value: number }[]; total: number }) => {
+      if (!pendingDiceRoll) return
+      const diceType = result.expression.toLowerCase()
+      if (diceType !== pendingDiceRoll.dice.toLowerCase()) {
+        setError(`Wrong dice! Roll ${pendingDiceRoll.dice}, not ${result.expression}`)
         return
       }
-      setError(err instanceof Error ? err.message : "Failed to send action")
-    } finally {
-      setIsSending(false)
-    }
-  }, [isWaitingForRoll, playerAction, isSending, initialSession.id, currentPlayerToken, nsfwMode])
+      setIsSending(true)
+      setError(null)
+      try {
+        const total = result.total
+        const finalTotal = total + pendingDiceRoll.modifier
+        const rollResult = await rollDice(
+          initialSession.id,
+          currentPlayerToken,
+          pendingDiceRoll.dice,
+          pendingDiceRoll.modifier,
+          pendingDiceRoll.purpose,
+          pendingDiceRoll.dc,
+        )
+        const rollOutcome =
+          rollResult.success !== undefined ? (rollResult.success ? "SUCCESS" : "FAILURE") : `${rollResult.total}`
+        const rollMessage = `[DICE ROLL RESULT] I rolled ${pendingDiceRoll.dice} and got ${total}${pendingDiceRoll.modifier !== 0 ? ` + ${pendingDiceRoll.modifier} = ${finalTotal}` : ""} for ${pendingDiceRoll.purpose}${rollResult.dc ? ` (DC ${rollResult.dc}): ${rollOutcome}` : ""}. What happens?`
+        await sendPlayerAction(initialSession.id, currentPlayerToken, rollMessage, nsfwMode)
+        setPendingDiceRoll(null)
+        setIsWaitingForRoll(false)
+        await loadGameData()
+      } catch (err) {
+        setError("Failed to process roll")
+      } finally {
+        setIsSending(false)
+      }
+    },
+    [pendingDiceRoll, initialSession.id, currentPlayerToken, nsfwMode],
+  )
+
+  const handleSendAction = useCallback(
+    async (actionText?: string) => {
+      if (isWaitingForRoll) {
+        setError("Complete the dice roll first!")
+        setRightPanelContent("dice")
+        return
+      }
+      const action = actionText || playerAction
+      if (!action.trim() || isSending) return
+      setIsSending(true)
+      setError(null)
+      try {
+        await sendPlayerAction(initialSession.id, currentPlayerToken, action, nsfwMode)
+        setPlayerAction("")
+        await loadGameData()
+      } catch (err) {
+        if (err instanceof Error && err.message === "CHARACTER_DEATH") {
+          setError("Your character has died. Returning to lobby...")
+          setTimeout(() => { window.location.href = "/" }, 3000)
+          return
+        }
+        setError(err instanceof Error ? err.message : "Failed to send action")
+      } finally {
+        setIsSending(false)
+      }
+    },
+    [isWaitingForRoll, playerAction, isSending, initialSession.id, currentPlayerToken, nsfwMode],
+  )
 
   const handleCastSpell = (spell: string) => {
     handleSendAction(`I cast ${spell}!`)
@@ -313,22 +305,152 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
-  const handleAgeVerification = (isVerified: boolean) => {
-    if (isVerified) {
-      localStorage.setItem("dnd_age_verified", "true")
-      setNsfwMode(true)
-    } else {
-      localStorage.removeItem("dnd_age_verified")
-      setNsfwMode(false)
-    }
-    setShowAgeVerification(false)
-  }
-
   const playerSpells = currentPlayer.spells || []
+  const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
+
+  // ─────────────────────────────────────────────
+  // Dice Panel (shared between desktop + mobile)
+  // ─────────────────────────────────────────────
+  const DicePanelContent = () => (
+    <div className="flex-1 overflow-auto">
+      {pendingDiceRoll && (
+        <div className="p-3 bg-destructive/10 border-b border-destructive/30">
+          <div className="text-destructive font-bold text-sm mb-1 flex items-center gap-2">
+            <AlertCircle className="size-4" />
+            Roll Required!
+          </div>
+          <div className="text-foreground text-xs space-y-1">
+            <div>
+              <span className="text-muted-foreground">Roll:</span>{" "}
+              <span className="font-mono">{pendingDiceRoll.dice}</span>
+              {pendingDiceRoll.modifier !== 0 && (
+                <span className="text-primary">
+                  {pendingDiceRoll.modifier > 0 ? "+" : ""}
+                  {pendingDiceRoll.modifier}
+                </span>
+              )}
+            </div>
+            <div>
+              <span className="text-muted-foreground">For:</span> {pendingDiceRoll.purpose}
+            </div>
+            {pendingDiceRoll.dc && (
+              <div>
+                <span className="text-muted-foreground">DC:</span> {pendingDiceRoll.dc}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="p-3">
+        <DiceRoller
+          sessionId={initialSession.id}
+          playerToken={currentPlayerToken}
+          onRoll={handleDiceRoll}
+        />
+      </div>
+    </div>
+  )
+
+  // ─────────────────────────────────────────────
+  // Mobile Character Drawer Tabs
+  // ─────────────────────────────────────────────
+  const MobileDrawerContent = () => (
+    <Tabs
+      value={mobileDrawerTab}
+      onValueChange={(v) => setMobileDrawerTab(v as typeof mobileDrawerTab)}
+      className="flex flex-col h-full"
+    >
+      <TabsList className="w-full rounded-none border-b border-border h-11 shrink-0">
+        <TabsTrigger value="character" className="flex-1 gap-1.5 text-xs">
+          <User className="size-3.5" />
+          <span className="hidden xs:inline">Character</span>
+        </TabsTrigger>
+        <TabsTrigger value="inventory" className="flex-1 gap-1.5 text-xs">
+          <Package className="size-3.5" />
+          <span className="hidden xs:inline">Items</span>
+        </TabsTrigger>
+        <TabsTrigger value="party" className="flex-1 gap-1.5 text-xs" disabled={allPlayers.length <= 1}>
+          <Users className="size-3.5" />
+          <span className="hidden xs:inline">Party</span>
+        </TabsTrigger>
+        <TabsTrigger value="tools" className="flex-1 gap-1.5 text-xs">
+          <Dice6 className="size-3.5" />
+          <span className="hidden xs:inline">Tools</span>
+        </TabsTrigger>
+      </TabsList>
+
+      <div className="flex-1 overflow-auto">
+        <TabsContent value="character" className="m-0 p-3">
+          <CharacterPanel player={currentPlayer} />
+        </TabsContent>
+        <TabsContent value="inventory" className="m-0 p-3">
+          <InventoryPanel items={inventory} gold={currentPlayer.gold} />
+        </TabsContent>
+        <TabsContent value="party" className="m-0 p-3">
+          {allPlayers.length > 1 && (
+            <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
+          )}
+        </TabsContent>
+        <TabsContent value="tools" className="m-0">
+          <div className="p-3 space-y-3">
+            {/* Tool Buttons */}
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setRightPanelContent("map"); setMobileDrawerOpen(false) }}
+                className="flex-col h-auto py-3 gap-1"
+              >
+                <Map className="size-5" />
+                <span className="text-[11px]">Map</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
+                className="flex-col h-auto py-3 gap-1"
+                disabled={playerSpells.length === 0}
+              >
+                <BookOpen className="size-5" />
+                <span className="text-[11px]">Spells</span>
+              </Button>
+              <Button
+                variant={isWaitingForRoll ? "destructive" : "outline"}
+                size="sm"
+                onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
+                className={cn("flex-col h-auto py-3 gap-1", isWaitingForRoll && "animate-pulse")}
+              >
+                <Dice6 className="size-5" />
+                <span className="text-[11px]">Dice</span>
+              </Button>
+            </div>
+            {/* NSFW Toggle */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
+                  setShowAgeVerification(true)
+                } else {
+                  setNsfwMode(!nsfwMode)
+                }
+              }}
+              className={cn(
+                "w-full",
+                nsfwMode && "bg-destructive/20 border-destructive text-destructive",
+              )}
+            >
+              {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
+            </Button>
+          </div>
+        </TabsContent>
+      </div>
+    </Tabs>
+  )
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      {/* Level Up Modal */}
+    <div className="flex h-dvh bg-background overflow-hidden">
+      {/* ── Level Up Modal ── */}
       {levelUpReward && (
         <LevelUpModal
           reward={levelUpReward}
@@ -338,24 +460,31 @@ export function GameBoard({
         />
       )}
 
-      {/* Age Verification Modal */}
+      {/* ── Age Verification Modal ── */}
       {showAgeVerification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-          <Card className="w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <Card className="w-full max-w-sm">
             <CardHeader>
-              <CardTitle className="text-primary">Age Verification Required</CardTitle>
+              <CardTitle className="text-primary font-display">Age Verification</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-muted-foreground">
-                You are about to enable 18+ Mature Content Mode.
+              <p className="text-muted-foreground text-sm">
+                Enabling 18+ Mature Content Mode requires age verification.
               </p>
-              <p className="text-primary font-medium">Are you 18 years of age or older?</p>
+              <p className="text-foreground font-medium text-sm">Are you 18 years of age or older?</p>
               <div className="flex gap-3">
-                <Button onClick={() => handleAgeVerification(true)} className="flex-1">
+                <Button
+                  onClick={() => {
+                    localStorage.setItem("dnd_age_verified", "true")
+                    setNsfwMode(true)
+                    setShowAgeVerification(false)
+                  }}
+                  className="flex-1"
+                >
                   Yes, I am 18+
                 </Button>
-                <Button onClick={() => handleAgeVerification(false)} variant="outline" className="flex-1">
-                  No, Go Back
+                <Button onClick={() => setShowAgeVerification(false)} variant="outline" className="flex-1">
+                  Go Back
                 </Button>
               </div>
             </CardContent>
@@ -363,81 +492,67 @@ export function GameBoard({
         </div>
       )}
 
-      {/* Left Sidebar */}
-      <aside className={cn(
-        "flex flex-col border-r border-border bg-sidebar transition-all duration-300",
-        leftSidebarOpen ? "w-72" : "w-0"
-      )}>
+      {/* ══════════════════════════════════════
+          DESKTOP LEFT SIDEBAR (hidden on mobile)
+         ══════════════════════════════════════ */}
+      <aside
+        className={cn(
+          "hidden md:flex flex-col border-r border-border bg-sidebar transition-all duration-300 shrink-0",
+          leftSidebarOpen ? "w-72" : "w-0 overflow-hidden border-r-0",
+        )}
+      >
         {leftSidebarOpen && (
-          <div className="flex flex-col h-full overflow-hidden">
-            {/* Sidebar Header */}
-            <div className="flex items-center justify-between p-3 border-b border-sidebar-border">
-              <h2 className="text-sm font-semibold text-sidebar-foreground">Character</h2>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+          <div className="flex flex-col h-full">
+            {/* Sidebar header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-sidebar-border shrink-0">
+              <h2 className="text-sm font-semibold font-display text-sidebar-foreground tracking-wide">
+                {currentPlayer.character_name || "Adventurer"}
+              </h2>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setLeftSidebarOpen(false)}
-                className="h-7 w-7 p-0"
+                className="size-7"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-4" />
               </Button>
             </div>
 
-            {/* Sidebar Content */}
             <ScrollArea className="flex-1">
               <div className="p-3 space-y-3">
                 <CharacterPanel player={currentPlayer} />
-                
-                {/* Quick Tools */}
+
+                {/* Tool Buttons */}
                 <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    variant={rightPanelContent === "map" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setRightPanelContent(rightPanelContent === "map" ? null : "map")}
-                    className="h-auto py-2 flex-col gap-1"
-                  >
-                    <Map className="w-4 h-4" />
-                    <span className="text-[10px]">Map</span>
-                  </Button>
-                  <Button
-                    variant={rightPanelContent === "spellbook" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setRightPanelContent(rightPanelContent === "spellbook" ? null : "spellbook")}
-                    className="h-auto py-2 flex-col gap-1"
-                    disabled={playerSpells.length === 0}
-                  >
-                    <BookOpen className="w-4 h-4" />
-                    <span className="text-[10px]">Spells</span>
-                  </Button>
-                  <Button
-                    variant={rightPanelContent === "dice" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setRightPanelContent(rightPanelContent === "dice" ? null : "dice")}
-                    className={cn(
-                      "h-auto py-2 flex-col gap-1",
-                      isWaitingForRoll && "animate-pulse border-destructive"
-                    )}
-                  >
-                    <Dice6 className="w-4 h-4" />
-                    <span className="text-[10px]">Dice</span>
-                  </Button>
-                  <Button
-                    variant={rightPanelContent === "inventory" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setRightPanelContent(rightPanelContent === "inventory" ? null : "inventory")}
-                    className="h-auto py-2 flex-col gap-1"
-                  >
-                    <Package className="w-4 h-4" />
-                    <span className="text-[10px]">Items</span>
-                  </Button>
+                  {[
+                    { key: "map" as const, icon: Map, label: "Map" },
+                    { key: "spellbook" as const, icon: BookOpen, label: "Spells", disabled: playerSpells.length === 0 },
+                    { key: "dice" as const, icon: Dice6, label: "Dice", pulse: isWaitingForRoll },
+                    { key: "inventory" as const, icon: Package, label: "Items" },
+                  ].map(({ key, icon: Icon, label, disabled, pulse }) => (
+                    <Button
+                      key={key}
+                      variant={rightPanelContent === key ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setRightPanelContent(rightPanelContent === key ? null : key)}
+                      className={cn(
+                        "h-auto py-2 flex-col gap-1",
+                        rightPanelContent !== key && "bg-muted/30 hover:bg-muted/50 border-border",
+                        pulse && "animate-pulse border-destructive",
+                      )}
+                      disabled={disabled}
+                    >
+                      <Icon className="size-4" />
+                      <span className="text-[10px]">{label}</span>
+                    </Button>
+                  ))}
                 </div>
 
-                {/* Party Members */}
                 {allPlayers.length > 1 && (
                   <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
                 )}
+                <InventoryPanel items={inventory} gold={currentPlayer.gold} />
 
-                {/* NSFW Toggle */}
                 <Button
                   variant="outline"
                   size="sm"
@@ -449,8 +564,8 @@ export function GameBoard({
                     }
                   }}
                   className={cn(
-                    "w-full",
-                    nsfwMode && "bg-destructive/20 border-destructive text-destructive"
+                    "w-full text-xs",
+                    nsfwMode && "bg-destructive/20 border-destructive text-destructive",
                   )}
                 >
                   {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
@@ -461,100 +576,162 @@ export function GameBoard({
         )}
       </aside>
 
-      {/* Sidebar Toggle (when closed) */}
-      {!leftSidebarOpen && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setLeftSidebarOpen(true)}
-          className="absolute top-3 left-3 z-10 h-8 w-8 p-0"
-        >
-          <Menu className="w-4 h-4" />
-        </Button>
-      )}
+      {/* ══════════════════════════════════════
+          MAIN CONTENT AREA
+         ══════════════════════════════════════ */}
+      <main className="flex-1 flex flex-col min-w-0 min-h-0">
+        {/* ── Top bar ── */}
+        <header className="flex items-center justify-between px-3 py-2 border-b border-border bg-card/50 shrink-0">
+          {/* Left: sidebar toggle or mobile menu */}
+          <div className="flex items-center gap-2">
+            {/* Desktop sidebar toggle */}
+            {!leftSidebarOpen && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setLeftSidebarOpen(true)}
+                className="hidden md:flex size-8"
+              >
+                <Menu className="size-4" />
+              </Button>
+            )}
+            {/* Mobile drawer toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="flex md:hidden size-8"
+            >
+              <Menu className="size-4" />
+            </Button>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Combat Panel */}
-        {inCombat && enemies.length > 0 && (
-          <CombatPanel enemies={enemies} isInCombat={inCombat} className="m-3 mb-0" />
-        )}
+            <h1 className="font-display text-sm font-semibold text-primary tracking-wider hidden sm:block">
+              {initialSession.name || "Eldoria"}
+            </h1>
+          </div>
 
-        {/* Roll Required Banner */}
-        {isWaitingForRoll && pendingDiceRoll && (
-          <div className="mx-3 mt-3 p-4 rounded-lg bg-destructive/10 border border-destructive/30 text-center animate-pulse">
-            <div className="text-destructive font-bold text-lg mb-1">Roll Required!</div>
-            <div className="text-muted-foreground text-sm">
-              Roll <span className="text-foreground font-mono">{pendingDiceRoll.dice}</span>
-              {pendingDiceRoll.modifier !== 0 && (
-                <span className="text-primary"> {pendingDiceRoll.modifier > 0 ? "+" : ""}{pendingDiceRoll.modifier}</span>
-              )}
-              {" "}for <span className="text-foreground">{pendingDiceRoll.purpose}</span>
-              {pendingDiceRoll.dc && <span className="text-muted-foreground"> (DC {pendingDiceRoll.dc})</span>}
+          {/* Center: HP bar (always visible) */}
+          <div className="flex items-center gap-2 flex-1 max-w-48 mx-3">
+            <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+              {currentPlayer.hit_points}/{currentPlayer.max_hit_points} HP
+            </span>
+            <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+              <div
+                className={cn(
+                  "h-full rounded-full transition-all duration-500",
+                  hpPercent > 50 ? "bg-accent" : hpPercent > 25 ? "bg-primary" : "bg-destructive animate-pulse",
+                )}
+                style={{ width: `${Math.max(0, Math.min(100, hpPercent))}%` }}
+              />
             </div>
           </div>
-        )}
 
-        {/* Error Display */}
-        {error && (
-          <div className="mx-3 mt-3 p-3 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
-            <span className="text-sm text-destructive">{error}</span>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => setError(null)}
-              className="ml-auto h-6 w-6 p-0"
+          {/* Right: combat badge + location */}
+          <div className="flex items-center gap-2">
+            {inCombat && (
+              <Badge variant="destructive" className="text-[10px] animate-pulse hidden sm:flex">
+                <Swords className="size-3 mr-1" />
+                Combat
+              </Badge>
+            )}
+            <Badge variant="outline" className="text-[10px] hidden sm:flex max-w-28 truncate">
+              Lv {currentPlayer.level} · {currentPlayer.character_class}
+            </Badge>
+          </div>
+        </header>
+
+        {/* ── Roll Required Banner ── */}
+        {isWaitingForRoll && pendingDiceRoll && (
+          <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center justify-between gap-2 animate-pulse shrink-0">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="size-4 text-destructive shrink-0" />
+              <span className="text-xs text-destructive font-medium">
+                Roll <span className="font-mono font-bold">{pendingDiceRoll.dice}</span>
+                {pendingDiceRoll.modifier !== 0 && (
+                  <span className="text-primary">
+                    {pendingDiceRoll.modifier > 0 ? "+" : ""}
+                    {pendingDiceRoll.modifier}
+                  </span>
+                )}{" "}
+                for <span className="text-foreground">{pendingDiceRoll.purpose}</span>
+                {pendingDiceRoll.dc && (
+                  <span className="text-muted-foreground"> · DC {pendingDiceRoll.dc}</span>
+                )}
+              </span>
+            </div>
+            <Button
+              size="sm"
+              variant="destructive"
+              className="h-7 text-xs shrink-0"
+              onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
             >
-              <X className="w-3 h-3" />
+              Roll Now
             </Button>
           </div>
         )}
 
-        {/* Adventure Log */}
-        <div className="flex-1 p-3 overflow-hidden">
-          <Card className="h-full bg-card/50 border-border">
-            <CardHeader className="py-3 px-4 border-b border-border">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="w-5 h-5 text-primary" />
+        {/* ── Combat Panel ── */}
+        {inCombat && enemies.length > 0 && (
+          <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
+        )}
+
+        {/* ── Error Display ── */}
+        {error && (
+          <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2 shrink-0">
+            <AlertCircle className="size-4 text-destructive shrink-0" />
+            <span className="text-xs text-destructive flex-1">{error}</span>
+            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-6 shrink-0">
+              <X className="size-3" />
+            </Button>
+          </div>
+        )}
+
+        {/* ── Adventure Log ── */}
+        <div className="flex-1 min-h-0 px-3 pt-2 pb-0">
+          <Card className="h-full flex flex-col bg-card/50 border-border overflow-hidden">
+            <CardHeader className="py-2.5 px-4 border-b border-border shrink-0">
+              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide">
+                <Sparkles className="size-4 text-primary" />
                 Adventure Log
+                {events.length > 0 && (
+                  <Badge variant="secondary" className="text-[10px] ml-auto">
+                    {events.length} events
+                  </Badge>
+                )}
               </CardTitle>
             </CardHeader>
-            <CardContent className="h-[calc(100%-3.5rem)] p-0">
+            <CardContent className="flex-1 min-h-0 p-0">
               {isInitializing ? (
-                <div className="flex flex-col justify-center items-center h-full">
+                <div className="flex flex-col items-center justify-center h-full gap-3 p-6">
                   <div className="relative">
-                    <Loader2 className="w-12 h-12 animate-spin text-primary" />
-                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 text-primary/70" />
+                    <Loader2 className="size-10 animate-spin text-primary" />
+                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-4 text-primary/70" />
                   </div>
-                  <p className="mt-4 text-lg font-medium text-foreground">Preparing your adventure...</p>
-                  <p className="text-sm text-muted-foreground mt-1">Creating a unique world in Eldoria</p>
+                  <p className="font-display text-lg text-foreground">Preparing your adventure...</p>
+                  <p className="text-sm text-muted-foreground">Creating a unique world</p>
                 </div>
               ) : (
-                <NarrationPanel 
-                  events={events} 
-                  isLoading={isSending}
-                  ref={scrollRef}
-                />
+                <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} />
               )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Quick Actions */}
-        <div className="px-3 pb-2">
-          <QuickActions 
+        {/* ── Quick Actions ── */}
+        <div className="px-3 pt-2 shrink-0">
+          <QuickActions
             onAction={handleSendAction}
             isLoading={isSending || isInitializing}
             inCombat={inCombat}
           />
         </div>
 
-        {/* Action Input */}
-        <div className="p-3 pt-2 border-t border-border bg-card/30">
+        {/* ── Action Input ── */}
+        <div className="p-3 pt-2 border-t border-border bg-card/30 shrink-0">
           <div className="flex gap-2">
             <Input
-              placeholder={isWaitingForRoll ? "Complete the dice roll first..." : "Describe your action..."}
+              ref={inputRef}
+              placeholder={isWaitingForRoll ? "Complete the dice roll first..." : "What do you do?"}
               value={playerAction}
               onChange={(e) => setPlayerAction(e.target.value)}
               onKeyDown={(e) => {
@@ -564,76 +741,49 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll}
-              className="flex-1 bg-input border-border"
+              className="flex-1 bg-input border-border text-base"
             />
             <Button
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
               size="icon"
+              className="shrink-0"
             >
-              {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {isSending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             </Button>
           </div>
         </div>
       </main>
 
-      {/* Right Panel */}
+      {/* ══════════════════════════════════════
+          DESKTOP RIGHT PANEL
+         ══════════════════════════════════════ */}
       {rightPanelContent && (
-        <aside className="w-72 border-l border-border bg-card flex flex-col animate-in slide-in-from-right duration-200">
-          <div className="flex items-center justify-between p-3 border-b border-border">
+        <aside className="hidden md:flex w-80 border-l border-border bg-card flex-col animate-in slide-in-from-right duration-200 shrink-0">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
-              {rightPanelContent === "dice" && <Dice6 className="w-4 h-4 text-chart-3" />}
-              {rightPanelContent === "map" && <Map className="w-4 h-4 text-chart-5" />}
-              {rightPanelContent === "spellbook" && <BookOpen className="w-4 h-4 text-chart-3" />}
-              {rightPanelContent === "inventory" && <Package className="w-4 h-4 text-accent" />}
-              <span className="font-semibold text-sm">
+              {rightPanelContent === "dice" && <Dice6 className="size-4 text-chart-3" />}
+              {rightPanelContent === "map" && <Map className="size-4 text-chart-5" />}
+              {rightPanelContent === "spellbook" && <BookOpen className="size-4 text-chart-3" />}
+              {rightPanelContent === "inventory" && <Package className="size-4 text-accent" />}
+              <span className="font-semibold text-sm font-display tracking-wide">
                 {rightPanelContent === "dice" && "Dice Roller"}
                 {rightPanelContent === "map" && "World Map"}
                 {rightPanelContent === "spellbook" && "Spellbook"}
                 {rightPanelContent === "inventory" && "Inventory"}
               </span>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setRightPanelContent(null)} className="h-7 w-7 p-0">
-              <X className="w-4 h-4" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setRightPanelContent(null)}
+              className="size-7"
+            >
+              <X className="size-4" />
             </Button>
           </div>
 
-          {/* Dice Panel */}
-          {rightPanelContent === "dice" && (
-            <div className="flex-1 overflow-auto">
-              {pendingDiceRoll && (
-                <div className="p-3 bg-destructive/10 border-b border-destructive/30">
-                  <div className="text-destructive font-bold text-sm mb-1 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4" />
-                    Roll Required!
-                  </div>
-                  <div className="text-foreground text-xs space-y-1">
-                    <div>
-                      <span className="text-muted-foreground">Roll:</span> {pendingDiceRoll.dice}
-                      {pendingDiceRoll.modifier !== 0 && (
-                        <span className="text-primary">
-                          {pendingDiceRoll.modifier > 0 ? "+" : ""}{pendingDiceRoll.modifier}
-                        </span>
-                      )}
-                    </div>
-                    <div><span className="text-muted-foreground">For:</span> {pendingDiceRoll.purpose}</div>
-                    {pendingDiceRoll.dc && (
-                      <div><span className="text-muted-foreground">DC:</span> {pendingDiceRoll.dc}</div>
-                    )}
-                  </div>
-                </div>
-              )}
-              <div className="p-3">
-                <DiceRoller 
-                  sessionId={initialSession.id}
-                  playerToken={currentPlayerToken}
-                  onRoll={handleDiceRoll}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Map Panel */}
+          {rightPanelContent === "dice" && <DicePanelContent />}
           {rightPanelContent === "map" && (
             <WorldMap
               currentLocation={currentPlayer.location}
@@ -641,8 +791,6 @@ export function GameBoard({
               onClose={() => setRightPanelContent(null)}
             />
           )}
-
-          {/* Spellbook Panel */}
           {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
             <Spellbook
               spells={playerSpells}
@@ -651,20 +799,76 @@ export function GameBoard({
               onClose={() => setRightPanelContent(null)}
             />
           )}
-
-          {/* Inventory Panel */}
           {rightPanelContent === "inventory" && (
-            <div className="p-3">
+            <div className="p-3 overflow-auto">
               <InventoryPanel items={inventory} gold={currentPlayer.gold} />
             </div>
           )}
         </aside>
       )}
+
+      {/* ══════════════════════════════════════
+          MOBILE BOTTOM DRAWER (character/tools)
+         ══════════════════════════════════════ */}
+      <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+        <DrawerContent className="h-[75dvh] flex flex-col">
+          <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
+          <MobileDrawerContent />
+        </DrawerContent>
+      </Drawer>
+
+      {/* ══════════════════════════════════════
+          MOBILE TOOL SHEET (dice/map/spells)
+         ══════════════════════════════════════ */}
+      <Sheet
+        open={!!rightPanelContent && typeof window !== "undefined" && window.innerWidth < 768}
+        onOpenChange={(open) => { if (!open) setRightPanelContent(null) }}
+      >
+        <SheetContent side="bottom" className="h-[80dvh] flex flex-col p-0">
+          <SheetTitle className="sr-only">
+            {rightPanelContent === "dice" ? "Dice Roller" : rightPanelContent === "map" ? "World Map" : "Spellbook"}
+          </SheetTitle>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+            <div className="flex items-center gap-2">
+              {rightPanelContent === "dice" && <Dice6 className="size-4 text-chart-3" />}
+              {rightPanelContent === "map" && <Map className="size-4 text-chart-5" />}
+              {rightPanelContent === "spellbook" && <BookOpen className="size-4 text-chart-3" />}
+              <span className="font-semibold text-sm font-display">
+                {rightPanelContent === "dice" && "Dice Roller"}
+                {rightPanelContent === "map" && "World Map"}
+                {rightPanelContent === "spellbook" && "Spellbook"}
+              </span>
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="size-7">
+              <X className="size-4" />
+            </Button>
+          </div>
+          <div className="flex-1 overflow-auto">
+            {rightPanelContent === "dice" && <DicePanelContent />}
+            {rightPanelContent === "map" && (
+              <WorldMap
+                currentLocation={currentPlayer.location}
+                onLocationSelect={handleTravel}
+                onClose={() => setRightPanelContent(null)}
+              />
+            )}
+            {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
+              <Spellbook
+                spells={playerSpells}
+                characterClass={currentPlayer.character_class || ""}
+                onCastSpell={handleCastSpell}
+                onClose={() => setRightPanelContent(null)}
+              />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }
 
-// Helper functions
+// ─── Helper Functions ────────────────────────────────────────────────────────
+
 function extractEnemiesFromMessage(message: string): Enemy[] {
   const enemies: Enemy[] = []
   const enemyPattern = /([A-Z][a-zA-Z\s]+)\s*\(AC\s*(\d+),?\s*HP\s*(\d+)\/(\d+)\)/gi
@@ -713,6 +917,26 @@ function generateLevelUpReward(level: number, characterClass: string): LevelUpRe
     case "Cleric":
       if (level === 2) reward.features.push("Channel Divinity: Turn Undead")
       if (level === 5) reward.new_abilities.push("Destroy Undead")
+      break
+    case "Barbarian":
+      if (level === 2) reward.new_abilities.push("Reckless Attack + Danger Sense")
+      if (level === 3) reward.features.push("Choose your Primal Path")
+      if (level === 5) reward.new_abilities.push("Extra Attack + Fast Movement")
+      break
+    case "Ranger":
+      if (level === 2) reward.new_abilities.push("Fighting Style + Spellcasting")
+      if (level === 3) reward.features.push("Choose your Ranger Archetype")
+      if (level === 5) reward.new_abilities.push("Extra Attack")
+      break
+    case "Paladin":
+      if (level === 2) reward.new_abilities.push("Divine Smite + Fighting Style")
+      if (level === 3) reward.features.push("Divine Health + Sacred Oath")
+      if (level === 5) reward.new_abilities.push("Extra Attack")
+      break
+    case "Bard":
+      if (level === 2) reward.new_abilities.push("Jack of All Trades + Song of Rest")
+      if (level === 3) reward.features.push("Choose your Bard College + Expertise")
+      if (level === 5) reward.new_abilities.push("Font of Inspiration")
       break
   }
 
