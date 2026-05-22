@@ -1,35 +1,93 @@
 "use server"
 
 import { generateText } from "ai"
+import { getModel, hasXAI, XAI_ENDPOINTS } from "@/lib/ai/provider"
 
-export const maxDuration = 30
+export const maxDuration = 60
+
+interface ImageGenerationRequest {
+  narration: string
+  location?: string
+  characterClass?: string
+  matureMode?: boolean // Enable NSFW/mature content
+}
+
+interface ImageGenerationResponse {
+  imageUrl: string
+  prompt: string
+  usedFallback: boolean
+}
 
 /**
- * Generates a scene image prompt from narration text, then uses the
- * Vercel AI Gateway image generation model to create a fantasy illustration.
+ * Generate a scene image using xAI Aurora (primary) or DALL-E (fallback)
+ * Supports mature/NSFW mode when enabled
  */
 export async function POST(req: Request) {
   try {
-    const { narration, location, characterClass } = await req.json()
+    const { narration, location, characterClass, matureMode = false }: ImageGenerationRequest = await req.json()
 
     if (!narration) {
       return Response.json({ error: "No narration provided" }, { status: 400 })
     }
 
-    // First, distill the narration into a compact image prompt
+    // Generate an optimized image prompt from the narration
     const { text: imagePrompt } = await generateText({
-      model: "openai/gpt-4.1-mini",
-      system: `You are an art director for a D&D fantasy game.
-Convert the given story narration into a concise image generation prompt (max 80 words).
-Focus on: setting, atmosphere, key characters/monsters, lighting, mood.
-Style: "epic fantasy digital painting, detailed, dramatic lighting, painterly style"
-Do NOT include text, UI, or player stats. Only describe the visual scene.`,
-      prompt: `Location: ${location || "Eldoria"}\nNarration: ${narration.slice(0, 600)}`,
-      maxOutputTokens: 120,
+      model: getModel(),
+      system: `You are an art director for a dark fantasy RPG game.
+Convert the given story narration into a concise image generation prompt (max 100 words).
+Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
+Style: "epic dark fantasy digital painting, detailed, dramatic lighting, painterly style, concept art quality"
+${matureMode ? "This is for mature audiences. Include appropriate dark/violent/sensual themes if relevant to the scene." : "Keep content suitable for general audiences."}
+Do NOT include text, UI elements, or player stats. Only describe the visual scene.`,
+      prompt: `Location: ${location || "Eldoria"}\nCharacter Class: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`,
+      maxOutputTokens: 150,
     })
 
-    // Use Vercel AI Gateway image model
-    const response = await fetch(
+    let imageUrl: string
+    let usedFallback = false
+
+    // Try xAI Aurora first (supports mature content)
+    if (hasXAI()) {
+      try {
+        const xaiResponse = await fetch(XAI_ENDPOINTS.IMAGES, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+          },
+          body: JSON.stringify({
+            model: "aurora", // xAI's image generation model
+            prompt: `${imagePrompt}, epic dark fantasy RPG artwork, detailed digital painting, dramatic cinematic lighting, high quality concept art`,
+            n: 1,
+            size: "1024x1024",
+            // Aurora supports mature content when explicitly requested
+            ...(matureMode && { content_filter: "none" }),
+          }),
+        })
+
+        if (xaiResponse.ok) {
+          const xaiData = await xaiResponse.json()
+          imageUrl = xaiData?.data?.[0]?.url
+          
+          if (imageUrl) {
+            return Response.json({ 
+              imageUrl, 
+              prompt: imagePrompt, 
+              usedFallback: false 
+            } satisfies ImageGenerationResponse)
+          }
+        } else {
+          const errorText = await xaiResponse.text()
+          console.warn("[Image] xAI Aurora failed:", errorText)
+        }
+      } catch (xaiError) {
+        console.warn("[Image] xAI Aurora error:", xaiError)
+      }
+    }
+
+    // Fallback to Vercel AI Gateway / DALL-E
+    usedFallback = true
+    const gatewayResponse = await fetch(
       "https://ai-gateway.vercel.sh/v1/images/generate",
       {
         method: "POST",
@@ -47,22 +105,27 @@ Do NOT include text, UI, or player stats. Only describe the visual scene.`,
       },
     )
 
-    if (!response.ok) {
-      const error = await response.text()
-      console.error("[v0] Image generation failed:", error)
+    if (!gatewayResponse.ok) {
+      const error = await gatewayResponse.text()
+      console.error("[Image] Gateway fallback failed:", error)
       return Response.json({ error: "Image generation failed" }, { status: 500 })
     }
 
-    const data = await response.json()
-    const imageUrl = data?.data?.[0]?.url
+    const gatewayData = await gatewayResponse.json()
+    imageUrl = gatewayData?.data?.[0]?.url
 
     if (!imageUrl) {
       return Response.json({ error: "No image URL returned" }, { status: 500 })
     }
 
-    return Response.json({ imageUrl, prompt: imagePrompt })
+    return Response.json({ 
+      imageUrl, 
+      prompt: imagePrompt, 
+      usedFallback 
+    } satisfies ImageGenerationResponse)
+    
   } catch (error) {
-    console.error("[v0] Scene generation error:", error)
+    console.error("[Image] Generation error:", error)
     return Response.json(
       { error: error instanceof Error ? error.message : "Failed to generate scene" },
       { status: 500 },

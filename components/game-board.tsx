@@ -53,6 +53,8 @@ import {
   QuickActions,
   NarrationPanel,
 } from "@/components/hud"
+import { GameSettingsPanel } from "@/components/hud/settings-panel"
+import { useGameSettingsSafe } from "@/contexts/game-settings"
 
 interface GameBoardProps {
   session: GameSession
@@ -66,6 +68,7 @@ export function GameBoard({
   allPlayers: initialPlayers,
 }: GameBoardProps) {
   const currentPlayerToken = initialPlayer.player_token || ""
+  const gameSettings = useGameSettingsSafe()
 
   // Core state
   const [currentPlayer, setCurrentPlayer] = useState(initialPlayer)
@@ -87,7 +90,9 @@ export function GameBoard({
 
   // Game state
   const [inCombat, setInCombat] = useState(false)
-  const [nsfwMode, setNsfwMode] = useState(false)
+  // Sync nsfwMode with game settings context
+  const nsfwMode = gameSettings.matureMode
+  const setNsfwMode = gameSettings.setMatureMode
   const [pendingDiceRoll, setPendingDiceRoll] = useState<{
     dice: string
     modifier: number
@@ -698,6 +703,7 @@ export function GameBoard({
                     {events.length} events
                   </Badge>
                 )}
+                <GameSettingsPanel />
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
@@ -711,7 +717,7 @@ export function GameBoard({
                   <p className="text-sm text-muted-foreground">Creating a unique world</p>
                 </div>
               ) : (
-                <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} />
+                <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} />
               )}
             </CardContent>
           </Card>

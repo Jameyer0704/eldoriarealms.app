@@ -1,5 +1,5 @@
 import { getGameSessions } from "./actions/game-actions"
-import { GameLobby } from "@/components/game-lobby"
+import { HomePageClient } from "@/components/home-page-client"
 import type { GameSession } from "@/lib/types"
 
 export const dynamic = "force-dynamic"
@@ -16,5 +16,5 @@ export default async function Home() {
     }
   }
 
-  return <GameLobby initialSessions={sessions} />
+  return <HomePageClient initialSessions={sessions} />
 }

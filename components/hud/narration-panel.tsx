@@ -3,17 +3,20 @@
 import type { GameEvent, DiceRoll } from "@/lib/types"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-import { Sparkles, User, Swords, Dice6, Info, Star, Coins } from "lucide-react"
-import { forwardRef } from "react"
+import { Sparkles, User, Swords, Dice6, Info, Star, Coins, Volume2, VolumeX, Loader2 } from "lucide-react"
+import { forwardRef, useState, useCallback } from "react"
 import type { ReactNode } from "react"
 import { SceneImage } from "@/components/scene-image"
+import { useTTS } from "@/hooks/useTTS"
 
 interface NarrationPanelProps {
   events: GameEvent[]
   isLoading?: boolean
   className?: string
+  enableVoice?: boolean
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -62,10 +65,55 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
-  function NarrationPanel({ events, isLoading, className }, ref) {
+  function NarrationPanel({ events, isLoading, className, enableVoice = false }, ref) {
+    const tts = useTTS({ enabled: enableVoice, voice: "onyx", speed: 1.0 })
+    const [lastSpokenEventId, setLastSpokenEventId] = useState<string | null>(null)
+    
+    // Auto-speak latest narration event
+    const latestNarration = events.filter(e => e.event_type === "narration").at(-1)
+    
+    const handleVoiceToggle = useCallback(() => {
+      if (!latestNarration) return
+      
+      if (tts.isPlaying) {
+        tts.stop()
+      } else {
+        // Strip any markdown/HTML for clean TTS
+        const cleanText = latestNarration.message
+          .replace(/\*\*([^*]+)\*\*/g, "$1")
+          .replace(/\*([^*]+)\*/g, "$1")
+          .replace(/\[([^\]]+)\]/g, "")
+          .replace(/🎲[^\n]+/g, "")
+          .trim()
+        tts.speak(cleanText)
+        setLastSpokenEventId(latestNarration.id)
+      }
+    }, [latestNarration, tts])
+    
     return (
       <ScrollArea className={cn("h-full", className)} ref={ref}>
         <div className="px-4 py-3 space-y-1">
+          {/* Voice control header */}
+          {enableVoice && latestNarration && (
+            <div className="flex items-center justify-end mb-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleVoiceToggle}
+                className="h-7 px-2 gap-1.5 text-xs"
+              >
+                {tts.isLoading ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : tts.isPlaying ? (
+                  <VolumeX className="size-3.5" />
+                ) : (
+                  <Volume2 className="size-3.5" />
+                )}
+                {tts.isPlaying ? "Stop" : "Listen"}
+              </Button>
+            </div>
+          )}
+          
           {events.length === 0 && !isLoading && (
             <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
               <div className="size-14 rounded-full bg-primary/10 flex items-center justify-center">
