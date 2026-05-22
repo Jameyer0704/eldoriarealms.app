@@ -37,11 +37,26 @@ export const MODELS = {
   GATEWAY_CLAUDE: "anthropic/claude-opus-4.6",
 } as const
 
-// xAI API endpoints
+// xAI API endpoints (per docs.x.ai)
 export const XAI_ENDPOINTS = {
   CHAT: "https://api.x.ai/v1/chat/completions",
   IMAGES: "https://api.x.ai/v1/images/generations",
-  TTS: "https://api.x.ai/v1/audio/speech",
+  TTS: "https://api.x.ai/v1/tts", // NOT /audio/speech
+} as const
+
+// xAI model names (per docs.x.ai)
+export const XAI_MODELS = {
+  IMAGE: "grok-imagine-image-quality", // NOT grok-vision
+  // TTS doesn't use a model parameter, uses voice_id instead
+} as const
+
+// xAI TTS voices
+export const XAI_TTS_VOICES = {
+  EVE: "eve",    // Energetic, upbeat (default)
+  ARA: "ara",    // Warm, friendly
+  REX: "rex",    // Confident, clear (professional)
+  SAL: "sal",    // Smooth, balanced
+  LEO: "leo",    // Authoritative, strong
 } as const
 
 // Helper to make direct xAI API calls with fallback
