@@ -73,8 +73,20 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   const handleRefresh = async () => {
     setIsRefreshing(true)
     try {
-      const updatedSessions = await getMyGameSessions()
-      setSessions(updatedSessions)
+      const dbSessions = await getMyGameSessions()
+      const typedSessions: GameSession[] = dbSessions.map(s => ({
+        id: s.id,
+        userId: s.userId,
+        name: s.name,
+        description: s.description,
+        status: s.status as "waiting" | "playing" | "paused" | "finished",
+        currentTurnPlayerId: s.currentTurnPlayerId,
+        turnOrder: s.turnOrder,
+        matureMode: s.matureMode,
+        createdAt: s.createdAt,
+        updatedAt: s.updatedAt,
+      }))
+      setSessions(typedSessions)
     } catch (error) {
       console.error("Failed to refresh sessions:", error)
     }

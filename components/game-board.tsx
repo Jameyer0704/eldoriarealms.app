@@ -159,7 +159,7 @@ function MobileDrawerContent({
           <CharacterPanel player={currentPlayer} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">
-          <InventoryPanel items={inventory} gold={currentPlayer.gold} />
+          <InventoryPanel items={inventory} />
         </TabsContent>
         <TabsContent value="party" className="m-0 p-3">
           {allPlayers.length > 1 && (
@@ -337,10 +337,10 @@ export function GameBoard({
       const levelMatch = lastSystem.message.match(/Level (\d+)/)
       if (levelMatch) {
         const newLevel = Number.parseInt(levelMatch[1])
-        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
+        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.characterClass || "Fighter"))
       }
     }
-  }, [events, currentPlayer.character_class])
+  }, [events, currentPlayer.characterClass])
 
   // Dice roll detection
   useEffect(() => {
@@ -381,32 +381,8 @@ export function GameBoard({
           : getGameEvents(initialSession.id),
         getPlayerInventory(initialSession.id),
       ])
-      if (updatedPlayer) setCurrentPlayer({
-        ...updatedPlayer,
-        player_token: updatedPlayer.id,
-        player_name: updatedPlayer.characterName,
-        character_name: updatedPlayer.characterName,
-        character_class: updatedPlayer.characterClass,
-        character_race: updatedPlayer.characterRace,
-        hit_points: updatedPlayer.hitPoints,
-        max_hit_points: updatedPlayer.maxHitPoints,
-        armor_class: updatedPlayer.armorClass,
-        experience_points: updatedPlayer.experience,
-        is_ready: true,
-      } as unknown as Player)
-      setAllPlayers(updatedPlayers.map(p => ({
-        ...p,
-        player_token: p.id,
-        player_name: p.characterName,
-        character_name: p.characterName,
-        character_class: p.characterClass,
-        character_race: p.characterRace,
-        hit_points: p.hitPoints,
-        max_hit_points: p.maxHitPoints,
-        armor_class: p.armorClass,
-        experience_points: p.experience,
-        is_ready: true,
-      } as unknown as Player)))
+      if (updatedPlayer) setCurrentPlayer(updatedPlayer)
+      setAllPlayers(updatedPlayers)
       setEvents((existingEvents) => {
         const mergedEvents = eventCursorRef.current
           ? mergeEventsById(existingEvents, updatedEvents.map(e => ({
@@ -503,8 +479,8 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
-  const playerSpells = currentPlayer.spells || []
-  const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
+  const playerSpells: string[] = []
+  const hpPercent = Math.round((currentPlayer.hitPoints / currentPlayer.maxHitPoints) * 100)
 
   // DicePanelContent and MobileDrawerContent are defined as module-level
   // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
@@ -515,8 +491,8 @@ export function GameBoard({
       {levelUpReward && (
         <LevelUpModal
           reward={levelUpReward}
-          characterName={currentPlayer.character_name || "Hero"}
-          characterClass={currentPlayer.character_class || "Adventurer"}
+          characterName={currentPlayer.characterName || "Hero"}
+          characterClass={currentPlayer.characterClass || "Adventurer"}
           onClose={() => setLevelUpReward(null)}
         />
       )}
@@ -567,7 +543,7 @@ export function GameBoard({
             {/* Sidebar header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-sidebar-border shrink-0">
               <h2 className="text-sm font-semibold font-display text-sidebar-foreground tracking-wide">
-                {currentPlayer.character_name || "Adventurer"}
+                {currentPlayer.characterName || "Adventurer"}
               </h2>
               <Button
                 variant="ghost"
@@ -612,7 +588,7 @@ export function GameBoard({
                 {allPlayers.length > 1 && (
                   <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
                 )}
-                <InventoryPanel items={inventory} gold={currentPlayer.gold} />
+                <InventoryPanel items={inventory} />
 
                 <Button
                   variant="outline"
@@ -674,7 +650,7 @@ export function GameBoard({
           {/* Center: HP bar (always visible) */}
           <div className="flex items-center gap-2 flex-1 max-w-48 mx-3">
             <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-              {currentPlayer.hit_points}/{currentPlayer.max_hit_points} HP
+              {currentPlayer.hitPoints}/{currentPlayer.maxHitPoints} HP
             </span>
             <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
               <div
@@ -696,7 +672,7 @@ export function GameBoard({
               </Badge>
             )}
             <Badge variant="outline" className="text-[10px] hidden sm:flex max-w-28 truncate">
-              Lv {currentPlayer.level} · {currentPlayer.character_class}
+              Lv {currentPlayer.level} · {currentPlayer.characterClass}
             </Badge>
           </div>
         </header>
@@ -854,7 +830,7 @@ export function GameBoard({
           )}
           {rightPanelContent === "map" && (
             <WorldMap
-              currentLocation={currentPlayer.location}
+              currentLocation="Rivervale"
               onLocationSelect={handleTravel}
               onClose={() => setRightPanelContent(null)}
             />
@@ -862,14 +838,14 @@ export function GameBoard({
           {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
             <Spellbook
               spells={playerSpells}
-              characterClass={currentPlayer.character_class || ""}
+              characterClass={currentPlayer.characterClass || ""}
               onCastSpell={handleCastSpell}
               onClose={() => setRightPanelContent(null)}
             />
           )}
           {rightPanelContent === "inventory" && (
             <div className="p-3 overflow-auto">
-              <InventoryPanel items={inventory} gold={currentPlayer.gold} />
+              <InventoryPanel items={inventory} />
             </div>
           )}
         </aside>
@@ -934,7 +910,7 @@ export function GameBoard({
             )}
             {rightPanelContent === "map" && (
               <WorldMap
-                currentLocation={currentPlayer.location}
+                currentLocation="Rivervale"
                 onLocationSelect={handleTravel}
                 onClose={() => setRightPanelContent(null)}
               />
@@ -942,7 +918,7 @@ export function GameBoard({
             {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
               <Spellbook
                 spells={playerSpells}
-                characterClass={currentPlayer.character_class || ""}
+                characterClass={currentPlayer.characterClass || ""}
                 onCastSpell={handleCastSpell}
                 onClose={() => setRightPanelContent(null)}
               />

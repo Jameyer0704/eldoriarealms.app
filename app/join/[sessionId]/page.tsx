@@ -4,6 +4,7 @@ import { getUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { redirect } from "next/navigation"
 import { JoinGameClient } from "./client"
+import type { GameSession } from "@/lib/types"
 
 interface JoinPageProps {
   params: Promise<{ sessionId: string }>
@@ -16,10 +17,10 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
   const userId = await getUserId()
   
   // Check if session exists
-  const [session] = await db.select().from(gameSessions)
+  const [dbSession] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, sessionId))
   
-  if (!session) {
+  if (!dbSession) {
     return (
       <div className="min-h-dvh bg-background flex items-center justify-center p-4">
         <div className="text-center space-y-4 max-w-sm">
@@ -65,6 +66,20 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
         </div>
       </div>
     )
+  }
+  
+  // Type-safe session object
+  const session: GameSession = {
+    id: dbSession.id,
+    userId: dbSession.userId,
+    name: dbSession.name,
+    description: dbSession.description,
+    status: dbSession.status as "waiting" | "playing" | "paused" | "finished",
+    currentTurnPlayerId: dbSession.currentTurnPlayerId,
+    turnOrder: dbSession.turnOrder,
+    matureMode: dbSession.matureMode,
+    createdAt: dbSession.createdAt,
+    updatedAt: dbSession.updatedAt,
   }
   
   // Show join form
