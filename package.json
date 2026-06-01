@@ -94,6 +94,12 @@
     "vitest": "^4.0.14"
   },
   "overrides": {
-    "postcss": "^8.5.14"
+    "postcss": "^8.5.14",
+    "kysely": "^0.28.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "kysely": "^0.28.2"
+    }
   }
 }
