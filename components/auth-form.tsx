@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
+import { Swords, Shield, Sparkles } from 'lucide-react'
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter()
@@ -40,34 +41,46 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   }
 
   return (
-    <main className="min-h-svh bg-background flex items-center justify-center px-4">
-      <Card className="w-full max-w-sm p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            {isSignUp ? 'Create an account' : 'Welcome back'}
+    <main className="min-h-svh bg-background flex items-center justify-center px-4 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-card opacity-50" />
+      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
+      <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
+      
+      <Card className="w-full max-w-md p-8 relative z-10 border-primary/20">
+        <div className="mb-8 text-center">
+          <div className="flex justify-center gap-2 mb-4">
+            <Shield className="w-8 h-8 text-primary" />
+            <Swords className="w-8 h-8 text-primary" />
+            <Sparkles className="w-8 h-8 text-primary" />
+          </div>
+          <h1 className="text-3xl font-display font-semibold tracking-tight text-foreground">
+            {isSignUp ? 'Begin Your Quest' : 'Welcome, Adventurer'}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground mt-2">
             {isSignUp
-              ? 'Sign up to get started'
-              : 'Sign in to your account to continue'}
+              ? 'Create an account to start your adventure'
+              : 'Sign in to continue your journey'}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {isSignUp && (
             <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name" className="text-foreground">Adventurer Name</Label>
               <Input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 autoComplete="name"
+                placeholder="Enter your name"
+                className="bg-input border-border focus:border-primary"
               />
             </div>
           )}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-foreground">Email Address</Label>
             <Input
               id="email"
               type="email"
@@ -75,10 +88,12 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
+              placeholder="hero@example.com"
+              className="bg-input border-border focus:border-primary"
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password" className="text-foreground">Password</Label>
             <Input
               id="password"
               type="password"
@@ -87,29 +102,37 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               required
               minLength={8}
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              placeholder="Enter your secret passphrase"
+              className="bg-input border-border focus:border-primary"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-destructive" role="alert">
-              {error}
-            </p>
+            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-md">
+              <p className="text-sm text-destructive" role="alert">
+                {error}
+              </p>
+            </div>
           )}
 
-          <Button type="submit" disabled={loading} className="w-full">
+          <Button 
+            type="submit" 
+            disabled={loading} 
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-5"
+          >
             {loading
-              ? 'Please wait...'
+              ? 'Preparing...'
               : isSignUp
-                ? 'Create account'
-                : 'Sign in'}
+                ? 'Create Account'
+                : 'Enter the Realm'}
           </Button>
         </form>
 
-        <p className="text-sm text-muted-foreground text-center mt-6">
+        <p className="text-sm text-muted-foreground text-center mt-8">
           {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
           <Link
             href={isSignUp ? '/sign-in' : '/sign-up'}
-            className="text-foreground font-medium underline-offset-4 hover:underline"
+            className="text-primary font-medium underline-offset-4 hover:underline"
           >
             {isSignUp ? 'Sign in' : 'Sign up'}
           </Link>

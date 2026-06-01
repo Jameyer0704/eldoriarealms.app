@@ -35,7 +35,7 @@ import {
   rollDice,
 } from "@/app/actions/game-engine-actions"
 import { getSessionPlayers } from "@/app/actions/character-actions"
-import { getPlayerByToken } from "@/app/actions/game-actions"
+import { getMyPlayer } from "@/app/actions/game-actions"
 import { getPlayerInventory } from "@/app/actions/inventory-actions"
 import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
 import { DiceRoller } from "@/components/dice-roller"
@@ -59,11 +59,10 @@ import { useGameSettingsSafe } from "@/contexts/game-settings"
 interface DicePanelContentProps {
   pendingDiceRoll: { dice: string; modifier: number; purpose: string; dc?: number } | null
   sessionId: string
-  playerToken: string
   onRoll: (result: { expression: string; dice: { value: number }[]; total: number }) => Promise<void>
 }
 
-function DicePanelContent({ pendingDiceRoll, sessionId, playerToken, onRoll }: DicePanelContentProps) {
+function DicePanelContent({ pendingDiceRoll, sessionId, onRoll }: DicePanelContentProps) {
   return (
     <div className="flex-1 overflow-auto">
       {pendingDiceRoll && (
@@ -95,7 +94,7 @@ function DicePanelContent({ pendingDiceRoll, sessionId, playerToken, onRoll }: D
         </div>
       )}
       <div className="p-3">
-        <DiceRoller sessionId={sessionId} playerToken={playerToken} onRoll={onRoll} />
+        <DiceRoller sessionId={sessionId} onRoll={onRoll} />
       </div>
     </div>
   )
@@ -283,7 +282,7 @@ export function GameBoard({
       try {
         const existingEvents = await getGameEvents(initialSession.id)
         if (existingEvents.length === 0) {
-          await initializeGameStory(initialSession.id, currentPlayerToken)
+          await initializeGameStory(initialSession.id)
         }
         await loadGameData()
       } catch (err) {
@@ -376,19 +375,51 @@ export function GameBoard({
   const loadGameData = async () => {
     try {
       const [updatedPlayer, updatedPlayers, updatedEvents, updatedInventory] = await Promise.all([
-        getPlayerByToken(initialSession.id, currentPlayerToken),
+        getMyPlayer(initialSession.id),
         getSessionPlayers(initialSession.id),
         eventCursorRef.current
           ? getGameEventsSince(initialSession.id, eventCursorRef.current)
           : getGameEvents(initialSession.id),
-        getPlayerInventory(initialSession.id, currentPlayerToken),
+        getPlayerInventory(initialSession.id),
       ])
-      if (updatedPlayer) setCurrentPlayer(updatedPlayer)
-      setAllPlayers(updatedPlayers)
+      if (updatedPlayer) setCurrentPlayer({
+        ...updatedPlayer,
+        player_token: updatedPlayer.id,
+        player_name: updatedPlayer.characterName,
+        character_name: updatedPlayer.characterName,
+        character_class: updatedPlayer.characterClass,
+        character_race: updatedPlayer.characterRace,
+        hit_points: updatedPlayer.hitPoints,
+        max_hit_points: updatedPlayer.maxHitPoints,
+        armor_class: updatedPlayer.armorClass,
+        experience_points: updatedPlayer.experience,
+        is_ready: true,
+      } as unknown as Player)
+      setAllPlayers(updatedPlayers.map(p => ({
+        ...p,
+        player_token: p.id,
+        player_name: p.characterName,
+        character_name: p.characterName,
+        character_class: p.characterClass,
+        character_race: p.characterRace,
+        hit_points: p.hitPoints,
+        max_hit_points: p.maxHitPoints,
+        armor_class: p.armorClass,
+        experience_points: p.experience,
+        is_ready: true,
+      } as unknown as Player)))
       setEvents((existingEvents) => {
         const mergedEvents = eventCursorRef.current
-          ? mergeEventsById(existingEvents, updatedEvents)
-          : updatedEvents
+          ? mergeEventsById(existingEvents, updatedEvents.map(e => ({
+              ...e,
+              event_type: e.eventType,
+              created_at: e.createdAt.toISOString(),
+            } as unknown as GameEvent)))
+          : updatedEvents.map(e => ({
+              ...e,
+              event_type: e.eventType,
+              created_at: e.createdAt.toISOString(),
+            } as unknown as GameEvent))
         eventCursorRef.current = latestEventCursor(mergedEvents)
         return mergedEvents
       })
@@ -413,7 +444,6 @@ export function GameBoard({
         const finalTotal = total + pendingDiceRoll.modifier
         const rollResult = await rollDice(
           initialSession.id,
-          currentPlayerToken,
           pendingDiceRoll.dice,
           pendingDiceRoll.modifier,
           pendingDiceRoll.purpose,
@@ -422,7 +452,7 @@ export function GameBoard({
         const rollOutcome =
           rollResult.success !== undefined ? (rollResult.success ? "SUCCESS" : "FAILURE") : `${rollResult.total}`
         const rollMessage = `[DICE ROLL RESULT] I rolled ${pendingDiceRoll.dice} and got ${total}${pendingDiceRoll.modifier !== 0 ? ` + ${pendingDiceRoll.modifier} = ${finalTotal}` : ""} for ${pendingDiceRoll.purpose}${rollResult.dc ? ` (DC ${rollResult.dc}): ${rollOutcome}` : ""}. What happens?`
-        await sendPlayerAction(initialSession.id, currentPlayerToken, rollMessage, nsfwMode)
+        await sendPlayerAction(initialSession.id, rollMessage, nsfwMode)
         setPendingDiceRoll(null)
         setIsWaitingForRoll(false)
         await loadGameData()
@@ -432,7 +462,7 @@ export function GameBoard({
         setIsSending(false)
       }
     },
-    [pendingDiceRoll, initialSession.id, currentPlayerToken, nsfwMode],
+    [pendingDiceRoll, initialSession.id, nsfwMode],
   )
 
   const handleSendAction = useCallback(
@@ -447,7 +477,7 @@ export function GameBoard({
       setIsSending(true)
       setError(null)
       try {
-        await sendPlayerAction(initialSession.id, currentPlayerToken, action, nsfwMode)
+        await sendPlayerAction(initialSession.id, action, nsfwMode)
         setPlayerAction("")
         await loadGameData()
       } catch (err) {
@@ -461,7 +491,7 @@ export function GameBoard({
         setIsSending(false)
       }
     },
-    [isWaitingForRoll, playerAction, isSending, initialSession.id, currentPlayerToken, nsfwMode],
+    [isWaitingForRoll, playerAction, isSending, initialSession.id, nsfwMode],
   )
 
   const handleCastSpell = (spell: string) => {

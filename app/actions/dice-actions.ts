@@ -1,43 +1,53 @@
 "use server"
 
-import { sql } from "@/lib/db"
+import { db } from "@/lib/db/index"
+import { players, gameEvents } from "@/lib/db/schema"
+import { getUserId } from "@/lib/auth"
+import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import { roll, rollAttack, rollDamage, rollInitiative, rollSavingThrow, rollSkillCheck, rollAbilityScores, type RollRequest, type DiceRollResult, rollRequestSchema } from "@/lib/game/dice"
-import { requireSessionPlayer } from "@/lib/player-access"
+
+// Helper to get player by current auth
+async function getMyPlayerInSession(sessionId: string) {
+  const userId = await getUserId()
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.sessionId, sessionId),
+      eq(players.userId, userId)
+    ))
+  if (!player) throw new Error("You are not in this game session")
+  return player
+}
 
 /**
  * Server-side dice rolling with audit trail
  */
 export async function performRoll(
   sessionId: string,
-  playerToken: string,
   request: RollRequest
 ): Promise<DiceRollResult> {
-  // Validate player has access to this session
-  const player = await requireSessionPlayer(sessionId, playerToken)
+  const userId = await getUserId()
+  const player = await getMyPlayerInSession(sessionId)
   
   // Validate and perform the roll
   const validatedRequest = rollRequestSchema.parse(request)
   const result = roll(validatedRequest)
   
   // Store roll in game_events for audit trail
-  // Format data to match the DiceRoll type expected by the UI
-  await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
-    VALUES (
-      ${sessionId}, 
-      ${player.id}, 
-      'dice_roll',
-      ${JSON.stringify({
-        dice: result.expression, // e.g., "d20", "2d6" 
-        results: result.dice.map(d => d.value), // Array of numbers
-        modifier: result.modifier,
-        total: result.total,
-        purpose: validatedRequest.description,
-        success: result.criticalHit ? true : result.criticalFail ? false : undefined,
-      })},
-      ${`Rolled ${result.expression}: ${result.total}`}
-    )
-  `
+  await db.insert(gameEvents).values({
+    sessionId,
+    userId,
+    playerId: player.id,
+    eventType: "dice_roll",
+    diceData: {
+      dice: result.expression,
+      results: result.dice.map(d => d.value),
+      modifier: result.modifier,
+      total: result.total,
+      purpose: validatedRequest.description,
+      success: result.criticalHit ? true : result.criticalFail ? false : undefined,
+    },
+    message: `Rolled ${result.expression}: ${result.total}`,
+  })
   
   return result
 }
@@ -47,29 +57,27 @@ export async function performRoll(
  */
 export async function performAttackRoll(
   sessionId: string,
-  playerToken: string,
   modifier: number,
   options?: { advantage?: boolean; disadvantage?: boolean; description?: string }
 ): Promise<DiceRollResult> {
-  const player = await requireSessionPlayer(sessionId, playerToken)
+  const userId = await getUserId()
+  const player = await getMyPlayerInSession(sessionId)
   const result = rollAttack(modifier, options)
   
-  await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
-    VALUES (
-      ${sessionId}, 
-      ${player.id}, 
-      'attack_roll',
-      ${JSON.stringify({
-        dice: result.expression,
-        results: result.dice.map(d => d.value),
-        modifier: result.modifier,
-        total: result.total,
-        purpose: options?.description || 'Attack Roll',
-      })},
-      ${`Attack roll: ${result.total}${options?.description ? ` (${options.description})` : ''}`}
-    )
-  `
+  await db.insert(gameEvents).values({
+    sessionId,
+    userId,
+    playerId: player.id,
+    eventType: "dice_roll",
+    diceData: {
+      dice: result.expression,
+      results: result.dice.map(d => d.value),
+      modifier: result.modifier,
+      total: result.total,
+      purpose: options?.description || "Attack Roll",
+    },
+    message: `Attack roll: ${result.total}${options?.description ? ` (${options.description})` : ""}`,
+  })
   
   return result
 }
@@ -79,30 +87,28 @@ export async function performAttackRoll(
  */
 export async function performDamageRoll(
   sessionId: string,
-  playerToken: string,
   expression: string,
   modifier: number = 0,
   description?: string
 ): Promise<DiceRollResult> {
-  const player = await requireSessionPlayer(sessionId, playerToken)
+  const userId = await getUserId()
+  const player = await getMyPlayerInSession(sessionId)
   const result = rollDamage(expression, modifier)
   
-  await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
-    VALUES (
-      ${sessionId}, 
-      ${player.id}, 
-      'damage_roll',
-      ${JSON.stringify({
-        dice: expression,
-        results: result.dice.map(d => d.value),
-        modifier: modifier,
-        total: result.total,
-        purpose: description || 'Damage',
-      })},
-      ${`Damage roll ${expression}: ${result.total}${description ? ` (${description})` : ''}`}
-    )
-  `
+  await db.insert(gameEvents).values({
+    sessionId,
+    userId,
+    playerId: player.id,
+    eventType: "dice_roll",
+    diceData: {
+      dice: expression,
+      results: result.dice.map(d => d.value),
+      modifier: modifier,
+      total: result.total,
+      purpose: description || "Damage",
+    },
+    message: `Damage roll ${expression}: ${result.total}${description ? ` (${description})` : ""}`,
+  })
   
   return result
 }
@@ -112,35 +118,26 @@ export async function performDamageRoll(
  */
 export async function performInitiativeRoll(
   sessionId: string,
-  playerToken: string,
   dexModifier: number
 ): Promise<DiceRollResult> {
-  const player = await requireSessionPlayer(sessionId, playerToken)
+  const userId = await getUserId()
+  const player = await getMyPlayerInSession(sessionId)
   const result = rollInitiative(dexModifier)
   
-  await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
-    VALUES (
-      ${sessionId}, 
-      ${player.id}, 
-      'initiative_roll',
-      ${JSON.stringify({
-        dice: 'd20',
-        results: result.dice.map(d => d.value),
-        modifier: result.modifier,
-        total: result.total,
-        purpose: 'Initiative',
-      })},
-      ${`Initiative roll: ${result.total}`}
-    )
-  `
-  
-  // Update player's current initiative - but the column might not exist
-  // await sql`
-  //   UPDATE players 
-  //   SET initiative = ${result.total}
-  //   WHERE id = ${player.id}
-  // `
+  await db.insert(gameEvents).values({
+    sessionId,
+    userId,
+    playerId: player.id,
+    eventType: "dice_roll",
+    diceData: {
+      dice: "d20",
+      results: result.dice.map(d => d.value),
+      modifier: result.modifier,
+      total: result.total,
+      purpose: "Initiative",
+    },
+    message: `Initiative roll: ${result.total}`,
+  })
   
   return result
 }
@@ -150,35 +147,33 @@ export async function performInitiativeRoll(
  */
 export async function performSavingThrowRoll(
   sessionId: string,
-  playerToken: string,
   modifier: number,
   abilityType: string,
   dc?: number,
   options?: { advantage?: boolean; disadvantage?: boolean }
 ): Promise<DiceRollResult & { success?: boolean }> {
-  const player = await requireSessionPlayer(sessionId, playerToken)
+  const userId = await getUserId()
+  const player = await getMyPlayerInSession(sessionId)
   const result = rollSavingThrow(modifier, options)
   
   const success = dc !== undefined ? result.total >= dc : undefined
   
-  await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
-    VALUES (
-      ${sessionId}, 
-      ${player.id}, 
-      'saving_throw',
-      ${JSON.stringify({
-        dice: 'd20',
-        results: result.dice.map(d => d.value),
-        modifier: modifier,
-        total: result.total,
-        purpose: `${abilityType} Saving Throw`,
-        dc: dc,
-        success: success,
-      })},
-      ${`${abilityType} saving throw: ${result.total}${dc ? ` (DC ${dc}: ${success ? 'SUCCESS' : 'FAIL'})` : ''}`}
-    )
-  `
+  await db.insert(gameEvents).values({
+    sessionId,
+    userId,
+    playerId: player.id,
+    eventType: "dice_roll",
+    diceData: {
+      dice: "d20",
+      results: result.dice.map(d => d.value),
+      modifier: modifier,
+      total: result.total,
+      purpose: `${abilityType} Saving Throw`,
+      dc: dc,
+      success: success,
+    },
+    message: `${abilityType} saving throw: ${result.total}${dc ? ` (DC ${dc}: ${success ? "SUCCESS" : "FAIL"})` : ""}`,
+  })
   
   return { ...result, success }
 }
@@ -188,35 +183,33 @@ export async function performSavingThrowRoll(
  */
 export async function performSkillCheckRoll(
   sessionId: string,
-  playerToken: string,
   modifier: number,
   skillName: string,
   dc?: number,
   options?: { advantage?: boolean; disadvantage?: boolean }
 ): Promise<DiceRollResult & { success?: boolean }> {
-  const player = await requireSessionPlayer(sessionId, playerToken)
+  const userId = await getUserId()
+  const player = await getMyPlayerInSession(sessionId)
   const result = rollSkillCheck(modifier, options)
   
   const success = dc !== undefined ? result.total >= dc : undefined
   
-  await sql`
-    INSERT INTO game_events (session_id, player_id, event_type, dice_data, message)
-    VALUES (
-      ${sessionId}, 
-      ${player.id}, 
-      'skill_check',
-      ${JSON.stringify({
-        dice: 'd20',
-        results: result.dice.map(d => d.value),
-        modifier: modifier,
-        total: result.total,
-        purpose: `${skillName} Check`,
-        dc: dc,
-        success: success,
-      })},
-      ${`${skillName} check: ${result.total}${dc ? ` (DC ${dc}: ${success ? 'SUCCESS' : 'FAIL'})` : ''}`}
-    )
-  `
+  await db.insert(gameEvents).values({
+    sessionId,
+    userId,
+    playerId: player.id,
+    eventType: "dice_roll",
+    diceData: {
+      dice: "d20",
+      results: result.dice.map(d => d.value),
+      modifier: modifier,
+      total: result.total,
+      purpose: `${skillName} Check`,
+      dc: dc,
+      success: success,
+    },
+    message: `${skillName} check: ${result.total}${dc ? ` (DC ${dc}: ${success ? "SUCCESS" : "FAIL"})` : ""}`,
+  })
   
   return { ...result, success }
 }
@@ -234,30 +227,28 @@ export async function performAbilityScoreRolls(): Promise<{ scores: number[]; ro
 export async function getRecentRolls(
   sessionId: string,
   limit: number = 20
-): Promise<Array<{ 
-  playerId: string
-  playerName: string
-  eventData: DiceRollResult & { description?: string }
-  createdAt: Date
-}>> {
-  const events = await sql`
-    SELECT 
-      ge.player_id,
-      p.player_name,
-      ge.dice_data,
-      ge.created_at
-    FROM game_events ge
-    JOIN players p ON ge.player_id = p.id
-    WHERE ge.session_id = ${sessionId}
-      AND ge.event_type IN ('dice_roll', 'attack_roll', 'damage_roll', 'initiative_roll', 'saving_throw', 'skill_check')
-    ORDER BY ge.created_at DESC
-    LIMIT ${limit}
-  `
+) {
+  await getUserId() // Verify auth
+  
+  const events = await db.select({
+    playerId: gameEvents.playerId,
+    playerName: players.characterName,
+    diceData: gameEvents.diceData,
+    createdAt: gameEvents.createdAt,
+  })
+  .from(gameEvents)
+  .leftJoin(players, eq(gameEvents.playerId, players.id))
+  .where(and(
+    eq(gameEvents.sessionId, sessionId),
+    eq(gameEvents.eventType, "dice_roll")
+  ))
+  .orderBy(desc(gameEvents.createdAt))
+  .limit(limit)
   
   return events.map(e => ({
-    playerId: e.player_id,
-    playerName: e.player_name,
-    eventData: typeof e.dice_data === 'string' ? JSON.parse(e.dice_data) : e.dice_data,
-    createdAt: e.created_at,
+    playerId: e.playerId,
+    playerName: e.playerName,
+    eventData: e.diceData as DiceRollResult & { description?: string },
+    createdAt: e.createdAt,
   }))
 }

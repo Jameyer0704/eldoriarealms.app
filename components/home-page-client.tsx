@@ -9,16 +9,23 @@ import { getAllStoredSessions } from "@/lib/storage"
 
 interface HomePageClientProps {
   initialSessions: GameSession[]
+  isAuthenticated?: boolean
 }
 
 const ONBOARDING_COMPLETE_KEY = "eldoria_onboarding_complete"
 
-export function HomePageClient({ initialSessions }: HomePageClientProps) {
+export function HomePageClient({ initialSessions, isAuthenticated }: HomePageClientProps) {
   const router = useRouter()
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    // For authenticated users, skip straight to lobby
+    if (isAuthenticated) {
+      setIsLoading(false)
+      return
+    }
+    
     // Check if user has completed onboarding before
     const hasCompletedOnboarding = localStorage.getItem(ONBOARDING_COMPLETE_KEY)
     const hasStoredSessions = getAllStoredSessions().length > 0
@@ -29,7 +36,7 @@ export function HomePageClient({ initialSessions }: HomePageClientProps) {
     }
     
     setIsLoading(false)
-  }, [])
+  }, [isAuthenticated])
 
   const handleOnboardingComplete = (sessionId: string, playerToken: string) => {
     // Mark onboarding as complete

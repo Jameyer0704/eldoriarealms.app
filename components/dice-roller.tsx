@@ -8,7 +8,6 @@ import { Loader2 } from "lucide-react"
 
 interface DiceRollerProps {
   sessionId?: string
-  playerToken?: string
   onRoll?: (result: DiceRollResult) => void
   className?: string
   showHistory?: boolean
@@ -21,7 +20,6 @@ const DICE_TYPES = Object.entries(DICE_CONFIG).filter(([key]) => key !== "d100")
 
 export function DiceRoller({ 
   sessionId, 
-  playerToken, 
   onRoll, 
   className,
   showHistory = true,
@@ -54,9 +52,9 @@ export function DiceRoller({
     try {
       let result: DiceRollResult
 
-      if (sessionId && playerToken) {
-        // Server-side roll with audit trail
-        result = await performRoll(sessionId, playerToken, {
+      if (sessionId) {
+        // Server-side roll with audit trail (auth via cookie)
+        result = await performRoll(sessionId, {
           expression: diceName,
           rollType: "generic",
         })
@@ -78,7 +76,7 @@ export function DiceRoller({
       setRolling(null)
       setError(err instanceof Error ? err.message : "Roll failed")
     }
-  }, [sessionId, playerToken, onRoll])
+  }, [sessionId, onRoll])
 
   const getDiceColor = (diceName: string): string => {
     const config = DICE_CONFIG[diceName as keyof typeof DICE_CONFIG]
