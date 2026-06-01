@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import type { GameSession } from "@/lib/types"
 import { GameLobby } from "@/components/game-lobby"
 import { Onboarding } from "@/components/onboarding"
-import { getAllStoredSessions } from "@/lib/storage"
 
 interface HomePageClientProps {
   initialSessions: GameSession[]
@@ -26,24 +25,21 @@ export function HomePageClient({ initialSessions, isAuthenticated }: HomePageCli
       return
     }
     
-    // Check if user has completed onboarding before
+    // Check if user has completed onboarding before (just for UI preference)
     const hasCompletedOnboarding = localStorage.getItem(ONBOARDING_COMPLETE_KEY)
-    const hasStoredSessions = getAllStoredSessions().length > 0
     
-    // Show onboarding for first-time users who have no saved games
-    if (!hasCompletedOnboarding && !hasStoredSessions) {
+    // Show onboarding for first-time unauthenticated users
+    if (!hasCompletedOnboarding) {
       setShowOnboarding(true)
     }
     
     setIsLoading(false)
   }, [isAuthenticated])
 
-  const handleOnboardingComplete = (sessionId: string, playerToken: string) => {
-    // Mark onboarding as complete
+  const handleOnboardingComplete = () => {
+    // Mark onboarding as complete and redirect to sign-up
     localStorage.setItem(ONBOARDING_COMPLETE_KEY, "true")
-    
-    // Navigate to the game
-    router.push(`/game/${sessionId}?token=${playerToken}`)
+    router.push("/sign-up")
   }
 
   const handleSkipOnboarding = () => {
@@ -74,5 +70,5 @@ export function HomePageClient({ initialSessions, isAuthenticated }: HomePageCli
   }
 
   // Show regular lobby for returning users
-  return <GameLobby initialSessions={initialSessions} />
+  return <GameLobby initialSessions={initialSessions} isAuthenticated={isAuthenticated} />
 }

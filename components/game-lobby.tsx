@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,19 +9,19 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { createGameSession, getGameSessions, joinGameSession } from "@/app/actions/game-actions"
+import { createGameSession, getMyGameSessions, joinGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles, History, X, RefreshCw, LogIn, Plus, Shield } from "lucide-react"
-import { getAllStoredSessions, clearSession, type StoredSession } from "@/lib/storage"
+import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, LogOut } from "lucide-react"
+import { authClient } from "@/lib/auth-client"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
+  isAuthenticated?: boolean
 }
 
-export function GameLobby({ initialSessions }: GameLobbyProps) {
+export function GameLobby({ initialSessions, isAuthenticated }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
-  const [storedSessions, setStoredSessions] = useState<StoredSession[]>([])
   const [playerName, setPlayerName] = useState("")
   const [newGameName, setNewGameName] = useState("")
   const [isCreating, setIsCreating] = useState(false)
@@ -29,22 +29,23 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [activeTab, setActiveTab] = useState<"solo" | "multiplayer">("solo")
 
-  useEffect(() => {
-    setStoredSessions(getAllStoredSessions())
-  }, [])
-
-  const gameUrl = (sessionId: string, player: { id: string; player_token?: string | null }) => {
-    if (!player.player_token) throw new Error("Player token was not created")
-    return `/game/${sessionId}?token=${player.player_token}`
+  const handleSignOut = async () => {
+    await authClient.signOut()
+    router.push("/sign-in")
+    router.refresh()
   }
 
   const handleSinglePlayer = async () => {
+    if (!isAuthenticated) {
+      router.push("/sign-in")
+      return
+    }
     if (!playerName.trim()) return
     setIsCreating(true)
     try {
       const session = await createGameSession("Solo Adventure", true)
       const player = await joinGameSession(session.id, playerName)
-      router.push(gameUrl(session.id, player))
+      router.push(`/game/${session.id}`)
     } catch (error) {
       console.error("Failed to create single player game:", error)
       setIsCreating(false)
@@ -52,12 +53,16 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   }
 
   const handleCreateGame = async () => {
+    if (!isAuthenticated) {
+      router.push("/sign-in")
+      return
+    }
     if (!newGameName.trim() || !playerName.trim()) return
     setIsCreating(true)
     try {
       const session = await createGameSession(newGameName)
       const player = await joinGameSession(session.id, playerName)
-      router.push(gameUrl(session.id, player))
+      router.push(`/game/${session.id}`)
     } catch (error) {
       console.error("Failed to create game:", error)
       setIsCreating(false)
@@ -65,23 +70,39 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   }
 
   const handleJoinGame = async (sessionId: string) => {
+    if (!isAuthenticated) {
+      router.push("/sign-in")
+      return
+    }
     if (!playerName.trim()) return
     setJoiningSessionId(sessionId)
     try {
       const player = await joinGameSession(sessionId, playerName)
-      router.push(gameUrl(sessionId, player))
+      router.push(`/game/${sessionId}`)
     } catch (error) {
       alert(error instanceof Error ? error.message : "Failed to join game")
       setJoiningSessionId(null)
     }
   }
 
+  const handleResumeGame = (sessionId: string) => {
+    router.push(`/game/${sessionId}`)
+  }
+
   const handleRefresh = async () => {
     setIsRefreshing(true)
-    const updatedSessions = await getGameSessions()
-    setSessions(updatedSessions)
+    try {
+      const updatedSessions = await getMyGameSessions()
+      setSessions(updatedSessions)
+    } catch (error) {
+      console.error("Failed to refresh sessions:", error)
+    }
     setIsRefreshing(false)
   }
+
+  // Filter sessions: user's active games (for resume) vs open lobbies (for join)
+  const myActiveGames = sessions.filter(s => s.status === "active" || s.status === "paused")
+  const openLobbies = sessions.filter(s => s.status === "waiting")
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -98,6 +119,25 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/40 to-background" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/30 to-transparent" />
+
+        {/* Auth buttons in top right */}
+        <div className="absolute top-4 right-4 z-20 flex gap-2">
+          {isAuthenticated ? (
+            <Button variant="outline" size="sm" onClick={handleSignOut} className="bg-background/80 backdrop-blur">
+              <LogOut className="size-4 mr-2" />
+              Sign Out
+            </Button>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" onClick={() => router.push("/sign-in")} className="bg-background/80 backdrop-blur">
+                Sign In
+              </Button>
+              <Button size="sm" onClick={() => router.push("/sign-up")} className="bg-primary text-primary-foreground">
+                Sign Up
+              </Button>
+            </>
+          )}
+        </div>
 
         {/* Hero text */}
         <div className="relative z-10 flex flex-col justify-end h-full px-4 pb-6 sm:px-8 sm:pb-10 max-w-5xl mx-auto">
@@ -116,8 +156,8 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
 
       {/* ── Main Content ── */}
       <div className="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-6">
-        {/* Resume Card */}
-        {storedSessions.length > 0 && (
+        {/* Resume Card - Show user's active/paused games */}
+        {isAuthenticated && myActiveGames.length > 0 && (
           <Card className="border-accent/30 bg-accent/5">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-display tracking-wide">
@@ -127,9 +167,9 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
               <CardDescription>Continue where you left off</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-              {storedSessions.map((stored) => (
+              {myActiveGames.map((game) => (
                 <div
-                  key={stored.sessionId}
+                  key={game.id}
                   className="flex items-center justify-between p-3 rounded-lg border border-accent/20 bg-accent/5 hover:bg-accent/10 transition-colors gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -138,33 +178,20 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
                     </div>
                     <div className="min-w-0">
                       <div className="font-medium text-sm truncate">
-                        {stored.characterName || "Unnamed Hero"}
+                        {game.name}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        Last played {new Date(stored.timestamp).toLocaleDateString()}
+                        {game.status === "paused" ? "Paused" : "In Progress"}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button
-                      size="sm"
-                      className="bg-accent text-accent-foreground hover:bg-accent/90 h-8"
-                      onClick={() => router.push(`/game/${stored.sessionId}?token=${stored.playerToken}`)}
-                    >
-                      Resume
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => {
-                        clearSession(stored.sessionId)
-                        setStoredSessions(getAllStoredSessions())
-                      }}
-                    >
-                      <X className="size-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    size="sm"
+                    className="bg-accent text-accent-foreground hover:bg-accent/90 h-8"
+                    onClick={() => handleResumeGame(game.id)}
+                  >
+                    Resume
+                  </Button>
                 </div>
               ))}
             </CardContent>
@@ -191,6 +218,11 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
                   className="bg-input text-base"
                 />
               </div>
+              {!isAuthenticated && (
+                <p className="text-xs text-muted-foreground">
+                  <button onClick={() => router.push("/sign-in")} className="text-primary underline">Sign in</button> to save your progress
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -318,7 +350,7 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
                 </div>
               </CardHeader>
               <CardContent>
-                {sessions.length === 0 ? (
+                {openLobbies.length === 0 ? (
                   <div className="text-center py-8">
                     <Users className="size-10 mx-auto text-muted-foreground/40 mb-3" />
                     <p className="text-sm text-muted-foreground">No games available</p>
@@ -326,7 +358,7 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {sessions.map((session) => (
+                    {openLobbies.map((session) => (
                       <div
                         key={session.id}
                         className="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/40 transition-colors"
@@ -335,21 +367,17 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
                           <p className="text-sm font-medium truncate">{session.name}</p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <Badge
-                              variant={session.status === "waiting" ? "secondary" : "outline"}
+                              variant="secondary"
                               className="text-[10px]"
                             >
-                              {session.status === "waiting" ? "Open" : "In Progress"}
+                              Open
                             </Badge>
                           </div>
                         </div>
                         <Button
                           size="sm"
                           onClick={() => handleJoinGame(session.id)}
-                          disabled={
-                            !playerName.trim() ||
-                            joiningSessionId === session.id ||
-                            session.status !== "waiting"
-                          }
+                          disabled={!playerName.trim() || joiningSessionId === session.id}
                           className="ml-3 shrink-0"
                         >
                           {joiningSessionId === session.id ? "Joining..." : "Join"}
