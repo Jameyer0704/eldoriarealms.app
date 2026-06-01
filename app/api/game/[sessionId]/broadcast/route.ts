@@ -1,10 +1,9 @@
 import { db } from "@/lib/db/index"
 import { players, gameEvents } from "@/lib/db/schema"
-import { auth } from "@/lib/auth"
+import { getUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { headers } from "next/headers"
 
 const broadcastSchema = z.object({
   eventType: z.string(),
@@ -13,7 +12,7 @@ const broadcastSchema = z.object({
 
 /**
  * Broadcast a game event to all players in a session
- * Auth: Cookie-based via Better Auth
+ * Auth: Anonymous cookie-based
  */
 export async function POST(
   request: NextRequest,
@@ -22,11 +21,8 @@ export async function POST(
   const { sessionId } = await params
 
   try {
-    // Check authentication
-    const session = await auth.api.getSession({ headers: await headers() })
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    // Get user ID from anonymous auth
+    const userId = await getUserId()
 
     const body = await request.json()
     const { eventType, eventData } = broadcastSchema.parse(body)
@@ -35,7 +31,7 @@ export async function POST(
     const [player] = await db.select().from(players)
       .where(and(
         eq(players.sessionId, sessionId),
-        eq(players.userId, session.user.id)
+        eq(players.userId, userId)
       ))
 
     if (!player) {
@@ -46,7 +42,7 @@ export async function POST(
     const [event] = await db.insert(gameEvents).values({
       sessionId,
       playerId: player.id,
-      userId: session.user.id,
+      userId,
       eventType,
       message: JSON.stringify(eventData || {}),
     }).returning()

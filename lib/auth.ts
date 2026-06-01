@@ -1,61 +1,96 @@
-import { betterAuth } from 'better-auth'
-import { pool } from '@/lib/db/index'
-import { headers } from 'next/headers'
+import { cookies } from "next/headers"
+import { randomUUID } from "crypto"
+import { db } from "@/lib/db/index"
+import { user } from "@/lib/db/schema"
+import { eq } from "drizzle-orm"
 
-export const auth = betterAuth({
-  database: pool,
-  baseURL:
-    process.env.BETTER_AUTH_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : process.env.V0_RUNTIME_URL),
-  emailAndPassword: {
-    enabled: true,
-    autoSignIn: true,
-  },
-  trustedOrigins: [
-    ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
-    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-    ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
-      : []),
-  ],
-  session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 days
-    updateAge: 60 * 60 * 24, // 1 day
-  },
-  ...(process.env.NODE_ENV === 'development'
-    ? {
-        advanced: {
-          // In dev (v0 preview iframe), force cross-site cookies so the
-          // session cookie is stored by the browser.
-          defaultCookieAttributes: {
-            sameSite: 'none' as const,
-            secure: true,
-          },
-        },
-      }
-    : {}),
-})
+const ANON_USER_COOKIE = "eldoria_user_id"
+const ANON_USER_NAME_COOKIE = "eldoria_user_name"
 
-// Helper to get the authenticated user ID - throws if not authenticated
+/**
+ * Anonymous auth system - no sign-up required
+ * Automatically creates a persistent anonymous user stored in cookies
+ */
+
+// Get or create an anonymous user ID
 export async function getUserId(): Promise<string> {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user.id
+  const cookieStore = await cookies()
+  let userId = cookieStore.get(ANON_USER_COOKIE)?.value
+
+  if (!userId) {
+    // Generate new anonymous user
+    userId = randomUUID()
+    
+    // Create user in database
+    await db.insert(user).values({
+      id: userId,
+      name: `Adventurer-${userId.slice(0, 6)}`,
+      email: `${userId}@anonymous.eldoria`,
+      emailVerified: false,
+    }).onConflictDoNothing()
+
+    // Set cookie (1 year expiry)
+    cookieStore.set(ANON_USER_COOKIE, userId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365, // 1 year
+      path: "/",
+    })
+  } else {
+    // Ensure user exists in DB (may have been cleared)
+    const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
+    if (!existingUser) {
+      await db.insert(user).values({
+        id: userId,
+        name: `Adventurer-${userId.slice(0, 6)}`,
+        email: `${userId}@anonymous.eldoria`,
+        emailVerified: false,
+      }).onConflictDoNothing()
+    }
+  }
+
+  return userId
 }
 
-// Helper to get current user or null (for optional auth)
+// Get current user or null (always returns user for anonymous auth)
 export async function getCurrentUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  return session?.user || null
+  const userId = await getUserId()
+  const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
+  return existingUser || null
 }
 
-// Helper to require authentication - throws if not authenticated
+// Require auth - in anonymous mode, this always succeeds
 export async function requireAuth() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+  return getCurrentUser()
+}
+
+// Get user's display name
+export async function getUserName(): Promise<string> {
+  const cookieStore = await cookies()
+  const name = cookieStore.get(ANON_USER_NAME_COOKIE)?.value
+  if (name) return name
+  
+  const currentUser = await getCurrentUser()
+  return currentUser?.name || "Adventurer"
+}
+
+// Set user's display name
+export async function setUserName(name: string): Promise<void> {
+  const cookieStore = await cookies()
+  const userId = await getUserId()
+  
+  // Update in database
+  await db.update(user)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(user.id, userId))
+  
+  // Also store in cookie for fast access
+  cookieStore.set(ANON_USER_NAME_COOKIE, name, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 365,
+    path: "/",
+  })
 }

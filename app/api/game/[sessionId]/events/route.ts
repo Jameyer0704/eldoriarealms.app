@@ -1,27 +1,15 @@
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents } from "@/lib/db/schema"
-import { auth } from "@/lib/auth"
+import { getUserId } from "@/lib/auth"
 import { eq, and, gt } from "drizzle-orm"
 import { NextRequest } from "next/server"
-import { headers } from "next/headers"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 /**
  * Server-Sent Events endpoint for real-time game updates
- * Auth: Cookie-based via Better Auth
- * 
- * Events sent:
- * - connected: Client successfully connected
- * - player_joined: A new player joined the session
- * - player_ready: A player's ready state changed
- * - game_started: The game has begun
- * - narration: Story content from the DM
- * - player_action: Player action taken
- * - dice_roll: Dice roll result
- * - sync: Periodic synchronization of game state
- * - ping: Keep-alive signal (every 30s)
+ * Auth: Anonymous cookie-based
  */
 
 interface GameEvent {
@@ -36,17 +24,14 @@ export async function GET(
 ) {
   const { sessionId } = await params
 
-  // Check authentication
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) {
-    return new Response("Unauthorized", { status: 401 })
-  }
+  // Get user ID from anonymous auth
+  const userId = await getUserId()
 
   // Validate player has access to this session
   const [player] = await db.select().from(players)
     .where(and(
       eq(players.sessionId, sessionId),
-      eq(players.userId, session.user.id)
+      eq(players.userId, userId)
     ))
 
   if (!player) {

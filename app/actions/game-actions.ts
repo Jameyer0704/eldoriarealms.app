@@ -239,7 +239,7 @@ export async function joinGameSessionWithInvite(
   return player
 }
 
-// Join a game session directly (for single player or owner)
+// Join a game session (anyone can join with the session ID)
 export async function joinGameSession(
   sessionId: string,
   characterName: string,
@@ -256,7 +256,7 @@ export async function joinGameSession(
   })
   const userId = await getUserId()
   
-  // Verify user owns the session or session is single player
+  // Verify session exists
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, input.sessionId))
   
@@ -264,8 +264,12 @@ export async function joinGameSession(
     throw new Error("Game session not found")
   }
   
-  if (session.userId !== userId) {
-    throw new Error("You must use an invite link to join this game")
+  // Check if session is full (max 4 players)
+  const sessionPlayers = await db.select().from(players)
+    .where(eq(players.sessionId, input.sessionId))
+  
+  if (sessionPlayers.length >= 4) {
+    throw new Error("This game is full (max 4 players)")
   }
   
   // Check if user already has a player

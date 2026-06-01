@@ -1,6 +1,4 @@
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 import { Suspense } from "react"
@@ -28,14 +26,7 @@ function LoadingFallback() {
 }
 
 async function GameContent({ sessionId }: { sessionId: string }) {
-  // Check authentication
-  const authSession = await auth.api.getSession({ headers: await headers() })
-  
-  if (!authSession?.user) {
-    redirect(`/sign-in?redirect=/game/${sessionId}`)
-  }
-  
-  // Get game session
+  // Get game session (auth happens inside getGameSession)
   const session = await getGameSession(sessionId)
   if (!session) {
     redirect("/")
@@ -44,9 +35,8 @@ async function GameContent({ sessionId }: { sessionId: string }) {
   // Get current player
   const player = await getMyPlayer(sessionId)
   if (!player) {
-    // User is authenticated but not in this game
-    // Could redirect to join page or show error
-    redirect("/")
+    // User doesn't have a character in this game - redirect to join
+    redirect(`/join/${sessionId}`)
   }
   
   // Get all players
