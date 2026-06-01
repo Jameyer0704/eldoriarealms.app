@@ -514,6 +514,94 @@ export async function updatePlayerConnection(sessionId: string, isConnected: boo
   revalidatePath(`/game/${sessionId}`)
 }
 
+// Save and leave the game - mark player as disconnected
+export async function saveAndLeaveGame(sessionId: string): Promise<void> {
+  const userId = await getUserId()
+  
+  // Verify player is in this session
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.sessionId, sessionId),
+      eq(players.userId, userId)
+    ))
+  
+  if (!player) {
+    throw new Error("You are not a player in this session")
+  }
+  
+  // Mark player as disconnected
+  await db.update(players)
+    .set({
+      isConnected: false,
+      lastActivityAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(eq(players.id, player.id))
+  
+  // Add event log
+  await db.insert(gameEvents).values({
+    sessionId,
+    playerId: player.id,
+    userId,
+    eventType: "player_left",
+    message: `${player.characterName} has left the game.`,
+  })
+  
+  // Check if all players are disconnected - if so, pause the game
+  const connectedPlayers = await db.select().from(players)
+    .where(and(
+      eq(players.sessionId, sessionId),
+      eq(players.isConnected, true)
+    ))
+  
+  if (connectedPlayers.length === 0) {
+    // All players left, pause the game
+    await db.update(gameSessions)
+      .set({
+        status: "paused",
+        updatedAt: new Date(),
+      })
+      .where(eq(gameSessions.id, sessionId))
+    
+    await db.insert(gameEvents).values({
+      sessionId,
+      userId,
+      eventType: "game_paused",
+      message: "All players have disconnected. Game has been automatically paused.",
+    })
+  }
+  
+  revalidatePath(`/game/${sessionId}`)
+  revalidatePath("/")
+}
+
+// Mark player as ready/not ready
+export async function updatePlayerReady(sessionId: string, isReady: boolean): Promise<void> {
+  const userId = await getUserId()
+  
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.sessionId, sessionId),
+      eq(players.userId, userId)
+    ))
+  
+  if (!player) {
+    throw new Error("You are not a player in this session")
+  }
+  
+  // Note: We don't have an 'is_ready' column - we could add it if needed
+  // For now, just update the lastActivityAt to show the player is active
+  await db.update(players)
+    .set({
+      isConnected: true,
+      lastActivityAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(eq(players.id, player.id))
+  
+  revalidatePath(`/game/${sessionId}`)
+}
+
 // Pause the game (owner only)
 export async function pauseGame(sessionId: string): Promise<void> {
   const userId = await getUserId()

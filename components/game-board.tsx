@@ -230,7 +230,6 @@ export function GameBoard({
   currentPlayer: initialPlayer,
   allPlayers: initialPlayers,
 }: GameBoardProps) {
-  const currentPlayerToken = initialPlayer.player_token || ""
   const gameSettings = useGameSettingsSafe()
 
   // Core state
@@ -850,7 +849,6 @@ export function GameBoard({
             <DicePanelContent
               pendingDiceRoll={pendingDiceRoll}
               sessionId={initialSession.id}
-              playerToken={currentPlayerToken}
               onRoll={handleDiceRoll}
             />
           )}
@@ -931,7 +929,6 @@ export function GameBoard({
               <DicePanelContent
                 pendingDiceRoll={pendingDiceRoll}
                 sessionId={initialSession.id}
-                playerToken={currentPlayerToken}
                 onRoll={handleDiceRoll}
               />
             )}

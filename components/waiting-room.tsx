@@ -28,10 +28,9 @@ export function WaitingRoom({
   const [isToggling, setIsToggling] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  // Use SSE for real-time updates
+  // Use SSE for real-time updates (auth via cookie)
   const { isConnected, players: syncedPlayers, sessionStatus, reconnect } = useGameEvents({
     sessionId: initialSession.id,
-    playerToken: currentPlayer.player_token || "",
     onSync: (data) => {
       // Check if game started
       if (data.sessionStatus === "playing") {
@@ -71,7 +70,7 @@ export function WaitingRoom({
       ) {
         setIsStarting(true)
         try {
-          await startGame(initialSession.id, currentPlayer.player_token || "")
+          await startGame(initialSession.id)
           router.refresh()
         } catch (error) {
           console.error("Auto-start failed:", error)
