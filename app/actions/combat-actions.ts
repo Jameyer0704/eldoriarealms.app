@@ -1,26 +1,48 @@
 "use server"
 
+import { db } from "@/lib/db/index"
+import { players } from "@/lib/db/schema"
+import { getUserId } from "@/lib/auth"
 import { rollInitiative, rollAttack, WEAPON_DAMAGE } from "@/lib/game/combat"
 import { roll as rollDice } from "@/lib/game/dice"
 import type { Enemy } from "@/lib/game/combat"
-import { requireSessionPlayer } from "@/lib/player-access"
+import { eq, and } from "drizzle-orm"
 
 interface StartCombatInput {
   sessionId: string
-  playerToken: string
   enemyNames: string[]
 }
 
 interface CombatActionInput {
   sessionId: string
-  playerToken: string
   action: "attack" | "spell" | "ability" | "dodge" | "disengage" | "help"
   targetEnemyId?: string
   weaponType?: string
 }
 
+async function requireSessionPlayer(sessionId: string) {
+  const userId = await getUserId()
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.sessionId, sessionId),
+      eq(players.userId, userId)
+    ))
+  
+  if (!player) {
+    throw new Error("Player not found in this session")
+  }
+  
+  return {
+    ...player,
+    character_name: player.characterName,
+    hit_points: player.hitPoints,
+    max_hit_points: player.maxHitPoints,
+    armor_class: player.armorClass,
+  }
+}
+
 export async function startCombat(input: StartCombatInput) {
-  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
+  const player = await requireSessionPlayer(input.sessionId)
 
   // Create enemies
   const enemies: Enemy[] = input.enemyNames.map((name, idx) => {
@@ -64,7 +86,7 @@ export async function startCombat(input: StartCombatInput) {
 }
 
 export async function performCombatAction(input: CombatActionInput) {
-  const player = await requireSessionPlayer(input.sessionId, input.playerToken)
+  const player = await requireSessionPlayer(input.sessionId)
 
   if (input.action === "attack" && input.targetEnemyId && input.weaponType) {
     const weapon = WEAPON_DAMAGE[input.weaponType as keyof typeof WEAPON_DAMAGE] || WEAPON_DAMAGE.longsword
@@ -121,8 +143,8 @@ export async function performCombatAction(input: CombatActionInput) {
   return { success: false, message: "Unknown action" }
 }
 
-export async function getRoundSummary(sessionId: string, playerToken: string) {
-  const player = await requireSessionPlayer(sessionId, playerToken)
+export async function getRoundSummary(sessionId: string) {
+  const player = await requireSessionPlayer(sessionId)
 
   return {
     roundInfo: `Combat is ongoing. It's currently your turn.`,

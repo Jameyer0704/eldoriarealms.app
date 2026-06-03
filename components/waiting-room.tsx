@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { GameSession, Player } from "@/lib/types"
-import { updatePlayerReady, startGame } from "@/app/actions/game-actions"
-import { useGameEvents, type PlayerSync } from "@/hooks/useGameEvents"
-import { Users, CheckCircle2, Circle, Wifi, WifiOff, Copy, Check, Loader2 } from "lucide-react"
+import { startGame } from "@/app/actions/game-actions"
+import { Users, PlayCircle, Copy, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface WaitingRoomProps {
@@ -18,88 +17,26 @@ interface WaitingRoomProps {
 }
 
 export function WaitingRoom({
-  session: initialSession,
+  session,
   currentPlayer,
-  allPlayers: initialPlayers,
+  allPlayers,
 }: WaitingRoomProps) {
   const router = useRouter()
-  const [isReady, setIsReady] = useState(currentPlayer.is_ready)
   const [isStarting, setIsStarting] = useState(false)
-  const [isToggling, setIsToggling] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  // Use SSE for real-time updates
-  const { isConnected, players: syncedPlayers, sessionStatus, reconnect } = useGameEvents({
-    sessionId: initialSession.id,
-    playerToken: currentPlayer.player_token || "",
-    onSync: (data) => {
-      // Check if game started
-      if (data.sessionStatus === "playing") {
-        router.refresh()
-      }
-      // Update local ready state if it changed on server
-      const me = data.players.find(p => p.id === currentPlayer.id)
-      if (me && me.isReady !== isReady && !isToggling) {
-        setIsReady(me.isReady)
-      }
-    },
-  })
+  const inviteUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/join/${session.id}`
 
-  // Use synced players if available, otherwise initial
-  const players: PlayerSync[] = syncedPlayers.length > 0 
-    ? syncedPlayers 
-    : initialPlayers.map(p => ({
-        id: p.id,
-        playerName: p.player_name,
-        characterName: p.character_name || undefined,
-        characterClass: p.character_class || undefined,
-        characterRace: p.character_race || undefined,
-        isReady: p.is_ready,
-        level: p.level,
-        currentHp: p.hit_points,
-        maxHp: p.max_hit_points,
-      }))
-
-  // Auto-start for single player
-  useEffect(() => {
-    const autoStartSinglePlayer = async () => {
-      if (
-        initialSession.max_players === 1 &&
-        currentPlayer.is_ready &&
-        currentPlayer.character_name &&
-        initialSession.status === "waiting"
-      ) {
-        setIsStarting(true)
-        try {
-          await startGame(initialSession.id, currentPlayer.player_token || "")
-          router.refresh()
-        } catch (error) {
-          console.error("Auto-start failed:", error)
-          setIsStarting(false)
-        }
-      }
-    }
-    autoStartSinglePlayer()
-  }, [initialSession, currentPlayer, router])
-
-  const handleReadyToggle = async () => {
-    const newReadyState = !isReady
-    setIsToggling(true)
-    setIsReady(newReadyState)
-    try {
-      await updatePlayerReady(initialSession.id, currentPlayer.player_token || "", newReadyState)
-    } catch (error) {
-      console.error("Failed to update ready state:", error)
-      setIsReady(!newReadyState) // Revert on error
-    } finally {
-      setIsToggling(false)
-    }
+  const handleCopyInvite = () => {
+    navigator.clipboard.writeText(inviteUrl)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleStartGame = async () => {
     setIsStarting(true)
     try {
-      await startGame(initialSession.id, currentPlayer.player_token || "")
+      await startGame(session.id)
       router.refresh()
     } catch (error) {
       console.error("Failed to start game:", error)
@@ -107,189 +44,110 @@ export function WaitingRoom({
     }
   }
 
-  const handleCopyInviteLink = async () => {
-    const inviteUrl = `${window.location.origin}/join/${initialSession.id}?invite=${initialSession.invite_token}`
-    await navigator.clipboard.writeText(inviteUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  const allReady = players.every((p) => p.isReady && p.characterName)
-  const canStart = allReady && (players.length >= 2 || initialSession.max_players === 1)
+  const isOwner = session.userId === currentPlayer.userId
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100">
-      <div className="container px-4 py-12 mx-auto max-w-4xl">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="flex justify-center items-center gap-3 mb-4">
-            <Users className="w-10 h-10 text-amber-500" />
-            <h1 className="text-4xl font-bold">{initialSession.name}</h1>
-          </div>
-          <p className="text-stone-400">
-            {initialSession.max_players === 1 
-              ? "Ready to begin your solo adventure" 
-              : "Waiting for all players to be ready"}
-          </p>
-          
-          {/* Connection status */}
-          <div className="mt-4 flex justify-center items-center gap-2">
-            {isConnected ? (
-              <Badge variant="outline" className="border-emerald-500/50 text-emerald-400">
-                <Wifi className="w-3 h-3 mr-1" />
-                Live Updates
-              </Badge>
-            ) : (
-              <Badge 
-                variant="outline" 
-                className="border-amber-500/50 text-amber-400 cursor-pointer"
-                onClick={reconnect}
-              >
-                <WifiOff className="w-3 h-3 mr-1" />
-                Reconnecting...
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        <div className="gap-6 grid">
-          {/* Players Card */}
-          <Card className="border-stone-800 bg-stone-900/50">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>Party Members ({players.length}/{initialSession.max_players})</span>
-                {initialSession.max_players > 1 && (
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={handleCopyInviteLink}
-                    className="text-xs"
+    <div className="min-h-dvh bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-lg space-y-4">
+        {/* Session Info */}
+        <Card className="border-primary/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="size-5" />
+              {session.name}
+            </CardTitle>
+            <CardDescription>{session.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Players List */}
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Party Members ({allPlayers.length}/4)</p>
+              <div className="space-y-2">
+                {allPlayers.map((player) => (
+                  <div
+                    key={player.id}
+                    className="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
                   >
-                    {copied ? (
-                      <>
-                        <Check className="w-3 h-3 mr-1" />
-                        Copied!
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3 mr-1" />
-                        Invite Link
-                      </>
-                    )}
-                  </Button>
-                )}
-              </CardTitle>
-              <CardDescription>All players must create characters and be ready</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {players.map((player) => {
-                const isCurrentPlayer = player.id === currentPlayer.id
-                const hasCharacter = !!player.characterName
-                const playerReady = player.isReady && hasCharacter
-
-                return (
-                  <div 
-                    key={player.id} 
-                    className={cn(
-                      "flex justify-between items-center p-4 rounded-lg border transition-colors",
-                      isCurrentPlayer 
-                        ? "border-amber-500/30 bg-amber-500/5" 
-                        : "border-stone-800 bg-stone-900/30",
-                      playerReady && "border-emerald-500/30"
-                    )}
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold">
-                          {player.characterName || player.playerName}
-                        </span>
-                        {isCurrentPlayer && (
-                          <Badge variant="secondary" className="text-xs">You</Badge>
-                        )}
-                      </div>
-                      {hasCharacter ? (
-                        <div className="text-sm text-stone-400">
-                          {player.characterRace} {player.characterClass} - Level {player.level}
-                        </div>
-                      ) : (
-                        <div className="text-sm text-amber-500">Creating character...</div>
-                      )}
+                    <Badge variant="outline">{player.level}</Badge>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{player.characterName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {player.characterClass} · {player.characterRace}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {playerReady ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                      ) : (
-                        <Circle className="w-5 h-5 text-stone-600" />
-                      )}
-                      <span className={cn(
-                        "text-sm",
-                        playerReady ? "text-emerald-400" : "text-stone-500"
-                      )}>
-                        {playerReady ? "Ready" : hasCharacter ? "Waiting" : "Creating"}
-                      </span>
-                    </div>
+                    {player.id === currentPlayer.id && (
+                      <Badge className="bg-primary/20 text-primary">You</Badge>
+                    )}
                   </div>
-                )
-              })}
-            </CardContent>
-          </Card>
+                ))}
+              </div>
+            </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-4">
-            <Button 
-              variant={isReady ? "secondary" : "default"} 
-              onClick={handleReadyToggle} 
-              disabled={isToggling || !currentPlayer.character_name}
-              className={cn(
-                "flex-1",
-                isReady && "bg-stone-800 hover:bg-stone-700"
-              )}
-              size="lg"
-            >
-              {isToggling ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : null}
-              {isReady ? "Not Ready" : "Ready"}
-            </Button>
-            
-            {canStart && (
-              <Button 
-                onClick={handleStartGame} 
-                disabled={isStarting} 
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700"
-                size="lg"
-              >
-                {isStarting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Starting...
-                  </>
-                ) : (
-                  "Start Adventure"
-                )}
-              </Button>
-            )}
-          </div>
-
-          {/* Status Message */}
-          {!canStart && (
-            <Card className="border-stone-800 bg-stone-900/30">
-              <CardContent className="pt-6">
-                <p className="text-sm text-center text-stone-400">
-                  {initialSession.max_players === 1 ? (
-                    !currentPlayer.character_name 
-                      ? "Create your character to begin"
-                      : "Mark yourself as ready to start your adventure"
-                  ) : players.length < 2 ? (
-                    "Share the invite link to bring friends into your party"
+            {/* Invite Link */}
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Invite Link</p>
+              <div className="flex gap-2">
+                <div className="flex-1 p-2 rounded-lg bg-muted text-xs font-mono text-muted-foreground truncate">
+                  {inviteUrl}
+                </div>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onClick={handleCopyInvite}
+                  className="shrink-0"
+                >
+                  {copied ? (
+                    <Check className="size-4 text-green-500" />
                   ) : (
-                    "Waiting for all party members to be ready..."
+                    <Copy className="size-4" />
                   )}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+                </Button>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="space-y-2 pt-4 border-t">
+              {isOwner && (
+                <Button
+                  onClick={handleStartGame}
+                  disabled={isStarting || allPlayers.length === 0}
+                  className="w-full"
+                  size="lg"
+                >
+                  {isStarting ? (
+                    <>
+                      <span className="animate-spin mr-2">⏳</span>
+                      Starting...
+                    </>
+                  ) : (
+                    <>
+                      <PlayCircle className="size-4 mr-2" />
+                      Start Game
+                    </>
+                  )}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                onClick={() => router.push("/")}
+                className="w-full"
+              >
+                Back to Lobby
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Instructions */}
+        <Card className="bg-muted/30 border-border">
+          <CardContent className="pt-4">
+            <p className="text-xs text-muted-foreground">
+              {isOwner
+                ? "Share the invite link with your friends and click Start Game when everyone is ready!"
+                : "Waiting for the party leader to start the game..."}
+            </p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

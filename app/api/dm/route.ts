@@ -4,9 +4,9 @@ export const maxDuration = 60
 
 export async function POST(req: Request) {
   try {
-    const { sessionId, playerToken, action, nsfwMode = false } = await req.json()
+    const { sessionId, action, nsfwMode = false } = await req.json()
 
-    await sendPlayerAction(sessionId, playerToken, action, nsfwMode)
+    await sendPlayerAction(sessionId, action, nsfwMode)
 
     return Response.json({ success: true })
   } catch (error) {

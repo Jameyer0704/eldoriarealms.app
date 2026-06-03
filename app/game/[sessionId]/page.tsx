@@ -1,7 +1,6 @@
-import { getGameSession, getPlayerByToken, getSessionPlayers } from "@/app/actions/game-actions"
+import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
-import { SessionRecovery } from "@/components/session-recovery"
 import { Suspense } from "react"
 import { Loader2 } from "lucide-react"
 
@@ -10,50 +9,89 @@ export const revalidate = 0
 
 interface GamePageProps {
   params: Promise<{ sessionId: string }>
-  searchParams: Promise<{ token?: string }>
 }
 
 function LoadingFallback() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-stone-950 text-stone-100">
-      <div className="flex flex-col items-center gap-4 rounded-lg border border-stone-800 bg-stone-900/50 p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
+      <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-card/50 p-8">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <div className="text-center">
           <h2 className="text-xl font-semibold">Loading Adventure...</h2>
-          <p className="mt-1 text-sm text-stone-400">Preparing your journey</p>
+          <p className="mt-1 text-sm text-muted-foreground">Preparing your journey</p>
         </div>
       </div>
     </div>
   )
 }
 
-async function GameContent({ sessionId, token }: { sessionId: string; token?: string }) {
-  if (!token) {
-    // This will be handled by SessionRecovery on the client
-    // Return a placeholder that triggers client-side recovery
-    return null
-  }
-
+async function GameContent({ sessionId }: { sessionId: string }) {
+  // Get game session (auth happens inside getGameSession)
   const session = await getGameSession(sessionId)
-  const player = await getPlayerByToken(sessionId, token)
-  const players = await getSessionPlayers(sessionId)
-
-  if (!session || !player) {
+  if (!session) {
     redirect("/")
   }
+  
+  // Get current player
+  const player = await getMyPlayer(sessionId)
+  if (!player) {
+    // User doesn't have a character in this game - redirect to join
+    redirect(`/join/${sessionId}`)
+  }
+  
+  // Get all players
+  const players = await getSessionPlayers(sessionId)
 
-  return <GameRoom session={session} currentPlayer={player} allPlayers={players} />
+  // Map session and player to GameRoom expected format
+  const gameSession = {
+    ...session,
+    // Map new schema to old types for backward compatibility
+    max_players: 4,
+    current_story_step: 1,
+    created_at: session.createdAt.toISOString(),
+    started_at: session.createdAt.toISOString(),
+    updated_at: session.updatedAt.toISOString(),
+    content_mode: session.matureMode ? "mature" : "standard",
+  }
+  
+  const currentPlayer = {
+    ...player,
+    // Map new schema to old types
+    player_name: player.characterName,
+    character_name: player.characterName,
+    character_class: player.characterClass,
+    character_race: player.characterRace,
+    hit_points: player.hitPoints,
+    max_hit_points: player.maxHitPoints,
+    armor_class: player.armorClass,
+    experience_points: player.experience,
+    is_ready: true,
+    player_token: player.id, // Use ID as pseudo-token for compatibility
+  }
+  
+  const allPlayers = players.map(p => ({
+    ...p,
+    player_name: p.characterName,
+    character_name: p.characterName,
+    character_class: p.characterClass,
+    character_race: p.characterRace,
+    hit_points: p.hitPoints,
+    max_hit_points: p.maxHitPoints,
+    armor_class: p.armorClass,
+    experience_points: p.experience,
+    is_ready: true,
+    player_token: p.id,
+  }))
+
+  return <GameRoom session={gameSession as any} currentPlayer={currentPlayer as any} allPlayers={allPlayers as any} />
 }
 
-export default async function GamePage({ params, searchParams }: GamePageProps) {
+export default async function GamePage({ params }: GamePageProps) {
   const { sessionId } = await params
-  const { token } = await searchParams
 
   return (
     <Suspense fallback={<LoadingFallback />}>
-      <SessionRecovery sessionId={sessionId}>
-        <GameContent sessionId={sessionId} token={token} />
-      </SessionRecovery>
+      <GameContent sessionId={sessionId} />
     </Suspense>
   )
 }

@@ -1,4 +1,7 @@
-import { sql } from "@/lib/db"
+import { db } from "@/lib/db/index"
+import { players, gameSessions, gameEvents } from "@/lib/db/schema"
+import { getUserId } from "@/lib/auth"
+import { eq, and, gt } from "drizzle-orm"
 import { NextRequest } from "next/server"
 
 export const dynamic = "force-dynamic"
@@ -6,15 +9,7 @@ export const runtime = "nodejs"
 
 /**
  * Server-Sent Events endpoint for real-time game updates
- * 
- * Events sent:
- * - player_joined: A new player joined the session
- * - player_ready: A player's ready state changed
- * - player_updated: Player data updated (character creation, stats, etc.)
- * - game_started: The game has begun
- * - game_event: A game event occurred (dice roll, action, etc.)
- * - story_update: New story content from the DM
- * - ping: Keep-alive signal (every 30s)
+ * Auth: Anonymous cookie-based
  */
 
 interface GameEvent {
@@ -28,17 +23,16 @@ export async function GET(
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
   const { sessionId } = await params
-  const token = request.nextUrl.searchParams.get("token")
 
-  if (!token) {
-    return new Response("Unauthorized", { status: 401 })
-  }
+  // Get user ID from anonymous auth
+  const userId = await getUserId()
 
   // Validate player has access to this session
-  const [player] = await sql`
-    SELECT id FROM players
-    WHERE session_id = ${sessionId} AND player_token = ${token}
-  `
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.sessionId, sessionId),
+      eq(players.userId, userId)
+    ))
 
   if (!player) {
     return new Response("Unauthorized", { status: 401 })
@@ -63,60 +57,53 @@ export async function GET(
       const checkForUpdates = async () => {
         try {
           // Get recent game events since last check
-          const events = await sql`
-            SELECT id, event_type, event_data, player_id, created_at
-            FROM game_events
-            WHERE session_id = ${sessionId}
-              AND id > ${lastEventId}
-            ORDER BY id ASC
-            LIMIT 50
-          `
+          const newEvents = await db.select().from(gameEvents)
+            .where(and(
+              eq(gameEvents.sessionId, sessionId),
+              gt(gameEvents.id, lastEventId)
+            ))
+            .orderBy(gameEvents.createdAt)
+            .limit(50)
 
-          for (const event of events) {
+          for (const event of newEvents) {
             const gameEvent: GameEvent = {
-              type: event.event_type,
+              type: event.eventType,
               data: {
-                ...((typeof event.event_data === 'string' 
-                  ? JSON.parse(event.event_data) 
-                  : event.event_data) || {}),
-                playerId: event.player_id,
+                message: event.message,
+                playerId: event.playerId,
                 eventId: event.id,
+                ...(event.diceData || {}),
               },
-              timestamp: new Date(event.created_at).getTime(),
+              timestamp: event.createdAt.getTime(),
             }
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(gameEvent)}\n\n`))
-            lastEventId = Math.max(lastEventId, event.id)
+            lastEventId = event.id
           }
 
-          // Check for session status changes
-          const [session] = await sql`
-            SELECT status, started_at FROM game_sessions WHERE id = ${sessionId}
-          `
+          // Check for session status changes and send periodic sync
+          const [gameSession] = await db.select().from(gameSessions)
+            .where(eq(gameSessions.id, sessionId))
 
-          if (session) {
-            // Get current players
-            const players = await sql`
-              SELECT id, player_name, character_name, character_class, character_race,
-                     is_ready, level, current_hp, max_hp
-              FROM players
-              WHERE session_id = ${sessionId}
-            `
+          if (gameSession) {
+            // Get all players in session
+            const sessionPlayers = await db.select().from(players)
+              .where(eq(players.sessionId, sessionId))
 
             // Send player sync event periodically
             const syncEvent: GameEvent = {
               type: "sync",
               data: {
-                sessionStatus: session.status,
-                players: players.map(p => ({
+                sessionStatus: gameSession.status,
+                currentTurnPlayerId: gameSession.currentTurnPlayerId,
+                players: sessionPlayers.map(p => ({
                   id: p.id,
-                  playerName: p.player_name,
-                  characterName: p.character_name,
-                  characterClass: p.character_class,
-                  characterRace: p.character_race,
-                  isReady: p.is_ready,
+                  characterName: p.characterName,
+                  characterClass: p.characterClass,
+                  characterRace: p.characterRace,
                   level: p.level,
-                  currentHp: p.current_hp,
-                  maxHp: p.max_hp,
+                  hitPoints: p.hitPoints,
+                  maxHitPoints: p.maxHitPoints,
+                  isConnected: p.isConnected,
                 })),
               },
               timestamp: Date.now(),

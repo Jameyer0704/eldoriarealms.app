@@ -1,69 +1,96 @@
-import "server-only"
-
 import { cookies } from "next/headers"
-import { sql } from "@/lib/db"
+import { randomUUID } from "crypto"
+import { db } from "@/lib/db/index"
+import { user } from "@/lib/db/schema"
+import { eq } from "drizzle-orm"
 
-export type CurrentUser = {
-  id: string
-  email?: string
-  source: "neon-auth" | "legacy"
-}
+const ANON_USER_COOKIE = "eldoria_user_id"
+const ANON_USER_NAME_COOKIE = "eldoria_user_name"
 
-export class AuthRequiredError extends Error {
-  constructor(message = "Authentication is required") {
-    super(message)
-    this.name = "AuthRequiredError"
-  }
-}
+/**
+ * Anonymous auth system - no sign-up required
+ * Automatically creates a persistent anonymous user stored in cookies
+ */
 
-export class ForbiddenError extends Error {
-  constructor(message = "You do not have access to this resource") {
-    super(message)
-    this.name = "ForbiddenError"
-  }
-}
-
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+// Get or create an anonymous user ID
+export async function getUserId(): Promise<string> {
   const cookieStore = await cookies()
-  const neonUserId =
-    cookieStore.get("neon_auth_user_id")?.value ||
-    cookieStore.get("neon-user-id")?.value ||
-    cookieStore.get("auth_user_id")?.value
+  let userId = cookieStore.get(ANON_USER_COOKIE)?.value
 
-  if (!neonUserId) {
-    return null
+  if (!userId) {
+    // Generate new anonymous user
+    userId = randomUUID()
+    
+    // Create user in database
+    await db.insert(user).values({
+      id: userId,
+      name: `Adventurer-${userId.slice(0, 6)}`,
+      email: `${userId}@anonymous.eldoria`,
+      emailVerified: false,
+    }).onConflictDoNothing()
+
+    // Set cookie (1 year expiry)
+    cookieStore.set(ANON_USER_COOKIE, userId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365, // 1 year
+      path: "/",
+    })
+  } else {
+    // Ensure user exists in DB (may have been cleared)
+    const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
+    if (!existingUser) {
+      await db.insert(user).values({
+        id: userId,
+        name: `Adventurer-${userId.slice(0, 6)}`,
+        email: `${userId}@anonymous.eldoria`,
+        emailVerified: false,
+      }).onConflictDoNothing()
+    }
   }
 
-  return {
-    id: neonUserId,
-    email: cookieStore.get("neon_auth_user_email")?.value,
-    source: cookieStore.has("neon_auth_user_id") ? "neon-auth" : "legacy",
-  }
+  return userId
 }
 
-export async function requireUser(): Promise<CurrentUser> {
-  const user = await getCurrentUser()
-
-  if (!user) {
-    throw new AuthRequiredError()
-  }
-
-  return user
+// Get current user or null (always returns user for anonymous auth)
+export async function getCurrentUser() {
+  const userId = await getUserId()
+  const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
+  return existingUser || null
 }
 
-export async function requireSessionAccess(sessionId: string, userId?: string): Promise<void> {
-  const user = userId ? { id: userId } : await requireUser()
-  const [access] = await sql`
-    SELECT 1
-    FROM game_sessions gs
-    LEFT JOIN players p ON p.session_id = gs.id
-    WHERE gs.id = ${sessionId}
-      AND (gs.owner_user_id = ${user.id} OR p.user_id = ${user.id})
-    LIMIT 1
-  `
-
-  if (!access) {
-    throw new ForbiddenError()
-  }
+// Require auth - in anonymous mode, this always succeeds
+export async function requireAuth() {
+  return getCurrentUser()
 }
 
+// Get user's display name
+export async function getUserName(): Promise<string> {
+  const cookieStore = await cookies()
+  const name = cookieStore.get(ANON_USER_NAME_COOKIE)?.value
+  if (name) return name
+  
+  const currentUser = await getCurrentUser()
+  return currentUser?.name || "Adventurer"
+}
+
+// Set user's display name
+export async function setUserName(name: string): Promise<void> {
+  const cookieStore = await cookies()
+  const userId = await getUserId()
+  
+  // Update in database
+  await db.update(user)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(user.id, userId))
+  
+  // Also store in cookie for fast access
+  cookieStore.set(ANON_USER_NAME_COOKIE, name, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 365,
+    path: "/",
+  })
+}

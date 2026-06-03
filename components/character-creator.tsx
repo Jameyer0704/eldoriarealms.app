@@ -24,7 +24,7 @@ import { performAbilityScoreRolls } from "@/app/actions/dice-actions"
 import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2 } from "lucide-react"
 
 interface CharacterCreatorProps {
-  playerToken: string
+  sessionId: string
   onComplete: (characterName?: string) => void
 }
 
@@ -196,7 +196,7 @@ const STARTING_EQUIPMENT: Record<string, string[]> = {
   Warlock: ["Light Crossbow", "Arcane Focus", "Scholar's Pack", "Leather Armor", "Dagger"],
 }
 
-export function CharacterCreator({ playerToken, onComplete }: CharacterCreatorProps) {
+export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProps) {
   const [step, setStep] = useState(1)
   const [characterName, setCharacterName] = useState("")
   const [selectedClass, setSelectedClass] = useState<CharacterClass | null>(null)
@@ -262,7 +262,7 @@ export function CharacterCreator({ playerToken, onComplete }: CharacterCreatorPr
     setIsCreating(true)
     try {
       await createCharacter({
-        playerToken,
+        sessionId,
         characterName,
         characterClass: selectedClass,
         characterRace: selectedRace,

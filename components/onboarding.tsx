@@ -42,7 +42,7 @@ import { createGameSession, joinGameSession } from "@/app/actions/game-actions"
 import { cn } from "@/lib/utils"
 
 interface OnboardingProps {
-  onComplete: (sessionId: string, playerToken: string) => void
+  onComplete: () => void
   onSkip?: () => void
 }
 
@@ -201,24 +201,29 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
     try {
       const character = QUICKSTART_CHARACTERS[selectedQuickstart]
       const session = await createGameSession("Solo Adventure", true)
-      const player = await joinGameSession(session.id, playerName, {
-        quickstart: true,
-        characterName: character.name,
-        characterClass: character.class,
-        characterRace: character.race,
-        stats: character.stats,
+      const player = await joinGameSession(
+        session.id, 
+        character.name, 
+        character.class, 
+        character.race,
+        character.stats
+      )
+      
+      if (!player.id) throw new Error("Failed to create player")
+      
+      // Store settings in localStorage
+      localStorage.setItem("eldoria_settings", JSON.stringify({
         enableVoice,
         enableImages,
         matureMode,
-      })
+      }))
       
-      if (!player.player_token) throw new Error("Failed to create player")
-      onComplete(session.id, player.player_token)
+      router.push(`/game/${session.id}`)
     } catch (error) {
       console.error("Quickstart failed:", error)
       setIsCreating(false)
     }
-  }, [selectedQuickstart, playerName, enableVoice, enableImages, matureMode, onComplete])
+  }, [selectedQuickstart, playerName, enableVoice, enableImages, matureMode, router])
 
   const handleCustomCharacter = useCallback(async () => {
     if (!playerName.trim()) return
@@ -226,9 +231,9 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
     setIsCreating(true)
     try {
       const session = await createGameSession("Solo Adventure", true)
-      const player = await joinGameSession(session.id, playerName)
+      const player = await joinGameSession(session.id, playerName, "Fighter", "Human")
       
-      if (!player.player_token) throw new Error("Failed to create player")
+      if (!player.id) throw new Error("Failed to create player")
       
       // Store settings in localStorage for the character creator
       localStorage.setItem("eldoria_settings", JSON.stringify({
@@ -237,12 +242,12 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
         matureMode,
       }))
       
-      onComplete(session.id, player.player_token)
+      router.push(`/game/${session.id}`)
     } catch (error) {
       console.error("Custom character failed:", error)
       setIsCreating(false)
     }
-  }, [playerName, enableVoice, enableImages, matureMode, onComplete])
+  }, [playerName, enableVoice, enableImages, matureMode, router])
 
   // Welcome screen
   if (step === "welcome") {
