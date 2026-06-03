@@ -292,21 +292,7 @@ export async function joinGameSession(
     hit_points: baseHp,
     max_hit_points: baseHp,
     armor_class: 10 + dexMod,
-    isConnected: true,
-    lastActivityAt: new Date(),
   }).returning()
-  
-  // Update turn order and set first player as current turn
-  const currentTurnOrder = (session.turn_order as string[]) || []
-  const newTurnOrder = [...currentTurnOrder, playerId]
-  
-  await db.update(gameSessions)
-    .set({ 
-      turnOrder: newTurnOrder,
-      currentTurnPlayerId: newTurnOrder[0], // First player gets first turn
-      updated_at: new Date(),
-    })
-    .where(eq(gameSessions.id, input.session_id))
   
   revalidatePath(`/game/${input.session_id}`)
   return player
@@ -321,7 +307,7 @@ export async function getSessionPlayers(session_id: string): Promise<Player[]> {
   
   const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
-    .orderBy(players.createdAt)
+    .orderBy(players.created_at)
   
   return sessionPlayers
 }
@@ -366,29 +352,24 @@ export async function startGame(session_id: string): Promise<void> {
     throw new Error("Need at least one player to start")
   }
   
-  // Determine turn order (by initiative/dexterity)
-  const sortedPlayers = sessionPlayers.sort((a, b) => b.dexterity - a.dexterity)
-  const turnOrder = sortedPlayers.map(p => p.id)
-  
   // Start the game
   await db.update(gameSessions)
     .set({
-      status: "active",
-      turnOrder,
-      currentTurnPlayerId: turnOrder[0],
+      status: "playing",
+      started_at: new Date(),
       updated_at: new Date(),
     })
     .where(eq(gameSessions.id, session_id))
   
   // Add game started event
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
-    event_type: "game_started",
+    id: randomUUID(),
+    session_id,
+    event_type: "system",
     message: "The adventure begins! Roll for initiative!",
   })
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 // Advance to next turn
@@ -414,40 +395,22 @@ export async function advanceTurn(session_id: string): Promise<void> {
     throw new Error("You are not in this game")
   }
   
-  // Only the current turn player or owner can advance turn
-  const isOwner = session.userId === userId
-  const isCurrentTurn = session.current_turn_player_id === currentPlayer.id
+  // Only the owner can advance turn
+  const isOwner = session.owner_user_id === userId
   
-  if (!isOwner && !isCurrentTurn) {
-    throw new Error("It's not your turn")
+  if (!isOwner) {
+    throw new Error("Only the session owner can advance the turn")
   }
   
-  // Find next player in turn order
-  const turnOrder = (session.turn_order as string[]) || []
-  const currentIndex = turnOrder.indexOf(session.current_turn_player_id || "")
-  const nextIndex = (currentIndex + 1) % turnOrder.length
-  const nextPlayerId = turnOrder[nextIndex]
-  
-  // Update session
-  await db.update(gameSessions)
-    .set({
-      currentTurnPlayerId: nextPlayerId,
-      updated_at: new Date(),
-    })
-    .where(eq(gameSessions.id, session_id))
-  
-  // Get next player's name for event
-  const [nextPlayer] = await db.select().from(players)
-    .where(eq(players.id, nextPlayerId))
-  
+  // For now, just log that turn was advanced (full turn logic in Phase 3)
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
-    event_type: "turn_change",
-    message: `It is now ${nextPlayer?.characterName || "Unknown"}'s turn.`,
+    id: randomUUID(),
+    session_id,
+    event_type: "system",
+    message: `Turn advanced by ${currentPlayer.character_name}`,
   })
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 // Check if it's the user's turn
@@ -467,22 +430,17 @@ export async function isMyTurn(session_id: string): Promise<boolean> {
   
   if (!player) return false
   
-  return session.current_turn_player_id === player.id
+  // Turn-based logic will be implemented in Phase 3
+  // For now, all players can act simultaneously
+  return true
 }
 
 // Get whose turn it is
 export async function getCurrentTurnPlayer(session_id: string): Promise<Player | null> {
   await requireAuth()
   
-  const [session] = await db.select().from(gameSessions)
-    .where(eq(gameSessions.id, session_id))
-  
-  if (!session || !session.current_turn_player_id) return null
-  
-  const [player] = await db.select().from(players)
-    .where(eq(players.id, session.current_turn_player_id))
-  
-  return player || null
+  // Turn-based logic in Phase 3 - for now return null since it's not used
+  return null
 }
 
 // Update player connection status
@@ -491,8 +449,6 @@ export async function updatePlayerConnection(session_id: string, isConnected: bo
   
   await db.update(players)
     .set({
-      isConnected,
-      lastActivityAt: new Date(),
       updated_at: new Date(),
     })
     .where(and(
@@ -500,7 +456,7 @@ export async function updatePlayerConnection(session_id: string, isConnected: bo
       eq(players.user_id, userId)
     ))
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 // Save and leave the game - mark player as disconnected
