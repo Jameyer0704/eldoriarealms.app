@@ -9,10 +9,10 @@ import { eq, and } from "drizzle-orm"
 import { armorClass, startingHitPoints } from "@/lib/game/progression"
 
 interface CreateCharacterData {
-  sessionId: string
-  characterName: string
-  characterClass: CharacterClass
-  characterRace: CharacterRace
+  session_id: string
+  character_name: string
+  character_class: CharacterClass
+  character_race: CharacterRace
   background?: CharacterBackground
   alignment?: CharacterAlignment
   spells?: string[]
@@ -30,8 +30,8 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
   // Find the player record
   const [existingPlayer] = await db.select().from(players)
     .where(and(
-      eq(players.sessionId, data.sessionId),
-      eq(players.userId, userId)
+      eq(players.session_id, data.session_id),
+      eq(players.user_id, userId)
     ))
   
   if (!existingPlayer) {
@@ -45,9 +45,9 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
   // Update the player with character data
   const [updatedPlayer] = await db.update(players)
     .set({
-      characterName: data.characterName,
-      characterClass: data.characterClass,
-      characterRace: data.characterRace,
+      character_name: data.character_name,
+      character_class: data.character_class,
+      character_race: data.character_race,
       background: data.background || "Folk Hero",
       alignment: data.alignment || "Neutral Good",
       strength: data.strength,
@@ -56,52 +56,27 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
       intelligence: data.intelligence,
       wisdom: data.wisdom,
       charisma: data.charisma,
-      hitPoints: maxHp,
-      maxHitPoints: maxHp,
-      armorClass: calculatedArmorClass,
+      hit_points: maxHp,
+      max_hit_points: maxHp,
+      armor_class: calculatedArmorClass,
       spells: data.spells || [],
-      updatedAt: new Date(),
+      updated_at: new Date(),
     })
     .where(eq(players.id, existingPlayer.id))
     .returning()
 
-  revalidatePath(`/game/${data.sessionId}`)
+  revalidatePath(`/game/${data.session_id}`)
   
-  // Map to expected Player format
-  return {
-    ...updatedPlayer,
-    player_name: updatedPlayer.characterName,
-    character_name: updatedPlayer.characterName,
-    character_class: updatedPlayer.characterClass,
-    character_race: updatedPlayer.characterRace,
-    hit_points: updatedPlayer.hitPoints,
-    max_hit_points: updatedPlayer.maxHitPoints,
-    armor_class: updatedPlayer.armorClass,
-    experience_points: updatedPlayer.experience,
-    is_ready: true,
-    player_token: updatedPlayer.id,
-  } as unknown as Player
+  return updatedPlayer as Player
 }
 
 // Get all players in a session
-export async function getSessionPlayers(sessionId: string): Promise<Player[]> {
+export async function getSessionPlayers(session_id: string): Promise<Player[]> {
   await getUserId() // Ensure user is authenticated
   
   const sessionPlayers = await db.select().from(players)
-    .where(eq(players.sessionId, sessionId))
-    .orderBy(players.createdAt)
+    .where(eq(players.session_id, session_id))
+    .orderBy(players.created_at)
   
-  return sessionPlayers.map(p => ({
-    ...p,
-    player_name: p.characterName,
-    character_name: p.characterName,
-    character_class: p.characterClass,
-    character_race: p.characterRace,
-    hit_points: p.hitPoints,
-    max_hit_points: p.maxHitPoints,
-    armor_class: p.armorClass,
-    experience_points: p.experience,
-    is_ready: true,
-    player_token: p.id,
-  })) as unknown as Player[]
+  return sessionPlayers as Player[]
 }

@@ -9,23 +9,23 @@ import type { Enemy } from "@/lib/game/combat"
 import { eq, and } from "drizzle-orm"
 
 interface StartCombatInput {
-  sessionId: string
+  session_id: string
   enemyNames: string[]
 }
 
 interface CombatActionInput {
-  sessionId: string
+  session_id: string
   action: "attack" | "spell" | "ability" | "dodge" | "disengage" | "help"
   targetEnemyId?: string
   weaponType?: string
 }
 
-async function requireSessionPlayer(sessionId: string) {
+async function requireSessionPlayer(session_id: string) {
   const userId = await getUserId()
   const [player] = await db.select().from(players)
     .where(and(
-      eq(players.sessionId, sessionId),
-      eq(players.userId, userId)
+      eq(players.session_id, session_id),
+      eq(players.user_id, userId)
     ))
   
   if (!player) {
@@ -34,15 +34,11 @@ async function requireSessionPlayer(sessionId: string) {
   
   return {
     ...player,
-    character_name: player.characterName,
-    hit_points: player.hitPoints,
-    max_hit_points: player.maxHitPoints,
-    armor_class: player.armorClass,
   }
 }
 
 export async function startCombat(input: StartCombatInput) {
-  const player = await requireSessionPlayer(input.sessionId)
+  const player = await requireSessionPlayer(input.session_id)
 
   // Create enemies
   const enemies: Enemy[] = input.enemyNames.map((name, idx) => {
@@ -65,7 +61,7 @@ export async function startCombat(input: StartCombatInput) {
 
   // Store combat state (in real app, would persist to DB)
   const combatState = {
-    sessionId: input.sessionId,
+    session_id: input.session_id,
     round: 1,
     turnCount: 0,
     playerInitiative,
@@ -86,7 +82,7 @@ export async function startCombat(input: StartCombatInput) {
 }
 
 export async function performCombatAction(input: CombatActionInput) {
-  const player = await requireSessionPlayer(input.sessionId)
+  const player = await requireSessionPlayer(input.session_id)
 
   if (input.action === "attack" && input.targetEnemyId && input.weaponType) {
     const weapon = WEAPON_DAMAGE[input.weaponType as keyof typeof WEAPON_DAMAGE] || WEAPON_DAMAGE.longsword
@@ -143,8 +139,8 @@ export async function performCombatAction(input: CombatActionInput) {
   return { success: false, message: "Unknown action" }
 }
 
-export async function getRoundSummary(sessionId: string) {
-  const player = await requireSessionPlayer(sessionId)
+export async function getRoundSummary(session_id: string) {
+  const player = await requireSessionPlayer(session_id)
 
   return {
     roundInfo: `Combat is ongoing. It's currently your turn.`,

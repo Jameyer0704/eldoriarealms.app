@@ -58,32 +58,35 @@ export const verification = pgTable('verification', {
 // Game Sessions: Represents a single game session
 export const gameSessions = pgTable('game_sessions', {
   id: text('id').primaryKey(),
-  userId: text('userId').notNull(), // Session creator/owner
+  owner_user_id: text('owner_user_id').notNull(), // Session creator/owner
   name: varchar('name', { length: 255 }).notNull(),
-  description: text('description'),
-  status: varchar('status', { length: 50 }).notNull().default('waiting'), // waiting, active, paused, completed
-  currentTurnPlayerId: text('current_turn_player_id'), // Player whose turn it is
-  turnOrder: json('turn_order'), // Array of player IDs in turn order
-  matureMode: boolean('mature_mode').notNull().default(false),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  status: varchar('status', { length: 50 }).notNull().default('waiting'), // waiting, playing, paused, finished
+  max_players: integer('max_players').notNull().default(4),
+  invite_token: text('invite_token').unique(),
+  content_mode: varchar('content_mode', { length: 50 }), // standard or mature
+  current_story_step: text('current_story_step'),
+  created_at: timestamp('created_at').notNull().defaultNow(),
+  started_at: timestamp('started_at'),
+  updated_at: timestamp('updated_at').notNull().defaultNow(),
 })
 
 // Players: Characters/players in a session
 export const players = pgTable('players', {
   id: text('id').primaryKey(),
-  userId: text('userId').notNull(), // The user playing this character
-  sessionId: text('session_id').notNull(),
-  characterName: varchar('character_name', { length: 255 }).notNull(),
-  characterClass: varchar('character_class', { length: 100 }).notNull(),
-  characterRace: varchar('character_race', { length: 100 }).notNull(),
+  session_id: text('session_id').notNull(),
+  user_id: text('user_id'),
+  player_token: text('player_token'),
+  player_name: varchar('player_name', { length: 255 }),
+  character_name: varchar('character_name', { length: 255 }),
+  character_class: varchar('character_class', { length: 100 }),
+  character_race: varchar('character_race', { length: 100 }),
   background: varchar('background', { length: 100 }),
   alignment: varchar('alignment', { length: 50 }),
   level: integer('level').notNull().default(1),
-  experience: integer('experience').notNull().default(0),
-  hitPoints: integer('hit_points').notNull().default(10),
-  maxHitPoints: integer('max_hit_points').notNull().default(10),
-  armorClass: integer('armor_class').notNull().default(10),
+  experience_points: integer('experience_points').notNull().default(0),
+  hit_points: integer('hit_points').notNull().default(10),
+  max_hit_points: integer('max_hit_points').notNull().default(10),
+  armor_class: integer('armor_class').notNull().default(10),
   strength: integer('strength').notNull().default(10),
   dexterity: integer('dexterity').notNull().default(10),
   constitution: integer('constitution').notNull().default(10),
@@ -92,57 +95,53 @@ export const players = pgTable('players', {
   charisma: integer('charisma').notNull().default(10),
   gold: integer('gold').notNull().default(0),
   location: varchar('location', { length: 255 }).default('Rivervale'),
-  spells: json('spells'), // Array of spell names
-  isConnected: boolean('is_connected').notNull().default(false),
-  lastActivityAt: timestamp('last_activity_at').notNull().defaultNow(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  spells: json('spells'),
+  is_ready: boolean('is_ready').notNull().default(false),
+  created_at: timestamp('created_at').notNull().defaultNow(),
+  updated_at: timestamp('updated_at').notNull().defaultNow(),
 })
 
 // Game Events: Log of all game events
 export const gameEvents = pgTable('game_events', {
-  id: serial('id').primaryKey(),
-  sessionId: text('session_id').notNull(),
-  playerId: text('player_id'),
-  userId: text('user_id').notNull(), // For scoping
-  eventType: varchar('event_type', { length: 50 }).notNull(), // player_action, dice_roll, narration, etc.
+  id: text('id').primaryKey(),
+  session_id: text('session_id').notNull(),
+  player_id: text('player_id'),
+  event_type: varchar('event_type', { length: 50 }).notNull(),
   message: text('message').notNull(),
-  diceData: json('dice_data'), // For dice roll events
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  dice_data: json('dice_data'),
+  created_at: timestamp('created_at').notNull().defaultNow(),
 })
 
 // Session Invites: Tokens for joining sessions
 export const sessionInvites = pgTable('session_invites', {
   id: text('id').primaryKey(),
-  sessionId: text('session_id').notNull(),
-  createdByUserId: text('created_by_user_id').notNull(),
-  inviteToken: text('invite_token').notNull().unique(),
-  expiresAt: timestamp('expires_at').notNull(),
-  maxUses: integer('max_uses'),
-  currentUses: integer('current_uses').notNull().default(0),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  session_id: text('session_id').notNull(),
+  created_by_user_id: text('created_by_user_id').notNull(),
+  invite_token: text('invite_token').notNull().unique(),
+  expires_at: timestamp('expires_at').notNull(),
+  max_uses: integer('max_uses'),
+  current_uses: integer('current_uses').notNull().default(0),
+  created_at: timestamp('created_at').notNull().defaultNow(),
 })
 
 // AI Audit Log: Track AI model usage
 export const aiAuditLog = pgTable('ai_audit_log', {
-  id: serial('id').primaryKey(),
-  sessionId: text('session_id').notNull(),
-  playerId: text('player_id'),
-  userId: text('user_id').notNull(), // For scoping
-  actionHash: varchar('action_hash', { length: 64 }),
-  contentMode: varchar('content_mode', { length: 50 }), // standard or mature
-  modelName: varchar('model_name', { length: 255 }),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  id: text('id').primaryKey(),
+  session_id: text('session_id').notNull(),
+  player_id: text('player_id'),
+  action_hash: varchar('action_hash', { length: 64 }),
+  content_mode: varchar('content_mode', { length: 50 }),
+  model_name: varchar('model_name', { length: 255 }),
+  created_at: timestamp('created_at').notNull().defaultNow(),
 })
 
 // Game Engine Outputs: Store AI-generated narrations
 export const gameEngineOutputs = pgTable('game_engine_outputs', {
-  id: serial('id').primaryKey(),
-  sessionId: text('session_id').notNull(),
-  playerId: text('player_id'),
-  userId: text('user_id').notNull(), // For scoping
-  contentMode: varchar('content_mode', { length: 50 }),
+  id: text('id').primaryKey(),
+  session_id: text('session_id').notNull(),
+  player_id: text('player_id'),
+  content_mode: varchar('content_mode', { length: 50 }),
   narration: text('narration').notNull(),
-  modelName: varchar('model_name', { length: 255 }),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  model_name: varchar('model_name', { length: 255 }),
+  created_at: timestamp('created_at').notNull().defaultNow(),
 })

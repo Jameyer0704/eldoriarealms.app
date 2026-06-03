@@ -12,7 +12,7 @@ async function getMyPlayerInSession(sessionId: string) {
   const [player] = await db.select().from(players)
     .where(and(
       eq(players.sessionId, sessionId),
-      eq(players.userId, userId)
+      eq(players.user_id, userId)
     ))
   if (!player) throw new Error("You are not in this game session")
   return player
@@ -237,10 +237,10 @@ export async function getRecentRolls(
     createdAt: gameEvents.createdAt,
   })
   .from(gameEvents)
-  .leftJoin(players, eq(gameEvents.playerId, players.id))
+  .leftJoin(players, eq(gameEvents.player_id, players.id))
   .where(and(
-    eq(gameEvents.sessionId, sessionId),
-    eq(gameEvents.eventType, "dice_roll")
+    eq(gameEvents.session_id, sessionId),
+    eq(gameEvents.event_type, "dice_roll")
   ))
   .orderBy(desc(gameEvents.createdAt))
   .limit(limit)

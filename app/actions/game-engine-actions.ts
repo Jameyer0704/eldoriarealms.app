@@ -13,7 +13,7 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { getModel, getMatureModel } from "@/lib/ai/provider"
 
-function getClassFeaturesSummary(characterClass: string, level: number, chaMod?: number): string {
+function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
   const features: Record<string, string[]> = {
     Fighter: [
@@ -113,17 +113,17 @@ function getCharModifiers(player: { charisma: number }) {
   return Math.floor((player.charisma - 10) / 2)
 }
 
-export async function getGameEvents(sessionId: string) {
+export async function getGameEvents(session_id: string) {
   await requireAuth()
   
   const events = await db.select().from(gameEvents)
-    .where(eq(gameEvents.sessionId, sessionId))
+    .where(eq(gameEvents.session_id, session_id))
     .orderBy(gameEvents.createdAt)
 
   return events
 }
 
-export async function getGameEventsSince(sessionId: string, cursor?: string | null) {
+export async function getGameEventsSince(session_id: string, cursor?: string | null) {
   await requireAuth()
   
   if (!cursor) {
@@ -132,7 +132,7 @@ export async function getGameEventsSince(sessionId: string, cursor?: string | nu
 
   const events = await db.select().from(gameEvents)
     .where(and(
-      eq(gameEvents.sessionId, sessionId),
+      eq(gameEvents.session_id, session_id),
       sqlOp`${gameEvents.createdAt} > ${cursor}`
     ))
     .orderBy(gameEvents.createdAt)
@@ -141,14 +141,14 @@ export async function getGameEventsSince(sessionId: string, cursor?: string | nu
 }
 
 async function addGameEvent(
-  sessionId: string,
-  eventType: "narration" | "combat" | "player_action" | "system" | "dice_roll",
+  session_id: string,
+  event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll",
   message: string,
   playerId?: string,
   diceData?: unknown,
 ): Promise<void> {
   // Get the user ID for scoping
-  let userId: string
+  let user_id: string
   try {
     userId = await getUserId()
   } catch {
@@ -161,24 +161,24 @@ async function addGameEvent(
     userId,
     eventType,
     message,
-    playerId: playerId || null,
-    diceData: diceData || null,
+    player_id: playerId || null,
+    dice_data: diceData || null,
   })
 
   revalidatePath(`/game/${sessionId}`)
 }
 
 async function callDungeonMasterAI(
-  sessionId: string,
-  playerId: string,
+  session_id: string,
+  player_id: string,
   action: string,
   nsfwMode = false,
 ): Promise<string> {
   const [player] = await db.select().from(players).where(eq(players.id, playerId))
-  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
-  const allPlayers = await db.select().from(players).where(eq(players.sessionId, sessionId))
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  const allPlayers = await db.select().from(players).where(eq(players.session_id, session_id))
   const recentEvents = await db.select().from(gameEvents)
-    .where(eq(gameEvents.sessionId, sessionId))
+    .where(eq(gameEvents.session_id, session_id))
     .orderBy(desc(gameEvents.createdAt))
     .limit(15)
 
@@ -320,11 +320,11 @@ ${worldLocations}
 ${partyInfo}
 
 ## ACTIVE PLAYER MECHANICS
-**${player.characterName} — Level ${player.level} ${player.characterRace} ${player.characterClass}**
+**${player.character_name} — Level ${player.level} ${player.character_race} ${player.character_class}**
 - Proficiency Bonus: +${proficiencyBonus}
 - Ability Modifiers: STR ${strMod >= 0 ? "+" : ""}${strMod} | DEX ${dexMod >= 0 ? "+" : ""}${dexMod} | CON ${conMod >= 0 ? "+" : ""}${conMod} | INT ${intMod >= 0 ? "+" : ""}${intMod} | WIS ${wisMod >= 0 ? "+" : ""}${wisMod} | CHA ${chaMod >= 0 ? "+" : ""}${chaMod}
 - Proficient Skills (add +${proficiencyBonus} to these): Based on class and background
-- Hit Points: ${player.hitPoints}/${player.maxHitPoints}  |  Armor Class: ${player.armorClass}
+- Hit Points: ${player.hit_points}/${player.max_hit_points}  |  Armor Class: ${player.armor_class}
 
 ## RECENT STORY (most recent last)
 ${eventHistory || "The adventure is just beginning..."}
@@ -336,7 +336,7 @@ ${eventHistory || "The adventure is just beginning..."}
 - Add proficiency (+${proficiencyBonus}) if character is proficient in the skill
 
 ### CLASS FEATURES (Apply These!)
-${getClassFeaturesSummary(player.characterClass || "Fighter", player.level)}
+${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 
 ### COMBAT MECHANICS
 - Initiative: d20 + DEX modifier (${dexMod >= 0 ? "+" : ""}${dexMod})
@@ -391,7 +391,7 @@ Rules:
   const { text } = await generateText({
     model,
     system: systemPrompt,
-    prompt: `Player ${player.characterName} (Level ${player.level} ${player.characterRace} ${player.characterClass}) takes action:
+    prompt: `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
 
 "${action}"
 
@@ -403,7 +403,7 @@ ${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll
 }
 
 export async function sendPlayerAction(
-  sessionId: string,
+  session_id: string,
   action: string,
   nsfwMode = false,
 ): Promise<void> {
@@ -412,8 +412,8 @@ export async function sendPlayerAction(
   // Get the player for this user in this session
   const [player] = await db.select().from(players)
     .where(and(
-      eq(players.sessionId, sessionId),
-      eq(players.userId, userId)
+      eq(players.session_id, session_id),
+      eq(players.user_id, userId)
     ))
   
   if (!player) {
@@ -422,7 +422,7 @@ export async function sendPlayerAction(
   
   // Get the session to check turn order
   const [session] = await db.select().from(gameSessions)
-    .where(eq(gameSessions.id, sessionId))
+    .where(eq(gameSessions.id, session_id))
   
   if (!session) {
     throw new Error("Game session not found")
@@ -439,31 +439,31 @@ export async function sendPlayerAction(
   // Record the action in audit log
   await db.insert(aiAuditLog).values({
     sessionId,
-    playerId: player.id,
+    player_id: player.id,
     userId,
-    actionHash: createHash("sha256").update(action).digest("hex"),
-    contentMode: nsfwMode ? "mature" : "standard",
-    modelName: nsfwMode ? getMatureModel() : getModel(false),
+    action_hash: createHash("sha256").update(action).digest("hex"),
+    content_mode: nsfwMode ? "mature" : "standard",
+    model_name: nsfwMode ? getMatureModel() : getModel(false),
   })
 
   if (!isDiceResult) {
-    await addGameEvent(sessionId, "player_action", `**${player.characterName}:** ${action}`, player.id)
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${action}`, player.id)
   }
 
-  const narration = await callDungeonMasterAI(sessionId, player.id, action, nsfwMode)
+  const narration = await callDungeonMasterAI(session_id, player.id, action, nsfwMode)
 
   // Store engine output
   const [engineOutput] = await db.insert(gameEngineOutputs).values({
     sessionId,
-    playerId: player.id,
+    player_id: player.id,
     userId,
-    contentMode: nsfwMode ? "mature" : "standard",
+    content_mode: nsfwMode ? "mature" : "standard",
     narration,
-    modelName: nsfwMode ? getMatureModel() : getModel(false),
+    model_name: nsfwMode ? getMatureModel() : getModel(false),
   }).returning()
 
   // Add narration event
-  await addGameEvent(sessionId, "narration", narration, player.id)
+  await addGameEvent(session_id, "narration", narration, player.id)
 
   // Parse and apply game state changes from narration
   const xpMatch = narration.match(/gain\s*(\d+)\s*XP|(\d+)\s*XP!/i)
@@ -472,7 +472,7 @@ export async function sendPlayerAction(
     if (xpGained > 0) {
       const newXp = player.experience + xpGained
       await db.update(players)
-        .set({ experience: newXp, updatedAt: new Date() })
+        .set({ experience_points: newXp, updated_at: new Date() })
         .where(eq(players.id, player.id))
 
       if (shouldLevelUp(player.level, newXp)) {
@@ -481,12 +481,12 @@ export async function sendPlayerAction(
         await db.update(players)
           .set({ 
             level: newLevel, 
-            maxHitPoints: player.maxHitPoints + hpIncrease, 
-            hitPoints: player.hitPoints + hpIncrease,
-            updatedAt: new Date(),
+            max_hit_points: player.max_hit_points + hpIncrease, 
+            hit_points: player.hit_points + hpIncrease,
+            updated_at: new Date(),
           })
           .where(eq(players.id, player.id))
-        await addGameEvent(sessionId, "system", `Level up: **${player.characterName} has reached Level ${newLevel}!**`)
+        await addGameEvent(session_id, "system", `Level up: **${player.character_name} has reached Level ${newLevel}!**`)
       }
     }
   }
@@ -495,16 +495,16 @@ export async function sendPlayerAction(
   if (damageMatch) {
     const damageTaken = Number.parseInt(damageMatch[1] || damageMatch[2])
     if (damageTaken > 0) {
-      const newHp = Math.max(0, player.hitPoints - damageTaken)
+      const newHp = Math.max(0, player.hit_points - damageTaken)
       await db.update(players)
-        .set({ hitPoints: newHp, updatedAt: new Date() })
+        .set({ hit_points: newHp, updated_at: new Date() })
         .where(eq(players.id, player.id))
 
       if (newHp === 0) {
         await addGameEvent(
           sessionId,
           "system",
-          `**${player.characterName} has fallen! The adventure ends here...**`,
+          `**${player.character_name} has fallen! The adventure ends here...**`,
         )
         throw new Error("CHARACTER_DEATH")
       }
@@ -515,9 +515,9 @@ export async function sendPlayerAction(
   if (healMatch) {
     const healing = Number.parseInt(healMatch[1] || healMatch[2] || healMatch[3])
     if (healing > 0) {
-      const newHp = Math.min(player.maxHitPoints, player.hitPoints + healing)
+      const newHp = Math.min(player.max_hit_points, player.hit_points + healing)
       await db.update(players)
-        .set({ hitPoints: newHp, updatedAt: new Date() })
+        .set({ hit_points: newHp, updated_at: new Date() })
         .where(eq(players.id, player.id))
     }
   }
@@ -528,7 +528,7 @@ export async function sendPlayerAction(
     if (goldGained > 0) {
       const newGold = player.gold + goldGained
       await db.update(players)
-        .set({ gold: newGold, updatedAt: new Date() })
+        .set({ gold: newGold, updated_at: new Date() })
         .where(eq(players.id, player.id))
     }
   }
@@ -537,24 +537,24 @@ export async function sendPlayerAction(
   if (locationMatch) {
     const newLocation = locationMatch[2].trim()
     await db.update(players)
-      .set({ location: newLocation, updatedAt: new Date() })
+      .set({ location: newLocation, updated_at: new Date() })
       .where(eq(players.id, player.id))
   }
 
   revalidatePath(`/game/${sessionId}`, "page")
 }
 
-export async function initializeGameStory(sessionId: string): Promise<void> {
+export async function initializeGameStory(session_id: string): Promise<void> {
   await requireAuth()
-  await ensureGameStoryInitialized(sessionId)
+  await ensureGameStoryInitialized(session_id)
 }
 
-async function ensureGameStoryInitialized(sessionId: string): Promise<void> {
+async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   // Check if game already has narration events
   const existingEvents = await db.select().from(gameEvents)
     .where(and(
-      eq(gameEvents.sessionId, sessionId),
-      eq(gameEvents.eventType, "narration")
+      eq(gameEvents.session_id, session_id),
+      eq(gameEvents.event_type, "narration")
     ))
     .limit(1)
 
@@ -564,7 +564,7 @@ async function ensureGameStoryInitialized(sessionId: string): Promise<void> {
 
   // Get all players
   const sessionPlayers = await db.select().from(players)
-    .where(eq(players.sessionId, sessionId))
+    .where(eq(players.session_id, session_id))
 
   if (sessionPlayers.length === 0) {
     throw new Error("No players found in session")
@@ -572,7 +572,7 @@ async function ensureGameStoryInitialized(sessionId: string): Promise<void> {
 
   const [firstPlayer] = sessionPlayers
 
-  if (!firstPlayer.characterName) {
+  if (!firstPlayer.character_name) {
     throw new Error("Player has not created a character yet")
   }
 
@@ -585,7 +585,7 @@ async function ensureGameStoryInitialized(sessionId: string): Promise<void> {
     }
   }
 
-  const playerIntro = `${firstPlayer.characterName}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.characterRace} ${firstPlayer.characterClass} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
+  const playerIntro = `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
   const narration = await callDungeonMasterAI(
     sessionId,
@@ -595,11 +595,11 @@ async function ensureGameStoryInitialized(sessionId: string): Promise<void> {
 Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`,
   )
 
-  await addGameEvent(sessionId, "narration", narration)
+  await addGameEvent(session_id, "narration", narration)
 }
 
 export async function rollDice(
-  sessionId: string,
+  session_id: string,
   dice: string,
   modifier = 0,
   purpose: string,
@@ -610,8 +610,8 @@ export async function rollDice(
   // Get the player for this user
   const [player] = await db.select().from(players)
     .where(and(
-      eq(players.sessionId, sessionId),
-      eq(players.userId, userId)
+      eq(players.session_id, session_id),
+      eq(players.user_id, userId)
     ))
   
   if (!player) {
@@ -636,7 +636,7 @@ export async function rollDice(
   const rollMessage = `**${purpose}**: Rolled ${dice}${modifier ? ` + ${modifier}` : ""} = **${total}**${dc ? ` (DC ${dc}) - ${success ? "SUCCESS" : "FAIL"}` : ""}
 Results: [${results.join(", ")}]`
 
-  await addGameEvent(sessionId, "dice_roll", rollMessage, player.id, rollData)
+  await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
 
   revalidatePath(`/game/${sessionId}`)
   return rollData

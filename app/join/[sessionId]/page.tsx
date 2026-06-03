@@ -4,7 +4,6 @@ import { getUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { redirect } from "next/navigation"
 import { JoinGameClient } from "./client"
-import type { GameSession } from "@/lib/types"
 
 interface JoinPageProps {
   params: Promise<{ sessionId: string }>
@@ -39,8 +38,8 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
   // Check if user already has a player in this session
   const [existingPlayer] = await db.select().from(players)
     .where(and(
-      eq(players.sessionId, sessionId),
-      eq(players.userId, userId)
+      eq(players.session_id, sessionId),
+      eq(players.user_id, userId)
     ))
   
   // If already in the game, redirect to game
@@ -50,15 +49,15 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
   
   // Check if session is full (max 4 players)
   const sessionPlayers = await db.select().from(players)
-    .where(eq(players.sessionId, sessionId))
+    .where(eq(players.session_id, sessionId))
   
-  if (sessionPlayers.length >= 4) {
+  if (sessionPlayers.length >= (dbSession.max_players || 4)) {
     return (
       <div className="min-h-dvh bg-background flex items-center justify-center p-4">
         <div className="text-center space-y-4 max-w-sm">
           <h1 className="text-xl font-bold">Game Full</h1>
           <p className="text-sm text-muted-foreground">
-            This game already has the maximum of 4 players.
+            This game already has the maximum of {dbSession.max_players || 4} players.
           </p>
           <a href="/" className="inline-block text-sm text-primary underline">
             Return to lobby
@@ -68,20 +67,6 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
     )
   }
   
-  // Type-safe session object
-  const session: GameSession = {
-    id: dbSession.id,
-    userId: dbSession.userId,
-    name: dbSession.name,
-    description: dbSession.description,
-    status: dbSession.status as "waiting" | "playing" | "paused" | "finished",
-    currentTurnPlayerId: dbSession.currentTurnPlayerId,
-    turnOrder: dbSession.turnOrder,
-    matureMode: dbSession.matureMode,
-    createdAt: dbSession.createdAt,
-    updatedAt: dbSession.updatedAt,
-  }
-  
-  // Show join form
-  return <JoinGameClient session={session} />
+  // Show join form - pass session with snake_case properties
+  return <JoinGameClient session={dbSession} />
 }
