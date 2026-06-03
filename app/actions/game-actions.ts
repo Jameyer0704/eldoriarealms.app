@@ -47,12 +47,11 @@ export async function createGameSession(
   
   const [session] = await db.insert(gameSessions).values({
     id: sessionId,
-    userId,
+    owner_user_id: userId,
     name: input.sessionName,
-    status: input.isSinglePlayer ? "active" : "waiting",
-    matureMode: input.matureMode,
-    turnOrder: [],
-    currentTurnPlayerId: null,
+    status: input.isSinglePlayer ? "playing" : "waiting",
+    max_players: input.isSinglePlayer ? 1 : 4,
+    content_mode: input.matureMode ? "mature" : "standard",
   }).returning()
 
   revalidatePath("/")
@@ -66,7 +65,7 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
   // Get sessions user owns
   const ownedSessions = await db.select().from(gameSessions)
     .where(eq(gameSessions.owner_user_id, userId))
-    .orderBy(desc(gameSessions.createdAt))
+    .orderBy(desc(gameSessions.created_at))
 
   // Get sessions user is playing in
   const playerRecords = await db.select({ session_id: players.session_id })
@@ -99,7 +98,7 @@ export async function getGameSession(session_id: string): Promise<GameSession | 
   if (!session) return null
   
   // Verify user has access (owns or is a player)
-  if (session.userId === userId) return session
+  if (session.owner_user_id === userId) return session
   
   const [playerAccess] = await db.select().from(players)
     .where(and(
@@ -134,12 +133,12 @@ export async function createSessionInvite(session_id: string, maxUses?: number):
   
   await db.insert(sessionInvites).values({
     id: randomUUID(),
-    sessionId,
-    createdByUserId: userId,
-    inviteToken,
-    expiresAt,
-    maxUses: maxUses || null,
-    currentUses: 0,
+    session_id: session_id,
+    created_by_user_id: userId,
+    invite_token: inviteToken,
+    expires_at: expiresAt,
+    max_uses: maxUses || null,
+    current_uses: 0,
   })
   
   return inviteToken
@@ -157,17 +156,17 @@ export async function joinGameSessionWithInvite(
   
   // Find the invite
   const [invite] = await db.select().from(sessionInvites)
-    .where(eq(sessionInvites.inviteToken, inviteToken))
+    .where(eq(sessionInvites.invite_token, inviteToken))
   
   if (!invite) {
     throw new Error("Invalid invite link")
   }
   
-  if (new Date() > invite.expiresAt) {
+  if (new Date() > invite.expires_at) {
     throw new Error("This invite link has expired")
   }
   
-  if (invite.maxUses && invite.currentUses >= invite.maxUses) {
+  if (invite.max_uses && invite.current_uses >= invite.max_uses) {
     throw new Error("This invite link has reached its maximum uses")
   }
   
@@ -200,11 +199,11 @@ export async function joinGameSessionWithInvite(
   const playerId = randomUUID()
   const [player] = await db.insert(players).values({
     id: playerId,
-    userId,
-    session_id: invite.sessionId,
-    characterName,
-    characterClass,
-    characterRace,
+    user_id: userId,
+    session_id: invite.session_id,
+    character_name: character_name,
+    character_class: character_class,
+    character_race: character_race,
     strength: playerStats.str,
     dexterity: playerStats.dex,
     constitution: playerStats.con,
@@ -214,28 +213,14 @@ export async function joinGameSessionWithInvite(
     hit_points: baseHp,
     max_hit_points: baseHp,
     armor_class: 10 + dexMod,
-    isConnected: true,
-    lastActivityAt: new Date(),
   }).returning()
   
   // Increment invite usage
   await db.update(sessionInvites)
-    .set({ currentUses: invite.currentUses + 1 })
+    .set({ current_uses: invite.current_uses + 1 })
     .where(eq(sessionInvites.id, invite.id))
   
-  // Update turn order
-  const [session] = await db.select().from(gameSessions)
-    .where(eq(gameSessions.id, invite.session_id))
-  
-  const currentTurnOrder = (session.turnOrder as string[]) || []
-  await db.update(gameSessions)
-    .set({ 
-      turnOrder: [...currentTurnOrder, playerId],
-      updated_at: new Date(),
-    })
-    .where(eq(gameSessions.id, invite.session_id))
-  
-  revalidatePath(`/game/${invite.sessionId}`)
+  revalidatePath("/")
   return player
 }
 
@@ -248,10 +233,10 @@ export async function joinGameSession(
   stats?: { str: number; dex: number; con: number; int: number; wis: number; cha: number }
 ): Promise<Player> {
   const input = joinSessionSchema.parse({ 
-    sessionId, 
-    characterName, 
-    characterClass, 
-    characterRace,
+    session_id, 
+    character_name, 
+    character_class, 
+    character_race,
     stats 
   })
   const userId = await getUserId()
@@ -293,7 +278,7 @@ export async function joinGameSession(
   const playerId = randomUUID()
   const [player] = await db.insert(players).values({
     id: playerId,
-    userId,
+    user_id: userId,
     session_id: input.session_id,
     character_name: input.character_name,
     character_class: input.character_class,
@@ -312,7 +297,7 @@ export async function joinGameSession(
   }).returning()
   
   // Update turn order and set first player as current turn
-  const currentTurnOrder = (session.turnOrder as string[]) || []
+  const currentTurnOrder = (session.turn_order as string[]) || []
   const newTurnOrder = [...currentTurnOrder, playerId]
   
   await db.update(gameSessions)
@@ -431,15 +416,15 @@ export async function advanceTurn(session_id: string): Promise<void> {
   
   // Only the current turn player or owner can advance turn
   const isOwner = session.userId === userId
-  const isCurrentTurn = session.currentTurnPlayerId === currentPlayer.id
+  const isCurrentTurn = session.current_turn_player_id === currentPlayer.id
   
   if (!isOwner && !isCurrentTurn) {
     throw new Error("It's not your turn")
   }
   
   // Find next player in turn order
-  const turnOrder = (session.turnOrder as string[]) || []
-  const currentIndex = turnOrder.indexOf(session.currentTurnPlayerId || "")
+  const turnOrder = (session.turn_order as string[]) || []
+  const currentIndex = turnOrder.indexOf(session.current_turn_player_id || "")
   const nextIndex = (currentIndex + 1) % turnOrder.length
   const nextPlayerId = turnOrder[nextIndex]
   
@@ -482,7 +467,7 @@ export async function isMyTurn(session_id: string): Promise<boolean> {
   
   if (!player) return false
   
-  return session.currentTurnPlayerId === player.id
+  return session.current_turn_player_id === player.id
 }
 
 // Get whose turn it is
@@ -492,10 +477,10 @@ export async function getCurrentTurnPlayer(session_id: string): Promise<Player |
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, session_id))
   
-  if (!session || !session.currentTurnPlayerId) return null
+  if (!session || !session.current_turn_player_id) return null
   
   const [player] = await db.select().from(players)
-    .where(eq(players.id, session.currentTurnPlayerId))
+    .where(eq(players.id, session.current_turn_player_id))
   
   return player || null
 }
