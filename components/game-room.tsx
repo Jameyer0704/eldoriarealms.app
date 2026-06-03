@@ -14,7 +14,7 @@ interface GameRoomProps {
 }
 
 export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) {
-  const [characterCreated, setCharacterCreated] = useState(!!currentPlayer.characterName)
+  const [characterCreated, setCharacterCreated] = useState(!!currentPlayer.character_name)
   const [gameInitialized, setGameInitialized] = useState(false)
 
   useEffect(() => {

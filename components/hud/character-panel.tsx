@@ -20,7 +20,7 @@ interface CharacterPanelProps {
 export function CharacterPanel({ player, compact = false }: CharacterPanelProps) {
   const [expanded, setExpanded] = useState(!compact)
 
-  const hpPercentage = (player.hitPoints / player.maxHitPoints) * 100
+  const hpPercentage = (player.hit_points / player.max_hit_points) * 100
 
   const hpColor = hpPercentage < 25 
     ? "text-destructive" 
@@ -39,12 +39,12 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
       <div className="flex items-center gap-2 text-xs bg-card/50 p-2 rounded-lg">
         <div className="flex items-center gap-1">
           <Shield className="size-3 text-primary" />
-          <span className="font-semibold">{player.characterName}</span>
+          <span className="font-semibold">{player.character_name}</span>
         </div>
         <Badge variant="outline" className="text-[10px]">Lv {player.level}</Badge>
         <div className="flex items-center gap-1 ml-auto">
           <Heart className="size-3 text-destructive" />
-          <span>{player.hitPoints}/{player.maxHitPoints}</span>
+          <span>{player.hit_points}/{player.max_hit_points}</span>
         </div>
       </div>
     )
@@ -55,9 +55,9 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-lg">{player.characterName}</CardTitle>
+            <CardTitle className="text-lg">{player.character_name}</CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              {player.characterClass} · {player.characterRace}
+              {player.character_class} · {player.character_race}
             </p>
           </div>
           <Badge className="bg-primary/20 text-primary">Level {player.level}</Badge>
@@ -72,7 +72,7 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
               <Heart className={cn("size-4", hpColor)} />
               <span className="font-medium">HP</span>
             </div>
-            <span className="text-xs font-mono">{player.hitPoints}/{player.maxHitPoints}</span>
+            <span className="text-xs font-mono">{player.hit_points}/{player.max_hit_points}</span>
           </div>
           <Progress 
             value={hpPercentage} 
@@ -86,7 +86,7 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
             <Shield className="size-4 text-primary" />
             <span className="text-sm font-medium">AC</span>
           </div>
-          <span className="text-sm font-semibold">{player.armorClass}</span>
+          <span className="text-sm font-semibold">{player.armor_class}</span>
         </div>
 
         {/* Stats Summary */}

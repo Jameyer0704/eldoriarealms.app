@@ -70,9 +70,9 @@ export function WaitingRoom({
                   >
                     <Badge variant="outline">{player.level}</Badge>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{player.characterName}</p>
+                      <p className="text-sm font-medium truncate">{player.character_name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {player.characterClass} · {player.characterRace}
+                        {player.character_class} · {player.character_race}
                       </p>
                     </div>
                     {player.id === currentPlayer.id && (
