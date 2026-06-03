@@ -101,7 +101,8 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
   }
 
   // Filter sessions
-  const myActiveGames = sessions.filter(s => s.status === "active" || s.status === "paused" || s.status === "waiting")
+  const myActiveGames = sessions.filter(s => s.status === "playing" || s.status === "paused")
+  const openLobbies = sessions.filter(s => s.status === "waiting")
 
   return (
     <div className="min-h-dvh bg-background text-foreground">

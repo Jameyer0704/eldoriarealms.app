@@ -8,15 +8,9 @@ import {
   Heart, 
   Shield, 
   Sparkles, 
-  TrendingUp,
-  Sword,
-  MapPin,
-  ChevronDown,
-  ChevronUp,
 } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
-import { getAbilityModifier, formatModifier } from "@/lib/game/dice"
 
 interface CharacterPanelProps {
   player: Player
@@ -26,9 +20,7 @@ interface CharacterPanelProps {
 export function CharacterPanel({ player, compact = false }: CharacterPanelProps) {
   const [expanded, setExpanded] = useState(!compact)
 
-  const hpPercentage = (player.hit_points / player.max_hit_points) * 100
-  const xpToNextLevel = player.level * 1000
-  const xpProgress = (player.experience_points / xpToNextLevel) * 100
+  const hpPercentage = (player.hitPoints / player.maxHitPoints) * 100
 
   const hpColor = hpPercentage < 25 
     ? "text-destructive" 
@@ -42,144 +34,72 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
     ? "[&>div]:bg-primary" 
     : "[&>div]:bg-accent"
 
-  const stats = [
-    { label: "STR", value: player.strength },
-    { label: "DEX", value: player.dexterity },
-    { label: "CON", value: player.constitution },
-    { label: "INT", value: player.intelligence },
-    { label: "WIS", value: player.wisdom },
-    { label: "CHA", value: player.charisma },
-  ]
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2 text-xs bg-card/50 p-2 rounded-lg">
+        <div className="flex items-center gap-1">
+          <Shield className="size-3 text-primary" />
+          <span className="font-semibold">{player.characterName}</span>
+        </div>
+        <Badge variant="outline" className="text-[10px]">Lv {player.level}</Badge>
+        <div className="flex items-center gap-1 ml-auto">
+          <Heart className="size-3 text-destructive" />
+          <span>{player.hitPoints}/{player.maxHitPoints}</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <Card className="bg-card border-border">
-      <CardHeader 
-        className={cn(
-          "pb-2 cursor-pointer transition-colors hover:bg-muted/30",
-          compact ? "pt-2 px-3" : "pt-3 px-4"
-        )}
-        onClick={() => setExpanded(!expanded)}
-      >
+    <Card className="border-primary/20">
+      <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className={cn("text-primary", compact ? "text-sm" : "text-base")}>
-              {player.character_name}
-            </CardTitle>
-            <div className={cn("text-muted-foreground", compact ? "text-[10px]" : "text-xs")}>
-              Level {player.level} {player.character_race} {player.character_class}
-            </div>
+            <CardTitle className="text-lg">{player.characterName}</CardTitle>
+            <p className="text-xs text-muted-foreground mt-1">
+              {player.characterClass} · {player.characterRace}
+            </p>
           </div>
-          {compact && (
-            expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />
-          )}
+          <Badge className="bg-primary/20 text-primary">Level {player.level}</Badge>
         </div>
       </CardHeader>
-
-      <CardContent className={cn("space-y-3", compact ? "px-3 pb-3" : "px-4 pb-4")}>
-        {/* HP Bar - Always visible */}
-        <div className="space-y-1.5">
-          <div className="flex justify-between items-center text-xs">
-            <div className="flex items-center gap-1.5">
-              <Heart className={cn("w-3.5 h-3.5", hpColor)} />
-              <span className="text-foreground font-medium">Health</span>
+      
+      <CardContent className="space-y-4">
+        {/* Health */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center gap-2">
+              <Heart className={cn("size-4", hpColor)} />
+              <span className="font-medium">HP</span>
             </div>
-            <span className={cn("font-bold", hpColor)}>
-              {player.hit_points}/{player.max_hit_points}
-            </span>
+            <span className="text-xs font-mono">{player.hitPoints}/{player.maxHitPoints}</span>
           </div>
-          <Progress value={hpPercentage} className={cn("h-2.5", hpBarColor)} />
+          <Progress 
+            value={hpPercentage} 
+            className={cn("h-2", hpBarColor)}
+          />
         </div>
 
-        {/* XP Bar - Always visible */}
-        <div className="space-y-1.5">
-          <div className="flex justify-between items-center text-xs">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-chart-5" />
-              <span className="text-foreground font-medium">Experience</span>
-            </div>
-            <span className="text-muted-foreground">
-              {player.experience_points}/{xpToNextLevel}
-            </span>
+        {/* Armor Class */}
+        <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+          <div className="flex items-center gap-2">
+            <Shield className="size-4 text-primary" />
+            <span className="text-sm font-medium">AC</span>
           </div>
-          <Progress value={Math.min(xpProgress, 100)} className="h-2 [&>div]:bg-chart-5" />
+          <span className="text-sm font-semibold">{player.armorClass}</span>
         </div>
 
-        {expanded && (
-          <>
-            {/* Quick Stats */}
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="flex items-center gap-1.5 p-2 rounded-md bg-muted/50">
-                <Shield className="w-3.5 h-3.5 text-muted-foreground" />
-                <div>
-                  <div className="text-[10px] text-muted-foreground">AC</div>
-                  <div className="font-bold text-foreground">{player.armor_class}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 p-2 rounded-md bg-muted/50">
-                <Sword className="w-3.5 h-3.5 text-primary" />
-                <div>
-                  <div className="text-[10px] text-muted-foreground">Gold</div>
-                  <div className="font-bold text-primary">{player.gold}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 p-2 rounded-md bg-muted/50">
-                <Sparkles className="w-3.5 h-3.5 text-chart-3" />
-                <div>
-                  <div className="text-[10px] text-muted-foreground">Level</div>
-                  <div className="font-bold text-foreground">{player.level}</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Ability Scores */}
-            <div className="grid grid-cols-6 gap-1">
-              {stats.map((stat) => {
-                const modifier = getAbilityModifier(stat.value)
-                return (
-                  <div 
-                    key={stat.label} 
-                    className="p-1.5 rounded-md bg-muted/30 text-center"
-                  >
-                    <div className="text-[9px] text-muted-foreground font-medium">
-                      {stat.label}
-                    </div>
-                    <div className="text-sm font-bold text-foreground">
-                      {stat.value}
-                    </div>
-                    <div className={cn(
-                      "text-[10px] font-medium",
-                      modifier >= 0 ? "text-accent" : "text-destructive"
-                    )}>
-                      {formatModifier(modifier)}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            {/* Location */}
-            <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30">
-              <MapPin className="w-4 h-4 text-primary" />
-              <span className="text-sm text-foreground">{player.location || "Rivervale"}</span>
-            </div>
-
-            {/* Background & Alignment */}
-            {(player.background || player.alignment) && (
-              <div className="flex flex-wrap gap-1.5">
-                {player.background && (
-                  <Badge variant="secondary" className="text-[10px]">
-                    {player.background}
-                  </Badge>
-                )}
-                {player.alignment && (
-                  <Badge variant="outline" className="text-[10px]">
-                    {player.alignment}
-                  </Badge>
-                )}
-              </div>
-            )}
-          </>
-        )}
+        {/* Stats Summary */}
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="p-2 rounded bg-muted/30">
+            <p className="text-muted-foreground">Connected</p>
+            <p className="font-semibold">{player.isConnected ? "Yes" : "No"}</p>
+          </div>
+          <div className="p-2 rounded bg-muted/30">
+            <p className="text-muted-foreground">Session</p>
+            <p className="font-semibold font-mono text-[10px]">{player.sessionId.slice(0, 8)}</p>
+          </div>
+        </div>
       </CardContent>
     </Card>
   )

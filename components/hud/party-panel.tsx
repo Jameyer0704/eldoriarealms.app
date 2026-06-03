@@ -30,7 +30,7 @@ export function PartyPanel({ players, currentPlayerId, className }: PartyPanelPr
         <ScrollArea className="h-[150px]">
           <div className="space-y-2">
             {players.map((player) => {
-              const hpPercentage = (player.hit_points / player.max_hit_points) * 100
+              const hpPercentage = (player.hitPoints / player.maxHitPoints) * 100
               const isCurrentPlayer = player.id === currentPlayerId
               
               return (
@@ -48,7 +48,7 @@ export function PartyPanel({ players, currentPlayerId, className }: PartyPanelPr
                         <Crown className="w-3 h-3 text-primary" />
                       )}
                       <span className="text-xs font-medium text-foreground">
-                        {player.character_name}
+                        {player.characterName}
                       </span>
                     </div>
                     <Badge variant="outline" className="text-[10px]">
@@ -57,7 +57,7 @@ export function PartyPanel({ players, currentPlayerId, className }: PartyPanelPr
                   </div>
                   
                   <div className="text-[10px] text-muted-foreground mb-1.5">
-                    {player.character_race} {player.character_class}
+                    {player.characterRace} {player.characterClass}
                   </div>
                   
                   {/* HP Bar */}
@@ -80,7 +80,7 @@ export function PartyPanel({ players, currentPlayerId, className }: PartyPanelPr
                       />
                     </div>
                     <span className="text-[10px] text-muted-foreground min-w-[40px] text-right">
-                      {player.hit_points}/{player.max_hit_points}
+                      {player.hitPoints}/{player.maxHitPoints}
                     </span>
                   </div>
                 </div>
