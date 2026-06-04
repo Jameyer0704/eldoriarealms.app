@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import type { GameSession, Player } from "@/lib/types"
 import { startGame } from "@/app/actions/game-actions"
 import { Users, PlayCircle, Copy, Check } from "lucide-react"
-import { cn } from "@/lib/utils"
 
 interface WaitingRoomProps {
   session: GameSession

@@ -300,7 +300,7 @@ export async function joinGameSession(
 
 // Get players in a session
 export async function getSessionPlayers(session_id: string): Promise<Player[]> {
-  const userId = await getUserId()
+  await getUserId()
   
   // Verify user has access
   await getGameSession(session_id) // This will throw if no access
@@ -436,7 +436,7 @@ export async function isMyTurn(session_id: string): Promise<boolean> {
 }
 
 // Get whose turn it is
-export async function getCurrentTurnPlayer(session_id: string): Promise<Player | null> {
+export async function getCurrentTurnPlayer(_session_id: string): Promise<Player | null> {
   await requireAuth()
   
   // Turn-based logic in Phase 3 - for now return null since it's not used
@@ -444,7 +444,7 @@ export async function getCurrentTurnPlayer(session_id: string): Promise<Player |
 }
 
 // Update player connection status
-export async function updatePlayerConnection(session_id: string, isConnected: boolean): Promise<void> {
+export async function updatePlayerConnection(session_id: string, _isConnected: boolean): Promise<void> {
   const userId = await getUserId()
   
   await db.update(players)
