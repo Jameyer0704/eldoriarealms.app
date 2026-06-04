@@ -8,7 +8,7 @@ import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText } from "ai"
 import { WORLD_LOCATIONS } from "@/lib/types"
-import { createHash } from "crypto"
+import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { getModel, getMatureModel } from "@/lib/ai/provider"
@@ -104,7 +104,7 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
     ],
   }
 
-  const classFeatures = features[characterClass] || ["Standard adventurer abilities"]
+  const classFeatures = features[character_class] || ["Standard adventurer abilities"]
   return classFeatures.filter(Boolean).map((f) => `  - ${f}`).join("\n")
 }
 
@@ -118,7 +118,7 @@ export async function getGameEvents(session_id: string) {
   
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(gameEvents.createdAt)
+    .orderBy(gameEvents.created_at)
 
   return events
 }
@@ -133,9 +133,9 @@ export async function getGameEventsSince(session_id: string, cursor?: string | n
   const events = await db.select().from(gameEvents)
     .where(and(
       eq(gameEvents.session_id, session_id),
-      sqlOp`${gameEvents.createdAt} > ${cursor}`
+      sqlOp`${gameEvents.created_at} > ${cursor}`
     ))
-    .orderBy(gameEvents.createdAt)
+    .orderBy(gameEvents.created_at)
 
   return events
 }
@@ -147,25 +147,16 @@ async function addGameEvent(
   playerId?: string,
   diceData?: unknown,
 ): Promise<void> {
-  // Get the user ID for scoping
-  let user_id: string
-  try {
-    userId = await getUserId()
-  } catch {
-    // If called without auth context (e.g., from AI callback), use system user
-    userId = "system"
-  }
-  
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
-    eventType,
+    id: randomUUID(),
+    session_id,
+    event_type,
     message,
     player_id: playerId || null,
     dice_data: diceData || null,
   })
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 async function callDungeonMasterAI(
@@ -174,12 +165,12 @@ async function callDungeonMasterAI(
   action: string,
   nsfwMode = false,
 ): Promise<string> {
-  const [player] = await db.select().from(players).where(eq(players.id, playerId))
+  const [player] = await db.select().from(players).where(eq(players.id, player_id))
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
   const allPlayers = await db.select().from(players).where(eq(players.session_id, session_id))
   const recentEvents = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(desc(gameEvents.createdAt))
+    .orderBy(desc(gameEvents.created_at))
     .limit(15)
 
   const partyInfo = allPlayers
@@ -192,10 +183,10 @@ async function callDungeonMasterAI(
           spellList = []
         }
       }
-      return `- ${p.characterName}: Level ${p.level} ${p.characterRace} ${p.characterClass} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
-  HP: ${p.hitPoints}/${p.maxHitPoints}, Gold: ${p.gold}
+      return `- ${p.character_name}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
+  HP: ${p.hit_points}/${p.max_hit_points}, Gold: ${p.gold}
   Location: ${p.location || "Rivervale"}
-  AC: ${p.armorClass}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
+  AC: ${p.armor_class}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
   Stats: STR ${p.strength}, DEX ${p.dexterity}, CON ${p.constitution}, INT ${p.intelligence}, WIS ${p.wisdom}, CHA ${p.charisma}
   ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}`
     })
@@ -203,7 +194,7 @@ async function callDungeonMasterAI(
 
   const eventHistory = recentEvents
     .reverse()
-    .map((e) => `[${e.eventType}]: ${e.message}`)
+    .map((e) => `[${e.event_type}]: ${e.message}`)
     .join("\n\n")
 
   const worldLocations = WORLD_LOCATIONS.map((loc) => `- ${loc.name} (${loc.type}): ${loc.description}`).join("\n")
@@ -428,13 +419,7 @@ export async function sendPlayerAction(
     throw new Error("Game session not found")
   }
   
-  // In multiplayer, validate it's the player's turn (skip for dice roll results)
-  const isMultiplayer = ((session.turnOrder as string[]) || []).length > 1
   const isDiceResult = action.startsWith("[DICE ROLL RESULT]")
-  
-  if (isMultiplayer && !isDiceResult && session.currentTurnPlayerId !== player.id) {
-    throw new Error("It is not your turn")
-  }
   
   // Record the action in audit log
   await db.insert(aiAuditLog).values({

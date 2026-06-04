@@ -474,49 +474,16 @@ export async function saveAndLeaveGame(session_id: string): Promise<void> {
     throw new Error("You are not a player in this session")
   }
   
-  // Mark player as disconnected
-  await db.update(players)
-    .set({
-      isConnected: false,
-      lastActivityAt: new Date(),
-      updated_at: new Date(),
-    })
-    .where(eq(players.id, player.id))
-  
-  // Add event log
+  // Log the player leaving
   await db.insert(gameEvents).values({
-    sessionId,
+    id: randomUUID(),
+    session_id,
     player_id: player.id,
-    userId,
-    event_type: "player_left",
+    event_type: "system",
     message: `${player.character_name} has left the game.`,
   })
   
-  // Check if all players are disconnected - if so, pause the game
-  const connectedPlayers = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, session_id),
-      eq(players.isConnected, true)
-    ))
-  
-  if (connectedPlayers.length === 0) {
-    // All players left, pause the game
-    await db.update(gameSessions)
-      .set({
-        status: "paused",
-        updated_at: new Date(),
-      })
-      .where(eq(gameSessions.id, session_id))
-    
-    await db.insert(gameEvents).values({
-      sessionId,
-      userId,
-      event_type: "game_paused",
-      message: "All players have disconnected. Game has been automatically paused.",
-    })
-  }
-  
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
   revalidatePath("/")
 }
 
@@ -538,13 +505,12 @@ export async function updatePlayerReady(session_id: string, isReady: boolean): P
   // For now, just update the lastActivityAt to show the player is active
   await db.update(players)
     .set({
-      isConnected: true,
-      lastActivityAt: new Date(),
+      is_ready: isReady,
       updated_at: new Date(),
     })
     .where(eq(players.id, player.id))
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 // Pause the game (owner only)
@@ -569,13 +535,13 @@ export async function pauseGame(session_id: string): Promise<void> {
     .where(eq(gameSessions.id, session_id))
   
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
-    event_type: "game_paused",
+    id: randomUUID(),
+    session_id,
+    event_type: "system",
     message: "The game has been paused.",
   })
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 // Resume the game (owner only)
@@ -594,31 +560,31 @@ export async function resumeGame(session_id: string): Promise<void> {
   
   await db.update(gameSessions)
     .set({
-      status: "active",
+      status: "playing",
       updated_at: new Date(),
     })
     .where(eq(gameSessions.id, session_id))
   
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
-    event_type: "game_resumed",
+    id: randomUUID(),
+    session_id,
+    event_type: "system",
     message: "The game has resumed!",
   })
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 // Get game events
 export async function getGameEvents(session_id: string, limit = 50): Promise<typeof gameEvents.$inferSelect[]> {
-  const userId = await getUserId()
+  await getUserId()
   
   // Verify access
   await getGameSession(session_id)
   
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(desc(gameEvents.createdAt))
+    .orderBy(desc(gameEvents.created_at))
     .limit(limit)
   
   return events.reverse() // Return in chronological order
@@ -631,18 +597,16 @@ export async function addGameEvent(
   message: string,
   diceData?: unknown
 ): Promise<void> {
-  const userId = await getUserId()
-  
   // Verify access
   await getGameSession(session_id)
   
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
-    eventType,
+    id: randomUUID(),
+    session_id,
+    event_type,
     message,
     dice_data: diceData || null,
   })
   
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
