@@ -262,10 +262,10 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     setIsCreating(true)
     try {
       await createCharacter({
-        sessionId,
-        characterName,
-        characterClass: selectedClass,
-        characterRace: selectedRace,
+        session_id: sessionId,
+        character_name: characterName,
+        character_class: selectedClass,
+        character_race: selectedRace,
         background: selectedBackground,
         alignment: selectedAlignment,
         spells: selectedSpells,

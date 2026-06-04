@@ -10,27 +10,27 @@ import { revalidatePath } from "next/cache"
 
 export async function generateGameWorld(session_id: string) {
   console.log("[v0] Game world is generated dynamically by the AI DM")
-  const userId = await getUserId()
-  
+  // Ensure the anonymous user record exists
+  await getUserId()
+
   // Add welcome narration
   const welcomeMessage = `Welcome to Eldoria!
 
-You find yourself at the edge of a small frontier village, where rumors of dark forces gathering in the north have the locals on edge. 
+You find yourself at the edge of a small frontier village, where rumors of dark forces gathering in the north have the locals on edge.
 
 The village elder has called for adventurers to investigate. What would you like to do?`
 
   await db.insert(gameEvents).values({
-    sessionId,
-    userId,
+    session_id,
     event_type: "narration",
     message: welcomeMessage,
   })
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
   return { success: true, message: "World initialized dynamically" }
 }
 
-export async function getWorldState(session_id: string) {
+export async function getWorldState(_session_id: string) {
   // World state is managed dynamically by the AI
   return {
     campaign_title: "Shadows of Eldoria",
@@ -39,14 +39,14 @@ export async function getWorldState(session_id: string) {
   }
 }
 
-export async function getAvailableLocations(session_id: string) {
+export async function getAvailableLocations(_session_id: string) {
   // Locations are discovered dynamically through gameplay
   return [
     { name: "Starting Village", type: "village", discovered: true },
   ]
 }
 
-export async function getLocationDetails(session_id: string, locationName: string) {
+export async function getLocationDetails(_session_id: string, locationName: string) {
   return {
     name: locationName,
     type: "location",
@@ -57,10 +57,10 @@ export async function getLocationDetails(session_id: string, locationName: strin
 
 export async function discoverLocation(session_id: string, locationName: string) {
   console.log(`[v0] Location discovered: ${locationName}`)
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
-export async function getActiveQuests(session_id: string) {
+export async function getActiveQuests(_session_id: string) {
   // Quests are generated dynamically by the AI DM
   return []
 }

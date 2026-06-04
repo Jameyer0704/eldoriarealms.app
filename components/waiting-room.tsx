@@ -44,7 +44,7 @@ export function WaitingRoom({
     }
   }
 
-  const isOwner = session.userId === currentPlayer.userId
+  const isOwner = session.owner_user_id === currentPlayer.user_id
 
   return (
     <div className="min-h-dvh bg-background flex items-center justify-center p-4">
@@ -56,7 +56,7 @@ export function WaitingRoom({
               <Users className="size-5" />
               {session.name}
             </CardTitle>
-            <CardDescription>{session.description}</CardDescription>
+            <CardDescription>Waiting for players · {allPlayers.length}/{session.max_players} joined</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Players List */}

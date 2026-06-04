@@ -30,8 +30,8 @@ export async function POST(
     // Verify player has access to this session
     const [player] = await db.select().from(players)
       .where(and(
-        eq(players.sessionId, sessionId),
-        eq(players.userId, userId)
+        eq(players.session_id, sessionId),
+        eq(players.user_id, userId)
       ))
 
     if (!player) {
@@ -40,17 +40,16 @@ export async function POST(
 
     // Insert the event into game_events
     const [event] = await db.insert(gameEvents).values({
-      sessionId,
-      playerId: player.id,
-      userId,
-      eventType,
+      session_id: sessionId,
+      player_id: player.id,
+      event_type: eventType,
       message: JSON.stringify(eventData || {}),
     }).returning()
 
     return NextResponse.json({
       success: true,
       eventId: event.id,
-      timestamp: event.createdAt,
+      timestamp: event.created_at,
     })
   } catch (error) {
     console.error("[Broadcast] Error:", error)

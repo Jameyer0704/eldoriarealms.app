@@ -4,12 +4,7 @@ import type { Player } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { 
-  Heart, 
-  Shield, 
-  Sparkles, 
-} from "lucide-react"
-import { useState } from "react"
+import { Heart, Shield } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface CharacterPanelProps {
@@ -18,20 +13,18 @@ interface CharacterPanelProps {
 }
 
 export function CharacterPanel({ player, compact = false }: CharacterPanelProps) {
-  const [expanded, setExpanded] = useState(!compact)
-
   const hpPercentage = (player.hit_points / player.max_hit_points) * 100
 
-  const hpColor = hpPercentage < 25 
-    ? "text-destructive" 
-    : hpPercentage < 50 
-    ? "text-primary" 
+  const hpColor = hpPercentage < 25
+    ? "text-destructive"
+    : hpPercentage < 50
+    ? "text-primary"
     : "text-accent"
 
-  const hpBarColor = hpPercentage < 25 
-    ? "[&>div]:bg-destructive" 
-    : hpPercentage < 50 
-    ? "[&>div]:bg-primary" 
+  const hpBarColor = hpPercentage < 25
+    ? "[&>div]:bg-destructive"
+    : hpPercentage < 50
+    ? "[&>div]:bg-primary"
     : "[&>div]:bg-accent"
 
   if (compact) {
@@ -63,7 +56,7 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
           <Badge className="bg-primary/20 text-primary">Level {player.level}</Badge>
         </div>
       </CardHeader>
-      
+
       <CardContent className="space-y-4">
         {/* Health */}
         <div className="space-y-2">
@@ -74,8 +67,8 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
             </div>
             <span className="text-xs font-mono">{player.hit_points}/{player.max_hit_points}</span>
           </div>
-          <Progress 
-            value={hpPercentage} 
+          <Progress
+            value={hpPercentage}
             className={cn("h-2", hpBarColor)}
           />
         </div>
@@ -92,12 +85,12 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
         {/* Stats Summary */}
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="p-2 rounded bg-muted/30">
-            <p className="text-muted-foreground">Connected</p>
-            <p className="font-semibold">{player.isConnected ? "Yes" : "No"}</p>
+            <p className="text-muted-foreground">XP</p>
+            <p className="font-semibold">{player.experience_points}</p>
           </div>
           <div className="p-2 rounded bg-muted/30">
-            <p className="text-muted-foreground">Session</p>
-            <p className="font-semibold font-mono text-[10px]">{player.sessionId.slice(0, 8)}</p>
+            <p className="text-muted-foreground">Gold</p>
+            <p className="font-semibold">{player.gold}</p>
           </div>
         </div>
       </CardContent>

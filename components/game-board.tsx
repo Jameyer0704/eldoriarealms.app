@@ -387,13 +387,13 @@ export function GameBoard({
         const mergedEvents = eventCursorRef.current
           ? mergeEventsById(existingEvents, updatedEvents.map(e => ({
               ...e,
-              event_type: e.eventType,
-              created_at: e.createdAt.toISOString(),
+              event_type: e.event_type,
+              created_at: e.created_at.toISOString(),
             } as unknown as GameEvent)))
           : updatedEvents.map(e => ({
               ...e,
-              event_type: e.eventType,
-              created_at: e.createdAt.toISOString(),
+              event_type: e.event_type,
+              created_at: e.created_at.toISOString(),
             } as unknown as GameEvent))
         eventCursorRef.current = latestEventCursor(mergedEvents)
         return mergedEvents

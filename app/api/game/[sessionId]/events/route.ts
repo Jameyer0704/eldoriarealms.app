@@ -12,7 +12,7 @@ export const runtime = "nodejs"
  * Auth: Anonymous cookie-based
  */
 
-interface GameEvent {
+interface SseEvent {
   type: string
   data: unknown
   timestamp: number
@@ -30,8 +30,8 @@ export async function GET(
   // Validate player has access to this session
   const [player] = await db.select().from(players)
     .where(and(
-      eq(players.sessionId, sessionId),
-      eq(players.userId, userId)
+      eq(players.session_id, sessionId),
+      eq(players.user_id, userId)
     ))
 
   if (!player) {
@@ -41,12 +41,13 @@ export async function GET(
   // Create a readable stream for SSE
   const encoder = new TextEncoder()
   let intervalId: NodeJS.Timeout
-  let lastEventId = 0
+  // Cursor by event timestamp (event ids are UUIDs, not sequential)
+  let lastTimestamp = new Date(0)
 
   const stream = new ReadableStream({
     async start(controller) {
       // Send initial connection event
-      const connectEvent: GameEvent = {
+      const connectEvent: SseEvent = {
         type: "connected",
         data: { sessionId, playerId: player.id },
         timestamp: Date.now(),
@@ -59,25 +60,25 @@ export async function GET(
           // Get recent game events since last check
           const newEvents = await db.select().from(gameEvents)
             .where(and(
-              eq(gameEvents.sessionId, sessionId),
-              gt(gameEvents.id, lastEventId)
+              eq(gameEvents.session_id, sessionId),
+              gt(gameEvents.created_at, lastTimestamp)
             ))
-            .orderBy(gameEvents.createdAt)
+            .orderBy(gameEvents.created_at)
             .limit(50)
 
           for (const event of newEvents) {
-            const gameEvent: GameEvent = {
-              type: event.eventType,
+            const gameEvent: SseEvent = {
+              type: event.event_type,
               data: {
                 message: event.message,
-                playerId: event.playerId,
+                playerId: event.player_id,
                 eventId: event.id,
-                ...(event.diceData || {}),
+                ...((event.dice_data as Record<string, unknown>) || {}),
               },
-              timestamp: event.createdAt.getTime(),
+              timestamp: event.created_at.getTime(),
             }
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(gameEvent)}\n\n`))
-            lastEventId = event.id
+            lastTimestamp = event.created_at
           }
 
           // Check for session status changes and send periodic sync
@@ -87,23 +88,21 @@ export async function GET(
           if (gameSession) {
             // Get all players in session
             const sessionPlayers = await db.select().from(players)
-              .where(eq(players.sessionId, sessionId))
+              .where(eq(players.session_id, sessionId))
 
             // Send player sync event periodically
-            const syncEvent: GameEvent = {
+            const syncEvent: SseEvent = {
               type: "sync",
               data: {
                 sessionStatus: gameSession.status,
-                currentTurnPlayerId: gameSession.currentTurnPlayerId,
                 players: sessionPlayers.map(p => ({
                   id: p.id,
-                  characterName: p.characterName,
-                  characterClass: p.characterClass,
-                  characterRace: p.characterRace,
+                  character_name: p.character_name,
+                  character_class: p.character_class,
+                  character_race: p.character_race,
                   level: p.level,
-                  hitPoints: p.hitPoints,
-                  maxHitPoints: p.maxHitPoints,
-                  isConnected: p.isConnected,
+                  hit_points: p.hit_points,
+                  max_hit_points: p.max_hit_points,
                 })),
               },
               timestamp: Date.now(),
@@ -123,7 +122,7 @@ export async function GET(
 
       // Send ping every 30 seconds to keep connection alive
       const pingInterval = setInterval(() => {
-        const pingEvent: GameEvent = {
+        const pingEvent: SseEvent = {
           type: "ping",
           data: null,
           timestamp: Date.now(),
