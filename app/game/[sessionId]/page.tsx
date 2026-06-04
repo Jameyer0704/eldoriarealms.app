@@ -31,59 +31,20 @@ async function GameContent({ sessionId }: { sessionId: string }) {
   if (!session) {
     redirect("/")
   }
-  
+
   // Get current player
   const player = await getMyPlayer(sessionId)
   if (!player) {
     // User doesn't have a character in this game - redirect to join
     redirect(`/join/${sessionId}`)
   }
-  
+
   // Get all players
   const players = await getSessionPlayers(sessionId)
 
-  // Map session and player to GameRoom expected format
-  const gameSession = {
-    ...session,
-    // Map new schema to old types for backward compatibility
-    max_players: 4,
-    current_story_step: 1,
-    created_at: session.createdAt.toISOString(),
-    started_at: session.createdAt.toISOString(),
-    updated_at: session.updatedAt.toISOString(),
-    content_mode: session.matureMode ? "mature" : "standard",
-  }
-  
-  const currentPlayer = {
-    ...player,
-    // Map new schema to old types
-    player_name: player.characterName,
-    character_name: player.characterName,
-    character_class: player.characterClass,
-    character_race: player.characterRace,
-    hit_points: player.hitPoints,
-    max_hit_points: player.maxHitPoints,
-    armor_class: player.armorClass,
-    experience_points: player.experience,
-    is_ready: true,
-    player_token: player.id, // Use ID as pseudo-token for compatibility
-  }
-  
-  const allPlayers = players.map(p => ({
-    ...p,
-    player_name: p.characterName,
-    character_name: p.characterName,
-    character_class: p.characterClass,
-    character_race: p.characterRace,
-    hit_points: p.hitPoints,
-    max_hit_points: p.maxHitPoints,
-    armor_class: p.armorClass,
-    experience_points: p.experience,
-    is_ready: true,
-    player_token: p.id,
-  }))
-
-  return <GameRoom session={gameSession as any} currentPlayer={currentPlayer as any} allPlayers={allPlayers as any} />
+  // The Drizzle records already match the snake_case GameSession/Player shapes
+  // that GameRoom expects, so they can be passed straight through.
+  return <GameRoom session={session} currentPlayer={player} allPlayers={players} />
 }
 
 export default async function GamePage({ params }: GamePageProps) {

@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, json, serial, varchar } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, json, varchar } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -54,13 +54,19 @@ export const verification = pgTable('verification', {
 })
 
 // --- Game Tables ----------------------------------------------------------
+// Column names are snake_case to match the live Neon database (migrations 001-006).
+// The `id` columns are UUID DEFAULT gen_random_uuid() in the database; we mirror that
+// with $defaultFn so callers may omit `id` on insert.
 
 // Game Sessions: Represents a single game session
 export const gameSessions = pgTable('game_sessions', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   owner_user_id: text('owner_user_id').notNull(), // Session creator/owner
   name: varchar('name', { length: 255 }).notNull(),
-  status: varchar('status', { length: 50 }).notNull().default('waiting'), // waiting, playing, paused, finished
+  status: varchar('status', { length: 50 })
+    .$type<'waiting' | 'playing' | 'paused' | 'finished'>()
+    .notNull()
+    .default('waiting'), // waiting, playing, paused, finished
   max_players: integer('max_players').notNull().default(4),
   invite_token: text('invite_token').unique(),
   content_mode: varchar('content_mode', { length: 50 }), // standard or mature
@@ -72,7 +78,7 @@ export const gameSessions = pgTable('game_sessions', {
 
 // Players: Characters/players in a session
 export const players = pgTable('players', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   session_id: text('session_id').notNull(),
   user_id: text('user_id'),
   player_token: text('player_token'),
@@ -103,7 +109,7 @@ export const players = pgTable('players', {
 
 // Game Events: Log of all game events
 export const gameEvents = pgTable('game_events', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   session_id: text('session_id').notNull(),
   player_id: text('player_id'),
   event_type: varchar('event_type', { length: 50 }).notNull(),
@@ -114,7 +120,7 @@ export const gameEvents = pgTable('game_events', {
 
 // Session Invites: Tokens for joining sessions
 export const sessionInvites = pgTable('session_invites', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   session_id: text('session_id').notNull(),
   created_by_user_id: text('created_by_user_id').notNull(),
   invite_token: text('invite_token').notNull().unique(),
@@ -126,7 +132,7 @@ export const sessionInvites = pgTable('session_invites', {
 
 // AI Audit Log: Track AI model usage
 export const aiAuditLog = pgTable('ai_audit_log', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   session_id: text('session_id').notNull(),
   player_id: text('player_id'),
   action_hash: varchar('action_hash', { length: 64 }),
@@ -137,7 +143,7 @@ export const aiAuditLog = pgTable('ai_audit_log', {
 
 // Game Engine Outputs: Store AI-generated narrations
 export const gameEngineOutputs = pgTable('game_engine_outputs', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   session_id: text('session_id').notNull(),
   player_id: text('player_id'),
   content_mode: varchar('content_mode', { length: 50 }),

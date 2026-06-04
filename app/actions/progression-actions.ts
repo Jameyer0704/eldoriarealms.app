@@ -14,15 +14,12 @@ async function requireSessionPlayer(session_id: string) {
       eq(players.session_id, session_id),
       eq(players.user_id, userId)
     ))
-  
+
   if (!player) {
     throw new Error("Player not found in this session")
   }
-  
-  return {
-    ...player,
-    session_id: player.sessionId,
-  }
+
+  return player
 }
 
 export async function checkAndLevelUp(session_id: string): Promise<boolean> {
@@ -43,12 +40,11 @@ export async function checkAndLevelUp(session_id: string): Promise<boolean> {
 
     await db.insert(gameEvents).values({
       session_id: player.session_id,
-      user_id: player.userId,
       event_type: "system",
       message: `${player.character_name} has reached Level ${newLevel}! Max HP increased by ${hpIncrease} to ${newMaxHp}.`,
     })
 
-    revalidatePath(`/game/${sessionId}`)
+    revalidatePath(`/game/${session_id}`)
     return true
   }
 
@@ -63,7 +59,7 @@ export async function healPlayer(session_id: string, amount: number): Promise<vo
     .set({ hit_points: newHp })
     .where(eq(players.id, player.id))
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 export async function updateStoryProgress(
@@ -80,7 +76,7 @@ export async function updateStoryProgress(
 ): Promise<void> {
   await requireSessionPlayer(session_id)
   // Story progress tracking not yet implemented
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }
 
 export async function getStoryProgress(session_id: string) {
@@ -102,17 +98,17 @@ export async function saveGameState(session_id: string): Promise<void> {
 }
 
 export async function restoreGameState(session_id: string) {
-  const player = await requireSessionPlayer(session_id)
-  
+  await requireSessionPlayer(session_id)
+
   const allPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
-  
+
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(gameEvents.createdAt)
+    .orderBy(gameEvents.created_at)
 
   return {
-    session: { id: sessionId },
+    session: { id: session_id },
     players: allPlayers,
     progress: { chapter: 1 },
     events,
@@ -120,16 +116,13 @@ export async function restoreGameState(session_id: string) {
 }
 
 export async function finishGame(session_id: string): Promise<void> {
-  const player = await requireSessionPlayer(session_id)
-  
-  // Update session status would go here if we had a status field in the schema
-  
+  await requireSessionPlayer(session_id)
+
   await db.insert(gameEvents).values({
-    sessionId,
-    user_id: player.userId,
+    session_id,
     event_type: "system",
     message: "The adventure has concluded! Your party has reached the end of their journey.",
   })
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
 }

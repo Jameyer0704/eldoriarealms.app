@@ -108,11 +108,6 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
   return classFeatures.filter(Boolean).map((f) => `  - ${f}`).join("\n")
 }
 
-// Needed for class features summary — access to chaMod
-function getCharModifiers(player: { charisma: number }) {
-  return Math.floor((player.charisma - 10) / 2)
-}
-
 export async function getGameEvents(session_id: string) {
   await requireAuth()
   
@@ -423,9 +418,8 @@ export async function sendPlayerAction(
   
   // Record the action in audit log
   await db.insert(aiAuditLog).values({
-    sessionId,
+    session_id,
     player_id: player.id,
-    userId,
     action_hash: createHash("sha256").update(action).digest("hex"),
     content_mode: nsfwMode ? "mature" : "standard",
     model_name: nsfwMode ? getMatureModel() : getModel(false),
@@ -438,14 +432,13 @@ export async function sendPlayerAction(
   const narration = await callDungeonMasterAI(session_id, player.id, action, nsfwMode)
 
   // Store engine output
-  const [engineOutput] = await db.insert(gameEngineOutputs).values({
-    sessionId,
+  await db.insert(gameEngineOutputs).values({
+    session_id,
     player_id: player.id,
-    userId,
     content_mode: nsfwMode ? "mature" : "standard",
     narration,
     model_name: nsfwMode ? getMatureModel() : getModel(false),
-  }).returning()
+  })
 
   // Add narration event
   await addGameEvent(session_id, "narration", narration, player.id)
@@ -455,7 +448,7 @@ export async function sendPlayerAction(
   if (xpMatch) {
     const xpGained = Number.parseInt(xpMatch[1] || xpMatch[2])
     if (xpGained > 0) {
-      const newXp = player.experience + xpGained
+      const newXp = player.experience_points + xpGained
       await db.update(players)
         .set({ experience_points: newXp, updated_at: new Date() })
         .where(eq(players.id, player.id))
@@ -487,7 +480,7 @@ export async function sendPlayerAction(
 
       if (newHp === 0) {
         await addGameEvent(
-          sessionId,
+          session_id,
           "system",
           `**${player.character_name} has fallen! The adventure ends here...**`,
         )
@@ -526,7 +519,7 @@ export async function sendPlayerAction(
       .where(eq(players.id, player.id))
   }
 
-  revalidatePath(`/game/${sessionId}`, "page")
+  revalidatePath(`/game/${session_id}`, "page")
 }
 
 export async function initializeGameStory(session_id: string): Promise<void> {
@@ -573,7 +566,7 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   const playerIntro = `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
   const narration = await callDungeonMasterAI(
-    sessionId,
+    session_id,
     firstPlayer.id,
     `BEGIN THE ADVENTURE! I am ${playerIntro}. 
 
@@ -623,6 +616,6 @@ Results: [${results.join(", ")}]`
 
   await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
 
-  revalidatePath(`/game/${sessionId}`)
+  revalidatePath(`/game/${session_id}`)
   return rollData
 }

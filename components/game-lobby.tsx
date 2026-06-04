@@ -3,13 +3,13 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { createGameSession, getMyGameSessions, joinGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Copy, Check } from "lucide-react"
+import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check } from "lucide-react"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -74,19 +74,8 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     setIsRefreshing(true)
     try {
       const dbSessions = await getMyGameSessions()
-      const typedSessions: GameSession[] = dbSessions.map(s => ({
-        id: s.id,
-        userId: s.userId,
-        name: s.name,
-        description: s.description,
-        status: s.status as "waiting" | "playing" | "paused" | "finished",
-        currentTurnPlayerId: s.currentTurnPlayerId,
-        turnOrder: s.turnOrder,
-        matureMode: s.matureMode,
-        createdAt: s.createdAt,
-        updatedAt: s.updatedAt,
-      }))
-      setSessions(typedSessions)
+      // DB records already match the GameSession shape.
+      setSessions(dbSessions)
     } catch (error) {
       console.error("Failed to refresh sessions:", error)
     }
@@ -102,7 +91,6 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
 
   // Filter sessions
   const myActiveGames = sessions.filter(s => s.status === "playing" || s.status === "paused")
-  const openLobbies = sessions.filter(s => s.status === "waiting")
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
