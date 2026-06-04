@@ -5,8 +5,6 @@
  * - Fallback: Vercel AI Gateway (OpenAI) for all services
  */
 
-import { xai } from "@ai-sdk/xai"
-
 // Check if xAI keys are configured
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
 export const hasXAIChatKey = () => !!process.env.integration_XAI_API_KEY
@@ -20,7 +18,7 @@ export const getXAIChatKey = () => process.env.integration_XAI_API_KEY
 export const getGatewayModelId = (modelId = "openai/gpt-4.1-mini") => modelId
 
 // Get the best available model (Gateway is reliable default)
-export const getModel = (preferXAI = false) => {
+export const getModel = (_preferXAI = false) => {
   // Use gateway by default for stability, since we have two separate xAI keys
   return "openai/gpt-4.1-mini" as const
 }

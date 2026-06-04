@@ -23,11 +23,9 @@ import {
   Swords,
   Shield,
   Heart,
-  Coins,
   Map,
   Dice6,
   MessageSquare,
-  Users,
   Wand2,
   ChevronRight,
   ChevronLeft,
@@ -180,7 +178,7 @@ You can enable "Mature Mode" in settings for darker, more intense storytelling (
   },
 ]
 
-export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
+export function Onboarding({ onSkip }: OnboardingProps) {
   const router = useRouter()
   const [step, setStep] = useState<"welcome" | "tutorial" | "quickstart" | "custom">("welcome")
   const [tutorialSlide, setTutorialSlide] = useState(0)

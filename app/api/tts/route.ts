@@ -1,4 +1,4 @@
-import { getXAIServicesKey, XAI_ENDPOINTS, XAI_TTS_VOICES } from "@/lib/ai/provider"
+import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
 
 export const maxDuration = 30
 

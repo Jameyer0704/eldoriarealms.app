@@ -35,7 +35,7 @@ export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) 
     return (
       <CharacterCreator
         sessionId={session.id}
-        onComplete={(characterName?: string) => {
+        onComplete={() => {
           setCharacterCreated(true)
         }}
       />

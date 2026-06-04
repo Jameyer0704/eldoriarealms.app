@@ -28,14 +28,6 @@ const ITEM_TYPE_COLORS: Record<string, string> = {
 }
 
 export function InventoryPanel({ items, gold = 0, className }: InventoryPanelProps) {
-  // Group items by type
-  const groupedItems = items.reduce((acc, item) => {
-    const type = item.item_type.toLowerCase()
-    if (!acc[type]) acc[type] = []
-    acc[type].push(item)
-    return acc
-  }, {} as Record<string, InventoryItem[]>)
-
   const equippedItems = items.filter(item => item.is_equipped)
   const unequippedItems = items.filter(item => !item.is_equipped)
 

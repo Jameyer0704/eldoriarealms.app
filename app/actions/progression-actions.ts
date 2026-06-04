@@ -64,7 +64,6 @@ export async function healPlayer(session_id: string, amount: number): Promise<vo
 
 export async function updateStoryProgress(
   session_id: string,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _updates: {
     chapter?: number
     location?: string

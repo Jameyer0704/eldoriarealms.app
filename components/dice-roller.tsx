@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react"
 import { cn } from "@/lib/utils"
 import { performRoll } from "@/app/actions/dice-actions"
-import { DICE_CONFIG, formatRollResult, type DiceRollResult, type RollType } from "@/lib/game/dice"
+import { DICE_CONFIG, formatRollResult, type DiceRollResult } from "@/lib/game/dice"
 import { Loader2 } from "lucide-react"
 
 interface DiceRollerProps {

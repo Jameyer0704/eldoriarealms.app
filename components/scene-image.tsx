@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Image from "next/image"
 import { Sparkles, ImageIcon, RefreshCw, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -29,14 +29,7 @@ export function SceneImage({
   const [collapsed, setCollapsed] = useState(false)
   const [hasTriggered, setHasTriggered] = useState(false)
 
-  useEffect(() => {
-    if (autoGenerate && !hasTriggered && narration.length > 100) {
-      setHasTriggered(true)
-      generateImage()
-    }
-  }, [autoGenerate, narration, hasTriggered])
-
-  const generateImage = async () => {
+  const generateImage = useCallback(async () => {
     if (isGenerating) return
     setIsGenerating(true)
     setError(null)
@@ -62,7 +55,14 @@ export function SceneImage({
     } finally {
       setIsGenerating(false)
     }
-  }
+  }, [isGenerating, narration, location, characterClass])
+
+  useEffect(() => {
+    if (autoGenerate && !hasTriggered && narration.length > 100) {
+      setHasTriggered(true)
+      generateImage()
+    }
+  }, [autoGenerate, narration, hasTriggered, generateImage])
 
   if (!imageUrl && !isGenerating) {
     return (

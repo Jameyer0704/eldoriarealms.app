@@ -107,7 +107,7 @@ export async function performAbilityScoreRolls(): Promise<{ scores: number[]; ro
 /**
  * Get recent rolls
  */
-export async function getRecentRolls(sessionId: string, limit: number = 20) {
+export async function getRecentRolls(_sessionId: string, _limit: number = 20) {
   await getUserId()
   return []
 }

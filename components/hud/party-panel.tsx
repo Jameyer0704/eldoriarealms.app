@@ -4,7 +4,7 @@ import type { Player } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Users, Heart, Shield, Crown } from "lucide-react"
+import { Users, Heart, Crown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface PartyPanelProps {
