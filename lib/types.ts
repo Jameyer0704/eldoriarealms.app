@@ -1,31 +1,45 @@
 export interface GameSession {
   id: string
-  userId: string
+  owner_user_id: string | null
   name: string
-  description: string | null
   status: "waiting" | "playing" | "paused" | "finished"
-  currentTurnPlayerId: string | null
-  turnOrder: unknown
-  matureMode: boolean
-  createdAt: Date
-  updatedAt: Date
+  max_players: number
+  invite_token: string | null
+  content_mode: string | null
+  current_story_step: string | null
+  created_at: Date
+  started_at: Date | null
+  updated_at: Date
 }
 
 export interface Player {
   id: string
-  sessionId: string
-  userId: string
-  characterName: string
-  characterClass: string
-  characterRace: string
+  session_id: string
+  user_id: string | null
+  player_token: string | null
+  player_name: string | null
+  character_name: string | null
+  character_class: string | null
+  character_race: string | null
+  background: string | null
+  alignment: string | null
   level: number
-  hitPoints: number
-  maxHitPoints: number
-  armorClass: number
-  isConnected: boolean
-  lastActivityAt: Date
-  createdAt: Date
-  updatedAt: Date
+  experience_points: number
+  hit_points: number
+  max_hit_points: number
+  armor_class: number
+  strength: number
+  dexterity: number
+  constitution: number
+  intelligence: number
+  wisdom: number
+  charisma: number
+  gold: number
+  location: string | null
+  spells: unknown
+  is_ready: boolean
+  created_at: Date
+  updated_at: Date
 }
 
 export interface InventoryItem {

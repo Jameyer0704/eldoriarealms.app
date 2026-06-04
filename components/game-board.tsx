@@ -337,10 +337,10 @@ export function GameBoard({
       const levelMatch = lastSystem.message.match(/Level (\d+)/)
       if (levelMatch) {
         const newLevel = Number.parseInt(levelMatch[1])
-        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.characterClass || "Fighter"))
+        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
       }
     }
-  }, [events, currentPlayer.characterClass])
+  }, [events, currentPlayer.character_class])
 
   // Dice roll detection
   useEffect(() => {
@@ -480,7 +480,7 @@ export function GameBoard({
   }
 
   const playerSpells: string[] = []
-  const hpPercent = Math.round((currentPlayer.hitPoints / currentPlayer.maxHitPoints) * 100)
+  const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
 
   // DicePanelContent and MobileDrawerContent are defined as module-level
   // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
@@ -491,8 +491,8 @@ export function GameBoard({
       {levelUpReward && (
         <LevelUpModal
           reward={levelUpReward}
-          characterName={currentPlayer.characterName || "Hero"}
-          characterClass={currentPlayer.characterClass || "Adventurer"}
+          characterName={currentPlayer.character_name || "Hero"}
+          characterClass={currentPlayer.character_class || "Adventurer"}
           onClose={() => setLevelUpReward(null)}
         />
       )}
@@ -543,7 +543,7 @@ export function GameBoard({
             {/* Sidebar header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-sidebar-border shrink-0">
               <h2 className="text-sm font-semibold font-display text-sidebar-foreground tracking-wide">
-                {currentPlayer.characterName || "Adventurer"}
+                {currentPlayer.character_name || "Adventurer"}
               </h2>
               <Button
                 variant="ghost"
@@ -650,7 +650,7 @@ export function GameBoard({
           {/* Center: HP bar (always visible) */}
           <div className="flex items-center gap-2 flex-1 max-w-48 mx-3">
             <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-              {currentPlayer.hitPoints}/{currentPlayer.maxHitPoints} HP
+              {currentPlayer.hit_points}/{currentPlayer.max_hit_points} HP
             </span>
             <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
               <div
@@ -672,7 +672,7 @@ export function GameBoard({
               </Badge>
             )}
             <Badge variant="outline" className="text-[10px] hidden sm:flex max-w-28 truncate">
-              Lv {currentPlayer.level} · {currentPlayer.characterClass}
+              Lv {currentPlayer.level} · {currentPlayer.character_class}
             </Badge>
           </div>
         </header>
@@ -838,7 +838,7 @@ export function GameBoard({
           {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
             <Spellbook
               spells={playerSpells}
-              characterClass={currentPlayer.characterClass || ""}
+              characterClass={currentPlayer.character_class || ""}
               onCastSpell={handleCastSpell}
               onClose={() => setRightPanelContent(null)}
             />
@@ -918,7 +918,7 @@ export function GameBoard({
             {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
               <Spellbook
                 spells={playerSpells}
-                characterClass={currentPlayer.characterClass || ""}
+                characterClass={currentPlayer.character_class || ""}
                 onCastSpell={handleCastSpell}
                 onClose={() => setRightPanelContent(null)}
               />
