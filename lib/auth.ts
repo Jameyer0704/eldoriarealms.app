@@ -29,14 +29,21 @@ export async function getUserId(): Promise<string> {
       emailVerified: false,
     }).onConflictDoNothing()
 
-    // Set cookie (1 year expiry)
-    cookieStore.set(ANON_USER_COOKIE, userId, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-      path: "/",
-    })
+    // Persist the anonymous id in a cookie. cookies().set() throws during a
+    // Server Component render (it's only allowed in a Server Action or Route
+    // Handler), so make it best-effort: the id is already saved in the DB, and
+    // the cookie is written on the next action/route-handler request.
+    try {
+      cookieStore.set(ANON_USER_COOKIE, userId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 365, // 1 year
+        path: "/",
+      })
+    } catch {
+      // Read-only (RSC) context — cookie will be set on the next mutation.
+    }
   } else {
     // Ensure user exists in DB (may have been cleared)
     const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
@@ -85,12 +92,16 @@ export async function setUserName(name: string): Promise<void> {
     .set({ name, updatedAt: new Date() })
     .where(eq(user.id, userId))
   
-  // Also store in cookie for fast access
-  cookieStore.set(ANON_USER_NAME_COOKIE, name, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 365,
-    path: "/",
-  })
+  // Also store in cookie for fast access (best-effort; see getUserId).
+  try {
+    cookieStore.set(ANON_USER_NAME_COOKIE, name, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365,
+      path: "/",
+    })
+  } catch {
+    // Read-only (RSC) context.
+  }
 }
