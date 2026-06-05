@@ -12,6 +12,7 @@ import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { getModel, getMatureModel } from "@/lib/ai/provider"
+import { parseDMResponse } from "@/lib/game/response-parser"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -333,40 +334,38 @@ ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 - Death Saving Throws: 3 successes = stabilize, 3 failures = death
 - Conditions: Blinded, Charmed, Deafened, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious
 
-### INVENTORY & LOOT PARSING
-When the player gains items, use this EXACT format at the end of your response:
-[ITEM_GAINED: <item name>, type:<weapon/armor/potion/misc>, value:<gp>]
-When the player loses gold: [GOLD_LOST: <amount>]
-When the player gains gold: [GOLD_GAINED: <amount>]
-When the player gains XP: [XP_GAINED: <amount>]
-When the player takes damage: [DAMAGE: <amount>]
-When the player heals: [HEAL: <amount>]
-When the player moves: [LOCATION: <new location>]
-
 ### NARRATIVE STRUCTURE
-Organize your responses clearly:
 - **Scene descriptions**: Rich, sensory detail with atmosphere
-- **NPC dialogue**: Use quotation marks, give NPCs personality and names
-- **Combat rounds**: Describe each exchange cinematically
-- **Consequences**: Show real impact of player choices on the world
-- Use **bold** for key names and important info, *italics* for atmosphere
+- **NPC dialogue**: Quotation marks, distinct personality, named NPCs
+- **Combat rounds**: Cinematic, blow-by-blow
+- Use **bold** for key names, *italics* for atmosphere
 
-### CRITICAL: DICE ROLL MECHANICS
-You MUST stop and request rolls. Never simulate rolls yourself.
+### MECHANICAL TAGS — MANDATORY
+For EVERY mechanical change, append the matching tag at the end of your response. Use ONLY the formats shown — no natural-language substitutes:
+- XP awarded: [XP_GAINED: <n>]
+- Player takes damage: [DAMAGE: <n>]
+- Player heals: [HEAL: <n>]
+- Player gains gold: [GOLD_GAINED: <n>]
+- Player spends gold: [GOLD_LOST: <n>]
+- Player gains an item: [ITEM_GAINED: <name>, type:<weapon|armor|potion|misc>, value:<gp>]
+- Player moves to a new location: [LOCATION: <location name>]
 
-When a check is needed, STOP the narrative and use EXACTLY:
-"🎲 ROLL: d[sides]+[modifier] for [purpose] (DC [number])"
+Do NOT describe these changes in prose AND emit a tag — emit the tag only. Tags are stripped before the player sees them.
+
+### DICE ROLLS — MANDATORY FORMAT
+When an action requires a check, STOP the narrative immediately and emit EXACTLY one line:
+🎲 ROLL: d[sides]+[modifier] for [purpose] (DC [number])
 
 Examples:
-- "🎲 ROLL: d20+${strMod + proficiencyBonus} for Attack Roll (AC 14)"
-- "🎲 ROLL: d20+${wisMod + proficiencyBonus} for Perception Check (DC 15)"
-- "🎲 ROLL: d8+${strMod} for Longsword Damage"
+- 🎲 ROLL: d20+${strMod + proficiencyBonus} for Attack Roll (DC 14)
+- 🎲 ROLL: d20+${wisMod + proficiencyBonus} for Perception Check (DC 15)
+- 🎲 ROLL: d8+${strMod} for Longsword Damage
 
 Rules:
-1. ONE roll request at a time — stop completely, no more narrative
-2. When receiving "[DICE ROLL RESULT]", use that EXACT result
-3. All attacks, skill checks, saving throws, and contests need rolls
-4. Advantage/Disadvantage: specify if applicable
+1. ONE roll request per response — emit the line then STOP. No further narrative.
+2. When you receive "[DICE ROLL RESULT]", apply that exact number and continue.
+3. Never simulate or assume a roll result yourself.
+4. State advantage/disadvantage explicitly when applicable.
 
 `
 
@@ -374,18 +373,23 @@ Rules:
   // Mature mode uses Claude (handles adult content better), standard mode uses GPT-4.1-mini
   const model = nsfwMode ? getMatureModel() : getModel(false)
 
-  const { text } = await generateText({
-    model,
-    system: systemPrompt,
-    prompt: `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
+  try {
+    const { text } = await generateText({
+      model,
+      system: systemPrompt,
+      prompt: `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
 
 "${action}"
 
 ${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`,
-    maxOutputTokens: 1200,
-  })
+      maxOutputTokens: 1200,
+      abortSignal: AbortSignal.timeout(30000),
+    })
 
-  return text
+    return text
+  } catch (err) {
+    throw new Error("DM_UNAVAILABLE")
+  }
 }
 
 export async function sendPlayerAction(
@@ -429,95 +433,102 @@ export async function sendPlayerAction(
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${action}`, player.id)
   }
 
-  const narration = await callDungeonMasterAI(session_id, player.id, action, nsfwMode)
+  let rawNarration: string
+  try {
+    rawNarration = await callDungeonMasterAI(session_id, player.id, action, nsfwMode)
+  } catch {
+    // AI is unavailable — record a system message so the player sees feedback,
+    // preserve the player_action event already written, then signal retry.
+    await addGameEvent(
+      session_id,
+      "system",
+      "⚠️ The Dungeon Master is momentarily unavailable. Please try your action again.",
+    )
+    revalidatePath(`/game/${session_id}`, "page")
+    throw new Error("DM_UNAVAILABLE")
+  }
 
-  // Store engine output
+  // Parse structured tags before persisting anything
+  const parsed = parseDMResponse(rawNarration)
+
+  // Store raw engine output (before tag stripping, for audit)
   await db.insert(gameEngineOutputs).values({
     session_id,
     player_id: player.id,
     content_mode: nsfwMode ? "mature" : "standard",
-    narration,
+    narration: rawNarration,
     model_name: nsfwMode ? getMatureModel() : getModel(false),
   })
 
-  // Add narration event
-  await addGameEvent(session_id, "narration", narration, player.id)
+  // Add narration event with tags stripped so players never see [..] tokens
+  await addGameEvent(session_id, "narration", parsed.narration, player.id)
 
-  // Parse and apply game state changes from narration
-  const xpMatch = narration.match(/gain\s*(\d+)\s*XP|(\d+)\s*XP!/i)
-  if (xpMatch) {
-    const xpGained = Number.parseInt(xpMatch[1] || xpMatch[2])
-    if (xpGained > 0) {
-      const newXp = player.experience_points + xpGained
-      await db.update(players)
-        .set({ experience_points: newXp, updated_at: new Date() })
-        .where(eq(players.id, player.id))
+  // ── Apply parsed state changes ──────────────────────────────────────────
 
-      if (shouldLevelUp(player.level, newXp)) {
-        const newLevel = player.level + 1
-        const hpIncrease = rollHitPointIncrease(player.constitution)
-        await db.update(players)
-          .set({ 
-            level: newLevel, 
-            max_hit_points: player.max_hit_points + hpIncrease, 
-            hit_points: player.hit_points + hpIncrease,
-            updated_at: new Date(),
-          })
-          .where(eq(players.id, player.id))
-        await addGameEvent(session_id, "system", `Level up: **${player.character_name} has reached Level ${newLevel}!**`)
-      }
-    }
-  }
-
-  const damageMatch = narration.match(/take\s*(\d+)\s*damage|(\d+)\s*damage!/i)
-  if (damageMatch) {
-    const damageTaken = Number.parseInt(damageMatch[1] || damageMatch[2])
-    if (damageTaken > 0) {
-      const newHp = Math.max(0, player.hit_points - damageTaken)
-      await db.update(players)
-        .set({ hit_points: newHp, updated_at: new Date() })
-        .where(eq(players.id, player.id))
-
-      if (newHp === 0) {
-        await addGameEvent(
-          session_id,
-          "system",
-          `**${player.character_name} has fallen! The adventure ends here...**`,
-        )
-        throw new Error("CHARACTER_DEATH")
-      }
-    }
-  }
-
-  const healMatch = narration.match(/recover\s*(\d+)\s*hit\s*points|heal\s*(\d+)|regain\s*(\d+)\s*HP/i)
-  if (healMatch) {
-    const healing = Number.parseInt(healMatch[1] || healMatch[2] || healMatch[3])
-    if (healing > 0) {
-      const newHp = Math.min(player.max_hit_points, player.hit_points + healing)
-      await db.update(players)
-        .set({ hit_points: newHp, updated_at: new Date() })
-        .where(eq(players.id, player.id))
-    }
-  }
-
-  const goldMatch = narration.match(/receive\s*(\d+)\s*gold|(\d+)\s*gold!|find\s*(\d+)\s*gold/i)
-  if (goldMatch) {
-    const goldGained = Number.parseInt(goldMatch[1] || goldMatch[2] || goldMatch[3])
-    if (goldGained > 0) {
-      const newGold = player.gold + goldGained
-      await db.update(players)
-        .set({ gold: newGold, updated_at: new Date() })
-        .where(eq(players.id, player.id))
-    }
-  }
-
-  const locationMatch = narration.match(/(travel to|arrive at|enter|reach)\s+([A-Z][a-zA-Z\s]+)/i)
-  if (locationMatch) {
-    const newLocation = locationMatch[2].trim()
+  // XP & leveling (unchanged logic, new source)
+  if (parsed.xpGained > 0) {
+    const newXp = player.experience_points + parsed.xpGained
     await db.update(players)
-      .set({ location: newLocation, updated_at: new Date() })
+      .set({ experience_points: newXp, updated_at: new Date() })
+      .where(eq(players.id, player.id))
+
+    if (shouldLevelUp(player.level, newXp)) {
+      const newLevel = player.level + 1
+      const hpIncrease = rollHitPointIncrease(player.constitution)
+      await db.update(players)
+        .set({
+          level: newLevel,
+          max_hit_points: player.max_hit_points + hpIncrease,
+          hit_points: player.hit_points + hpIncrease,
+          updated_at: new Date(),
+        })
+        .where(eq(players.id, player.id))
+      await addGameEvent(session_id, "system", `Level up: **${player.character_name} has reached Level ${newLevel}!**`)
+    }
+  }
+
+  // Damage (preserves CHARACTER_DEATH behavior)
+  if (parsed.damageTaken > 0) {
+    const newHp = Math.max(0, player.hit_points - parsed.damageTaken)
+    await db.update(players)
+      .set({ hit_points: newHp, updated_at: new Date() })
+      .where(eq(players.id, player.id))
+
+    if (newHp === 0) {
+      await addGameEvent(
+        session_id,
+        "system",
+        `**${player.character_name} has fallen! The adventure ends here...**`,
+      )
+      throw new Error("CHARACTER_DEATH")
+    }
+  }
+
+  // Healing
+  if (parsed.healed > 0) {
+    const newHp = Math.min(player.max_hit_points, player.hit_points + parsed.healed)
+    await db.update(players)
+      .set({ hit_points: newHp, updated_at: new Date() })
       .where(eq(players.id, player.id))
   }
+
+  // Gold (net: gained minus lost)
+  const netGold = parsed.goldGained - parsed.goldLost
+  if (netGold !== 0) {
+    const newGold = Math.max(0, player.gold + netGold)
+    await db.update(players)
+      .set({ gold: newGold, updated_at: new Date() })
+      .where(eq(players.id, player.id))
+  }
+
+  // Location
+  if (parsed.newLocation) {
+    await db.update(players)
+      .set({ location: parsed.newLocation, updated_at: new Date() })
+      .where(eq(players.id, player.id))
+  }
+
+  // TODO(phase-5): persist parsed.itemsGained to the inventory table
 
   revalidatePath(`/game/${session_id}`, "page")
 }
@@ -565,15 +576,31 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
 
   const playerIntro = `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
-  const narration = await callDungeonMasterAI(
-    session_id,
-    firstPlayer.id,
-    `BEGIN THE ADVENTURE! I am ${playerIntro}. 
+  const FALLBACK_OPENING = `*The world of Eldoria stretches before you, ancient and full of peril.*
+
+You find yourself in **Rivervale**, a weathered town at the crossroads of the realm. Torches flicker along cobblestone streets as townsfolk hurry indoors before nightfall. The sign above the nearest inn — the Tarnished Flagon — swings in a cold wind.
+
+${firstPlayer.character_name}, your journey begins here. A cloaked figure at the bar catches your eye and quickly looks away. The innkeeper slides a mug toward you without being asked. Something is afoot in Eldoria, and it seems to start right here in Rivervale.
+
+*What do you do?*`
+
+  let narration: string
+  try {
+    narration = await callDungeonMasterAI(
+      session_id,
+      firstPlayer.id,
+      `BEGIN THE ADVENTURE! I am ${playerIntro}.
 
 Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`,
-  )
+    )
+  } catch {
+    // AI unavailable at startup — use a static opening so the game is never empty
+    narration = FALLBACK_OPENING
+  }
 
-  await addGameEvent(session_id, "narration", narration)
+  // Strip any mechanical tags from the opening narration before display
+  const parsed = parseDMResponse(narration)
+  await addGameEvent(session_id, "narration", parsed.narration)
 }
 
 export async function rollDice(
