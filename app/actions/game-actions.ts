@@ -15,6 +15,12 @@ const createSessionSchema = z.object({
   matureMode: z.boolean().default(false),
 })
 
+const createGameWithEmptyPlayerSchema = z.object({
+  sessionName: z.string().min(1).max(100),
+  isSinglePlayer: z.boolean().default(false),
+  matureMode: z.boolean().default(false),
+})
+
 const joinSessionSchema = z.object({
   session_id: z.string().uuid(),
   character_name: z.string().min(1).max(100),
@@ -53,6 +59,43 @@ export async function createGameSession(
     max_players: input.isSinglePlayer ? 1 : 4,
     content_mode: input.matureMode ? "mature" : "standard",
   }).returning()
+
+  revalidatePath("/")
+  return session
+}
+
+// Create a new game session and an empty player row for the current user.
+// The empty player row (no character_name/class/race) will trigger CharacterCreator
+// on the game page instead of the old auto-assigned Fighter/Human path.
+export async function createGameWithEmptyPlayer(
+  sessionName: string,
+  isSinglePlayer = false,
+  matureMode = false
+): Promise<GameSession> {
+  const input = createGameWithEmptyPlayerSchema.parse({ sessionName, isSinglePlayer, matureMode })
+  const userId = await getUserId()
+
+  const sessionId = randomUUID()
+
+  // 1. Insert the game session
+  const [session] = await db.insert(gameSessions).values({
+    id: sessionId,
+    owner_user_id: userId,
+    name: input.sessionName,
+    status: input.isSinglePlayer ? "playing" : "waiting",
+    max_players: input.isSinglePlayer ? 1 : 4,
+    content_mode: input.matureMode ? "mature" : "standard",
+  }).returning()
+
+  // 2. Insert an empty player row (character fields left null) so that:
+  //    a) getMyPlayer() returns this row (avoiding the /join redirect), and
+  //    b) game-room.tsx sees character_name === null → renders CharacterCreator.
+  await db.insert(players).values({
+    user_id: userId,
+    session_id: sessionId,
+    // character_name, character_class, character_race, background, alignment are nullable
+    // and intentionally omitted — CharacterCreator will fill them via createCharacter().
+  })
 
   revalidatePath("/")
   return session
@@ -295,6 +338,48 @@ export async function joinGameSession(
   }).returning()
   
   revalidatePath(`/game/${input.session_id}`)
+  return player
+}
+
+// Join a game session with an empty player row so the joiner lands in CharacterCreator.
+// Used by the /join/[id] invite flow.
+export async function joinGameSessionEmpty(session_id: string): Promise<Player> {
+  const sessionIdParsed = z.string().uuid().parse(session_id)
+  const userId = await getUserId()
+
+  // Verify session exists
+  const [session] = await db.select().from(gameSessions)
+    .where(eq(gameSessions.id, sessionIdParsed))
+
+  if (!session) {
+    throw new Error("Game session not found")
+  }
+
+  if (session.status === "finished") {
+    throw new Error("This game has already finished")
+  }
+
+  // Check if session is full (max players)
+  const sessionPlayers = await db.select().from(players)
+    .where(eq(players.session_id, sessionIdParsed))
+
+  // Return existing empty player if the user already has a row
+  const existing = sessionPlayers.find(p => p.user_id === userId)
+  if (existing) {
+    return existing
+  }
+
+  if (sessionPlayers.length >= (session.max_players || 4)) {
+    throw new Error("This game is full (max " + (session.max_players || 4) + " players)")
+  }
+
+  const [player] = await db.insert(players).values({
+    user_id: userId,
+    session_id: sessionIdParsed,
+    // character fields intentionally null — CharacterCreator fills them
+  }).returning()
+
+  revalidatePath(`/game/${sessionIdParsed}`)
   return player
 }
 
