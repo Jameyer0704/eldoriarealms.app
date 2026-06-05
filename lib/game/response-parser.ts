@@ -1,5 +1,7 @@
 /** Parser for DM responses to extract game state changes */
 
+import { parseRollRequest } from "@/lib/game/roll-request"
+
 export interface ParsedDMResponse {
   narration: string
   itemsGained: Array<{ name: string; type: string; value: number }>
@@ -20,7 +22,6 @@ const TAGS = {
   DAMAGE: /\[DAMAGE:\s*(\d+)\]/g,
   HEAL: /\[HEAL:\s*(\d+)\]/g,
   LOCATION: /\[LOCATION:\s*([^\]]+)\]/g,
-  DICE_ROLL: /🎲\s*ROLL:\s*([^\(]+)\s*for\s*([^\(]+)\s*\(DC\s*(\d+)\)/,
 }
 
 export function parseDMResponse(response: string): ParsedDMResponse {
@@ -70,13 +71,13 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     parsed.newLocation = match[1].trim()
   }
 
-  // Check for dice roll request
-  const diceMatch = response.match(TAGS.DICE_ROLL)
-  if (diceMatch) {
+  // Check for dice roll request — delegate to the single canonical parser
+  const rollReq = parseRollRequest(response)
+  if (rollReq) {
     parsed.diceRollRequested = {
-      expression: diceMatch[1].trim(),
-      purpose: diceMatch[2].trim(),
-      dc: diceMatch[3] ? parseInt(diceMatch[3], 10) : undefined,
+      expression: rollReq.dice,
+      purpose: rollReq.purpose,
+      dc: rollReq.dc,
     }
   }
 
