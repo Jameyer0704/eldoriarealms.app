@@ -4,8 +4,7 @@ import type { GameSession, Player } from "@/lib/types"
 import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
 import { GameBoard } from "./game-board"
-import { useState, useEffect } from "react"
-import { initializeGameStory } from "@/app/actions/game-engine-actions"
+import { useState } from "react"
 
 interface GameRoomProps {
   session: GameSession
@@ -15,20 +14,6 @@ interface GameRoomProps {
 
 export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) {
   const [characterCreated, setCharacterCreated] = useState(!!currentPlayer.character_name)
-  const [gameInitialized, setGameInitialized] = useState(false)
-
-  useEffect(() => {
-    if (characterCreated && session.status === "playing" && !gameInitialized) {
-      setGameInitialized(true)
-      initializeGameStory(session.id)
-        .then(() => {
-          console.log("[v0] Game story initialized")
-        })
-        .catch((error) => {
-          console.error("[v0] Game initialization failed:", error)
-        })
-    }
-  }, [characterCreated, session.status, session.id, gameInitialized])
 
   // Show character creator if player hasn't created character yet
   if (!characterCreated) {
