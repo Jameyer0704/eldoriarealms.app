@@ -34,6 +34,7 @@ import {
   initializeGameStory,
   rollDice,
 } from "@/app/actions/game-engine-actions"
+import { parseRollRequest } from "@/lib/game/roll-request"
 import { getSessionPlayers } from "@/app/actions/character-actions"
 import { getMyPlayer } from "@/app/actions/game-actions"
 import { getPlayerInventory } from "@/app/actions/inventory-actions"
@@ -60,9 +61,10 @@ interface DicePanelContentProps {
   pendingDiceRoll: { dice: string; modifier: number; purpose: string; dc?: number } | null
   sessionId: string
   onRoll: (result: { expression: string; dice: { value: number }[]; total: number }) => Promise<void>
+  onAutoRoll?: () => Promise<void>
 }
 
-function DicePanelContent({ pendingDiceRoll, sessionId, onRoll }: DicePanelContentProps) {
+function DicePanelContent({ pendingDiceRoll, sessionId, onRoll, onAutoRoll }: DicePanelContentProps) {
   return (
     <div className="flex-1 overflow-auto">
       {pendingDiceRoll && (
@@ -91,6 +93,16 @@ function DicePanelContent({ pendingDiceRoll, sessionId, onRoll }: DicePanelConte
               </div>
             )}
           </div>
+          {onAutoRoll && (
+            <Button
+              size="sm"
+              variant="destructive"
+              className="mt-2 w-full text-xs"
+              onClick={onAutoRoll}
+            >
+              🎲 Auto-Roll &amp; Continue
+            </Button>
+          )}
         </div>
       )}
       <div className="p-3">
@@ -346,19 +358,14 @@ export function GameBoard({
   useEffect(() => {
     const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
     if (!lastNarration) return
-    const rollRequestMatch = lastNarration.message.match(
-      /🎲\s*ROLL:\s*(d\d+)([+-]\d+)?\s*for\s*([^(]+)(?:$$DC\s*(\d+)$$)?/i,
-    )
-    if (rollRequestMatch) {
-      const [, baseDice, modifierStr, purposeStr, dcStr] = rollRequestMatch
-      const modifier = modifierStr ? Number.parseInt(modifierStr) : 0
-      const purpose = purposeStr.trim()
-      const dc = dcStr ? Number.parseInt(dcStr) : undefined
+    const rollReq = parseRollRequest(lastNarration.message)
+    if (rollReq) {
+      const { dice, modifier, purpose, dc } = rollReq
       const rollResultExists = events.some(
         (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
       )
       if (!rollResultExists) {
-        setPendingDiceRoll({ dice: baseDice, modifier, purpose, dc })
+        setPendingDiceRoll({ dice, modifier, purpose, dc })
         setIsWaitingForRoll(true)
         setRightPanelContent("dice")
       } else {
@@ -407,8 +414,16 @@ export function GameBoard({
   const handleDiceRoll = useCallback(
     async (result: { expression: string; dice: { value: number }[]; total: number }) => {
       if (!pendingDiceRoll) return
-      const diceType = result.expression.toLowerCase()
-      if (diceType !== pendingDiceRoll.dice.toLowerCase()) {
+      // Tolerant size-based comparison: parse the sides integer from each
+      // expression (e.g. "1d20", "d20", "2d6" → 20, 20, 6) and only reject
+      // when the die *sizes* genuinely differ.
+      const parseSides = (expr: string): number | null => {
+        const m = expr.toLowerCase().match(/\d*d(\d+)/)
+        return m ? parseInt(m[1], 10) : null
+      }
+      const rolledSides = parseSides(result.expression)
+      const expectedSides = parseSides(pendingDiceRoll.dice)
+      if (rolledSides !== null && expectedSides !== null && rolledSides !== expectedSides) {
         setError(`Wrong dice! Roll ${pendingDiceRoll.dice}, not ${result.expression}`)
         return
       }
@@ -440,10 +455,43 @@ export function GameBoard({
     [pendingDiceRoll, initialSession.id, nsfwMode],
   )
 
+  /**
+   * Automatically perform the pending dice roll server-side and send the
+   * result message to the DM, so the narrative loop can never hard-stall.
+   * Surfaced in the dice panel as "🎲 Auto-Roll & Continue".
+   */
+  const autoRollAndContinue = useCallback(async () => {
+    if (!pendingDiceRoll) return
+    setIsSending(true)
+    setError(null)
+    try {
+      const rollResult = await rollDice(
+        initialSession.id,
+        pendingDiceRoll.dice,
+        pendingDiceRoll.modifier,
+        pendingDiceRoll.purpose,
+        pendingDiceRoll.dc,
+      )
+      const total = rollResult.total - pendingDiceRoll.modifier // raw die total
+      const finalTotal = rollResult.total
+      const rollOutcome =
+        rollResult.success !== undefined ? (rollResult.success ? "SUCCESS" : "FAILURE") : `${finalTotal}`
+      const rollMessage = `[DICE ROLL RESULT] I rolled ${pendingDiceRoll.dice} and got ${total}${pendingDiceRoll.modifier !== 0 ? ` + ${pendingDiceRoll.modifier} = ${finalTotal}` : ""} for ${pendingDiceRoll.purpose}${rollResult.dc ? ` (DC ${rollResult.dc}): ${rollOutcome}` : ""}. What happens?`
+      await sendPlayerAction(initialSession.id, rollMessage, nsfwMode)
+      setPendingDiceRoll(null)
+      setIsWaitingForRoll(false)
+      await loadGameData()
+    } catch {
+      setError("Auto-roll failed — please roll manually using the dice below")
+    } finally {
+      setIsSending(false)
+    }
+  }, [pendingDiceRoll, initialSession.id, nsfwMode])
+
   const handleSendAction = useCallback(
     async (actionText?: string) => {
       if (isWaitingForRoll) {
-        setError("Complete the dice roll first!")
+        setError("Complete the dice roll first — or tap \"🎲 Auto-Roll & Continue\" in the dice panel.")
         setRightPanelContent("dice")
         return
       }
@@ -826,6 +874,7 @@ export function GameBoard({
               pendingDiceRoll={pendingDiceRoll}
               sessionId={initialSession.id}
               onRoll={handleDiceRoll}
+              onAutoRoll={pendingDiceRoll ? autoRollAndContinue : undefined}
             />
           )}
           {rightPanelContent === "map" && (
@@ -906,6 +955,7 @@ export function GameBoard({
                 pendingDiceRoll={pendingDiceRoll}
                 sessionId={initialSession.id}
                 onRoll={handleDiceRoll}
+                onAutoRoll={pendingDiceRoll ? autoRollAndContinue : undefined}
               />
             )}
             {rightPanelContent === "map" && (
