@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { createGameSession, getMyGameSessions, joinGameSession } from "@/app/actions/game-actions"
+import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
 import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check } from "lucide-react"
 
@@ -31,8 +31,8 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     if (!playerName.trim()) return
     setIsCreating(true)
     try {
-      const session = await createGameSession("Solo Adventure", true)
-      await joinGameSession(session.id, playerName, "Fighter", "Human")
+      // Creates session + empty player row; game page will show CharacterCreator
+      const session = await createGameWithEmptyPlayer("Solo Adventure", true)
       router.push(`/game/${session.id}`)
     } catch (error) {
       console.error("Failed to create single player game:", error)
@@ -44,8 +44,8 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     if (!newGameName.trim() || !playerName.trim()) return
     setIsCreating(true)
     try {
-      const session = await createGameSession(newGameName)
-      await joinGameSession(session.id, playerName, "Fighter", "Human")
+      // Creates session + empty player row; game page will show CharacterCreator
+      const session = await createGameWithEmptyPlayer(newGameName)
       router.push(`/game/${session.id}`)
     } catch (error) {
       console.error("Failed to create game:", error)
@@ -57,8 +57,8 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
     if (!inviteCode.trim() || !playerName.trim()) return
     setJoiningSessionId("invite")
     try {
-      // The invite code is the session ID
-      await joinGameSession(inviteCode.trim(), playerName, "Fighter", "Human")
+      // Creates an empty player row; game page will show CharacterCreator
+      await joinGameSessionEmpty(inviteCode.trim())
       router.push(`/game/${inviteCode.trim()}`)
     } catch (error) {
       alert(error instanceof Error ? error.message : "Failed to join game")

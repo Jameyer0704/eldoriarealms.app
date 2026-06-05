@@ -21,7 +21,107 @@ import {
 } from "@/lib/types"
 import { createCharacter } from "@/app/actions/character-actions"
 import { performAbilityScoreRolls } from "@/app/actions/dice-actions"
-import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2 } from "lucide-react"
+import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2, Zap, UserPlus } from "lucide-react"
+
+// ---------------------------------------------------------------------------
+// Quick-Start preset heroes
+// ---------------------------------------------------------------------------
+
+interface QuickStartPreset {
+  label: string
+  character_class: CharacterClass
+  character_race: CharacterRace
+  background: CharacterBackground
+  alignment: CharacterAlignment
+  spells: string[]
+  strength: number
+  dexterity: number
+  constitution: number
+  intelligence: number
+  wisdom: number
+  charisma: number
+  flavour: string // short description shown on the card
+}
+
+// All ability arrays are valid standard-array (15/14/13/12/10/8) distributions
+// with scores assigned to best-fit stats for each class.
+const QUICK_START_PRESETS: QuickStartPreset[] = [
+  {
+    label: "Ser Roland",
+    character_class: "Fighter",
+    character_race: "Human",
+    background: "Soldier",
+    alignment: "Lawful Good",
+    spells: [],
+    strength: 15,
+    dexterity: 13,
+    constitution: 14,
+    intelligence: 8,
+    wisdom: 12,
+    charisma: 10,
+    flavour: "A stalwart human warrior sworn to protect the innocent.",
+  },
+  {
+    label: "Elariel",
+    character_class: "Wizard",
+    character_race: "Elf",
+    background: "Sage",
+    alignment: "Chaotic Good",
+    spells: ["Fire Bolt", "Mage Hand", "Magic Missile", "Shield"],
+    strength: 8,
+    dexterity: 14,
+    constitution: 12,
+    intelligence: 15,
+    wisdom: 13,
+    charisma: 10,
+    flavour: "An elven scholar who bends the laws of reality with arcane fire.",
+  },
+  {
+    label: "Mira Swiftfoot",
+    character_class: "Rogue",
+    character_race: "Halfling",
+    background: "Criminal",
+    alignment: "Chaotic Neutral",
+    spells: [],
+    strength: 8,
+    dexterity: 15,
+    constitution: 13,
+    intelligence: 12,
+    wisdom: 10,
+    charisma: 14,
+    flavour: "A nimble halfling who strikes from the shadows and vanishes like smoke.",
+  },
+  {
+    label: "Brother Aldric",
+    character_class: "Cleric",
+    character_race: "Dwarf",
+    background: "Acolyte",
+    alignment: "Lawful Good",
+    spells: ["Sacred Flame", "Guidance", "Cure Wounds", "Bless"],
+    strength: 13,
+    dexterity: 8,
+    constitution: 14,
+    intelligence: 10,
+    wisdom: 15,
+    charisma: 12,
+    flavour: "A dwarven priest whose divine favour mends wounds and smites the wicked.",
+  },
+  {
+    label: "Sylvara",
+    character_class: "Ranger",
+    character_race: "Half-Elf",
+    background: "Outlander",
+    alignment: "Neutral Good",
+    spells: ["Hunter's Mark", "Cure Wounds"],
+    strength: 12,
+    dexterity: 15,
+    constitution: 13,
+    intelligence: 10,
+    wisdom: 14,
+    charisma: 8,
+    flavour: "A half-elven hunter who reads the land and never misses her quarry.",
+  },
+]
 
 interface CharacterCreatorProps {
   sessionId: string
@@ -196,7 +296,15 @@ const STARTING_EQUIPMENT: Record<string, string[]> = {
   Warlock: ["Light Crossbow", "Arcane Focus", "Scholar's Pack", "Leather Armor", "Dagger"],
 }
 
+type CreatorMode = "choose" | "quick-start" | "manual"
+
 export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProps) {
+  // Top-level mode: choose between Quick Start and manual creation
+  const [mode, setMode] = useState<CreatorMode>("choose")
+  const [isCreating, setIsCreating] = useState(false)
+  const [isRollingStats, setIsRollingStats] = useState(false)
+
+  // Manual creation state
   const [step, setStep] = useState(1)
   const [characterName, setCharacterName] = useState("")
   const [selectedClass, setSelectedClass] = useState<CharacterClass | null>(null)
@@ -213,11 +321,35 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     charisma: 10,
   })
   const [pointsRemaining, setPointsRemaining] = useState(27)
-  const [isCreating, setIsCreating] = useState(false)
-  const [isRollingStats, setIsRollingStats] = useState(false)
 
   const isSpellcaster = selectedClass && CLASS_INFO[selectedClass]?.isSpellcaster
   const maxSpells = isSpellcaster ? 5 : 0
+
+  // Apply a Quick-Start preset directly — no wizard steps needed
+  const handleQuickStart = async (preset: QuickStartPreset) => {
+    setIsCreating(true)
+    try {
+      await createCharacter({
+        session_id: sessionId,
+        character_name: preset.label,
+        character_class: preset.character_class,
+        character_race: preset.character_race,
+        background: preset.background,
+        alignment: preset.alignment,
+        spells: preset.spells,
+        strength: preset.strength,
+        dexterity: preset.dexterity,
+        constitution: preset.constitution,
+        intelligence: preset.intelligence,
+        wisdom: preset.wisdom,
+        charisma: preset.charisma,
+      })
+      onComplete(preset.label)
+    } catch (error) {
+      console.error("Failed to apply quick-start preset:", error)
+      setIsCreating(false)
+    }
+  }
 
   const rollStats = async () => {
     setIsRollingStats(true)
@@ -302,6 +434,132 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     }
   }
 
+  // -------------------------------------------------------------------------
+  // Mode: choose between Quick Start and manual creation
+  // -------------------------------------------------------------------------
+  if (mode === "choose") {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+        <div className="container px-4 mx-auto max-w-lg">
+          <div className="mb-8 text-center">
+            <div className="flex justify-center items-center gap-3 mb-4">
+              <Sparkles className="w-10 h-10 text-amber-500" />
+              <h1 className="text-4xl font-bold">Your Hero Awaits</h1>
+            </div>
+            <p className="text-muted-foreground">How would you like to begin your adventure?</p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {/* Quick Start card */}
+            <button
+              onClick={() => setMode("quick-start")}
+              className="group p-6 rounded-xl border-2 border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10 text-left transition-all"
+            >
+              <Zap className="w-8 h-8 text-amber-500 mb-3" />
+              <h2 className="text-lg font-bold mb-1">Quick Start</h2>
+              <p className="text-sm text-muted-foreground">
+                Pick a ready-made hero and dive straight into the action. Perfect for newcomers or anyone who just
+                wants to play.
+              </p>
+              <span className="inline-block mt-3 text-xs font-medium text-primary">Choose a preset &rarr;</span>
+            </button>
+
+            {/* Create your own card */}
+            <button
+              onClick={() => setMode("manual")}
+              className="group p-6 rounded-xl border-2 border-border hover:border-primary/50 hover:bg-muted/50 text-left transition-all"
+            >
+              <UserPlus className="w-8 h-8 text-primary mb-3" />
+              <h2 className="text-lg font-bold mb-1">Create Your Own</h2>
+              <p className="text-sm text-muted-foreground">
+                Walk through 5–6 steps to choose your class, race, background, ability scores, and spells — your
+                character, your way.
+              </p>
+              <span className="inline-block mt-3 text-xs font-medium text-primary">Start building &rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // -------------------------------------------------------------------------
+  // Mode: Quick-Start preset selection
+  // -------------------------------------------------------------------------
+  if (mode === "quick-start") {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+        <div className="container px-4 mx-auto max-w-2xl">
+          <div className="mb-6 text-center">
+            <div className="flex justify-center items-center gap-3 mb-4">
+              <Zap className="w-8 h-8 text-amber-500" />
+              <h1 className="text-3xl font-bold">Choose Your Hero</h1>
+            </div>
+            <p className="text-muted-foreground">Tap any hero to begin your adventure instantly.</p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {QUICK_START_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                onClick={() => !isCreating && handleQuickStart(preset)}
+                disabled={isCreating}
+                className="p-5 rounded-xl border-2 border-border hover:border-primary hover:bg-primary/5 text-left transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <h3 className="font-bold text-base">{preset.label}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {preset.character_class} &bull; {preset.character_race}
+                    </p>
+                  </div>
+                  {isCreating ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0 mt-0.5" />
+                  ) : (
+                    <Badge variant="secondary" className="shrink-0 text-xs">
+                      {preset.alignment.split(" ")[0]}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-sm text-muted-foreground leading-snug">{preset.flavour}</p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {(["STR", "DEX", "CON", "INT", "WIS", "CHA"] as const).map((abbr, i) => {
+                    const val = [
+                      preset.strength,
+                      preset.dexterity,
+                      preset.constitution,
+                      preset.intelligence,
+                      preset.wisdom,
+                      preset.charisma,
+                    ][i]
+                    return (
+                      <span
+                        key={abbr}
+                        className="inline-flex flex-col items-center rounded border border-border px-1.5 py-0.5 text-[10px] leading-tight"
+                      >
+                        <span className="text-muted-foreground">{abbr}</span>
+                        <span className="font-semibold">{val}</span>
+                      </span>
+                    )
+                  })}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 text-center">
+            <Button variant="ghost" size="sm" onClick={() => setMode("choose")}>
+              &larr; Back
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // -------------------------------------------------------------------------
+  // Mode: manual multi-step creation (existing flow)
+  // -------------------------------------------------------------------------
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
       <div className="container px-4 mx-auto max-w-4xl">
@@ -621,7 +879,17 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
 
         {/* Navigation */}
         <div className="flex justify-between mt-6">
-          <Button variant="outline" onClick={() => setStep(step - 1)} disabled={step === 1}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (step === 1) {
+                // Return to the top-level mode selection
+                setMode("choose")
+              } else {
+                setStep(step - 1)
+              }
+            }}
+          >
             Back
           </Button>
 

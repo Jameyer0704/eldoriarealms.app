@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { joinGameSession } from "@/app/actions/game-actions"
+import { joinGameSessionEmpty } from "@/app/actions/game-actions"
 import { Users, Swords } from "lucide-react"
 import type { GameSession } from "@/lib/types"
 
@@ -23,9 +23,10 @@ export function JoinGameClient({ session }: JoinGameClientProps) {
     if (!playerName.trim()) return
     setIsJoining(true)
     setError(null)
-    
+
     try {
-      await joinGameSession(session.id, playerName, "Fighter", "Human")
+      // Creates an empty player row; the game page will show CharacterCreator
+      await joinGameSessionEmpty(session.id)
       router.push(`/game/${session.id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to join game")
