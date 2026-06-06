@@ -9,13 +9,14 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check } from "lucide-react"
+import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen } from "lucide-react"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
+  onShowTutorial?: () => void
 }
 
-export function GameLobby({ initialSessions }: GameLobbyProps) {
+export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
   const [playerName, setPlayerName] = useState("")
@@ -111,8 +112,23 @@ export function GameLobby({ initialSessions }: GameLobbyProps) {
             <Sparkles className="size-4 text-primary" />
             <span className="text-xs font-medium text-primary">AI-Powered D&D</span>
           </div>
-          <h1 className="font-display text-2xl font-bold leading-tight">Eldoria</h1>
-          <p className="text-xs text-muted-foreground mt-1">Your adventure awaits</p>
+          <div className="flex items-end justify-between">
+            <div>
+              <h1 className="font-display text-2xl font-bold leading-tight">Eldoria</h1>
+              <p className="text-xs text-muted-foreground mt-1">Your adventure awaits</p>
+            </div>
+            {onShowTutorial && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onShowTutorial}
+                className="shrink-0 bg-background/60 backdrop-blur-sm border-primary/30 hover:bg-background/80 hover:border-primary/60"
+              >
+                <BookOpen className="size-3.5 mr-1.5" />
+                How to Play
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 

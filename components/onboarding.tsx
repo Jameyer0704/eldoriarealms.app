@@ -178,7 +178,7 @@ You can enable "Mature Mode" in settings for darker, more intense storytelling (
   },
 ]
 
-export function Onboarding({ onSkip }: OnboardingProps) {
+export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
   const router = useRouter()
   const [step, setStep] = useState<"welcome" | "tutorial" | "quickstart" | "custom">("welcome")
   const [tutorialSlide, setTutorialSlide] = useState(0)
@@ -191,6 +191,14 @@ export function Onboarding({ onSkip }: OnboardingProps) {
   const [enableVoice, setEnableVoice] = useState(true)
   const [enableImages, setEnableImages] = useState(true)
   const [matureMode, setMatureMode] = useState(false)
+
+  const handleDismiss = useCallback(() => {
+    if (onSkip) {
+      onSkip()
+    } else {
+      onComplete()
+    }
+  }, [onSkip, onComplete])
 
   const handleQuickstart = useCallback(async () => {
     if (selectedQuickstart === null || !playerName.trim()) return
@@ -358,15 +366,24 @@ export function Onboarding({ onSkip }: OnboardingProps) {
             <Separator />
             
             <div className="flex items-center justify-between">
-              <Button
-                variant="ghost"
-                disabled={tutorialSlide === 0}
-                onClick={() => setTutorialSlide(tutorialSlide - 1)}
-              >
-                <ChevronLeft data-icon="inline-start" />
-                Back
-              </Button>
-              
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  disabled={tutorialSlide === 0}
+                  onClick={() => setTutorialSlide(tutorialSlide - 1)}
+                >
+                  <ChevronLeft data-icon="inline-start" />
+                  Back
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  onClick={handleDismiss}
+                >
+                  Close
+                </Button>
+              </div>
+
               {tutorialSlide < TUTORIAL_SLIDES.length - 1 ? (
                 <Button onClick={() => setTutorialSlide(tutorialSlide + 1)}>
                   Next
@@ -396,14 +413,24 @@ export function Onboarding({ onSkip }: OnboardingProps) {
                 <CardTitle className="font-display text-xl">Quick Start</CardTitle>
                 <CardDescription>Choose a hero and jump right in</CardDescription>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowTutorialDialog(true)}
-              >
-                <Info className="size-4 mr-1" />
-                How to Play
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowTutorialDialog(true)}
+                >
+                  <Info className="size-4 mr-1" />
+                  How to Play
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground"
+                  onClick={handleDismiss}
+                >
+                  Back to Lobby
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -626,10 +653,19 @@ export function Onboarding({ onSkip }: OnboardingProps) {
             <Separator />
             
             <div className="flex items-center justify-between">
-              <Button variant="ghost" onClick={() => setStep("quickstart")}>
-                <ChevronLeft data-icon="inline-start" />
-                Back
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" onClick={() => setStep("quickstart")}>
+                  <ChevronLeft data-icon="inline-start" />
+                  Back
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  onClick={handleDismiss}
+                >
+                  Back to Lobby
+                </Button>
+              </div>
               <Button
                 disabled={!playerName.trim() || isCreating}
                 onClick={handleCustomCharacter}
