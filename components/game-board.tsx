@@ -37,7 +37,8 @@ import {
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { getSessionPlayers } from "@/app/actions/character-actions"
 import { getMyPlayer } from "@/app/actions/game-actions"
-import { getPlayerInventory } from "@/app/actions/inventory-actions"
+import { getPlayerInventory, setItemEquipped } from "@/app/actions/inventory-actions"
+import { effectiveArmorClass } from "@/lib/game/inventory"
 import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
 import { DiceRoller } from "@/components/dice-roller"
 import { WorldMap } from "@/components/world-map"
@@ -125,6 +126,8 @@ interface MobileDrawerContentProps {
   setRightPanelContent: (val: "dice" | "map" | "spellbook" | "inventory" | null) => void
   setMobileDrawerOpen: (val: boolean) => void
   setShowAgeVerification: (val: boolean) => void
+  effectiveAC: number
+  onToggleEquip: (itemId: string, equipped: boolean) => void
 }
 
 function MobileDrawerContent({
@@ -140,6 +143,8 @@ function MobileDrawerContent({
   setRightPanelContent,
   setMobileDrawerOpen,
   setShowAgeVerification,
+  effectiveAC,
+  onToggleEquip,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -168,10 +173,10 @@ function MobileDrawerContent({
 
       <div className="flex-1 overflow-auto">
         <TabsContent value="character" className="m-0 p-3">
-          <CharacterPanel player={currentPlayer} />
+          <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">
-          <InventoryPanel items={inventory} />
+          <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
         </TabsContent>
         <TabsContent value="party" className="m-0 p-3">
           {allPlayers.length > 1 && (
@@ -522,6 +527,15 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
+  const handleToggleEquip = useCallback(async (itemId: string, equipped: boolean) => {
+    try {
+      await setItemEquipped(initialSession.id, itemId, equipped)
+      await loadGameData()
+    } catch {
+      setError("Failed to update item equip state")
+    }
+  }, [initialSession.id])
+
   const handleTravel = (locationName: string) => {
     handleSendAction(`I travel to ${locationName}`)
     setRightPanelContent(null)
@@ -529,6 +543,7 @@ export function GameBoard({
 
   const playerSpells: string[] = []
   const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
+  const effectiveAC = effectiveArmorClass(currentPlayer.armor_class, inventory)
 
   // DicePanelContent and MobileDrawerContent are defined as module-level
   // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
@@ -605,7 +620,7 @@ export function GameBoard({
 
             <ScrollArea className="flex-1">
               <div className="p-3 space-y-3">
-                <CharacterPanel player={currentPlayer} />
+                <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
 
                 {/* Tool Buttons */}
                 <div className="grid grid-cols-2 gap-2">
@@ -636,7 +651,7 @@ export function GameBoard({
                 {allPlayers.length > 1 && (
                   <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
                 )}
-                <InventoryPanel items={inventory} />
+                <InventoryPanel items={inventory} onToggleEquip={handleToggleEquip} />
 
                 <Button
                   variant="outline"
@@ -894,7 +909,7 @@ export function GameBoard({
           )}
           {rightPanelContent === "inventory" && (
             <div className="p-3 overflow-auto">
-              <InventoryPanel items={inventory} />
+              <InventoryPanel items={inventory} onToggleEquip={handleToggleEquip} />
             </div>
           )}
         </aside>
@@ -919,6 +934,8 @@ export function GameBoard({
             setRightPanelContent={setRightPanelContent}
             setMobileDrawerOpen={setMobileDrawerOpen}
             setShowAgeVerification={setShowAgeVerification}
+            effectiveAC={effectiveAC}
+            onToggleEquip={handleToggleEquip}
           />
         </DrawerContent>
       </Drawer>

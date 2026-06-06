@@ -1,7 +1,7 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs } from "@/lib/db/schema"
+import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth } from "@/lib/auth"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
@@ -528,7 +528,27 @@ export async function sendPlayerAction(
       .where(eq(players.id, player.id))
   }
 
-  // TODO(phase-5): persist parsed.itemsGained to the inventory table
+  // Phase-5: persist items gained from DM tags to the inventory table
+  if (parsed.itemsGained.length > 0) {
+    const itemRows = parsed.itemsGained.map((item) => {
+      const normalizedType = item.type.toLowerCase().trim()
+      return {
+        player_id: player.id,
+        item_name: item.name,
+        item_type: normalizedType,
+        description: null as string | null,
+        quantity: 1,
+        damage: normalizedType === "weapon" ? "1d6" : (null as string | null),
+        armor_bonus: normalizedType === "armor" ? 1 : 0,
+        is_equipped: false,
+      }
+    })
+
+    await db.insert(inventory).values(itemRows)
+
+    const itemNames = parsed.itemsGained.map((i) => i.name).join(", ")
+    await addGameEvent(session_id, "system", `🎒 Obtained: ${itemNames}`, player.id)
+  }
 
   revalidatePath(`/game/${session_id}`, "page")
 }
