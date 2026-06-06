@@ -10,9 +10,10 @@ import { cn } from "@/lib/utils"
 interface CharacterPanelProps {
   player: Player
   compact?: boolean
+  effectiveArmorClass?: number
 }
 
-export function CharacterPanel({ player, compact = false }: CharacterPanelProps) {
+export function CharacterPanel({ player, compact = false, effectiveArmorClass: effectiveAC }: CharacterPanelProps) {
   const hpPercentage = (player.hit_points / player.max_hit_points) * 100
 
   const hpColor = hpPercentage < 25
@@ -79,7 +80,16 @@ export function CharacterPanel({ player, compact = false }: CharacterPanelProps)
             <Shield className="size-4 text-primary" />
             <span className="text-sm font-medium">AC</span>
           </div>
-          <span className="text-sm font-semibold">{player.armor_class}</span>
+          <div className="flex items-center gap-1.5">
+            {effectiveAC !== undefined && effectiveAC !== player.armor_class ? (
+              <>
+                <span className="text-xs text-muted-foreground line-through">{player.armor_class}</span>
+                <span className="text-sm font-semibold text-chart-5">{effectiveAC}</span>
+              </>
+            ) : (
+              <span className="text-sm font-semibold">{player.armor_class}</span>
+            )}
+          </div>
         </div>
 
         {/* Stats Summary */}

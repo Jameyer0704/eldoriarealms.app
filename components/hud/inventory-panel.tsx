@@ -3,6 +3,7 @@
 import type { InventoryItem } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Package, Sword, Shield, Sparkles, FlaskRound } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -11,6 +12,7 @@ interface InventoryPanelProps {
   items: InventoryItem[]
   gold?: number
   className?: string
+  onToggleEquip?: (itemId: string, equipped: boolean) => void
 }
 
 const ITEM_TYPE_ICONS: Record<string, typeof Sword> = {
@@ -27,7 +29,7 @@ const ITEM_TYPE_COLORS: Record<string, string> = {
   misc: "text-chart-3",
 }
 
-export function InventoryPanel({ items, gold = 0, className }: InventoryPanelProps) {
+export function InventoryPanel({ items, gold = 0, className, onToggleEquip }: InventoryPanelProps) {
   const equippedItems = items.filter(item => item.is_equipped)
   const unequippedItems = items.filter(item => !item.is_equipped)
 
@@ -44,7 +46,7 @@ export function InventoryPanel({ items, gold = 0, className }: InventoryPanelPro
           </Badge>
         </CardTitle>
       </CardHeader>
-      
+
       <CardContent className="px-3 pb-3">
         {items.length === 0 ? (
           <div className="text-center py-6">
@@ -65,7 +67,11 @@ export function InventoryPanel({ items, gold = 0, className }: InventoryPanelPro
                   </div>
                   <div className="space-y-1">
                     {equippedItems.map((item) => (
-                      <InventoryItemRow key={item.id} item={item} />
+                      <InventoryItemRow
+                        key={item.id}
+                        item={item}
+                        onToggleEquip={onToggleEquip}
+                      />
                     ))}
                   </div>
                 </div>
@@ -79,7 +85,11 @@ export function InventoryPanel({ items, gold = 0, className }: InventoryPanelPro
                   </div>
                   <div className="space-y-1">
                     {unequippedItems.map((item) => (
-                      <InventoryItemRow key={item.id} item={item} />
+                      <InventoryItemRow
+                        key={item.id}
+                        item={item}
+                        onToggleEquip={onToggleEquip}
+                      />
                     ))}
                   </div>
                 </div>
@@ -92,7 +102,13 @@ export function InventoryPanel({ items, gold = 0, className }: InventoryPanelPro
   )
 }
 
-function InventoryItemRow({ item }: { item: InventoryItem }) {
+function InventoryItemRow({
+  item,
+  onToggleEquip,
+}: {
+  item: InventoryItem
+  onToggleEquip?: (itemId: string, equipped: boolean) => void
+}) {
   const Icon = ITEM_TYPE_ICONS[item.item_type.toLowerCase()] || Package
   const iconColor = ITEM_TYPE_COLORS[item.item_type.toLowerCase()] || "text-muted-foreground"
 
@@ -102,10 +118,10 @@ function InventoryItemRow({ item }: { item: InventoryItem }) {
       "bg-muted/30 hover:bg-muted/50",
       item.is_equipped && "border border-primary/30 bg-primary/5"
     )}>
-      <div className="flex items-center gap-2">
-        <Icon className={cn("w-3.5 h-3.5", iconColor)} />
-        <div>
-          <div className="font-medium text-foreground">
+      <div className="flex items-center gap-2 min-w-0">
+        <Icon className={cn("w-3.5 h-3.5 shrink-0", iconColor)} />
+        <div className="min-w-0">
+          <div className="font-medium text-foreground truncate">
             {item.item_name}
             {item.is_equipped && (
               <span className="ml-1.5 text-[10px] text-primary">(E)</span>
@@ -118,7 +134,7 @@ function InventoryItemRow({ item }: { item: InventoryItem }) {
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 shrink-0 ml-2">
         {item.damage && (
           <Badge variant="outline" className="text-[10px] border-destructive/50 text-destructive">
             {item.damage}
@@ -133,6 +149,21 @@ function InventoryItemRow({ item }: { item: InventoryItem }) {
           <Badge variant="secondary" className="text-[10px]">
             x{item.quantity}
           </Badge>
+        )}
+        {onToggleEquip && (
+          <Button
+            variant={item.is_equipped ? "default" : "outline"}
+            size="sm"
+            className={cn(
+              "h-5 px-1.5 text-[10px] leading-none",
+              item.is_equipped
+                ? "bg-primary/80 hover:bg-primary text-primary-foreground"
+                : "border-border hover:border-primary/50",
+            )}
+            onClick={() => onToggleEquip(item.id, !item.is_equipped)}
+          >
+            {item.is_equipped ? "Unequip" : "Equip"}
+          </Button>
         )}
       </div>
     </div>

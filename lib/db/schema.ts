@@ -151,3 +151,17 @@ export const gameEngineOutputs = pgTable('game_engine_outputs', {
   model_name: varchar('model_name', { length: 255 }),
   created_at: timestamp('created_at').notNull().defaultNow(),
 })
+
+// Inventory: Items carried by players
+export const inventory = pgTable('inventory', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  player_id: text('player_id'),
+  item_name: varchar('item_name', { length: 255 }).notNull(),
+  item_type: varchar('item_type', { length: 100 }),
+  description: text('description'),
+  quantity: integer('quantity').default(1),
+  damage: varchar('damage', { length: 50 }),
+  armor_bonus: integer('armor_bonus').default(0),
+  is_equipped: boolean('is_equipped').default(false),
+  created_at: timestamp('created_at').defaultNow(),
+})
