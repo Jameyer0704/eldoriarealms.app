@@ -50,5 +50,10 @@ export function HomePageClient({ initialSessions }: HomePageClientProps) {
     )
   }
 
-  return <GameLobby initialSessions={initialSessions} />
+  return (
+    <GameLobby
+      initialSessions={initialSessions}
+      onShowTutorial={() => setShowOnboarding(true)}
+    />
+  )
 }
