@@ -1,9 +1,9 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
+import { gameSessions, players, sessionInvites, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth } from "@/lib/auth"
-import { eq, and, desc, sql } from "drizzle-orm"
+import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { randomUUID } from "crypto"
 import { z } from "zod"
@@ -102,13 +102,14 @@ export async function createGameWithEmptyPlayer(
 }
 
 // Get user's game sessions (sessions they own or are a player in)
+// Returns all sessions (owned + joined, deduped) sorted by updated_at desc,
+// falling back to created_at when updated_at is null.
 export async function getMyGameSessions(): Promise<GameSession[]> {
   const userId = await getUserId()
-  
+
   // Get sessions user owns
   const ownedSessions = await db.select().from(gameSessions)
     .where(eq(gameSessions.owner_user_id, userId))
-    .orderBy(desc(gameSessions.created_at))
 
   // Get sessions user is playing in
   const playerRecords = await db.select({ session_id: players.session_id })
@@ -116,19 +117,99 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
     .where(eq(players.user_id, userId))
 
   const playerSessionIds = playerRecords.map(p => p.session_id)
-  
+
   // Get those sessions if not already owned
   let joinedSessions: GameSession[] = []
   if (playerSessionIds.length > 0) {
     const allJoinedSessions = await db.select().from(gameSessions)
       .where(sql`${gameSessions.id} = ANY(${playerSessionIds})`)
-    
+
     // Filter out ones we already own
     const ownedIds = new Set(ownedSessions.map(s => s.id))
     joinedSessions = allJoinedSessions.filter(s => !ownedIds.has(s.id))
   }
 
-  return [...ownedSessions, ...joinedSessions]
+  // Combine, dedupe (ownedIds guard above), then sort by updated_at desc,
+  // falling back to created_at for rows where updated_at is null.
+  const combined = [...ownedSessions, ...joinedSessions]
+  combined.sort((a, b) => {
+    const aTime = (a.updated_at ?? a.created_at).getTime()
+    const bTime = (b.updated_at ?? b.created_at).getTime()
+    return bTime - aTime
+  })
+
+  return combined
+}
+
+// Leave or delete a game session.
+// - Owner: hard-deletes the entire game and all child rows inside a transaction.
+// - Non-owner player: abandons by removing only their own inventory + player row.
+// - Neither: throws an access error.
+export async function leaveGameSession(
+  session_id: string
+): Promise<{ deleted: true } | { abandoned: true }> {
+  const sessionIdParsed = z.string().uuid().parse(session_id)
+  const userId = await getUserId()
+
+  // Load the session
+  const [session] = await db.select().from(gameSessions)
+    .where(eq(gameSessions.id, sessionIdParsed))
+
+  if (!session) {
+    throw new Error("Game session not found")
+  }
+
+  if (session.owner_user_id === userId) {
+    // --- Owner path: delete the entire game ---
+    await db.transaction(async (tx) => {
+      // (a) Collect all player ids for this session first (needed for inventory delete)
+      const sessionPlayers = await tx.select({ id: players.id })
+        .from(players)
+        .where(eq(players.session_id, sessionIdParsed))
+
+      const playerIds = sessionPlayers.map(p => p.id)
+
+      // (b) Delete inventory rows for those players (guard against empty array)
+      if (playerIds.length > 0) {
+        await tx.delete(inventory).where(inArray(inventory.player_id, playerIds))
+      }
+
+      // (c) Delete players
+      await tx.delete(players).where(eq(players.session_id, sessionIdParsed))
+
+      // (d) Delete all other child tables keyed by session_id
+      await tx.delete(gameEvents).where(eq(gameEvents.session_id, sessionIdParsed))
+      await tx.delete(aiAuditLog).where(eq(aiAuditLog.session_id, sessionIdParsed))
+      await tx.delete(gameEngineOutputs).where(eq(gameEngineOutputs.session_id, sessionIdParsed))
+      await tx.delete(sessionInvites).where(eq(sessionInvites.session_id, sessionIdParsed))
+
+      // (e) Finally delete the session itself
+      await tx.delete(gameSessions).where(eq(gameSessions.id, sessionIdParsed))
+    })
+
+    revalidatePath("/")
+    return { deleted: true } as const
+  }
+
+  // --- Non-owner path: check if caller has a player row ---
+  const [callerPlayer] = await db.select().from(players)
+    .where(and(
+      eq(players.session_id, sessionIdParsed),
+      eq(players.user_id, userId)
+    ))
+
+  if (!callerPlayer) {
+    throw new Error("You don't have access to this game session")
+  }
+
+  // Abandon: delete only this player's inventory + player row
+  await db.transaction(async (tx) => {
+    await tx.delete(inventory).where(eq(inventory.player_id, callerPlayer.id))
+    await tx.delete(players).where(eq(players.id, callerPlayer.id))
+  })
+
+  revalidatePath("/")
+  return { abandoned: true } as const
 }
 
 // Get a single game session

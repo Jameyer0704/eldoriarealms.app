@@ -7,9 +7,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty } from "@/app/actions/game-actions"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, leaveGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen } from "lucide-react"
+import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -27,6 +38,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const [activeTab, setActiveTab] = useState<"solo" | "multiplayer">("solo")
   const [inviteCode, setInviteCode] = useState("")
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const handleSinglePlayer = async () => {
     if (!playerName.trim()) return
@@ -90,6 +102,18 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
     setTimeout(() => setCopiedInvite(null), 2000)
   }
 
+  const handleLeaveGame = async (gameId: string) => {
+    setDeletingId(gameId)
+    try {
+      await leaveGameSession(gameId)
+      setSessions(prev => prev.filter(s => s.id !== gameId))
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Failed to remove game")
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   // Filter sessions
   const myActiveGames = sessions.filter(s => s.status === "playing" || s.status === "paused")
 
@@ -149,7 +173,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
               </div>
             </CardHeader>
             <CardContent className="px-4 pb-3 pt-0 space-y-2">
-              {myActiveGames.slice(0, 3).map((game) => (
+              {myActiveGames.map((game) => (
                 <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-accent/20 bg-accent/5 gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <Shield className="size-4 text-accent shrink-0" />
@@ -164,6 +188,38 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                     <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-7">
                       {copiedInvite === game.id ? <Check className="size-3.5 text-green-500" /> : <Link2 className="size-3.5" />}
                     </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          disabled={deletingId === game.id}
+                        >
+                          {deletingId === game.id
+                            ? <RefreshCw className="size-3.5 animate-spin" />
+                            : <Trash2 className="size-3.5" />
+                          }
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete this adventure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This permanently deletes the game and its history. This can&apos;t be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => handleLeaveGame(game.id)}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                     <Button size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs">
                       Play
                     </Button>
