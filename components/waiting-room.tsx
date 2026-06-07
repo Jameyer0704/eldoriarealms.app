@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import type { GameSession, Player } from "@/lib/types"
 import { startGame } from "@/app/actions/game-actions"
 import { Users, PlayCircle, Copy, Check } from "lucide-react"
+import { toast } from "sonner"
 
 interface WaitingRoomProps {
   session: GameSession
@@ -39,6 +40,7 @@ export function WaitingRoom({
       router.refresh()
     } catch (error) {
       console.error("Failed to start game:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to start game — please try again")
       setIsStarting(false)
     }
   }
@@ -94,6 +96,7 @@ export function WaitingRoom({
                   variant="outline"
                   onClick={handleCopyInvite}
                   className="shrink-0"
+                  aria-label="Copy invite link"
                 >
                   {copied ? (
                     <Check className="size-4 text-green-500" />

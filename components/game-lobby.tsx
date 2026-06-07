@@ -21,6 +21,7 @@ import {
 import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, leaveGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
 import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -74,7 +75,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
       await joinGameSessionEmpty(inviteCode.trim())
       router.push(`/game/${inviteCode.trim()}`)
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to join game")
+      toast.error(error instanceof Error ? error.message : "Failed to join game")
       setJoiningSessionId(null)
     }
   }
@@ -107,8 +108,9 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
     try {
       await leaveGameSession(gameId)
       setSessions(prev => prev.filter(s => s.id !== gameId))
+      toast.success("Adventure deleted")
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to remove game")
+      toast.error(error instanceof Error ? error.message : "Failed to remove game")
     } finally {
       setDeletingId(null)
     }
@@ -167,7 +169,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                   <History className="size-4 text-accent" />
                   Continue Playing
                 </CardTitle>
-                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-7">
+                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-7" aria-label="Refresh game list">
                   <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
                 </Button>
               </div>
@@ -185,7 +187,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-7">
+                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-7" aria-label="Copy invite link">
                       {copiedInvite === game.id ? <Check className="size-3.5 text-green-500" /> : <Link2 className="size-3.5" />}
                     </Button>
                     <AlertDialog>
@@ -195,6 +197,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                           size="icon"
                           className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10"
                           disabled={deletingId === game.id}
+                          aria-label="Delete adventure"
                         >
                           {deletingId === game.id
                             ? <RefreshCw className="size-3.5 animate-spin" />
@@ -232,14 +235,16 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
         {/* Player Name */}
         <div className="space-y-2">
-          <label className="text-sm font-medium">Your Name</label>
+          <label htmlFor="lobby-player-name" className="text-sm font-medium">Your Name</label>
           <Input
+            id="lobby-player-name"
             placeholder="Enter your name..."
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && playerName.trim() && handleSinglePlayer()}
             disabled={isCreating}
             className="h-11"
+            autoComplete="off"
           />
         </div>
 
@@ -299,10 +304,12 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                 </div>
                 <div className="flex gap-2">
                   <Input
+                    aria-label="Invite code"
                     placeholder="Paste invite code..."
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
                     className="flex-1 h-10"
+                    autoComplete="off"
                   />
                   <Button 
                     onClick={handleJoinWithCode} 
@@ -324,6 +331,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                 </div>
                 <div className="space-y-3">
                   <Input
+                    aria-label="Campaign name"
                     placeholder="Campaign name..."
                     value={newGameName}
                     onChange={(e) => setNewGameName(e.target.value)}

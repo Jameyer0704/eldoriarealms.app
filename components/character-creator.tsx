@@ -22,6 +22,7 @@ import {
 import { createCharacter } from "@/app/actions/character-actions"
 import { performAbilityScoreRolls } from "@/app/actions/dice-actions"
 import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2, Zap, UserPlus } from "lucide-react"
+import { toast } from "sonner"
 
 // ---------------------------------------------------------------------------
 // Quick-Start preset heroes
@@ -347,6 +348,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
       onComplete(preset.label)
     } catch (error) {
       console.error("Failed to apply quick-start preset:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to create hero — please try again")
       setIsCreating(false)
     }
   }
@@ -366,6 +368,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
       setPointsRemaining(0)
     } catch (error) {
       console.error("Failed to roll stats:", error)
+      toast.error("Could not roll stats — please try again")
     } finally {
       setIsRollingStats(false)
     }
@@ -406,6 +409,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
       onComplete(characterName)
     } catch (error) {
       console.error("Failed to create character:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to create character — please try again")
       setIsCreating(false)
     }
   }
@@ -439,12 +443,12 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   // -------------------------------------------------------------------------
   if (mode === "choose") {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+      <div className="min-h-dvh bg-gradient-to-b from-background to-muted/30 py-6 sm:py-8">
         <div className="container px-4 mx-auto max-w-lg">
-          <div className="mb-8 text-center">
+          <div className="mb-6 sm:mb-8 text-center">
             <div className="flex justify-center items-center gap-3 mb-4">
-              <Sparkles className="w-10 h-10 text-amber-500" />
-              <h1 className="text-4xl font-bold">Your Hero Awaits</h1>
+              <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-amber-500" />
+              <h1 className="text-3xl sm:text-4xl font-bold">Your Hero Awaits</h1>
             </div>
             <p className="text-muted-foreground">How would you like to begin your adventure?</p>
           </div>
@@ -488,7 +492,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   // -------------------------------------------------------------------------
   if (mode === "quick-start") {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+      <div className="min-h-dvh bg-gradient-to-b from-background to-muted/30 py-6 sm:py-8">
         <div className="container px-4 mx-auto max-w-2xl">
           <div className="mb-6 text-center">
             <div className="flex justify-center items-center gap-3 mb-4">
@@ -561,13 +565,13 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   // Mode: manual multi-step creation (existing flow)
   // -------------------------------------------------------------------------
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+    <div className="min-h-dvh bg-gradient-to-b from-background to-muted/30 py-6 sm:py-8">
       <div className="container px-4 mx-auto max-w-4xl">
         {/* Header */}
-        <div className="mb-8 text-center">
+        <div className="mb-6 sm:mb-8 text-center">
           <div className="flex justify-center items-center gap-3 mb-4">
-            <Sparkles className="w-10 h-10 text-amber-500" />
-            <h1 className="text-4xl font-bold">Create Your Hero</h1>
+            <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-amber-500" />
+            <h1 className="text-3xl sm:text-4xl font-bold">Create Your Hero</h1>
           </div>
           <p className="text-muted-foreground">
             Step {step} of {isSpellcaster ? 6 : 5}
@@ -594,12 +598,16 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
               <CardDescription>Choose a name that will echo through the ages</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <Label htmlFor="character-name" className="sr-only">Character name</Label>
               <Input
+                id="character-name"
                 placeholder="Enter your character's name..."
                 value={characterName}
                 onChange={(e) => setCharacterName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && characterName.trim() && setStep(2)}
                 className="text-lg h-12"
                 autoFocus
+                autoComplete="off"
               />
             </CardContent>
           </Card>
@@ -618,7 +626,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                   <button
                     key={race}
                     onClick={() => setSelectedRace(race)}
-                    className={`p-4 rounded-lg border text-left transition-all ${
+                    className={`p-4 min-h-[56px] rounded-lg border text-left transition-all ${
                       selectedRace === race
                         ? "border-primary bg-primary/10 ring-2 ring-primary"
                         : "border-border hover:border-primary/50 hover:bg-muted/50"
@@ -663,7 +671,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                       setSelectedClass(charClass)
                       setSelectedSpells([]) // Reset spells when class changes
                     }}
-                    className={`p-4 rounded-lg border text-left transition-all ${
+                    className={`p-4 min-h-[56px] rounded-lg border text-left transition-all ${
                       selectedClass === charClass
                         ? "border-primary bg-primary/10 ring-2 ring-primary"
                         : "border-border hover:border-primary/50 hover:bg-muted/50"
@@ -721,13 +729,13 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
             <CardContent className="space-y-6">
               <div>
                 <Label className="text-base mb-3 block">Background</Label>
-                <div className="grid gap-2 grid-cols-3 md:grid-cols-4">
+                <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
                   {CHARACTER_BACKGROUNDS.map((bg) => (
                     <Button
                       key={bg}
                       variant={selectedBackground === bg ? "default" : "outline"}
                       onClick={() => setSelectedBackground(bg)}
-                      className="h-auto py-2"
+                      className="h-auto min-h-[40px] py-2"
                       size="sm"
                     >
                       {bg}
@@ -744,7 +752,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                       key={alignment}
                       variant={selectedAlignment === alignment ? "default" : "outline"}
                       onClick={() => setSelectedAlignment(alignment)}
-                      className="h-auto py-2"
+                      className="h-auto min-h-[40px] py-2 text-xs sm:text-sm"
                       size="sm"
                     >
                       {alignment}
