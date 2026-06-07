@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Cinzel, Crimson_Text } from "next/font/google"
+import { Toaster } from "sonner"
 import "./globals.css"
 
 const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel" })
@@ -44,6 +45,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {children}
         <Analytics />
+        <Toaster richColors position="top-center" theme="dark" />
       </body>
     </html>
   )

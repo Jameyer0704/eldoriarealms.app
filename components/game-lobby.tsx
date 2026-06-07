@@ -7,9 +7,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty } from "@/app/actions/game-actions"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, leaveGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
-import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen } from "lucide-react"
+import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -27,6 +39,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const [activeTab, setActiveTab] = useState<"solo" | "multiplayer">("solo")
   const [inviteCode, setInviteCode] = useState("")
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const handleSinglePlayer = async () => {
     if (!playerName.trim()) return
@@ -62,7 +75,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
       await joinGameSessionEmpty(inviteCode.trim())
       router.push(`/game/${inviteCode.trim()}`)
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to join game")
+      toast.error(error instanceof Error ? error.message : "Failed to join game")
       setJoiningSessionId(null)
     }
   }
@@ -88,6 +101,19 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
     navigator.clipboard.writeText(link)
     setCopiedInvite(sessionId)
     setTimeout(() => setCopiedInvite(null), 2000)
+  }
+
+  const handleLeaveGame = async (gameId: string) => {
+    setDeletingId(gameId)
+    try {
+      await leaveGameSession(gameId)
+      setSessions(prev => prev.filter(s => s.id !== gameId))
+      toast.success("Adventure deleted")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to remove game")
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   // Filter sessions
@@ -143,13 +169,13 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                   <History className="size-4 text-accent" />
                   Continue Playing
                 </CardTitle>
-                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-7">
+                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-7" aria-label="Refresh game list">
                   <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="px-4 pb-3 pt-0 space-y-2">
-              {myActiveGames.slice(0, 3).map((game) => (
+              {myActiveGames.map((game) => (
                 <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-accent/20 bg-accent/5 gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <Shield className="size-4 text-accent shrink-0" />
@@ -161,9 +187,42 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-7">
+                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-7" aria-label="Copy invite link">
                       {copiedInvite === game.id ? <Check className="size-3.5 text-green-500" /> : <Link2 className="size-3.5" />}
                     </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          disabled={deletingId === game.id}
+                          aria-label="Delete adventure"
+                        >
+                          {deletingId === game.id
+                            ? <RefreshCw className="size-3.5 animate-spin" />
+                            : <Trash2 className="size-3.5" />
+                          }
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete this adventure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This permanently deletes the game and its history. This can&apos;t be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => handleLeaveGame(game.id)}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                     <Button size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs">
                       Play
                     </Button>
@@ -176,14 +235,16 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
         {/* Player Name */}
         <div className="space-y-2">
-          <label className="text-sm font-medium">Your Name</label>
+          <label htmlFor="lobby-player-name" className="text-sm font-medium">Your Name</label>
           <Input
+            id="lobby-player-name"
             placeholder="Enter your name..."
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && playerName.trim() && handleSinglePlayer()}
             disabled={isCreating}
             className="h-11"
+            autoComplete="off"
           />
         </div>
 
@@ -243,10 +304,12 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                 </div>
                 <div className="flex gap-2">
                   <Input
+                    aria-label="Invite code"
                     placeholder="Paste invite code..."
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
                     className="flex-1 h-10"
+                    autoComplete="off"
                   />
                   <Button 
                     onClick={handleJoinWithCode} 
@@ -268,6 +331,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                 </div>
                 <div className="space-y-3">
                   <Input
+                    aria-label="Campaign name"
                     placeholder="Campaign name..."
                     value={newGameName}
                     onChange={(e) => setNewGameName(e.target.value)}
