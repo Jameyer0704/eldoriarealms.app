@@ -152,14 +152,17 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
           })}
 
           {isLoading && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10 animate-pulse">
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10">
               <div className="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
                 <Sparkles className="size-3.5 text-primary animate-spin" />
               </div>
               <div className="flex-1 space-y-2 pt-1">
-                <div className="h-3.5 bg-primary/10 rounded-full w-3/4" />
-                <div className="h-3.5 bg-primary/10 rounded-full w-full" />
-                <div className="h-3.5 bg-primary/10 rounded-full w-2/3" />
+                <p className="text-xs text-primary font-display tracking-wide animate-pulse">
+                  The Dungeon Master is weaving your tale…
+                </p>
+                <div className="h-3 bg-primary/10 rounded-full w-full animate-pulse" />
+                <div className="h-3 bg-primary/10 rounded-full w-4/5 animate-pulse" />
+                <div className="h-3 bg-primary/10 rounded-full w-2/3 animate-pulse" />
               </div>
             </div>
           )}
@@ -342,7 +345,7 @@ function DiceRollDisplay({ roll }: { roll: DiceRoll }) {
 }
 
 function formatNarration(text: string): ReactNode {
-  // Split on double newlines for paragraphs
+  // Split on double (or more) newlines for paragraph breaks
   const paragraphs = text.split(/\n{2,}/)
 
   return (
@@ -361,29 +364,39 @@ function formatNarration(text: string): ReactNode {
           )
         }
 
-        // Format inline: **bold**, *italic*, "dialogue"
-        const parts = paragraph.split(/(\*\*[^*]+\*\*|\*[^*]+\*|"[^"]+")/)
-        const formatted = parts.map((part, j) => {
-          if (part.startsWith("**") && part.endsWith("**")) {
-            return <strong key={j} className="text-primary font-semibold">{part.slice(2, -2)}</strong>
-          }
-          if (part.startsWith("*") && part.endsWith("*")) {
-            return <em key={j} className="text-muted-foreground italic">{part.slice(1, -1)}</em>
-          }
-          if (part.startsWith('"') && part.endsWith('"')) {
-            return <span key={j} className="text-primary/90 font-medium">{part}</span>
-          }
-          return part
-        })
+        // Handle single-newline line breaks within a paragraph (lists, verse, etc.)
+        const lines = paragraph.split(/\n/)
 
         return (
           <p key={i} className="text-foreground leading-[1.75]">
-            {formatted}
+            {lines.map((line, li) => (
+              <span key={li}>
+                {li > 0 && <br />}
+                {formatInline(line)}
+              </span>
+            ))}
           </p>
         )
       })}
     </div>
   )
+}
+
+/** Format inline markdown within a single line of text. */
+function formatInline(text: string): ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|"[^"]+")/)
+  return parts.map((part, j) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={j} className="text-primary font-semibold">{part.slice(2, -2)}</strong>
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <em key={j} className="text-muted-foreground italic">{part.slice(1, -1)}</em>
+    }
+    if (part.startsWith('"') && part.endsWith('"')) {
+      return <span key={j} className="text-primary/90 font-medium">{part}</span>
+    }
+    return part
+  })
 }
 
 function formatTime(dateString: string): string {

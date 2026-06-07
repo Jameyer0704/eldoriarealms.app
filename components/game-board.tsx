@@ -45,6 +45,7 @@ import { WorldMap } from "@/components/world-map"
 import { Spellbook } from "@/components/spellbook"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
 import {
@@ -191,6 +192,7 @@ function MobileDrawerContent({
                 size="sm"
                 onClick={() => { setRightPanelContent("map"); setMobileDrawerOpen(false) }}
                 className="flex-col h-auto py-3 gap-1"
+                aria-label="Open world map"
               >
                 <Map className="size-5" />
                 <span className="text-[11px]">Map</span>
@@ -201,6 +203,7 @@ function MobileDrawerContent({
                 onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
                 className="flex-col h-auto py-3 gap-1"
                 disabled={playerSpells.length === 0}
+                aria-label="Open spellbook"
               >
                 <BookOpen className="size-5" />
                 <span className="text-[11px]">Spells</span>
@@ -210,6 +213,7 @@ function MobileDrawerContent({
                 size="sm"
                 onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
                 className={cn("flex-col h-auto py-3 gap-1", isWaitingForRoll && "animate-pulse")}
+                aria-label={isWaitingForRoll ? "Roll required — open dice roller" : "Open dice roller"}
               >
                 <Dice6 className="size-5" />
                 <span className="text-[11px]">Dice</span>
@@ -613,6 +617,7 @@ export function GameBoard({
                 size="icon"
                 onClick={() => setLeftSidebarOpen(false)}
                 className="size-7"
+                aria-label="Collapse sidebar"
               >
                 <ChevronLeft className="size-4" />
               </Button>
@@ -641,6 +646,8 @@ export function GameBoard({
                         pulse && "animate-pulse border-destructive",
                       )}
                       disabled={disabled}
+                      aria-label={`Open ${label}`}
+                      aria-pressed={rightPanelContent === key}
                     >
                       <Icon className="size-4" />
                       <span className="text-[10px]">{label}</span>
@@ -691,6 +698,7 @@ export function GameBoard({
                 size="icon"
                 onClick={() => setLeftSidebarOpen(true)}
                 className="hidden md:flex size-8"
+                aria-label="Open sidebar"
               >
                 <Menu className="size-4" />
               </Button>
@@ -701,6 +709,7 @@ export function GameBoard({
               size="icon"
               onClick={() => setMobileDrawerOpen(true)}
               className="flex md:hidden size-8"
+              aria-label="Open character panel"
             >
               <Menu className="size-4" />
             </Button>
@@ -780,7 +789,7 @@ export function GameBoard({
           <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2 shrink-0">
             <AlertCircle className="size-4 text-destructive shrink-0" />
             <span className="text-xs text-destructive flex-1">{error}</span>
-            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-6 shrink-0">
+            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-6 shrink-0" aria-label="Dismiss error">
               <X className="size-3" />
             </Button>
           </div>
@@ -803,13 +812,38 @@ export function GameBoard({
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
               {isInitializing ? (
-                <div className="flex flex-col items-center justify-center h-full gap-3 p-6">
-                  <div className="relative">
-                    <Loader2 className="size-10 animate-spin text-primary" />
-                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-4 text-primary/70" />
+                <div className="p-4 space-y-4">
+                  {/* DM header skeleton */}
+                  <div className="flex items-center gap-3 p-4 rounded-xl border border-primary/20 bg-primary/5">
+                    <Skeleton className="size-8 rounded-full shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-3 w-24 rounded-full" />
+                      <Skeleton className="h-3.5 w-full rounded-full" />
+                      <Skeleton className="h-3.5 w-5/6 rounded-full" />
+                      <Skeleton className="h-3.5 w-3/4 rounded-full" />
+                    </div>
                   </div>
-                  <p className="font-display text-lg text-foreground">Preparing your adventure...</p>
-                  <p className="text-sm text-muted-foreground">Creating a unique world</p>
+                  {/* Player action skeleton */}
+                  <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-chart-5/20 bg-chart-5/5">
+                    <Skeleton className="size-6 rounded-full shrink-0" />
+                    <Skeleton className="h-3 flex-1 rounded-full" />
+                  </div>
+                  {/* Second narration skeleton */}
+                  <div className="flex items-center gap-3 p-4 rounded-xl border border-primary/20 bg-primary/5">
+                    <Skeleton className="size-8 rounded-full shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-3 w-24 rounded-full" />
+                      <Skeleton className="h-3.5 w-full rounded-full" />
+                      <Skeleton className="h-3.5 w-4/5 rounded-full" />
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center gap-2 pt-2">
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="size-4 animate-spin text-primary" />
+                      <p className="font-display text-sm text-primary">The Dungeon Master is setting the stage…</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Your unique world is being created</p>
+                  </div>
                 </div>
               ) : (
                 <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} />
@@ -843,12 +877,14 @@ export function GameBoard({
               }}
               disabled={isSending || isInitializing || isWaitingForRoll}
               className="flex-1 bg-input border-border text-base"
+              aria-label="Player action"
             />
             <Button
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
               size="icon"
               className="shrink-0"
+              aria-label="Send action"
             >
               {isSending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             </Button>
@@ -879,6 +915,7 @@ export function GameBoard({
               size="icon"
               onClick={() => setRightPanelContent(null)}
               className="size-7"
+              aria-label="Close panel"
             >
               <X className="size-4" />
             </Button>
@@ -962,7 +999,7 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="size-7">
+            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="size-7" aria-label="Close panel">
               <X className="size-4" />
             </Button>
           </div>
