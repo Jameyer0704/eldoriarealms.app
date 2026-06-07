@@ -103,4 +103,57 @@ describe("parseDMResponse", () => {
     expect(result.newLocation).toBeUndefined()
     expect(result.diceRollRequested).toBeUndefined()
   })
+
+  // ── Multiple tags of the same type accumulate ────────────────────────────
+
+  it("accumulates multiple XP_GAINED tags in a single response", () => {
+    const input = "You defeat the goblin. [XP_GAINED: 30] You find a hidden cache. [XP_GAINED: 20]"
+    const result = parseDMResponse(input)
+    expect(result.xpGained).toBe(50)
+    expect(result.narration).not.toContain("[XP_GAINED")
+  })
+
+  it("accumulates multiple GOLD_GAINED tags in a single response", () => {
+    const input = "The merchant pays you. [GOLD_GAINED: 10] The guard tips you. [GOLD_GAINED: 5]"
+    const result = parseDMResponse(input)
+    expect(result.goldGained).toBe(15)
+    expect(result.narration).not.toContain("[GOLD_GAINED")
+  })
+
+  it("accumulates multiple DAMAGE tags in a single response", () => {
+    const input = "The orc hits. [DAMAGE: 5] The arrow finds you. [DAMAGE: 3]"
+    const result = parseDMResponse(input)
+    expect(result.damageTaken).toBe(8)
+  })
+
+  // ── Mixed tags in one response ───────────────────────────────────────────
+
+  it("handles multiple different tag types in one response", () => {
+    const input = "You defeat the troll and earn glory. [XP_GAINED: 100] [GOLD_GAINED: 25] [ITEM_GAINED: Iron Shield, type:armor, value:20] [LOCATION: Stormhaven]"
+    const result = parseDMResponse(input)
+    expect(result.xpGained).toBe(100)
+    expect(result.goldGained).toBe(25)
+    expect(result.itemsGained).toHaveLength(1)
+    expect(result.itemsGained[0].name).toBe("Iron Shield")
+    expect(result.newLocation).toBe("Stormhaven")
+    expect(result.narration).not.toContain("[XP_GAINED")
+    expect(result.narration).not.toContain("[GOLD_GAINED")
+    expect(result.narration).not.toContain("[ITEM_GAINED")
+    expect(result.narration).not.toContain("[LOCATION")
+    expect(result.narration).toContain("You defeat the troll")
+  })
+
+  // ── 🎲 ROLL line remains in narration (not stripped) ─────────────────────
+  // parseDMResponse only strips [TAG] brackets; the roll line is intentionally
+  // left in narration so UI components can detect it.
+
+  it("leaves the 🎲 ROLL line in narration (only TAG brackets are stripped)", () => {
+    const rollLine = "🎲 ROLL: d20+3 for Deception Check (DC 14)"
+    const input = `The guard blocks your path.\n${rollLine}`
+    const result = parseDMResponse(input)
+    // diceRollRequested should be populated
+    expect(result.diceRollRequested).not.toBeUndefined()
+    // The roll line stays in narration since the parser only removes [TAG] patterns
+    expect(result.narration).toContain(rollLine)
+  })
 })

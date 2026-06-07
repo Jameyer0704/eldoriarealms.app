@@ -13,6 +13,7 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
 import { getModel, getMatureModel } from "@/lib/ai/provider"
 import { parseDMResponse } from "@/lib/game/response-parser"
+import { logger } from "@/lib/logger"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -175,7 +176,8 @@ async function callDungeonMasterAI(
       if (p.spells) {
         try {
           spellList = typeof p.spells === "string" ? JSON.parse(p.spells) : p.spells as string[]
-        } catch {
+        } catch (err) {
+          logger.warn("spell_list_parse_failed", { playerId: p.id, err: String(err) })
           spellList = []
         }
       }
@@ -388,6 +390,7 @@ ${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll
 
     return text
   } catch (err) {
+    logger.error("dm_unavailable", { sessionId: session_id, err: String(err) })
     throw new Error("DM_UNAVAILABLE")
   }
 }
@@ -436,9 +439,14 @@ export async function sendPlayerAction(
   let rawNarration: string
   try {
     rawNarration = await callDungeonMasterAI(session_id, player.id, action, nsfwMode)
-  } catch {
+  } catch (err) {
     // AI is unavailable — record a system message so the player sees feedback,
     // preserve the player_action event already written, then signal retry.
+    logger.error("send_player_action_dm_unavailable", {
+      sessionId: session_id,
+      playerId: player.id,
+      err: String(err),
+    })
     await addGameEvent(
       session_id,
       "system",
@@ -589,7 +597,8 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   if (firstPlayer.spells) {
     try {
       spellList = typeof firstPlayer.spells === "string" ? JSON.parse(firstPlayer.spells) : firstPlayer.spells as string[]
-    } catch {
+    } catch (err) {
+      logger.warn("story_init_spell_list_parse_failed", { playerId: firstPlayer.id, err: String(err) })
       spellList = []
     }
   }
@@ -613,8 +622,13 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
 
 Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`,
     )
-  } catch {
+  } catch (err) {
     // AI unavailable at startup — use a static opening so the game is never empty
+    logger.error("story_init_dm_unavailable", {
+      sessionId: session_id,
+      playerId: firstPlayer.id,
+      err: String(err),
+    })
     narration = FALLBACK_OPENING
   }
 
