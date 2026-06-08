@@ -31,7 +31,12 @@ interface GameLobbyProps {
 export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
-  const [playerName, setPlayerName] = useState("")
+  const [playerName, setPlayerName] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("eldoria_player_name") ?? ""
+    }
+    return ""
+  })
   const [newGameName, setNewGameName] = useState("")
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
@@ -41,8 +46,15 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  const persistPlayerName = () => {
+    if (playerName.trim()) {
+      localStorage.setItem("eldoria_player_name", playerName.trim())
+    }
+  }
+
   const handleSinglePlayer = async () => {
     if (!playerName.trim()) return
+    persistPlayerName()
     setIsCreating(true)
     try {
       // Creates session + empty player row; game page will show CharacterCreator
@@ -56,6 +68,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
   const handleCreateGame = async () => {
     if (!newGameName.trim() || !playerName.trim()) return
+    persistPlayerName()
     setIsCreating(true)
     try {
       // Creates session + empty player row; game page will show CharacterCreator
@@ -69,6 +82,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
   const handleJoinWithCode = async () => {
     if (!inviteCode.trim() || !playerName.trim()) return
+    persistPlayerName()
     setJoiningSessionId("invite")
     try {
       // Creates an empty player row; game page will show CharacterCreator

@@ -286,6 +286,8 @@ export function GameBoard({
   const [enemies, setEnemies] = useState<Enemy[]>([])
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
+  // Current location for WorldMap — initialized from player data, updated on travel
+  const [currentLocation, setCurrentLocation] = useState(initialPlayer.location ?? "Rivervale")
 
   // Refs
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -397,7 +399,10 @@ export function GameBoard({
           : getGameEvents(initialSession.id),
         getPlayerInventory(initialSession.id),
       ])
-      if (updatedPlayer) setCurrentPlayer(updatedPlayer)
+      if (updatedPlayer) {
+        setCurrentPlayer(updatedPlayer)
+        if (updatedPlayer.location) setCurrentLocation(updatedPlayer.location)
+      }
       setAllPlayers(updatedPlayers)
       setEvents((existingEvents) => {
         const mergedEvents = eventCursorRef.current
@@ -504,13 +509,15 @@ export function GameBoard({
         setRightPanelContent("dice")
         return
       }
-      const action = actionText || playerAction
-      if (!action.trim() || isSending) return
+      // Capture the action text BEFORE clearing the input
+      const action = (actionText || playerAction).trim()
+      if (!action || isSending) return
       setIsSending(true)
       setError(null)
+      // Clear input only now — after we've captured the action
+      setPlayerAction("")
       try {
         await sendPlayerAction(initialSession.id, action, nsfwMode)
-        setPlayerAction("")
         await loadGameData()
       } catch (err) {
         if (err instanceof Error && err.message === "CHARACTER_DEATH") {
@@ -518,7 +525,13 @@ export function GameBoard({
           setTimeout(() => { window.location.href = "/" }, 3000)
           return
         }
-        setError(err instanceof Error ? err.message : "Failed to send action")
+        // Non-fatal DM error: restore the input so the player can retry
+        setPlayerAction(action)
+        if (err instanceof Error && err.message === "DM_UNAVAILABLE") {
+          setError("The Dungeon Master is catching their breath — tap Send to try again.")
+        } else {
+          setError("Something went wrong. Tap Send to try again.")
+        }
       } finally {
         setIsSending(false)
       }
@@ -541,11 +554,27 @@ export function GameBoard({
   }, [initialSession.id])
 
   const handleTravel = (locationName: string) => {
+    setCurrentLocation(locationName)
     handleSendAction(`I travel to ${locationName}`)
     setRightPanelContent(null)
   }
 
-  const playerSpells: string[] = []
+  // Derive player spells from currentPlayer.spells (JSONB: string[] or stringified string[])
+  const playerSpells: string[] = (() => {
+    const raw = currentPlayer.spells
+    if (!raw) return []
+    if (Array.isArray(raw)) return raw as string[]
+    if (typeof raw === "string") {
+      try {
+        const parsed = JSON.parse(raw)
+        return Array.isArray(parsed) ? parsed as string[] : []
+      } catch {
+        return []
+      }
+    }
+    return []
+  })()
+
   const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
   const effectiveAC = effectiveArmorClass(currentPlayer.armor_class, inventory)
 
@@ -846,7 +875,7 @@ export function GameBoard({
                   </div>
                 </div>
               ) : (
-                <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} />
+                <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} enableImages={gameSettings.enableImages} />
               )}
             </CardContent>
           </Card>
@@ -931,7 +960,7 @@ export function GameBoard({
           )}
           {rightPanelContent === "map" && (
             <WorldMap
-              currentLocation="Rivervale"
+              currentLocation={currentLocation}
               onLocationSelect={handleTravel}
               onClose={() => setRightPanelContent(null)}
             />
@@ -1014,7 +1043,7 @@ export function GameBoard({
             )}
             {rightPanelContent === "map" && (
               <WorldMap
-                currentLocation="Rivervale"
+                currentLocation={currentLocation}
                 onLocationSelect={handleTravel}
                 onClose={() => setRightPanelContent(null)}
               />
