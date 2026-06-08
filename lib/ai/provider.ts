@@ -36,8 +36,8 @@ export const MODELS = {
   
   // Vercel AI Gateway models (fallback)
   GATEWAY_GPT4_MINI: "openai/gpt-4.1-mini",
-  GATEWAY_GPT4: "openai/grok-4.1",
-  GATEWAY_CLAUDE: "anthropic/claude-opus-4.6",
+  GATEWAY_GPT4: "openai/gpt-4.1",
+  GATEWAY_CLAUDE: "anthropic/claude-sonnet-4",
 } as const
 
 // xAI API endpoints (per docs.x.ai)
@@ -62,6 +62,7 @@ export const XAI_TTS_VOICES = {
   LEO: "leo",    // Authoritative, strong
 } as const
 
+// note: unused
 // Helper to make direct xAI API calls with fallback
 export async function callXAIWithFallback<T>(
   xaiCall: () => Promise<T>,
