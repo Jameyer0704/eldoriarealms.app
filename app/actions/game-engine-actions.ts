@@ -11,7 +11,7 @@ import { WORLD_LOCATIONS } from "@/lib/types"
 import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
-import { getModel, getMatureModel } from "@/lib/ai/provider"
+import { getModel, getMatureModel, getGatewayModel, getGatewayMatureModel } from "@/lib/ai/provider"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, ITEM_CATALOG_SUMMARY, CANONICAL_CLASSES } from "@/lib/game/content"
@@ -435,22 +435,39 @@ Rules:
 `
 
   // Use Vercel AI Gateway for DM chats
-  // Mature mode uses Claude (handles adult content better), standard mode uses GPT-4.1-mini
+  // Primary: xAI direct (funded via integration_XAI_API_KEY). Fallback: the
+  // Vercel AI Gateway, used only if the direct call errors.
   const model = nsfwMode ? getMatureModel() : getModel(false)
+  const fallbackModel = nsfwMode ? getGatewayMatureModel() : getGatewayModel()
 
-  try {
-    const { text } = await generateText({
-      model,
-      system: systemPrompt,
-      prompt: `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
+  const userPrompt = `Player ${player.character_name} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
 
 "${action}"
 
-${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : player.is_dying ? "The player is DYING and unconscious. Request a death saving throw using 🎲 ROLL: d20+0 for Death Saving Throw (DC 10). Do not simulate rolls." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`,
-      maxOutputTokens: 1200,
-      abortSignal: AbortSignal.timeout(30000),
-    })
+${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : player.is_dying ? "The player is DYING and unconscious. Request a death saving throw using 🎲 ROLL: d20+0 for Death Saving Throw (DC 10). Do not simulate rolls." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`
 
+  try {
+    let text: string
+    try {
+      ;({ text } = await generateText({
+        model,
+        system: systemPrompt,
+        prompt: userPrompt,
+        maxOutputTokens: 1200,
+        abortSignal: AbortSignal.timeout(30000),
+      }))
+    } catch (primaryErr) {
+      // xAI direct failed — fall back to the gateway so a single provider
+      // hiccup doesn't take the DM down.
+      logger.warn("dm_primary_failed", { sessionId: session_id, err: String(primaryErr) })
+      ;({ text } = await generateText({
+        model: fallbackModel,
+        system: systemPrompt,
+        prompt: userPrompt,
+        maxOutputTokens: 1200,
+        abortSignal: AbortSignal.timeout(30000),
+      }))
+    }
     return text
   } catch (err) {
     logger.error("dm_unavailable", { sessionId: session_id, err: String(err) })
@@ -501,7 +518,7 @@ export async function sendPlayerAction(
     player_id: player.id,
     action_hash: createHash("sha256").update(a).digest("hex"),
     content_mode: nsfwMode ? "mature" : "standard",
-    model_name: nsfwMode ? getMatureModel() : getModel(false),
+    model_name: nsfwMode ? "grok-4" : "grok-3",
   })
 
   if (!isDiceResult) {
@@ -537,7 +554,7 @@ export async function sendPlayerAction(
     player_id: player.id,
     content_mode: nsfwMode ? "mature" : "standard",
     narration: rawNarration,
-    model_name: nsfwMode ? getMatureModel() : getModel(false),
+    model_name: nsfwMode ? "grok-4" : "grok-3",
   })
 
   // Add narration event with tags stripped so players never see [..] tokens
