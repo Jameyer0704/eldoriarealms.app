@@ -1,7 +1,7 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, inventory } from "@/lib/db/schema"
+import { players, inventory, gameSessions } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import type { Player, CharacterClass, CharacterRace, CharacterBackground, CharacterAlignment } from "@/lib/types"
 import { revalidatePath } from "next/cache"
@@ -247,11 +247,22 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
 
 // Get all players in a session
 export async function getSessionPlayers(session_id: string): Promise<Player[]> {
-  await getUserId() // Ensure user is authenticated
+  const userId = await getUserId()
 
   const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
     .orderBy(players.created_at)
+
+  // Access control: the caller must be a participant in — or the owner of — this
+  // session. Otherwise anyone who guesses a session id could enumerate its players.
+  const isParticipant = sessionPlayers.some((p) => p.user_id === userId)
+  if (!isParticipant) {
+    const [owned] = await db.select({ id: gameSessions.id }).from(gameSessions)
+      .where(and(eq(gameSessions.id, session_id), eq(gameSessions.owner_user_id, userId)))
+    if (!owned) {
+      throw new Error("You don't have access to this game session")
+    }
+  }
 
   return sessionPlayers as Player[]
 }
