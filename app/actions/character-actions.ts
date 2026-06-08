@@ -15,7 +15,6 @@ import {
 } from "@/lib/game/progression"
 import {
   CANONICAL_CLASSES,
-  CANONICAL_RACES,
   CANONICAL_BACKGROUNDS,
   getStartingLoadout,
   lookupCanonicalItem,

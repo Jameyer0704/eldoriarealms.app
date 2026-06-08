@@ -19,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Settings, Volume2, Image as ImageIcon, AlertTriangle, BookOpen, HelpCircle, MessageSquare, Dice6, Shield, Sparkles, Swords } from "lucide-react"
 import { useGameSettings } from "@/contexts/game-settings"
 import { RulesReferenceDialog } from "@/components/hud/rules-reference"

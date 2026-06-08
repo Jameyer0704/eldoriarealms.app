@@ -310,7 +310,6 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
                 .filter(([, max]) => (max ?? 0) > 0)
                 .sort(([a], [b]) => Number(a) - Number(b))
                 .map(([level, max]) => {
-                  const used = max - (spellSlots[level] ?? max)
                   return (
                     <div key={level} className="flex flex-col items-center gap-0.5 min-w-[28px]">
                       <span className="text-[9px] text-muted-foreground">L{level}</span>
