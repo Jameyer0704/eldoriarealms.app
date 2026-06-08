@@ -30,6 +30,12 @@ function toInventoryItem(row: typeof inventory.$inferSelect): InventoryItem {
     damage: row.damage ?? null,
     armor_bonus: row.armor_bonus ?? 0,
     is_equipped: row.is_equipped ?? false,
+    value_gp: row.value_gp ?? 0,
+    weight_lb: row.weight_lb ?? 0,
+    slot: row.slot ?? null,
+    rarity: row.rarity ?? null,
+    damage_type: row.damage_type ?? null,
+    properties: (row.properties as Record<string, unknown> | null) ?? null,
     created_at: row.created_at ? row.created_at.toISOString() : new Date().toISOString(),
   }
 }
