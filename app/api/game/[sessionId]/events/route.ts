@@ -3,9 +3,11 @@ import { players, gameSessions, gameEvents } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import { eq, and, gt } from "drizzle-orm"
 import { NextRequest } from "next/server"
+import { logger } from "@/lib/logger"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
+export const maxDuration = 60
 
 /**
  * Server-Sent Events endpoint for real-time game updates
@@ -41,6 +43,7 @@ export async function GET(
   // Create a readable stream for SSE
   const encoder = new TextEncoder()
   let intervalId: NodeJS.Timeout
+  let pingInterval: NodeJS.Timeout
   // Cursor by event timestamp (event ids are UUIDs, not sequential)
   let lastTimestamp = new Date(0)
 
@@ -110,7 +113,7 @@ export async function GET(
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(syncEvent)}\n\n`))
           }
         } catch (error) {
-          console.error("[SSE] Error checking for updates:", error)
+          logger.error("sse_error", { sessionId, err: String(error) })
         }
       }
 
@@ -121,7 +124,7 @@ export async function GET(
       intervalId = setInterval(checkForUpdates, 2000)
 
       // Send ping every 30 seconds to keep connection alive
-      const pingInterval = setInterval(() => {
+      pingInterval = setInterval(() => {
         const pingEvent: SseEvent = {
           type: "ping",
           data: null,
@@ -139,6 +142,7 @@ export async function GET(
     },
     cancel() {
       if (intervalId) clearInterval(intervalId)
+      if (pingInterval) clearInterval(pingInterval)
     },
   })
 
