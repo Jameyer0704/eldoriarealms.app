@@ -1,12 +1,26 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players } from "@/lib/db/schema"
+import { players, inventory } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import type { Player, CharacterClass, CharacterRace, CharacterBackground, CharacterAlignment } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { eq, and } from "drizzle-orm"
-import { armorClass, startingHitPoints } from "@/lib/game/progression"
+import {
+  startingHitPoints,
+  startingArmorClass,
+  racialAbilityBonuses,
+  spellSlotsForLevel1,
+  abilityModifier,
+} from "@/lib/game/progression"
+import {
+  CANONICAL_CLASSES,
+  CANONICAL_RACES,
+  CANONICAL_BACKGROUNDS,
+  getStartingLoadout,
+  lookupCanonicalItem,
+} from "@/lib/game/content"
+import type { CanonicalArmor } from "@/lib/game/content"
 
 interface CreateCharacterData {
   session_id: string
@@ -26,57 +40,219 @@ interface CreateCharacterData {
 
 export async function createCharacter(data: CreateCharacterData): Promise<Player> {
   const userId = await getUserId()
-  
+
   // Find the player record
   const [existingPlayer] = await db.select().from(players)
     .where(and(
       eq(players.session_id, data.session_id),
       eq(players.user_id, userId)
     ))
-  
+
   if (!existingPlayer) {
     throw new Error("Player not found in this session")
   }
 
-  // Calculate derived stats
-  const maxHp = startingHitPoints(data.constitution)
-  const calculatedArmorClass = armorClass(data.dexterity)
+  // ------------------------------------------------------------------
+  // 1. Racial ASI — apply BEFORE computing modifiers / HP / AC
+  // ------------------------------------------------------------------
+  const classKey = data.character_class.toLowerCase()
+  const raceKey = data.character_race.toLowerCase().replace(/[\s-]/g, "_")
+  const backgroundKey = (data.background ?? "folk_hero").toLowerCase().replace(/[\s-]/g, "_")
 
-  // Update the player with character data
+  const raceBonuses = racialAbilityBonuses(raceKey)
+
+  // Short-stat → full name mapping for applying bonuses
+  const shortToFull: Record<string, keyof typeof finalScores> = {
+    str: "strength",
+    dex: "dexterity",
+    con: "constitution",
+    int: "intelligence",
+    wis: "wisdom",
+    cha: "charisma",
+  }
+
+  const finalScores = {
+    strength:     data.strength,
+    dexterity:    data.dexterity,
+    constitution: data.constitution,
+    intelligence: data.intelligence,
+    wisdom:       data.wisdom,
+    charisma:     data.charisma,
+  }
+
+  for (const [short, amount] of Object.entries(raceBonuses)) {
+    const full = shortToFull[short]
+    if (full) finalScores[full] = Math.min(20, finalScores[full] + amount)
+  }
+
+  // ------------------------------------------------------------------
+  // 2. Hit points — use class hit die
+  // ------------------------------------------------------------------
+  const classDef = CANONICAL_CLASSES[classKey]
+  const hitDie = classDef?.hitDie ?? 8
+  const maxHp = startingHitPoints(finalScores.constitution, hitDie)
+
+  // ------------------------------------------------------------------
+  // 3. Starting equipment + gold
+  // ------------------------------------------------------------------
+  const loadout = getStartingLoadout(classKey)
+
+  // Derive equippedArmor and hasShield from loaded items for AC calculation
+  let equippedBodyArmor: { armorBonus: number; maxDexBonus?: number; category: string } | undefined
+  let hasShield = false
+
+  const inventoryRows = loadout.items.map((item) => {
+    // Enrich via canonical lookup
+    const canonical = lookupCanonicalItem(item.item_name)
+
+    let value_gp = 0
+    let weight_lb = 0
+    let rarity: string | null = null
+    let damage_type: string | null = null
+    let properties: Record<string, unknown> | null = null
+    let slot: string | null = null
+
+    if (canonical) {
+      value_gp = Math.round(canonical.valueGP)
+      weight_lb = Math.round(canonical.weight)
+      rarity = canonical.rarity
+
+      if (canonical.item_type === "weapon") {
+        damage_type = canonical.damageType
+        properties = { properties: canonical.properties }
+        if (item.is_equipped) slot = "mainhand"
+      } else if (canonical.item_type === "armor") {
+        const armor = canonical as CanonicalArmor
+        if (armor.armorCategory === "shield") {
+          if (item.is_equipped) {
+            slot = "offhand"
+            hasShield = true
+          }
+        } else {
+          if (item.is_equipped) {
+            slot = "body"
+            equippedBodyArmor = {
+              armorBonus: armor.armorBonus,
+              maxDexBonus: armor.maxDexBonus,
+              category: armor.armorCategory,
+            }
+          }
+          if (armor.stealthDisadvantage) {
+            properties = { stealthDisadvantage: true }
+          }
+        }
+      }
+    }
+
+    return {
+      player_id: existingPlayer.id,
+      item_name: item.item_name,
+      item_type: item.item_type,
+      description: item.description,
+      quantity: item.quantity,
+      damage: item.damage ?? null,
+      armor_bonus: item.armor_bonus,
+      is_equipped: item.is_equipped,
+      value_gp,
+      weight_lb,
+      slot,
+      rarity,
+      damage_type,
+      properties: properties as Record<string, unknown> | undefined,
+    }
+  })
+
+  // Insert all inventory rows (skip if empty)
+  if (inventoryRows.length > 0) {
+    await db.insert(inventory).values(inventoryRows)
+  }
+
+  // ------------------------------------------------------------------
+  // 4. Armor class — use equipped armor from loadout
+  // ------------------------------------------------------------------
+  const dexMod = abilityModifier(finalScores.dexterity)
+  const conMod = abilityModifier(finalScores.constitution)
+  const wisMod = abilityModifier(finalScores.wisdom)
+
+  const calculatedArmorClass = startingArmorClass({
+    dexMod,
+    conMod,
+    wisMod,
+    charClass: classKey,
+    equippedArmor: equippedBodyArmor,
+    hasShield,
+  })
+
+  // ------------------------------------------------------------------
+  // 5. Proficiencies
+  // ------------------------------------------------------------------
+  const classSavingThrows: string[] = classDef?.savingThrows ?? []
+
+  // Randomly pick skillChoiceCount skills from skillChoicePool
+  const skillPool: string[] = classDef?.skillChoicePool ?? []
+  const skillChoiceCount: number = classDef?.skillChoiceCount ?? 2
+  const shuffled = [...skillPool].sort(() => Math.random() - 0.5)
+  const classSkills = shuffled.slice(0, skillChoiceCount)
+
+  // Background skill proficiencies
+  const bgDef = CANONICAL_BACKGROUNDS[backgroundKey]
+  const bgSkills: string[] = bgDef?.skillProficiencies ?? []
+
+  // Union — avoid duplicates
+  const proficientSkills = Array.from(new Set([...classSkills, ...bgSkills]))
+
+  // ------------------------------------------------------------------
+  // 6. Spell slots
+  // ------------------------------------------------------------------
+  const spellSlots = spellSlotsForLevel1(classKey)
+
+  // ------------------------------------------------------------------
+  // 7. Update player row
+  // ------------------------------------------------------------------
   const [updatedPlayer] = await db.update(players)
     .set({
       character_name: data.character_name,
       character_class: data.character_class,
       character_race: data.character_race,
-      background: data.background || "Folk Hero",
-      alignment: data.alignment || "Neutral Good",
-      strength: data.strength,
-      dexterity: data.dexterity,
-      constitution: data.constitution,
-      intelligence: data.intelligence,
-      wisdom: data.wisdom,
-      charisma: data.charisma,
-      hit_points: maxHp,
+      background: data.background ?? "Folk Hero",
+      alignment: data.alignment ?? "Neutral Good",
+      // Post-ASI ability scores
+      strength:     finalScores.strength,
+      dexterity:    finalScores.dexterity,
+      constitution: finalScores.constitution,
+      intelligence: finalScores.intelligence,
+      wisdom:       finalScores.wisdom,
+      charisma:     finalScores.charisma,
+      // Derived stats
+      hit_points:     maxHp,
       max_hit_points: maxHp,
-      armor_class: calculatedArmorClass,
-      spells: data.spells || [],
+      armor_class:    calculatedArmorClass,
+      gold:           loadout.gold,
+      // Proficiencies
+      proficient_saves:  classSavingThrows,
+      proficient_skills: proficientSkills,
+      // Spell slots
+      spell_slots:     spellSlots,
+      spell_slots_max: spellSlots,
+      // Spells from the UI
+      spells: data.spells ?? [],
       updated_at: new Date(),
     })
     .where(eq(players.id, existingPlayer.id))
     .returning()
 
   revalidatePath(`/game/${data.session_id}`)
-  
+
   return updatedPlayer as Player
 }
 
 // Get all players in a session
 export async function getSessionPlayers(session_id: string): Promise<Player[]> {
   await getUserId() // Ensure user is authenticated
-  
+
   const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
     .orderBy(players.created_at)
-  
+
   return sessionPlayers as Player[]
 }
