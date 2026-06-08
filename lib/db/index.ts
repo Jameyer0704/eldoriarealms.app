@@ -10,8 +10,8 @@ import * as schema from './schema'
 // native global `WebSocket` that only exists on Node 21+/22+.
 neonConfig.webSocketConstructor = ws
 
-const connectionString = process.env.DATABASE_URL
-if (!connectionString) throw new Error('DATABASE_URL is not set')
-
-export const pool = new Pool({ connectionString })
+// Do NOT throw if DATABASE_URL is unset: `next build` evaluates this module while
+// collecting page data in environments (e.g. CI) that have no DB credentials. The
+// pool connects lazily, so construction is safe; a missing URL fails at query time.
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 export const db = drizzle(pool, { schema })
