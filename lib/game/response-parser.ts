@@ -12,6 +12,13 @@ export interface ParsedDMResponse {
   healed: number
   newLocation?: string
   diceRollRequested?: { expression: string; purpose: string; dc?: number }
+  // New mechanical tags (Task C)
+  shortRest: boolean
+  longRest: boolean
+  spellCastLevel?: number
+  conditionsAdded: string[]
+  conditionsRemoved: string[]
+  deathSave?: "success" | "failure"
 }
 
 const TAGS = {
@@ -22,6 +29,13 @@ const TAGS = {
   DAMAGE: /\[DAMAGE:\s*(\d+)\]/g,
   HEAL: /\[HEAL:\s*(\d+)\]/g,
   LOCATION: /\[LOCATION:\s*([^\]]+)\]/g,
+  // New tags
+  SHORT_REST: /\[SHORT_REST\]/g,
+  LONG_REST: /\[LONG_REST\]/g,
+  SPELL_CAST: /\[SPELL_CAST:\s*(\d+)\]/g,
+  CONDITION_ADD: /\[CONDITION_ADD:\s*([^\]]+)\]/g,
+  CONDITION_REMOVE: /\[CONDITION_REMOVE:\s*([^\]]+)\]/g,
+  DEATH_SAVE: /\[DEATH_SAVE:\s*(success|failure)\]/gi,
 }
 
 export function parseDMResponse(response: string): ParsedDMResponse {
@@ -33,6 +47,10 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     xpGained: 0,
     damageTaken: 0,
     healed: 0,
+    shortRest: false,
+    longRest: false,
+    conditionsAdded: [],
+    conditionsRemoved: [],
   }
 
   // Parse item gains
@@ -71,6 +89,41 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     parsed.newLocation = match[1].trim()
   }
 
+  // Parse rest tags
+  if (TAGS.SHORT_REST.test(response)) {
+    parsed.shortRest = true
+  }
+  TAGS.SHORT_REST.lastIndex = 0 // reset after .test()
+  if (TAGS.LONG_REST.test(response)) {
+    parsed.longRest = true
+  }
+  TAGS.LONG_REST.lastIndex = 0
+
+  // Parse spell cast level (take the highest level cast if multiple)
+  while ((match = TAGS.SPELL_CAST.exec(response)) !== null) {
+    const level = parseInt(match[1], 10)
+    if (parsed.spellCastLevel === undefined || level > parsed.spellCastLevel) {
+      parsed.spellCastLevel = level
+    }
+  }
+
+  // Parse condition add/remove
+  while ((match = TAGS.CONDITION_ADD.exec(response)) !== null) {
+    const cond = match[1].trim()
+    if (cond) parsed.conditionsAdded.push(cond)
+  }
+  while ((match = TAGS.CONDITION_REMOVE.exec(response)) !== null) {
+    const cond = match[1].trim()
+    if (cond) parsed.conditionsRemoved.push(cond)
+  }
+
+  // Parse death save
+  const deathMatch = TAGS.DEATH_SAVE.exec(response)
+  if (deathMatch) {
+    parsed.deathSave = deathMatch[1].toLowerCase() as "success" | "failure"
+  }
+  TAGS.DEATH_SAVE.lastIndex = 0
+
   // Check for dice roll request — delegate to the single canonical parser
   const rollReq = parseRollRequest(response)
   if (rollReq) {
@@ -81,7 +134,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     }
   }
 
-  // Remove tags from narration
+  // Remove ALL tags from narration (including new ones)
   const cleanNarration = response
     .replace(/\[ITEM_GAINED:[^\]]+\]/g, "")
     .replace(/\[GOLD_GAINED:[^\]]+\]/g, "")
@@ -90,6 +143,12 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     .replace(/\[DAMAGE:[^\]]+\]/g, "")
     .replace(/\[HEAL:[^\]]+\]/g, "")
     .replace(/\[LOCATION:[^\]]+\]/g, "")
+    .replace(/\[SHORT_REST\]/g, "")
+    .replace(/\[LONG_REST\]/g, "")
+    .replace(/\[SPELL_CAST:[^\]]+\]/g, "")
+    .replace(/\[CONDITION_ADD:[^\]]+\]/g, "")
+    .replace(/\[CONDITION_REMOVE:[^\]]+\]/g, "")
+    .replace(/\[DEATH_SAVE:[^\]]+\]/gi, "")
     .trim()
 
   parsed.narration = cleanNarration

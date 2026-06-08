@@ -4,9 +4,10 @@ import { getUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
+import { logger } from "@/lib/logger"
 
 const broadcastSchema = z.object({
-  eventType: z.string(),
+  eventType: z.enum(["narration", "combat", "player_action", "system", "dice_roll"]),
   eventData: z.record(z.unknown()).optional(),
 })
 
@@ -52,7 +53,7 @@ export async function POST(
       timestamp: event.created_at,
     })
   } catch (error) {
-    console.error("[Broadcast] Error:", error)
+    logger.error("broadcast_error", { sessionId, err: String(error) })
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to broadcast event" },
       { status: 500 }

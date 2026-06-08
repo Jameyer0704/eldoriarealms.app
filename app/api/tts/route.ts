@@ -1,4 +1,5 @@
 import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { logger } from "@/lib/logger"
 
 export const maxDuration = 30
 
@@ -59,13 +60,13 @@ export async function POST(req: Request) {
           })
         } else {
           const errorText = await xaiResponse.text()
-          console.warn("[TTS] xAI failed:", xaiResponse.status, errorText)
+          logger.warn("tts_xai_failed", { status: xaiResponse.status, err: errorText })
         }
       } catch (xaiError) {
-        console.warn("[TTS] xAI error:", xaiError)
+        logger.warn("tts_xai_error", { err: String(xaiError) })
       }
     } else {
-      console.warn("[TTS] XAI_API_KEY not configured")
+      logger.warn("tts_xai_key_missing", {})
     }
 
     // Fallback to OpenAI TTS via Gateway
@@ -108,7 +109,7 @@ export async function POST(req: Request) {
 
     if (!gatewayResponse.ok) {
       const error = await gatewayResponse.text()
-      console.error("[TTS] Fallback failed:", error)
+      logger.error("tts_fallback_failed", { err: error })
       return Response.json({ error: "Text-to-speech generation failed" }, { status: 500 })
     }
 
@@ -120,7 +121,7 @@ export async function POST(req: Request) {
       },
     })
   } catch (error) {
-    console.error("[TTS] Error:", error)
+    logger.error("tts_error", { err: String(error) })
     return Response.json(
       { error: error instanceof Error ? error.message : "TTS failed" },
       { status: 500 },

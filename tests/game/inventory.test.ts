@@ -13,6 +13,12 @@ function makeItem(overrides: Partial<InventoryItem>): InventoryItem {
     damage: null,
     armor_bonus: 0,
     is_equipped: false,
+    value_gp: 0,
+    weight_lb: 0,
+    slot: null,
+    rarity: null,
+    damage_type: null,
+    properties: null,
     created_at: new Date().toISOString(),
     ...overrides,
   }

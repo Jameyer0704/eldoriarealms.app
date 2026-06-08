@@ -40,6 +40,16 @@ export interface Player {
   is_ready: boolean
   created_at: Date
   updated_at: Date
+  // --- overhaul v2 (migration 009) ---
+  proficient_skills: string[]
+  proficient_saves: string[]
+  spell_slots: Record<string, number>
+  spell_slots_max: Record<string, number>
+  conditions: string[]
+  death_save_successes: number
+  death_save_failures: number
+  is_dying: boolean
+  asi_points: number
 }
 
 export interface InventoryItem {
@@ -52,6 +62,13 @@ export interface InventoryItem {
   damage: string | null
   armor_bonus: number
   is_equipped: boolean
+  // --- overhaul v2 (migration 009) ---
+  value_gp: number
+  weight_lb: number
+  slot: string | null
+  rarity: string | null
+  damage_type: string | null
+  properties: Record<string, unknown> | null
   created_at: string
 }
 

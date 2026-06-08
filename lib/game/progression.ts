@@ -1,3 +1,5 @@
+import { CANONICAL_RACES } from "@/lib/game/content"
+
 export type AbilityScores = {
   strength: number
   dexterity: number
@@ -11,12 +13,102 @@ export function abilityModifier(score: number): number {
   return Math.floor((score - 10) / 2)
 }
 
-export function startingHitPoints(constitution: number, baseHitDie = 10): number {
-  return Math.max(1, baseHitDie + abilityModifier(constitution))
+export function startingHitPoints(constitution: number, hitDie = 10): number {
+  return Math.max(1, hitDie + abilityModifier(constitution))
 }
 
 export function armorClass(dexterity: number, armorBonus = 0, shieldBonus = 0): number {
   return 10 + abilityModifier(dexterity) + armorBonus + shieldBonus
+}
+
+/**
+ * Calculate starting armor class using D&D 5e rules.
+ * - Heavy armor: fixed AC (no dex bonus)
+ * - Medium armor: base AC + min(dexMod, 2)
+ * - Light armor: base AC + dexMod
+ * - Barbarian unarmored: 10 + dexMod + conMod
+ * - Monk unarmored: 10 + dexMod + wisMod
+ * - No armor (others): 10 + dexMod
+ * - Shield adds +2
+ */
+export function startingArmorClass(opts: {
+  dexMod: number
+  conMod: number
+  wisMod: number
+  charClass: string
+  equippedArmor?: { armorBonus: number; maxDexBonus?: number; category: string }
+  hasShield?: boolean
+}): number {
+  const { dexMod, conMod, wisMod, charClass, equippedArmor, hasShield } = opts
+  const shieldBonus = hasShield ? 2 : 0
+
+  if (equippedArmor) {
+    const { armorBonus, maxDexBonus, category } = equippedArmor
+    let baseAC: number
+    if (category === "heavy") {
+      baseAC = armorBonus
+    } else if (category === "medium") {
+      baseAC = armorBonus + Math.min(dexMod, maxDexBonus ?? 2)
+    } else {
+      // light
+      baseAC = armorBonus + dexMod
+    }
+    return baseAC + shieldBonus
+  }
+
+  // Unarmored
+  const cls = charClass.toLowerCase()
+  if (cls === "barbarian") {
+    return 10 + dexMod + conMod + shieldBonus
+  }
+  if (cls === "monk") {
+    return 10 + dexMod + wisMod + shieldBonus
+  }
+  return 10 + dexMod + shieldBonus
+}
+
+/**
+ * Derive racial ability score bonuses from CANONICAL_RACES.
+ * Returns a map of lowercase short stat key (str/dex/con/int/wis/cha) → total bonus amount.
+ * Falls back to {} for unknown races.
+ */
+export function racialAbilityBonuses(race: string): Record<string, number> {
+  const abilityKeyMap: Record<string, string> = {
+    strength: "str",
+    dexterity: "dex",
+    constitution: "con",
+    intelligence: "int",
+    wisdom: "wis",
+    charisma: "cha",
+  }
+
+  const raceDef = CANONICAL_RACES[race.toLowerCase().replace(/[\s-]/g, "_")]
+  if (!raceDef) return {}
+
+  const bonuses: Record<string, number> = {}
+  for (const asi of raceDef.abilityScoreIncreases) {
+    const key = abilityKeyMap[asi.ability.toLowerCase()]
+    if (key) {
+      bonuses[key] = (bonuses[key] ?? 0) + asi.increase
+    }
+  }
+  return bonuses
+}
+
+/**
+ * Starting spell slots for a level-1 character.
+ * Full casters: {"1": 2}; Warlock: {"1": 1}; Half-casters and non-casters: {}
+ */
+export function spellSlotsForLevel1(charClass: string): Record<string, number> {
+  const FULL_CASTERS = new Set(["wizard", "cleric", "bard", "sorcerer", "druid"])
+  const HALF_CASTERS = new Set(["paladin", "ranger"])
+  const WARLOCK = "warlock"
+
+  const cls = charClass.toLowerCase()
+  if (FULL_CASTERS.has(cls)) return { "1": 2 }
+  if (cls === WARLOCK) return { "1": 1 }
+  if (HALF_CASTERS.has(cls)) return {}
+  return {}
 }
 
 export function xpForNextLevel(level: number): number {

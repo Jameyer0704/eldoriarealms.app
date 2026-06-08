@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, json, varchar } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, json, jsonb, varchar } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -105,6 +105,16 @@ export const players = pgTable('players', {
   is_ready: boolean('is_ready').notNull().default(false),
   created_at: timestamp('created_at').notNull().defaultNow(),
   updated_at: timestamp('updated_at').notNull().defaultNow(),
+  // --- overhaul v2 additive columns (migration 009) ---
+  proficient_skills: jsonb('proficient_skills').$type<string[]>().notNull().default([]),
+  proficient_saves: jsonb('proficient_saves').$type<string[]>().notNull().default([]),
+  spell_slots: jsonb('spell_slots').$type<Record<string, number>>().notNull().default({}),
+  spell_slots_max: jsonb('spell_slots_max').$type<Record<string, number>>().notNull().default({}),
+  conditions: jsonb('conditions').$type<string[]>().notNull().default([]),
+  death_save_successes: integer('death_save_successes').notNull().default(0),
+  death_save_failures: integer('death_save_failures').notNull().default(0),
+  is_dying: boolean('is_dying').notNull().default(false),
+  asi_points: integer('asi_points').notNull().default(0),
 })
 
 // Game Events: Log of all game events
@@ -163,5 +173,12 @@ export const inventory = pgTable('inventory', {
   damage: varchar('damage', { length: 50 }),
   armor_bonus: integer('armor_bonus').default(0),
   is_equipped: boolean('is_equipped').default(false),
+  // --- overhaul v2 additive columns (migration 009) ---
+  value_gp: integer('value_gp').notNull().default(0),
+  weight_lb: integer('weight_lb').notNull().default(0),
+  slot: varchar('slot', { length: 20 }),
+  rarity: varchar('rarity', { length: 20 }),
+  damage_type: varchar('damage_type', { length: 20 }),
+  properties: jsonb('properties').$type<Record<string, unknown>>(),
   created_at: timestamp('created_at').defaultNow(),
 })

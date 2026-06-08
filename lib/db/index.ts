@@ -1,9 +1,17 @@
-import { drizzle } from 'drizzle-orm/node-postgres'
-import { Pool } from 'pg'
+import { Pool, neonConfig } from '@neondatabase/serverless'
+import { drizzle } from 'drizzle-orm/neon-serverless'
+import ws from 'ws'
 import * as schema from './schema'
 
-export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-})
+// The Neon serverless driver speaks to Postgres over WebSockets. In the Node.js
+// runtime (used by this app's server actions and route handlers) we must supply
+// a WebSocket implementation. Using the `ws` package unconditionally is robust
+// across every Node version and Vercel runtime, rather than depending on a
+// native global `WebSocket` that only exists on Node 21+/22+.
+neonConfig.webSocketConstructor = ws
 
+// Do NOT throw if DATABASE_URL is unset: `next build` evaluates this module while
+// collecting page data in environments (e.g. CI) that have no DB credentials. The
+// pool connects lazily, so construction is safe; a missing URL fails at query time.
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 export const db = drizzle(pool, { schema })

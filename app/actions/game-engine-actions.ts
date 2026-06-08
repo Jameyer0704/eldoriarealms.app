@@ -10,10 +10,11 @@ import { generateText } from "ai"
 import { WORLD_LOCATIONS } from "@/lib/types"
 import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
-import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
+import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import { getModel, getMatureModel } from "@/lib/ai/provider"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
+import { lookupCanonicalItem, ITEM_CATALOG_SUMMARY, CANONICAL_CLASSES } from "@/lib/game/content"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -181,12 +182,15 @@ async function callDungeonMasterAI(
           spellList = []
         }
       }
+      const dyingStr = p.is_dying ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)` : ""
+      const conditionsArr = Array.isArray(p.conditions) ? p.conditions : []
+      const condStr = conditionsArr.length > 0 ? ` Conditions: ${conditionsArr.join(", ")}` : ""
       return `- ${p.character_name}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
-  HP: ${p.hit_points}/${p.max_hit_points}, Gold: ${p.gold}
+  HP: ${p.hit_points}/${p.max_hit_points}${dyingStr}, Gold: ${p.gold}
   Location: ${p.location || "Rivervale"}
   AC: ${p.armor_class}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
   Stats: STR ${p.strength}, DEX ${p.dexterity}, CON ${p.constitution}, INT ${p.intelligence}, WIS ${p.wisdom}, CHA ${p.charisma}
-  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}`
+  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${condStr}`
     })
     .join("\n")
 
@@ -293,7 +297,39 @@ This is an adult fantasy world where mature themes are woven into the fabric of 
 - Violence is described but not graphically detailed
 `
 
-  const proficiencyBonus = player.level < 5 ? 2 : player.level < 9 ? 3 : player.level < 13 ? 4 : player.level < 17 ? 5 : 6
+  const profBonus = calcProficiencyBonus(player.level)
+
+  // Build the skill-modifier block from stored proficient_skills
+  const proficientSkills: string[] = Array.isArray(player.proficient_skills) ? player.proficient_skills : []
+  const SKILL_ABILITY_MAP: Record<string, number> = {
+    Acrobatics: dexMod, "Animal Handling": wisMod, Arcana: intMod,
+    Athletics: strMod, Deception: chaMod, History: intMod,
+    Insight: wisMod, Intimidation: chaMod, Investigation: intMod,
+    Medicine: wisMod, Nature: intMod, Perception: wisMod,
+    Performance: chaMod, Persuasion: chaMod, Religion: intMod,
+    "Sleight of Hand": dexMod, Stealth: dexMod, Survival: wisMod,
+  }
+  const skillBlock = Object.entries(SKILL_ABILITY_MAP)
+    .map(([skill, abilMod]) => {
+      const isProficient = proficientSkills.includes(skill)
+      const total = abilMod + (isProficient ? profBonus : 0)
+      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${isProficient ? " (prof)" : ""}`
+    })
+    .join("\n")
+
+  // Spell slots summary for the prompt
+  const spellSlotsObj = (player.spell_slots && typeof player.spell_slots === "object" && !Array.isArray(player.spell_slots))
+    ? player.spell_slots as Record<string, number>
+    : {}
+  const spellSlotsMaxObj = (player.spell_slots_max && typeof player.spell_slots_max === "object" && !Array.isArray(player.spell_slots_max))
+    ? player.spell_slots_max as Record<string, number>
+    : {}
+  const hasSpellSlots = Object.keys(spellSlotsMaxObj).length > 0
+  const spellSlotsStr = hasSpellSlots
+    ? Object.entries(spellSlotsMaxObj)
+        .map(([lvl, max]) => `L${lvl}: ${spellSlotsObj[lvl] ?? 0}/${max}`)
+        .join(", ")
+    : "none"
 
   const systemPrompt = `You are a masterful, creative Dungeon Master running an immersive D&D 5th Edition campaign in the world of Eldoria. You weave vivid, reactive stories that honor true D&D rules.
 
@@ -310,10 +346,14 @@ ${partyInfo}
 
 ## ACTIVE PLAYER MECHANICS
 **${player.character_name} — Level ${player.level} ${player.character_race} ${player.character_class}**
-- Proficiency Bonus: +${proficiencyBonus}
+- Proficiency Bonus: +${profBonus}
 - Ability Modifiers: STR ${strMod >= 0 ? "+" : ""}${strMod} | DEX ${dexMod >= 0 ? "+" : ""}${dexMod} | CON ${conMod >= 0 ? "+" : ""}${conMod} | INT ${intMod >= 0 ? "+" : ""}${intMod} | WIS ${wisMod >= 0 ? "+" : ""}${wisMod} | CHA ${chaMod >= 0 ? "+" : ""}${chaMod}
-- Proficient Skills (add +${proficiencyBonus} to these): Based on class and background
 - Hit Points: ${player.hit_points}/${player.max_hit_points}  |  Armor Class: ${player.armor_class}
+- Spell Slots: ${spellSlotsStr}
+${player.is_dying ? `- ⚠️ DYING: ${player.death_save_successes} successes / ${player.death_save_failures} failures` : ""}
+
+### SKILL MODIFIERS (use EXACTLY these numbers in ROLL: lines)
+${skillBlock}
 
 ## RECENT STORY (most recent last)
 ${eventHistory || "The adventure is just beginning..."}
@@ -322,7 +362,7 @@ ${eventHistory || "The adventure is just beginning..."}
 
 ### SKILL CHECKS (DC Guidelines)
 - Very Easy DC 5  |  Easy DC 10  |  Medium DC 15  |  Hard DC 20  |  Very Hard DC 25  |  Nearly Impossible DC 30
-- Add proficiency (+${proficiencyBonus}) if character is proficient in the skill
+- Add proficiency (+${profBonus}) if character is proficient in the skill
 
 ### CLASS FEATURES (Apply These!)
 ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
@@ -332,7 +372,7 @@ ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 - Attack Roll: d20 + ability mod + proficiency (if proficient) vs target AC
 - Damage: weapon die + ability modifier
 - Advantage/Disadvantage: roll 2d20, take higher (advantage) or lower (disadvantage)
-- Critical Hit: Natural 20 = double dice damage
+- Critical Hit: Natural 20 = double dice damage (double ALL damage dice, not just one)
 - Death Saving Throws: 3 successes = stabilize, 3 failures = death
 - Conditions: Blinded, Charmed, Deafened, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious
 
@@ -342,6 +382,12 @@ ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 - **Combat rounds**: Cinematic, blow-by-blow
 - Use **bold** for key names, *italics* for atmosphere
 
+### ITEM CATALOG — USE EXACT NAMES IN [ITEM_GAINED] TAGS
+${ITEM_CATALOG_SUMMARY}
+
+### PRICE GUIDE (for buying/selling)
+Use the gp values above as base prices. When a player buys an item: emit [GOLD_LOST: <gp>] + [ITEM_GAINED: <name>, type:<type>, value:<gp>]. When a player sells: emit [GOLD_GAINED: <gp>]. Merchants may haggle ±20%.
+
 ### MECHANICAL TAGS — MANDATORY
 For EVERY mechanical change, append the matching tag at the end of your response. Use ONLY the formats shown — no natural-language substitutes:
 - XP awarded: [XP_GAINED: <n>]
@@ -349,8 +395,25 @@ For EVERY mechanical change, append the matching tag at the end of your response
 - Player heals: [HEAL: <n>]
 - Player gains gold: [GOLD_GAINED: <n>]
 - Player spends gold: [GOLD_LOST: <n>]
-- Player gains an item: [ITEM_GAINED: <name>, type:<weapon|armor|potion|misc>, value:<gp>]
+- Player gains an item: [ITEM_GAINED: <exact catalog name>, type:<weapon|armor|potion|misc>, value:<gp>]
 - Player moves to a new location: [LOCATION: <location name>]
+- Player casts a spell (expend a slot): [SPELL_CAST: <slot level>]
+- Apply a condition: [CONDITION_ADD: <condition name>]
+- Remove a condition: [CONDITION_REMOVE: <condition name>]
+
+### REST PROTOCOL
+- When the player says they take a SHORT REST: emit [SHORT_REST] (Warlock slots refresh, hit dice healing).
+- When the player says they take a LONG REST: emit [LONG_REST] (full HP, all spell slots, clear conditions, reset death saves).
+
+### DEATH SAVE PROTOCOL
+- When the player's HP reaches 0, they fall and begin making death saving throws. Each turn unconscious, request:
+  🎲 ROLL: d20+0 for Death Saving Throw (DC 10)
+- On receiving the roll result, emit ONE of:
+  [DEATH_SAVE: success]  — natural 20 counts as 2 successes; stabilizes immediately
+  [DEATH_SAVE: failure]  — natural 1 counts as 2 failures
+- 3 successes: player stabilizes (do NOT also emit [HEAL])
+- 3 failures: player dies (describe it gravely)
+- Any healing while dying: emit [HEAL: <n>] to restore HP (clears dying state)
 
 Do NOT describe these changes in prose AND emit a tag — emit the tag only. Tags are stripped before the player sees them.
 
@@ -359,8 +422,8 @@ When an action requires a check, STOP the narrative immediately and emit EXACTLY
 🎲 ROLL: d[sides]+[modifier] for [purpose] (DC [number])
 
 Examples:
-- 🎲 ROLL: d20+${strMod + proficiencyBonus} for Attack Roll (DC 14)
-- 🎲 ROLL: d20+${wisMod + proficiencyBonus} for Perception Check (DC 15)
+- 🎲 ROLL: d20+${strMod + profBonus} for Attack Roll (DC 14)
+- 🎲 ROLL: d20+${wisMod + profBonus} for Perception Check (DC 15)
 - 🎲 ROLL: d8+${strMod} for Longsword Damage
 
 Rules:
@@ -383,7 +446,7 @@ Rules:
 
 "${action}"
 
-${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`,
+${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : player.is_dying ? "The player is DYING and unconscious. Request a death saving throw using 🎲 ROLL: d20+0 for Death Saving Throw (DC 10). Do not simulate rolls." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`,
       maxOutputTokens: 1200,
       abortSignal: AbortSignal.timeout(30000),
     })
@@ -401,44 +464,53 @@ export async function sendPlayerAction(
   nsfwMode = false,
 ): Promise<void> {
   const userId = await getUserId()
-  
+
+  // Task E: Input validation — trim, cap at 2000 chars, reject empty
+  const a = action.trim().slice(0, 2000)
+  if (!a) throw new Error("Action cannot be empty")
+
   // Get the player for this user in this session
   const [player] = await db.select().from(players)
     .where(and(
       eq(players.session_id, session_id),
       eq(players.user_id, userId)
     ))
-  
+
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
-  
+
   // Get the session to check turn order
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, session_id))
-  
+
   if (!session) {
     throw new Error("Game session not found")
   }
-  
-  const isDiceResult = action.startsWith("[DICE ROLL RESULT]")
+
+  // Task E: Session status guard — only allow actions while actively playing
+  if (session.status !== "playing") {
+    throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
+  }
+
+  const isDiceResult = a.startsWith("[DICE ROLL RESULT]")
   
   // Record the action in audit log
   await db.insert(aiAuditLog).values({
     session_id,
     player_id: player.id,
-    action_hash: createHash("sha256").update(action).digest("hex"),
+    action_hash: createHash("sha256").update(a).digest("hex"),
     content_mode: nsfwMode ? "mature" : "standard",
     model_name: nsfwMode ? getMatureModel() : getModel(false),
   })
 
   if (!isDiceResult) {
-    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${action}`, player.id)
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
   }
 
   let rawNarration: string
   try {
-    rawNarration = await callDungeonMasterAI(session_id, player.id, action, nsfwMode)
+    rawNarration = await callDungeonMasterAI(session_id, player.id, a, nsfwMode)
   } catch (err) {
     // AI is unavailable — record a system message so the player sees feedback,
     // preserve the player_action event already written, then signal retry.
@@ -472,90 +544,336 @@ export async function sendPlayerAction(
   await addGameEvent(session_id, "narration", parsed.narration, player.id)
 
   // ── Apply parsed state changes ──────────────────────────────────────────
+  // Re-fetch player to get current snapshot (in_dying etc may have changed)
+  const [currentPlayer] = await db.select().from(players).where(eq(players.id, player.id))
+  const livePlayer = currentPlayer ?? player
 
-  // XP & leveling (unchanged logic, new source)
+  // XP & leveling (Task E: pass class hit die)
   if (parsed.xpGained > 0) {
-    const newXp = player.experience_points + parsed.xpGained
+    const newXp = livePlayer.experience_points + parsed.xpGained
     await db.update(players)
       .set({ experience_points: newXp, updated_at: new Date() })
-      .where(eq(players.id, player.id))
+      .where(eq(players.id, livePlayer.id))
 
-    if (shouldLevelUp(player.level, newXp)) {
-      const newLevel = player.level + 1
-      const hpIncrease = rollHitPointIncrease(player.constitution)
+    if (shouldLevelUp(livePlayer.level, newXp)) {
+      const newLevel = livePlayer.level + 1
+      const classHitDie = CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
+      const hpIncrease = rollHitPointIncrease(livePlayer.constitution, classHitDie)
       await db.update(players)
         .set({
           level: newLevel,
-          max_hit_points: player.max_hit_points + hpIncrease,
-          hit_points: player.hit_points + hpIncrease,
+          max_hit_points: livePlayer.max_hit_points + hpIncrease,
+          hit_points: livePlayer.hit_points + hpIncrease,
           updated_at: new Date(),
         })
-        .where(eq(players.id, player.id))
-      await addGameEvent(session_id, "system", `Level up: **${player.character_name} has reached Level ${newLevel}!**`)
+        .where(eq(players.id, livePlayer.id))
+      await addGameEvent(session_id, "system", `Level up: **${livePlayer.character_name} has reached Level ${newLevel}!**`)
     }
   }
 
-  // Damage (preserves CHARACTER_DEATH behavior)
+  // Task D: Damage — new death system (hp→0 sets is_dying instead of throwing immediately)
   if (parsed.damageTaken > 0) {
-    const newHp = Math.max(0, player.hit_points - parsed.damageTaken)
-    await db.update(players)
-      .set({ hit_points: newHp, updated_at: new Date() })
-      .where(eq(players.id, player.id))
-
-    if (newHp === 0) {
+    const newHp = Math.max(0, livePlayer.hit_points - parsed.damageTaken)
+    if (newHp === 0 && !livePlayer.is_dying) {
+      // Character falls — enter dying state
+      await db.update(players)
+        .set({
+          hit_points: 0,
+          is_dying: true,
+          death_save_successes: 0,
+          death_save_failures: 0,
+          updated_at: new Date(),
+        })
+        .where(eq(players.id, livePlayer.id))
       await addGameEvent(
         session_id,
         "system",
-        `**${player.character_name} has fallen! The adventure ends here...**`,
+        `**${livePlayer.character_name} has fallen and is making death saving throws!**`,
       )
-      throw new Error("CHARACTER_DEATH")
+    } else {
+      await db.update(players)
+        .set({ hit_points: newHp, updated_at: new Date() })
+        .where(eq(players.id, livePlayer.id))
     }
   }
 
-  // Healing
+  // Task C: Death save resolution
+  if (parsed.deathSave) {
+    // Re-fetch to get up-to-date counters after possible damage update
+    const [dsPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
+    const dp = dsPlayer ?? livePlayer
+    if (dp.is_dying) {
+      const newSuccesses = dp.death_save_successes + (parsed.deathSave === "success" ? 1 : 0)
+      const newFailures = dp.death_save_failures + (parsed.deathSave === "failure" ? 1 : 0)
+
+      if (newSuccesses >= 3) {
+        // Stabilize
+        await db.update(players)
+          .set({
+            is_dying: false,
+            hit_points: 1,
+            death_save_successes: 0,
+            death_save_failures: 0,
+            updated_at: new Date(),
+          })
+          .where(eq(players.id, dp.id))
+        await addGameEvent(session_id, "system", `**${dp.character_name} stabilizes and clings to life with 1 HP!**`)
+      } else if (newFailures >= 3) {
+        // True death
+        await db.update(players)
+          .set({
+            is_dying: false,
+            hit_points: 0,
+            death_save_successes: 0,
+            death_save_failures: 0,
+            updated_at: new Date(),
+          })
+          .where(eq(players.id, dp.id))
+        await addGameEvent(
+          session_id,
+          "system",
+          `**${dp.character_name} has perished. The adventure ends here...**`,
+        )
+        throw new Error("CHARACTER_DEATH")
+      } else {
+        await db.update(players)
+          .set({
+            death_save_successes: newSuccesses,
+            death_save_failures: newFailures,
+            updated_at: new Date(),
+          })
+          .where(eq(players.id, dp.id))
+        await addGameEvent(
+          session_id,
+          "system",
+          `Death save ${parsed.deathSave}: ${newSuccesses} success(es) / ${newFailures} failure(s)`,
+        )
+      }
+    }
+  }
+
+  // Healing — also clears dying state if applicable
   if (parsed.healed > 0) {
-    const newHp = Math.min(player.max_hit_points, player.hit_points + parsed.healed)
+    const [healPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
+    const hp = healPlayer ?? livePlayer
+    const newHp = Math.min(hp.max_hit_points, hp.hit_points + parsed.healed)
+    const wasDying = hp.is_dying
     await db.update(players)
-      .set({ hit_points: newHp, updated_at: new Date() })
-      .where(eq(players.id, player.id))
+      .set({
+        hit_points: newHp,
+        is_dying: false,
+        death_save_successes: wasDying ? 0 : hp.death_save_successes,
+        death_save_failures: wasDying ? 0 : hp.death_save_failures,
+        updated_at: new Date(),
+      })
+      .where(eq(players.id, hp.id))
+    if (wasDying) {
+      await addGameEvent(session_id, "system", `**${hp.character_name} is healed and no longer dying!**`)
+    }
+  }
+
+  // Task C: Short rest
+  if (parsed.shortRest) {
+    const [srPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
+    const sp = srPlayer ?? livePlayer
+    const classHitDie = CANONICAL_CLASSES[sp.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
+    const healedHp = rollHitPointIncrease(sp.constitution, classHitDie)
+    const newHp = Math.min(sp.max_hit_points, sp.hit_points + healedHp)
+
+    // Warlocks restore all pact magic slots on short rest
+    const isWarlock = sp.character_class?.toLowerCase() === "warlock"
+    const updatedSlots = isWarlock
+      ? { ...(sp.spell_slots_max as Record<string, number>) }
+      : (sp.spell_slots as Record<string, number>)
+
+    await db.update(players)
+      .set({
+        hit_points: newHp,
+        spell_slots: updatedSlots,
+        updated_at: new Date(),
+      })
+      .where(eq(players.id, sp.id))
+    await addGameEvent(session_id, "system", `**Short rest:** ${sp.character_name} recovers ${healedHp} HP.${isWarlock ? " Warlock spell slots restored." : ""}`)
+  }
+
+  // Task C: Long rest — full HP, reset all slots, clear conditions & death saves
+  if (parsed.longRest) {
+    const [lrPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
+    const lp = lrPlayer ?? livePlayer
+    const maxSlots = lp.spell_slots_max as Record<string, number>
+    const currentConditions: string[] = Array.isArray(lp.conditions) ? lp.conditions : []
+    // Non-permanent conditions cleared on long rest (treat all tracked conditions as clearable)
+    const permanentConditions: string[] = [] // extend here if permanent conditions are added
+    const clearedConditions = currentConditions.filter((c) => permanentConditions.includes(c))
+
+    await db.update(players)
+      .set({
+        hit_points: lp.max_hit_points,
+        spell_slots: { ...maxSlots },
+        conditions: clearedConditions,
+        is_dying: false,
+        death_save_successes: 0,
+        death_save_failures: 0,
+        updated_at: new Date(),
+      })
+      .where(eq(players.id, lp.id))
+    await addGameEvent(session_id, "system", `**Long rest:** ${lp.character_name} fully recovers. HP and spell slots restored.`)
+  }
+
+  // Task C: Spell cast — decrement that slot level (floor at 0)
+  if (parsed.spellCastLevel !== undefined) {
+    const [scPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
+    const sc = scPlayer ?? livePlayer
+    const slots = { ...(sc.spell_slots as Record<string, number>) }
+    const slotKey = String(parsed.spellCastLevel)
+    const current = typeof slots[slotKey] === "number" ? slots[slotKey] : 0
+    slots[slotKey] = Math.max(0, current - 1)
+    await db.update(players)
+      .set({ spell_slots: slots, updated_at: new Date() })
+      .where(eq(players.id, sc.id))
+  }
+
+  // Task C: Conditions add/remove
+  if (parsed.conditionsAdded.length > 0 || parsed.conditionsRemoved.length > 0) {
+    const [condPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
+    const cp = condPlayer ?? livePlayer
+    let currentConditions: string[] = Array.isArray(cp.conditions) ? cp.conditions : []
+
+    for (const cond of parsed.conditionsAdded) {
+      if (!currentConditions.includes(cond)) {
+        currentConditions = [...currentConditions, cond]
+      }
+    }
+    for (const cond of parsed.conditionsRemoved) {
+      currentConditions = currentConditions.filter((c) => c !== cond)
+    }
+
+    await db.update(players)
+      .set({ conditions: currentConditions, updated_at: new Date() })
+      .where(eq(players.id, cp.id))
   }
 
   // Gold (net: gained minus lost)
   const netGold = parsed.goldGained - parsed.goldLost
   if (netGold !== 0) {
-    const newGold = Math.max(0, player.gold + netGold)
+    const newGold = Math.max(0, livePlayer.gold + netGold)
     await db.update(players)
       .set({ gold: newGold, updated_at: new Date() })
-      .where(eq(players.id, player.id))
+      .where(eq(players.id, livePlayer.id))
   }
 
   // Location
   if (parsed.newLocation) {
     await db.update(players)
       .set({ location: parsed.newLocation, updated_at: new Date() })
-      .where(eq(players.id, player.id))
+      .where(eq(players.id, livePlayer.id))
   }
 
-  // Phase-5: persist items gained from DM tags to the inventory table
+  // Task A: Persist items with canonical enrichment
   if (parsed.itemsGained.length > 0) {
     const itemRows = parsed.itemsGained.map((item) => {
       const normalizedType = item.type.toLowerCase().trim()
+      const canonical = lookupCanonicalItem(item.name)
+
+      if (canonical) {
+        // Weapon
+        if (canonical.item_type === "weapon") {
+          const w = canonical as import("@/lib/game/content").CanonicalWeapon
+          return {
+            player_id: livePlayer.id,
+            item_name: w.name,
+            item_type: "weapon" as const,
+            description: w.description,
+            quantity: 1,
+            damage: w.damage,
+            damage_type: w.damageType,
+            armor_bonus: 0,
+            is_equipped: false,
+            value_gp: Math.round(w.valueGP),
+            weight_lb: Math.round(w.weight),
+            rarity: w.rarity,
+            properties: w.properties.reduce((acc: Record<string, unknown>, p: string) => { acc[p] = true; return acc }, {}),
+          }
+        }
+        // Armor
+        if (canonical.item_type === "armor") {
+          const ar = canonical as import("@/lib/game/content").CanonicalArmor
+          return {
+            player_id: livePlayer.id,
+            item_name: ar.name,
+            item_type: "armor" as const,
+            description: ar.description,
+            quantity: 1,
+            damage: null as string | null,
+            damage_type: null as string | null,
+            armor_bonus: ar.armorBonus,
+            is_equipped: false,
+            value_gp: Math.round(ar.valueGP),
+            weight_lb: Math.round(ar.weight),
+            rarity: ar.rarity,
+            properties: {} as Record<string, unknown>,
+          }
+        }
+        // Potion
+        if (canonical.item_type === "potion") {
+          const po = canonical as import("@/lib/game/content").CanonicalPotion
+          return {
+            player_id: livePlayer.id,
+            item_name: po.name,
+            item_type: "potion" as const,
+            description: po.description,
+            quantity: 1,
+            damage: null as string | null,
+            damage_type: null as string | null,
+            armor_bonus: 0,
+            is_equipped: false,
+            value_gp: Math.round(po.valueGP),
+            weight_lb: Math.round(po.weight),
+            rarity: po.rarity,
+            properties: {} as Record<string, unknown>,
+          }
+        }
+        // Misc
+        const mi = canonical as import("@/lib/game/content").CanonicalMiscItem
+        return {
+          player_id: livePlayer.id,
+          item_name: mi.name,
+          item_type: "misc" as const,
+          description: mi.description,
+          quantity: 1,
+          damage: null as string | null,
+          damage_type: null as string | null,
+          armor_bonus: 0,
+          is_equipped: false,
+          value_gp: Math.round(mi.valueGP),
+          weight_lb: Math.round(mi.weight),
+          rarity: mi.rarity,
+          properties: {} as Record<string, unknown>,
+        }
+      }
+
+      // Fallback when item not in catalog
       return {
-        player_id: player.id,
+        player_id: livePlayer.id,
         item_name: item.name,
         item_type: normalizedType,
         description: null as string | null,
         quantity: 1,
         damage: normalizedType === "weapon" ? "1d6" : (null as string | null),
+        damage_type: null as string | null,
         armor_bonus: normalizedType === "armor" ? 1 : 0,
         is_equipped: false,
+        value_gp: item.value,
+        weight_lb: 0,
+        rarity: "common" as const,
+        properties: {} as Record<string, unknown>,
       }
     })
 
     await db.insert(inventory).values(itemRows)
 
     const itemNames = parsed.itemsGained.map((i) => i.name).join(", ")
-    await addGameEvent(session_id, "system", `🎒 Obtained: ${itemNames}`, player.id)
+    await addGameEvent(session_id, "system", `🎒 Obtained: ${itemNames}`, livePlayer.id)
   }
 
   revalidatePath(`/game/${session_id}`, "page")

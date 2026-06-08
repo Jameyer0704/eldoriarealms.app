@@ -1,5 +1,6 @@
 import { generateText } from "ai"
 import { getModel, getXAIServicesKey, XAI_ENDPOINTS, XAI_MODELS } from "@/lib/ai/provider"
+import { logger } from "@/lib/logger"
 
 export const maxDuration = 60
 
@@ -72,17 +73,17 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
           }
         } else {
           const errorText = await xaiResponse.text()
-          console.warn("[Image] xAI failed:", xaiResponse.status, errorText)
+          logger.warn("image_xai_failed", { status: xaiResponse.status, err: errorText })
         }
       } catch (xaiError) {
-        console.warn("[Image] xAI error:", xaiError)
+        logger.warn("image_xai_error", { err: String(xaiError) })
       }
     } else {
-      console.warn("[Image] XAI_API_KEY not configured")
+      logger.warn("image_xai_key_missing", {})
     }
 
     // Fallback to DALL-E via OpenAI API
-    const fallbackKey = process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY
+    const fallbackKey = process.env.OPENAI_API_KEY
 
     if (!fallbackKey) {
       return Response.json(
@@ -108,7 +109,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
 
     if (!dalleResponse.ok) {
       const error = await dalleResponse.text()
-      console.error("[Image] DALL-E failed:", error)
+      logger.error("image_dalle_failed", { err: error })
       return Response.json({ error: "Image generation failed" }, { status: 500 })
     }
 
@@ -124,7 +125,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       prompt: imagePrompt,
     } satisfies ImageGenerationResponse)
   } catch (error) {
-    console.error("[Image] Generation error:", error)
+    logger.error("image_generation_error", { err: String(error) })
     return Response.json(
       { error: error instanceof Error ? error.message : "Failed to generate scene" },
       { status: 500 },

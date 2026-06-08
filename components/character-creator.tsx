@@ -307,7 +307,13 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
 
   // Manual creation state
   const [step, setStep] = useState(1)
-  const [characterName, setCharacterName] = useState("")
+  const [characterName, setCharacterName] = useState(() => {
+    // Prefill from lobby "Your Name" if available; user can still change it
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("eldoria_player_name") ?? ""
+    }
+    return ""
+  })
   const [selectedClass, setSelectedClass] = useState<CharacterClass | null>(null)
   const [selectedRace, setSelectedRace] = useState<CharacterRace | null>(null)
   const [selectedBackground, setSelectedBackground] = useState<CharacterBackground | null>(null)
