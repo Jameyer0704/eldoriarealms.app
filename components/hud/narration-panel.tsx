@@ -17,6 +17,7 @@ interface NarrationPanelProps {
   isLoading?: boolean
   className?: string
   enableVoice?: boolean
+  enableImages?: boolean
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -65,7 +66,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
-  function NarrationPanel({ events, isLoading, className, enableVoice = false }, ref) {
+  function NarrationPanel({ events, isLoading, className, enableVoice = false, enableImages = false }, ref) {
     const tts = useTTS({ enabled: enableVoice, voice: "rex", speed: 1.0 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
@@ -146,7 +147,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                     <Separator className="flex-1" />
                   </div>
                 )}
-                <EventMessage event={event} isLatest={index === events.length - 1} />
+                <EventMessage event={event} isLatest={index === events.length - 1} enableImages={enableImages} />
               </div>
             )
           })}
@@ -174,7 +175,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
   },
 )
 
-function EventMessage({ event, isLatest }: { event: GameEvent; isLatest: boolean }) {
+function EventMessage({ event, isLatest, enableImages = false }: { event: GameEvent; isLatest: boolean; enableImages?: boolean }) {
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
   const isNarration = event.event_type === "narration"
@@ -284,8 +285,8 @@ function EventMessage({ event, isLatest }: { event: GameEvent; isLatest: boolean
             </div>
           )}
 
-          {/* Scene art generation — only for substantial narration */}
-          {event.message.length > 200 && (
+          {/* Scene art generation — only when images enabled and narration is substantial */}
+          {enableImages && event.message.length > 200 && (
             <div className="mt-3 pt-3 border-t border-primary/10">
               <SceneImage narration={event.message} />
             </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
@@ -12,132 +13,299 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { Settings, Volume2, Image as ImageIcon, AlertTriangle, BookOpen, HelpCircle } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Settings, Volume2, Image as ImageIcon, AlertTriangle, BookOpen, HelpCircle, MessageSquare, Dice6, Shield, Sparkles, Swords } from "lucide-react"
 import { useGameSettings } from "@/contexts/game-settings"
+import { RulesReferenceDialog } from "@/components/hud/rules-reference"
 
-export function GameSettingsPanel() {
-  const settings = useGameSettings()
+// ---------------------------------------------------------------------------
+// How to Play tutorial content (compact, in-game version)
+// ---------------------------------------------------------------------------
+
+const HOW_TO_PLAY_SLIDES = [
+  {
+    icon: Sparkles,
+    title: "Welcome to Eldoria",
+    lines: [
+      "Eldoria is an AI-powered D&D adventure. An intelligent Dungeon Master guides your story, responds to your actions, and makes every playthrough unique.",
+      "Simply type what your character does — the DM handles the rest.",
+    ],
+  },
+  {
+    icon: MessageSquare,
+    title: "Taking Actions",
+    lines: [
+      "Type your action in the box at the bottom and press Send. Be descriptive!",
+      "Examples: \"I search the room for hidden traps.\" / \"I try to persuade the guard to let us through.\" / \"I attack the goblin with my sword.\"",
+      "Use the Quick Actions buttons for common moves like Attack, Look Around, or Rest.",
+    ],
+  },
+  {
+    icon: Dice6,
+    title: "Dice Rolls",
+    lines: [
+      "When the DM asks you to roll, a banner appears at the top of the screen. Open the Dice panel and roll the requested die.",
+      "Hit \"Auto-Roll & Continue\" to let the game roll for you automatically.",
+      "Your character's modifiers are applied automatically — you just pick up the result.",
+    ],
+  },
+  {
+    icon: Shield,
+    title: "Your Character",
+    lines: [
+      "Open the sidebar to see your stats, HP, skills, inventory, and spell slots.",
+      "HP (Hit Points): when it reaches 0 you start making Death Saving Throws — three successes to stabilise, three failures to die.",
+      "Short Rest (1 hour): spend Hit Dice to recover HP. Long Rest (8 hours): regain all HP and spell slots.",
+    ],
+  },
+  {
+    icon: Swords,
+    title: "Combat",
+    lines: [
+      "When combat starts the DM describes enemies. Roll Initiative (d20 + DEX) to determine turn order.",
+      "On your turn: move up to your speed, take one Action (Attack, Cast a Spell, etc.), and one Bonus Action if you have one.",
+      "Describe your attack and roll — the DM narrates the outcome.",
+    ],
+  },
+] as const
+
+function HowToPlayDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const [slide, setSlide] = useState(0)
+  const current = HOW_TO_PLAY_SLIDES[slide]
+  const Icon = current.icon
 
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-9">
-          <Settings className="size-4" />
-          <span className="sr-only">Game Settings</span>
-        </Button>
-      </SheetTrigger>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle className="font-display">Game Settings</SheetTitle>
-          <SheetDescription>
-            Customize your adventure experience
-          </SheetDescription>
-        </SheetHeader>
-        
-        <div className="mt-6 space-y-6">
-          {/* AI Features */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-              AI Features
-            </h3>
-            
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Volume2 className="size-4 text-muted-foreground" />
-                <Label htmlFor="voice" className="text-sm font-normal">
-                  Voice Narration
-                </Label>
-              </div>
-              <Switch
-                id="voice"
-                checked={settings.enableVoice}
-                onCheckedChange={settings.setEnableVoice}
+    <Dialog open={open} onOpenChange={(v) => { if (!v) setSlide(0); onOpenChange(v) }}>
+      <DialogContent className="max-w-md flex flex-col p-0">
+        <DialogHeader className="px-5 pt-5 pb-0 shrink-0">
+          <DialogTitle className="font-display text-lg flex items-center gap-2">
+            <BookOpen className="size-5 text-primary" />
+            How to Play
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex-1 px-5 py-4 space-y-3">
+          {/* Slide indicator */}
+          <div className="flex gap-1.5">
+            {HOW_TO_PLAY_SLIDES.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setSlide(i)}
+                className={`h-1 rounded-full transition-all ${
+                  i === slide ? "bg-primary flex-1" : "bg-muted flex-none w-4"
+                }`}
+                aria-label={`Go to slide ${i + 1}`}
               />
-            </div>
-            <p className="text-xs text-muted-foreground ml-7">
-              Listen to DM narrations with AI text-to-speech
-            </p>
-            
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <ImageIcon className="size-4 text-muted-foreground" />
-                <Label htmlFor="images" className="text-sm font-normal">
-                  Scene Images
-                </Label>
+            ))}
+          </div>
+
+          {/* Content */}
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Icon className="size-4 text-primary" />
               </div>
-              <Switch
-                id="images"
-                checked={settings.enableImages}
-                onCheckedChange={settings.setEnableImages}
-              />
+              <h3 className="font-semibold text-sm font-display">{current.title}</h3>
             </div>
-            <p className="text-xs text-muted-foreground ml-7">
-              Generate AI artwork for key story moments
-            </p>
-          </div>
-          
-          <Separator />
-          
-          {/* Content Settings */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-              Content Settings
-            </h3>
-            
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <AlertTriangle className="size-4 text-amber-500" />
-                <Label htmlFor="mature" className="text-sm font-normal">
-                  Mature Mode
-                </Label>
-              </div>
-              <Switch
-                id="mature"
-                checked={settings.matureMode}
-                onCheckedChange={settings.setMatureMode}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground ml-7">
-              Enable darker themes, violence, and adult content. 
-              <span className="text-amber-500"> Not suitable for minors.</span>
-            </p>
-          </div>
-          
-          <Separator />
-          
-          {/* Help Links */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-              Help
-            </h3>
-            
-            <div className="space-y-2">
-              <Button variant="ghost" className="w-full justify-start h-9 px-3" asChild>
-                <a href="#" onClick={(e) => { e.preventDefault(); /* TODO: Open tutorial */ }}>
-                  <BookOpen className="size-4 mr-2" />
-                  How to Play
-                </a>
-              </Button>
-              <Button variant="ghost" className="w-full justify-start h-9 px-3" asChild>
-                <a href="#" onClick={(e) => { e.preventDefault(); /* TODO: Open rules */ }}>
-                  <HelpCircle className="size-4 mr-2" />
-                  D&D Rules Reference
-                </a>
-              </Button>
-            </div>
-          </div>
-          
-          <Separator />
-          
-          <div className="text-center">
-            <p className="text-[10px] text-muted-foreground">
-              Eldoria: Living Realms v0.2.0
-              <br />
-              Powered by xAI Grok
-            </p>
+            <ul className="space-y-2">
+              {current.lines.map((line, i) => (
+                <li key={i} className="text-xs text-muted-foreground leading-relaxed flex gap-2">
+                  <span className="text-primary/40 shrink-0 mt-0.5">•</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </SheetContent>
-    </Sheet>
+
+        {/* Navigation */}
+        <div className="flex items-center justify-between px-5 pb-4 shrink-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSlide((s) => Math.max(0, s - 1))}
+            disabled={slide === 0}
+            className="text-xs"
+          >
+            Previous
+          </Button>
+          <span className="text-xs text-muted-foreground">{slide + 1} / {HOW_TO_PLAY_SLIDES.length}</span>
+          {slide < HOW_TO_PLAY_SLIDES.length - 1 ? (
+            <Button size="sm" onClick={() => setSlide((s) => s + 1)} className="text-xs">
+              Next
+            </Button>
+          ) : (
+            <Button size="sm" onClick={() => { setSlide(0); onOpenChange(false) }} className="text-xs">
+              Done
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Main settings panel
+// ---------------------------------------------------------------------------
+
+interface GameSettingsPanelProps {
+  onShowTutorial?: () => void
+}
+
+export function GameSettingsPanel({ onShowTutorial }: GameSettingsPanelProps) {
+  const settings = useGameSettings()
+  const [rulesOpen, setRulesOpen] = useState(false)
+  const [tutorialOpen, setTutorialOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+
+  const handleHowToPlay = () => {
+    setSheetOpen(false)
+    if (onShowTutorial) {
+      onShowTutorial()
+    } else {
+      setTutorialOpen(true)
+    }
+  }
+
+  return (
+    <>
+      <HowToPlayDialog open={tutorialOpen} onOpenChange={setTutorialOpen} />
+      <RulesReferenceDialog open={rulesOpen} onOpenChange={setRulesOpen} />
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="size-9">
+            <Settings className="size-4" />
+            <span className="sr-only">Game Settings</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle className="font-display">Game Settings</SheetTitle>
+            <SheetDescription>
+              Customize your adventure experience
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="mt-6 space-y-6">
+            {/* AI Features */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                AI Features
+              </h3>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Volume2 className="size-4 text-muted-foreground" />
+                  <Label htmlFor="voice" className="text-sm font-normal">
+                    Voice Narration
+                  </Label>
+                </div>
+                <Switch
+                  id="voice"
+                  checked={settings.enableVoice}
+                  onCheckedChange={settings.setEnableVoice}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground ml-7">
+                Listen to DM narrations with AI text-to-speech
+              </p>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ImageIcon className="size-4 text-muted-foreground" />
+                  <Label htmlFor="images" className="text-sm font-normal">
+                    Scene Images
+                  </Label>
+                </div>
+                <Switch
+                  id="images"
+                  checked={settings.enableImages}
+                  onCheckedChange={settings.setEnableImages}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground ml-7">
+                Generate AI artwork for key story moments
+              </p>
+            </div>
+
+            <Separator />
+
+            {/* Content Settings */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                Content Settings
+              </h3>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <AlertTriangle className="size-4 text-amber-500" />
+                  <Label htmlFor="mature" className="text-sm font-normal">
+                    Mature Mode
+                  </Label>
+                </div>
+                <Switch
+                  id="mature"
+                  checked={settings.matureMode}
+                  onCheckedChange={settings.setMatureMode}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground ml-7">
+                Enable darker themes, violence, and adult content.
+                <span className="text-amber-500"> Not suitable for minors.</span>
+              </p>
+            </div>
+
+            <Separator />
+
+            {/* Help Links */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                Help
+              </h3>
+
+              <div className="space-y-2">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start h-9 px-3"
+                  onClick={handleHowToPlay}
+                >
+                  <BookOpen className="size-4 mr-2" />
+                  How to Play
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start h-9 px-3"
+                  onClick={() => {
+                    setSheetOpen(false)
+                    setRulesOpen(true)
+                  }}
+                >
+                  <HelpCircle className="size-4 mr-2" />
+                  D&D Rules Reference
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="text-center">
+              <p className="text-[10px] text-muted-foreground">
+                Eldoria: Living Realms v0.2.0
+                <br />
+                Powered by xAI Grok
+              </p>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   )
 }

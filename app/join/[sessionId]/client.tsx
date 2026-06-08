@@ -15,7 +15,12 @@ interface JoinGameClientProps {
 
 export function JoinGameClient({ session }: JoinGameClientProps) {
   const router = useRouter()
-  const [playerName, setPlayerName] = useState("")
+  const [playerName, setPlayerName] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("eldoria_player_name") ?? ""
+    }
+    return ""
+  })
   const [isJoining, setIsJoining] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -23,6 +28,8 @@ export function JoinGameClient({ session }: JoinGameClientProps) {
     if (!playerName.trim()) return
     setIsJoining(true)
     setError(null)
+    // Persist the name so character creator can prefill it
+    localStorage.setItem("eldoria_player_name", playerName.trim())
 
     try {
       // Creates an empty player row; the game page will show CharacterCreator

@@ -1,14 +1,18 @@
 "use client"
 
+import { useState, type ReactNode } from "react"
 import type { Player } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { Heart, Shield, Star } from "lucide-react"
+import { Heart, Shield, Star, ChevronDown, ChevronRight, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { abilityModifier, proficiencyBonus, xpForNextLevel, xpProgress } from "@/lib/game/progression"
 import { getAllSkillBonuses } from "@/lib/game/skills"
-import type { AbilityName, Proficiencies } from "@/lib/game/skills"
+import type { AbilityName, Proficiencies, SkillName } from "@/lib/game/skills"
+import { CANONICAL_RACES } from "@/lib/game/content/races"
+import { CANONICAL_CLASSES } from "@/lib/game/content/classes"
+import { CANONICAL_BACKGROUNDS } from "@/lib/game/content/backgrounds"
 
 interface CharacterPanelProps {
   player: Player
@@ -46,6 +50,106 @@ const ABILITIES: { key: keyof Pick<Player, "strength" | "dexterity" | "constitut
 
 function formatMod(mod: number): string {
   return mod >= 0 ? `+${mod}` : `${mod}`
+}
+
+/** Normalize a skill name for comparison: lowercase, no spaces, camelCase → lowercase */
+function normalizeSkillName(name: string): string {
+  // "Sleight of Hand" → "sleightofhand"; "stealth" → "stealth"
+  return name.toLowerCase().replace(/[\s_-]/g, "")
+}
+
+/** Build a Proficiencies object from the player's stored proficient_skills array */
+function buildProficiencies(player: Player): Proficiencies {
+  const playerSkills = player.proficient_skills ?? []
+  const playerSaves = player.proficient_saves ?? []
+
+  // The skills module uses camelCase SkillName keys. Map incoming DB values.
+  const SKILL_NAME_MAP: Record<string, SkillName> = {
+    "acrobatics": "acrobatics",
+    "animalhandling": "animalHandling",
+    "animal handling": "animalHandling",
+    "arcana": "arcana",
+    "athletics": "athletics",
+    "deception": "deception",
+    "history": "history",
+    "insight": "insight",
+    "intimidation": "intimidation",
+    "investigation": "investigation",
+    "medicine": "medicine",
+    "nature": "nature",
+    "perception": "perception",
+    "performance": "performance",
+    "persuasion": "persuasion",
+    "religion": "religion",
+    "sleightofhand": "sleightOfHand",
+    "sleight of hand": "sleightOfHand",
+    "stealth": "stealth",
+    "survival": "survival",
+  }
+
+  const SAVE_NAME_MAP: Record<string, AbilityName> = {
+    strength: "strength",
+    dexterity: "dexterity",
+    constitution: "constitution",
+    intelligence: "intelligence",
+    wisdom: "wisdom",
+    charisma: "charisma",
+  }
+
+  const skills: SkillName[] = []
+  for (const s of playerSkills) {
+    const key = normalizeSkillName(s)
+    const mapped = SKILL_NAME_MAP[key] ?? SKILL_NAME_MAP[s.toLowerCase()]
+    if (mapped && !skills.includes(mapped)) skills.push(mapped)
+  }
+
+  const savingThrows: AbilityName[] = []
+  for (const s of playerSaves) {
+    const mapped = SAVE_NAME_MAP[s.toLowerCase()]
+    if (mapped && !savingThrows.includes(mapped)) savingThrows.push(mapped)
+  }
+
+  return {
+    skills,
+    savingThrows,
+    weapons: [],
+    armor: [],
+    tools: [],
+    languages: [],
+  }
+}
+
+/** Collapsible section wrapper */
+function CollapsibleSection({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string
+  defaultOpen?: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className="rounded-lg border border-border/60 bg-muted/20 overflow-hidden">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-left hover:bg-muted/40 transition-colors"
+      >
+        <span className="text-muted-foreground uppercase tracking-wide">{title}</span>
+        {open ? (
+          <ChevronDown className="size-3 text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronRight className="size-3 text-muted-foreground shrink-0" />
+        )}
+      </button>
+      {open && (
+        <div className="px-3 pb-3 space-y-2">
+          {children}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function CharacterPanel({ player, compact = false, effectiveArmorClass: effectiveAC }: CharacterPanelProps) {
@@ -97,26 +201,38 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
     charisma:     abilityModifier(player.charisma),
   }
 
-  // Skill bonuses — assume no tracked proficiencies on player, so build a
-  // best-effort empty proficiencies object. The HUD shows raw ability-mod
-  // baselines unless the player has explicit proficiency data.
-  const emptyProficiencies: Proficiencies = {
-    skills: [],
-    savingThrows: [],
-    weapons: [],
-    armor: [],
-    tools: [],
-    languages: [],
-  }
+  // Build proficiencies from stored player data (not an empty placeholder)
+  const proficiencies = buildProficiencies(player)
+
   const allSkillBonuses = getAllSkillBonuses(
     player.character_class ?? "",
-    emptyProficiencies,
+    proficiencies,
     abilityMods,
     profBonus,
   )
   const hudSkillBonuses = HUD_SKILLS.map(
     (name) => allSkillBonuses.find((s) => s.name === name)!,
   )
+
+  // ── Canonical content lookups ─────────────────────────────────────────────
+  const raceKey = (player.character_race ?? "").toLowerCase()
+  const classKey = (player.character_class ?? "").toLowerCase()
+  const bgKey = (player.background ?? "").toLowerCase()
+
+  const raceData = CANONICAL_RACES[raceKey]
+  const classData = CANONICAL_CLASSES[classKey]
+  const bgData = CANONICAL_BACKGROUNDS[bgKey]
+
+  // Class features filtered to current level
+  const classFeatures = classData?.features.filter((f) => f.level <= player.level) ?? []
+
+  // ── Spell slots ───────────────────────────────────────────────────────────
+  const spellSlots = player.spell_slots ?? {}
+  const spellSlotsMax = player.spell_slots_max ?? {}
+  const hasSpellSlots = Object.keys(spellSlotsMax).some((k) => (spellSlotsMax[k] ?? 0) > 0)
+
+  // ── Conditions ────────────────────────────────────────────────────────────
+  const conditions = player.conditions ?? []
 
   return (
     <Card className="border-primary/20">
@@ -133,12 +249,26 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {/* ── Conditions ── */}
+        {conditions.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {conditions.map((c) => (
+              <Badge key={c} variant="destructive" className="text-[10px]">
+                {c}
+              </Badge>
+            ))}
+          </div>
+        )}
+
         {/* ── Health ── */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <Heart className={cn("size-4", hpColor)} />
               <span className="font-medium">HP</span>
+              {player.is_dying && (
+                <Badge variant="destructive" className="text-[9px] animate-pulse">Dying</Badge>
+              )}
             </div>
             <span className="text-xs font-mono">{player.hit_points}/{player.max_hit_points}</span>
           </div>
@@ -165,6 +295,48 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
             )}
           </div>
         </div>
+
+        {/* ── Spell Slots ── */}
+        {hasSpellSlots && (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <Zap className="size-3.5 text-chart-3" />
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Spell Slots
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {Object.entries(spellSlotsMax)
+                .filter(([, max]) => (max ?? 0) > 0)
+                .sort(([a], [b]) => Number(a) - Number(b))
+                .map(([level, max]) => {
+                  const used = max - (spellSlots[level] ?? max)
+                  return (
+                    <div key={level} className="flex flex-col items-center gap-0.5 min-w-[28px]">
+                      <span className="text-[9px] text-muted-foreground">L{level}</span>
+                      <div className="flex gap-0.5">
+                        {Array.from({ length: max as number }).map((_, i) => (
+                          <div
+                            key={i}
+                            className={cn(
+                              "size-2.5 rounded-full border",
+                              i < (spellSlots[level] ?? max)
+                                ? "bg-chart-3/70 border-chart-3"
+                                : "bg-muted border-border",
+                            )}
+                            title={`Level ${level} slot ${i + 1} — ${i < (spellSlots[level] ?? max) ? "available" : "expended"}`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[9px] text-muted-foreground">
+                        {spellSlots[level] ?? max}/{max}
+                      </span>
+                    </div>
+                  )
+                })}
+            </div>
+          </div>
+        )}
 
         {/* ── Ability Scores ── */}
         <div>
@@ -215,7 +387,15 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
           <div className="space-y-1">
             {hudSkillBonuses.map((skill) => (
               <div key={skill.name} className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{SKILL_LABELS[skill.name] ?? skill.name}</span>
+                <span className={cn(
+                  "text-muted-foreground",
+                  skill.isProficient && "text-foreground font-medium",
+                )}>
+                  {SKILL_LABELS[skill.name] ?? skill.name}
+                  {skill.isProficient && (
+                    <span className="ml-1 text-chart-3">✦</span>
+                  )}
+                </span>
                 <span
                   className={cn(
                     "font-mono font-semibold",
@@ -254,6 +434,50 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
           <p className="text-[10px] text-muted-foreground">Gold</p>
           <p className="text-sm font-semibold">{player.gold} gp</p>
         </div>
+
+        {/* ── Racial Traits ── */}
+        {raceData && raceData.features.length > 0 && (
+          <CollapsibleSection title={`${raceData.name} Traits`}>
+            {raceData.features.map((f) => (
+              <div key={f.name} className="space-y-0.5">
+                <p className="text-xs font-medium text-foreground">{f.name}</p>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">{f.description}</p>
+              </div>
+            ))}
+          </CollapsibleSection>
+        )}
+
+        {/* ── Class Features ── */}
+        {classFeatures.length > 0 && (
+          <CollapsibleSection title="Class Features">
+            {classFeatures.map((f) => (
+              <div key={`${f.name}-${f.level}`} className="space-y-0.5">
+                <div className="flex items-baseline justify-between gap-1">
+                  <p className="text-xs font-medium text-foreground">{f.name}</p>
+                  <span className="text-[9px] text-muted-foreground shrink-0">Lv {f.level}</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">{f.description}</p>
+              </div>
+            ))}
+          </CollapsibleSection>
+        )}
+
+        {/* ── Background Feature ── */}
+        {bgData && (
+          <CollapsibleSection title={`Background: ${bgData.name}`}>
+            <div className="space-y-0.5">
+              <p className="text-xs font-medium text-foreground">{bgData.feature.name}</p>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">{bgData.feature.description}</p>
+            </div>
+            {bgData.skillProficiencies.length > 0 && (
+              <div className="flex flex-wrap gap-1 pt-1">
+                {bgData.skillProficiencies.map((s) => (
+                  <Badge key={s} variant="secondary" className="text-[9px]">{s}</Badge>
+                ))}
+              </div>
+            )}
+          </CollapsibleSection>
+        )}
       </CardContent>
     </Card>
   )
