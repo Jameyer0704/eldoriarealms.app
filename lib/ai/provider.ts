@@ -5,6 +5,8 @@
  * - Fallback: Vercel AI Gateway (OpenAI) for all services
  */
 
+import { createXai } from "@ai-sdk/xai"
+
 // Check if xAI keys are configured
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
 export const hasXAIChatKey = () => !!process.env.integration_XAI_API_KEY
@@ -14,19 +16,25 @@ export const hasXAI = () => hasXAIServices() || hasXAIChatKey()
 export const getXAIServicesKey = () => process.env.XAI_API_KEY
 export const getXAIChatKey = () => process.env.integration_XAI_API_KEY
 
-// Fallback: Vercel AI Gateway (use model string directly with AI SDK)
+// Primary chat provider: xAI direct, funded via integration_XAI_API_KEY. This
+// avoids the Vercel AI Gateway's limited free credits, which exhaust under
+// sustained play and surface as a 500 "credit balance too low" error.
+const xaiChat = createXai({
+  apiKey: process.env.integration_XAI_API_KEY ?? process.env.XAI_API_KEY,
+})
+
+// Fallback: Vercel AI Gateway (bare model strings resolved by the AI SDK).
 export const getGatewayModelId = (modelId = "openai/gpt-4.1-mini") => modelId
 
-// Get the best available model (Gateway is reliable default)
-export const getModel = (_preferXAI = false) => {
-  // Use gateway by default for stability, since we have two separate xAI keys
-  return "openai/gpt-4.1-mini" as const
-}
+// Standard DM model — xAI Grok 3 (fast, capable, funded).
+export const getModel = (_preferXAI = false) => xaiChat("grok-3")
 
-// Get model for mature/NSFW mode - uses xAI Grok via Vercel AI Gateway
-export const getMatureModel = () => {
-  return "xai/grok-4.1-fast-reasoning" as const
-}
+// Mature/NSFW DM model — xAI Grok 4 (handles adult content; funded).
+export const getMatureModel = () => xaiChat("grok-4")
+
+// Gateway fallbacks — used only if the direct xAI call fails.
+export const getGatewayModel = () => "openai/gpt-4.1-mini" as const
+export const getGatewayMatureModel = () => "xai/grok-4.1-fast-reasoning" as const
 
 // Model IDs for reference
 export const MODELS = {

@@ -172,7 +172,7 @@ function MobileDrawerContent({
         </TabsTrigger>
       </TabsList>
 
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <TabsContent value="character" className="m-0 p-3">
           <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
         </TabsContent>
@@ -582,7 +582,7 @@ export function GameBoard({
   // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
 
   return (
-    <div className="flex h-dvh bg-background overflow-hidden">
+    <div className="flex h-dvh overflow-hidden bg-background bg-[radial-gradient(125%_120%_at_50%_0%,oklch(0.17_0.025_75)_0%,oklch(0.13_0.012_255)_42%,oklch(0.11_0.01_255)_100%)]">
       {/* ── Level Up Modal ── */}
       {levelUpReward && (
         <LevelUpModal
@@ -630,8 +630,8 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <aside
         className={cn(
-          "hidden md:flex flex-col border-r border-border bg-sidebar transition-all duration-300 shrink-0",
-          leftSidebarOpen ? "w-72" : "w-0 overflow-hidden border-r-0",
+          "hidden md:flex flex-col border-r border-border bg-sidebar/80 backdrop-blur-sm transition-all duration-300 shrink-0",
+          leftSidebarOpen ? "w-72 lg:w-80" : "w-0 overflow-hidden border-r-0",
         )}
       >
         {leftSidebarOpen && (
@@ -652,7 +652,7 @@ export function GameBoard({
               </Button>
             </div>
 
-            <ScrollArea className="flex-1">
+            <ScrollArea className="flex-1 min-h-0">
               <div className="p-3 space-y-3">
                 <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
 
@@ -925,7 +925,7 @@ export function GameBoard({
           DESKTOP RIGHT PANEL
          ═════════════════════════════════���════ */}
       {rightPanelContent && (
-        <aside className="hidden md:flex w-80 border-l border-border bg-card flex-col animate-in slide-in-from-right duration-200 shrink-0">
+        <aside className="hidden md:flex w-80 lg:w-96 border-l border-border bg-card/80 backdrop-blur-sm flex-col animate-in slide-in-from-right duration-200 shrink-0">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
               {rightPanelContent === "dice" && <Dice6 className="size-4 text-chart-3" />}
@@ -974,7 +974,7 @@ export function GameBoard({
             />
           )}
           {rightPanelContent === "inventory" && (
-            <div className="p-3 overflow-auto">
+            <div className="flex-1 min-h-0 overflow-y-auto p-3">
               <InventoryPanel items={inventory} onToggleEquip={handleToggleEquip} />
             </div>
           )}
