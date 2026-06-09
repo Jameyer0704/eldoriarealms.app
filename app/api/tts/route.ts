@@ -10,7 +10,7 @@ interface TTSRequest {
 }
 
 /**
- * Text-to-Speech API using xAI (primary with XAI_API_KEY) or OpenAI (fallback)
+ * Text-to-Speech API using xAI TTS (XAI_API_KEY, direct API — no gateway)
  * Returns audio stream for narration playback
  */
 export async function POST(req: Request) {
@@ -25,101 +25,54 @@ export async function POST(req: Request) {
     const truncatedText = text.slice(0, 15000)
     const xaiServicesKey = getXAIServicesKey()
 
-    // Try xAI TTS first if configured with XAI_API_KEY
-    if (xaiServicesKey) {
-      try {
-        console.log("[v0] Calling xAI TTS API:", XAI_ENDPOINTS.TTS)
-        const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${xaiServicesKey}`,
-          },
-          body: JSON.stringify({
-            text: truncatedText,
-            voice_id: voice, // xAI uses voice_id, not voice
-            language: "en",
-            speed: Math.max(0.7, Math.min(1.5, speed)),
-            output_format: {
-              codec: "mp3",
-              sample_rate: 24000,
-              bit_rate: 128000,
-            },
-          }),
-        })
-
-        if (xaiResponse.ok) {
-          console.log("[v0] xAI TTS success")
-          // Stream the audio directly
-          return new Response(xaiResponse.body, {
-            headers: {
-              "Content-Type": "audio/mpeg",
-              "Cache-Control": "public, max-age=3600",
-              "X-Provider": "xai",
-            },
-          })
-        } else {
-          const errorText = await xaiResponse.text()
-          logger.warn("tts_xai_failed", { status: xaiResponse.status, err: errorText })
-        }
-      } catch (xaiError) {
-        logger.warn("tts_xai_error", { err: String(xaiError) })
-      }
-    } else {
+    if (!xaiServicesKey) {
       logger.warn("tts_xai_key_missing", {})
-    }
-
-    // Fallback to OpenAI TTS via Gateway
-    const fallbackKey = process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY
-    if (!fallbackKey) {
       return Response.json(
-        { error: "TTS not configured - please set XAI_API_KEY or OPENAI_API_KEY" },
+        { error: "TTS not configured - please set XAI_API_KEY" },
         { status: 503 },
       )
     }
 
-    // Fallback to OpenAI TTS via Gateway (if xAI not available or fails)
-    // Note: OpenAI has different voice names, so we map xAI voices to similar OpenAI voices
-    const voiceMap: Record<string, "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer"> = {
-      rex: "onyx",    // professional
-      eve: "nova",    // upbeat
-      ara: "nova",    // friendly
-      sal: "fable",   // balanced
-      leo: "echo",    // authoritative
-    }
-    const openaiVoice = voiceMap[voice] || "onyx"
-
-    const gatewayResponse = await fetch(
-      "https://api.openai.com/v1/audio/speech",
-      {
+    // Call xAI TTS directly (XAI_API_KEY, no Vercel AI Gateway)
+    try {
+      const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${fallbackKey}`,
+          Authorization: `Bearer ${xaiServicesKey}`,
         },
         body: JSON.stringify({
-          model: "tts-1",
-          input: truncatedText.slice(0, 4096), // OpenAI limit is 4096
-          voice: openaiVoice,
-          speed: Math.max(0.25, Math.min(4.0, speed)),
-          response_format: "mp3",
+          text: truncatedText,
+          voice_id: voice, // xAI uses voice_id, not voice
+          language: "en",
+          speed: Math.max(0.7, Math.min(1.5, speed)),
+          output_format: {
+            codec: "mp3",
+            sample_rate: 24000,
+            bit_rate: 128000,
+          },
         }),
-      },
-    )
+      })
 
-    if (!gatewayResponse.ok) {
-      const error = await gatewayResponse.text()
-      logger.error("tts_fallback_failed", { err: error })
-      return Response.json({ error: "Text-to-speech generation failed" }, { status: 500 })
+      if (xaiResponse.ok) {
+        // Stream the audio directly
+        return new Response(xaiResponse.body, {
+          headers: {
+            "Content-Type": "audio/mpeg",
+            "Cache-Control": "public, max-age=3600",
+            "X-Provider": "xai",
+          },
+        })
+      }
+
+      const errorText = await xaiResponse.text()
+      logger.warn("tts_xai_failed", { status: xaiResponse.status, err: errorText })
+    } catch (xaiError) {
+      logger.warn("tts_xai_error", { err: String(xaiError) })
     }
 
-    return new Response(gatewayResponse.body, {
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=3600",
-        "X-Provider": "openai-fallback",
-      },
-    })
+    // xAI TTS call failed — return graceful error
+    return Response.json({ error: "Text-to-speech generation failed" }, { status: 503 })
   } catch (error) {
     logger.error("tts_error", { err: String(error) })
     return Response.json(
