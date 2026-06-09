@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
     // Generate an optimized image prompt from the narration
     const { text: imagePrompt } = await generateText({
-      model: xai("grok-3-fast"),
+      model: xai("grok-3-mini"),
       system: `You are an art director for a dark fantasy RPG game.
 Convert the given story narration into a concise image generation prompt (max 100 words).
 Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
