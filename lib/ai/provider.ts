@@ -1,9 +1,13 @@
 /**
  * AI Provider Configuration
- * - XAI_API_KEY: used for images and TTS (grok-vision, grok-audio-tts)
- * - integration_XAI_API_KEY: used for direct API calls to xAI TTS/images if needed
- * - Fallback: Vercel AI Gateway (OpenAI) for all services
+ * - XAI_API_KEY: used for DM chat, images, and TTS (grok-3, grok-4, grok-vision, grok-audio-tts)
+ * - integration_XAI_API_KEY: legacy; kept for compatibility
  */
+
+import { createXai } from "@ai-sdk/xai"
+
+// xAI provider instance — lazy; createXai does not throw at import if key is absent
+const xai = createXai({ apiKey: process.env.XAI_API_KEY })
 
 // Check if xAI keys are configured
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
@@ -14,17 +18,11 @@ export const hasXAI = () => hasXAIServices() || hasXAIChatKey()
 export const getXAIServicesKey = () => process.env.XAI_API_KEY
 export const getXAIChatKey = () => process.env.integration_XAI_API_KEY
 
-// Chat models run through the Vercel AI Gateway, authenticated by the
-// AI_GATEWAY_API_KEY the user provided and funded. Bare model strings are
-// resolved by the AI SDK against the gateway — this is the single source of
-// truth for which key/credits power the DM.
-export const getGatewayModelId = (modelId = "openai/gpt-4.1-mini") => modelId
+// Standard DM model — grok-3 via xAI direct.
+export const getModel = (_preferXAI = false) => xai("grok-3")
 
-// Standard DM model — fast and cheap, billed to the gateway credits.
-export const getModel = (_preferXAI = false) => "openai/gpt-4.1-mini" as const
-
-// Mature/NSFW DM model — Grok via the gateway (handles adult content well).
-export const getMatureModel = () => "xai/grok-4.1-fast-reasoning" as const
+// Mature/NSFW DM model — grok-4 via xAI direct.
+export const getMatureModel = () => xai("grok-4")
 
 // Model IDs for reference
 export const MODELS = {

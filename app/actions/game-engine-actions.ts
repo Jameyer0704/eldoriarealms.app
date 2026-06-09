@@ -517,7 +517,7 @@ export async function sendPlayerAction(
     player_id: player.id,
     action_hash: createHash("sha256").update(a).digest("hex"),
     content_mode: nsfwMode ? "mature" : "standard",
-    model_name: nsfwMode ? getMatureModel() : getModel(false),
+    model_name: nsfwMode ? "grok-4" : "grok-3",
   })
 
   if (!isDiceResult) {
@@ -553,7 +553,7 @@ export async function sendPlayerAction(
     player_id: player.id,
     content_mode: nsfwMode ? "mature" : "standard",
     narration: rawNarration,
-    model_name: nsfwMode ? getMatureModel() : getModel(false),
+    model_name: nsfwMode ? "grok-4" : "grok-3",
   })
 
   // Add narration event with tags stripped so players never see [..] tokens
