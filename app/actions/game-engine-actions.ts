@@ -444,19 +444,34 @@ Rules:
 
 ${action.startsWith("[DICE ROLL RESULT]") ? "The player has completed their roll. Use this EXACT result to continue the story. Apply the outcome immediately." : player.is_dying ? "The player is DYING and unconscious. Request a death saving throw using 🎲 ROLL: d20+0 for Death Saving Throw (DC 10). Do not simulate rolls." : "Respond as the Dungeon Master. If this action requires a roll, STOP and request it using 🎲 ROLL format. Do not simulate rolls."}`
 
-  try {
-    const { text } = await generateText({
-      model,
-      system: systemPrompt,
-      prompt: userPrompt,
-      maxOutputTokens: 1200,
-      abortSignal: AbortSignal.timeout(30000),
-    })
-    return text
-  } catch (err) {
-    logger.error("dm_unavailable", { sessionId: session_id, err: String(err) })
-    throw new Error("DM_UNAVAILABLE")
+  // Retry transient gateway errors (rate limits, overload, network blips) with
+  // short backoff before giving up — smooths over bursts, especially on the AI
+  // Gateway free tier which throttles after a few rapid requests.
+  const maxAttempts = 3
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const { text } = await generateText({
+        model,
+        system: systemPrompt,
+        prompt: userPrompt,
+        maxOutputTokens: 1200,
+        abortSignal: AbortSignal.timeout(30000),
+      })
+      return text
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
+      if (transient && attempt < maxAttempts) {
+        logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
+        await new Promise((r) => setTimeout(r, 2000 * attempt))
+        continue
+      }
+      logger.error("dm_unavailable", { sessionId: session_id, err: msg })
+      throw new Error("DM_UNAVAILABLE")
+    }
   }
+  // Unreachable (the loop either returns or throws), but satisfies the type checker.
+  throw new Error("DM_UNAVAILABLE")
 }
 
 export async function sendPlayerAction(
