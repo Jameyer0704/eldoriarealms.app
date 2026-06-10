@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, leaveGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
+import { AccountMenu } from "@/components/auth/account-menu"
 import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -157,17 +158,20 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
               <h1 className="font-display text-2xl font-bold leading-tight">Eldoria</h1>
               <p className="text-xs text-muted-foreground mt-1">Your adventure awaits</p>
             </div>
-            {onShowTutorial && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onShowTutorial}
-                className="shrink-0 bg-background/60 backdrop-blur-sm border-primary/30 hover:bg-background/80 hover:border-primary/60"
-              >
-                <BookOpen className="size-3.5 mr-1.5" />
-                How to Play
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              {onShowTutorial && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onShowTutorial}
+                  className="shrink-0 bg-background/60 backdrop-blur-sm border-primary/30 hover:bg-background/80 hover:border-primary/60"
+                >
+                  <BookOpen className="size-3.5 mr-1.5" />
+                  How to Play
+                </Button>
+              )}
+              <AccountMenu />
+            </div>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth } from "@/lib/auth"
+import { checkAiQuota } from "@/lib/billing/quota"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
@@ -510,11 +511,21 @@ export async function sendPlayerAction(
   }
 
   const isDiceResult = a.startsWith("[DICE ROLL RESULT]")
-  
+
+  // Subscription quota: each DM turn consumes one AI turn for the acting user.
+  // Dice-result follow-ups ride on the original action's turn.
+  if (!isDiceResult) {
+    const quota = await checkAiQuota(userId)
+    if (!quota.allowed) {
+      throw new Error("AI_QUOTA_EXCEEDED")
+    }
+  }
+
   // Record the action in audit log
   await db.insert(aiAuditLog).values({
     session_id,
     player_id: player.id,
+    user_id: userId,
     action_hash: createHash("sha256").update(a).digest("hex"),
     content_mode: nsfwMode ? "mature" : "standard",
     model_name: nsfwMode ? "grok-4" : "grok-3",

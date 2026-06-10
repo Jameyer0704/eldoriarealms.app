@@ -527,7 +527,9 @@ export function GameBoard({
         }
         // Non-fatal DM error: restore the input so the player can retry
         setPlayerAction(action)
-        if (err instanceof Error && err.message === "DM_UNAVAILABLE") {
+        if (err instanceof Error && err.message === "AI_QUOTA_EXCEEDED") {
+          setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
+        } else if (err instanceof Error && err.message === "DM_UNAVAILABLE") {
           setError("The Dungeon Master is catching their breath — tap Send to try again.")
         } else {
           setError("Something went wrong. Tap Send to try again.")

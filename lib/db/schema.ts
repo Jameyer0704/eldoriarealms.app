@@ -11,6 +11,8 @@ export const user = pgTable('user', {
   image: text('image'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+  // Added by the @better-auth/stripe plugin (migration 010).
+  stripeCustomerId: text('stripeCustomerId'),
 })
 
 export const session = pgTable('session', {
@@ -42,6 +44,23 @@ export const account = pgTable('account', {
   password: text('password'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+// Subscription state managed by the @better-auth/stripe plugin (migration 010).
+// referenceId is the user id; status mirrors Stripe subscription status.
+export const subscription = pgTable('subscription', {
+  id: text('id').primaryKey(),
+  plan: text('plan').notNull(),
+  referenceId: text('referenceId').notNull(),
+  stripeCustomerId: text('stripeCustomerId'),
+  stripeSubscriptionId: text('stripeSubscriptionId'),
+  status: text('status').notNull().default('incomplete'),
+  periodStart: timestamp('periodStart'),
+  periodEnd: timestamp('periodEnd'),
+  cancelAtPeriodEnd: boolean('cancelAtPeriodEnd').default(false),
+  seats: integer('seats'),
+  trialStart: timestamp('trialStart'),
+  trialEnd: timestamp('trialEnd'),
 })
 
 export const verification = pgTable('verification', {
@@ -145,6 +164,7 @@ export const aiAuditLog = pgTable('ai_audit_log', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   session_id: text('session_id').notNull(),
   player_id: text('player_id'),
+  user_id: text('user_id'), // acting user, for per-account AI usage metering (migration 010)
   action_hash: varchar('action_hash', { length: 64 }),
   content_mode: varchar('content_mode', { length: 50 }),
   model_name: varchar('model_name', { length: 255 }),
