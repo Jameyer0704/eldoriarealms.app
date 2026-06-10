@@ -1,26 +1,54 @@
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { randomUUID } from "crypto"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
+import { auth } from "@/lib/auth-server"
 
 const ANON_USER_COOKIE = "eldoria_user_id"
 const ANON_USER_NAME_COOKIE = "eldoria_user_name"
 
 /**
- * Anonymous auth system - no sign-up required
- * Automatically creates a persistent anonymous user stored in cookies
+ * Identity resolution:
+ * 1. Better Auth session (signed-in account) — takes precedence.
+ * 2. Anonymous cookie user (guest) — legacy flow, kept so invite links and
+ *    guest play work without an account. Guests can claim their games on
+ *    sign-up via claimGuestGames().
  */
 
-// Get or create an anonymous user ID
+/** The Better Auth session, or null for guests. */
+export async function getAuthSession() {
+  try {
+    return await auth.api.getSession({ headers: await headers() })
+  } catch {
+    return null
+  }
+}
+
+/** True when the current request has no signed-in account. */
+export async function isGuest(): Promise<boolean> {
+  return (await getAuthSession()) === null
+}
+
+/** The anonymous-cookie user id, if any (does not create one). */
+export async function getAnonUserId(): Promise<string | null> {
+  const cookieStore = await cookies()
+  return cookieStore.get(ANON_USER_COOKIE)?.value ?? null
+}
+
+// Get the current user id: signed-in account if present, else get-or-create
+// an anonymous guest user.
 export async function getUserId(): Promise<string> {
+  const session = await getAuthSession()
+  if (session?.user?.id) return session.user.id
+
   const cookieStore = await cookies()
   let userId = cookieStore.get(ANON_USER_COOKIE)?.value
 
   if (!userId) {
     // Generate new anonymous user
     userId = randomUUID()
-    
+
     // Create user in database
     await db.insert(user).values({
       id: userId,
@@ -60,24 +88,27 @@ export async function getUserId(): Promise<string> {
   return userId
 }
 
-// Get current user or null (always returns user for anonymous auth)
+// Get current user row (account or guest), or null.
 export async function getCurrentUser() {
   const userId = await getUserId()
   const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
   return existingUser || null
 }
 
-// Require auth - in anonymous mode, this always succeeds
+// Require auth - guests are still permitted (they get an anonymous identity).
 export async function requireAuth() {
   return getCurrentUser()
 }
 
 // Get user's display name
 export async function getUserName(): Promise<string> {
+  const session = await getAuthSession()
+  if (session?.user?.name) return session.user.name
+
   const cookieStore = await cookies()
   const name = cookieStore.get(ANON_USER_NAME_COOKIE)?.value
   if (name) return name
-  
+
   const currentUser = await getCurrentUser()
   return currentUser?.name || "Adventurer"
 }
@@ -86,12 +117,12 @@ export async function getUserName(): Promise<string> {
 export async function setUserName(name: string): Promise<void> {
   const cookieStore = await cookies()
   const userId = await getUserId()
-  
+
   // Update in database
   await db.update(user)
     .set({ name, updatedAt: new Date() })
     .where(eq(user.id, userId))
-  
+
   // Also store in cookie for fast access (best-effort; see getUserId).
   try {
     cookieStore.set(ANON_USER_NAME_COOKIE, name, {
@@ -101,6 +132,17 @@ export async function setUserName(name: string): Promise<void> {
       maxAge: 60 * 60 * 24 * 365,
       path: "/",
     })
+  } catch {
+    // Read-only (RSC) context.
+  }
+}
+
+/** Clear the anonymous-identity cookies (after games are claimed). */
+export async function clearAnonCookies(): Promise<void> {
+  const cookieStore = await cookies()
+  try {
+    cookieStore.delete(ANON_USER_COOKIE)
+    cookieStore.delete(ANON_USER_NAME_COOKIE)
   } catch {
     // Read-only (RSC) context.
   }
