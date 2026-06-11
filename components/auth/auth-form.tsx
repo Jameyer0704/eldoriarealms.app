@@ -3,17 +3,25 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { authClient } from "@/lib/auth-client"
 import { claimGuestGames } from "@/app/actions/auth-actions"
 import { toast } from "sonner"
-import { Sparkles } from "lucide-react"
+import { Eye, EyeOff, Loader2 } from "lucide-react"
 
 interface AuthFormProps {
   mode: "login" | "signup"
+}
+
+// Username sign-in support: identifiers without "@" map to internal emails.
+// "Admin" resolves to the seeded administrator account.
+function resolveIdentifier(raw: string): string {
+  const v = raw.trim()
+  if (v.includes("@")) return v
+  return `${v.toLowerCase()}@users.eldoria.app`
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
@@ -21,6 +29,8 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const isSignup = mode === "signup"
@@ -29,24 +39,33 @@ export function AuthForm({ mode }: AuthFormProps) {
     e.preventDefault()
     if (isSubmitting) return
     setIsSubmitting(true)
+    setError(null)
     try {
+      const identifier = resolveIdentifier(email)
       const result = isSignup
-        ? await authClient.signUp.email({ name: name.trim() || email.split("@")[0], email, password })
-        : await authClient.signIn.email({ email, password })
+        ? await authClient.signUp.email({
+            name: name.trim() || identifier.split("@")[0],
+            email: identifier,
+            password,
+          })
+        : await authClient.signIn.email({ email: identifier, password })
 
       if (result.error) {
-        toast.error(result.error.message ?? "Authentication failed")
+        setError(
+          result.error.message ??
+            (isSignup ? "Could not create your account." : "Those credentials don't match our records."),
+        )
         return
       }
 
-      // Move any guest-created games onto this account.
+      // Move any guest-created games onto this account (best-effort).
       try {
         const { claimed } = await claimGuestGames()
         if (claimed > 0) {
-          toast.success(`Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} added to your account.`)
+          toast.success(`Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} now belong to your account.`)
         }
       } catch {
-        // Claiming is best-effort; the account itself is fine.
+        /* account itself is fine */
       }
 
       router.push("/")
@@ -57,77 +76,131 @@ export function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground flex items-center justify-center px-4">
-      <Card className="w-full max-w-sm border-primary/20">
-        <CardHeader className="text-center">
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <Sparkles className="size-4 text-primary" />
-            <span className="text-xs font-medium text-primary">Eldoria</span>
+    <div className="min-h-dvh bg-arcane grain text-foreground relative overflow-hidden">
+      {/* Backdrop art */}
+      <div className="absolute inset-0 opacity-25">
+        <Image
+          src="/images/hero-banner.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+          aria-hidden
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.7)] via-[oklch(0.09_0.01_55/0.85)] to-[oklch(0.09_0.01_55)]" />
+      </div>
+
+      <div className="relative z-10 min-h-dvh flex flex-col items-center justify-center px-4 py-10">
+        {/* Wordmark */}
+        <Link href="/" className="mb-8 text-center group reveal reveal-1">
+          <span className="eyebrow block mb-1">Living Realms</span>
+          <span className="font-display text-3xl font-bold tracking-widest text-gilt group-hover:brightness-110 transition">
+            ELDORIA
+          </span>
+        </Link>
+
+        <div className="w-full max-w-sm panel-ornate corners p-7 reveal reveal-2">
+          <div className="text-center mb-6">
+            <h1 className="font-display text-xl tracking-wide">
+              {isSignup ? "Begin Your Legend" : "Welcome Back, Adventurer"}
+            </h1>
+            <p className="text-sm text-muted-foreground italic mt-1">
+              {isSignup
+                ? "Your campaigns, characters, and victories — kept safe."
+                : "The realm has missed you."}
+            </p>
           </div>
-          <CardTitle className="font-display text-2xl">
-            {isSignup ? "Create your account" : "Welcome back"}
-          </CardTitle>
-          <CardDescription>
-            {isSignup
-              ? "Your adventures, saved to your account."
-              : "Sign in to continue your adventures."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
               <div className="space-y-1.5">
-                <Label htmlFor="name">Display name</Label>
+                <Label htmlFor="name" className="eyebrow">Display name</Label>
                 <Input
                   id="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Thalia the Bold"
                   autoComplete="name"
+                  className="h-11 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
                 />
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="eyebrow">{isSignup ? "Email" : "Email or username"}</Label>
               <Input
                 id="email"
-                type="email"
+                type={isSignup ? "email" : "text"}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
+                placeholder={isSignup ? "you@example.com" : "you@example.com"}
+                autoComplete={isSignup ? "email" : "username"}
+                className="h-11 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                autoComplete={isSignup ? "new-password" : "current-password"}
-              />
+              <Label htmlFor="password" className="eyebrow">Password</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={isSignup ? "At least 8 characters" : "Your password"}
+                  autoComplete={isSignup ? "new-password" : "current-password"}
+                  className="h-11 pr-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
             </div>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "One moment..." : isSignup ? "Sign up" : "Log in"}
+
+            {error && (
+              <p role="alert" className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2 animate-shake">
+                {error}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
+              ) : isSignup ? (
+                "Create Account"
+              ) : (
+                "Enter the Realm"
+              )}
             </Button>
           </form>
-          <p className="text-xs text-muted-foreground text-center mt-4">
-            {isSignup ? (
-              <>Already have an account? <Link href="/login" className="text-primary hover:underline">Log in</Link></>
-            ) : (
-              <>New to Eldoria? <Link href="/signup" className="text-primary hover:underline">Sign up</Link></>
-            )}
-          </p>
-          <p className="text-xs text-muted-foreground text-center mt-2">
-            <Link href="/" className="hover:underline">Continue as guest</Link>
-          </p>
-        </CardContent>
-      </Card>
+
+          <div className="divider-ornate my-5 opacity-50" />
+
+          <div className="space-y-2 text-center">
+            <p className="text-sm text-muted-foreground">
+              {isSignup ? (
+                <>Already sworn in? <Link href="/login" className="text-primary hover:underline">Log in</Link></>
+              ) : (
+                <>New to Eldoria? <Link href="/signup" className="text-primary hover:underline">Create an account</Link></>
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground/70">
+              <Link href="/" className="hover:text-primary transition-colors">← Continue as guest</Link>
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

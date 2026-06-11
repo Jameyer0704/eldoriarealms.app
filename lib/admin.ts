@@ -1,0 +1,99 @@
+import "server-only"
+import { and, count, desc, eq, gte, inArray, notLike, sql } from "drizzle-orm"
+import { db } from "@/lib/db/index"
+import { user, subscription, aiAuditLog, gameSessions } from "@/lib/db/schema"
+import { getAuthSession } from "@/lib/auth"
+import { getPlan, monthStartUtc } from "@/lib/billing/plans"
+
+/** True when the signed-in user has the admin role. */
+export async function isAdmin(): Promise<boolean> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) return false
+  const [row] = await db
+    .select({ role: user.role })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+  return row?.role === "admin"
+}
+
+export interface AdminStats {
+  registeredUsers: number
+  guestUsers: number
+  newUsers7d: number
+  activeSubscriptions: { plan: string; count: number }[]
+  mrrUsd: number
+  aiTurnsThisMonth: number
+  aiTurnsToday: number
+  totalSessions: number
+  activeSessions: number
+  recentUsers: { id: string; name: string; email: string; createdAt: Date; role: string }[]
+  recentSubscriptions: { plan: string; status: string; periodEnd: Date | null; email: string | null }[]
+}
+
+export async function getAdminStats(): Promise<AdminStats> {
+  const now = new Date()
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+  const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+
+  const [
+    [registered],
+    [guests],
+    [recent7],
+    subsByPlan,
+    [turnsMonth],
+    [turnsToday],
+    [sessionsTotal],
+    [sessionsActive],
+    recentUsers,
+    recentSubs,
+  ] = await Promise.all([
+    db.select({ n: count() }).from(user).where(notLike(user.email, "%@anonymous.eldoria")),
+    db.select({ n: count() }).from(user).where(sql`${user.email} LIKE '%@anonymous.eldoria'`),
+    db.select({ n: count() }).from(user).where(and(notLike(user.email, "%@anonymous.eldoria"), gte(user.createdAt, sevenDaysAgo))),
+    db
+      .select({ plan: subscription.plan, n: count() })
+      .from(subscription)
+      .where(inArray(subscription.status, ["active", "trialing"]))
+      .groupBy(subscription.plan),
+    db.select({ n: count() }).from(aiAuditLog).where(gte(aiAuditLog.created_at, monthStartUtc(now))),
+    db.select({ n: count() }).from(aiAuditLog).where(gte(aiAuditLog.created_at, dayStart)),
+    db.select({ n: count() }).from(gameSessions),
+    db.select({ n: count() }).from(gameSessions).where(eq(gameSessions.status, "playing")),
+    db
+      .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, role: user.role })
+      .from(user)
+      .where(notLike(user.email, "%@anonymous.eldoria"))
+      .orderBy(desc(user.createdAt))
+      .limit(8),
+    db
+      .select({
+        plan: subscription.plan,
+        status: subscription.status,
+        periodEnd: subscription.periodEnd,
+        email: user.email,
+      })
+      .from(subscription)
+      .leftJoin(user, eq(subscription.referenceId, user.id))
+      .orderBy(desc(subscription.periodEnd))
+      .limit(8),
+  ])
+
+  const mrrUsd = subsByPlan.reduce((acc, row) => {
+    const plan = getPlan(row.plan)
+    return acc + (plan ? plan.priceUsd * row.n : 0)
+  }, 0)
+
+  return {
+    registeredUsers: registered?.n ?? 0,
+    guestUsers: guests?.n ?? 0,
+    newUsers7d: recent7?.n ?? 0,
+    activeSubscriptions: subsByPlan.map((r) => ({ plan: r.plan, count: r.n })),
+    mrrUsd,
+    aiTurnsThisMonth: turnsMonth?.n ?? 0,
+    aiTurnsToday: turnsToday?.n ?? 0,
+    totalSessions: sessionsTotal?.n ?? 0,
+    activeSessions: sessionsActive?.n ?? 0,
+    recentUsers,
+    recentSubscriptions: recentSubs,
+  }
+}

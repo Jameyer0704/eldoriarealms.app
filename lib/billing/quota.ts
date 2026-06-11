@@ -13,6 +13,22 @@ export interface QuotaStatus {
   limit: number
 }
 
+/** The user's active/trialing subscription row, if any (highest tier wins). */
+export async function getActiveSubscription(userId: string) {
+  const rows = await db
+    .select()
+    .from(subscription)
+    .where(
+      and(
+        eq(subscription.referenceId, userId),
+        inArray(subscription.status, ["active", "trialing"]),
+      ),
+    )
+  if (rows.length === 0) return null
+  const tier = resolveTier(rows)
+  return rows.find((r) => r.plan === tier) ?? rows[0]
+}
+
 /** Effective subscription tier for a user ("free" when none active). */
 export async function getUserTier(userId: string): Promise<Tier> {
   const rows = await db

@@ -141,6 +141,43 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
   return combined
 }
 
+// Save & exit: pause a solo session so the player can safely return to the
+// lobby (state is already persisted; pausing blocks further AI turns).
+// Multiplayer sessions keep running for the rest of the party.
+export async function pauseGameSession(session_id: string): Promise<void> {
+  const id = z.string().uuid().parse(session_id)
+  const userId = await getUserId()
+
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, id))
+  if (!session) throw new Error("Game session not found")
+
+  if (session.owner_user_id === userId && session.max_players === 1 && session.status === "playing") {
+    await db.update(gameSessions)
+      .set({ status: "paused", updated_at: new Date() })
+      .where(eq(gameSessions.id, id))
+  }
+  revalidatePath("/")
+}
+
+// Resume a paused session for any member (owner or joined player).
+export async function resumeGameSession(session_id: string): Promise<void> {
+  const id = z.string().uuid().parse(session_id)
+  const userId = await getUserId()
+
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, id))
+  if (!session || session.status !== "paused") return
+
+  const [member] = await db.select({ id: players.id }).from(players)
+    .where(and(eq(players.session_id, id), eq(players.user_id, userId)))
+
+  if (session.owner_user_id === userId || member) {
+    await db.update(gameSessions)
+      .set({ status: "playing", updated_at: new Date() })
+      .where(eq(gameSessions.id, id))
+    revalidatePath("/")
+  }
+}
+
 // Leave or delete a game session.
 // - Owner: hard-deletes the entire game and all child rows inside a transaction.
 // - Non-owner player: abandons by removing only their own inventory + player row.
