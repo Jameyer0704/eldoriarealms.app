@@ -26,6 +26,7 @@ import {
   User,
   Users,
   Swords,
+  DoorOpen,
 } from "lucide-react"
 import {
   getGameEvents,
@@ -36,7 +37,7 @@ import {
 } from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { getSessionPlayers } from "@/app/actions/character-actions"
-import { getMyPlayer } from "@/app/actions/game-actions"
+import { getMyPlayer, pauseGameSession, resumeGameSession } from "@/app/actions/game-actions"
 import { getPlayerInventory, setItemEquipped } from "@/app/actions/inventory-actions"
 import { effectiveArmorClass } from "@/lib/game/inventory"
 import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
@@ -286,8 +287,27 @@ export function GameBoard({
   const [enemies, setEnemies] = useState<Enemy[]>([])
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
+  const [isExiting, setIsExiting] = useState(false)
   // Current location for WorldMap — initialized from player data, updated on travel
   const [currentLocation, setCurrentLocation] = useState(initialPlayer.location ?? "Rivervale")
+
+  // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
+  const handleSaveAndExit = async () => {
+    setIsExiting(true)
+    try {
+      await pauseGameSession(initialSession.id)
+    } catch {
+      // Progress is already persisted server-side; never block the exit.
+    }
+    window.location.href = "/"
+  }
+
+  // Auto-resume a paused session when a member opens it again.
+  useEffect(() => {
+    if (initialSession.status === "paused") {
+      resumeGameSession(initialSession.id).catch(() => {})
+    }
+  }, [initialSession.id, initialSession.status])
 
   // Refs
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -766,7 +786,7 @@ export function GameBoard({
             </div>
           </div>
 
-          {/* Right: combat badge + location */}
+          {/* Right: combat badge + level + save/exit */}
           <div className="flex items-center gap-2">
             {inCombat && (
               <Badge variant="destructive" className="text-[10px] animate-pulse hidden sm:flex">
@@ -777,6 +797,21 @@ export function GameBoard({
             <Badge variant="outline" className="text-[10px] hidden sm:flex max-w-28 truncate">
               Lv {currentPlayer.level} · {currentPlayer.character_class}
             </Badge>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSaveAndExit}
+              disabled={isExiting}
+              className="h-8 px-2 text-xs text-muted-foreground hover:text-primary"
+              aria-label="Save and exit to lobby"
+            >
+              {isExiting ? (
+                <Loader2 className="size-3.5 animate-spin sm:mr-1.5" />
+              ) : (
+                <DoorOpen className="size-3.5 sm:mr-1.5" />
+              )}
+              <span className="hidden sm:inline">Save &amp; Exit</span>
+            </Button>
           </div>
         </header>
 

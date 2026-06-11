@@ -135,57 +135,55 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const myActiveGames = sessions.filter(s => s.status === "playing" || s.status === "paused")
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      {/* Hero - Compact for mobile */}
-      <div className="relative h-[35vh] min-h-[200px] overflow-hidden">
+    <div className="min-h-dvh bg-arcane grain text-foreground">
+      {/* Hero — cinematic banner with engraved frame */}
+      <div className="relative h-[42vh] min-h-[260px] overflow-hidden corners">
         <Image
           src="/images/hero-banner.png"
           alt="Eldoria"
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover object-center scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background" />
-        
-        <div className="relative z-10 flex flex-col justify-end h-full px-4 pb-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="size-4 text-primary" />
-            <span className="text-xs font-medium text-primary">AI-Powered D&D</span>
+        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.45)] via-[oklch(0.09_0.01_55/0.55)] to-[oklch(0.09_0.01_55)]" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[oklch(0.09_0.01_55)] to-transparent" />
+
+        {/* Top bar */}
+        <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-8 py-4">
+          <span className="eyebrow reveal reveal-1">Eldoria · Living Realms</span>
+          <div className="flex items-center gap-2 reveal reveal-1">
+            {onShowTutorial && (
+              <Button variant="outline" size="sm" onClick={onShowTutorial} className="btn-rune border-0">
+                <BookOpen className="size-3.5 mr-1.5" />
+                How to Play
+              </Button>
+            )}
+            <AccountMenu />
           </div>
-          <div className="flex items-end justify-between">
-            <div>
-              <h1 className="font-display text-2xl font-bold leading-tight">Eldoria</h1>
-              <p className="text-xs text-muted-foreground mt-1">Your adventure awaits</p>
-            </div>
-            <div className="flex items-center gap-2">
-              {onShowTutorial && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onShowTutorial}
-                  className="shrink-0 bg-background/60 backdrop-blur-sm border-primary/30 hover:bg-background/80 hover:border-primary/60"
-                >
-                  <BookOpen className="size-3.5 mr-1.5" />
-                  How to Play
-                </Button>
-              )}
-              <AccountMenu />
-            </div>
-          </div>
+        </div>
+
+        <div className="relative z-10 flex flex-col items-center justify-end text-center h-full px-4 pb-10">
+          <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-gilt reveal reveal-2 drop-shadow-[0_2px_18px_oklch(0.78_0.13_80/0.25)]">
+            ELDORIA
+          </h1>
+          <div className="divider-ornate w-44 sm:w-64 my-4 reveal reveal-3" />
+          <p className="max-w-md text-sm sm:text-base text-foreground/75 italic reveal reveal-3">
+            An AI Dungeon Master. A world that remembers. Every choice carves the realm.
+          </p>
         </div>
       </div>
 
-      {/* Main Content - Tight spacing for mobile */}
-      <div className="px-4 py-4 space-y-4 max-w-lg mx-auto">
+      {/* Main Content */}
+      <div className="px-4 py-8 space-y-5 max-w-lg mx-auto relative z-10">
         {/* Resume Games */}
         {myActiveGames.length > 0 && (
-          <Card className="border-accent/30 bg-accent/5">
+          <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
             <CardHeader className="py-3 px-4">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                  <History className="size-4 text-accent" />
-                  Continue Playing
+                <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide">
+                  <History className="size-4 text-primary" />
+                  Continue Your Tale
                 </CardTitle>
                 <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-7" aria-label="Refresh game list">
                   <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
@@ -194,9 +192,9 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
             </CardHeader>
             <CardContent className="px-4 pb-3 pt-0 space-y-2">
               {myActiveGames.map((game) => (
-                <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-accent/20 bg-accent/5 gap-2">
+                <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-primary/15 bg-[oklch(0.17_0.016_60/0.5)] hover:border-primary/35 transition-colors gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <Shield className="size-4 text-accent shrink-0" />
+                    <Shield className="size-4 text-primary shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{game.name}</p>
                       <Badge variant="outline" className="text-[10px] h-4 mt-0.5">
@@ -241,7 +239,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-                    <Button size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs">
+                    <Button size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs btn-ember border-0">
                       Play
                     </Button>
                   </div>
@@ -252,26 +250,28 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
         )}
 
         {/* Player Name */}
-        <div className="space-y-2">
-          <label htmlFor="lobby-player-name" className="text-sm font-medium">Your Name</label>
+        <div className="space-y-2 reveal reveal-4">
+          <label htmlFor="lobby-player-name" className="eyebrow">Your Name</label>
           <Input
             id="lobby-player-name"
-            placeholder="Enter your name..."
+            placeholder="What shall the realm call you?"
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && playerName.trim() && handleSinglePlayer()}
             disabled={isCreating}
-            className="h-11"
+            className="h-12 bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50 text-base"
             autoComplete="off"
           />
         </div>
 
         {/* Mode Tabs */}
-        <div className="flex gap-1 p-1 bg-muted rounded-lg">
+        <div className="flex gap-1 p-1 rounded-lg border border-primary/15 bg-[oklch(0.14_0.013_55/0.7)] reveal reveal-5">
           <button
             onClick={() => setActiveTab("solo")}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-sm font-medium transition-all ${
-              activeTab === "solo" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md text-sm font-display tracking-wide transition-all ${
+              activeTab === "solo"
+                ? "bg-[oklch(0.2_0.02_70)] text-primary shadow-[inset_0_0_0_1px_oklch(0.78_0.13_80/0.25)]"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <User className="size-4" />
@@ -279,8 +279,10 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
           </button>
           <button
             onClick={() => setActiveTab("multiplayer")}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-sm font-medium transition-all ${
-              activeTab === "multiplayer" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md text-sm font-display tracking-wide transition-all ${
+              activeTab === "multiplayer"
+                ? "bg-[oklch(0.2_0.02_70)] text-primary shadow-[inset_0_0_0_1px_oklch(0.78_0.13_80/0.25)]"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Users className="size-4" />
@@ -290,20 +292,24 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
         {/* Solo Tab */}
         {activeTab === "solo" && (
-          <Card className="border-primary/20">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-3">
+          <Card className="panel-ornate panel-ornate--hover border-0 bg-transparent reveal reveal-6">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="size-4 text-primary" />
-                <span className="text-sm font-medium">Quick Start</span>
+                <span className="text-sm font-display tracking-wide">Quick Start</span>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">
-                Jump into an AI-led solo adventure instantly.
+              <p className="text-sm text-muted-foreground mb-4 italic">
+                The Dungeon Master is waiting. Step into a solo tale woven just for you.
               </p>
-              <Button className="w-full h-11" onClick={handleSinglePlayer} disabled={isCreating || !playerName.trim()}>
+              <Button
+                className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
+                onClick={handleSinglePlayer}
+                disabled={isCreating || !playerName.trim()}
+              >
                 {isCreating ? (
-                  <><Sparkles className="size-4 mr-2 animate-spin" />Creating...</>
+                  <><Sparkles className="size-4 mr-2 animate-spin" />Conjuring your world...</>
                 ) : (
-                  <><Swords className="size-4 mr-2" />Start Adventure</>
+                  <><Swords className="size-4 mr-2" />Begin Your Adventure</>
                 )}
               </Button>
             </CardContent>
@@ -312,13 +318,13 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
         {/* Multiplayer Tab */}
         {activeTab === "multiplayer" && (
-          <div className="space-y-3">
+          <div className="space-y-3 reveal">
             {/* Join with Code */}
-            <Card>
-              <CardContent className="p-4">
+            <Card className="panel-ornate border-0 bg-transparent">
+              <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <LogIn className="size-4" />
-                  <span className="text-sm font-medium">Join Game</span>
+                  <LogIn className="size-4 text-primary" />
+                  <span className="text-sm font-display tracking-wide">Join a Party</span>
                 </div>
                 <div className="flex gap-2">
                   <Input
@@ -326,13 +332,14 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                     placeholder="Paste invite code..."
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    className="flex-1 h-10"
+                    className="flex-1 h-11 bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50"
                     autoComplete="off"
                   />
-                  <Button 
-                    onClick={handleJoinWithCode} 
+                  <Button
+                    onClick={handleJoinWithCode}
                     disabled={!inviteCode.trim() || !playerName.trim() || joiningSessionId === "invite"}
-                    className="h-10 px-4"
+                    className="h-11 px-5 btn-rune border-0"
+                    variant="outline"
                   >
                     {joiningSessionId === "invite" ? "..." : "Join"}
                   </Button>
@@ -341,27 +348,27 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
             </Card>
 
             {/* Create Game */}
-            <Card className="border-primary/20">
-              <CardContent className="p-4">
+            <Card className="panel-ornate panel-ornate--hover border-0 bg-transparent">
+              <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <Plus className="size-4 text-primary" />
-                  <span className="text-sm font-medium">Create Game</span>
+                  <span className="text-sm font-display tracking-wide">Forge a Campaign</span>
                 </div>
                 <div className="space-y-3">
                   <Input
                     aria-label="Campaign name"
-                    placeholder="Campaign name..."
+                    placeholder="Name your campaign..."
                     value={newGameName}
                     onChange={(e) => setNewGameName(e.target.value)}
                     disabled={isCreating}
-                    className="h-10"
+                    className="h-11 bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50"
                   />
                   <Button
-                    className="w-full h-10"
+                    className="w-full h-11 btn-ember border-0 font-display tracking-wide"
                     onClick={handleCreateGame}
                     disabled={isCreating || !newGameName.trim() || !playerName.trim()}
                   >
-                    {isCreating ? "Creating..." : "Create & Share"}
+                    {isCreating ? "Forging..." : "Create & Invite Friends"}
                   </Button>
                 </div>
               </CardContent>
@@ -370,9 +377,14 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
         )}
 
         {/* Footer */}
-        <p className="text-center text-[10px] text-muted-foreground pt-2 pb-4">
-          No account needed. Your progress saves automatically.
-        </p>
+        <div className="text-center pt-4 pb-6 space-y-2">
+          <div className="divider-ornate w-24 mx-auto opacity-60" />
+          <p className="text-xs text-muted-foreground">
+            Play free as a guest, or{" "}
+            <a href="/signup" className="text-primary hover:underline">create an account</a>
+            {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">View plans</a>
+          </p>
+        </div>
       </div>
     </div>
   )

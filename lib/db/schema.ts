@@ -13,6 +13,8 @@ export const user = pgTable('user', {
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
   // Added by the @better-auth/stripe plugin (migration 010).
   stripeCustomerId: text('stripeCustomerId'),
+  // 'user' | 'admin' — gates the /admin dashboard (migration 011).
+  role: text('role').notNull().default('user'),
 })
 
 export const session = pgTable('session', {
