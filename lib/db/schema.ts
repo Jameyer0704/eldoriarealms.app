@@ -164,13 +164,23 @@ export const sessionInvites = pgTable('session_invites', {
 // AI Audit Log: Track AI model usage
 export const aiAuditLog = pgTable('ai_audit_log', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
+  // Nullable since migration 012: TTS/image calls are not always session-bound.
+  session_id: text('session_id'),
   player_id: text('player_id'),
   user_id: text('user_id'), // acting user, for per-account AI usage metering (migration 010)
   action_hash: varchar('action_hash', { length: 64 }),
   content_mode: varchar('content_mode', { length: 50 }),
   model_name: varchar('model_name', { length: 255 }),
+  // Metered AI surface: 'turn' (DM chat) | 'tts' | 'image' (migration 012).
+  kind: varchar('kind', { length: 20 }).notNull().default('turn'),
   created_at: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Fixed-window rate-limit counters (migration 012). See lib/security/rate-limit.ts.
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').notNull(),
+  window_start: timestamp('window_start').notNull(),
+  count: integer('count').notNull().default(1),
 })
 
 // Game Engine Outputs: Store AI-generated narrations

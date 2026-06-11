@@ -5,6 +5,7 @@ import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { logger } from "@/lib/logger"
+import { rejectCrossOrigin } from "@/lib/security/origin"
 
 const broadcastSchema = z.object({
   eventType: z.enum(["narration", "combat", "player_action", "system", "dice_roll"]),
@@ -19,6 +20,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
+  const crossOrigin = rejectCrossOrigin(request)
+  if (crossOrigin) return crossOrigin
+
   const { sessionId } = await params
 
   try {

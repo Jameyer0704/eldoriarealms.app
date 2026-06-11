@@ -13,6 +13,14 @@ import { PLANS } from "@/lib/billing/plans"
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY
 const stripeClient = stripeSecretKey ? new Stripe(stripeSecretKey) : null
 
+// Fail fast: with Stripe configured but no webhook secret, signature checking
+// would be silently disabled and forged webhooks could grant subscriptions.
+if (stripeClient && !process.env.STRIPE_WEBHOOK_SECRET) {
+  throw new Error(
+    "STRIPE_WEBHOOK_SECRET must be set when STRIPE_SECRET_KEY is configured — refusing to start with webhook signature verification disabled.",
+  )
+}
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -35,7 +43,7 @@ export const auth = betterAuth({
       ? [
           stripe({
             stripeClient,
-            stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+            stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
             createCustomerOnSignUp: true,
             subscription: {
               enabled: true,

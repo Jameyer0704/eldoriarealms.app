@@ -2,8 +2,10 @@
 
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { getUserId, requireAuth } from "@/lib/auth"
+import { getUserId, requireAuth, isGuest } from "@/lib/auth"
 import { checkAiQuota } from "@/lib/billing/quota"
+import { tierHasFeature } from "@/lib/billing/plans"
+import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
@@ -512,14 +514,26 @@ export async function sendPlayerAction(
 
   const isDiceResult = a.startsWith("[DICE ROLL RESULT]")
 
-  // Subscription quota: each DM turn consumes one AI turn for the acting user.
-  // Dice-result follow-ups ride on the original action's turn.
-  if (!isDiceResult) {
-    const quota = await checkAiQuota(userId)
-    if (!quota.allowed) {
-      throw new Error("AI_QUOTA_EXCEEDED")
-    }
+  // Per-minute abuse guard (covers the server action and both /api/dm routes,
+  // which all funnel through here). Generous: a human turn takes >3s anyway.
+  const rate = await checkRateLimit(`dm:${userId}`, { limit: 20, windowSeconds: 60 })
+  if (!rate.allowed) {
+    throw new Error("RATE_LIMITED")
   }
+
+  // Subscription quota: each DM turn consumes one AI turn for the acting user.
+  // Dice-result follow-ups ride on the original action's turn. Guests fail
+  // open on metering errors (gameplay > 25 free turns); accounts fail closed.
+  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+  if (!isDiceResult && !quota.allowed) {
+    throw new Error("AI_QUOTA_EXCEEDED")
+  }
+
+  // Mature mode is server-validated: the client flag is honored only when the
+  // session was created as a mature session AND the user's tier includes the
+  // mature perk. A hostile client can no longer force grok-4 mature output.
+  const effectiveNsfw =
+    nsfwMode && session.content_mode === "mature" && tierHasFeature(quota.tier, "mature")
 
   // Record the action in audit log
   await db.insert(aiAuditLog).values({
@@ -527,8 +541,9 @@ export async function sendPlayerAction(
     player_id: player.id,
     user_id: userId,
     action_hash: createHash("sha256").update(a).digest("hex"),
-    content_mode: nsfwMode ? "mature" : "standard",
-    model_name: nsfwMode ? "grok-4" : "grok-3",
+    content_mode: effectiveNsfw ? "mature" : "standard",
+    model_name: effectiveNsfw ? "grok-4" : "grok-3",
+    kind: "turn",
   })
 
   if (!isDiceResult) {
@@ -537,7 +552,7 @@ export async function sendPlayerAction(
 
   let rawNarration: string
   try {
-    rawNarration = await callDungeonMasterAI(session_id, player.id, a, nsfwMode)
+    rawNarration = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw)
   } catch (err) {
     // AI is unavailable — record a system message so the player sees feedback,
     // preserve the player_action event already written, then signal retry.
@@ -562,9 +577,9 @@ export async function sendPlayerAction(
   await db.insert(gameEngineOutputs).values({
     session_id,
     player_id: player.id,
-    content_mode: nsfwMode ? "mature" : "standard",
+    content_mode: effectiveNsfw ? "mature" : "standard",
     narration: rawNarration,
-    model_name: nsfwMode ? "grok-4" : "grok-3",
+    model_name: effectiveNsfw ? "grok-4" : "grok-3",
   })
 
   // Add narration event with tags stripped so players never see [..] tokens
