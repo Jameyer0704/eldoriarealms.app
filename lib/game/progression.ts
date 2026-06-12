@@ -1,4 +1,5 @@
 import { CANONICAL_RACES } from "@/lib/game/content"
+import { slotsForLevel } from "@/lib/game/spell-slots"
 
 export type AbilityScores = {
   strength: number
@@ -98,19 +99,18 @@ export function racialAbilityBonuses(race: string): Record<string, number> {
 /**
  * Starting spell slots for a level-1 character.
  * Full casters: {"1": 2}; Warlock: {"1": 1}; Half-casters and non-casters: {}
+ * Delegates to the complete SRD table in lib/game/spell-slots.ts.
  */
 export function spellSlotsForLevel1(charClass: string): Record<string, number> {
-  const FULL_CASTERS = new Set(["wizard", "cleric", "bard", "sorcerer", "druid"])
-  const HALF_CASTERS = new Set(["paladin", "ranger"])
-  const WARLOCK = "warlock"
-
-  const cls = charClass.toLowerCase()
-  if (FULL_CASTERS.has(cls)) return { "1": 2 }
-  if (cls === WARLOCK) return { "1": 1 }
-  if (HALF_CASTERS.has(cls)) return {}
-  return {}
+  return slotsForLevel(charClass, 1)
 }
 
+/**
+ * XP curve — DELIBERATE HOUSE RULE (documented in docs/GAME_RULES.md):
+ * level × 1000 XP per level instead of the SRD table. Chosen for a smooth,
+ * predictable pace in AI-narrated sessions where the DM awards XP in small
+ * increments; the SRD's steep late-game curve would stall progression.
+ */
 export function xpForNextLevel(level: number): number {
   return Math.max(1, level) * 1000
 }

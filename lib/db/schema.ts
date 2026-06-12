@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, json, jsonb, varchar } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, json, jsonb, varchar, type AnyPgColumn } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -94,6 +94,10 @@ export const gameSessions = pgTable('game_sessions', {
   invite_token: text('invite_token').unique(),
   content_mode: varchar('content_mode', { length: 50 }), // standard or mature
   current_story_step: text('current_story_step'),
+  // Multiplayer turn queue (migration 014): whose action the DM accepts next.
+  // NULL = unclaimed (first actor claims it) or solo session.
+  current_turn_player_id: text('current_turn_player_id')
+    .references((): AnyPgColumn => players.id, { onDelete: 'set null' }),
   created_at: timestamp('created_at').notNull().defaultNow(),
   started_at: timestamp('started_at'),
   updated_at: timestamp('updated_at').notNull().defaultNow(),

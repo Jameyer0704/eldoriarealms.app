@@ -18,7 +18,8 @@ export interface ParsedDMResponse {
   spellCastLevel?: number
   conditionsAdded: string[]
   conditionsRemoved: string[]
-  deathSave?: "success" | "failure"
+  /** count 2 = natural 20/1 double-count form: [DEATH_SAVE: success:2] */
+  deathSave?: { result: "success" | "failure"; count: 1 | 2 }
 }
 
 const TAGS = {
@@ -35,7 +36,7 @@ const TAGS = {
   SPELL_CAST: /\[SPELL_CAST:\s*(\d+)\]/g,
   CONDITION_ADD: /\[CONDITION_ADD:\s*([^\]]+)\]/g,
   CONDITION_REMOVE: /\[CONDITION_REMOVE:\s*([^\]]+)\]/g,
-  DEATH_SAVE: /\[DEATH_SAVE:\s*(success|failure)\]/gi,
+  DEATH_SAVE: /\[DEATH_SAVE:\s*(success|failure)(?:\s*:\s*([12]))?\]/gi,
 }
 
 export function parseDMResponse(response: string): ParsedDMResponse {
@@ -117,10 +118,13 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     if (cond) parsed.conditionsRemoved.push(cond)
   }
 
-  // Parse death save
+  // Parse death save (optional :2 suffix = nat 20/1 double count)
   const deathMatch = TAGS.DEATH_SAVE.exec(response)
   if (deathMatch) {
-    parsed.deathSave = deathMatch[1].toLowerCase() as "success" | "failure"
+    parsed.deathSave = {
+      result: deathMatch[1].toLowerCase() as "success" | "failure",
+      count: deathMatch[2] === "2" ? 2 : 1,
+    }
   }
   TAGS.DEATH_SAVE.lastIndex = 0
 

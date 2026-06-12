@@ -614,19 +614,30 @@ export async function advanceTurn(session_id: string): Promise<void> {
   
   // Only the owner can advance turn
   const isOwner = session.owner_user_id === userId
-  
+
   if (!isOwner) {
     throw new Error("Only the session owner can advance the turn")
   }
-  
-  // For now, just log that turn was advanced (full turn logic in Phase 3)
+
+  // Skip the current player: hand the turn to the next seat (join order).
+  const sessionPlayers = await db.select({ id: players.id }).from(players)
+    .where(eq(players.session_id, session_id))
+    .orderBy(players.created_at)
+  if (sessionPlayers.length > 1) {
+    const idx = sessionPlayers.findIndex(p => p.id === session.current_turn_player_id)
+    const next = sessionPlayers[(idx + 1) % sessionPlayers.length]
+    await db.update(gameSessions)
+      .set({ current_turn_player_id: next.id, updated_at: new Date() })
+      .where(eq(gameSessions.id, session_id))
+  }
+
   await db.insert(gameEvents).values({
     id: randomUUID(),
     session_id,
     event_type: "system",
     message: `Turn advanced by ${currentPlayer.character_name}`,
   })
-  
+
   revalidatePath(`/game/${session_id}`)
 }
 
@@ -646,18 +657,24 @@ export async function isMyTurn(session_id: string): Promise<boolean> {
     ))
   
   if (!player) return false
-  
-  // Turn-based logic will be implemented in Phase 3
-  // For now, all players can act simultaneously
-  return true
+
+  // Solo sessions and unclaimed turns are always actionable; otherwise the
+  // turn pointer (game_sessions.current_turn_player_id) decides.
+  if ((session.max_players ?? 1) <= 1) return true
+  return session.current_turn_player_id === null || session.current_turn_player_id === player.id
 }
 
 // Get whose turn it is
-export async function getCurrentTurnPlayer(_session_id: string): Promise<Player | null> {
+export async function getCurrentTurnPlayer(session_id: string): Promise<Player | null> {
   await requireAuth()
-  
-  // Turn-based logic in Phase 3 - for now return null since it's not used
-  return null
+
+  const [session] = await db.select().from(gameSessions)
+    .where(eq(gameSessions.id, session_id))
+  if (!session?.current_turn_player_id) return null
+
+  const [player] = await db.select().from(players)
+    .where(eq(players.id, session.current_turn_player_id))
+  return player ?? null
 }
 
 // Update player connection status

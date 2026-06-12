@@ -33,7 +33,7 @@ import {
   getGameEventsSince,
   sendPlayerAction,
   initializeGameStory,
-  rollDice,
+  resolvePendingRoll,
 } from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { getSessionPlayers } from "@/app/actions/character-actions"
@@ -445,82 +445,39 @@ export function GameBoard({
     }
   }
 
+  /**
+   * Resolve the pending roll server-side. The server re-derives the roll
+   * request from the DM's last narration, rolls with crypto RNG, applies the
+   * outcome, and continues the story — the client never supplies dice values
+   * (anti-cheat). The visual dice in the panel are flavor only; the
+   * authoritative result appears as a dice_roll event in the feed.
+   */
   const handleDiceRoll = useCallback(
-    async (result: { expression: string; dice: { value: number }[]; total: number }) => {
+    async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
       if (!pendingDiceRoll) return
-      // Tolerant size-based comparison: parse the sides integer from each
-      // expression (e.g. "1d20", "d20", "2d6" → 20, 20, 6) and only reject
-      // when the die *sizes* genuinely differ.
-      const parseSides = (expr: string): number | null => {
-        const m = expr.toLowerCase().match(/\d*d(\d+)/)
-        return m ? parseInt(m[1], 10) : null
-      }
-      const rolledSides = parseSides(result.expression)
-      const expectedSides = parseSides(pendingDiceRoll.dice)
-      if (rolledSides !== null && expectedSides !== null && rolledSides !== expectedSides) {
-        setError(`Wrong dice! Roll ${pendingDiceRoll.dice}, not ${result.expression}`)
-        return
-      }
       setIsSending(true)
       setError(null)
       try {
-        const total = result.total
-        const finalTotal = total + pendingDiceRoll.modifier
-        const rollResult = await rollDice(
-          initialSession.id,
-          pendingDiceRoll.dice,
-          pendingDiceRoll.modifier,
-          pendingDiceRoll.purpose,
-          pendingDiceRoll.dc,
-        )
-        const rollOutcome =
-          rollResult.success !== undefined ? (rollResult.success ? "SUCCESS" : "FAILURE") : `${rollResult.total}`
-        const rollMessage = `[DICE ROLL RESULT] I rolled ${pendingDiceRoll.dice} and got ${total}${pendingDiceRoll.modifier !== 0 ? ` + ${pendingDiceRoll.modifier} = ${finalTotal}` : ""} for ${pendingDiceRoll.purpose}${rollResult.dc ? ` (DC ${rollResult.dc}): ${rollOutcome}` : ""}. What happens?`
-        await sendPlayerAction(initialSession.id, rollMessage, nsfwMode)
+        await resolvePendingRoll(initialSession.id)
         setPendingDiceRoll(null)
         setIsWaitingForRoll(false)
         await loadGameData()
-      } catch {
+      } catch (err) {
+        if (err instanceof Error && err.message === "CHARACTER_DEATH") {
+          setError("Your character has died. Returning to lobby...")
+          setTimeout(() => { window.location.href = "/" }, 3000)
+          return
+        }
         setError("Failed to process roll")
       } finally {
         setIsSending(false)
       }
     },
-    [pendingDiceRoll, initialSession.id, nsfwMode],
+    [pendingDiceRoll, initialSession.id],
   )
 
-  /**
-   * Automatically perform the pending dice roll server-side and send the
-   * result message to the DM, so the narrative loop can never hard-stall.
-   * Surfaced in the dice panel as "🎲 Auto-Roll & Continue".
-   */
-  const autoRollAndContinue = useCallback(async () => {
-    if (!pendingDiceRoll) return
-    setIsSending(true)
-    setError(null)
-    try {
-      const rollResult = await rollDice(
-        initialSession.id,
-        pendingDiceRoll.dice,
-        pendingDiceRoll.modifier,
-        pendingDiceRoll.purpose,
-        pendingDiceRoll.dc,
-      )
-      const total = rollResult.total - pendingDiceRoll.modifier // raw die total
-      const finalTotal = rollResult.total
-      const rollOutcome =
-        rollResult.success !== undefined ? (rollResult.success ? "SUCCESS" : "FAILURE") : `${finalTotal}`
-      const rollMessage = `[DICE ROLL RESULT] I rolled ${pendingDiceRoll.dice} and got ${total}${pendingDiceRoll.modifier !== 0 ? ` + ${pendingDiceRoll.modifier} = ${finalTotal}` : ""} for ${pendingDiceRoll.purpose}${rollResult.dc ? ` (DC ${rollResult.dc}): ${rollOutcome}` : ""}. What happens?`
-      await sendPlayerAction(initialSession.id, rollMessage, nsfwMode)
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
-      await loadGameData()
-    } catch {
-      setError("Auto-roll failed — please roll manually using the dice below")
-    } finally {
-      setIsSending(false)
-    }
-  }, [pendingDiceRoll, initialSession.id, nsfwMode])
+  // Same server-side resolution; surfaced as "🎲 Auto-Roll & Continue".
+  const autoRollAndContinue = handleDiceRoll
 
   const handleSendAction = useCallback(
     async (actionText?: string) => {
@@ -549,6 +506,10 @@ export function GameBoard({
         setPlayerAction(action)
         if (err instanceof Error && err.message === "AI_QUOTA_EXCEEDED") {
           setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
+        } else if (err instanceof Error && err.message === "NOT_YOUR_TURN") {
+          setError("It's not your turn yet — wait for your party member to finish their action.")
+        } else if (err instanceof Error && err.message === "RATE_LIMITED") {
+          setError("Slow down, adventurer — too many actions in the last minute.")
         } else if (err instanceof Error && err.message === "DM_UNAVAILABLE") {
           setError("The Dungeon Master is catching their breath — tap Send to try again.")
         } else {

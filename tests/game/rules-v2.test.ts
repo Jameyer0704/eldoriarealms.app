@@ -102,7 +102,16 @@ describe("parseDMResponse — new v2 tags", () => {
     expect(removed.conditionsRemoved.map((c) => c.trim().toLowerCase())).toContain("poisoned")
   })
   it("parses a death save result", () => {
-    expect(parseDMResponse("You cling to life. [DEATH_SAVE: success]").deathSave).toBe("success")
+    expect(parseDMResponse("You cling to life. [DEATH_SAVE: success]").deathSave)
+      .toEqual({ result: "success", count: 1 })
+  })
+  it("parses the nat 20/1 double-count death save form", () => {
+    expect(parseDMResponse("Critical! [DEATH_SAVE: success:2]").deathSave)
+      .toEqual({ result: "success", count: 2 })
+    expect(parseDMResponse("Disaster! [DEATH_SAVE: failure: 2]").deathSave)
+      .toEqual({ result: "failure", count: 2 })
+    const stripped = parseDMResponse("Disaster! [DEATH_SAVE: failure:2]")
+    expect(stripped.narration).not.toContain("[DEATH_SAVE")
   })
   it("strips the new tags from the narration shown to players", () => {
     const p = parseDMResponse("You feel whole again. [LONG_REST]")

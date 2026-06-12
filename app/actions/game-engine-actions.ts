@@ -13,6 +13,8 @@ import { generateText } from "ai"
 import { WORLD_LOCATIONS } from "@/lib/types"
 import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
+import { parseRollRequest } from "@/lib/game/roll-request"
+import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import { getModel, getMatureModel } from "@/lib/ai/provider"
 import { parseDMResponse } from "@/lib/game/response-parser"
@@ -158,6 +160,61 @@ async function addGameEvent(
   })
 
   revalidatePath(`/game/${session_id}`)
+}
+
+/**
+ * Apply a death-save result atomically. Returns the outcome message (or null
+ * when the character is not dying — stale/invalid DM tags are ignored).
+ * count 2 = natural 20/1 double effect.
+ */
+async function applyDeathSave(
+  playerId: string,
+  result: "success" | "failure",
+  count: 1 | 2,
+): Promise<{ message: string; died: boolean } | null> {
+  return db.transaction(async (tx) => {
+    const [dp] = await tx.select().from(players).where(eq(players.id, playerId)).for("update")
+    if (!dp || !dp.is_dying) return null
+
+    const newSuccesses = dp.death_save_successes + (result === "success" ? count : 0)
+    const newFailures = dp.death_save_failures + (result === "failure" ? count : 0)
+
+    if (newSuccesses >= 3) {
+      await tx.update(players)
+        .set({
+          is_dying: false,
+          hit_points: 1,
+          death_save_successes: 0,
+          death_save_failures: 0,
+          updated_at: new Date(),
+        })
+        .where(eq(players.id, dp.id))
+      return { message: `**${dp.character_name} stabilizes and clings to life with 1 HP!**`, died: false }
+    }
+    if (newFailures >= 3) {
+      await tx.update(players)
+        .set({
+          is_dying: false,
+          hit_points: 0,
+          death_save_successes: 0,
+          death_save_failures: 0,
+          updated_at: new Date(),
+        })
+        .where(eq(players.id, dp.id))
+      return { message: `**${dp.character_name} has perished. The adventure ends here...**`, died: true }
+    }
+    await tx.update(players)
+      .set({
+        death_save_successes: newSuccesses,
+        death_save_failures: newFailures,
+        updated_at: new Date(),
+      })
+      .where(eq(players.id, dp.id))
+    return {
+      message: `Death save ${result}${count === 2 ? " (×2)" : ""}: ${newSuccesses} success(es) / ${newFailures} failure(s)`,
+      died: false,
+    }
+  })
 }
 
 async function callDungeonMasterAI(
@@ -412,8 +469,11 @@ For EVERY mechanical change, append the matching tag at the end of your response
 - When the player's HP reaches 0, they fall and begin making death saving throws. Each turn unconscious, request:
   🎲 ROLL: d20+0 for Death Saving Throw (DC 10)
 - On receiving the roll result, emit ONE of:
-  [DEATH_SAVE: success]  — natural 20 counts as 2 successes; stabilizes immediately
-  [DEATH_SAVE: failure]  — natural 1 counts as 2 failures
+  [DEATH_SAVE: success]      — normal success (total >= 10)
+  [DEATH_SAVE: failure]      — normal failure (total < 10)
+  [DEATH_SAVE: success:2]    — natural 20 (also regains 1 HP)
+  [DEATH_SAVE: failure:2]    — natural 1 (two failures)
+- If the result message says the save was already applied, do NOT emit any DEATH_SAVE tag.
 - 3 successes: player stabilizes (do NOT also emit [HEAL])
 - 3 failures: player dies (describe it gravely)
 - Any healing while dying: emit [HEAL: <n>] to restore HP (clears dying state)
@@ -482,6 +542,28 @@ export async function sendPlayerAction(
   action: string,
   nsfwMode = false,
 ): Promise<void> {
+  // Server-authoritative dice: clients may NOT submit roll results. Rolls are
+  // resolved via resolvePendingRoll(), which rolls server-side (crypto RNG)
+  // and constructs the trusted result message itself.
+  if (/\[DICE ROLL RESULT\]/i.test(action)) {
+    throw new Error("INVALID_ACTION")
+  }
+  await processPlayerAction(session_id, action, nsfwMode, {})
+}
+
+interface ProcessActionOpts {
+  /** Set only by resolvePendingRoll: the action is a server-built roll result. */
+  trustedDiceResult?: boolean
+  /** Death-save state already applied server-side — ignore DM DEATH_SAVE tags. */
+  suppressDeathSaveTags?: boolean
+}
+
+async function processPlayerAction(
+  session_id: string,
+  action: string,
+  nsfwMode = false,
+  opts: ProcessActionOpts = {},
+): Promise<void> {
   const userId = await getUserId()
 
   // Task E: Input validation — trim, cap at 2000 chars, reject empty
@@ -512,7 +594,21 @@ export async function sendPlayerAction(
     throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
   }
 
-  const isDiceResult = a.startsWith("[DICE ROLL RESULT]")
+  const isDiceResult = opts.trustedDiceResult === true
+
+  // Multiplayer turn queue: in sessions with more than one seat, only the
+  // current-turn player may act. The first actor claims the turn; it advances
+  // after a completed DM exchange (not while a roll is pending).
+  if ((session.max_players ?? 1) > 1) {
+    if (session.current_turn_player_id && session.current_turn_player_id !== player.id) {
+      throw new Error("NOT_YOUR_TURN")
+    }
+    if (!session.current_turn_player_id) {
+      await db.update(gameSessions)
+        .set({ current_turn_player_id: player.id, updated_at: new Date() })
+        .where(and(eq(gameSessions.id, session_id), sqlOp`current_turn_player_id IS NULL`))
+    }
+  }
 
   // Per-minute abuse guard (covers the server action and both /api/dm routes,
   // which all funnel through here). Generous: a human turn takes >3s anyway.
@@ -601,11 +697,23 @@ export async function sendPlayerAction(
       const newLevel = livePlayer.level + 1
       const classHitDie = CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
       const hpIncrease = rollHitPointIncrease(livePlayer.constitution, classHitDie)
+      // Spell slots grow with level (full SRD tables); current slots gain the
+      // difference so an unspent slot isn't wiped by leveling.
+      const newMaxSlots = slotsForLevel(livePlayer.character_class ?? "", newLevel)
+      const oldSlots = (livePlayer.spell_slots ?? {}) as Record<string, number>
+      const oldMaxSlots = (livePlayer.spell_slots_max ?? {}) as Record<string, number>
+      const newSlots: Record<string, number> = {}
+      for (const [lvl, max] of Object.entries(newMaxSlots)) {
+        const gained = max - (oldMaxSlots[lvl] ?? 0)
+        newSlots[lvl] = Math.min(max, Math.max(0, (oldSlots[lvl] ?? 0) + Math.max(0, gained)))
+      }
       await db.update(players)
         .set({
           level: newLevel,
           max_hit_points: livePlayer.max_hit_points + hpIncrease,
           hit_points: livePlayer.hit_points + hpIncrease,
+          spell_slots_max: newMaxSlots,
+          spell_slots: newSlots,
           updated_at: new Date(),
         })
         .where(eq(players.id, livePlayer.id))
@@ -639,57 +747,16 @@ export async function sendPlayerAction(
     }
   }
 
-  // Task C: Death save resolution
-  if (parsed.deathSave) {
-    // Re-fetch to get up-to-date counters after possible damage update
-    const [dsPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
-    const dp = dsPlayer ?? livePlayer
-    if (dp.is_dying) {
-      const newSuccesses = dp.death_save_successes + (parsed.deathSave === "success" ? 1 : 0)
-      const newFailures = dp.death_save_failures + (parsed.deathSave === "failure" ? 1 : 0)
-
-      if (newSuccesses >= 3) {
-        // Stabilize
-        await db.update(players)
-          .set({
-            is_dying: false,
-            hit_points: 1,
-            death_save_successes: 0,
-            death_save_failures: 0,
-            updated_at: new Date(),
-          })
-          .where(eq(players.id, dp.id))
-        await addGameEvent(session_id, "system", `**${dp.character_name} stabilizes and clings to life with 1 HP!**`)
-      } else if (newFailures >= 3) {
-        // True death
-        await db.update(players)
-          .set({
-            is_dying: false,
-            hit_points: 0,
-            death_save_successes: 0,
-            death_save_failures: 0,
-            updated_at: new Date(),
-          })
-          .where(eq(players.id, dp.id))
-        await addGameEvent(
-          session_id,
-          "system",
-          `**${dp.character_name} has perished. The adventure ends here...**`,
-        )
+  // Task C: Death save resolution from DM tags. Skipped when the save was
+  // already applied server-side by resolvePendingRoll (anti double-count).
+  // Transaction-wrapped: the counter read+write must be atomic, and only
+  // applies while the character is actually dying.
+  if (parsed.deathSave && !opts.suppressDeathSaveTags) {
+    const outcome = await applyDeathSave(livePlayer.id, parsed.deathSave.result, parsed.deathSave.count)
+    if (outcome) {
+      await addGameEvent(session_id, "system", outcome.message)
+      if (outcome.died) {
         throw new Error("CHARACTER_DEATH")
-      } else {
-        await db.update(players)
-          .set({
-            death_save_successes: newSuccesses,
-            death_save_failures: newFailures,
-            updated_at: new Date(),
-          })
-          .where(eq(players.id, dp.id))
-        await addGameEvent(
-          session_id,
-          "system",
-          `Death save ${parsed.deathSave}: ${newSuccesses} success(es) / ${newFailures} failure(s)`,
-        )
       }
     }
   }
@@ -762,17 +829,31 @@ export async function sendPlayerAction(
     await addGameEvent(session_id, "system", `**Long rest:** ${lp.character_name} fully recovers. HP and spell slots restored.`)
   }
 
-  // Task C: Spell cast — decrement that slot level (floor at 0)
+  // Task C: Spell cast — validated against the class's castable spell levels,
+  // then decrement that slot level (floor at 0).
   if (parsed.spellCastLevel !== undefined) {
     const [scPlayer] = await db.select().from(players).where(eq(players.id, livePlayer.id))
     const sc = scPlayer ?? livePlayer
-    const slots = { ...(sc.spell_slots as Record<string, number>) }
-    const slotKey = String(parsed.spellCastLevel)
-    const current = typeof slots[slotKey] === "number" ? slots[slotKey] : 0
-    slots[slotKey] = Math.max(0, current - 1)
-    await db.update(players)
-      .set({ spell_slots: slots, updated_at: new Date() })
-      .where(eq(players.id, sc.id))
+    const maxCastable = maxCastableSpellLevel(sc.character_class ?? "", sc.level)
+    if (parsed.spellCastLevel < 1 || parsed.spellCastLevel > maxCastable) {
+      logger.warn("spell_cast_level_invalid", {
+        playerId: sc.id,
+        castLevel: parsed.spellCastLevel,
+        maxCastable,
+        charClass: sc.character_class,
+      })
+    } else {
+      const slots = { ...(sc.spell_slots as Record<string, number>) }
+      const slotKey = String(parsed.spellCastLevel)
+      const current = typeof slots[slotKey] === "number" ? slots[slotKey] : 0
+      if (current <= 0) {
+        logger.warn("spell_cast_no_slot", { playerId: sc.id, castLevel: parsed.spellCastLevel })
+      }
+      slots[slotKey] = Math.max(0, current - 1)
+      await db.update(players)
+        .set({ spell_slots: slots, updated_at: new Date() })
+        .where(eq(players.id, sc.id))
+    }
   }
 
   // Task C: Conditions add/remove
@@ -894,7 +975,8 @@ export async function sendPlayerAction(
         }
       }
 
-      // Fallback when item not in catalog
+      // Fallback when item not in catalog — log so AI-invented items surface
+      logger.warn("item_not_in_catalog", { itemName: item.name, type: normalizedType })
       return {
         player_id: livePlayer.id,
         item_name: item.name,
@@ -916,6 +998,25 @@ export async function sendPlayerAction(
 
     const itemNames = parsed.itemsGained.map((i) => i.name).join(", ")
     await addGameEvent(session_id, "system", `🎒 Obtained: ${itemNames}`, livePlayer.id)
+  }
+
+  // Advance the multiplayer turn after a completed DM exchange. A pending roll
+  // request keeps the turn with the actor (they must resolve the roll first).
+  if ((session.max_players ?? 1) > 1 && !parsed.diceRollRequested) {
+    const sessionPlayers = await db.select({ id: players.id }).from(players)
+      .where(eq(players.session_id, session_id))
+      .orderBy(players.created_at)
+    if (sessionPlayers.length > 1) {
+      const idx = sessionPlayers.findIndex((p) => p.id === player.id)
+      const next = sessionPlayers[(idx + 1) % sessionPlayers.length]
+      await db.update(gameSessions)
+        .set({ current_turn_player_id: next.id, updated_at: new Date() })
+        .where(eq(gameSessions.id, session_id))
+    } else {
+      await db.update(gameSessions)
+        .set({ current_turn_player_id: null, updated_at: new Date() })
+        .where(eq(gameSessions.id, session_id))
+    }
   }
 
   revalidatePath(`/game/${session_id}`, "page")
@@ -997,45 +1098,113 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
   await addGameEvent(session_id, "narration", parsed.narration)
 }
 
-export async function rollDice(
-  session_id: string,
-  dice: string,
-  modifier = 0,
-  purpose: string,
-  dc?: number,
-): Promise<DiceRoll> {
+/**
+ * Server-authoritative roll resolution. The pending roll request is re-derived
+ * from the latest DM narration (never trusted from the client), rolled with
+ * crypto RNG, recorded as a dice_roll event, and the result message the DM
+ * sees is constructed here. Death saving throws are applied to character state
+ * directly (nat 20 = back up with 1 HP, nat 1 = two failures) and the DM is
+ * told not to re-apply them.
+ */
+export async function resolvePendingRoll(session_id: string): Promise<DiceRoll> {
   const userId = await getUserId()
-  
-  // Get the player for this user
+
   const [player] = await db.select().from(players)
     .where(and(
       eq(players.session_id, session_id),
       eq(players.user_id, userId)
     ))
-  
+
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
-  
-  const rollResult = rollDiceRoll({ expression: dice, rollType: "generic" })
-  const total = rollResult.total + modifier
+
+  // Source of truth: the most recent narration event for this session.
+  const [lastNarration] = await db.select().from(gameEvents)
+    .where(and(
+      eq(gameEvents.session_id, session_id),
+      eq(gameEvents.event_type, "narration"),
+    ))
+    .orderBy(desc(gameEvents.created_at))
+    .limit(1)
+
+  const request = lastNarration ? parseRollRequest(lastNarration.message) : null
+  if (!request) {
+    throw new Error("NO_PENDING_ROLL")
+  }
+
+  const rollResult = rollDiceRoll({ expression: request.dice, rollType: "generic" })
+  const rawDie = rollResult.dice[0]?.value ?? rollResult.total
+  const total = rollResult.total + request.modifier
   const results = rollResult.dice.map((d) => d.value)
+  const dc = request.dc
   const success = dc !== undefined ? total >= dc : undefined
 
   const rollData: DiceRoll = {
-    dice,
+    dice: request.dice,
     results,
-    modifier,
+    modifier: request.modifier,
     total,
-    purpose,
+    purpose: request.purpose,
     success,
     dc,
   }
 
-  const rollMessage = `**${purpose}**: Rolled ${dice}${modifier ? ` + ${modifier}` : ""} = **${total}**${dc ? ` (DC ${dc}) - ${success ? "SUCCESS" : "FAIL"}` : ""}
+  const rollMessage = `**${request.purpose}**: Rolled ${request.dice}${request.modifier ? ` + ${request.modifier}` : ""} = **${total}**${dc ? ` (DC ${dc}) - ${success ? "SUCCESS" : "FAIL"}` : ""}
 Results: [${results.join(", ")}]`
 
   await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
+
+  // Re-check dying state from the database (the narration could be stale).
+  const [freshPlayer] = await db.select().from(players).where(eq(players.id, player.id))
+  const isDeathSave = /death\s*sav/i.test(request.purpose) && (freshPlayer?.is_dying ?? false)
+  if (isDeathSave) {
+    // Apply the death save authoritatively. Nat 20: back on your feet with
+    // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
+    let dmNote: string
+    if (rawDie === 20 && request.sides === 20) {
+      await db.update(players)
+        .set({
+          is_dying: false,
+          hit_points: 1,
+          death_save_successes: 0,
+          death_save_failures: 0,
+          updated_at: new Date(),
+        })
+        .where(eq(players.id, player.id))
+      await addGameEvent(session_id, "system", `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`)
+      dmNote = "NATURAL 20 — the character regains 1 HP and is conscious again."
+    } else {
+      const result = rawDie === 1 ? "failure" : total >= (dc ?? 10) ? "success" : "failure"
+      const count = rawDie === 1 ? 2 : 1
+      const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2)
+      if (outcome) {
+        await addGameEvent(session_id, "system", outcome.message)
+        if (outcome.died) {
+          revalidatePath(`/game/${session_id}`)
+          throw new Error("CHARACTER_DEATH")
+        }
+        dmNote = outcome.message.replace(/\*\*/g, "")
+      } else {
+        dmNote = "The character is no longer dying."
+      }
+    }
+    // nsfwMode true is clamped server-side (mature session + tier perk).
+    await processPlayerAction(
+      session_id,
+      `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,
+      true,
+      { trustedDiceResult: true, suppressDeathSaveTags: true },
+    )
+  } else {
+    const outcomeStr = success !== undefined ? (success ? "SUCCESS" : "FAILURE") : `${total}`
+    await processPlayerAction(
+      session_id,
+      `[DICE ROLL RESULT] I rolled ${request.dice} and got ${rollResult.total}${request.modifier !== 0 ? ` + ${request.modifier} = ${total}` : ""} for ${request.purpose}${dc ? ` (DC ${dc}): ${outcomeStr}` : ""}. What happens?`,
+      true,
+      { trustedDiceResult: true },
+    )
+  }
 
   revalidatePath(`/game/${session_id}`)
   return rollData
