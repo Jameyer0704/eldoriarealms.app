@@ -3,14 +3,11 @@
 -- 2. ai_audit_log.session_id becomes nullable: TTS/image calls are not always
 --    tied to a game session.
 -- 3. rate_limits: Postgres-backed fixed-window counters (no external service).
--- 4. Index for the monthly quota count (user_id, created_at).
+-- (Quota-count index (user_id, created_at) already exists from migration 010.)
 
 ALTER TABLE ai_audit_log ADD COLUMN IF NOT EXISTS kind varchar(20) NOT NULL DEFAULT 'turn';
 
 ALTER TABLE ai_audit_log ALTER COLUMN session_id DROP NOT NULL;
-
-CREATE INDEX IF NOT EXISTS idx_ai_audit_log_user_created
-  ON ai_audit_log (user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS rate_limits (
   key text NOT NULL,

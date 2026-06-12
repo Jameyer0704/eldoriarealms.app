@@ -82,7 +82,9 @@ export const verification = pgTable('verification', {
 // Game Sessions: Represents a single game session
 export const gameSessions = pgTable('game_sessions', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  owner_user_id: text('owner_user_id').notNull(), // Session creator/owner
+  owner_user_id: text('owner_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }), // Session creator/owner
   name: varchar('name', { length: 255 }).notNull(),
   status: varchar('status', { length: 50 })
     .$type<'waiting' | 'playing' | 'paused' | 'finished'>()
@@ -100,8 +102,10 @@ export const gameSessions = pgTable('game_sessions', {
 // Players: Characters/players in a session
 export const players = pgTable('players', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  user_id: text('user_id'),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  user_id: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
   player_token: text('player_token'),
   player_name: varchar('player_name', { length: 255 }),
   character_name: varchar('character_name', { length: 255 }),
@@ -141,8 +145,10 @@ export const players = pgTable('players', {
 // Game Events: Log of all game events
 export const gameEvents = pgTable('game_events', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  player_id: text('player_id'),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'set null' }),
   event_type: varchar('event_type', { length: 50 }).notNull(),
   message: text('message').notNull(),
   dice_data: json('dice_data'),
@@ -152,8 +158,12 @@ export const gameEvents = pgTable('game_events', {
 // Session Invites: Tokens for joining sessions
 export const sessionInvites = pgTable('session_invites', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  created_by_user_id: text('created_by_user_id').notNull(),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  created_by_user_id: text('created_by_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
   invite_token: text('invite_token').notNull().unique(),
   expires_at: timestamp('expires_at').notNull(),
   max_uses: integer('max_uses'),
@@ -164,10 +174,13 @@ export const sessionInvites = pgTable('session_invites', {
 // AI Audit Log: Track AI model usage
 export const aiAuditLog = pgTable('ai_audit_log', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  // All FKs are ON DELETE SET NULL (migration 013): usage history must survive
+  // deletion of sessions/players/users or deleting a game would refund quota.
   // Nullable since migration 012: TTS/image calls are not always session-bound.
-  session_id: text('session_id'),
-  player_id: text('player_id'),
-  user_id: text('user_id'), // acting user, for per-account AI usage metering (migration 010)
+  session_id: text('session_id').references(() => gameSessions.id, { onDelete: 'set null' }),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'set null' }),
+  // acting user, for per-account AI usage metering (migration 010)
+  user_id: text('user_id').references(() => user.id, { onDelete: 'set null' }),
   action_hash: varchar('action_hash', { length: 64 }),
   content_mode: varchar('content_mode', { length: 50 }),
   model_name: varchar('model_name', { length: 255 }),
@@ -186,8 +199,10 @@ export const rateLimits = pgTable('rate_limits', {
 // Game Engine Outputs: Store AI-generated narrations
 export const gameEngineOutputs = pgTable('game_engine_outputs', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  player_id: text('player_id'),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'set null' }),
   content_mode: varchar('content_mode', { length: 50 }),
   narration: text('narration').notNull(),
   model_name: varchar('model_name', { length: 255 }),
@@ -197,7 +212,7 @@ export const gameEngineOutputs = pgTable('game_engine_outputs', {
 // Inventory: Items carried by players
 export const inventory = pgTable('inventory', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  player_id: text('player_id'),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'cascade' }),
   item_name: varchar('item_name', { length: 255 }).notNull(),
   item_type: varchar('item_type', { length: 100 }),
   description: text('description'),

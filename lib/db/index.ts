@@ -13,5 +13,14 @@ neonConfig.webSocketConstructor = ws
 // Do NOT throw if DATABASE_URL is unset: `next build` evaluates this module while
 // collecting page data in environments (e.g. CI) that have no DB credentials. The
 // pool connects lazily, so construction is safe; a missing URL fails at query time.
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+//
+// Pool sizing: each serverless invocation gets its own pool, so keep it small —
+// Neon's connection budget is shared across all concurrent lambdas. Idle
+// connections are released quickly so frozen lambdas don't pin them.
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
+})
 export const db = drizzle(pool, { schema })
