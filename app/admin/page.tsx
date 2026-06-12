@@ -117,6 +117,69 @@ export default async function AdminPage() {
           />
         </div>
 
+        {/* AI cost report (this month) */}
+        <section className="panel-ornate p-5 reveal reveal-5">
+          <h2 className="font-display text-sm tracking-wide mb-4 flex items-center gap-2">
+            <Flame className="size-4 text-primary" />
+            AI Usage &amp; Cost — This Month
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-6">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-muted-foreground border-b border-primary/15">
+                    <th className="pb-2 pr-4 font-normal eyebrow">Surface</th>
+                    <th className="pb-2 pr-4 font-normal eyebrow">Calls</th>
+                    <th className="pb-2 pr-4 font-normal eyebrow">Prompt tok</th>
+                    <th className="pb-2 font-normal eyebrow">Output tok</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.aiUsageByKind.map((row) => (
+                    <tr key={row.kind} className="border-b border-border/40 last:border-0">
+                      <td className="py-2.5 pr-4">{row.kind}</td>
+                      <td className="py-2.5 pr-4">{row.calls.toLocaleString()}</td>
+                      <td className="py-2.5 pr-4 text-muted-foreground">{row.promptTokens.toLocaleString()}</td>
+                      <td className="py-2.5 text-muted-foreground">{row.completionTokens.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  {stats.aiUsageByKind.length === 0 && (
+                    <tr><td colSpan={4} className="py-4 text-muted-foreground italic">No AI calls this month.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-muted-foreground border-b border-primary/15">
+                    <th className="pb-2 pr-4 font-normal eyebrow">Model</th>
+                    <th className="pb-2 pr-4 font-normal eyebrow">Calls</th>
+                    <th className="pb-2 pr-4 font-normal eyebrow">Prompt tok</th>
+                    <th className="pb-2 font-normal eyebrow">Output tok</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.aiUsageByModel.map((row) => (
+                    <tr key={row.model} className="border-b border-border/40 last:border-0">
+                      <td className="py-2.5 pr-4">{row.model}</td>
+                      <td className="py-2.5 pr-4">{row.calls.toLocaleString()}</td>
+                      <td className="py-2.5 pr-4 text-muted-foreground">{row.promptTokens.toLocaleString()}</td>
+                      <td className="py-2.5 text-muted-foreground">{row.completionTokens.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  {stats.aiUsageByModel.length === 0 && (
+                    <tr><td colSpan={4} className="py-4 text-muted-foreground italic">No AI calls this month.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Token counts start accumulating from the Phase-4 deploy; multiply by current xAI pricing to estimate spend per tier.
+          </p>
+        </section>
+
         {/* Recent users */}
         <section className="panel-ornate p-5 reveal reveal-5">
           <h2 className="font-display text-sm tracking-wide mb-4 flex items-center gap-2">

@@ -24,6 +24,29 @@ export const getModel = (_preferXAI = false) => xai("grok-3")
 // Mature/NSFW DM model — grok-4 via xAI direct.
 export const getMatureModel = () => xai("grok-4")
 
+/**
+ * Tier-aware model routing (cost control):
+ * - free            → grok-3-mini
+ * - basic/medium    → grok-3 (mature mode included, still grok-3)
+ * - advanced/max    → grok-3 standard, grok-4 in mature mode
+ * Returns the model id alongside the instance so audit rows record reality.
+ */
+export function getModelForTier(
+  tier: "free" | "basic" | "medium" | "advanced" | "max",
+  mature: boolean,
+): { model: ReturnType<typeof xai>; modelName: string } {
+  if (mature && (tier === "advanced" || tier === "max")) {
+    return { model: xai("grok-4"), modelName: "grok-4" }
+  }
+  if (tier === "free") {
+    return { model: xai("grok-3-mini"), modelName: "grok-3-mini" }
+  }
+  return { model: xai("grok-3"), modelName: "grok-3" }
+}
+
+// Cheap utility model for summaries / scene-prompt synthesis.
+export const getUtilityModel = () => xai("grok-3-mini")
+
 // Model IDs for reference
 export const MODELS = {
   // xAI models

@@ -20,23 +20,32 @@ export interface ParsedDMResponse {
   conditionsRemoved: string[]
   /** count 2 = natural 20/1 double-count form: [DEATH_SAVE: success:2] */
   deathSave?: { result: "success" | "failure"; count: 1 | 2 }
+  /**
+   * Bracket sequences that look like mechanical tags but matched no known
+   * pattern (case/format drift from the model). Callers should log these —
+   * a silent parser miss desyncs game state.
+   */
+  unparsedTags: string[]
 }
 
+// All tag regexes are case-insensitive and whitespace-tolerant: the model
+// occasionally emits "[xp_gained: 50]" or "[ DAMAGE : 3 ]" and a silent miss
+// desyncs state.
 const TAGS = {
-  ITEM_GAINED: /\[ITEM_GAINED:\s*([^,]+),\s*type:([^,]+),\s*value:(\d+)\]/g,
-  GOLD_GAINED: /\[GOLD_GAINED:\s*(\d+)\]/g,
-  GOLD_LOST: /\[GOLD_LOST:\s*(\d+)\]/g,
-  XP_GAINED: /\[XP_GAINED:\s*(\d+)\]/g,
-  DAMAGE: /\[DAMAGE:\s*(\d+)\]/g,
-  HEAL: /\[HEAL:\s*(\d+)\]/g,
-  LOCATION: /\[LOCATION:\s*([^\]]+)\]/g,
+  ITEM_GAINED: /\[\s*ITEM_GAINED\s*:\s*([^,\]]+),\s*type\s*:\s*([^,\]]+),\s*value\s*:\s*(\d+)\s*\]/gi,
+  GOLD_GAINED: /\[\s*GOLD_GAINED\s*:\s*(\d+)\s*\]/gi,
+  GOLD_LOST: /\[\s*GOLD_LOST\s*:\s*(\d+)\s*\]/gi,
+  XP_GAINED: /\[\s*XP_GAINED\s*:\s*(\d+)\s*\]/gi,
+  DAMAGE: /\[\s*DAMAGE\s*:\s*(\d+)\s*\]/gi,
+  HEAL: /\[\s*HEAL\s*:\s*(\d+)\s*\]/gi,
+  LOCATION: /\[\s*LOCATION\s*:\s*([^\]]+)\]/gi,
   // New tags
-  SHORT_REST: /\[SHORT_REST\]/g,
-  LONG_REST: /\[LONG_REST\]/g,
-  SPELL_CAST: /\[SPELL_CAST:\s*(\d+)\]/g,
-  CONDITION_ADD: /\[CONDITION_ADD:\s*([^\]]+)\]/g,
-  CONDITION_REMOVE: /\[CONDITION_REMOVE:\s*([^\]]+)\]/g,
-  DEATH_SAVE: /\[DEATH_SAVE:\s*(success|failure)(?:\s*:\s*([12]))?\]/gi,
+  SHORT_REST: /\[\s*SHORT_REST\s*\]/gi,
+  LONG_REST: /\[\s*LONG_REST\s*\]/gi,
+  SPELL_CAST: /\[\s*SPELL_CAST\s*:\s*(\d+)\s*\]/gi,
+  CONDITION_ADD: /\[\s*CONDITION_ADD\s*:\s*([^\]]+)\]/gi,
+  CONDITION_REMOVE: /\[\s*CONDITION_REMOVE\s*:\s*([^\]]+)\]/gi,
+  DEATH_SAVE: /\[\s*DEATH_SAVE\s*:\s*(success|failure)(?:\s*:\s*([12]))?\s*\]/gi,
 }
 
 export function parseDMResponse(response: string): ParsedDMResponse {
@@ -52,6 +61,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     longRest: false,
     conditionsAdded: [],
     conditionsRemoved: [],
+    unparsedTags: [],
   }
 
   // Parse item gains
@@ -138,22 +148,30 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     }
   }
 
-  // Remove ALL tags from narration (including new ones)
+  // Remove ALL tags from narration (case/whitespace tolerant, matching TAGS)
   const cleanNarration = response
-    .replace(/\[ITEM_GAINED:[^\]]+\]/g, "")
-    .replace(/\[GOLD_GAINED:[^\]]+\]/g, "")
-    .replace(/\[GOLD_LOST:[^\]]+\]/g, "")
-    .replace(/\[XP_GAINED:[^\]]+\]/g, "")
-    .replace(/\[DAMAGE:[^\]]+\]/g, "")
-    .replace(/\[HEAL:[^\]]+\]/g, "")
-    .replace(/\[LOCATION:[^\]]+\]/g, "")
-    .replace(/\[SHORT_REST\]/g, "")
-    .replace(/\[LONG_REST\]/g, "")
-    .replace(/\[SPELL_CAST:[^\]]+\]/g, "")
-    .replace(/\[CONDITION_ADD:[^\]]+\]/g, "")
-    .replace(/\[CONDITION_REMOVE:[^\]]+\]/g, "")
-    .replace(/\[DEATH_SAVE:[^\]]+\]/gi, "")
+    .replace(/\[\s*ITEM_GAINED\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*GOLD_GAINED\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*GOLD_LOST\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*XP_GAINED\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*DAMAGE\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*HEAL\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*LOCATION\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*SHORT_REST\s*\]/gi, "")
+    .replace(/\[\s*LONG_REST\s*\]/gi, "")
+    .replace(/\[\s*SPELL_CAST\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*CONDITION_ADD\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*CONDITION_REMOVE\s*:[^\]]+\]/gi, "")
+    .replace(/\[\s*DEATH_SAVE\s*:[^\]]+\]/gi, "")
     .trim()
+
+  // Anything that still looks like a mechanical tag was NOT understood —
+  // surface it so the caller can log the parser miss instead of failing silently.
+  const suspectedTag = /\[\s*[A-Z][A-Z_ ]{2,}\s*(?::[^\]]*)?\]/g
+  let suspect
+  while ((suspect = suspectedTag.exec(cleanNarration)) !== null) {
+    parsed.unparsedTags.push(suspect[0])
+  }
 
   parsed.narration = cleanNarration
 

@@ -98,6 +98,10 @@ export const gameSessions = pgTable('game_sessions', {
   // NULL = unclaimed (first actor claims it) or solo session.
   current_turn_player_id: text('current_turn_player_id')
     .references((): AnyPgColumn => players.id, { onDelete: 'set null' }),
+  // Rolling story summary (migration 015): compact DM context so prompts stay
+  // bounded; summary_events_count = events folded into the summary so far.
+  story_summary: text('story_summary'),
+  summary_events_count: integer('summary_events_count').notNull().default(0),
   created_at: timestamp('created_at').notNull().defaultNow(),
   started_at: timestamp('started_at'),
   updated_at: timestamp('updated_at').notNull().defaultNow(),
@@ -190,6 +194,9 @@ export const aiAuditLog = pgTable('ai_audit_log', {
   model_name: varchar('model_name', { length: 255 }),
   // Metered AI surface: 'turn' (DM chat) | 'tts' | 'image' (migration 012).
   kind: varchar('kind', { length: 20 }).notNull().default('turn'),
+  // Token telemetry (migration 015), filled in after the model call returns.
+  prompt_tokens: integer('prompt_tokens'),
+  completion_tokens: integer('completion_tokens'),
   created_at: timestamp('created_at').notNull().defaultNow(),
 })
 

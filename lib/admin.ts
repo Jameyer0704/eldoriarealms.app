@@ -28,6 +28,10 @@ export interface AdminStats {
   activeSessions: number
   recentUsers: { id: string; name: string; email: string; createdAt: Date; role: string }[]
   recentSubscriptions: { plan: string; status: string; periodEnd: Date | null; email: string | null }[]
+  /** AI usage this month split by surface and token volume (cost report). */
+  aiUsageByKind: { kind: string; calls: number; promptTokens: number; completionTokens: number }[]
+  /** AI calls this month per content mode + model (mature grok-4 vs grok-3). */
+  aiUsageByModel: { model: string; calls: number; promptTokens: number; completionTokens: number }[]
 }
 
 export async function getAdminStats(): Promise<AdminStats> {
@@ -46,6 +50,8 @@ export async function getAdminStats(): Promise<AdminStats> {
     [sessionsActive],
     recentUsers,
     recentSubs,
+    usageByKind,
+    usageByModel,
   ] = await Promise.all([
     db.select({ n: count() }).from(user).where(notLike(user.email, "%@anonymous.eldoria")),
     db.select({ n: count() }).from(user).where(sql`${user.email} LIKE '%@anonymous.eldoria'`),
@@ -76,6 +82,26 @@ export async function getAdminStats(): Promise<AdminStats> {
       .leftJoin(user, eq(subscription.referenceId, user.id))
       .orderBy(desc(subscription.periodEnd))
       .limit(8),
+    db
+      .select({
+        kind: aiAuditLog.kind,
+        calls: count(),
+        promptTokens: sql<number>`coalesce(sum(${aiAuditLog.prompt_tokens}), 0)::int`,
+        completionTokens: sql<number>`coalesce(sum(${aiAuditLog.completion_tokens}), 0)::int`,
+      })
+      .from(aiAuditLog)
+      .where(gte(aiAuditLog.created_at, monthStartUtc(now)))
+      .groupBy(aiAuditLog.kind),
+    db
+      .select({
+        model: sql<string>`coalesce(${aiAuditLog.model_name}, 'unknown')`,
+        calls: count(),
+        promptTokens: sql<number>`coalesce(sum(${aiAuditLog.prompt_tokens}), 0)::int`,
+        completionTokens: sql<number>`coalesce(sum(${aiAuditLog.completion_tokens}), 0)::int`,
+      })
+      .from(aiAuditLog)
+      .where(gte(aiAuditLog.created_at, monthStartUtc(now)))
+      .groupBy(sql`coalesce(${aiAuditLog.model_name}, 'unknown')`),
   ])
 
   const mrrUsd = subsByPlan.reduce((acc, row) => {
@@ -95,5 +121,7 @@ export async function getAdminStats(): Promise<AdminStats> {
     activeSessions: sessionsActive?.n ?? 0,
     recentUsers,
     recentSubscriptions: recentSubs,
+    aiUsageByKind: usageByKind,
+    aiUsageByModel: usageByModel,
   }
 }
