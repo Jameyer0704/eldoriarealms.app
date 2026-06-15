@@ -8,6 +8,7 @@ import { db } from "@/lib/db/index"
 import * as schema from "@/lib/db/schema"
 import { PLANS } from "@/lib/billing/plans"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
+import { handleBillingEvent } from "@/lib/billing/processor"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
@@ -108,6 +109,20 @@ export const auth = betterAuth({
             subscription: {
               enabled: true,
               plans: PLANS.map((p) => ({ name: p.id, priceId: p.priceId })),
+            },
+            // Events the plugin doesn't act on itself: dunning on failed
+            // payments, with idempotency. Subscription create/update/cancel are
+            // handled by the plugin's own subscription sync.
+            onEvent: async (event: Stripe.Event) => {
+              try {
+                const obj = event.data?.object as unknown as Record<string, unknown> | undefined
+                await handleBillingEvent(
+                  { id: event.id, type: event.type, processor: "stripe" },
+                  { customerEmail: (obj?.customer_email as string | undefined) ?? null },
+                )
+              } catch (err) {
+                console.error("[stripe] onEvent handler failed", err)
+              }
             },
           }),
         ]

@@ -211,6 +211,15 @@ export const rateLimits = pgTable('rate_limits', {
   count: integer('count').notNull().default(1),
 })
 
+// Webhook idempotency ledger (migration 017). One row per processed provider
+// event so redeliveries are no-ops. See lib/billing/processor.ts.
+export const billingEvents = pgTable('billing_events', {
+  id: text('id').primaryKey(), // provider event id
+  type: text('type').notNull(),
+  processor: text('processor').notNull().default('stripe'),
+  processed_at: timestamp('processed_at').notNull().defaultNow(),
+})
+
 // Game Engine Outputs: Store AI-generated narrations
 export const gameEngineOutputs = pgTable('game_engine_outputs', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),

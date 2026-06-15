@@ -11,8 +11,12 @@ loadEnvFile()
 const WEBHOOK_URL = "https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/stripe/webhook"
 const EVENTS = [
   "checkout.session.completed",
+  "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",
+  // Dunning: failed payments trigger an email (lib/billing/processor.ts).
+  "invoice.payment_failed",
+  "invoice.payment_succeeded",
 ]
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)

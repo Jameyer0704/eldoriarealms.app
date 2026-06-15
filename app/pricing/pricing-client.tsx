@@ -142,9 +142,18 @@ export function PricingClient({ plans, currentTier, isSignedIn, freeTurns }: Pri
           })}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground/70 pb-6">
-          Secure payments by Stripe · Cancel anytime from your account page
-        </p>
+        <div className="text-center text-xs text-muted-foreground/70 pb-6 space-y-2">
+          <p>Secure payments by Stripe · Cancel anytime from your account page</p>
+          <nav className="flex flex-wrap justify-center gap-3">
+            <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
+            <span aria-hidden>·</span>
+            <Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
+            <span aria-hidden>·</span>
+            <Link href="/refunds" className="hover:text-primary transition-colors">Refunds</Link>
+            <span aria-hidden>·</span>
+            <Link href="/content-policy" className="hover:text-primary transition-colors">Content Policy</Link>
+          </nav>
+        </div>
       </div>
     </div>
   )

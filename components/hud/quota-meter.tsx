@@ -1,0 +1,70 @@
+"use client"
+
+import { useEffect, useState, useCallback } from "react"
+import Link from "next/link"
+import { Flame, Sparkles } from "lucide-react"
+import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
+
+/**
+ * Compact AI-turn quota meter for the in-game HUD. Refreshes on mount and
+ * whenever `refreshKey` changes (the game board bumps it after each action).
+ * Surfaces an upgrade nudge at 80% of a finite limit.
+ */
+export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
+  const [quota, setQuota] = useState<QuotaView | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      setQuota(await getMyQuota())
+    } catch {
+      /* non-critical HUD element */
+    }
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load, refreshKey])
+
+  if (!quota) return null
+
+  const unlimited = quota.limit === null
+  const exhausted = !unlimited && quota.used >= (quota.limit ?? 0)
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-xs">
+        <span className="flex items-center gap-1.5 text-muted-foreground">
+          <Flame className="size-3.5 text-primary" />
+          AI turns this month
+        </span>
+        <span className={exhausted ? "text-destructive font-medium" : "text-muted-foreground"}>
+          {quota.used}
+          {unlimited ? " · unlimited" : ` / ${quota.limit}`}
+        </span>
+      </div>
+
+      {!unlimited && (
+        <div className="h-1.5 rounded-full bg-[oklch(0.2_0.014_55)] overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all ${
+              quota.pct >= 90 ? "bg-destructive" : quota.pct >= 80 ? "bg-amber-500" : "bg-primary"
+            }`}
+            style={{ width: `${quota.pct}%` }}
+          />
+        </div>
+      )}
+
+      {(quota.nearLimit || exhausted) && (
+        <Link
+          href="/pricing"
+          className="flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors"
+        >
+          <Sparkles className="size-3" />
+          {exhausted
+            ? "Out of AI turns — upgrade to keep playing"
+            : `${100 - quota.pct}% left — upgrade your plan`}
+        </Link>
+      )}
+    </div>
+  )
+}
