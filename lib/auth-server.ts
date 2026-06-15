@@ -7,6 +7,7 @@ import Stripe from "stripe"
 import { db } from "@/lib/db/index"
 import * as schema from "@/lib/db/schema"
 import { PLANS } from "@/lib/billing/plans"
+import { sendEmail, actionEmailHtml } from "@/lib/email"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
@@ -37,6 +38,65 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your Eldoria password",
+        html: actionEmailHtml(
+          "Reset your password",
+          "A password reset was requested for your Eldoria account. The link expires in 1 hour.",
+          url,
+          "Choose a new password",
+        ),
+      })
+    },
+  },
+  emailVerification: {
+    // No-op until RESEND_API_KEY is set (lib/email.ts) — signups still work.
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Verify your Eldoria email",
+        html: actionEmailHtml(
+          "Welcome to Eldoria",
+          "Confirm your email address to secure your account and unlock subscriptions.",
+          url,
+          "Verify email",
+        ),
+      })
+    },
+  },
+  user: {
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailVerification: async ({
+        user,
+        newEmail,
+        url,
+      }: {
+        user: { email: string }
+        newEmail: string
+        url: string
+      }) => {
+        await sendEmail({
+          to: user.email,
+          subject: "Confirm your new Eldoria email",
+          html: actionEmailHtml(
+            "Confirm email change",
+            `Approve changing your account email to ${newEmail}.`,
+            url,
+            "Approve change",
+          ),
+        })
+      },
+    },
+    deleteUser: {
+      // GDPR-style erasure: FKs from migration 013 cascade games/players/
+      // inventory; ai_audit_log rows are detached (SET NULL), not deleted.
+      enabled: true,
+    },
   },
   plugins: [
     ...(stripeClient

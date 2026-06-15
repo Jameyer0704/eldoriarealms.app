@@ -15,6 +15,8 @@ export const user = pgTable('user', {
   stripeCustomerId: text('stripeCustomerId'),
   // 'user' | 'admin' — gates the /admin dashboard (migration 011).
   role: text('role').notNull().default('user'),
+  // Age-gate attestation (migration 016): mature mode requires DOB >= 18y ago.
+  dateOfBirth: timestamp('dateOfBirth'),
 })
 
 export const session = pgTable('session', {
@@ -92,6 +94,8 @@ export const gameSessions = pgTable('game_sessions', {
     .default('waiting'), // waiting, playing, paused, finished
   max_players: integer('max_players').notNull().default(4),
   invite_token: text('invite_token').unique(),
+  // Invite-only joins (migration 016): blocks open join-by-uuid griefing.
+  invite_only: boolean('invite_only').notNull().default(false),
   content_mode: varchar('content_mode', { length: 50 }), // standard or mature
   current_story_step: text('current_story_step'),
   // Multiplayer turn queue (migration 014): whose action the DM accepts next.

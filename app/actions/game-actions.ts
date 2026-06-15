@@ -231,6 +231,23 @@ export async function leaveGameSession(
   return { abandoned: true } as const
 }
 
+// Toggle invite-only joining (owner only). When on, joining requires a valid
+// invite link; open join-by-uuid is rejected.
+export async function setSessionInviteOnly(session_id: string, inviteOnly: boolean): Promise<void> {
+  const id = z.string().uuid().parse(session_id)
+  const userId = await getUserId()
+
+  const updated = await db.update(gameSessions)
+    .set({ invite_only: inviteOnly, updated_at: new Date() })
+    .where(and(eq(gameSessions.id, id), eq(gameSessions.owner_user_id, userId)))
+    .returning({ id: gameSessions.id })
+
+  if (updated.length === 0) {
+    throw new Error("Session not found or you don't own it")
+  }
+  revalidatePath(`/game/${id}`)
+}
+
 // Get a single game session
 export async function getGameSession(session_id: string): Promise<GameSession | null> {
   const userId = await getUserId()
@@ -398,6 +415,10 @@ export async function joinGameSession(
     throw new Error("Game session not found")
   }
 
+  if (session.invite_only) {
+    throw new Error("This game is invite-only — ask the owner for an invite link")
+  }
+
   // Check if user already has a player
   const [existingPlayer] = await db.select().from(players)
     .where(and(
@@ -475,6 +496,16 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
 
   if (session.status === "finished") {
     throw new Error("This game has already finished")
+  }
+
+  if (session.invite_only) {
+    // Open join-by-uuid is disabled for invite-only sessions; members who
+    // already have a player row pass through the transaction below.
+    const [member] = await db.select({ id: players.id }).from(players)
+      .where(and(eq(players.session_id, sessionIdParsed), eq(players.user_id, userId)))
+    if (!member && session.owner_user_id !== userId) {
+      throw new Error("This game is invite-only — ask the owner for an invite link")
+    }
   }
 
   // Capacity check + insert in one transaction; duplicate joins resolve via

@@ -137,6 +137,25 @@ export async function setUserName(name: string): Promise<void> {
   }
 }
 
+/**
+ * Server-side age gate: true only for signed-in accounts with an attested
+ * date of birth at least 18 years ago. Guests and unattested accounts are
+ * never adult — mature mode requires a verified-adult account (Phase 5).
+ */
+export async function isAdultAccount(): Promise<boolean> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) return false
+  const [row] = await db
+    .select({ dateOfBirth: user.dateOfBirth })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+  if (!row?.dateOfBirth) return false
+  const dob = row.dateOfBirth
+  const cutoff = new Date()
+  cutoff.setFullYear(cutoff.getFullYear() - 18)
+  return dob <= cutoff
+}
+
 /** Clear the anonymous-identity cookies (after games are claimed). */
 export async function clearAnonCookies(): Promise<void> {
   const cookieStore = await cookies()

@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache"
 import { eq } from "drizzle-orm"
+import { z } from "zod"
 import { db } from "@/lib/db/index"
-import { gameSessions, players, aiAuditLog } from "@/lib/db/schema"
-import { getAuthSession, getAnonUserId, clearAnonCookies } from "@/lib/auth"
+import { gameSessions, players, aiAuditLog, user } from "@/lib/db/schema"
+import { getAuthSession, getAnonUserId, clearAnonCookies, isAdultAccount } from "@/lib/auth"
 import { logger } from "@/lib/logger"
 
 /**
@@ -43,4 +44,44 @@ export async function claimGuestGames(): Promise<{ claimed: number }> {
   logger.info("guest_games_claimed", { accountId, count: owned.length })
   revalidatePath("/")
   return { claimed: owned.length }
+}
+
+/**
+ * Attest the account's date of birth (server-side age gate; immutable once
+ * set, so users cannot flip ages to dodge the mature-content gate).
+ */
+export async function setDateOfBirth(dobIso: string): Promise<{ adult: boolean }> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) throw new Error("Sign in to attest your date of birth")
+
+  const dob = z.coerce.date().parse(dobIso)
+  const now = new Date()
+  const oldest = new Date(now.getFullYear() - 120, 0, 1)
+  if (dob > now || dob < oldest) throw new Error("Enter a valid date of birth")
+
+  const [existing] = await db
+    .select({ dateOfBirth: user.dateOfBirth })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+  if (existing?.dateOfBirth) {
+    throw new Error("Date of birth is already set on this account")
+  }
+
+  await db.update(user)
+    .set({ dateOfBirth: dob, updatedAt: new Date() })
+    .where(eq(user.id, session.user.id))
+
+  revalidatePath("/account")
+  return { adult: await isAdultAccount() }
+}
+
+/** Whether the current account is a server-verified adult (mature gate). */
+export async function getAdultStatus(): Promise<{ signedIn: boolean; adult: boolean; dobSet: boolean }> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) return { signedIn: false, adult: false, dobSet: false }
+  const [row] = await db
+    .select({ dateOfBirth: user.dateOfBirth })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+  return { signedIn: true, adult: await isAdultAccount(), dobSet: !!row?.dateOfBirth }
 }

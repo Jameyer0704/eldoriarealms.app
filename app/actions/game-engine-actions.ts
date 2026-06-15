@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { getUserId, requireAuth, isGuest } from "@/lib/auth"
+import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
 import { checkAiQuota } from "@/lib/billing/quota"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { checkRateLimit } from "@/lib/security/rate-limit"
@@ -704,9 +704,13 @@ async function processPlayerAction(
 
   // Mature mode is server-validated: the client flag is honored only when the
   // session was created as a mature session AND the user's tier includes the
-  // mature perk. A hostile client can no longer force grok-4 mature output.
+  // mature perk AND the account has an attested adult date of birth (Phase 5
+  // age gate — the old localStorage flag was trivially bypassed).
   const effectiveNsfw =
-    nsfwMode && session.content_mode === "mature" && tierHasFeature(quota.tier, "mature")
+    nsfwMode &&
+    session.content_mode === "mature" &&
+    tierHasFeature(quota.tier, "mature") &&
+    (await isAdultAccount())
 
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns).

@@ -188,6 +188,11 @@ export function AuthForm({ mode }: AuthFormProps) {
           <div className="divider-ornate my-5 opacity-50" />
 
           <div className="space-y-2 text-center">
+            {!isSignup && (
+              <p className="text-sm text-muted-foreground">
+                <Link href="/forgot-password" className="text-primary hover:underline">Forgot your password?</Link>
+              </p>
+            )}
             <p className="text-sm text-muted-foreground">
               {isSignup ? (
                 <>Already sworn in? <Link href="/login" className="text-primary hover:underline">Log in</Link></>
