@@ -1,15 +1,12 @@
 "use client"
 
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef, useCallback } from "react"
 import type { GameSession, Player, GameEvent, InventoryItem, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import {
   Sparkles,
@@ -20,13 +17,7 @@ import {
   BookOpen,
   Dice6,
   Package,
-  Menu,
   X,
-  ChevronLeft,
-  User,
-  Users,
-  Swords,
-  DoorOpen,
 } from "lucide-react"
 import {
   getGameEvents,
@@ -42,205 +33,25 @@ import { getMyPlayer, pauseGameSession, resumeGameSession } from "@/app/actions/
 import { getPlayerInventory, setItemEquipped } from "@/app/actions/inventory-actions"
 import { effectiveArmorClass } from "@/lib/game/inventory"
 import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
-import { DiceRoller } from "@/components/dice-roller"
-import { WorldMap } from "@/components/world-map"
-import { Spellbook } from "@/components/spellbook"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
-import {
-  CharacterPanel,
-  InventoryPanel,
-  PartyPanel,
-  CombatPanel,
-  QuickActions,
-  NarrationPanel,
-} from "@/components/hud"
+import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 
-interface DicePanelContentProps {
-  pendingDiceRoll: { dice: string; modifier: number; purpose: string; dc?: number } | null
-  sessionId: string
-  onRoll: (result: { expression: string; dice: { value: number }[]; total: number }) => Promise<void>
-  onAutoRoll?: () => Promise<void>
-}
+// Game board sub-components (presentational; this container owns all state)
+import {
+  GameHeader,
+  GameSidebar,
+  MobileDrawerContent,
+  ToolPanelBody,
+  AgeVerificationModal,
+} from "@/components/game"
 
-function DicePanelContent({ pendingDiceRoll, sessionId, onRoll, onAutoRoll }: DicePanelContentProps) {
-  return (
-    <div className="flex-1 overflow-auto">
-      {pendingDiceRoll && (
-        <div className="p-3 bg-destructive/10 border-b border-destructive/30">
-          <div className="text-destructive font-bold text-sm mb-1 flex items-center gap-2">
-            <AlertCircle className="size-4" />
-            Roll Required!
-          </div>
-          <div className="text-foreground text-xs space-y-1">
-            <div>
-              <span className="text-muted-foreground">Roll:</span>{" "}
-              <span className="font-mono">{pendingDiceRoll.dice}</span>
-              {pendingDiceRoll.modifier !== 0 && (
-                <span className="text-primary">
-                  {pendingDiceRoll.modifier > 0 ? "+" : ""}
-                  {pendingDiceRoll.modifier}
-                </span>
-              )}
-            </div>
-            <div>
-              <span className="text-muted-foreground">For:</span> {pendingDiceRoll.purpose}
-            </div>
-            {pendingDiceRoll.dc && (
-              <div>
-                <span className="text-muted-foreground">DC:</span> {pendingDiceRoll.dc}
-              </div>
-            )}
-          </div>
-          {onAutoRoll && (
-            <Button
-              size="sm"
-              variant="destructive"
-              className="mt-2 w-full text-xs"
-              onClick={onAutoRoll}
-            >
-              🎲 Auto-Roll &amp; Continue
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="p-3">
-        <DiceRoller sessionId={sessionId} onRoll={onRoll} />
-      </div>
-    </div>
-  )
-}
-
-interface MobileDrawerContentProps {
-  mobileDrawerTab: "character" | "inventory" | "party" | "tools"
-  setMobileDrawerTab: (tab: "character" | "inventory" | "party" | "tools") => void
-  currentPlayer: Player
-  inventory: InventoryItem[]
-  allPlayers: Player[]
-  playerSpells: string[]
-  isWaitingForRoll: boolean
-  nsfwMode: boolean
-  setNsfwMode: (val: boolean) => void
-  setRightPanelContent: (val: "dice" | "map" | "spellbook" | "inventory" | null) => void
-  setMobileDrawerOpen: (val: boolean) => void
-  setShowAgeVerification: (val: boolean) => void
-  effectiveAC: number
-  onToggleEquip: (itemId: string, equipped: boolean) => void
-}
-
-function MobileDrawerContent({
-  mobileDrawerTab,
-  setMobileDrawerTab,
-  currentPlayer,
-  inventory,
-  allPlayers,
-  playerSpells,
-  isWaitingForRoll,
-  nsfwMode,
-  setNsfwMode,
-  setRightPanelContent,
-  setMobileDrawerOpen,
-  setShowAgeVerification,
-  effectiveAC,
-  onToggleEquip,
-}: MobileDrawerContentProps) {
-  return (
-    <Tabs
-      value={mobileDrawerTab}
-      onValueChange={(v) => setMobileDrawerTab(v as "character" | "inventory" | "party" | "tools")}
-      className="flex flex-col h-full"
-    >
-      <TabsList className="w-full rounded-none border-b border-border h-11 shrink-0">
-        <TabsTrigger value="character" className="flex-1 gap-1.5 text-xs">
-          <User className="size-3.5" />
-          <span className="hidden xs:inline">Character</span>
-        </TabsTrigger>
-        <TabsTrigger value="inventory" className="flex-1 gap-1.5 text-xs">
-          <Package className="size-3.5" />
-          <span className="hidden xs:inline">Items</span>
-        </TabsTrigger>
-        <TabsTrigger value="party" className="flex-1 gap-1.5 text-xs" disabled={allPlayers.length <= 1}>
-          <Users className="size-3.5" />
-          <span className="hidden xs:inline">Party</span>
-        </TabsTrigger>
-        <TabsTrigger value="tools" className="flex-1 gap-1.5 text-xs">
-          <Dice6 className="size-3.5" />
-          <span className="hidden xs:inline">Tools</span>
-        </TabsTrigger>
-      </TabsList>
-
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <TabsContent value="character" className="m-0 p-3">
-          <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
-        </TabsContent>
-        <TabsContent value="inventory" className="m-0 p-3">
-          <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
-        </TabsContent>
-        <TabsContent value="party" className="m-0 p-3">
-          {allPlayers.length > 1 && (
-            <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
-          )}
-        </TabsContent>
-        <TabsContent value="tools" className="m-0">
-          <div className="p-3 space-y-3">
-            <div className="grid grid-cols-3 gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setRightPanelContent("map"); setMobileDrawerOpen(false) }}
-                className="flex-col h-auto py-3 gap-1"
-                aria-label="Open world map"
-              >
-                <Map className="size-5" />
-                <span className="text-[11px]">Map</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
-                className="flex-col h-auto py-3 gap-1"
-                disabled={playerSpells.length === 0}
-                aria-label="Open spellbook"
-              >
-                <BookOpen className="size-5" />
-                <span className="text-[11px]">Spells</span>
-              </Button>
-              <Button
-                variant={isWaitingForRoll ? "destructive" : "outline"}
-                size="sm"
-                onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
-                className={cn("flex-col h-auto py-3 gap-1", isWaitingForRoll && "animate-pulse")}
-                aria-label={isWaitingForRoll ? "Roll required — open dice roller" : "Open dice roller"}
-              >
-                <Dice6 className="size-5" />
-                <span className="text-[11px]">Dice</span>
-              </Button>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
-                  setShowAgeVerification(true)
-                } else {
-                  setNsfwMode(!nsfwMode)
-                }
-              }}
-              className={cn("w-full", nsfwMode && "bg-destructive/20 border-destructive text-destructive")}
-            >
-              {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
-            </Button>
-          </div>
-        </TabsContent>
-      </div>
-    </Tabs>
-  )
-}
+type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
 interface GameBoardProps {
   session: GameSession
@@ -273,7 +84,7 @@ export function GameBoard({
 
   // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
-  const [rightPanelContent, setRightPanelContent] = useState<"dice" | "map" | "spellbook" | "inventory" | null>(null)
+  const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
@@ -298,24 +109,6 @@ export function GameBoard({
   // Current location for WorldMap — initialized from player data, updated on travel
   const [currentLocation, setCurrentLocation] = useState(initialPlayer.location ?? "Rivervale")
 
-  // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
-  const handleSaveAndExit = async () => {
-    setIsExiting(true)
-    try {
-      await pauseGameSession(initialSession.id)
-    } catch {
-      // Progress is already persisted server-side; never block the exit.
-    }
-    window.location.href = "/"
-  }
-
-  // Auto-resume a paused session when a member opens it again.
-  useEffect(() => {
-    if (initialSession.status === "paused") {
-      resumeGameSession(initialSession.id).catch(() => {})
-    }
-  }, [initialSession.id, initialSession.status])
-
   // Refs
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
@@ -325,115 +118,7 @@ export function GameBoard({
   // re-created each render; the ref avoids reconnecting the stream every time).
   const loadGameDataRef = useRef<() => void>(() => {})
 
-  // Initialize game
-  useEffect(() => {
-    const initGame = async () => {
-      if (initAttempted.current) return
-      initAttempted.current = true
-      setIsInitializing(true)
-      try {
-        const existingEvents = await getGameEvents(initialSession.id)
-        if (existingEvents.length === 0) {
-          await initializeGameStory(initialSession.id)
-        }
-        await loadGameData()
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to start adventure")
-      } finally {
-        setIsInitializing(false)
-      }
-    }
-    initGame()
-  }, [initialSession.id])
-
-  // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
-  // new game events and change-only sync frames; each triggers a data refresh
-  // through the ref so we don't re-establish the connection on every render.
-  const { isConnected: sseConnected } = useGameEvents({
-    sessionId: initialSession.id,
-    playerToken: currentPlayer?.id || "",
-    enabled: !isInitializing && !!currentPlayer?.id,
-    onEvent: () => loadGameDataRef.current(),
-    onSync: (sync) => {
-      setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
-      loadGameDataRef.current()
-    },
-  })
-
-  // Safety net: SSE can silently stall behind some proxies. Poll slowly while
-  // connected (30s) as a backstop, faster (5s) when the stream is down.
-  useEffect(() => {
-    if (isInitializing) return
-    const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
-    return () => clearInterval(interval)
-  }, [isInitializing, sseConnected])
-
-  // Auto-scroll on new events
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [events])
-
-  // Combat detection
-  useEffect(() => {
-    const recentEvents = events.slice(-5)
-    const hasCombat = recentEvents.some(
-      (e) =>
-        e.event_type === "combat" ||
-        e.message.toLowerCase().includes("attack") ||
-        e.message.toLowerCase().includes("combat") ||
-        e.message.toLowerCase().includes("initiative"),
-    )
-    setInCombat(hasCombat)
-    if (hasCombat) {
-      const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
-      if (lastNarration) {
-        const extractedEnemies = extractEnemiesFromMessage(lastNarration.message)
-        if (extractedEnemies.length > 0) setEnemies(extractedEnemies)
-      }
-    } else {
-      setEnemies([])
-    }
-  }, [events])
-
-  // Level up detection
-  useEffect(() => {
-    const lastSystem = [...events].reverse().find((e) => e.event_type === "system")
-    if (lastSystem && lastSystem.message.includes("reached Level")) {
-      const levelMatch = lastSystem.message.match(/Level (\d+)/)
-      if (levelMatch) {
-        const newLevel = Number.parseInt(levelMatch[1])
-        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
-      }
-    }
-  }, [events, currentPlayer.character_class])
-
-  // Dice roll detection
-  useEffect(() => {
-    const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
-    if (!lastNarration) return
-    const rollReq = parseRollRequest(lastNarration.message)
-    if (rollReq) {
-      const { dice, modifier, purpose, dc } = rollReq
-      const rollResultExists = events.some(
-        (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
-      )
-      if (!rollResultExists) {
-        setPendingDiceRoll({ dice, modifier, purpose, dc })
-        setIsWaitingForRoll(true)
-        setRightPanelContent("dice")
-      } else {
-        setPendingDiceRoll(null)
-        setIsWaitingForRoll(false)
-      }
-    } else if (isWaitingForRoll) {
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
-    }
-  }, [events])
-
-  const loadGameData = async () => {
+  const loadGameData = useCallback(async () => {
     try {
       const [updatedPlayer, updatedPlayers, updatedEvents, updatedInventory] = await Promise.all([
         getMyPlayer(initialSession.id),
@@ -467,12 +152,144 @@ export function GameBoard({
     } catch {
       // silent fail — next poll will retry
     }
-  }
+  }, [initialSession.id])
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
   useEffect(() => {
     loadGameDataRef.current = loadGameData
+  }, [loadGameData])
+
+  // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
+  const handleSaveAndExit = async () => {
+    setIsExiting(true)
+    try {
+      await pauseGameSession(initialSession.id)
+    } catch {
+      // Progress is already persisted server-side; never block the exit.
+    }
+    window.location.href = "/"
+  }
+
+  // Auto-resume a paused session when a member opens it again.
+  useEffect(() => {
+    if (initialSession.status === "paused") {
+      resumeGameSession(initialSession.id).catch(() => {})
+    }
+  }, [initialSession.id, initialSession.status])
+
+  // Initialize game
+  useEffect(() => {
+    const initGame = async () => {
+      if (initAttempted.current) return
+      initAttempted.current = true
+      setIsInitializing(true)
+      try {
+        const existingEvents = await getGameEvents(initialSession.id)
+        if (existingEvents.length === 0) {
+          await initializeGameStory(initialSession.id)
+        }
+        await loadGameData()
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to start adventure")
+      } finally {
+        setIsInitializing(false)
+      }
+    }
+    initGame()
+  }, [initialSession.id, loadGameData])
+
+  // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
+  // new game events and change-only sync frames; each triggers a data refresh
+  // through the ref so we don't re-establish the connection on every render.
+  const { isConnected: sseConnected } = useGameEvents({
+    sessionId: initialSession.id,
+    playerToken: currentPlayer?.id || "",
+    enabled: !isInitializing && !!currentPlayer?.id,
+    onEvent: () => loadGameDataRef.current(),
+    onSync: (sync) => {
+      setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
+      loadGameDataRef.current()
+    },
   })
+
+  // Safety net: SSE can silently stall behind some proxies. Poll slowly while
+  // connected (30s) as a backstop, faster (5s) when the stream is down.
+  useEffect(() => {
+    if (isInitializing) return
+    const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
+    return () => clearInterval(interval)
+  }, [isInitializing, sseConnected])
+
+  // Auto-scroll on new events
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [events])
+
+  // Combat detection. Depends only on `events` by design — it inspects the feed
+  // and never needs to re-run when unrelated state changes.
+  useEffect(() => {
+    const recentEvents = events.slice(-5)
+    const hasCombat = recentEvents.some(
+      (e) =>
+        e.event_type === "combat" ||
+        e.message.toLowerCase().includes("attack") ||
+        e.message.toLowerCase().includes("combat") ||
+        e.message.toLowerCase().includes("initiative"),
+    )
+    setInCombat(hasCombat)
+    if (hasCombat) {
+      const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
+      if (lastNarration) {
+        const extractedEnemies = extractEnemiesFromMessage(lastNarration.message)
+        if (extractedEnemies.length > 0) setEnemies(extractedEnemies)
+      }
+    } else {
+      setEnemies([])
+    }
+  }, [events])
+
+  // Level up detection
+  useEffect(() => {
+    const lastSystem = [...events].reverse().find((e) => e.event_type === "system")
+    if (lastSystem && lastSystem.message.includes("reached Level")) {
+      const levelMatch = lastSystem.message.match(/Level (\d+)/)
+      if (levelMatch) {
+        const newLevel = Number.parseInt(levelMatch[1])
+        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
+      }
+    }
+  }, [events, currentPlayer.character_class])
+
+  // Dice roll detection. Reads `isWaitingForRoll` to decide whether to clear a
+  // stale pending roll; intentionally keyed on `events` only so it runs once per
+  // feed change (re-running on isWaitingForRoll would fight its own updates).
+  useEffect(() => {
+    const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
+    if (!lastNarration) return
+    const rollReq = parseRollRequest(lastNarration.message)
+    if (rollReq) {
+      const { dice, modifier, purpose, dc } = rollReq
+      const rollResultExists = events.some(
+        (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
+      )
+      if (!rollResultExists) {
+        setPendingDiceRoll({ dice, modifier, purpose, dc })
+        setIsWaitingForRoll(true)
+        setRightPanelContent("dice")
+      } else {
+        setPendingDiceRoll(null)
+        setIsWaitingForRoll(false)
+      }
+    } else if (isWaitingForRoll) {
+      setPendingDiceRoll(null)
+      setIsWaitingForRoll(false)
+    }
+    // `isWaitingForRoll` is read but deliberately excluded: this effect is the
+    // sole writer of that flag and must only react to new feed events.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events])
 
   /**
    * Resolve the pending roll server-side. The server re-derives the roll
@@ -502,7 +319,7 @@ export function GameBoard({
         setIsSending(false)
       }
     },
-    [pendingDiceRoll, initialSession.id],
+    [pendingDiceRoll, initialSession.id, loadGameData],
   )
 
   // Same server-side resolution; surfaced as "🎲 Auto-Roll & Continue".
@@ -554,7 +371,7 @@ export function GameBoard({
         setIsSending(false)
       }
     },
-    [isWaitingForRoll, playerAction, isSending, initialSession.id, nsfwMode],
+    [isWaitingForRoll, playerAction, isSending, initialSession.id, nsfwMode, loadGameData],
   )
 
   const handleCastSpell = (spell: string) => {
@@ -569,13 +386,34 @@ export function GameBoard({
     } catch {
       setError("Failed to update item equip state")
     }
-  }, [initialSession.id])
+  }, [initialSession.id, loadGameData])
 
   const handleTravel = (locationName: string) => {
     setCurrentLocation(locationName)
     handleSendAction(`I travel to ${locationName}`)
     setRightPanelContent(null)
   }
+
+  // Toggle the mature-mode flag, gating on the client-side age prompt the first
+  // time it's enabled (server still enforces the real age check).
+  const handleToggleMature = useCallback(() => {
+    if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
+      setShowAgeVerification(true)
+    } else {
+      setNsfwMode(!nsfwMode)
+    }
+  }, [nsfwMode, setNsfwMode])
+
+  const confirmAgeVerification = useCallback(() => {
+    localStorage.setItem("dnd_age_verified", "true")
+    setNsfwMode(true)
+    setShowAgeVerification(false)
+  }, [setNsfwMode])
+
+  // Toggle a desktop tool panel (clicking the active panel closes it).
+  const handleSelectPanel = useCallback((panel: RightPanel) => {
+    setRightPanelContent((current) => (current === panel ? null : panel))
+  }, [])
 
   // Derive player spells from currentPlayer.spells (JSONB: string[] or stringified string[])
   const playerSpells: string[] = (() => {
@@ -620,9 +458,6 @@ export function GameBoard({
     : null
   const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
 
-  // DicePanelContent and MobileDrawerContent are defined as module-level
-  // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
-
   return (
     <div className="flex h-dvh overflow-hidden bg-background bg-[radial-gradient(125%_120%_at_50%_0%,oklch(0.17_0.025_75)_0%,oklch(0.13_0.012_255)_42%,oklch(0.11_0.01_255)_100%)]">
       {/* ── Level Up Modal ── */}
@@ -636,204 +471,47 @@ export function GameBoard({
       )}
 
       {/* ── Age Verification Modal ── */}
-      {showAgeVerification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <Card className="w-full max-w-sm">
-            <CardHeader>
-              <CardTitle className="text-primary font-display">Age Verification</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-muted-foreground text-sm">
-                Enabling 18+ Mature Content Mode requires age verification.
-              </p>
-              <p className="text-foreground font-medium text-sm">Are you 18 years of age or older?</p>
-              <div className="flex gap-3">
-                <Button
-                  onClick={() => {
-                    localStorage.setItem("dnd_age_verified", "true")
-                    setNsfwMode(true)
-                    setShowAgeVerification(false)
-                  }}
-                  className="flex-1"
-                >
-                  Yes, I am 18+
-                </Button>
-                <Button onClick={() => setShowAgeVerification(false)} variant="outline" className="flex-1">
-                  Go Back
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <AgeVerificationModal
+        open={showAgeVerification}
+        onOpenChange={setShowAgeVerification}
+        onConfirm={confirmAgeVerification}
+      />
 
       {/* ══════════════════════════════════════
           DESKTOP LEFT SIDEBAR (hidden on mobile)
          ══════════════════════════════════════ */}
-      <aside
-        className={cn(
-          "hidden md:flex flex-col border-r border-border bg-sidebar/80 backdrop-blur-sm transition-all duration-300 shrink-0",
-          leftSidebarOpen ? "w-72 lg:w-80" : "w-0 overflow-hidden border-r-0",
-        )}
-      >
-        {leftSidebarOpen && (
-          <div className="flex flex-col h-full">
-            {/* Sidebar header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-sidebar-border shrink-0">
-              <h2 className="text-sm font-semibold font-display text-sidebar-foreground tracking-wide">
-                {currentPlayer.character_name || "Adventurer"}
-              </h2>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setLeftSidebarOpen(false)}
-                className="size-7"
-                aria-label="Collapse sidebar"
-              >
-                <ChevronLeft className="size-4" />
-              </Button>
-            </div>
-
-            <ScrollArea className="flex-1 min-h-0">
-              <div className="p-3 space-y-3">
-                <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
-
-                {/* Tool Buttons */}
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { key: "map" as const, icon: Map, label: "Map" },
-                    { key: "spellbook" as const, icon: BookOpen, label: "Spells", disabled: playerSpells.length === 0 },
-                    { key: "dice" as const, icon: Dice6, label: "Dice", pulse: isWaitingForRoll },
-                    { key: "inventory" as const, icon: Package, label: "Items" },
-                  ].map(({ key, icon: Icon, label, disabled, pulse }) => (
-                    <Button
-                      key={key}
-                      variant={rightPanelContent === key ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setRightPanelContent(rightPanelContent === key ? null : key)}
-                      className={cn(
-                        "h-auto py-2 flex-col gap-1",
-                        rightPanelContent !== key && "bg-muted/30 hover:bg-muted/50 border-border",
-                        pulse && "animate-pulse border-destructive",
-                      )}
-                      disabled={disabled}
-                      aria-label={`Open ${label}`}
-                      aria-pressed={rightPanelContent === key}
-                    >
-                      <Icon className="size-4" />
-                      <span className="text-[10px]">{label}</span>
-                    </Button>
-                  ))}
-                </div>
-
-                {allPlayers.length > 1 && (
-                  <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
-                )}
-                <InventoryPanel items={inventory} onToggleEquip={handleToggleEquip} />
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
-                      setShowAgeVerification(true)
-                    } else {
-                      setNsfwMode(!nsfwMode)
-                    }
-                  }}
-                  className={cn(
-                    "w-full text-xs",
-                    nsfwMode && "bg-destructive/20 border-destructive text-destructive",
-                  )}
-                >
-                  {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
-                </Button>
-              </div>
-            </ScrollArea>
-          </div>
-        )}
-      </aside>
+      <GameSidebar
+        open={leftSidebarOpen}
+        currentPlayer={currentPlayer}
+        allPlayers={allPlayers}
+        inventory={inventory}
+        effectiveAC={effectiveAC}
+        playerSpells={playerSpells}
+        isWaitingForRoll={isWaitingForRoll}
+        rightPanelContent={rightPanelContent}
+        nsfwMode={nsfwMode}
+        onClose={() => setLeftSidebarOpen(false)}
+        onSelectPanel={handleSelectPanel}
+        onToggleEquip={handleToggleEquip}
+        onToggleMature={handleToggleMature}
+      />
 
       {/* ══════════════════════════════════════
           MAIN CONTENT AREA
          ══════════════════════════════════════ */}
       <main className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* ── Top bar ── */}
-        <header className="flex items-center justify-between px-3 py-2 border-b border-border bg-card/50 shrink-0">
-          {/* Left: sidebar toggle or mobile menu */}
-          <div className="flex items-center gap-2">
-            {/* Desktop sidebar toggle */}
-            {!leftSidebarOpen && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setLeftSidebarOpen(true)}
-                className="hidden md:flex size-8"
-                aria-label="Open sidebar"
-              >
-                <Menu className="size-4" />
-              </Button>
-            )}
-            {/* Mobile drawer toggle */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMobileDrawerOpen(true)}
-              className="flex md:hidden size-8"
-              aria-label="Open character panel"
-            >
-              <Menu className="size-4" />
-            </Button>
-
-            <h1 className="font-display text-sm font-semibold text-primary tracking-wider hidden sm:block">
-              {initialSession.name || "Eldoria"}
-            </h1>
-          </div>
-
-          {/* Center: HP bar (always visible) */}
-          <div className="flex items-center gap-2 flex-1 max-w-48 mx-3">
-            <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-              {currentPlayer.hit_points}/{currentPlayer.max_hit_points} HP
-            </span>
-            <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-              <div
-                className={cn(
-                  "h-full rounded-full transition-all duration-500",
-                  hpPercent > 50 ? "bg-accent" : hpPercent > 25 ? "bg-primary" : "bg-destructive animate-pulse",
-                )}
-                style={{ width: `${Math.max(0, Math.min(100, hpPercent))}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Right: combat badge + level + save/exit */}
-          <div className="flex items-center gap-2">
-            {inCombat && (
-              <Badge variant="destructive" className="text-[10px] animate-pulse hidden sm:flex">
-                <Swords className="size-3 mr-1" />
-                Combat
-              </Badge>
-            )}
-            <Badge variant="outline" className="text-[10px] hidden sm:flex max-w-28 truncate">
-              Lv {currentPlayer.level} · {currentPlayer.character_class}
-            </Badge>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSaveAndExit}
-              disabled={isExiting}
-              className="h-8 px-2 text-xs text-muted-foreground hover:text-primary"
-              aria-label="Save and exit to lobby"
-            >
-              {isExiting ? (
-                <Loader2 className="size-3.5 animate-spin sm:mr-1.5" />
-              ) : (
-                <DoorOpen className="size-3.5 sm:mr-1.5" />
-              )}
-              <span className="hidden sm:inline">Save &amp; Exit</span>
-            </Button>
-          </div>
-        </header>
+        <GameHeader
+          sessionName={initialSession.name || ""}
+          currentPlayer={currentPlayer}
+          hpPercent={hpPercent}
+          inCombat={inCombat}
+          leftSidebarOpen={leftSidebarOpen}
+          isExiting={isExiting}
+          onOpenSidebar={() => setLeftSidebarOpen(true)}
+          onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+          onSaveAndExit={handleSaveAndExit}
+        />
 
         {/* ── Roll Required Banner ── */}
         {isWaitingForRoll && pendingDiceRoll && (
@@ -999,7 +677,7 @@ export function GameBoard({
 
       {/* ══════════════════════════════════════
           DESKTOP RIGHT PANEL
-         ═════════════════════════════════���════ */}
+         ══════════════════════════════════════ */}
       {rightPanelContent && (
         <aside className="hidden md:flex w-80 lg:w-96 border-l border-border bg-card/80 backdrop-blur-sm flex-col animate-in slide-in-from-right duration-200 shrink-0">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
@@ -1026,34 +704,22 @@ export function GameBoard({
             </Button>
           </div>
 
-          {rightPanelContent === "dice" && (
-            <DicePanelContent
-              pendingDiceRoll={pendingDiceRoll}
-              sessionId={initialSession.id}
-              onRoll={handleDiceRoll}
-              onAutoRoll={pendingDiceRoll ? autoRollAndContinue : undefined}
-            />
-          )}
-          {rightPanelContent === "map" && (
-            <WorldMap
-              currentLocation={currentLocation}
-              onLocationSelect={handleTravel}
-              onClose={() => setRightPanelContent(null)}
-            />
-          )}
-          {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
-            <Spellbook
-              spells={playerSpells}
-              characterClass={currentPlayer.character_class || ""}
-              onCastSpell={handleCastSpell}
-              onClose={() => setRightPanelContent(null)}
-            />
-          )}
-          {rightPanelContent === "inventory" && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-3">
-              <InventoryPanel items={inventory} onToggleEquip={handleToggleEquip} />
-            </div>
-          )}
+          <ToolPanelBody
+            content={rightPanelContent}
+            sessionId={initialSession.id}
+            currentPlayer={currentPlayer}
+            inventory={inventory}
+            playerSpells={playerSpells}
+            currentLocation={currentLocation}
+            pendingDiceRoll={pendingDiceRoll}
+            onRoll={handleDiceRoll}
+            onAutoRoll={autoRollAndContinue}
+            onTravel={handleTravel}
+            onCastSpell={handleCastSpell}
+            onToggleEquip={handleToggleEquip}
+            onClose={() => setRightPanelContent(null)}
+            includeInventory
+          />
         </aside>
       )}
 
@@ -1109,26 +775,20 @@ export function GameBoard({
             </Button>
           </div>
           <div className="flex-1 overflow-auto">
-            {rightPanelContent === "dice" && (
-              <DicePanelContent
-                pendingDiceRoll={pendingDiceRoll}
+            {rightPanelContent && (
+              <ToolPanelBody
+                content={rightPanelContent}
                 sessionId={initialSession.id}
-                onRoll={handleDiceRoll}
-                onAutoRoll={pendingDiceRoll ? autoRollAndContinue : undefined}
-              />
-            )}
-            {rightPanelContent === "map" && (
-              <WorldMap
+                currentPlayer={currentPlayer}
+                inventory={inventory}
+                playerSpells={playerSpells}
                 currentLocation={currentLocation}
-                onLocationSelect={handleTravel}
-                onClose={() => setRightPanelContent(null)}
-              />
-            )}
-            {rightPanelContent === "spellbook" && playerSpells.length > 0 && (
-              <Spellbook
-                spells={playerSpells}
-                characterClass={currentPlayer.character_class || ""}
+                pendingDiceRoll={pendingDiceRoll}
+                onRoll={handleDiceRoll}
+                onAutoRoll={autoRollAndContinue}
+                onTravel={handleTravel}
                 onCastSpell={handleCastSpell}
+                onToggleEquip={handleToggleEquip}
                 onClose={() => setRightPanelContent(null)}
               />
             )}

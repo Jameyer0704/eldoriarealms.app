@@ -21,6 +21,7 @@ import {
 import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, leaveGameSession } from "@/app/actions/game-actions"
 import type { GameSession } from "@/lib/types"
 import { AccountMenu } from "@/components/auth/account-menu"
+import { ContentWarning } from "@/components/content-warning"
 import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -176,6 +177,9 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
       {/* Main Content */}
       <div className="px-4 py-8 space-y-5 max-w-lg mx-auto relative z-10">
+        {/* Content advisory (dismissible) */}
+        <ContentWarning />
+
         {/* Resume Games */}
         {myActiveGames.length > 0 && (
           <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
