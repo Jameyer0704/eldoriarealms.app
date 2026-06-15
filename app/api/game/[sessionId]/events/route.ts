@@ -46,6 +46,9 @@ export async function GET(
   let pingInterval: NodeJS.Timeout
   // Cursor by event timestamp (event ids are UUIDs, not sequential)
   let lastTimestamp = new Date(0)
+  // Only emit a sync frame when the session/player snapshot actually changes,
+  // instead of re-broadcasting every 2s (reduces client work and bandwidth).
+  let lastSyncHash = ""
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -93,24 +96,31 @@ export async function GET(
             const sessionPlayers = await db.select().from(players)
               .where(eq(players.session_id, sessionId))
 
-            // Send player sync event periodically
-            const syncEvent: SseEvent = {
-              type: "sync",
-              data: {
-                sessionStatus: gameSession.status,
-                players: sessionPlayers.map(p => ({
-                  id: p.id,
-                  character_name: p.character_name,
-                  character_class: p.character_class,
-                  character_race: p.character_race,
-                  level: p.level,
-                  hit_points: p.hit_points,
-                  max_hit_points: p.max_hit_points,
-                })),
-              },
-              timestamp: Date.now(),
+            const syncPayload = {
+              sessionStatus: gameSession.status,
+              currentTurnPlayerId: gameSession.current_turn_player_id ?? null,
+              players: sessionPlayers.map(p => ({
+                id: p.id,
+                character_name: p.character_name,
+                character_class: p.character_class,
+                character_race: p.character_race,
+                level: p.level,
+                hit_points: p.hit_points,
+                max_hit_points: p.max_hit_points,
+              })),
             }
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify(syncEvent)}\n\n`))
+
+            // Change-only: skip the frame when nothing relevant changed.
+            const syncHash = JSON.stringify(syncPayload)
+            if (syncHash !== lastSyncHash) {
+              lastSyncHash = syncHash
+              const syncEvent: SseEvent = {
+                type: "sync",
+                data: syncPayload,
+                timestamp: Date.now(),
+              }
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify(syncEvent)}\n\n`))
+            }
           }
         } catch (error) {
           logger.error("sse_error", { sessionId, err: String(error) })

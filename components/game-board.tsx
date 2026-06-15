@@ -36,6 +36,7 @@ import {
   resolvePendingRoll,
 } from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
+import { useGameEvents } from "@/hooks/useGameEvents"
 import { getSessionPlayers } from "@/app/actions/character-actions"
 import { getMyPlayer, pauseGameSession, resumeGameSession } from "@/app/actions/game-actions"
 import { getPlayerInventory, setItemEquipped } from "@/app/actions/inventory-actions"
@@ -263,6 +264,12 @@ export function GameBoard({
   const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
+  // Multiplayer turn (from SSE sync); null = unclaimed / solo.
+  const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
+    initialSession.current_turn_player_id ?? null,
+  )
+  // Optimistic echo of the player's own action while the DM responds.
+  const [optimisticAction, setOptimisticAction] = useState<string | null>(null)
 
   // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
@@ -314,6 +321,9 @@ export function GameBoard({
   const initAttempted = useRef(false)
   const eventCursorRef = useRef<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Always-fresh handle to loadGameData for the SSE callback (loadGameData is
+  // re-created each render; the ref avoids reconnecting the stream every time).
+  const loadGameDataRef = useRef<() => void>(() => {})
 
   // Initialize game
   useEffect(() => {
@@ -336,13 +346,27 @@ export function GameBoard({
     initGame()
   }, [initialSession.id])
 
-  // Polling for updates
+  // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
+  // new game events and change-only sync frames; each triggers a data refresh
+  // through the ref so we don't re-establish the connection on every render.
+  const { isConnected: sseConnected } = useGameEvents({
+    sessionId: initialSession.id,
+    playerToken: currentPlayer?.id || "",
+    enabled: !isInitializing && !!currentPlayer?.id,
+    onEvent: () => loadGameDataRef.current(),
+    onSync: (sync) => {
+      setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
+      loadGameDataRef.current()
+    },
+  })
+
+  // Safety net: SSE can silently stall behind some proxies. Poll slowly while
+  // connected (30s) as a backstop, faster (5s) when the stream is down.
   useEffect(() => {
-    if (!isInitializing) {
-      const interval = setInterval(loadGameData, 5000)
-      return () => clearInterval(interval)
-    }
-  }, [isInitializing])
+    if (isInitializing) return
+    const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
+    return () => clearInterval(interval)
+  }, [isInitializing, sseConnected])
 
   // Auto-scroll on new events
   useEffect(() => {
@@ -445,6 +469,11 @@ export function GameBoard({
     }
   }
 
+  // Keep the SSE callback pointed at the latest loadGameData closure.
+  useEffect(() => {
+    loadGameDataRef.current = loadGameData
+  })
+
   /**
    * Resolve the pending roll server-side. The server re-derives the roll
    * request from the DM's last narration, rolls with crypto RNG, applies the
@@ -493,10 +522,16 @@ export function GameBoard({
       setError(null)
       // Clear input only now — after we've captured the action
       setPlayerAction("")
+      // Optimistic echo: show the player's line immediately while the DM thinks.
+      setOptimisticAction(action)
       try {
         await sendPlayerAction(initialSession.id, action, nsfwMode)
+        // The real player_action event is now persisted; drop the optimistic
+        // echo before refreshing so it can't briefly duplicate.
+        setOptimisticAction(null)
         await loadGameData()
       } catch (err) {
+        setOptimisticAction(null)
         if (err instanceof Error && err.message === "CHARACTER_DEATH") {
           setError("Your character has died. Returning to lobby...")
           setTimeout(() => { window.location.href = "/" }, 3000)
@@ -560,6 +595,30 @@ export function GameBoard({
 
   const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
   const effectiveAC = effectiveArmorClass(currentPlayer.armor_class, inventory)
+
+  // Append the optimistic echo of the player's own action (cleared once the
+  // real event is persisted) so the feed feels instant.
+  const displayEvents: GameEvent[] = optimisticAction
+    ? [
+        ...events,
+        {
+          id: "optimistic-pending",
+          session_id: initialSession.id,
+          player_id: currentPlayer.id,
+          event_type: "player_action",
+          message: `**${currentPlayer.character_name || "You"}:** ${optimisticAction}`,
+          created_at: new Date().toISOString(),
+          dice_data: null,
+        } as unknown as GameEvent,
+      ]
+    : events
+
+  // Multiplayer presence: whose turn is it (only meaningful with >1 seat).
+  const isMultiplayer = (initialSession.max_players ?? 1) > 1 && allPlayers.length > 1
+  const turnPlayer = currentTurnPlayerId
+    ? allPlayers.find((p) => p.id === currentTurnPlayerId)
+    : null
+  const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
 
   // DicePanelContent and MobileDrawerContent are defined as module-level
   // components above GameBoard to avoid the react/no-unstable-nested-components lint error.
@@ -873,11 +932,30 @@ export function GameBoard({
                   </div>
                 </div>
               ) : (
-                <NarrationPanel events={events} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} enableImages={gameSettings.enableImages} />
+                <NarrationPanel events={displayEvents} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} enableImages={gameSettings.enableImages} />
               )}
             </CardContent>
           </Card>
         </div>
+
+        {/* ── Multiplayer turn presence ── */}
+        {isMultiplayer && turnPlayer && (
+          <div className="px-3 pt-2 shrink-0">
+            <div
+              className={cn(
+                "rounded-md border px-3 py-1.5 text-xs flex items-center gap-2",
+                isMyTurn
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border bg-muted/40 text-muted-foreground",
+              )}
+            >
+              <span className={cn("size-1.5 rounded-full", isMyTurn ? "bg-primary animate-pulse" : "bg-muted-foreground/60")} />
+              {isMyTurn
+                ? "Your turn — take your action."
+                : `Waiting for ${turnPlayer.character_name || "another adventurer"}…`}
+            </div>
+          </div>
+        )}
 
         {/* ── Quick Actions ── */}
         <div className="px-3 pt-2 shrink-0">
