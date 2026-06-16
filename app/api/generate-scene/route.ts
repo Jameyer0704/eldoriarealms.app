@@ -1,7 +1,7 @@
 import { generateText } from "ai"
 import { createXai } from "@ai-sdk/xai"
 import { getXAIServicesKey, XAI_ENDPOINTS, XAI_MODELS } from "@/lib/ai/provider"
-import { getUserId } from "@/lib/auth"
+import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
 import { rejectCrossOrigin } from "@/lib/security/origin"
@@ -71,8 +71,10 @@ export async function POST(req: Request) {
       )
     }
 
-    // The mature flag is honored only for tiers that include the mature perk.
-    const effectiveMature = matureMode && tierHasFeature(quota.tier, "mature")
+    // Mature imagery is gated the same way as the DM: tier perk AND an attested
+    // adult account (server-side age gate), not just the client flag.
+    const effectiveMature =
+      matureMode && tierHasFeature(quota.tier, "mature") && (await isAdultAccount())
 
     const xaiServicesKey = getXAIServicesKey()
 

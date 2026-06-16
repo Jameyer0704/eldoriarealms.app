@@ -681,9 +681,20 @@ async function processPlayerAction(
       throw new Error("NOT_YOUR_TURN")
     }
     if (!session.current_turn_player_id) {
-      await db.update(gameSessions)
+      // Atomic claim: only one concurrent first-actor can win the conditional
+      // update. If we claimed nothing, another player grabbed the turn first —
+      // re-read and reject unless it somehow resolved to us.
+      const claimed = await db.update(gameSessions)
         .set({ current_turn_player_id: player.id, updated_at: new Date() })
         .where(and(eq(gameSessions.id, session_id), sqlOp`current_turn_player_id IS NULL`))
+        .returning({ turn: gameSessions.current_turn_player_id })
+      if (claimed.length === 0) {
+        const [fresh] = await db.select({ turn: gameSessions.current_turn_player_id })
+          .from(gameSessions).where(eq(gameSessions.id, session_id))
+        if (fresh?.turn && fresh.turn !== player.id) {
+          throw new Error("NOT_YOUR_TURN")
+        }
+      }
     }
   }
 
@@ -713,7 +724,10 @@ async function processPlayerAction(
     (await isAdultAccount())
 
   // Record the action in audit log (token usage + actual model filled in
-  // after the call returns).
+  // after the call returns). A dice-result follow-up rides on the original
+  // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
+  // checkAiQuota counts only kind='turn', avoiding a double charge — while
+  // still capturing token telemetry/cost for the follow-up call.
   const [auditRow] = await db.insert(aiAuditLog).values({
     session_id,
     player_id: player.id,
@@ -721,7 +735,7 @@ async function processPlayerAction(
     action_hash: createHash("sha256").update(a).digest("hex"),
     content_mode: effectiveNsfw ? "mature" : "standard",
     model_name: effectiveNsfw ? "grok-4" : "grok-3",
-    kind: "turn",
+    kind: isDiceResult ? "turn_followup" : "turn",
   }).returning({ id: aiAuditLog.id })
 
   if (!isDiceResult) {
