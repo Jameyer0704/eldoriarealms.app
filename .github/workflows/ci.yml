@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+  # The full E2E suite needs live AI + DB, so it is run on demand, not per-PR.
+  workflow_dispatch:
 
 jobs:
   # Merge gate: lint, typecheck, unit tests (+coverage thresholds), build.
@@ -29,14 +31,13 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
-  # Runs the Playwright E2E suite (smoke + core action loop). Uses the existing
-  # runner which can start a dev server on :3100 with SKIP_DATABASE=1 for tests
-  # that only need the UI shell + localStorage tricks. Full AI E2E can be run
-  # manually with real keys when needed. Non-blocking for now while we
-  # stabilize the mocked paths.
+  # Playwright E2E suite (smoke + core action loop). The core/action-loop specs
+  # create real games, so they need a live DB + AI provider that CI does not
+  # have; run this manually (workflow_dispatch) with real keys. Gated so it does
+  # not report a perpetual failure on every PR/push.
   e2e:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    needs: verify
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
