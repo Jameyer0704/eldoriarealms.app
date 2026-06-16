@@ -7,6 +7,7 @@ import { eq, and, desc, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { randomUUID } from "crypto"
 import { z } from "zod"
+import { resolveLeaveAction } from "@/lib/game/leave"
 
 // Validation schemas
 const createSessionSchema = z.object({
@@ -185,12 +186,18 @@ export async function resumeGameSession(session_id: string): Promise<void> {
 }
 
 // Leave or delete a game session.
-// - Owner: hard-deletes the entire game and all child rows inside a transaction.
+// - Owner of a SOLO game (or the only remaining member): hard-deletes the
+//   entire game; FKs cascade child rows.
+// - Owner of a MULTIPLAYER game with other members: leaves without destroying
+//   the party's progress — ownership transfers to the longest-tenured remaining
+//   member ("host migration") and only the leaving owner's own player row is
+//   removed. (Previously the owner leaving deleted the whole campaign, so one
+//   person quitting wiped everyone's progress.)
 // - Non-owner player: abandons by removing only their own inventory + player row.
 // - Neither: throws an access error.
 export async function leaveGameSession(
   session_id: string
-): Promise<{ deleted: true } | { abandoned: true }> {
+): Promise<{ deleted: true } | { transferred: true; newOwnerUserId: string } | { abandoned: true }> {
   const sessionIdParsed = z.string().uuid().parse(session_id)
   const userId = await getUserId()
 
@@ -203,7 +210,40 @@ export async function leaveGameSession(
   }
 
   if (session.owner_user_id === userId) {
-    // --- Owner path: delete the entire game ---
+    // Find the other distinct members (a player row with a different user).
+    const members = await db
+      .select({ user_id: players.user_id })
+      .from(players)
+      .where(eq(players.session_id, sessionIdParsed))
+      .orderBy(players.created_at)
+    const otherOwners = members
+      .map((m) => m.user_id)
+      .filter((uid): uid is string => !!uid && uid !== userId)
+
+    const outcome = resolveLeaveAction({
+      isOwner: true,
+      maxPlayers: session.max_players ?? 1,
+      otherMemberCount: otherOwners.length,
+    })
+
+    // Multiplayer with someone else still in it → host migration, preserve the
+    // campaign. Solo, or the owner is the last member → delete outright.
+    if (outcome === "transfer") {
+      const heir = otherOwners[0]
+      await db.transaction(async (tx) => {
+        await tx.update(gameSessions)
+          .set({ owner_user_id: heir, updated_at: new Date() })
+          .where(eq(gameSessions.id, sessionIdParsed))
+        // Remove only the leaving owner's player row(s); inventory cascades and
+        // the turn pointer auto-nulls via FK (migration 014) if it was theirs.
+        await tx.delete(players)
+          .where(and(eq(players.session_id, sessionIdParsed), eq(players.user_id, userId)))
+      })
+      revalidatePath("/")
+      return { transferred: true, newOwnerUserId: heir } as const
+    }
+
+    // --- Delete the entire game ---
     // FKs cascade players/inventory/game_events/game_engine_outputs/invites
     // (migration 013); ai_audit_log rows are detached (SET NULL), never deleted
     // — usage history must survive or deleting a game would refund quota.

@@ -1,0 +1,20 @@
+fix(multiplayer): owner leaving no longer destroys the party's campaign
+
+Previously leaveGameSession's owner path hard-deleted the entire game
+via FK cascade, so in multiplayer one person quitting wiped everyone's
+progress (a real data-loss bug).
+
+Now:
+- Owner leaves a MULTIPLAYER game that still has other members -> host
+  migration: ownership transfers to the longest-tenured remaining
+  member, and only the leaving owner's own player row is removed. The
+  campaign and all party progress survive.
+- Owner leaves a SOLO game, or is the last remaining member -> delete
+  the campaign outright (unchanged).
+- Non-owner -> abandons only their own player row (unchanged).
+
+Decision matrix extracted to a pure resolveLeaveAction()
+(lib/game/leave.ts) with unit tests asserting a populated multiplayer
+campaign is never deleted. Lobby toast reflects the outcome.
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
