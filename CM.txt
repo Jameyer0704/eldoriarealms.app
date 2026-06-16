@@ -1,0 +1,31 @@
+feat: resume previous campaigns, fix auth redirect, add 2 roadmaps
+
+Bug fixes:
+- Lobby now lists ALL non-finished campaigns under "Continue Your
+  Tale", not just playing/paused. Multiplayer games in the "waiting"
+  lobby were silently hidden even though getMyGameSessions returned
+  them and the badge already handled the "Lobby" state — so created
+  multiplayer campaigns could not be resumed.
+- Add a read-only "Completed Tales" section so finished campaigns are
+  still viewable.
+- Sign-in / sign-up now hard-navigate to the lobby (window.location)
+  instead of router.push + refresh, which raced the freshly-set
+  session cookie and re-rendered the lobby as a guest (the "not
+  redirecting to lobby" report). Removed the now-unused router.
+
+Roadmaps (planning only, no behavior change):
+- docs/MULTIPLAYER_PLAN.md — 10-phase plan to rework multiplayer
+  entirely (realtime transport, real turn engine, presence, lobby/
+  matchmaking, invites, shared-state integrity, party social layer,
+  session lifecycle + host migration, spectators/async/quota model,
+  scale/moderation). Migrations 018-026.
+- docs/UX_GAMEPLAY_PLAN.md — 10-phase UX/UI + gameplay plan
+  (onboarding, narration reading, dice feedback, combat UX, character
+  sheet, world/exploration, audiovisual immersion, mobile, a11y,
+  delight/retention).
+
+Note from the multiplayer audit: owner-leave currently hard-deletes
+the whole campaign via FK cascade (one quit destroys the party's
+progress) — slated as the top fix in Phase 8 of the multiplayer plan.
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
