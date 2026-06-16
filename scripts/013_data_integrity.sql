@@ -45,7 +45,12 @@ DELETE FROM players WHERE session_id IN
 DELETE FROM game_sessions WHERE owner_user_id NOT IN (SELECT id FROM "user");
 
 -- ── 3. session_invites: align types with game_sessions and clean orphans ────
+-- Drop the text default (gen_random_uuid()::text from migration 007) before the
+-- type change — Postgres cannot auto-cast a text-expression default to uuid —
+-- then restore a native uuid default. Idempotent: no-ops if already converted.
+ALTER TABLE session_invites ALTER COLUMN id DROP DEFAULT;
 ALTER TABLE session_invites ALTER COLUMN id TYPE uuid USING id::uuid;
+ALTER TABLE session_invites ALTER COLUMN id SET DEFAULT gen_random_uuid();
 ALTER TABLE session_invites ALTER COLUMN session_id TYPE uuid USING session_id::uuid;
 DELETE FROM session_invites WHERE session_id NOT IN (SELECT id FROM game_sessions);
 DELETE FROM session_invites WHERE created_by_user_id NOT IN (SELECT id FROM "user");
