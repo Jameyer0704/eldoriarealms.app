@@ -1,0 +1,14 @@
+# Build output and dependencies
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+
+# Generated / vendored
+components/ui/
+package-lock.json
+pnpm-lock.yaml
+
+# Data and lockfiles Prettier shouldn't touch
+*.sql

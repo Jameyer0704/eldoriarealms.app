@@ -1,0 +1,120 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+// checkAiQuota does two sequential reads:
+//   1. getUserTier()  → select({plan,status}).from(subscription).where(...)
+//   2. turn count      → select({used:count()}).from(aiAuditLog).where(...)
+// Both return awaitable arrays. We script the results per call via a queue so
+// each test controls exactly what the "DB" returns, without a real Postgres.
+
+const selectResults: unknown[][] = []
+let throwOnSelect = false
+
+vi.mock("@/lib/db/index", () => {
+  const makeChain = () => {
+    const chain = {
+      from: () => chain,
+      where: () => {
+        if (throwOnSelect) throw new Error("connection reset")
+        return Promise.resolve(selectResults.shift() ?? [])
+      },
+    }
+    return chain
+  }
+  return {
+    db: {
+      select: () => makeChain(),
+    },
+  }
+})
+
+// Silence the error logger so a deliberately-failing path doesn't spam output.
+vi.mock("@/lib/logger", () => ({
+  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
+}))
+
+import { checkAiQuota } from "@/lib/billing/quota"
+import { FREE_TIER_AI_TURNS } from "@/lib/billing/plans"
+
+function queueTier(rows: Array<{ plan: string; status: string }>) {
+  selectResults.push(rows)
+}
+function queueUsed(used: number) {
+  selectResults.push([{ used }])
+}
+
+beforeEach(() => {
+  selectResults.length = 0
+  throwOnSelect = false
+})
+afterEach(() => {
+  vi.clearAllMocks()
+})
+
+describe("checkAiQuota — quota math against the month window", () => {
+  it("free user under the limit is allowed and reports usage", async () => {
+    queueTier([]) // no subscription → free
+    queueUsed(10)
+    const q = await checkAiQuota("user-1")
+    expect(q.tier).toBe("free")
+    expect(q.limit).toBe(FREE_TIER_AI_TURNS)
+    expect(q.used).toBe(10)
+    expect(q.allowed).toBe(true)
+  })
+
+  it("blocks exactly at the limit (used === limit is NOT allowed)", async () => {
+    queueTier([])
+    queueUsed(FREE_TIER_AI_TURNS) // 25 used of 25
+    const q = await checkAiQuota("user-1")
+    expect(q.allowed).toBe(false)
+  })
+
+  it("allows the final turn one below the limit", async () => {
+    queueTier([])
+    queueUsed(FREE_TIER_AI_TURNS - 1)
+    expect((await checkAiQuota("user-1")).allowed).toBe(true)
+  })
+
+  it("paid tier uses that tier's higher limit", async () => {
+    queueTier([{ plan: "basic", status: "active" }])
+    queueUsed(499)
+    const q = await checkAiQuota("user-1")
+    expect(q.tier).toBe("basic")
+    expect(q.limit).toBe(500)
+    expect(q.allowed).toBe(true)
+  })
+
+  it("unlimited (max) tier short-circuits without counting turns", async () => {
+    queueTier([{ plan: "max", status: "active" }])
+    // NOTE: no queueUsed — the count query must not run for unlimited tiers.
+    const q = await checkAiQuota("user-1")
+    expect(q.tier).toBe("max")
+    expect(q.limit).toBe(Number.POSITIVE_INFINITY)
+    expect(q.allowed).toBe(true)
+    expect(q.used).toBe(0)
+    // The usage query was never consumed.
+    expect(selectResults.length).toBe(0)
+  })
+
+  it("treats a null/missing count row as zero used", async () => {
+    queueTier([])
+    selectResults.push([]) // count query returns no row
+    const q = await checkAiQuota("user-1")
+    expect(q.used).toBe(0)
+    expect(q.allowed).toBe(true)
+  })
+})
+
+describe("checkAiQuota — failure mode (fail-closed by default)", () => {
+  it("throws QUOTA_UNAVAILABLE on a DB error for paid surfaces (fail closed)", async () => {
+    throwOnSelect = true
+    await expect(checkAiQuota("user-1")).rejects.toThrow("QUOTA_UNAVAILABLE")
+  })
+
+  it("fails OPEN as free tier only when explicitly requested (guest path)", async () => {
+    throwOnSelect = true
+    const q = await checkAiQuota("user-1", { failOpen: true })
+    expect(q.allowed).toBe(true)
+    expect(q.tier).toBe("free")
+    expect(q.limit).toBe(FREE_TIER_AI_TURNS)
+  })
+})
