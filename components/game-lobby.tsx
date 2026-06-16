@@ -122,9 +122,17 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const handleLeaveGame = async (gameId: string) => {
     setDeletingId(gameId)
     try {
-      await leaveGameSession(gameId)
+      const result = await leaveGameSession(gameId)
       setSessions(prev => prev.filter(s => s.id !== gameId))
-      toast.success("Adventure deleted")
+      // Multiplayer with others present preserves the party (host transfers);
+      // solo / last-member deletes the campaign outright.
+      toast.success(
+        "transferred" in result
+          ? "You left the party — your campaign continues for the others."
+          : "abandoned" in result
+            ? "You left the adventure."
+            : "Adventure deleted.",
+      )
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to remove game")
     } finally {
