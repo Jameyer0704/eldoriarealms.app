@@ -6,6 +6,7 @@ import {
   aiTurnLimit,
   monthStartUtc,
   resolveTier,
+  tierHasFeature,
 } from "@/lib/billing/plans"
 
 describe("billing plans", () => {
@@ -75,5 +76,27 @@ describe("resolveTier", () => {
 
   it("ignores unknown plan names", () => {
     expect(resolveTier([{ plan: "mystery", status: "active" }])).toBe("free")
+  })
+})
+
+describe("tierHasFeature", () => {
+  it("free tier has no gated features", () => {
+    expect(tierHasFeature("free", "mature")).toBe(false)
+    expect(tierHasFeature("free", "images")).toBe(false)
+    expect(tierHasFeature("free", "tts")).toBe(false)
+  })
+
+  it("features unlock at their advertised tier", () => {
+    expect(tierHasFeature("basic", "mature")).toBe(true)
+    expect(tierHasFeature("basic", "images")).toBe(false)
+    expect(tierHasFeature("medium", "images")).toBe(true)
+    expect(tierHasFeature("medium", "tts")).toBe(false)
+    expect(tierHasFeature("advanced", "tts")).toBe(true)
+  })
+
+  it("higher tiers inherit every lower perk", () => {
+    for (const feature of ["mature", "images", "tts"] as const) {
+      expect(tierHasFeature("max", feature)).toBe(true)
+    }
   })
 })

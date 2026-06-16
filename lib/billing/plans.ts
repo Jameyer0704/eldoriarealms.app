@@ -63,6 +63,23 @@ export function getPlan(id: string): Plan | undefined {
   return PLANS.find((p) => p.id === id)
 }
 
+// --- Tier-gated features (mirrors the perks lists above) ---------------------
+
+export type TierFeature = "mature" | "images" | "tts"
+
+const TIER_RANK: Record<Tier, number> = { free: 0, basic: 1, medium: 2, advanced: 3, max: 4 }
+
+const FEATURE_MIN_TIER: Record<TierFeature, Tier> = {
+  mature: "basic", // "Mature content mode" ships with Adventurer
+  images: "medium", // "Scene image generation" ships with Hero
+  tts: "advanced", // "Voice narration (TTS)" ships with Legend
+}
+
+/** Whether a tier includes a gated feature (higher tiers inherit lower perks). */
+export function tierHasFeature(tier: Tier, feature: TierFeature): boolean {
+  return TIER_RANK[tier] >= TIER_RANK[FEATURE_MIN_TIER[feature]]
+}
+
 /** Monthly AI-turn limit for a tier; Infinity = unlimited. */
 export function aiTurnLimit(tier: Tier): number {
   if (tier === "free") return FREE_TIER_AI_TURNS

@@ -44,7 +44,10 @@ export interface DamageRoll {
 }
 
 export function rollInitiative(dexModifier: number): number {
-  const d20 = Math.floor(Math.random() * 20) + 1
+  // Crypto RNG — initiative is a fairness-relevant roll in multiplayer.
+  const buf = new Uint32Array(1)
+  crypto.getRandomValues(buf)
+  const d20 = (buf[0] % 20) + 1
   return d20 + dexModifier
 }
 

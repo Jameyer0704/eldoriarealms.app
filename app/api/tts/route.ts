@@ -1,4 +1,9 @@
 import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { getUserId } from "@/lib/auth"
+import { tierHasFeature } from "@/lib/billing/plans"
+import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
+import { rejectCrossOrigin } from "@/lib/security/origin"
+import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
 
 export const maxDuration = 30
@@ -7,18 +12,55 @@ interface TTSRequest {
   text: string
   voice?: "eve" | "ara" | "rex" | "sal" | "leo" // xAI voices
   speed?: number // 0.7 to 1.5
+  sessionId?: string
 }
 
 /**
  * Text-to-Speech API using xAI TTS (XAI_API_KEY, direct API — no gateway)
- * Returns audio stream for narration playback
+ * Returns audio stream for narration playback.
+ * Gated: Legend (advanced) tier and up; counts against monthly AI quota window;
+ * rate-limited per user.
  */
 export async function POST(req: Request) {
+  const crossOrigin = rejectCrossOrigin(req)
+  if (crossOrigin) return crossOrigin
+
   try {
-    const { text, voice = "rex", speed = 1.0 }: TTSRequest = await req.json()
+    const { text, voice = "rex", speed = 1.0, sessionId }: TTSRequest = await req.json()
 
     if (!text || text.length === 0) {
       return Response.json({ error: "No text provided" }, { status: 400 })
+    }
+
+    const userId = await getUserId()
+
+    let quota
+    try {
+      quota = await checkAiQuota(userId)
+    } catch {
+      // Fail closed: metering outage must not hand out free TTS compute.
+      return Response.json({ error: "Usage metering unavailable — try again shortly" }, { status: 503 })
+    }
+
+    if (!tierHasFeature(quota.tier, "tts")) {
+      return Response.json(
+        { error: "Voice narration requires the Legend plan or higher", code: "PLAN_REQUIRED" },
+        { status: 403 },
+      )
+    }
+    if (!quota.allowed) {
+      return Response.json(
+        { error: "Monthly AI quota exhausted", code: "AI_QUOTA_EXCEEDED" },
+        { status: 429 },
+      )
+    }
+
+    const rate = await checkRateLimit(`tts:${userId}`, { limit: 10, windowSeconds: 60 })
+    if (!rate.allowed) {
+      return Response.json(
+        { error: "Too many narration requests — slow down", code: "RATE_LIMITED" },
+        { status: 429 },
+      )
     }
 
     // Limit text length for TTS (xAI max is 15,000 characters)
@@ -55,6 +97,7 @@ export async function POST(req: Request) {
       })
 
       if (xaiResponse.ok) {
+        await recordAiCall({ userId, kind: "tts", sessionId, modelName: "grok-tts" })
         // Stream the audio directly
         return new Response(xaiResponse.body, {
           headers: {
@@ -75,9 +118,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "Text-to-speech generation failed" }, { status: 503 })
   } catch (error) {
     logger.error("tts_error", { err: String(error) })
-    return Response.json(
-      { error: error instanceof Error ? error.message : "TTS failed" },
-      { status: 500 },
-    )
+    return Response.json({ error: "TTS failed" }, { status: 500 })
   }
 }

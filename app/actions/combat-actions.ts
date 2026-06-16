@@ -1,10 +1,12 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players } from "@/lib/db/schema"
+import { players, inventory } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import { rollInitiative, rollAttack, WEAPON_DAMAGE } from "@/lib/game/combat"
 import { roll as rollDice } from "@/lib/game/dice"
+import { lookupMonster, defaultMonsterStats } from "@/lib/game/monsters"
+import { proficiencyBonus } from "@/lib/game/progression"
 import type { Enemy } from "@/lib/game/combat"
 import { eq, and } from "drizzle-orm"
 
@@ -17,6 +19,8 @@ interface CombatActionInput {
   session_id: string
   action: "attack" | "spell" | "ability" | "dodge" | "disengage" | "help"
   targetEnemyId?: string
+  /** Enemy name — resolved against the monster table server-side for AC. */
+  targetEnemyName?: string
   weaponType?: string
 }
 
@@ -27,11 +31,11 @@ async function requireSessionPlayer(session_id: string) {
       eq(players.session_id, session_id),
       eq(players.user_id, userId)
     ))
-  
+
   if (!player) {
     throw new Error("Player not found in this session")
   }
-  
+
   return {
     ...player,
   }
@@ -40,15 +44,18 @@ async function requireSessionPlayer(session_id: string) {
 export async function startCombat(input: StartCombatInput) {
   const player = await requireSessionPlayer(input.session_id)
 
-  // Create enemies
+  // Create enemies from real stat blocks (fuzzy SRD lookup; level-banded
+  // defaults for unknown names — no more universal AC 12).
   const enemies: Enemy[] = input.enemyNames.map((name, idx) => {
-    const roll = rollDice({ expression: "1d8+2", rollType: "generic" })
+    const stats = lookupMonster(name) ?? defaultMonsterStats(name, player.level)
+    const hpRoll = rollDice({ expression: stats.hitDice, rollType: "generic" })
+    const hp = Math.max(1, hpRoll.total)
     return {
       id: `enemy_${idx}`,
       name,
-      ac: 12 + Math.floor(Math.random() * 3), // AC 12-14
-      maxHp: roll.total,
-      currentHp: roll.total,
+      ac: stats.ac,
+      maxHp: hp,
+      currentHp: hp,
       initiative: rollInitiative(1),
       damageResistances: [],
       damageImmunities: [],
@@ -59,7 +66,6 @@ export async function startCombat(input: StartCombatInput) {
   const dexMod = Math.floor((player.dexterity - 10) / 2)
   const playerInitiative = rollInitiative(dexMod)
 
-  // Store combat state (in real app, would persist to DB)
   const combatState = {
     session_id: input.session_id,
     round: 1,
@@ -84,16 +90,36 @@ export async function startCombat(input: StartCombatInput) {
 export async function performCombatAction(input: CombatActionInput) {
   const player = await requireSessionPlayer(input.session_id)
 
-  if (input.action === "attack" && input.targetEnemyId && input.weaponType) {
+  if (input.action === "attack" && input.weaponType) {
+    // Weapon ownership: the attacker must actually carry the weapon.
+    const owned = await db.select({ id: inventory.id }).from(inventory)
+      .where(and(eq(inventory.player_id, player.id), eq(inventory.item_type, "weapon")))
+    const ownedNames = await db.select({ name: inventory.item_name }).from(inventory)
+      .where(eq(inventory.player_id, player.id))
+    const hasWeapon = ownedNames.some((row) =>
+      row.name.toLowerCase().replace(/[\s-]/g, "").includes(input.weaponType!.toLowerCase().replace(/[\s-]/g, "")),
+    )
+    if (owned.length > 0 && !hasWeapon) {
+      return { success: false, hit: false, message: `You don't carry a ${input.weaponType}.` }
+    }
+
     const weapon = WEAPON_DAMAGE[input.weaponType as keyof typeof WEAPON_DAMAGE] || WEAPON_DAMAGE.longsword
     const strMod = Math.floor((player.strength - 10) / 2)
     const dexMod = Math.floor((player.dexterity - 10) / 2)
 
     // Use STR for melee, DEX for ranged (simplified)
     const attackMod = ["shortbow", "longbow", "crossbow", "handcrossbow"].includes(input.weaponType) ? dexMod : strMod
+    const prof = proficiencyBonus(player.level)
 
-    const d20 = Math.floor(Math.random() * 20) + 1
-    const attackRoll = rollAttack(d20, attackMod + 2, 12) // proficiency +2, enemy AC 12
+    // Enemy AC from the server-side stat table, never from the client.
+    const enemyStats = input.targetEnemyName
+      ? (lookupMonster(input.targetEnemyName) ?? defaultMonsterStats(input.targetEnemyName, player.level))
+      : defaultMonsterStats("unknown", player.level)
+    const enemyAc = enemyStats.ac
+
+    // Crypto RNG d20 (lib/game/dice), not Math.random.
+    const d20 = rollDice({ expression: "1d20", rollType: "attack" }).total
+    const attackRoll = rollAttack(d20, attackMod + prof, enemyAc)
 
     if (attackRoll.hit) {
       const damageRoll = rollDice({
@@ -101,7 +127,7 @@ export async function performCombatAction(input: CombatActionInput) {
         rollType: "damage",
       })
 
-      const message = `Attack roll: ${d20} + ${attackMod} = ${attackRoll.total} vs AC 12 - Hit! Damage: ${damageRoll.total} (${weapon.numDice}d${weapon.die}+${attackMod})`
+      const message = `Attack roll: ${d20} + ${attackMod + prof} = ${attackRoll.total} vs AC ${enemyAc} - Hit! Damage: ${damageRoll.total} (${weapon.numDice}d${weapon.die}+${attackMod})`
       return {
         success: true,
         hit: true,
@@ -111,7 +137,7 @@ export async function performCombatAction(input: CombatActionInput) {
     } else if (attackRoll.isMiss) {
       return { success: true, hit: false, message: "Critical Miss! Your attack goes completely wide." }
     } else {
-      return { success: true, hit: false, message: `Attack roll: ${d20} + ${attackMod} = ${attackRoll.total} vs AC 12 - Miss!` }
+      return { success: true, hit: false, message: `Attack roll: ${d20} + ${attackMod + prof} = ${attackRoll.total} vs AC ${enemyAc} - Miss!` }
     }
   }
 

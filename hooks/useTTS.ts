@@ -43,7 +43,14 @@ export function useTTS(options: UseTTSOptions = {}) {
       })
 
       if (!response.ok) {
-        throw new Error("TTS generation failed")
+        let message = "TTS generation failed"
+        try {
+          const data = await response.json()
+          if (data?.error) message = data.error
+        } catch {
+          // Non-JSON error body — keep the generic message.
+        }
+        throw new Error(message)
       }
 
       const audioBlob = await response.blob()

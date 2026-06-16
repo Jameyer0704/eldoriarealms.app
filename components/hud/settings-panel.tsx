@@ -22,6 +22,7 @@ import {
 import { Settings, Volume2, Image as ImageIcon, AlertTriangle, BookOpen, HelpCircle, MessageSquare, Dice6, Shield, Sparkles, Swords } from "lucide-react"
 import { useGameSettings } from "@/contexts/game-settings"
 import { RulesReferenceDialog } from "@/components/hud/rules-reference"
+import { QuotaMeter } from "@/components/hud/quota-meter"
 
 // ---------------------------------------------------------------------------
 // How to Play tutorial content (compact, in-game version)
@@ -194,6 +195,11 @@ export function GameSettingsPanel({ onShowTutorial }: GameSettingsPanelProps) {
           </SheetHeader>
 
           <div className="mt-6 space-y-6">
+            {/* Subscription usage */}
+            <div className="rounded-lg border border-primary/15 bg-primary/[0.03] p-3">
+              <QuotaMeter />
+            </div>
+
             {/* AI Features */}
             <div className="space-y-4">
               <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">

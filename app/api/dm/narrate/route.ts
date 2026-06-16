@@ -1,8 +1,12 @@
 import { sendPlayerAction } from "@/app/actions/game-engine-actions"
+import { rejectCrossOrigin } from "@/lib/security/origin"
 
 export const maxDuration = 60
 
 export async function POST(req: Request) {
+  const crossOrigin = rejectCrossOrigin(req)
+  if (crossOrigin) return crossOrigin
+
   try {
     const { sessionId, playerAction, nsfwMode = false } = await req.json()
 
@@ -11,6 +15,7 @@ export async function POST(req: Request) {
     return Response.json({ success: true })
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to narrate"
-    return Response.json({ success: false, error: message }, { status: 400 })
+    const status = message === "RATE_LIMITED" || message === "AI_QUOTA_EXCEEDED" ? 429 : 400
+    return Response.json({ success: false, error: message }, { status })
   }
 }

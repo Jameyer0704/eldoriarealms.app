@@ -22,10 +22,16 @@ export default async function AccountPage() {
     getUserTier(userId),
     checkAiQuota(userId),
     getActiveSubscription(userId),
-    db.select({ role: user.role }).from(user).where(eq(user.id, userId)),
+    db
+      .select({ role: user.role, dateOfBirth: user.dateOfBirth, emailVerified: user.emailVerified })
+      .from(user)
+      .where(eq(user.id, userId)),
   ])
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
+  const cutoff = new Date()
+  cutoff.setFullYear(cutoff.getFullYear() - 18)
+  const adult = !!userRow?.dateOfBirth && userRow.dateOfBirth <= cutoff
 
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground">
@@ -66,6 +72,10 @@ export default async function AccountPage() {
           }}
           renewsAt={sub?.periodEnd ? sub.periodEnd.toISOString() : null}
           cancelAtPeriodEnd={sub?.cancelAtPeriodEnd ?? false}
+          email={session.user.email}
+          emailVerified={userRow?.emailVerified ?? false}
+          dobSet={!!userRow?.dateOfBirth}
+          adult={adult}
         />
       </div>
     </div>

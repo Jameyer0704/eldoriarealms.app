@@ -31,8 +31,8 @@ export const viewport: Viewport = {
   themeColor: "#0d0d14",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Pinch-to-zoom is left enabled for accessibility (WCAG 1.4.4 Resize Text).
+  // Do not set maximumScale/userScalable restrictions here.
 }
 
 export default function RootLayout({

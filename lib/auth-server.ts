@@ -7,11 +7,21 @@ import Stripe from "stripe"
 import { db } from "@/lib/db/index"
 import * as schema from "@/lib/db/schema"
 import { PLANS } from "@/lib/billing/plans"
+import { sendEmail, actionEmailHtml } from "@/lib/email"
+import { handleBillingEvent } from "@/lib/billing/processor"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY
 const stripeClient = stripeSecretKey ? new Stripe(stripeSecretKey) : null
+
+// Fail fast: with Stripe configured but no webhook secret, signature checking
+// would be silently disabled and forged webhooks could grant subscriptions.
+if (stripeClient && !process.env.STRIPE_WEBHOOK_SECRET) {
+  throw new Error(
+    "STRIPE_WEBHOOK_SECRET must be set when STRIPE_SECRET_KEY is configured — refusing to start with webhook signature verification disabled.",
+  )
+}
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -29,17 +39,90 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your Eldoria password",
+        html: actionEmailHtml(
+          "Reset your password",
+          "A password reset was requested for your Eldoria account. The link expires in 1 hour.",
+          url,
+          "Choose a new password",
+        ),
+      })
+    },
+  },
+  emailVerification: {
+    // No-op until RESEND_API_KEY is set (lib/email.ts) — signups still work.
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Verify your Eldoria email",
+        html: actionEmailHtml(
+          "Welcome to Eldoria",
+          "Confirm your email address to secure your account and unlock subscriptions.",
+          url,
+          "Verify email",
+        ),
+      })
+    },
+  },
+  user: {
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailVerification: async ({
+        user,
+        newEmail,
+        url,
+      }: {
+        user: { email: string }
+        newEmail: string
+        url: string
+      }) => {
+        await sendEmail({
+          to: user.email,
+          subject: "Confirm your new Eldoria email",
+          html: actionEmailHtml(
+            "Confirm email change",
+            `Approve changing your account email to ${newEmail}.`,
+            url,
+            "Approve change",
+          ),
+        })
+      },
+    },
+    deleteUser: {
+      // GDPR-style erasure: FKs from migration 013 cascade games/players/
+      // inventory; ai_audit_log rows are detached (SET NULL), not deleted.
+      enabled: true,
+    },
   },
   plugins: [
     ...(stripeClient
       ? [
           stripe({
             stripeClient,
-            stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+            stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
             createCustomerOnSignUp: true,
             subscription: {
               enabled: true,
               plans: PLANS.map((p) => ({ name: p.id, priceId: p.priceId })),
+            },
+            // Events the plugin doesn't act on itself: dunning on failed
+            // payments, with idempotency. Subscription create/update/cancel are
+            // handled by the plugin's own subscription sync.
+            onEvent: async (event: Stripe.Event) => {
+              try {
+                const obj = event.data?.object as unknown as Record<string, unknown> | undefined
+                await handleBillingEvent(
+                  { id: event.id, type: event.type, processor: "stripe" },
+                  { customerEmail: (obj?.customer_email as string | undefined) ?? null },
+                )
+              } catch (err) {
+                console.error("[stripe] onEvent handler failed", err)
+              }
             },
           }),
         ]

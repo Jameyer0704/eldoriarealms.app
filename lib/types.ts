@@ -5,8 +5,12 @@ export interface GameSession {
   status: "waiting" | "playing" | "paused" | "finished"
   max_players: number
   invite_token: string | null
+  invite_only: boolean
   content_mode: string | null
   current_story_step: string | null
+  current_turn_player_id: string | null
+  story_summary: string | null
+  summary_events_count: number
   created_at: Date
   started_at: Date | null
   updated_at: Date

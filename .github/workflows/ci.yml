@@ -5,17 +5,105 @@ on:
   push:
     branches:
       - main
+  # The full E2E suite needs live AI + DB, so it is run on demand, not per-PR.
+  workflow_dispatch:
 
 jobs:
+  # Merge gate: lint, typecheck, unit tests (+coverage thresholds), build.
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - run: npm install
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test
+      - run: npm run coverage
       - run: npm run build
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+  # Playwright E2E suite (smoke + core action loop). The core/action-loop specs
+  # create real games, so they need a live DB + AI provider that CI does not
+  # have; run this manually (workflow_dispatch) with real keys. Gated so it does
+  # not report a perpetual failure on every PR/push.
+  e2e:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          # Allow the runner to start its own dev server for smoke tests
+          PLAYWRIGHT_BASE_URL: ""
+
+  # Proves every scripts/NNN_*.sql migration applies from scratch against a real
+  # Postgres 16 and is idempotent on a second pass. The production runner
+  # (scripts/apply-migrations.mjs) talks to Postgres through the Neon serverless
+  # HTTP/WS protocol, which a plain postgres:16 service does not speak, so here
+  # we apply the same files in order with psql — exercising the real SQL while
+  # mirroring the runner's schema_migrations ledger and ordering. Non-blocking:
+  # a Postgres-version-specific SQL quirk must never block a merge; the blocking
+  # migration invariants live in the verify job's static hygiene tests
+  # (tests/scripts/migrations.test.ts).
+  migrations:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eldoria_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: eldoria_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply all migrations in order (from scratch)
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS schema_migrations (id TEXT PRIMARY KEY, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);"
+          for f in $(ls scripts/[0-9][0-9][0-9]_*.sql | sort); do
+            id="$(basename "$f" .sql)"
+            echo "── applying $f ──"
+            psql -v ON_ERROR_STOP=1 -f "$f"
+            psql -v ON_ERROR_STOP=1 -c "INSERT INTO schema_migrations (id) VALUES ('$id') ON CONFLICT (id) DO NOTHING;"
+          done
+      - name: Re-apply is idempotent (no errors, no new rows)
+        run: |
+          set -euo pipefail
+          before="$(psql -tAc 'SELECT count(*) FROM schema_migrations;')"
+          for f in $(ls scripts/[0-9][0-9][0-9]_*.sql | sort); do
+            echo "── re-applying $f ──"
+            psql -v ON_ERROR_STOP=1 -f "$f"
+          done
+          after="$(psql -tAc 'SELECT count(*) FROM schema_migrations;')"
+          echo "schema_migrations rows before=$before after=$after"
+          test "$before" = "$after"

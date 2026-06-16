@@ -3,7 +3,7 @@ import nextTypescript from "eslint-config-next/typescript"
 
 const config = [
   {
-    ignores: ["components/ui/**"],
+    ignores: ["components/ui/**", "coverage/**"],
   },
   ...nextVitals,
   ...nextTypescript,

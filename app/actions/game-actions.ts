@@ -1,9 +1,9 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { gameSessions, players, sessionInvites, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
+import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
 import { getUserId, requireAuth } from "@/lib/auth"
-import { eq, and, desc, sql, inArray } from "drizzle-orm"
+import { eq, and, desc, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { randomUUID } from "crypto"
 import { z } from "zod"
@@ -77,24 +77,30 @@ export async function createGameWithEmptyPlayer(
 
   const sessionId = randomUUID()
 
-  // 1. Insert the game session
-  const [session] = await db.insert(gameSessions).values({
-    id: sessionId,
-    owner_user_id: userId,
-    name: input.sessionName,
-    status: input.isSinglePlayer ? "playing" : "waiting",
-    max_players: input.isSinglePlayer ? 1 : 4,
-    content_mode: input.matureMode ? "mature" : "standard",
-  }).returning()
+  // Session + empty player are one atomic unit: a half-created game (session
+  // without the owner's player row) renders as a broken /join redirect.
+  const session = await db.transaction(async (tx) => {
+    // 1. Insert the game session
+    const [created] = await tx.insert(gameSessions).values({
+      id: sessionId,
+      owner_user_id: userId,
+      name: input.sessionName,
+      status: input.isSinglePlayer ? "playing" : "waiting",
+      max_players: input.isSinglePlayer ? 1 : 4,
+      content_mode: input.matureMode ? "mature" : "standard",
+    }).returning()
 
-  // 2. Insert an empty player row (character fields left null) so that:
-  //    a) getMyPlayer() returns this row (avoiding the /join redirect), and
-  //    b) game-room.tsx sees character_name === null → renders CharacterCreator.
-  await db.insert(players).values({
-    user_id: userId,
-    session_id: sessionId,
-    // character_name, character_class, character_race, background, alignment are nullable
-    // and intentionally omitted — CharacterCreator will fill them via createCharacter().
+    // 2. Insert an empty player row (character fields left null) so that:
+    //    a) getMyPlayer() returns this row (avoiding the /join redirect), and
+    //    b) game-room.tsx sees character_name === null → renders CharacterCreator.
+    await tx.insert(players).values({
+      user_id: userId,
+      session_id: sessionId,
+      // character_name, character_class, character_race, background, alignment are nullable
+      // and intentionally omitted — CharacterCreator will fill them via createCharacter().
+    })
+
+    return created
   })
 
   revalidatePath("/")
@@ -198,31 +204,10 @@ export async function leaveGameSession(
 
   if (session.owner_user_id === userId) {
     // --- Owner path: delete the entire game ---
-    await db.transaction(async (tx) => {
-      // (a) Collect all player ids for this session first (needed for inventory delete)
-      const sessionPlayers = await tx.select({ id: players.id })
-        .from(players)
-        .where(eq(players.session_id, sessionIdParsed))
-
-      const playerIds = sessionPlayers.map(p => p.id)
-
-      // (b) Delete inventory rows for those players (guard against empty array)
-      if (playerIds.length > 0) {
-        await tx.delete(inventory).where(inArray(inventory.player_id, playerIds))
-      }
-
-      // (c) Delete players
-      await tx.delete(players).where(eq(players.session_id, sessionIdParsed))
-
-      // (d) Delete all other child tables keyed by session_id
-      await tx.delete(gameEvents).where(eq(gameEvents.session_id, sessionIdParsed))
-      await tx.delete(aiAuditLog).where(eq(aiAuditLog.session_id, sessionIdParsed))
-      await tx.delete(gameEngineOutputs).where(eq(gameEngineOutputs.session_id, sessionIdParsed))
-      await tx.delete(sessionInvites).where(eq(sessionInvites.session_id, sessionIdParsed))
-
-      // (e) Finally delete the session itself
-      await tx.delete(gameSessions).where(eq(gameSessions.id, sessionIdParsed))
-    })
+    // FKs cascade players/inventory/game_events/game_engine_outputs/invites
+    // (migration 013); ai_audit_log rows are detached (SET NULL), never deleted
+    // — usage history must survive or deleting a game would refund quota.
+    await db.delete(gameSessions).where(eq(gameSessions.id, sessionIdParsed))
 
     revalidatePath("/")
     return { deleted: true } as const
@@ -239,14 +224,28 @@ export async function leaveGameSession(
     throw new Error("You don't have access to this game session")
   }
 
-  // Abandon: delete only this player's inventory + player row
-  await db.transaction(async (tx) => {
-    await tx.delete(inventory).where(eq(inventory.player_id, callerPlayer.id))
-    await tx.delete(players).where(eq(players.id, callerPlayer.id))
-  })
+  // Abandon: delete this player's row (inventory cascades via FK)
+  await db.delete(players).where(eq(players.id, callerPlayer.id))
 
   revalidatePath("/")
   return { abandoned: true } as const
+}
+
+// Toggle invite-only joining (owner only). When on, joining requires a valid
+// invite link; open join-by-uuid is rejected.
+export async function setSessionInviteOnly(session_id: string, inviteOnly: boolean): Promise<void> {
+  const id = z.string().uuid().parse(session_id)
+  const userId = await getUserId()
+
+  const updated = await db.update(gameSessions)
+    .set({ invite_only: inviteOnly, updated_at: new Date() })
+    .where(and(eq(gameSessions.id, id), eq(gameSessions.owner_user_id, userId)))
+    .returning({ id: gameSessions.id })
+
+  if (updated.length === 0) {
+    throw new Error("Session not found or you don't own it")
+  }
+  revalidatePath(`/game/${id}`)
 }
 
 // Get a single game session
@@ -314,73 +313,79 @@ export async function joinGameSessionWithInvite(
   stats?: { str: number; dex: number; con: number; int: number; wis: number; cha: number }
 ): Promise<Player> {
   const userId = await getUserId()
-  
+
   // Find the invite
   const [invite] = await db.select().from(sessionInvites)
     .where(eq(sessionInvites.invite_token, inviteToken))
-  
+
   if (!invite) {
     throw new Error("Invalid invite link")
   }
-  
+
   if (new Date() > invite.expires_at) {
     throw new Error("This invite link has expired")
   }
-  
-  if (invite.max_uses && invite.current_uses >= invite.max_uses) {
-    throw new Error("This invite link has reached its maximum uses")
-  }
-  
-  // Check if user already has a player in this session
-  const [existingPlayer] = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, invite.session_id),
-      eq(players.user_id, userId)
-    ))
-  
-  if (existingPlayer) {
-    throw new Error("You already have a character in this game")
-  }
-  
-  // Check if session is full (max 4 players)
-  const sessionPlayers = await db.select().from(players)
-    .where(eq(players.session_id, invite.session_id))
-  
-  if (sessionPlayers.length >= 4) {
-    throw new Error("This game session is full")
-  }
-  
+
   // Calculate stats
   const playerStats = stats || { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }
   const conMod = Math.floor((playerStats.con - 10) / 2)
   const dexMod = Math.floor((playerStats.dex - 10) / 2)
   const baseHp = 10 + conMod
-  
-  // Create the player
-  const playerId = randomUUID()
-  const [player] = await db.insert(players).values({
-    id: playerId,
-    user_id: userId,
-    session_id: invite.session_id,
-    character_name: character_name,
-    character_class: character_class,
-    character_race: character_race,
-    strength: playerStats.str,
-    dexterity: playerStats.dex,
-    constitution: playerStats.con,
-    intelligence: playerStats.int,
-    wisdom: playerStats.wis,
-    charisma: playerStats.cha,
-    hit_points: baseHp,
-    max_hit_points: baseHp,
-    armor_class: 10 + dexMod,
-  }).returning()
-  
-  // Increment invite usage
-  await db.update(sessionInvites)
-    .set({ current_uses: invite.current_uses + 1 })
-    .where(eq(sessionInvites.id, invite.id))
-  
+
+  // Usage increment, capacity check, and player insert are one transaction so
+  // racing joins can't exceed max_uses or max_players. The unique
+  // (session_id, user_id) index rejects duplicate joins at the database level.
+  let player: Player
+  try {
+    player = await db.transaction(async (tx) => {
+      // Atomic guarded increment: fails the join when uses are exhausted.
+      const consumed = await tx.update(sessionInvites)
+        .set({ current_uses: sql`${sessionInvites.current_uses} + 1` })
+        .where(and(
+          eq(sessionInvites.id, invite.id),
+          sql`(${sessionInvites.max_uses} IS NULL OR ${sessionInvites.current_uses} < ${sessionInvites.max_uses})`,
+        ))
+        .returning({ id: sessionInvites.id })
+      if (consumed.length === 0) {
+        throw new Error("This invite link has reached its maximum uses")
+      }
+
+      const [session] = await tx.select().from(gameSessions)
+        .where(eq(gameSessions.id, invite.session_id))
+      if (!session) throw new Error("Game session not found")
+
+      const sessionPlayers = await tx.select({ id: players.id }).from(players)
+        .where(eq(players.session_id, invite.session_id))
+      if (sessionPlayers.length >= (session.max_players || 4)) {
+        throw new Error("This game session is full")
+      }
+
+      const [created] = await tx.insert(players).values({
+        id: randomUUID(),
+        user_id: userId,
+        session_id: invite.session_id,
+        character_name: character_name,
+        character_class: character_class,
+        character_race: character_race,
+        strength: playerStats.str,
+        dexterity: playerStats.dex,
+        constitution: playerStats.con,
+        intelligence: playerStats.int,
+        wisdom: playerStats.wis,
+        charisma: playerStats.cha,
+        hit_points: baseHp,
+        max_hit_points: baseHp,
+        armor_class: 10 + dexMod,
+      }).returning()
+      return created
+    })
+  } catch (err) {
+    if (err instanceof Error && /idx_players_session_user|duplicate key/i.test(err.message)) {
+      throw new Error("You already have a character in this game")
+    }
+    throw err
+  }
+
   revalidatePath("/")
   return player
 }
@@ -405,56 +410,72 @@ export async function joinGameSession(
   // Verify session exists
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, input.session_id))
-  
+
   if (!session) {
     throw new Error("Game session not found")
   }
-  
-  // Check if session is full (max 4 players)
-  const sessionPlayers = await db.select().from(players)
-    .where(eq(players.session_id, input.session_id))
-  
-  if (sessionPlayers.length >= 4) {
-    throw new Error("This game is full (max 4 players)")
+
+  if (session.invite_only) {
+    throw new Error("This game is invite-only — ask the owner for an invite link")
   }
-  
+
   // Check if user already has a player
   const [existingPlayer] = await db.select().from(players)
     .where(and(
       eq(players.session_id, input.session_id),
       eq(players.user_id, userId)
     ))
-  
+
   if (existingPlayer) {
     return existingPlayer
   }
-  
+
   // Calculate stats
   const playerStats = input.stats || { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }
   const conMod = Math.floor((playerStats.con - 10) / 2)
   const dexMod = Math.floor((playerStats.dex - 10) / 2)
   const baseHp = 10 + conMod
-  
-  // Create the player
-  const playerId = randomUUID()
-  const [player] = await db.insert(players).values({
-    id: playerId,
-    user_id: userId,
-    session_id: input.session_id,
-    character_name: input.character_name,
-    character_class: input.character_class,
-    character_race: input.character_race,
-    strength: playerStats.str,
-    dexterity: playerStats.dex,
-    constitution: playerStats.con,
-    intelligence: playerStats.int,
-    wisdom: playerStats.wis,
-    charisma: playerStats.cha,
-    hit_points: baseHp,
-    max_hit_points: baseHp,
-    armor_class: 10 + dexMod,
-  }).returning()
-  
+
+  // Capacity check + insert in one transaction; the unique (session_id,
+  // user_id) index resolves duplicate-join races at the database level.
+  let player: Player
+  try {
+    player = await db.transaction(async (tx) => {
+      const sessionPlayers = await tx.select({ id: players.id }).from(players)
+        .where(eq(players.session_id, input.session_id))
+      const cap = session.max_players || 4
+      if (sessionPlayers.length >= cap) {
+        throw new Error(`This game is full (max ${cap} players)`)
+      }
+
+      const [created] = await tx.insert(players).values({
+        id: randomUUID(),
+        user_id: userId,
+        session_id: input.session_id,
+        character_name: input.character_name,
+        character_class: input.character_class,
+        character_race: input.character_race,
+        strength: playerStats.str,
+        dexterity: playerStats.dex,
+        constitution: playerStats.con,
+        intelligence: playerStats.int,
+        wisdom: playerStats.wis,
+        charisma: playerStats.cha,
+        hit_points: baseHp,
+        max_hit_points: baseHp,
+        armor_class: 10 + dexMod,
+      }).returning()
+      return created
+    })
+  } catch (err) {
+    if (err instanceof Error && /idx_players_session_user|duplicate key/i.test(err.message)) {
+      const [raced] = await db.select().from(players)
+        .where(and(eq(players.session_id, input.session_id), eq(players.user_id, userId)))
+      if (raced) return raced
+    }
+    throw err
+  }
+
   revalidatePath(`/game/${input.session_id}`)
   return player
 }
@@ -477,25 +498,49 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
     throw new Error("This game has already finished")
   }
 
-  // Check if session is full (max players)
-  const sessionPlayers = await db.select().from(players)
-    .where(eq(players.session_id, sessionIdParsed))
-
-  // Return existing empty player if the user already has a row
-  const existing = sessionPlayers.find(p => p.user_id === userId)
-  if (existing) {
-    return existing
+  if (session.invite_only) {
+    // Open join-by-uuid is disabled for invite-only sessions; members who
+    // already have a player row pass through the transaction below.
+    const [member] = await db.select({ id: players.id }).from(players)
+      .where(and(eq(players.session_id, sessionIdParsed), eq(players.user_id, userId)))
+    if (!member && session.owner_user_id !== userId) {
+      throw new Error("This game is invite-only — ask the owner for an invite link")
+    }
   }
 
-  if (sessionPlayers.length >= (session.max_players || 4)) {
-    throw new Error("This game is full (max " + (session.max_players || 4) + " players)")
-  }
+  // Capacity check + insert in one transaction; duplicate joins resolve via
+  // the unique (session_id, user_id) index instead of a racy pre-check.
+  let player: Player
+  try {
+    player = await db.transaction(async (tx) => {
+      const sessionPlayers = await tx.select().from(players)
+        .where(eq(players.session_id, sessionIdParsed))
 
-  const [player] = await db.insert(players).values({
-    user_id: userId,
-    session_id: sessionIdParsed,
-    // character fields intentionally null — CharacterCreator fills them
-  }).returning()
+      // Return existing empty player if the user already has a row
+      const existing = sessionPlayers.find(p => p.user_id === userId)
+      if (existing) {
+        return existing
+      }
+
+      if (sessionPlayers.length >= (session.max_players || 4)) {
+        throw new Error("This game is full (max " + (session.max_players || 4) + " players)")
+      }
+
+      const [created] = await tx.insert(players).values({
+        user_id: userId,
+        session_id: sessionIdParsed,
+        // character fields intentionally null — CharacterCreator fills them
+      }).returning()
+      return created
+    })
+  } catch (err) {
+    if (err instanceof Error && /idx_players_session_user|duplicate key/i.test(err.message)) {
+      const [raced] = await db.select().from(players)
+        .where(and(eq(players.session_id, sessionIdParsed), eq(players.user_id, userId)))
+      if (raced) return raced
+    }
+    throw err
+  }
 
   revalidatePath(`/game/${sessionIdParsed}`)
   return player
@@ -600,19 +645,30 @@ export async function advanceTurn(session_id: string): Promise<void> {
   
   // Only the owner can advance turn
   const isOwner = session.owner_user_id === userId
-  
+
   if (!isOwner) {
     throw new Error("Only the session owner can advance the turn")
   }
-  
-  // For now, just log that turn was advanced (full turn logic in Phase 3)
+
+  // Skip the current player: hand the turn to the next seat (join order).
+  const sessionPlayers = await db.select({ id: players.id }).from(players)
+    .where(eq(players.session_id, session_id))
+    .orderBy(players.created_at)
+  if (sessionPlayers.length > 1) {
+    const idx = sessionPlayers.findIndex(p => p.id === session.current_turn_player_id)
+    const next = sessionPlayers[(idx + 1) % sessionPlayers.length]
+    await db.update(gameSessions)
+      .set({ current_turn_player_id: next.id, updated_at: new Date() })
+      .where(eq(gameSessions.id, session_id))
+  }
+
   await db.insert(gameEvents).values({
     id: randomUUID(),
     session_id,
     event_type: "system",
     message: `Turn advanced by ${currentPlayer.character_name}`,
   })
-  
+
   revalidatePath(`/game/${session_id}`)
 }
 
@@ -632,18 +688,24 @@ export async function isMyTurn(session_id: string): Promise<boolean> {
     ))
   
   if (!player) return false
-  
-  // Turn-based logic will be implemented in Phase 3
-  // For now, all players can act simultaneously
-  return true
+
+  // Solo sessions and unclaimed turns are always actionable; otherwise the
+  // turn pointer (game_sessions.current_turn_player_id) decides.
+  if ((session.max_players ?? 1) <= 1) return true
+  return session.current_turn_player_id === null || session.current_turn_player_id === player.id
 }
 
 // Get whose turn it is
-export async function getCurrentTurnPlayer(_session_id: string): Promise<Player | null> {
+export async function getCurrentTurnPlayer(session_id: string): Promise<Player | null> {
   await requireAuth()
-  
-  // Turn-based logic in Phase 3 - for now return null since it's not used
-  return null
+
+  const [session] = await db.select().from(gameSessions)
+    .where(eq(gameSessions.id, session_id))
+  if (!session?.current_turn_player_id) return null
+
+  const [player] = await db.select().from(players)
+    .where(eq(players.id, session.current_turn_player_id))
+  return player ?? null
 }
 
 // Update player connection status

@@ -5,9 +5,15 @@ import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { logger } from "@/lib/logger"
+import { rejectCrossOrigin } from "@/lib/security/origin"
 
+// Clients may only broadcast non-authoritative player events. narration /
+// dice_roll / system / combat are written exclusively by the server engine —
+// allowing clients to post them would let a player forge a DM narration with a
+// favorable roll request and manipulate the server-authoritative dice
+// resolution (resolvePendingRoll reads the latest narration event).
 const broadcastSchema = z.object({
-  eventType: z.enum(["narration", "combat", "player_action", "system", "dice_roll"]),
+  eventType: z.literal("player_action"),
   eventData: z.record(z.unknown()).optional(),
 })
 
@@ -19,6 +25,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
+  const crossOrigin = rejectCrossOrigin(request)
+  if (crossOrigin) return crossOrigin
+
   const { sessionId } = await params
 
   try {

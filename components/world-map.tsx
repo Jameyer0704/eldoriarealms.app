@@ -110,6 +110,7 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
               size="sm"
               onClick={() => setMapView("map")}
               className={`rounded-none h-7 px-2 ${mapView === "map" ? "bg-stone-700" : ""}`}
+              aria-pressed={mapView === "map"}
             >
               Map
             </Button>
@@ -118,12 +119,13 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
               size="sm"
               onClick={() => setMapView("list")}
               className={`rounded-none h-7 px-2 ${mapView === "list" ? "bg-stone-700" : ""}`}
+              aria-pressed={mapView === "list"}
             >
               List
             </Button>
           </div>
           {onClose && (
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-7 w-7 p-0">
+            <Button variant="ghost" size="sm" onClick={onClose} className="h-7 w-7 p-0" aria-label="Close world map">
               <X className="w-4 h-4" />
             </Button>
           )}
@@ -153,6 +155,7 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
                       hover:scale-150 hover:z-10 shadow-lg`}
                     style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                     title={location.name}
+                    aria-label={`${location.name}${isCurrent ? " (current location)" : ""}`}
                   >
                     {isCurrent && (
                       <span className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-ping" />

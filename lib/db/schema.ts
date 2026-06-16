@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, json, jsonb, varchar } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, json, jsonb, varchar, type AnyPgColumn } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -15,6 +15,8 @@ export const user = pgTable('user', {
   stripeCustomerId: text('stripeCustomerId'),
   // 'user' | 'admin' — gates the /admin dashboard (migration 011).
   role: text('role').notNull().default('user'),
+  // Age-gate attestation (migration 016): mature mode requires DOB >= 18y ago.
+  dateOfBirth: timestamp('dateOfBirth'),
 })
 
 export const session = pgTable('session', {
@@ -82,7 +84,9 @@ export const verification = pgTable('verification', {
 // Game Sessions: Represents a single game session
 export const gameSessions = pgTable('game_sessions', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  owner_user_id: text('owner_user_id').notNull(), // Session creator/owner
+  owner_user_id: text('owner_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }), // Session creator/owner
   name: varchar('name', { length: 255 }).notNull(),
   status: varchar('status', { length: 50 })
     .$type<'waiting' | 'playing' | 'paused' | 'finished'>()
@@ -90,8 +94,18 @@ export const gameSessions = pgTable('game_sessions', {
     .default('waiting'), // waiting, playing, paused, finished
   max_players: integer('max_players').notNull().default(4),
   invite_token: text('invite_token').unique(),
+  // Invite-only joins (migration 016): blocks open join-by-uuid griefing.
+  invite_only: boolean('invite_only').notNull().default(false),
   content_mode: varchar('content_mode', { length: 50 }), // standard or mature
   current_story_step: text('current_story_step'),
+  // Multiplayer turn queue (migration 014): whose action the DM accepts next.
+  // NULL = unclaimed (first actor claims it) or solo session.
+  current_turn_player_id: text('current_turn_player_id')
+    .references((): AnyPgColumn => players.id, { onDelete: 'set null' }),
+  // Rolling story summary (migration 015): compact DM context so prompts stay
+  // bounded; summary_events_count = events folded into the summary so far.
+  story_summary: text('story_summary'),
+  summary_events_count: integer('summary_events_count').notNull().default(0),
   created_at: timestamp('created_at').notNull().defaultNow(),
   started_at: timestamp('started_at'),
   updated_at: timestamp('updated_at').notNull().defaultNow(),
@@ -100,8 +114,10 @@ export const gameSessions = pgTable('game_sessions', {
 // Players: Characters/players in a session
 export const players = pgTable('players', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  user_id: text('user_id'),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  user_id: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
   player_token: text('player_token'),
   player_name: varchar('player_name', { length: 255 }),
   character_name: varchar('character_name', { length: 255 }),
@@ -141,8 +157,10 @@ export const players = pgTable('players', {
 // Game Events: Log of all game events
 export const gameEvents = pgTable('game_events', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  player_id: text('player_id'),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'set null' }),
   event_type: varchar('event_type', { length: 50 }).notNull(),
   message: text('message').notNull(),
   dice_data: json('dice_data'),
@@ -152,8 +170,12 @@ export const gameEvents = pgTable('game_events', {
 // Session Invites: Tokens for joining sessions
 export const sessionInvites = pgTable('session_invites', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  created_by_user_id: text('created_by_user_id').notNull(),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  created_by_user_id: text('created_by_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
   invite_token: text('invite_token').notNull().unique(),
   expires_at: timestamp('expires_at').notNull(),
   max_uses: integer('max_uses'),
@@ -164,20 +186,47 @@ export const sessionInvites = pgTable('session_invites', {
 // AI Audit Log: Track AI model usage
 export const aiAuditLog = pgTable('ai_audit_log', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  player_id: text('player_id'),
-  user_id: text('user_id'), // acting user, for per-account AI usage metering (migration 010)
+  // All FKs are ON DELETE SET NULL (migration 013): usage history must survive
+  // deletion of sessions/players/users or deleting a game would refund quota.
+  // Nullable since migration 012: TTS/image calls are not always session-bound.
+  session_id: text('session_id').references(() => gameSessions.id, { onDelete: 'set null' }),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'set null' }),
+  // acting user, for per-account AI usage metering (migration 010)
+  user_id: text('user_id').references(() => user.id, { onDelete: 'set null' }),
   action_hash: varchar('action_hash', { length: 64 }),
   content_mode: varchar('content_mode', { length: 50 }),
   model_name: varchar('model_name', { length: 255 }),
+  // Metered AI surface: 'turn' (DM chat) | 'tts' | 'image' (migration 012).
+  kind: varchar('kind', { length: 20 }).notNull().default('turn'),
+  // Token telemetry (migration 015), filled in after the model call returns.
+  prompt_tokens: integer('prompt_tokens'),
+  completion_tokens: integer('completion_tokens'),
   created_at: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Fixed-window rate-limit counters (migration 012). See lib/security/rate-limit.ts.
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').notNull(),
+  window_start: timestamp('window_start').notNull(),
+  count: integer('count').notNull().default(1),
+})
+
+// Webhook idempotency ledger (migration 017). One row per processed provider
+// event so redeliveries are no-ops. See lib/billing/processor.ts.
+export const billingEvents = pgTable('billing_events', {
+  id: text('id').primaryKey(), // provider event id
+  type: text('type').notNull(),
+  processor: text('processor').notNull().default('stripe'),
+  processed_at: timestamp('processed_at').notNull().defaultNow(),
 })
 
 // Game Engine Outputs: Store AI-generated narrations
 export const gameEngineOutputs = pgTable('game_engine_outputs', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  session_id: text('session_id').notNull(),
-  player_id: text('player_id'),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'set null' }),
   content_mode: varchar('content_mode', { length: 50 }),
   narration: text('narration').notNull(),
   model_name: varchar('model_name', { length: 255 }),
@@ -187,7 +236,7 @@ export const gameEngineOutputs = pgTable('game_engine_outputs', {
 // Inventory: Items carried by players
 export const inventory = pgTable('inventory', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  player_id: text('player_id'),
+  player_id: text('player_id').references(() => players.id, { onDelete: 'cascade' }),
   item_name: varchar('item_name', { length: 255 }).notNull(),
   item_type: varchar('item_type', { length: 100 }),
   description: text('description'),

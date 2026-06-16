@@ -1,0 +1,101 @@
+"use client"
+
+import { useState, useCallback, useRef } from "react"
+import type { GameEvent, InventoryItem, Player } from "@/lib/types"
+import {
+  getMyPlayer,
+  getSessionPlayers,
+} from "@/app/actions/game-actions"
+import { getPlayerInventory } from "@/app/actions/inventory-actions"
+import {
+  getGameEvents,
+  getGameEventsSince,
+} from "@/app/actions/game-engine-actions"
+import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
+
+/**
+ * Custom hook that owns the core server-synced game data (player, party,
+ * events, inventory) plus the cursor-based incremental fetch logic used by
+ * both the initial load and the SSE / poll refresh paths.
+ *
+ * Returns stable loadGameData + refs so callers (SSE callbacks, intervals)
+ * can invoke the latest closure without causing re-subscriptions.
+ */
+export function useGameData(initialSessionId: string, initialPlayer: Player) {
+  const [currentPlayer, setCurrentPlayer] = useState(initialPlayer)
+  const [allPlayers, setAllPlayers] = useState<Player[]>([])
+  const [events, setEvents] = useState<GameEvent[]>([])
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [currentLocation, setCurrentLocation] = useState<string>(
+    initialPlayer.location ?? "Rivervale",
+  )
+
+  const eventCursorRef = useRef<string | null>(null)
+  const loadGameDataRef = useRef<() => void>(() => {})
+
+  const loadGameData = useCallback(async () => {
+    try {
+      const [updatedPlayer, updatedPlayers, updatedEvents, updatedInventory] =
+        await Promise.all([
+          getMyPlayer(initialSessionId),
+          getSessionPlayers(initialSessionId),
+          eventCursorRef.current
+            ? getGameEventsSince(initialSessionId, eventCursorRef.current)
+            : getGameEvents(initialSessionId),
+          getPlayerInventory(initialSessionId),
+        ])
+
+      if (updatedPlayer) {
+        setCurrentPlayer(updatedPlayer)
+        if (updatedPlayer.location) setCurrentLocation(updatedPlayer.location)
+      }
+      setAllPlayers(updatedPlayers)
+      setEvents((existingEvents) => {
+        // The raw rows from the action are intentionally loosely typed here;
+        // we normalize to the client GameEvent shape the same way the prior
+        // inline implementation did.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const mapped = (updatedEvents as any[]).map((e) => ({
+          ...e,
+          event_type: e.event_type,
+          created_at: e.created_at.toISOString(),
+        })) as unknown as GameEvent[]
+
+        const mergedEvents = eventCursorRef.current
+          ? mergeEventsById(existingEvents, mapped)
+          : mapped
+
+        eventCursorRef.current = latestEventCursor(mergedEvents)
+        return mergedEvents
+      })
+      setInventory(updatedInventory)
+    } catch {
+      // silent fail — next poll / SSE frame will retry
+    }
+  }, [initialSessionId])
+
+  // Keep the ref pointing at the latest loadGameData so SSE + interval
+  // callbacks don't capture a stale closure.
+  // (We intentionally do not include loadGameData in deps of the effect
+  // that sets the ref — it is the writer.)
+  // The caller in game-board is responsible for wiring the effect.
+
+  return {
+    // data
+    currentPlayer,
+    setCurrentPlayer,
+    allPlayers,
+    setAllPlayers,
+    events,
+    setEvents,
+    inventory,
+    setInventory,
+    currentLocation,
+    setCurrentLocation,
+
+    // refresh
+    loadGameData,
+    loadGameDataRef,
+    // (cursor is internal; exposed only if a future caller needs to inspect it)
+  }
+}

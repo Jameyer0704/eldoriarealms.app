@@ -21,7 +21,8 @@ export interface PlayerSync {
 }
 
 export interface SyncData {
-  sessionStatus: "waiting" | "playing" | "finished"
+  sessionStatus: "waiting" | "playing" | "paused" | "finished"
+  currentTurnPlayerId?: string | null
   players: PlayerSync[]
 }
 
@@ -40,7 +41,7 @@ interface UseGameEventsReturn {
   isConnected: boolean
   lastEvent: GameEventData | null
   players: PlayerSync[]
-  sessionStatus: "waiting" | "playing" | "finished" | null
+  sessionStatus: "waiting" | "playing" | "paused" | "finished" | null
   reconnect: () => void
 }
 
@@ -57,7 +58,7 @@ export function useGameEvents({
   const [isConnected, setIsConnected] = useState(false)
   const [lastEvent, setLastEvent] = useState<GameEventData | null>(null)
   const [players, setPlayers] = useState<PlayerSync[]>([])
-  const [sessionStatus, setSessionStatus] = useState<"waiting" | "playing" | "finished" | null>(null)
+  const [sessionStatus, setSessionStatus] = useState<"waiting" | "playing" | "paused" | "finished" | null>(null)
   
   const eventSourceRef = useRef<EventSource | null>(null)
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)

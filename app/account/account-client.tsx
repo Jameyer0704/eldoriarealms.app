@@ -18,22 +18,49 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { authClient } from "@/lib/auth-client"
+import { setDateOfBirth } from "@/app/actions/auth-actions"
 import { toast } from "sonner"
-import { Crown, KeyRound, Loader2, LogOut, Sparkles } from "lucide-react"
+import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Sparkles, UserRound } from "lucide-react"
 
 interface AccountClientProps {
   plan: { id: string; name: string; priceUsd: number } | null
   quota: { used: number; limit: number | null }
   renewsAt: string | null
   cancelAtPeriodEnd: boolean
+  email: string
+  emailVerified: boolean
+  dobSet: boolean
+  adult: boolean
 }
 
-export function AccountClient({ plan, quota, renewsAt, cancelAtPeriodEnd }: AccountClientProps) {
+interface DeviceSession {
+  id: string
+  token: string
+  userAgent?: string | null
+  ipAddress?: string | null
+  createdAt: Date | string
+}
+
+export function AccountClient({
+  plan,
+  quota,
+  renewsAt,
+  cancelAtPeriodEnd,
+  email,
+  emailVerified,
+  dobSet,
+  adult,
+}: AccountClientProps) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [showPasswordForm, setShowPasswordForm] = useState(false)
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
+  const [newEmail, setNewEmail] = useState("")
+  const [showEmailForm, setShowEmailForm] = useState(false)
+  const [dob, setDob] = useState("")
+  const [deleteConfirm, setDeleteConfirm] = useState("")
+  const [devices, setDevices] = useState<DeviceSession[] | null>(null)
 
   const pct =
     quota.limit && quota.limit > 0 ? Math.min(100, Math.round((quota.used / quota.limit) * 100)) : 0
@@ -77,6 +104,89 @@ export function AccountClient({ plan, quota, renewsAt, cancelAtPeriodEnd }: Acco
     setBusy("signout")
     try {
       await authClient.signOut()
+      router.push("/")
+      router.refresh()
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleChangeEmail = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy("email")
+    try {
+      const { error } = await authClient.changeEmail({
+        newEmail: newEmail.trim(),
+        callbackURL: "/account",
+      })
+      if (error) {
+        toast.error(error.message ?? "Could not change email")
+        return
+      }
+      toast.success("Check your inbox to confirm the new address")
+      setShowEmailForm(false)
+      setNewEmail("")
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleSetDob = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy("dob")
+    try {
+      const { adult: nowAdult } = await setDateOfBirth(dob)
+      toast.success(
+        nowAdult
+          ? "Date of birth saved — mature content unlocked for eligible plans."
+          : "Date of birth saved.",
+      )
+      router.refresh()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save date of birth")
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const loadDevices = async () => {
+    setBusy("devices")
+    try {
+      const { data, error } = await authClient.listSessions()
+      if (error) {
+        toast.error(error.message ?? "Could not load sessions")
+        return
+      }
+      setDevices((data ?? []) as DeviceSession[])
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const revokeDevice = async (token: string) => {
+    setBusy(`revoke-${token}`)
+    try {
+      const { error } = await authClient.revokeSession({ token })
+      if (error) {
+        toast.error(error.message ?? "Could not revoke session")
+        return
+      }
+      toast.success("Session revoked")
+      setDevices((prev) => prev?.filter((d) => d.token !== token) ?? null)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleDeleteAccount = async () => {
+    setBusy("delete")
+    try {
+      const { error } = await authClient.deleteUser({ password: deleteConfirm })
+      if (error) {
+        toast.error(error.message ?? "Could not delete account — check your password.")
+        return
+      }
+      toast.success("Account deleted. Farewell, adventurer.")
       router.push("/")
       router.refresh()
     } finally {
@@ -232,8 +342,199 @@ export function AccountClient({ plan, quota, renewsAt, cancelAtPeriodEnd }: Acco
         )}
       </section>
 
+      {/* Identity: email + age attestation */}
+      <section className="panel-ornate p-5 reveal reveal-4">
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <UserRound className="size-4 text-primary" />
+            <h2 className="font-display text-sm tracking-wide">Identity</h2>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs text-muted-foreground hover:text-primary"
+            onClick={() => setShowEmailForm((s) => !s)}
+          >
+            {showEmailForm ? "Close" : "Change email"}
+          </Button>
+        </div>
+
+        <p className="text-sm text-muted-foreground">
+          {email}{" "}
+          {emailVerified ? (
+            <span className="text-accent text-xs">verified</span>
+          ) : (
+            <span className="text-muted-foreground/70 text-xs italic">unverified</span>
+          )}
+        </p>
+
+        {showEmailForm && (
+          <form onSubmit={handleChangeEmail} className="space-y-3 pt-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="new-email" className="eyebrow">New email</Label>
+              <Input
+                id="new-email"
+                type="email"
+                required
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                placeholder="new@example.com"
+                autoComplete="email"
+                className="h-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20"
+              />
+            </div>
+            <Button type="submit" size="sm" className="btn-ember border-0" disabled={busy !== null}>
+              {busy === "email" ? <Loader2 className="size-3.5 animate-spin mr-1.5" /> : null}
+              Request change
+            </Button>
+          </form>
+        )}
+
+        <div className="divider-ornate my-4 opacity-40" />
+
+        <div className="flex items-center gap-2 mb-1">
+          <Cake className="size-4 text-primary" />
+          <h3 className="font-display text-sm tracking-wide">Age verification</h3>
+        </div>
+        {dobSet ? (
+          <p className="text-sm text-muted-foreground">
+            Date of birth on file —{" "}
+            {adult ? (
+              <span className="text-accent">mature content available on eligible plans</span>
+            ) : (
+              <span>mature content locked (18+)</span>
+            )}
+          </p>
+        ) : (
+          <form onSubmit={handleSetDob} className="space-y-3 pt-1">
+            <p className="text-xs text-muted-foreground">
+              Mature content requires an attested date of birth (18+). This can only be set once.
+            </p>
+            <div className="flex gap-2 items-end">
+              <div className="space-y-1.5 flex-1">
+                <Label htmlFor="dob" className="eyebrow">Date of birth</Label>
+                <Input
+                  id="dob"
+                  type="date"
+                  required
+                  value={dob}
+                  onChange={(e) => setDob(e.target.value)}
+                  max={new Date().toISOString().slice(0, 10)}
+                  className="h-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20"
+                />
+              </div>
+              <Button type="submit" size="sm" className="btn-ember border-0 h-10" disabled={busy !== null || !dob}>
+                {busy === "dob" ? <Loader2 className="size-3.5 animate-spin" /> : "Save"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </section>
+
+      {/* Devices / sessions */}
+      <section className="panel-ornate p-5 reveal reveal-5">
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <MonitorSmartphone className="size-4 text-primary" />
+            <h2 className="font-display text-sm tracking-wide">Devices</h2>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs text-muted-foreground hover:text-primary"
+            onClick={loadDevices}
+            disabled={busy === "devices"}
+          >
+            {busy === "devices" ? <Loader2 className="size-3.5 animate-spin" /> : devices ? "Refresh" : "Show sessions"}
+          </Button>
+        </div>
+
+        {devices && (
+          <ul className="space-y-2 pt-2">
+            {devices.map((d) => (
+              <li key={d.id} className="flex items-center justify-between gap-3 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate text-muted-foreground">
+                    {d.userAgent?.slice(0, 60) || "Unknown device"}
+                  </p>
+                  <p className="text-xs text-muted-foreground/60">
+                    {d.ipAddress || "ip unknown"} · since {new Date(d.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 bg-transparent"
+                  onClick={() => revokeDevice(d.token)}
+                  disabled={busy !== null}
+                >
+                  {busy === `revoke-${d.token}` ? <Loader2 className="size-3 animate-spin" /> : "Revoke"}
+                </Button>
+              </li>
+            ))}
+            {devices.length === 0 && (
+              <li className="text-sm text-muted-foreground italic">No active sessions found.</li>
+            )}
+          </ul>
+        )}
+      </section>
+
+      {/* Danger zone */}
+      <section className="panel-ornate p-5 reveal reveal-6 border border-destructive/20">
+        <div className="flex items-center gap-2 mb-2">
+          <Skull className="size-4 text-destructive" />
+          <h2 className="font-display text-sm tracking-wide text-destructive">Danger Zone</h2>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          Deleting your account permanently removes your games, characters, and inventory. Active
+          subscriptions should be cancelled first.
+        </p>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive bg-transparent"
+              disabled={busy !== null}
+            >
+              Delete account
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="panel-ornate border-0">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="font-display">Delete your account forever?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This cannot be undone. All games, characters, and inventory tied to this account
+                will be erased. Enter your password to confirm.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="px-1">
+              <Input
+                type="password"
+                value={deleteConfirm}
+                onChange={(e) => setDeleteConfirm(e.target.value)}
+                placeholder="Your password"
+                autoComplete="current-password"
+                className="h-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20"
+              />
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep my account</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={handleDeleteAccount}
+                disabled={deleteConfirm.length === 0}
+              >
+                {busy === "delete" ? <Loader2 className="size-3.5 animate-spin mr-1.5" /> : null}
+                Delete forever
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </section>
+
       {/* Sign out */}
-      <div className="reveal reveal-5">
+      <div className="reveal reveal-6">
         <Button
           variant="ghost"
           className="w-full text-muted-foreground hover:text-destructive"
