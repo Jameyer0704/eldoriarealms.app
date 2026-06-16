@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -25,7 +24,6 @@ function resolveIdentifier(raw: string): string {
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
-  const router = useRouter()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -68,8 +66,11 @@ export function AuthForm({ mode }: AuthFormProps) {
         /* account itself is fine */
       }
 
-      router.push("/")
-      router.refresh()
+      // Hard navigation to the lobby: a soft router.push + refresh can race the
+      // freshly-set session cookie and re-render the lobby as a guest. A full
+      // load guarantees the server sees the new session and shows the account's
+      // campaigns.
+      window.location.assign("/")
     } finally {
       setIsSubmitting(false)
     }

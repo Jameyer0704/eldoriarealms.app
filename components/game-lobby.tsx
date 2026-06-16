@@ -132,8 +132,13 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
     }
   }
 
-  // Filter sessions
-  const myActiveGames = sessions.filter(s => s.status === "playing" || s.status === "paused")
+  // Resumable campaigns: everything except finished games. This includes
+  // multiplayer sessions still in the "waiting" lobby (badge "Lobby"), solo
+  // games in progress ("Active"), and saved-and-exited solo games ("Paused").
+  // Previously this excluded "waiting", so created-but-unstarted multiplayer
+  // campaigns silently vanished from the lobby.
+  const myActiveGames = sessions.filter(s => s.status !== "finished")
+  const myFinishedGames = sessions.filter(s => s.status === "finished")
 
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground">
@@ -247,6 +252,31 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                       Play
                     </Button>
                   </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Completed campaigns (read-only history) */}
+        {myFinishedGames.length > 0 && (
+          <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
+            <CardHeader className="py-3 px-4">
+              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide text-muted-foreground">
+                <BookOpen className="size-4" />
+                Completed Tales
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-3 pt-0 space-y-2">
+              {myFinishedGames.map((game) => (
+                <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-border/40 bg-[oklch(0.15_0.012_60/0.4)] gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <History className="size-4 text-muted-foreground shrink-0" />
+                    <p className="text-sm truncate text-muted-foreground">{game.name}</p>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs shrink-0">
+                    View
+                  </Button>
                 </div>
               ))}
             </CardContent>
