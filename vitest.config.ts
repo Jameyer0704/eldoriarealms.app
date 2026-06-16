@@ -22,16 +22,20 @@ export default defineConfig({
       include: ["lib/**/*.ts", "app/actions/**/*.ts"],
       exclude: ["lib/**/*.d.ts", "**/*.config.*"],
       reporter: ["text-summary", "text", "html", "lcov"],
-      // Thresholds are a regression ratchet, set just below the coverage that
-      // currently passes (measured 2026-06: ~27% lines / 20% branches across
-      // the whole lib + app/actions scope, with lib/game itself near 80%). They
-      // prevent backsliding without failing CI today; raise them as the
-      // server-action/DB integration tests land in later passes.
+      // Thresholds are a regression ratchet. Measured after Phase 8/9 work:
+      // lib/game is already high (~80%+ on rules). Overall lib+actions still
+      // pulled down by thin server-action coverage. We have raised from the
+      // initial 25/18 baseline now that billing quota + several game rule +
+      // e2e smoke suites exist. Continue ratcheting as core action tests land.
       thresholds: {
-        statements: 25,
-        branches: 18,
-        functions: 25,
-        lines: 25,
+        // Measured after Phase 8/9 work + new action guard test (2026-06 session).
+        // Slightly below actual to keep the gate green while we land more
+        // server-action + DB-backed integration tests. Raise these (toward 60%+)
+        // in the next pass as more of the critical paths in app/actions get coverage.
+        statements: 29,
+        branches: 20,
+        functions: 28,
+        lines: 29,
       },
     },
   },

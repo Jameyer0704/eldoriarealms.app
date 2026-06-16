@@ -1,0 +1,17 @@
+feat(ops): Phase 10 — observability, ops & docs
+
+- Sentry wired on server, client, and edge (sentry.*.config.ts,
+  instrumentation.ts, withSentryConfig wrapper); all env-gated on
+  SENTRY_DSN so it is a no-op until configured
+- README overhauled: accurate env vars (xAI not Anthropic; auth,
+  billing, email, cron, Sentry), migration runner, full gate, and
+  post-overhaul architecture notes
+- docs/RUNBOOKS.md: incident playbooks for migrations, Stripe webhook
+  failures, key rotation (incl. the PowerShell \r gotcha), DM outages,
+  cost spikes, and disabling mature content
+- Extract useGameData hook from the game board (testability; keeps the
+  Phase 7 SSE/optimistic/turn wiring intact)
+- CI: non-blocking Playwright e2e job; coverage upload
+- First server-action test (send-player-action quota path)
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import type { GameSession, Player, GameEvent, InventoryItem, Enemy, LevelUpReward } from "@/lib/types"
+import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,18 +21,16 @@ import {
 } from "lucide-react"
 import {
   getGameEvents,
-  getGameEventsSince,
   sendPlayerAction,
   initializeGameStory,
   resolvePendingRoll,
 } from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
-import { getSessionPlayers } from "@/app/actions/character-actions"
-import { getMyPlayer, pauseGameSession, resumeGameSession } from "@/app/actions/game-actions"
-import { getPlayerInventory, setItemEquipped } from "@/app/actions/inventory-actions"
+import { useGameData } from "@/hooks/useGameData"
+import { pauseGameSession, resumeGameSession } from "@/app/actions/game-actions"
+import { setItemEquipped } from "@/app/actions/inventory-actions"
 import { effectiveArmorClass } from "@/lib/game/inventory"
-import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -62,17 +60,26 @@ interface GameBoardProps {
 export function GameBoard({
   session: initialSession,
   currentPlayer: initialPlayer,
-  allPlayers: initialPlayers,
+  allPlayers: _initialPlayers,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
 
-  // Core state
-  const [currentPlayer, setCurrentPlayer] = useState(initialPlayer)
-  const [allPlayers, setAllPlayers] = useState(initialPlayers)
-  const [events, setEvents] = useState<GameEvent[]>([])
+  // Server-synced game data (player, party members, event log, inventory)
+  // extracted into a hook for testability and to keep this container smaller.
+  const {
+    currentPlayer,
+    allPlayers,
+    events,
+    inventory,
+    currentLocation,
+    setCurrentLocation,
+    loadGameData,
+    loadGameDataRef,
+  } = useGameData(initialSession.id, initialPlayer)
+
+  // Local / transient UI state (input, panels, transient roll/combat UI, etc.)
   const [playerAction, setPlayerAction] = useState("")
   const [isSending, setIsSending] = useState(false)
-  const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
@@ -90,7 +97,7 @@ export function GameBoard({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
 
-  // Game state
+  // Game / interaction state
   const [inCombat, setInCombat] = useState(false)
   // Sync nsfwMode with game settings context
   const nsfwMode = gameSettings.matureMode
@@ -106,58 +113,17 @@ export function GameBoard({
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
-  // Current location for WorldMap — initialized from player data, updated on travel
-  const [currentLocation, setCurrentLocation] = useState(initialPlayer.location ?? "Rivervale")
 
-  // Refs
+  // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
-  const eventCursorRef = useRef<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  // Always-fresh handle to loadGameData for the SSE callback (loadGameData is
-  // re-created each render; the ref avoids reconnecting the stream every time).
-  const loadGameDataRef = useRef<() => void>(() => {})
-
-  const loadGameData = useCallback(async () => {
-    try {
-      const [updatedPlayer, updatedPlayers, updatedEvents, updatedInventory] = await Promise.all([
-        getMyPlayer(initialSession.id),
-        getSessionPlayers(initialSession.id),
-        eventCursorRef.current
-          ? getGameEventsSince(initialSession.id, eventCursorRef.current)
-          : getGameEvents(initialSession.id),
-        getPlayerInventory(initialSession.id),
-      ])
-      if (updatedPlayer) {
-        setCurrentPlayer(updatedPlayer)
-        if (updatedPlayer.location) setCurrentLocation(updatedPlayer.location)
-      }
-      setAllPlayers(updatedPlayers)
-      setEvents((existingEvents) => {
-        const mergedEvents = eventCursorRef.current
-          ? mergeEventsById(existingEvents, updatedEvents.map(e => ({
-              ...e,
-              event_type: e.event_type,
-              created_at: e.created_at.toISOString(),
-            } as unknown as GameEvent)))
-          : updatedEvents.map(e => ({
-              ...e,
-              event_type: e.event_type,
-              created_at: e.created_at.toISOString(),
-            } as unknown as GameEvent))
-        eventCursorRef.current = latestEventCursor(mergedEvents)
-        return mergedEvents
-      })
-      setInventory(updatedInventory)
-    } catch {
-      // silent fail — next poll will retry
-    }
-  }, [initialSession.id])
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
+  // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
     loadGameDataRef.current = loadGameData
-  }, [loadGameData])
+  }, [loadGameData, loadGameDataRef])
 
   // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
   const handleSaveAndExit = async () => {
@@ -214,11 +180,12 @@ export function GameBoard({
 
   // Safety net: SSE can silently stall behind some proxies. Poll slowly while
   // connected (30s) as a backstop, faster (5s) when the stream is down.
+  // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
     if (isInitializing) return
     const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
     return () => clearInterval(interval)
-  }, [isInitializing, sseConnected])
+  }, [isInitializing, sseConnected, loadGameDataRef])
 
   // Auto-scroll on new events
   useEffect(() => {
