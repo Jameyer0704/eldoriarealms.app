@@ -8,6 +8,7 @@ import { getUserTier, checkAiQuota, getActiveSubscription } from "@/lib/billing/
 import { getPlan } from "@/lib/billing/plans"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Shield } from "lucide-react"
+import { isAtLeastAge, MATURE_MIN_AGE } from "@/lib/ai/content-mode"
 import { AccountClient } from "./account-client"
 
 export const dynamic = "force-dynamic"
@@ -29,9 +30,7 @@ export default async function AccountPage() {
   ])
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
-  const cutoff = new Date()
-  cutoff.setFullYear(cutoff.getFullYear() - 18)
-  const adult = !!userRow?.dateOfBirth && userRow.dateOfBirth <= cutoff
+  const adult = !!userRow?.dateOfBirth && isAtLeastAge(userRow.dateOfBirth, MATURE_MIN_AGE)
 
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground">

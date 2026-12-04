@@ -8,7 +8,8 @@ import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
-import { generateText } from "ai"
+import { generateText, streamText } from "ai"
+import { createVisibleNarrationFilter } from "@/lib/ai/visible-stream"
 import { WORLD_LOCATIONS } from "@/lib/types"
 import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
@@ -21,7 +22,7 @@ import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import type { Tier } from "@/lib/billing/plans"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
-import { lookupCanonicalItem, ITEM_CATALOG_SUMMARY, CANONICAL_CLASSES } from "@/lib/game/content"
+import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -232,16 +233,21 @@ async function callDungeonMasterAI(
   action: string,
   nsfwMode = false,
   tier: Tier = "free",
+  onDelta?: (text: string) => void,
 ): Promise<DMCallResult> {
-  const [player] = await db.select().from(players).where(eq(players.id, player_id))
-  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
-  const allPlayers = await db.select().from(players).where(eq(players.session_id, session_id))
-  // Context budget: a rolling summary (maintained below) covers older story;
-  // only the last 10 events ride along raw.
-  const recentEvents = await db.select().from(gameEvents)
-    .where(eq(gameEvents.session_id, session_id))
-    .orderBy(desc(gameEvents.created_at))
-    .limit(10)
+  // One round trip for the context the prompt needs. These used to run one
+  // after another, so the model could not start until the slowest of four
+  // queries had each paid a database hop.
+  const [[player], [session], allPlayers, recentEvents] = await Promise.all([
+    db.select().from(players).where(eq(players.id, player_id)),
+    db.select().from(gameSessions).where(eq(gameSessions.id, session_id)),
+    db.select().from(players).where(eq(players.session_id, session_id)),
+    db.select().from(gameEvents)
+      .where(eq(gameEvents.session_id, session_id))
+      .orderBy(desc(gameEvents.created_at))
+      .limit(6),
+  ])
+  if (!player) throw new Error("Player not found")
 
   const partyInfo = allPlayers
     .map((p) => {
@@ -270,12 +276,12 @@ async function callDungeonMasterAI(
   // summary so long campaigns don't grow the prompt without limit.
   const eventHistory = recentEvents
     .reverse()
-    .map((e) => `[${e.event_type}]: ${e.message.slice(0, 1200)}`)
-    .join("\n\n")
-    .slice(-8000)
-  const storySummary = (session?.story_summary ?? "").slice(0, 3000)
+    .map((e) => `[${e.event_type}]: ${e.message.replace(/\s+/g, " ").slice(0, 320)}`)
+    .join("\n")
+    .slice(-1600)
+  const storySummary = (session?.story_summary ?? "").slice(0, 700)
 
-  const worldLocations = WORLD_LOCATIONS.map((loc) => `- ${loc.name} (${loc.type}): ${loc.description}`).join("\n")
+  const worldLocations = WORLD_LOCATIONS.map((loc) => loc.name).join(", ")
 
   const strMod = Math.floor((player.strength - 10) / 2)
   const dexMod = Math.floor((player.dexterity - 10) / 2)
@@ -325,7 +331,7 @@ async function callDungeonMasterAI(
 ${nsfwGuidelines}
 
 ## WORLD OF ELDORIA
-${worldLocations}
+Places: ${worldLocations}. Name a place when the player travels; do not recap the whole map.
 
 ## CURRENT GAME STATE
 - Session: ${sanitizeField(session?.name) || "Adventure"}  |  Location: ${sanitizeField(player.location) || "Rivervale"}
@@ -372,11 +378,8 @@ ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 - **Combat rounds**: Cinematic, blow-by-blow
 - Use **bold** for key names, *italics* for atmosphere
 
-### ITEM CATALOG — USE EXACT NAMES IN [ITEM_GAINED] TAGS
-${ITEM_CATALOG_SUMMARY}
-
-### PRICE GUIDE (for buying/selling)
-Use the gp values above as base prices. When a player buys an item: emit [GOLD_LOST: <gp>] + [ITEM_GAINED: <name>, type:<type>, value:<gp>]. When a player sells: emit [GOLD_GAINED: <gp>]. Merchants may haggle ±20%.
+### ITEMS
+When the player gains an item, emit [ITEM_GAINED: Name, type:weapon|armor|potion|misc, value:n] with a normal D&D item name. Buying also emits [GOLD_LOST: n]. Selling emits [GOLD_GAINED: n].
 
 ### MECHANICAL TAGS — MANDATORY
 For EVERY mechanical change, append the matching tag at the end of your response. Use ONLY the formats shown — no natural-language substitutes:
@@ -445,16 +448,34 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
   // Retry budget: at most 2 retries with linear backoff + jitter on transient
   // errors. More retries silently multiplies token spend.
   const maxAttempts = 3
+  let streamedToClient = false
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const { text, usage } = await generateText({
+      const result = streamText({
         model,
         system: systemPrompt,
         prompt: userPrompt,
-        maxOutputTokens: 1200,
-        abortSignal: AbortSignal.timeout(30000),
+        maxOutputTokens: 600,
+        abortSignal: AbortSignal.timeout(25000),
         providerOptions: textProviderOptions(modelName),
       })
+      const visible = createVisibleNarrationFilter()
+      let streamed = ""
+      for await (const delta of result.textStream) {
+        streamed += delta
+        const shown = visible.push(delta)
+        if (shown) {
+          streamedToClient = true
+          onDelta?.(shown)
+        }
+      }
+      const tail = visible.flush()
+      if (tail) {
+        streamedToClient = true
+        onDelta?.(tail)
+      }
+      const text = (await result.text) || streamed
+      const usage = await result.usage
       return {
         text,
         modelName,
@@ -464,6 +485,10 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       if (msg === AI_NOT_CONFIGURED) throw err
+      if (streamedToClient) {
+        logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
+        throw new Error("DM_UNAVAILABLE")
+      }
       const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
       if (transient && attempt < maxAttempts) {
         logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
@@ -533,6 +558,7 @@ export async function sendPlayerAction(
   session_id: string,
   action: string,
   nsfwMode = false,
+  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
 ): Promise<void> {
   // Server-authoritative dice: clients may NOT submit roll results. Rolls are
   // resolved via resolvePendingRoll(), which rolls server-side (crypto RNG)
@@ -542,7 +568,10 @@ export async function sendPlayerAction(
   }
   // Injection hardening: strip mechanical-tag and roll-protocol fragments
   // from the free-text action before it reaches the DM prompt.
-  await processPlayerAction(session_id, sanitizePlayerAction(action), nsfwMode, {})
+  await processPlayerAction(session_id, sanitizePlayerAction(action), nsfwMode, {
+    onDelta: opts?.onDelta,
+    onNarrationReady: opts?.onNarrationReady,
+  })
 }
 
 interface ProcessActionOpts {
@@ -550,6 +579,10 @@ interface ProcessActionOpts {
   trustedDiceResult?: boolean
   /** Death-save state already applied server-side — ignore DM DEATH_SAVE tags. */
   suppressDeathSaveTags?: boolean
+  /** Called with each visible narration chunk as the model produces it. */
+  onDelta?: (text: string) => void
+  /** Called once the narration row is saved, before slower follow-up work. */
+  onNarrationReady?: () => void
 }
 
 async function processPlayerAction(
@@ -662,7 +695,7 @@ async function processPlayerAction(
 
   let dmResult: DMCallResult
   try {
-    dmResult = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw, quota.tier)
+    dmResult = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw, quota.tier, opts.onDelta)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const unconfigured = message === AI_NOT_CONFIGURED
@@ -719,6 +752,7 @@ async function processPlayerAction(
 
   // Add narration event with tags stripped so players never see [..] tokens
   await addGameEvent(session_id, "narration", parsed.narration, player.id)
+  opts.onNarrationReady?.()
 
   // ── Apply parsed state changes ──────────────────────────────────────────
   // Re-fetch player to get current snapshot (in_dying etc may have changed)
@@ -1041,7 +1075,9 @@ async function processPlayerAction(
 
   // Context budget: fold older events into the rolling summary when enough
   // have accumulated (no-op most turns; uses the cheap utility model).
-  await maybeUpdateStorySummary(session_id)
+  // The summary is a second model call. It must not keep the player's turn
+  // request open after the narration they are reading has already been saved.
+  void maybeUpdateStorySummary(session_id)
 
   // Advance the multiplayer turn after a completed DM exchange. A pending roll
   // request keeps the turn with the actor (they must resolve the roll first).
@@ -1173,7 +1209,10 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
  * directly (nat 20 = back up with 1 HP, nat 1 = two failures) and the DM is
  * told not to re-apply them.
  */
-export async function resolvePendingRoll(session_id: string): Promise<DiceRoll> {
+export async function resolvePendingRoll(
+  session_id: string,
+  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+): Promise<DiceRoll> {
   const userId = await getUserId()
 
   const [player] = await db.select().from(players)
@@ -1261,7 +1300,7 @@ Results: [${results.join(", ")}]`
       session_id,
       `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,
       true,
-      { trustedDiceResult: true, suppressDeathSaveTags: true },
+      { trustedDiceResult: true, suppressDeathSaveTags: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady },
     )
   } else {
     const outcomeStr = success !== undefined ? (success ? "SUCCESS" : "FAILURE") : `${total}`
@@ -1269,7 +1308,7 @@ Results: [${results.join(", ")}]`
       session_id,
       `[DICE ROLL RESULT] I rolled ${request.dice} and got ${rollResult.total}${request.modifier !== 0 ? ` + ${request.modifier} = ${total}` : ""} for ${request.purpose}${dc ? ` (DC ${dc}): ${outcomeStr}` : ""}. What happens?`,
       true,
-      { trustedDiceResult: true },
+      { trustedDiceResult: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady },
     )
   }
 

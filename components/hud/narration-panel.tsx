@@ -15,6 +15,7 @@ import { useTTS } from "@/hooks/useTTS"
 interface NarrationPanelProps {
   events: GameEvent[]
   isLoading?: boolean
+  streamingText?: string | null
   className?: string
   enableVoice?: boolean
   enableImages?: boolean
@@ -66,7 +67,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
-  function NarrationPanel({ events, isLoading, className, enableVoice = false, enableImages = false }, ref) {
+  function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false }, ref) {
     const tts = useTTS({ enabled: enableVoice, voice: "rex", speed: 1.0 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
@@ -151,6 +152,15 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
               </div>
             )
           })}
+
+          {streamingText ? (
+            <div className="my-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+              <p className="text-xs font-display tracking-wide text-primary mb-2">Dungeon Master</p>
+              <div className="text-[15px] sm:text-base text-foreground leading-[1.75]">
+                {formatNarration(streamingText)}
+              </div>
+            </div>
+          ) : null}
 
           {isLoading && (
             <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10">

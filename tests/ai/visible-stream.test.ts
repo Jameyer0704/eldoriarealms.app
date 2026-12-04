@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest"
+import { countNarrations, createVisibleNarrationFilter } from "@/lib/ai/visible-stream"
+import { readDmStream } from "@/lib/ai/read-dm-stream"
+
+function sseResponse(chunks: string[]) {
+  const stream = new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(new TextEncoder().encode(chunk))
+      controller.close()
+    },
+  })
+  return new Response(stream, { status: 200 })
+}
+
+describe("visible narration filter", () => {
+  it("streams prose and drops a mechanical tag once it closes", () => {
+    const filter = createVisibleNarrationFilter()
+    expect(filter.push("The door opens. [DAM")).toBe("The door opens. ")
+    expect(filter.push("AGE: 4] You bleed.")).toBe(" You bleed.")
+    expect(filter.flush()).toBe("")
+  })
+
+  it("keeps square brackets that are not engine tags", () => {
+    const filter = createVisibleNarrationFilter()
+    expect(filter.push("She whispers [quietly] and waits.")).toBe("She whispers [quietly] and waits.")
+  })
+})
+
+describe("readDmStream", () => {
+  it("resolves on done and does not stay open after the narration", async () => {
+    const seen: string[] = []
+    await readDmStream(
+      sseResponse([
+        'data: {"type":"delta","text":"The innkeeper nods."}\n\n',
+        'data: {"type":"done"}\n\n',
+      ]),
+      (text) => seen.push(text),
+    )
+    expect(seen).toEqual(["The innkeeper nods."])
+  })
+
+  it("tells the caller the narration is done before the body closes", async () => {
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let ready = false
+    const stream = new ReadableStream({
+      async start(controller) {
+        const encoder = new TextEncoder()
+        controller.enqueue(encoder.encode('data: {"type":"delta","text":"The innkeeper nods."}\n\n'))
+        controller.enqueue(encoder.encode('data: {"type":"done"}\n\n'))
+        await gate
+        controller.close()
+      },
+    })
+    const pending = readDmStream(new Response(stream, { status: 200 }), () => {}, () => {
+      ready = true
+      release()
+    })
+    await pending
+    expect(ready).toBe(true)
+  })
+
+  it("rejects when the server reports an error so the input can unlock", async () => {
+    await expect(
+      readDmStream(sseResponse(['data: {"type":"error","code":"DM_UNAVAILABLE"}\n\n']), () => {}),
+    ).rejects.toThrow("DM_UNAVAILABLE")
+  })
+})
+
+describe("countNarrations", () => {
+  it("counts only narration events, which is how the turn lock knows the reply landed", () => {
+    expect(
+      countNarrations([
+        { event_type: "narration" },
+        { event_type: "player_action" },
+        { event_type: "narration" },
+      ]),
+    ).toBe(2)
+  })
+})

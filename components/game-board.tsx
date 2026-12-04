@@ -21,9 +21,7 @@ import {
 } from "lucide-react"
 import {
   getGameEvents,
-  sendPlayerAction,
   initializeGameStory,
-  resolvePendingRoll,
 } from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
@@ -39,6 +37,8 @@ import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import { contentModeErrorMessage } from "@/lib/ai/content-mode"
+import { readDmStream } from "@/lib/ai/read-dm-stream"
+import { countNarrations } from "@/lib/ai/visible-stream"
 import { toast } from "sonner"
 
 // Game board sub-components (presentational; this container owns all state)
@@ -89,6 +89,8 @@ export function GameBoard({
   )
   // Optimistic echo of the player's own action while the DM responds.
   const [optimisticAction, setOptimisticAction] = useState<string | null>(null)
+  const [streamingNarration, setStreamingNarration] = useState<string | null>(null)
+  const narrationBaseline = useRef<number | null>(null)
 
   // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
@@ -193,7 +195,7 @@ export function GameBoard({
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [events])
+  }, [events, streamingNarration])
 
   // Combat detection. Depends only on `events` by design — it inspects the feed
   // and never needs to re-run when unrelated state changes.
@@ -260,37 +262,87 @@ export function GameBoard({
   }, [events])
 
   /**
-   * Resolve the pending roll server-side. The server re-derives the roll
-   * request from the DM's last narration, rolls with crypto RNG, applies the
-   * outcome, and continues the story — the client never supplies dice values
-   * (anti-cheat). The visual dice in the panel are flavor only; the
-   * authoritative result appears as a dice_roll event in the feed.
+   * The narration row is saved before the HTTP call returns. A follow-up
+   * summary model used to hold that call open, so the tale was on screen
+   * while the input stayed locked. When the new narration is in the feed,
+   * drop the weaving indicator immediately.
    */
+  useEffect(() => {
+    if (!isSending || narrationBaseline.current == null) return
+    if (countNarrations(events) > narrationBaseline.current) {
+      narrationBaseline.current = null
+      setIsSending(false)
+      setStreamingNarration(null)
+      setOptimisticAction(null)
+    }
+  }, [events, isSending])
+
+  const applyTurnError = (err: unknown, restore?: string) => {
+    if (restore) setPlayerAction(restore)
+    const message = err instanceof Error ? err.message : ""
+    if (message === "CHARACTER_DEATH") {
+      setError("Your character has died. Returning to lobby...")
+      setTimeout(() => { window.location.href = "/" }, 3000)
+      return
+    }
+    if (message === "AI_QUOTA_EXCEEDED") {
+      setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
+    } else if (message === "NOT_YOUR_TURN") {
+      setError("It's not your turn yet — wait for your party member to finish their action.")
+    } else if (message === "RATE_LIMITED") {
+      setError("Slow down, adventurer — too many actions in the last minute.")
+    } else if (message === "DM_UNAVAILABLE") {
+      setError("The Dungeon Master is catching their breath — tap Send to try again.")
+    } else if (message === "AI_NOT_CONFIGURED") {
+      setError(contentModeErrorMessage("AI_NOT_CONFIGURED") ?? "AI narration isn't configured.")
+    } else if (message === "NO_PENDING_ROLL") {
+      setError("There's no roll waiting.")
+    } else {
+      setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
+    }
+  }
+
+  const streamTurn = useCallback(async (body: { action?: string; roll?: boolean }, restore?: string) => {
+    narrationBaseline.current = countNarrations(events)
+    setIsSending(true)
+    setError(null)
+    setStreamingNarration("")
+    try {
+      const response = await fetch("/api/dm/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: initialSession.id, ...body }),
+      })
+      await readDmStream(
+        response,
+        (text) => setStreamingNarration(text),
+        () => {
+          setIsSending(false)
+          narrationBaseline.current = null
+        },
+      )
+      setOptimisticAction(null)
+      await loadGameData()
+      setStreamingNarration(null)
+    } catch (err) {
+      setOptimisticAction(null)
+      setStreamingNarration(null)
+      applyTurnError(err, restore)
+    } finally {
+      setIsSending(false)
+    }
+  }, [events, initialSession.id, loadGameData])
+
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
-      if (!pendingDiceRoll) return
-      setIsSending(true)
-      setError(null)
-      try {
-        await resolvePendingRoll(initialSession.id)
-        setPendingDiceRoll(null)
-        setIsWaitingForRoll(false)
-        await loadGameData()
-      } catch (err) {
-        if (err instanceof Error && err.message === "CHARACTER_DEATH") {
-          setError("Your character has died. Returning to lobby...")
-          setTimeout(() => { window.location.href = "/" }, 3000)
-          return
-        }
-        setError("Failed to process roll")
-      } finally {
-        setIsSending(false)
-      }
+      if (!pendingDiceRoll || isSending) return
+      setPendingDiceRoll(null)
+      setIsWaitingForRoll(false)
+      await streamTurn({ roll: true })
     },
-    [pendingDiceRoll, initialSession.id, loadGameData],
+    [pendingDiceRoll, isSending, streamTurn],
   )
 
-  // Same server-side resolution; surfaced as "🎲 Auto-Roll & Continue".
   const autoRollAndContinue = handleDiceRoll
 
   const handleSendAction = useCallback(
@@ -300,48 +352,13 @@ export function GameBoard({
         setRightPanelContent("dice")
         return
       }
-      // Capture the action text BEFORE clearing the input
       const action = (actionText || playerAction).trim()
       if (!action || isSending) return
-      setIsSending(true)
-      setError(null)
-      // Clear input only now — after we've captured the action
       setPlayerAction("")
-      // Optimistic echo: show the player's line immediately while the DM thinks.
       setOptimisticAction(action)
-      try {
-        await sendPlayerAction(initialSession.id, action, nsfwMode)
-        // The real player_action event is now persisted; drop the optimistic
-        // echo before refreshing so it can't briefly duplicate.
-        setOptimisticAction(null)
-        await loadGameData()
-      } catch (err) {
-        setOptimisticAction(null)
-        if (err instanceof Error && err.message === "CHARACTER_DEATH") {
-          setError("Your character has died. Returning to lobby...")
-          setTimeout(() => { window.location.href = "/" }, 3000)
-          return
-        }
-        // Non-fatal DM error: restore the input so the player can retry
-        setPlayerAction(action)
-        if (err instanceof Error && err.message === "AI_QUOTA_EXCEEDED") {
-          setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
-        } else if (err instanceof Error && err.message === "NOT_YOUR_TURN") {
-          setError("It's not your turn yet — wait for your party member to finish their action.")
-        } else if (err instanceof Error && err.message === "RATE_LIMITED") {
-          setError("Slow down, adventurer — too many actions in the last minute.")
-        } else if (err instanceof Error && err.message === "DM_UNAVAILABLE") {
-          setError("The Dungeon Master is catching their breath — tap Send to try again.")
-        } else if (err instanceof Error && err.message === "AI_NOT_CONFIGURED") {
-          setError(contentModeErrorMessage("AI_NOT_CONFIGURED") ?? "AI narration isn't configured.")
-        } else {
-          setError("Something went wrong. Tap Send to try again.")
-        }
-      } finally {
-        setIsSending(false)
-      }
+      await streamTurn({ action }, action)
     },
-    [isWaitingForRoll, playerAction, isSending, initialSession.id, nsfwMode, loadGameData],
+    [isWaitingForRoll, playerAction, isSending, streamTurn],
   )
 
   const handleCastSpell = (spell: string) => {
@@ -606,7 +623,14 @@ export function GameBoard({
                   </div>
                 </div>
               ) : (
-                <NarrationPanel events={displayEvents} isLoading={isSending} ref={scrollRef} enableVoice={gameSettings.enableVoice} enableImages={gameSettings.enableImages} />
+                <NarrationPanel
+                  events={displayEvents}
+                  isLoading={isSending && !streamingNarration}
+                  streamingText={streamingNarration}
+                  ref={scrollRef}
+                  enableVoice={gameSettings.enableVoice}
+                  enableImages={gameSettings.enableImages}
+                />
               )}
             </CardContent>
           </Card>
