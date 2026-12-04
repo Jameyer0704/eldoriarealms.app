@@ -138,7 +138,7 @@ export function AccountClient({
       const { adult: nowAdult } = await setDateOfBirth(dob)
       toast.success(
         nowAdult
-          ? "Date of birth saved — mature content unlocked for eligible plans."
+          ? "Date of birth saved. You can turn mature mode on in a game."
           : "Date of birth saved.",
       )
       router.refresh()

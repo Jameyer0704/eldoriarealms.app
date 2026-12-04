@@ -1,0 +1,78 @@
+import { resolvePendingRoll, sendPlayerAction } from "@/app/actions/game-engine-actions"
+import { rejectCrossOrigin } from "@/lib/security/origin"
+
+export const maxDuration = 60
+export const dynamic = "force-dynamic"
+
+/**
+ * Streams dungeon-master tokens as they arrive, then sends `done` once the
+ * narration is persisted. Story summaries, images, and speech are not part
+ * of this response, so the client can unlock as soon as `done` arrives.
+ */
+export async function POST(req: Request) {
+  const crossOrigin = rejectCrossOrigin(req)
+  if (crossOrigin) return crossOrigin
+
+  let body: { sessionId?: string; action?: string; roll?: boolean }
+  try {
+    body = await req.json()
+  } catch {
+    return Response.json({ error: "Invalid request" }, { status: 400 })
+  }
+
+  const sessionId = body.sessionId
+  if (!sessionId) {
+    return Response.json({ error: "Missing session" }, { status: 400 })
+  }
+
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream({
+    async start(controller) {
+      let closed = false
+      const send = (payload: { type: string; text?: string; code?: string }) => {
+        if (closed) return
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`))
+        } catch {
+          closed = true
+        }
+      }
+      const onDelta = (text: string) => {
+        if (text) send({ type: "delta", text })
+      }
+      let toldClient = false
+      const onNarrationReady = () => {
+        if (toldClient) return
+        toldClient = true
+        send({ type: "done" })
+      }
+      try {
+        if (body.roll) {
+          await resolvePendingRoll(sessionId, { onDelta, onNarrationReady })
+        } else {
+          await sendPlayerAction(sessionId, body.action ?? "", false, { onDelta, onNarrationReady })
+        }
+        onNarrationReady()
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "DM_UNAVAILABLE"
+        send({ type: "error", code })
+      } finally {
+        closed = true
+        try {
+          controller.close()
+        } catch {
+          // Already closed.
+        }
+      }
+    },
+  })
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    },
+  })
+}
