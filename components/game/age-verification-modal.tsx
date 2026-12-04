@@ -17,10 +17,8 @@ export interface AgeVerificationModalProps {
 }
 
 /**
- * 18+ age-gate prompt shown before enabling Mature Mode. Built on the Radix
- * Dialog so focus is trapped while open and restored to the trigger on close
- * (the previous hand-rolled overlay did neither). This is only a client-side
- * UX gate; the server enforces the real age check via the account DOB.
+ * 21+ confirmation shown before enabling Mature Mode. The server still checks
+ * the account's attested date of birth; this dialog is the opt-in, not the proof.
  */
 export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerificationModalProps) {
   return (
@@ -29,13 +27,15 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
         <DialogHeader>
           <DialogTitle className="text-primary font-display">Age Verification</DialogTitle>
           <DialogDescription>
-            Enabling 18+ Mature Content Mode requires age verification.
+            Mature mode turns narration into an explicit romance, with you as the protagonist.
+            Every character in those scenes is a consenting adult aged 21 or older. The story
+            will not include minors, or sex that is not consensual.
           </DialogDescription>
         </DialogHeader>
-        <p className="text-foreground font-medium text-sm">Are you 18 years of age or older?</p>
+        <p className="text-foreground font-medium text-sm">Are you 21 or older?</p>
         <DialogFooter className="sm:justify-start gap-3">
           <Button onClick={onConfirm} className="flex-1">
-            Yes, I am 18+
+            Yes, I am 21 or older
           </Button>
           <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1">
             Go Back

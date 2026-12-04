@@ -35,11 +35,14 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(SETTINGS_KEY)
       if (stored) {
         const parsed = JSON.parse(stored)
-        setSettings({
-          enableVoice: parsed.enableVoice ?? defaultSettings.enableVoice,
-          enableImages: parsed.enableImages ?? defaultSettings.enableImages,
-          matureMode: parsed.matureMode ?? defaultSettings.matureMode,
-        })
+        setSettings((prev) => ({
+          enableVoice: parsed.enableVoice ?? prev.enableVoice,
+          enableImages: parsed.enableImages ?? prev.enableImages,
+          // Mature mode is stored on the campaign (content_mode), not in this
+          // browser flag. Reading it here used to light the switch while the
+          // model stayed in standard mode.
+          matureMode: prev.matureMode,
+        }))
       }
     } catch (e) {
       console.warn("Failed to load game settings:", e)

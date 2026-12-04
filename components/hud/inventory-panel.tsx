@@ -160,7 +160,7 @@ function InventoryItemRow({
           )}
           {item.armor_bonus > 0 && (
             <Badge variant="outline" className="text-[10px] border-chart-5/50 text-chart-5">
-              +{item.armor_bonus} AC
+              {item.armor_bonus >= 10 ? `AC ${item.armor_bonus}` : `+${item.armor_bonus} AC`}
             </Badge>
           )}
           {item.quantity > 1 && (

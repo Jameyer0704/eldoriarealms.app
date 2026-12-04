@@ -16,10 +16,9 @@ export interface MobileDrawerContentProps {
   playerSpells: string[]
   isWaitingForRoll: boolean
   nsfwMode: boolean
-  setNsfwMode: (val: boolean) => void
+  onToggleMature: () => void
   setRightPanelContent: (val: "dice" | "map" | "spellbook" | "inventory" | null) => void
   setMobileDrawerOpen: (val: boolean) => void
-  setShowAgeVerification: (val: boolean) => void
   effectiveAC: number
   onToggleEquip: (itemId: string, equipped: boolean) => void
 }
@@ -37,10 +36,9 @@ export function MobileDrawerContent({
   playerSpells,
   isWaitingForRoll,
   nsfwMode,
-  setNsfwMode,
+  onToggleMature,
   setRightPanelContent,
   setMobileDrawerOpen,
-  setShowAgeVerification,
   effectiveAC,
   onToggleEquip,
 }: MobileDrawerContentProps) {
@@ -119,13 +117,7 @@ export function MobileDrawerContent({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
-                  setShowAgeVerification(true)
-                } else {
-                  setNsfwMode(!nsfwMode)
-                }
-              }}
+              onClick={onToggleMature}
               className={cn("w-full", nsfwMode && "bg-destructive/20 border-destructive text-destructive")}
             >
               {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}

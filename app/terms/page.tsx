@@ -12,7 +12,7 @@ export default function TermsPage() {
 
       <h2>1. Eligibility</h2>
       <p>
-        You must be at least 13 years old to use the Service, and at least 18 years old to enable
+        You must be at least 13 years old to use the Service, and at least 21 years old to enable
         Mature Mode. Mature content requires a verified date of birth on your account.
       </p>
 

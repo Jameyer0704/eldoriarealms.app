@@ -22,11 +22,31 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Required Environment Variables
 
 ```bash
-DATABASE_URL="postgres://..."          # Neon Postgres (serverless)
-XAI_API_KEY="xai-..."                  # xAI — powers the DM, scene images, and TTS
-BETTER_AUTH_URL="https://..."          # canonical app URL (no trailing slash)
-BETTER_AUTH_SECRET="..."               # Better Auth session secret
+DATABASE_URL="postgres://..."          # Neon Postgres in production, or any Postgres URL locally
+XAI_API_KEY="xai-..."                  # xAI — DM narration, scene images, and TTS
+# Optional model overrides (defaults are current as of Dec 2026):
+# XAI_MODEL="grok-4.20-0309-non-reasoning"
+# XAI_UTILITY_MODEL="grok-4.20-0309-non-reasoning"   # story summaries
+# XAI_IMAGE_MODEL="grok-imagine-image"
+BETTER_AUTH_URL="http://localhost:3000" # canonical app URL, no trailing slash
+BETTER_AUTH_SECRET="..."               # Better Auth session secret (any long random string locally)
 ```
+
+Without `XAI_API_KEY` the app still boots. The opening scene falls back to a
+written intro, and the next player action shows a clear “set XAI_API_KEY”
+message instead of crashing. Copy `.env.example` to `.env.local`.
+
+xAI is the narration provider. Its acceptable use policy forbids sexualizing
+children and pornographic depictions of real people. Fictional adult sexual
+content is allowed by default; the only API switch is a stricter
+`nsfw: decline` guideline, which Eldoria sends in standard mode and omits in
+mature mode. Mature mode is explicit consensual romance between adults aged
+21 or older. If a future xAI model starts refusing that fiction, set
+`XAI_MODEL` to another provider’s OpenAI-compatible model only after changing
+the provider in `lib/ai/provider.ts` — the env var selects the model id, not
+a different vendor. A vendor that documents adult fictional content (and still
+bans minors) is the right replacement; OpenAI and Anthropic’s usage policies
+generally disallow erotic roleplay, so they are a poor fit for mature mode.
 
 Billing (required once subscriptions are live — the app refuses to boot with a
 Stripe key but no webhook secret):

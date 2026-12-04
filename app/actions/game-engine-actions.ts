@@ -4,7 +4,6 @@ import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
 import { checkAiQuota } from "@/lib/billing/quota"
-import { tierHasFeature } from "@/lib/billing/plans"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
@@ -16,7 +15,8 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
-import { getModelForTier, getUtilityModel } from "@/lib/ai/provider"
+import { getModelForTier, getTextModelId, getUtilityModel, getUtilityModelId, textProviderOptions } from "@/lib/ai/provider"
+import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import type { Tier } from "@/lib/billing/plans"
 import { parseDMResponse } from "@/lib/game/response-parser"
@@ -284,94 +284,7 @@ async function callDungeonMasterAI(
   const wisMod = Math.floor((player.wisdom - 10) / 2)
   const chaMod = Math.floor((player.charisma - 10) / 2)
 
-  const nsfwGuidelines = nsfwMode
-    ? `
-## 18+ MATURE CONTENT MODE - EXPLICIT CONTENT ENABLED
-**CRITICAL: Player has EXPLICITLY opted into mature content. Adult themes should be FREQUENT and CENTRAL to the experience.**
-
-### Content Philosophy:
-This is an adult fantasy world where mature themes are woven into the fabric of society. NPCs have desires, towns have vices, and danger is real. The player WANTS this content - don't hold back.
-
-### Required Mature Elements (Include Often):
-
-**1. Romance & Intimacy (Very Common)**
-- NPCs show clear romantic/sexual interest in attractive adventurers
-- Describe physical attraction explicitly: "her eyes linger on your form," "he moves closer, hand brushing your thigh"
-- Bedroom scenes happen naturally - describe the encounter up to and including intimate moments (tasteful but explicit)
-- Morning-after scenarios with NPCs wanting more or complications arising
-- Jealous partners, love triangles, affairs as plot elements
-
-**2. Tavern & Social Encounters (Every Visit)**
-- Bar staff flirt openly, make suggestive comments, offer "company"
-- Patrons discuss conquests, proposition players directly
-- Private rooms available for "rest and recreation"
-- Drinking leads to intimate situations, one-night stands
-- Back rooms where shadier business happens
-
-**3. Towns & Cities (Gritty Realism)**
-- Red light districts with brothels, pleasure houses
-- NPCs offer "special services" for coin or favors
-- Corrupt guards accepting bribes or other compensation
-- Slave markets, underground fighting rings
-- Drug dens, gambling houses with seedy characters
-
-**4. Dungeons & Quests (Dark Content)**
-- Torture chambers with graphic descriptions
-- Evidence of atrocities (be specific about what happened)
-- Prisoner scenarios involving abuse or exploitation
-- Evil NPCs with disturbing motivations clearly stated
-- Cult rituals involving graphic elements
-
-**5. Combat (Graphic Violence)**
-- Describe arterial spray, bone breaking, organs exposed
-- Death cries, begging, last words before execution
-- Environmental gore: blood pools, body parts, decay
-- Brutal execution methods when interrogating enemies
-- Consequences shown: widows, orphans, PTSD
-
-**6. Language & Dialogue**
-- NPCs curse naturally: "fuck," "shit," "damn," "bastard"
-- Crude sexual humor and innuendo constantly
-- Threats include explicit violence descriptions
-- Pillow talk and intimate conversations are frank
-
-**7. Quest Types (Frequent Adult Missions)**
-- Seduction missions where player must romance target
-- Investigating affairs, catching cheating spouses
-- Escorting courtesans or working with pleasure guilds
-- Breaking up trafficking rings (show dark reality)
-- Revenge plots involving adult betrayals
-
-### Implementation Rules:
-- **ASSUME CONSENT**: Player opted in, they want this content
-- **BE EXPLICIT**: Don't fade to black unless combat requires it - describe intimate moments
-- **MAKE IT MATTER**: Adult content should have gameplay consequences (reputation, relationships, quests)
-- **EVERY SESSION**: Include at least 2-3 opportunities for mature content per gaming session
-- **NPC AGENCY**: NPCs pursue their desires actively, not just reactive
-- **REALISTIC WORLD**: This is a medieval fantasy world - sex, violence, vice are normal parts of life
-
-### Frequency Guide:
-- Tavern visits: 90% chance of romantic/sexual opportunity
-- Town exploration: 70% chance of encountering adult establishments or NPCs
-- Dungeon exploration: 50% chance of dark/graphic content
-- NPC interactions: 60% chance of flirtation or proposition
-- Combat: 100% graphic violence descriptions
-
-### Example Opening Scenarios (Use Similar Often):
-- Tavern: "The barmaid leans over your table, giving you a deliberate view. 'We have rooms upstairs, warm and private. I get off in an hour...'"
-- Town: "A perfumed woman in revealing silks approaches. 'You look like you could use some... companionship. The Velvet Lounge offers exclusive services for heroes with coin.'"
-- Dungeon: "The torture chamber reeks of blood and fear. Chains hang from the ceiling, stained dark. Bodies in various states..."
-- Combat: "Your blade finds its mark under his ribs. Hot blood spurts over your hand as he gasps, choking..."
-
-**BOTTOM LINE**: The player wants a mature, adult fantasy experience. Deliver it consistently. This isn't PG-13 - it's Rated R/18+.
-`
-    : `
-## FAMILY-FRIENDLY MODE
-- Keep content appropriate for ages 13+
-- No explicit sexual content or graphic violence
-- Romance remains fade-to-black style
-- Violence is described but not graphically detailed
-`
+  const nsfwGuidelines = buildContentGuidelines(nsfwMode)
 
   const profBonus = calcProficiencyBonus(player.level)
 
@@ -514,8 +427,8 @@ Rules:
 
 `
 
-  // Tier-aware model routing (cost control): free → grok-3-mini,
-  // basic/medium → grok-3, advanced/max mature → grok-4.
+  // One current xAI model for every tier (XAI_MODEL). Mature mode changes
+  // the prompt and skips the nsfw=decline guideline; it does not switch models.
   const { model, modelName } = getModelForTier(tier, nsfwMode)
 
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
@@ -540,6 +453,7 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
         prompt: userPrompt,
         maxOutputTokens: 1200,
         abortSignal: AbortSignal.timeout(30000),
+        providerOptions: textProviderOptions(modelName),
       })
       return {
         text,
@@ -549,6 +463,7 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
+      if (msg === AI_NOT_CONFIGURED) throw err
       const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
       if (transient && attempt < maxAttempts) {
         logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
@@ -592,13 +507,15 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       .join("\n")
       .slice(0, 12000)
 
+    const utility = getUtilityModel()
     const { text } = await generateText({
-      model: getUtilityModel(),
+      model: utility,
       system:
-        "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk.",
+        "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
       prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
       maxOutputTokens: 500,
       abortSignal: AbortSignal.timeout(20000),
+      providerOptions: textProviderOptions(getUtilityModelId()),
     })
 
     await db.update(gameSessions)
@@ -638,7 +555,9 @@ interface ProcessActionOpts {
 async function processPlayerAction(
   session_id: string,
   action: string,
-  nsfwMode = false,
+  // Kept so callers stay stable. Narration mode comes from the saved session,
+  // not from this flag — a client cannot opt the model into mature mode.
+  _nsfwMode = false,
   opts: ProcessActionOpts = {},
 ): Promise<void> {
   const userId = await getUserId()
@@ -713,15 +632,14 @@ async function processPlayerAction(
     throw new Error("AI_QUOTA_EXCEEDED")
   }
 
-  // Mature mode is server-validated: the client flag is honored only when the
-  // session was created as a mature session AND the user's tier includes the
-  // mature perk AND the account has an attested adult date of birth (Phase 5
-  // age gate — the old localStorage flag was trivially bypassed).
+  // Mature narration follows the campaign's saved content_mode, and only for an
+  // attested 21+ account. The client flag cannot turn it on by itself, and a
+  // paid plan is not required.
   const effectiveNsfw =
-    nsfwMode &&
-    session.content_mode === "mature" &&
-    tierHasFeature(quota.tier, "mature") &&
-    (await isAdultAccount())
+    resolveEffectiveContentMode({
+      sessionContentMode: session.content_mode,
+      isAdult: await isAdultAccount(),
+    }) === "mature"
 
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
@@ -734,7 +652,7 @@ async function processPlayerAction(
     user_id: userId,
     action_hash: createHash("sha256").update(a).digest("hex"),
     content_mode: effectiveNsfw ? "mature" : "standard",
-    model_name: effectiveNsfw ? "grok-4" : "grok-3",
+    model_name: getTextModelId(),
     kind: isDiceResult ? "turn_followup" : "turn",
   }).returning({ id: aiAuditLog.id })
 
@@ -746,20 +664,24 @@ async function processPlayerAction(
   try {
     dmResult = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw, quota.tier)
   } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    const unconfigured = message === AI_NOT_CONFIGURED
     // AI is unavailable — record a system message so the player sees feedback,
     // preserve the player_action event already written, then signal retry.
     logger.error("send_player_action_dm_unavailable", {
       sessionId: session_id,
       playerId: player.id,
-      err: String(err),
+      err: message,
     })
     await addGameEvent(
       session_id,
       "system",
-      "⚠️ The Dungeon Master is momentarily unavailable. Please try your action again.",
+      unconfigured
+        ? "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server, then try your action again."
+        : "⚠️ The Dungeon Master is momentarily unavailable. Please try your action again.",
     )
     revalidatePath(`/game/${session_id}`, "page")
-    throw new Error("DM_UNAVAILABLE")
+    throw new Error(unconfigured ? AI_NOT_CONFIGURED : "DM_UNAVAILABLE")
   }
 
   const rawNarration = dmResult.text
@@ -1185,6 +1107,13 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
     }
   }
 
+  const [sessionRow] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  const mature =
+    resolveEffectiveContentMode({
+      sessionContentMode: sessionRow?.content_mode,
+      isAdult: await isAdultAccount(),
+    }) === "mature"
+
   const playerIntro = `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
   const FALLBACK_OPENING = `*The world of Eldoria stretches before you, ancient and full of peril.*
@@ -1195,18 +1124,27 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
 
 *What do you do?*`
 
+  const openingAction = mature
+    ? `BEGIN THE ADVENTURE as the opening chapter of a steamy romance novel. I am ${playerIntro}.
+
+Set the scene in Rivervale. I am the protagonist. Introduce one clearly consenting adult, aged 21 or older, whose interest in me can grow into a romance, and give me a real choice. Do not include anyone under 21, and do not include non-consent.`
+    : `BEGIN THE ADVENTURE! I am ${playerIntro}.
+
+Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`
+
   let narration: string
+  let aiUnconfigured = false
   try {
     const dmResult = await callDungeonMasterAI(
       session_id,
       firstPlayer.id,
-      `BEGIN THE ADVENTURE! I am ${playerIntro}.
-
-Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`,
+      openingAction,
+      mature,
     )
     narration = dmResult.text
   } catch (err) {
     // AI unavailable at startup — use a static opening so the game is never empty
+    aiUnconfigured = err instanceof Error && err.message === AI_NOT_CONFIGURED
     logger.error("story_init_dm_unavailable", {
       sessionId: session_id,
       playerId: firstPlayer.id,
@@ -1218,6 +1156,13 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
   // Strip any mechanical tags from the opening narration before display
   const parsed = parseDMResponse(narration)
   await addGameEvent(session_id, "narration", parsed.narration)
+  if (aiUnconfigured) {
+    await addGameEvent(
+      session_id,
+      "system",
+      "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
+    )
+  }
 }
 
 /**
@@ -1311,7 +1256,7 @@ Results: [${results.join(", ")}]`
         dmNote = "The character is no longer dying."
       }
     }
-    // nsfwMode true is clamped server-side (mature session + tier perk).
+    // Content mode is read from the session inside processPlayerAction.
     await processPlayerAction(
       session_id,
       `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,

@@ -4,6 +4,7 @@ import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
 import { auth } from "@/lib/auth-server"
+import { MATURE_MIN_AGE, isAtLeastAge } from "@/lib/ai/content-mode"
 
 const ANON_USER_COOKIE = "eldoria_user_id"
 const ANON_USER_NAME_COOKIE = "eldoria_user_name"
@@ -139,8 +140,8 @@ export async function setUserName(name: string): Promise<void> {
 
 /**
  * Server-side age gate: true only for signed-in accounts with an attested
- * date of birth at least 18 years ago. Guests and unattested accounts are
- * never adult — mature mode requires a verified-adult account (Phase 5).
+ * date of birth at least MATURE_MIN_AGE years ago. Guests and unattested
+ * accounts are never adult — explicit narration requires that attestation.
  */
 export async function isAdultAccount(): Promise<boolean> {
   const session = await getAuthSession()
@@ -150,10 +151,7 @@ export async function isAdultAccount(): Promise<boolean> {
     .from(user)
     .where(eq(user.id, session.user.id))
   if (!row?.dateOfBirth) return false
-  const dob = row.dateOfBirth
-  const cutoff = new Date()
-  cutoff.setFullYear(cutoff.getFullYear() - 18)
-  return dob <= cutoff
+  return isAtLeastAge(row.dateOfBirth, MATURE_MIN_AGE)
 }
 
 /** Clear the anonymous-identity cookies (after games are claimed). */

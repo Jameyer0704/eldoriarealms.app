@@ -80,8 +80,8 @@ describe("resolveTier", () => {
 })
 
 describe("tierHasFeature", () => {
-  it("free tier has no gated features", () => {
-    expect(tierHasFeature("free", "mature")).toBe(false)
+  it("free tier includes age-gated mature mode but not images or voice", () => {
+    expect(tierHasFeature("free", "mature")).toBe(true)
     expect(tierHasFeature("free", "images")).toBe(false)
     expect(tierHasFeature("free", "tts")).toBe(false)
   })

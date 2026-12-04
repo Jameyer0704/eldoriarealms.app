@@ -63,7 +63,8 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
       const session = await createGameWithEmptyPlayer("Solo Adventure", true)
       router.push(`/game/${session.id}`)
     } catch (error) {
-      console.error("Failed to create single player game:", error)
+      const message = error instanceof Error ? error.message : ""
+      toast.error(message || "Couldn't start the adventure. Check that the database is running.")
       setIsCreating(false)
     }
   }
@@ -77,7 +78,8 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
       const session = await createGameWithEmptyPlayer(newGameName)
       router.push(`/game/${session.id}`)
     } catch (error) {
-      console.error("Failed to create game:", error)
+      const message = error instanceof Error ? error.message : ""
+      toast.error(message || "Couldn't create the game.")
       setIsCreating(false)
     }
   }

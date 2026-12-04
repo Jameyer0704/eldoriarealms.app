@@ -70,7 +70,9 @@ export type TierFeature = "mature" | "images" | "tts"
 const TIER_RANK: Record<Tier, number> = { free: 0, basic: 1, medium: 2, advanced: 3, max: 4 }
 
 const FEATURE_MIN_TIER: Record<TierFeature, Tier> = {
-  mature: "basic", // "Mature content mode" ships with Adventurer
+  // Mature narration is age-gated (attested 21+), not paywalled. Images and
+  // voice stay on paid tiers.
+  mature: "free",
   images: "medium", // "Scene image generation" ships with Hero
   tts: "advanced", // "Voice narration (TTS)" ships with Legend
 }
