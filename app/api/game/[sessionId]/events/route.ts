@@ -52,16 +52,38 @@ export async function GET(
 
   const stream = new ReadableStream({
     async start(controller) {
+      let closed = false
+      const stop = () => {
+        if (closed) return
+        closed = true
+        clearInterval(intervalId)
+        clearInterval(pingInterval)
+        try {
+          controller.close()
+        } catch {
+          // The client already hung up.
+        }
+      }
+      const enqueue = (payload: SseEvent) => {
+        if (closed) return
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`))
+        } catch (error) {
+          logger.warn("sse_enqueue_closed", { sessionId, err: String(error) })
+          stop()
+        }
+      }
+
       // Send initial connection event
-      const connectEvent: SseEvent = {
+      enqueue({
         type: "connected",
         data: { sessionId, playerId: player.id },
         timestamp: Date.now(),
-      }
-      controller.enqueue(encoder.encode(`data: ${JSON.stringify(connectEvent)}\n\n`))
+      })
 
       // Function to check for updates
       const checkForUpdates = async () => {
+        if (closed) return
         try {
           // Get recent game events since last check
           const newEvents = await db.select().from(gameEvents)
@@ -73,7 +95,7 @@ export async function GET(
             .limit(50)
 
           for (const event of newEvents) {
-            const gameEvent: SseEvent = {
+            enqueue({
               type: event.event_type,
               data: {
                 message: event.message,
@@ -82,8 +104,7 @@ export async function GET(
                 ...((event.dice_data as Record<string, unknown>) || {}),
               },
               timestamp: event.created_at.getTime(),
-            }
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify(gameEvent)}\n\n`))
+            })
             lastTimestamp = event.created_at
           }
 
@@ -114,12 +135,11 @@ export async function GET(
             const syncHash = JSON.stringify(syncPayload)
             if (syncHash !== lastSyncHash) {
               lastSyncHash = syncHash
-              const syncEvent: SseEvent = {
+              enqueue({
                 type: "sync",
                 data: syncPayload,
                 timestamp: Date.now(),
-              }
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify(syncEvent)}\n\n`))
+              })
             }
           }
         } catch (error) {
@@ -135,20 +155,15 @@ export async function GET(
 
       // Send ping every 30 seconds to keep connection alive
       pingInterval = setInterval(() => {
-        const pingEvent: SseEvent = {
+        enqueue({
           type: "ping",
           data: null,
           timestamp: Date.now(),
-        }
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(pingEvent)}\n\n`))
+        })
       }, 30000)
 
       // Cleanup on close
-      request.signal.addEventListener("abort", () => {
-        clearInterval(intervalId)
-        clearInterval(pingInterval)
-        controller.close()
-      })
+      request.signal.addEventListener("abort", stop)
     },
     cancel() {
       if (intervalId) clearInterval(intervalId)

@@ -157,9 +157,11 @@ function HowToPlayDialog({ open, onOpenChange }: { open: boolean; onOpenChange: 
 
 interface GameSettingsPanelProps {
   onShowTutorial?: () => void
+  /** When set, the mature switch asks the game board to confirm and save it. */
+  onMatureChange?: (enabled: boolean) => void
 }
 
-export function GameSettingsPanel({ onShowTutorial }: GameSettingsPanelProps) {
+export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettingsPanelProps) {
   const settings = useGameSettings()
   const [rulesOpen, setRulesOpen] = useState(false)
   const [tutorialOpen, setTutorialOpen] = useState(false)
@@ -259,12 +261,15 @@ export function GameSettingsPanel({ onShowTutorial }: GameSettingsPanelProps) {
                 <Switch
                   id="mature"
                   checked={settings.matureMode}
-                  onCheckedChange={settings.setMatureMode}
+                  onCheckedChange={(checked) =>
+                    onMatureChange ? onMatureChange(checked) : settings.setMatureMode(checked)
+                  }
                 />
               </div>
               <p className="text-xs text-muted-foreground ml-7">
-                Enable darker themes, violence, and adult content.
-                <span className="text-amber-500"> Not suitable for minors.</span>
+                Opt-in explicit romance. Off by default. Every character is a consenting adult
+                aged 21 or older — no minors, no non-consent.
+                <span className="text-amber-500"> Requires a signed-in 21+ account.</span>
               </p>
             </div>
 

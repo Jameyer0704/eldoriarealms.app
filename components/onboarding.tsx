@@ -37,7 +37,11 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import { createGameSession, joinGameSession } from "@/app/actions/game-actions"
+import { getAdultStatus } from "@/app/actions/auth-actions"
+import { AgeVerificationModal } from "@/components/game/age-verification-modal"
+import { contentModeErrorMessage, matureRequirementMessage } from "@/lib/ai/content-mode"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
 interface OnboardingProps {
   onComplete: () => void
@@ -174,7 +178,7 @@ Complete quests to earn gold, XP, and legendary items. Your choices have consequ
 **Voice Narration** — Listen to the story with text-to-speech
 **Dynamic World** — NPCs remember you, quests adapt to choices
 
-You can enable "Mature Mode" in settings for darker, more intense storytelling (violence, horror themes).`,
+You can enable "Mature Mode" in settings for an explicit romance. It is off unless you turn it on, asks you to confirm you are 21 or older, and keeps every character a consenting adult.`,
   },
 ]
 
@@ -191,6 +195,31 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
   const [enableVoice, setEnableVoice] = useState(true)
   const [enableImages, setEnableImages] = useState(true)
   const [matureMode, setMatureMode] = useState(false)
+  const [showAgeGate, setShowAgeGate] = useState(false)
+
+  const handleMatureSwitch = (checked: boolean) => {
+    if (!checked) {
+      setMatureMode(false)
+      return
+    }
+    setShowAgeGate(true)
+  }
+
+  const confirmMatureAge = async () => {
+    setShowAgeGate(false)
+    const status = await getAdultStatus()
+    if (!status.signedIn || !status.adult) {
+      setMatureMode(false)
+      toast.error(matureRequirementMessage(status))
+      return
+    }
+    setMatureMode(true)
+  }
+
+  const explainCreateError = (error: unknown) => {
+    const message = error instanceof Error ? error.message : ""
+    toast.error(contentModeErrorMessage(message) ?? "Couldn't start the adventure. If this keeps happening, check DATABASE_URL.")
+  }
 
   const handleDismiss = useCallback(() => {
     if (onSkip) {
@@ -206,7 +235,7 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
     setIsCreating(true)
     try {
       const character = QUICKSTART_CHARACTERS[selectedQuickstart]
-      const session = await createGameSession("Solo Adventure", true)
+      const session = await createGameSession("Solo Adventure", true, matureMode)
       const player = await joinGameSession(
         session.id, 
         character.name, 
@@ -226,7 +255,7 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
       
       router.push(`/game/${session.id}`)
     } catch (error) {
-      console.error("Quickstart failed:", error)
+      explainCreateError(error)
       setIsCreating(false)
     }
   }, [selectedQuickstart, playerName, enableVoice, enableImages, matureMode, router])
@@ -236,7 +265,7 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
     
     setIsCreating(true)
     try {
-      const session = await createGameSession("Solo Adventure", true)
+      const session = await createGameSession("Solo Adventure", true, matureMode)
       const player = await joinGameSession(session.id, playerName, "Fighter", "Human")
       
       if (!player.id) throw new Error("Failed to create player")
@@ -250,7 +279,7 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
       
       router.push(`/game/${session.id}`)
     } catch (error) {
-      console.error("Custom character failed:", error)
+      explainCreateError(error)
       setIsCreating(false)
     }
   }, [playerName, enableVoice, enableImages, matureMode, router])
@@ -502,14 +531,14 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
                   <span className="text-sm">Images</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <Switch checked={matureMode} onCheckedChange={setMatureMode} />
+                  <Switch checked={matureMode} onCheckedChange={handleMatureSwitch} />
                   <AlertTriangle className="size-4 text-muted-foreground" />
                   <span className="text-sm">Mature</span>
                 </label>
               </div>
               {matureMode && (
                 <p className="text-xs text-amber-500">
-                  Mature mode enables darker themes, violence, and adult content.
+                  Mature mode is explicit romance. Every character is a consenting adult aged 21 or older.
                 </p>
               )}
             </div>
@@ -578,6 +607,11 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
             </ScrollArea>
           </DialogContent>
         </Dialog>
+        <AgeVerificationModal
+          open={showAgeGate}
+          onOpenChange={setShowAgeGate}
+          onConfirm={() => void confirmMatureAge()}
+        />
       </div>
     )
   }
@@ -644,7 +678,7 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
                   <span className="text-sm">Images</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <Switch checked={matureMode} onCheckedChange={setMatureMode} />
+                  <Switch checked={matureMode} onCheckedChange={handleMatureSwitch} />
                   <span className="text-sm">Mature</span>
                 </label>
               </div>
@@ -685,6 +719,11 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
             </div>
           </CardContent>
         </Card>
+        <AgeVerificationModal
+          open={showAgeGate}
+          onOpenChange={setShowAgeGate}
+          onConfirm={() => void confirmMatureAge()}
+        />
       </div>
     )
   }

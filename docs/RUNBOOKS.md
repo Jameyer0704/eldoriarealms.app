@@ -52,15 +52,20 @@ failed webhook deliveries.
 
 ## DM is unavailable / AI errors spike
 
-1. `getModelForTier` routes free→`grok-3-mini`, paid→`grok-3`, mature
-   advanced/max→`grok-4`, all via `XAI_API_KEY` (xAI direct — the Vercel AI
-   Gateway is no longer used).
-2. Confirm `XAI_API_KEY` is set and funded. A burst of `dm_unavailable` /
-   `dm_retry` log lines with `rate-limit`/`credit` text means the xAI account
-   is throttled or out of funds.
+1. Text calls use `XAI_MODEL` (default `grok-4.20-0309-non-reasoning`) for every
+   tier, via `XAI_API_KEY`. `grok-3`, `grok-3-mini`, and `grok-4` are no longer
+   the live catalog; retired slugs redirect or fail. Scene images use
+   `XAI_IMAGE_MODEL` (default `grok-imagine-image`).
+2. Confirm `XAI_API_KEY` is set and funded. A missing key is logged as
+   `AI_NOT_CONFIGURED` and shown to the player; it does not crash the server.
+   A burst of `dm_unavailable` / `dm_retry` with `rate-limit`/`credit` text
+   means the xAI account is throttled or out of funds.
 3. The DM retries transient errors twice with backoff; sustained failures fall
    back to a static opening on first turn and surface "Dungeon Master is
    catching their breath" to players.
+4. Standard mode sends xAI's `nsfw: decline` guideline. Mature mode omits it
+   and uses the consenting-adult romance prompt. xAI's acceptable use policy
+   still forbids sexual content involving minors.
 
 ## Quota / cost spike investigation
 

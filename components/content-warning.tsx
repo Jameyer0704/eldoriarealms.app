@@ -8,7 +8,7 @@ const DISMISS_KEY = "eldoria_content_warning_dismissed"
 
 /**
  * Brief, dismissible content-warning notice for the lobby. Eldoria has an
- * optional 18+ Mature Mode, so we surface a clear advisory on entry. Dismissal
+ * optional 21+ Mature Mode, so we surface a clear advisory on entry. Dismissal
  * is remembered in localStorage so returning players aren't nagged. Styled with
  * the grimoire design tokens to match the surrounding lobby.
  */
@@ -44,8 +44,8 @@ export function ContentWarning() {
       <div className="flex-1 min-w-0 text-xs leading-relaxed text-foreground/80">
         <span className="font-display tracking-wide text-amber-300/90">Content advisory.</span>{" "}
         Eldoria is an AI-driven fantasy RPG featuring combat, peril, and dark themes. An optional{" "}
-        <span className="text-amber-300/90">18+ Mature Mode</span> adds graphic violence and adult
-        content and requires age verification. Stories are AI-generated and may be unpredictable.
+        <span className="text-amber-300/90">21+ Mature Mode</span> is opt-in explicit romance
+        between consenting adults and requires age verification. Stories are AI-generated and may be unpredictable.
       </div>
       <Button
         variant="ghost"

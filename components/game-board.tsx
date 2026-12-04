@@ -28,9 +28,8 @@ import {
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { useGameData } from "@/hooks/useGameData"
-import { pauseGameSession, resumeGameSession } from "@/app/actions/game-actions"
+import { pauseGameSession, resumeGameSession, setSessionContentMode } from "@/app/actions/game-actions"
 import { setItemEquipped } from "@/app/actions/inventory-actions"
-import { effectiveArmorClass } from "@/lib/game/inventory"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -39,6 +38,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
+import { contentModeErrorMessage } from "@/lib/ai/content-mode"
+import { toast } from "sonner"
 
 // Game board sub-components (presentational; this container owns all state)
 import {
@@ -331,6 +332,8 @@ export function GameBoard({
           setError("Slow down, adventurer — too many actions in the last minute.")
         } else if (err instanceof Error && err.message === "DM_UNAVAILABLE") {
           setError("The Dungeon Master is catching their breath — tap Send to try again.")
+        } else if (err instanceof Error && err.message === "AI_NOT_CONFIGURED") {
+          setError(contentModeErrorMessage("AI_NOT_CONFIGURED") ?? "AI narration isn't configured.")
         } else {
           setError("Something went wrong. Tap Send to try again.")
         }
@@ -361,21 +364,44 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
-  // Toggle the mature-mode flag, gating on the client-side age prompt the first
-  // time it's enabled (server still enforces the real age check).
+  // The campaign row is the source of truth. localStorage alone used to light
+  // the switch while the model stayed in standard mode.
+  useEffect(() => {
+    setNsfwMode(initialSession.content_mode === "mature")
+  }, [initialSession.content_mode, setNsfwMode])
+
+  const persistMature = useCallback(
+    async (enabled: boolean) => {
+      const result = await setSessionContentMode(initialSession.id, enabled)
+      if (!result.ok) {
+        toast.error(contentModeErrorMessage(result.code) ?? "Couldn't update mature mode.")
+        setNsfwMode(initialSession.content_mode === "mature")
+        return
+      }
+      setNsfwMode(enabled)
+      toast.success(
+        enabled
+          ? "Mature mode is on. The next narration follows it."
+          : "Mature mode is off. The story stays as it was.",
+      )
+    },
+    [initialSession.content_mode, initialSession.id, setNsfwMode],
+  )
+
+  // Toggle the mature-mode flag. Turning it on always asks for a 21+ confirmation;
+  // the server still refuses unless the account's date of birth says so.
   const handleToggleMature = useCallback(() => {
-    if (!nsfwMode && !localStorage.getItem("dnd_age_verified")) {
-      setShowAgeVerification(true)
-    } else {
-      setNsfwMode(!nsfwMode)
+    if (nsfwMode) {
+      void persistMature(false)
+      return
     }
-  }, [nsfwMode, setNsfwMode])
+    setShowAgeVerification(true)
+  }, [nsfwMode, persistMature])
 
   const confirmAgeVerification = useCallback(() => {
-    localStorage.setItem("dnd_age_verified", "true")
-    setNsfwMode(true)
     setShowAgeVerification(false)
-  }, [setNsfwMode])
+    void persistMature(true)
+  }, [persistMature])
 
   // Toggle a desktop tool panel (clicking the active panel closes it).
   const handleSelectPanel = useCallback((panel: RightPanel) => {
@@ -399,7 +425,10 @@ export function GameBoard({
   })()
 
   const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
-  const effectiveAC = effectiveArmorClass(currentPlayer.armor_class, inventory)
+  // armor_class is already the full AC (armor base + shield + Dex, from
+  // startingArmorClass). Equipped armor_bonus values are those base numbers,
+  // not extra bonuses, so adding them again showed AC 36 for chain mail.
+  const effectiveAC = currentPlayer.armor_class
 
   // Append the optimistic echo of the player's own action (cleared once the
   // real event is persisted) so the feed feels instant.
@@ -538,7 +567,7 @@ export function GameBoard({
                     {events.length} events
                   </Badge>
                 )}
-                <GameSettingsPanel />
+                <GameSettingsPanel onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))} />
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
@@ -705,10 +734,9 @@ export function GameBoard({
             playerSpells={playerSpells}
             isWaitingForRoll={isWaitingForRoll}
             nsfwMode={nsfwMode}
-            setNsfwMode={setNsfwMode}
+            onToggleMature={handleToggleMature}
             setRightPanelContent={setRightPanelContent}
             setMobileDrawerOpen={setMobileDrawerOpen}
-            setShowAgeVerification={setShowAgeVerification}
             effectiveAC={effectiveAC}
             onToggleEquip={handleToggleEquip}
           />

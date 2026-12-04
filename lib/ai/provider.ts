@@ -1,88 +1,137 @@
 /**
- * AI Provider Configuration
- * - XAI_API_KEY: used for DM chat, images, and TTS (grok-3, grok-4, grok-vision, grok-audio-tts)
- * - integration_XAI_API_KEY: legacy; kept for compatibility
+ * AI provider configuration.
+ *
+ * Text, images, and speech all go to xAI with XAI_API_KEY.
+ * Default text model is a current non-reasoning Grok (grok-3 / grok-3-mini /
+ * grok-4 were retired or redirected in 2026 and no longer match the API catalog).
+ *
+ * Standard-mode requests send xAI's nsfw=decline guideline so the model stays
+ * non-sexual even if a prompt is jailbroken. Mature mode omits that guideline:
+ * xAI's default policy allows fictional adult sexual content and only offers
+ * a stricter "decline" switch, not an allow switch. See README.
  */
 
 import { createXai } from "@ai-sdk/xai"
+import type { LanguageModel } from "ai"
+import { AI_NOT_CONFIGURED } from "@/lib/ai/content-mode"
 
-// xAI provider instance — lazy; createXai does not throw at import if key is absent
-const xai = createXai({ apiKey: process.env.XAI_API_KEY })
+export const DEFAULT_TEXT_MODEL = "grok-4.20-0309-non-reasoning"
+export const DEFAULT_IMAGE_MODEL = "grok-imagine-image"
 
-// Check if xAI keys are configured
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
 export const hasXAIChatKey = () => !!process.env.integration_XAI_API_KEY
 export const hasXAI = () => hasXAIServices() || hasXAIChatKey()
 
-// Services API key: use XAI_API_KEY for images/TTS
 export const getXAIServicesKey = () => process.env.XAI_API_KEY
 export const getXAIChatKey = () => process.env.integration_XAI_API_KEY
 
-// Standard DM model — grok-3 via xAI direct.
-export const getModel = (_preferXAI = false) => xai("grok-3")
-
-// Mature/NSFW DM model — grok-4 via xAI direct.
-export const getMatureModel = () => xai("grok-4")
-
-/**
- * Tier-aware model routing (cost control):
- * - free            → grok-3-mini
- * - basic/medium    → grok-3 (mature mode included, still grok-3)
- * - advanced/max    → grok-3 standard, grok-4 in mature mode
- * Returns the model id alongside the instance so audit rows record reality.
- */
-export function getModelForTier(
-  tier: "free" | "basic" | "medium" | "advanced" | "max",
-  mature: boolean,
-): { model: ReturnType<typeof xai>; modelName: string } {
-  if (mature && (tier === "advanced" || tier === "max")) {
-    return { model: xai("grok-4"), modelName: "grok-4" }
-  }
-  if (tier === "free") {
-    return { model: xai("grok-3-mini"), modelName: "grok-3-mini" }
-  }
-  return { model: xai("grok-3"), modelName: "grok-3" }
+export function getTextModelId(): string {
+  const configured = process.env.XAI_MODEL?.trim()
+  return configured || DEFAULT_TEXT_MODEL
 }
 
-// Cheap utility model for summaries / scene-prompt synthesis.
-export const getUtilityModel = () => xai("grok-3-mini")
+export function getUtilityModelId(): string {
+  const configured = process.env.XAI_UTILITY_MODEL?.trim()
+  return configured || getTextModelId()
+}
 
-// Model IDs for reference
+export function getImageModelId(): string {
+  const configured = process.env.XAI_IMAGE_MODEL?.trim()
+  return configured || DEFAULT_IMAGE_MODEL
+}
+
+export function assertAiConfigured(): void {
+  if (!process.env.XAI_API_KEY) {
+    throw new Error(AI_NOT_CONFIGURED)
+  }
+}
+
+/**
+ * Inject xAI's stricter NSFW guideline into a chat-completions JSON body.
+ * Mature mode passes declineNsfw=false so the body is unchanged and Grok
+ * keeps its default (adult fictional content allowed; minors still forbidden
+ * by xAI's acceptable use policy).
+ */
+export function applyContentGuidelines(body: string, declineNsfw: boolean): string {
+  if (!declineNsfw) return body
+  try {
+    const parsed = JSON.parse(body) as { guidelines?: unknown }
+    const existing = Array.isArray(parsed.guidelines) ? parsed.guidelines : []
+    parsed.guidelines = [
+      ...existing.filter((entry) => {
+        if (!entry || typeof entry !== "object") return true
+        return (entry as { category?: string }).category !== "nsfw"
+      }),
+      { type: "policy", category: "nsfw", behavior: "decline" },
+    ]
+    return JSON.stringify(parsed)
+  } catch {
+    return body
+  }
+}
+
+function createChatModel(modelId: string, declineNsfw: boolean): LanguageModel {
+  assertAiConfigured()
+  const xai = createXai({
+    apiKey: process.env.XAI_API_KEY,
+    fetch: async (input, init) => {
+      if (declineNsfw && init?.body && typeof init.body === "string") {
+        init = { ...init, body: applyContentGuidelines(init.body, true) }
+      }
+      return fetch(input, init)
+    },
+  })
+  return xai(modelId)
+}
+
+/** Low reasoning for models that think by default, so narration isn't eaten by hidden tokens. */
+export function textProviderOptions(modelName: string): { xai: { reasoningEffort: "low" } } | undefined {
+  if (modelName.includes("non-reasoning")) return undefined
+  return { xai: { reasoningEffort: "low" } }
+}
+
+export const getModel = (_preferXAI = false) => createChatModel(getTextModelId(), true)
+
+export const getMatureModel = () => createChatModel(getTextModelId(), false)
+
+/**
+ * One current text model for every tier. Cost is controlled by the monthly
+ * turn quota, not by retired model slugs. Mature mode uses the same model
+ * and simply does not send the nsfw=decline guideline.
+ */
+export function getModelForTier(
+  _tier: "free" | "basic" | "medium" | "advanced" | "max",
+  mature: boolean,
+): { model: LanguageModel; modelName: string } {
+  const modelName = getTextModelId()
+  return { model: createChatModel(modelName, !mature), modelName }
+}
+
+export const getUtilityModel = () => createChatModel(getUtilityModelId(), false)
+
 export const MODELS = {
-  // xAI models
-  XAI_GROK_4: "grok-4",
-  XAI_GROK_4_VISION: "grok-4-vision", // For image understanding
-  
-  // Vercel AI Gateway models (fallback)
-  GATEWAY_GPT4_MINI: "openai/gpt-4.1-mini",
-  GATEWAY_GPT4: "openai/gpt-4.1",
-  GATEWAY_CLAUDE: "anthropic/claude-sonnet-4",
+  XAI_TEXT: DEFAULT_TEXT_MODEL,
+  XAI_IMAGE: DEFAULT_IMAGE_MODEL,
 } as const
 
-// xAI API endpoints (per docs.x.ai)
 export const XAI_ENDPOINTS = {
   CHAT: "https://api.x.ai/v1/chat/completions",
   IMAGES: "https://api.x.ai/v1/images/generations",
-  TTS: "https://api.x.ai/v1/tts", // NOT /audio/speech
+  TTS: "https://api.x.ai/v1/tts",
 } as const
 
-// xAI model names (per docs.x.ai)
 export const XAI_MODELS = {
-  IMAGE: "grok-imagine-image-quality", // NOT grok-vision
-  // TTS doesn't use a model parameter, uses voice_id instead
+  IMAGE: DEFAULT_IMAGE_MODEL,
 } as const
 
-// xAI TTS voices
 export const XAI_TTS_VOICES = {
-  EVE: "eve",    // Energetic, upbeat (default)
-  ARA: "ara",    // Warm, friendly
-  REX: "rex",    // Confident, clear (professional)
-  SAL: "sal",    // Smooth, balanced
-  LEO: "leo",    // Authoritative, strong
+  EVE: "eve",
+  ARA: "ara",
+  REX: "rex",
+  SAL: "sal",
+  LEO: "leo",
 } as const
 
-// note: unused
-// Helper to make direct xAI API calls with fallback
 export async function callXAIWithFallback<T>(
   xaiCall: () => Promise<T>,
   fallbackCall: () => Promise<T>,
@@ -95,7 +144,7 @@ export async function callXAIWithFallback<T>(
       console.warn("[AI] xAI call failed, using fallback:", error)
     }
   }
-  
+
   const result = await fallbackCall()
   return { result, usedFallback: true }
 }

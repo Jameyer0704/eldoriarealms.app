@@ -2,8 +2,9 @@
 
 import { db } from "@/lib/db/index"
 import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
-import { getUserId, requireAuth } from "@/lib/auth"
-import { eq, and, desc, sql } from "drizzle-orm"
+import { getUserId, requireAuth, getAuthSession, isAdultAccount } from "@/lib/auth"
+import { MATURE_AGE_REQUIRED, MATURE_SIGN_IN_REQUIRED } from "@/lib/ai/content-mode"
+import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { randomUUID } from "crypto"
 import { z } from "zod"
@@ -41,6 +42,13 @@ const joinSessionSchema = z.object({
 export type GameSession = typeof gameSessions.$inferSelect
 export type Player = typeof players.$inferSelect
 
+/** Mature campaigns require a signed-in account with an attested 21+ birthday. */
+async function assertMatureAllowed(): Promise<void> {
+  const authSession = await getAuthSession()
+  if (!authSession?.user?.id) throw new Error(MATURE_SIGN_IN_REQUIRED)
+  if (!(await isAdultAccount())) throw new Error(MATURE_AGE_REQUIRED)
+}
+
 // Create a new game session
 export async function createGameSession(
   sessionName: string,
@@ -49,6 +57,7 @@ export async function createGameSession(
 ): Promise<GameSession> {
   const input = createSessionSchema.parse({ sessionName, isSinglePlayer, matureMode })
   const userId = await getUserId()
+  if (input.matureMode) await assertMatureAllowed()
 
   const sessionId = randomUUID()
   
@@ -75,6 +84,7 @@ export async function createGameWithEmptyPlayer(
 ): Promise<GameSession> {
   const input = createGameWithEmptyPlayerSchema.parse({ sessionName, isSinglePlayer, matureMode })
   const userId = await getUserId()
+  if (input.matureMode) await assertMatureAllowed()
 
   const sessionId = randomUUID()
 
@@ -108,6 +118,35 @@ export async function createGameWithEmptyPlayer(
   return session
 }
 
+/**
+ * Persist the campaign's content mode. Only the host can change it, and turning
+ * mature mode on requires an attested 21+ account. Returns a code instead of
+ * throwing so the client can show the reason (server-action errors are redacted).
+ */
+export async function setSessionContentMode(
+  sessionId: string,
+  mature: boolean,
+): Promise<{ ok: true } | { ok: false; code: string }> {
+  const userId = await getUserId()
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
+  if (!session) return { ok: false, code: "NOT_FOUND" }
+  if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
+
+  if (mature) {
+    const authSession = await getAuthSession()
+    if (!authSession?.user?.id) return { ok: false, code: MATURE_SIGN_IN_REQUIRED }
+    if (!(await isAdultAccount())) return { ok: false, code: MATURE_AGE_REQUIRED }
+  }
+
+  await db
+    .update(gameSessions)
+    .set({ content_mode: mature ? "mature" : "standard", updated_at: new Date() })
+    .where(eq(gameSessions.id, sessionId))
+
+  revalidatePath(`/game/${sessionId}`)
+  return { ok: true }
+}
+
 // Get user's game sessions (sessions they own or are a player in)
 // Returns all sessions (owned + joined, deduped) sorted by updated_at desc,
 // falling back to created_at when updated_at is null.
@@ -129,7 +168,7 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
   let joinedSessions: GameSession[] = []
   if (playerSessionIds.length > 0) {
     const allJoinedSessions = await db.select().from(gameSessions)
-      .where(sql`${gameSessions.id} = ANY(${playerSessionIds})`)
+      .where(inArray(gameSessions.id, playerSessionIds))
 
     // Filter out ones we already own
     const ownedIds = new Set(ownedSessions.map(s => s.id))

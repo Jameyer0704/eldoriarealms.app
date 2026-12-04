@@ -400,15 +400,15 @@ export function AccountClient({
           <p className="text-sm text-muted-foreground">
             Date of birth on file —{" "}
             {adult ? (
-              <span className="text-accent">mature content available on eligible plans</span>
+              <span className="text-accent">mature content available</span>
             ) : (
-              <span>mature content locked (18+)</span>
+              <span>mature content locked (21+)</span>
             )}
           </p>
         ) : (
           <form onSubmit={handleSetDob} className="space-y-3 pt-1">
             <p className="text-xs text-muted-foreground">
-              Mature content requires an attested date of birth (18+). This can only be set once.
+              Mature content requires an attested date of birth showing you are 21 or older. This can only be set once.
             </p>
             <div className="flex gap-2 items-end">
               <div className="space-y-1.5 flex-1">

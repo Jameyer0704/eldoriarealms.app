@@ -1,6 +1,5 @@
 import { generateText } from "ai"
-import { createXai } from "@ai-sdk/xai"
-import { getXAIServicesKey, XAI_ENDPOINTS, XAI_MODELS } from "@/lib/ai/provider"
+import { getImageModelId, getModelForTier, getXAIServicesKey, textProviderOptions, XAI_ENDPOINTS } from "@/lib/ai/provider"
 import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
@@ -26,7 +25,7 @@ interface ImageGenerationResponse {
 /**
  * Generate a scene image using xAI Grok Imagine (direct xAI API, no gateway).
  * Gated: Hero (medium) tier and up; counts against monthly AI quota window;
- * rate-limited per user. matureMode requires the mature perk, not just a flag.
+ * rate-limited per user. Scene art stays non-sexual; narration is what mature mode changes.
  */
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
@@ -71,10 +70,10 @@ export async function POST(req: Request) {
       )
     }
 
-    // Mature imagery is gated the same way as the DM: tier perk AND an attested
-    // adult account (server-side age gate), not just the client flag.
-    const effectiveMature =
-      matureMode && tierHasFeature(quota.tier, "mature") && (await isAdultAccount())
+    // Scene art stays non-sexual even in mature campaigns. Mature mode only
+    // changes narration. An attested adult is still required before the prompt
+    // is allowed to lean romantic.
+    const effectiveMature = matureMode && (await isAdultAccount())
 
     const xaiServicesKey = getXAIServicesKey()
 
@@ -83,21 +82,24 @@ export async function POST(req: Request) {
       return Response.json({ error: "Image generation not configured - please set XAI_API_KEY" }, { status: 503 })
     }
 
-    // Build an xAI model instance directly (no Vercel AI Gateway)
-    const xai = createXai({ apiKey: xaiServicesKey })
+    // Prompt synthesis uses the same text model as the DM. Missing key already
+    // returned 503 above.
+    const { model, modelName } = getModelForTier(quota.tier, false)
+    const imageModel = getImageModelId()
 
     // Generate an optimized image prompt from the narration
     const { text: imagePrompt } = await generateText({
-      model: xai("grok-3-mini"),
+      model,
       system: `You are an art director for a dark fantasy RPG game.
 Convert the given story narration into a concise image generation prompt (max 100 words).
 Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
 Style: "epic dark fantasy digital painting, detailed, dramatic lighting, painterly style, concept art quality"
-${effectiveMature ? "This is for mature audiences. Include appropriate dark/violent themes if relevant to the scene." : "Keep content suitable for general audiences."}
+${effectiveMature ? "A romantic mood is allowed: candlelight, longing glances, elegant clothing. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
 Do NOT include text, UI elements, or player stats. Only describe the visual scene.`,
       prompt: `Location: ${location || "Eldoria"}\nCharacter Class: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`,
       maxOutputTokens: 150,
       abortSignal: AbortSignal.timeout(20000),
+      providerOptions: textProviderOptions(modelName),
     })
 
     // Generate image via xAI Grok Imagine (XAI_API_KEY, direct API — no gateway)
@@ -109,7 +111,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
           Authorization: `Bearer ${xaiServicesKey}`,
         },
         body: JSON.stringify({
-          model: XAI_MODELS.IMAGE, // "grok-imagine-image-quality"
+          model: imageModel,
           prompt: `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`,
           n: 1,
           aspect_ratio: "1:1",
@@ -125,7 +127,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
             userId,
             kind: "image",
             sessionId,
-            modelName: XAI_MODELS.IMAGE,
+            modelName: imageModel,
             contentMode: effectiveMature ? "mature" : "standard",
           })
           return Response.json({
