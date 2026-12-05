@@ -1,8 +1,15 @@
 import { generateText } from "ai"
-import { getImageModelId, getModelForTier, getXAIServicesKey, textProviderOptions, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import {
+  getImageModelId,
+  getModelForTier,
+  getXAIServicesKey,
+  textProviderOptions,
+  XAI_ENDPOINTS,
+} from "@/lib/ai/provider"
 import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
-import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
+import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
+import { QUOTA_UNIT_COST } from "@/lib/billing/quota-math"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
@@ -24,7 +31,7 @@ interface ImageGenerationResponse {
 
 /**
  * Generate a scene image using xAI Grok Imagine (direct xAI API, no gateway).
- * Gated: Hero (medium) tier and up; counts against monthly AI quota window;
+ * Gated: Hero (medium) tier and up; each image spends 2 quota units;
  * rate-limited per user. Scene art stays non-sexual; narration is what mature mode changes.
  */
 export async function POST(req: Request) {
@@ -32,8 +39,13 @@ export async function POST(req: Request) {
   if (crossOrigin) return crossOrigin
 
   try {
-    const { narration, location, characterClass, matureMode = false, sessionId }: ImageGenerationRequest =
-      await req.json()
+    const {
+      narration,
+      location,
+      characterClass,
+      matureMode = false,
+      sessionId,
+    }: ImageGenerationRequest = await req.json()
 
     if (!narration) {
       return Response.json({ error: "No narration provided" }, { status: 400 })
@@ -43,10 +55,13 @@ export async function POST(req: Request) {
 
     let quota
     try {
-      quota = await checkAiQuota(userId)
+      quota = await checkAiQuota(userId, { cost: QUOTA_UNIT_COST.image })
     } catch {
       // Fail closed: metering outage must not hand out free image compute.
-      return Response.json({ error: "Usage metering unavailable — try again shortly" }, { status: 503 })
+      return Response.json(
+        { error: "Usage metering unavailable — try again shortly" },
+        { status: 503 },
+      )
     }
 
     if (!tierHasFeature(quota.tier, "images")) {
@@ -57,7 +72,7 @@ export async function POST(req: Request) {
     }
     if (!quota.allowed) {
       return Response.json(
-        { error: "Monthly AI quota exhausted", code: "AI_QUOTA_EXCEEDED" },
+        { error: "AI turn allowance exhausted", code: "AI_QUOTA_EXCEEDED" },
         { status: 429 },
       )
     }
@@ -79,7 +94,20 @@ export async function POST(req: Request) {
 
     if (!xaiServicesKey) {
       logger.warn("image_xai_key_missing", {})
-      return Response.json({ error: "Image generation not configured - please set XAI_API_KEY" }, { status: 503 })
+      return Response.json(
+        { error: "Image generation not configured - please set XAI_API_KEY" },
+        { status: 503 },
+      )
+    }
+
+    if (quota.creditSpend > 0) {
+      const paid = await spendCredits(userId, quota.creditSpend)
+      if (!paid) {
+        return Response.json(
+          { error: "AI turn allowance exhausted", code: "AI_QUOTA_EXCEEDED" },
+          { status: 429 },
+        )
+      }
     }
 
     // Prompt synthesis uses the same text model as the DM. Missing key already
@@ -87,20 +115,28 @@ export async function POST(req: Request) {
     const { model, modelName } = getModelForTier(quota.tier, false)
     const imageModel = getImageModelId()
 
-    // Generate an optimized image prompt from the narration
-    const { text: imagePrompt } = await generateText({
-      model,
-      system: `You are an art director for a dark fantasy RPG game.
+    // Generate an optimized image prompt from the narration. A failure here
+    // delivered nothing, so banked turns go back.
+    let imagePrompt: string
+    try {
+      const promptResult = await generateText({
+        model,
+        system: `You are an art director for a dark fantasy RPG game.
 Convert the given story narration into a concise image generation prompt (max 100 words).
 Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
 Style: "epic dark fantasy digital painting, detailed, dramatic lighting, painterly style, concept art quality"
 ${effectiveMature ? "A romantic mood is allowed: candlelight, longing glances, elegant clothing. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
 Do NOT include text, UI elements, or player stats. Only describe the visual scene.`,
-      prompt: `Location: ${location || "Eldoria"}\nCharacter Class: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`,
-      maxOutputTokens: 150,
-      abortSignal: AbortSignal.timeout(20000),
-      providerOptions: textProviderOptions(modelName),
-    })
+        prompt: `Location: ${location || "Eldoria"}\nCharacter Class: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`,
+        maxOutputTokens: 150,
+        abortSignal: AbortSignal.timeout(20000),
+        providerOptions: textProviderOptions(modelName),
+      })
+      imagePrompt = promptResult.text
+    } catch (promptErr) {
+      await refundCredits(userId, quota.creditSpend)
+      throw promptErr
+    }
 
     // Generate image via xAI Grok Imagine (XAI_API_KEY, direct API — no gateway)
     try {
@@ -145,7 +181,8 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       logger.warn("image_xai_error", { err: String(xaiError) })
     }
 
-    // xAI image call failed — return graceful no-image response
+    // xAI image call failed — return the banked turns and a graceful no-image response
+    await refundCredits(userId, quota.creditSpend)
     return Response.json({ error: "Image generation unavailable" }, { status: 503 })
   } catch (error) {
     logger.error("image_generation_error", { err: String(error) })

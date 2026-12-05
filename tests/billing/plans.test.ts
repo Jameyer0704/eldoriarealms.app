@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   PLANS,
+  TURN_PACK,
   FREE_TIER_AI_TURNS,
   getPlan,
   aiTurnLimit,
@@ -8,34 +9,66 @@ import {
   resolveTier,
   tierHasFeature,
 } from "@/lib/billing/plans"
+import { allowanceStaysAboveCost } from "@/lib/billing/cost"
+import { stripePriceId, turnPackPriceId } from "@/lib/billing/stripe-prices"
 
 describe("billing plans", () => {
-  it("defines exactly the four required tiers at the agreed prices", () => {
-    expect(PLANS.map((p) => [p.id, p.priceUsd])).toEqual([
-      ["basic", 9],
-      ["medium", 20],
-      ["advanced", 30],
-      ["max", 100],
+  it("defines four capped tiers at the default prices", () => {
+    expect(PLANS.map((p) => [p.id, p.priceUsd, p.aiTurnsPerMonth])).toEqual([
+      ["basic", 15, 400],
+      ["medium", 29, 900],
+      ["advanced", 49, 1500],
+      ["max", 99, 3000],
     ])
   })
 
-  it("quotas increase with price; max is unlimited", () => {
+  it("quotas increase with price and every plan is capped", () => {
     const limits = PLANS.map((p) => p.aiTurnsPerMonth)
-    expect(limits[3]).toBeNull()
-    const finite = limits.slice(0, 3) as number[]
-    expect([...finite].sort((a, b) => a - b)).toEqual(finite)
-    expect(finite[0]).toBeGreaterThan(FREE_TIER_AI_TURNS)
+    expect(limits.every((n) => Number.isFinite(n) && n > 0)).toBe(true)
+    expect([...limits].sort((a, b) => a - b)).toEqual(limits)
+    expect(limits[0]).toBeGreaterThan(FREE_TIER_AI_TURNS)
+  })
+
+  it("stays above estimated xAI cost even if the buyer uses the whole allowance", () => {
+    for (const plan of PLANS) {
+      expect(allowanceStaysAboveCost(plan.priceUsd, plan.aiTurnsPerMonth)).toBe(true)
+    }
+    expect(allowanceStaysAboveCost(TURN_PACK.priceUsd, TURN_PACK.turns)).toBe(true)
+  })
+
+  it("does not advertise mature mode as something you pay for", () => {
+    const text = [
+      ...PLANS.flatMap((p) => [p.name, p.blurb, ...p.perks]),
+      TURN_PACK.name,
+      TURN_PACK.blurb,
+    ].join("\n")
+    expect(text).not.toMatch(/mature|nsfw|explicit|erotic|adult content/i)
   })
 
   it("getPlan finds tiers by id and rejects unknowns", () => {
-    expect(getPlan("medium")?.priceUsd).toBe(20)
+    expect(getPlan("medium")?.priceUsd).toBe(29)
     expect(getPlan("platinum")).toBeUndefined()
   })
 
   it("aiTurnLimit maps tiers to limits", () => {
     expect(aiTurnLimit("free")).toBe(FREE_TIER_AI_TURNS)
-    expect(aiTurnLimit("basic")).toBe(500)
-    expect(aiTurnLimit("max")).toBe(Number.POSITIVE_INFINITY)
+    expect(aiTurnLimit("basic")).toBe(400)
+    expect(aiTurnLimit("max")).toBe(3000)
+  })
+
+  it("does not fall back to a baked-in Stripe price id", () => {
+    const previous = process.env.STRIPE_PRICE_BASIC
+    const previousPack = process.env.STRIPE_PRICE_TURN_PACK
+    delete process.env.STRIPE_PRICE_BASIC
+    delete process.env.STRIPE_PRICE_TURN_PACK
+    expect(stripePriceId("basic")).toBe("")
+    expect(turnPackPriceId()).toBe("")
+    process.env.STRIPE_PRICE_BASIC = "price_test_basic"
+    expect(stripePriceId("basic")).toBe("price_test_basic")
+    if (previous === undefined) delete process.env.STRIPE_PRICE_BASIC
+    else process.env.STRIPE_PRICE_BASIC = previous
+    if (previousPack === undefined) delete process.env.STRIPE_PRICE_TURN_PACK
+    else process.env.STRIPE_PRICE_TURN_PACK = previousPack
   })
 })
 

@@ -424,9 +424,9 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
         <div className="text-center pt-4 pb-6 space-y-2">
           <div className="divider-ornate w-24 mx-auto opacity-60" />
           <p className="text-xs text-muted-foreground">
-            Play free as a guest, or{" "}
+            Play free as a guest — a handful of AI turns each day — or{" "}
             <a href="/signup" className="text-primary hover:underline">create an account</a>
-            {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">View plans</a>
+            {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">Upgrade</a>
           </p>
         </div>
       </div>

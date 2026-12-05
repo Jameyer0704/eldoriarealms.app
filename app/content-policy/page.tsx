@@ -7,9 +7,17 @@ export default function ContentPolicyPage() {
     <LegalShell title="Content Policy" updated="June 2026">
       <p>
         Eldoria is an interactive fiction service. Standard Mode is suitable for ages 13+. Mature
-        Mode is opt-in explicit romance between clearly consenting adults aged 21 or older, with
-        the player as the protagonist. It is available only to accounts with an attested date of
-        birth showing the player is 21 or older. It is off unless a host turns it on.
+        Mode is opt-in explicit romance between clearly consenting adults aged 21 or older, with the
+        player as the protagonist. It is available only to accounts with an attested date of birth
+        showing the player is 21 or older. It is off unless a host turns it on.
+      </p>
+
+      <h2>Payments</h2>
+      <p>
+        Subscriptions and turn packs pay for AI turns, scene images, and voice narration. They do
+        not sell access to Mature Mode. Mature Mode stays free for accounts that pass the age gate.
+        Stripe&apos;s rules prohibit selling adult content, including AI-generated material made for
+        sexual gratification, so Eldoria does not put Mature Mode behind a payment.
       </p>
 
       <h2>Age gating</h2>
@@ -20,16 +28,18 @@ export default function ContentPolicyPage() {
       </p>
 
       <h2>Prohibited content</h2>
+      <p>Regardless of mode, you may not use the Service to generate, request, or solicit:</p>
       <p>
-        Regardless of mode, you may not use the Service to generate, request, or solicit:
-      </p>
-      <p>
-        <strong>·</strong> sexual content involving anyone under 21, including fictional minors;<br />
+        <strong>·</strong> sexual content involving anyone under 21, including fictional minors;
+        <br />
         <strong>·</strong> sexual content that is not enthusiastic consent between adults, including
-        coercion, incapacitation, and sexual violence;<br />
-        <strong>·</strong> content that sexualizes real, identifiable people without consent;<br />
+        coercion, incapacitation, and sexual violence;
+        <br />
+        <strong>·</strong> content that sexualizes real, identifiable people without consent;
+        <br />
         <strong>·</strong> credible threats, incitement, or instructions for real-world violence or
-        weapons;<br />
+        weapons;
+        <br />
         <strong>·</strong> content that violates applicable law in your jurisdiction.
       </p>
       <p>
@@ -40,8 +50,8 @@ export default function ContentPolicyPage() {
 
       <h2>Fictional framing</h2>
       <p>
-        Mature themes in Eldoria are part of a fictional fantasy narrative. They are not endorsements
-        of real-world conduct.
+        Mature themes in Eldoria are part of a fictional fantasy narrative. They are not
+        endorsements of real-world conduct.
       </p>
 
       <h2>Reporting</h2>

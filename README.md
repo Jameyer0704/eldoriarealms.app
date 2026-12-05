@@ -52,10 +52,27 @@ Billing (required once subscriptions are live — the app refuses to boot with a
 Stripe key but no webhook secret):
 
 ```bash
-STRIPE_SECRET_KEY="rk_live_... | sk_..."
-STRIPE_WEBHOOK_SECRET="whsec_..."      # from scripts/create-stripe-webhook.mjs
-# Optional price-id overrides: STRIPE_PRICE_BASIC / _MEDIUM / _ADVANCED / _MAX
+STRIPE_SECRET_KEY="rk_test_... | sk_test_..."   # test locally; a restricted key (rk_) is safer than sk_
+STRIPE_WEBHOOK_SECRET="whsec_..."      # `stripe listen` locally, or the Dashboard endpoint in production
+# Required before Checkout buttons work. No price id is baked into the code.
+# STRIPE_PRICE_BASIC=price_...
+# STRIPE_PRICE_MEDIUM=price_...
+# STRIPE_PRICE_ADVANCED=price_...
+# STRIPE_PRICE_MAX=price_...
+# STRIPE_PRICE_TURN_PACK=price_...
+# Optional display overrides (defaults in lib/billing/catalog.json):
+# FREE_DAILY_AI_TURNS=12
+# PLAN_BASIC_USD=15  PLAN_BASIC_TURNS=400
+# PLAN_MEDIUM_USD=29 PLAN_MEDIUM_TURNS=900
+# PLAN_ADVANCED_USD=49 PLAN_ADVANCED_TURNS=1500
+# PLAN_MAX_USD=99 PLAN_MAX_TURNS=3000
+# TURN_PACK_USD=5 TURN_PACK_TURNS=40
 ```
+
+`npm run stripe:products` creates test-mode products only. It refuses a live key.
+The displayed dollar amount and the Stripe Price are separate: change both together,
+or customers will see one price and be charged another. Mature Mode is not a paid
+feature. Subscriptions sell AI turns, scene images, and voice.
 
 Optional / staged:
 
@@ -113,7 +130,7 @@ The CI runs lint + typecheck + coverage (with ratcheted thresholds) + build on e
 - **Dice & Anti-cheat**: Server-authoritative only (crypto RNG in `lib/game/dice.ts` and `resolvePendingRoll`). Client-supplied `[DICE ROLL RESULT]` tags are rejected.
 - **Game Engine**: `app/actions/game-engine-actions.ts` + `lib/game/response-parser.ts` for structured `[ITEM_GAINED]`, `[GOLD_GAINED]`, `[DAMAGE]`, death saves, etc.
 - **Combat & Rules**: Full D&D 5e-inspired systems in `lib/game/combat.ts`, `lib/game/skills.ts`, `lib/game/spell-slots.ts`, monsters, conditions.
-- **Billing/Quota**: `lib/billing/quota.ts` + Stripe via Better Auth. AI turns metered; tiers control image/TTS access.
+- **Billing/Quota**: `lib/billing/quota.ts` + Stripe via Better Auth. Free accounts get a daily turn allowance. Paid plans get a monthly allowance. Images and voice spend 2 units each. One-time turn packs bank extra units. Mature mode is age-gated and not sold.
 - **Session Recovery**: `lib/storage.ts` + resume cards in the lobby. Works across refresh/close.
 - **Frontend**: Mobile-first (bottom nav + drawers on small screens), fantasy typography (Cinzel + Crimson Text), decomposed `GameBoard` + HUD components.
 - **Auth**: Better Auth (email + guest tokenized links today).

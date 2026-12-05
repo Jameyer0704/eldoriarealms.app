@@ -1,0 +1,59 @@
+{
+  "freeDailyTurns": 12,
+  "turnPack": {
+    "name": "Torchlight pack",
+    "turns": 40,
+    "priceUsd": 5,
+    "blurb": "Forty extra turns for the night the story will not stop. They never expire, and they are used only after today's or this month's included turns run out."
+  },
+  "plans": [
+    {
+      "id": "basic",
+      "name": "Adventurer",
+      "priceUsd": 15,
+      "aiTurnsPerMonth": 400,
+      "blurb": "For the nights you do not want to stop",
+      "perks": [
+        "400 AI turns / month",
+        "Spend them in one sitting or across the month",
+        "Solo and multiplayer games"
+      ]
+    },
+    {
+      "id": "medium",
+      "name": "Hero",
+      "priceUsd": 29,
+      "aiTurnsPerMonth": 900,
+      "blurb": "For campaigns with scene art",
+      "perks": [
+        "900 AI turns / month",
+        "Scene images (each uses 2 turns)",
+        "Everything in Adventurer"
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Legend",
+      "priceUsd": 49,
+      "aiTurnsPerMonth": 1500,
+      "blurb": "For parties who want a voice",
+      "perks": [
+        "1,500 AI turns / month",
+        "Voice narration (each use spends 2 turns)",
+        "Everything in Hero"
+      ]
+    },
+    {
+      "id": "max",
+      "name": "Demigod",
+      "priceUsd": 99,
+      "aiTurnsPerMonth": 3000,
+      "blurb": "The highest turn cap",
+      "perks": [
+        "3,000 AI turns / month",
+        "Scene images and voice narration",
+        "Everything in Legend"
+      ]
+    }
+  ]
+}

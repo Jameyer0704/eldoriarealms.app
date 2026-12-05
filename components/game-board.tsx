@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
+import Link from "next/link"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -19,14 +20,15 @@ import {
   Package,
   X,
 } from "lucide-react"
-import {
-  getGameEvents,
-  initializeGameStory,
-} from "@/app/actions/game-engine-actions"
+import { getGameEvents, initializeGameStory } from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { useGameData } from "@/hooks/useGameData"
-import { pauseGameSession, resumeGameSession, setSessionContentMode } from "@/app/actions/game-actions"
+import {
+  pauseGameSession,
+  resumeGameSession,
+  setSessionContentMode,
+} from "@/app/actions/game-actions"
 import { setItemEquipped } from "@/app/actions/inventory-actions"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
@@ -40,6 +42,7 @@ import { contentModeErrorMessage } from "@/lib/ai/content-mode"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import { countNarrations } from "@/lib/ai/visible-stream"
 import { toast } from "sonner"
+import { getMyQuota } from "@/app/actions/billing-actions"
 
 // Game board sub-components (presentational; this container owns all state)
 import {
@@ -82,6 +85,7 @@ export function GameBoard({
   const [playerAction, setPlayerAction] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [quotaPaywall, setQuotaPaywall] = useState<null | "day" | "month">(null)
   const [isInitializing, setIsInitializing] = useState(true)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
@@ -98,7 +102,9 @@ export function GameBoard({
 
   // Mobile drawer state
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
-  const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<
+    "character" | "inventory" | "party" | "tools"
+  >("character")
 
   // Game / interaction state
   const [inCombat, setInCombat] = useState(false)
@@ -176,7 +182,9 @@ export function GameBoard({
     enabled: !isInitializing && !!currentPlayer?.id,
     onEvent: () => loadGameDataRef.current(),
     onSync: (sync) => {
-      setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
+      setCurrentTurnPlayerId(
+        (sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null,
+      )
       loadGameDataRef.current()
     },
   })
@@ -227,7 +235,9 @@ export function GameBoard({
       const levelMatch = lastSystem.message.match(/Level (\d+)/)
       if (levelMatch) {
         const newLevel = Number.parseInt(levelMatch[1])
-        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
+        setLevelUpReward(
+          generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"),
+        )
       }
     }
   }, [events, currentPlayer.character_class])
@@ -242,7 +252,10 @@ export function GameBoard({
     if (rollReq) {
       const { dice, modifier, purpose, dc } = rollReq
       const rollResultExists = events.some(
-        (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
+        (e) =>
+          e.event_type === "dice_roll" &&
+          e.message.includes(purpose) &&
+          e.created_at > lastNarration.created_at,
       )
       if (!rollResultExists) {
         setPendingDiceRoll({ dice, modifier, purpose, dc })
@@ -282,11 +295,17 @@ export function GameBoard({
     const message = err instanceof Error ? err.message : ""
     if (message === "CHARACTER_DEATH") {
       setError("Your character has died. Returning to lobby...")
-      setTimeout(() => { window.location.href = "/" }, 3000)
+      setTimeout(() => {
+        window.location.href = "/"
+      }, 3000)
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
-      setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
+      setError(null)
+      setQuotaPaywall("day")
+      void getMyQuota()
+        .then((quota) => setQuotaPaywall(quota.window === "month" ? "month" : "day"))
+        .catch(() => setQuotaPaywall("day"))
     } else if (message === "NOT_YOUR_TURN") {
       setError("It's not your turn yet — wait for your party member to finish their action.")
     } else if (message === "RATE_LIMITED") {
@@ -302,36 +321,40 @@ export function GameBoard({
     }
   }
 
-  const streamTurn = useCallback(async (body: { action?: string; roll?: boolean }, restore?: string) => {
-    narrationBaseline.current = countNarrations(events)
-    setIsSending(true)
-    setError(null)
-    setStreamingNarration("")
-    try {
-      const response = await fetch("/api/dm/stream", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: initialSession.id, ...body }),
-      })
-      await readDmStream(
-        response,
-        (text) => setStreamingNarration(text),
-        () => {
-          setIsSending(false)
-          narrationBaseline.current = null
-        },
-      )
-      setOptimisticAction(null)
-      await loadGameData()
-      setStreamingNarration(null)
-    } catch (err) {
-      setOptimisticAction(null)
-      setStreamingNarration(null)
-      applyTurnError(err, restore)
-    } finally {
-      setIsSending(false)
-    }
-  }, [events, initialSession.id, loadGameData])
+  const streamTurn = useCallback(
+    async (body: { action?: string; roll?: boolean }, restore?: string) => {
+      narrationBaseline.current = countNarrations(events)
+      setIsSending(true)
+      setError(null)
+      setQuotaPaywall(null)
+      setStreamingNarration("")
+      try {
+        const response = await fetch("/api/dm/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId: initialSession.id, ...body }),
+        })
+        await readDmStream(
+          response,
+          (text) => setStreamingNarration(text),
+          () => {
+            setIsSending(false)
+            narrationBaseline.current = null
+          },
+        )
+        setOptimisticAction(null)
+        await loadGameData()
+        setStreamingNarration(null)
+      } catch (err) {
+        setOptimisticAction(null)
+        setStreamingNarration(null)
+        applyTurnError(err, restore)
+      } finally {
+        setIsSending(false)
+      }
+    },
+    [events, initialSession.id, loadGameData],
+  )
 
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
@@ -348,7 +371,9 @@ export function GameBoard({
   const handleSendAction = useCallback(
     async (actionText?: string) => {
       if (isWaitingForRoll) {
-        setError("Complete the dice roll first — or tap \"🎲 Auto-Roll & Continue\" in the dice panel.")
+        setError(
+          'Complete the dice roll first — or tap "🎲 Auto-Roll & Continue" in the dice panel.',
+        )
         setRightPanelContent("dice")
         return
       }
@@ -366,14 +391,17 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
-  const handleToggleEquip = useCallback(async (itemId: string, equipped: boolean) => {
-    try {
-      await setItemEquipped(initialSession.id, itemId, equipped)
-      await loadGameData()
-    } catch {
-      setError("Failed to update item equip state")
-    }
-  }, [initialSession.id, loadGameData])
+  const handleToggleEquip = useCallback(
+    async (itemId: string, equipped: boolean) => {
+      try {
+        await setItemEquipped(initialSession.id, itemId, equipped)
+        await loadGameData()
+      } catch {
+        setError("Failed to update item equip state")
+      }
+    },
+    [initialSession.id, loadGameData],
+  )
 
   const handleTravel = (locationName: string) => {
     setCurrentLocation(locationName)
@@ -433,7 +461,7 @@ export function GameBoard({
     if (typeof raw === "string") {
       try {
         const parsed = JSON.parse(raw)
-        return Array.isArray(parsed) ? parsed as string[] : []
+        return Array.isArray(parsed) ? (parsed as string[]) : []
       } catch {
         return []
       }
@@ -549,7 +577,10 @@ export function GameBoard({
               size="sm"
               variant="destructive"
               className="h-7 text-xs shrink-0"
-              onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
+              onClick={() => {
+                setRightPanelContent("dice")
+                setMobileDrawerOpen(false)
+              }}
             >
               Roll Now
             </Button>
@@ -561,12 +592,39 @@ export function GameBoard({
           <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
         )}
 
+        {quotaPaywall && (
+          <div
+            className="mx-3 mt-2 p-3 rounded-lg bg-primary/10 border border-primary/30 flex flex-col sm:flex-row sm:items-center gap-3 shrink-0"
+            role="status"
+          >
+            <p className="text-xs text-foreground flex-1">
+              {quotaPaywall === "month"
+                ? "This month's AI turns are used up. Your story is saved."
+                : "Today's free AI turns are used up. Your story is saved, and free turns return at midnight UTC."}
+            </p>
+            <div className="flex gap-2 shrink-0">
+              <Button asChild size="sm" variant="outline" className="h-8 text-xs btn-rune border-0">
+                <Link href="/pricing#torchlight">Add turns</Link>
+              </Button>
+              <Button asChild size="sm" className="h-8 text-xs btn-ember border-0">
+                <Link href="/pricing#plan-basic">Subscribe</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* ── Error Display ── */}
         {error && (
           <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2 shrink-0">
             <AlertCircle className="size-4 text-destructive shrink-0" />
             <span className="text-xs text-destructive flex-1">{error}</span>
-            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-6 shrink-0" aria-label="Dismiss error">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setError(null)}
+              className="size-6 shrink-0"
+              aria-label="Dismiss error"
+            >
               <X className="size-3" />
             </Button>
           </div>
@@ -584,7 +642,11 @@ export function GameBoard({
                     {events.length} events
                   </Badge>
                 )}
-                <GameSettingsPanel onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))} />
+                <GameSettingsPanel
+                  onMatureChange={(enabled) =>
+                    enabled ? setShowAgeVerification(true) : void persistMature(false)
+                  }
+                />
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
@@ -617,9 +679,13 @@ export function GameBoard({
                   <div className="flex flex-col items-center gap-2 pt-2">
                     <div className="flex items-center gap-2">
                       <Loader2 className="size-4 animate-spin text-primary" />
-                      <p className="font-display text-sm text-primary">The Dungeon Master is setting the stage…</p>
+                      <p className="font-display text-sm text-primary">
+                        The Dungeon Master is setting the stage…
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">Your unique world is being created</p>
+                    <p className="text-xs text-muted-foreground">
+                      Your unique world is being created
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -647,7 +713,12 @@ export function GameBoard({
                   : "border-border bg-muted/40 text-muted-foreground",
               )}
             >
-              <span className={cn("size-1.5 rounded-full", isMyTurn ? "bg-primary animate-pulse" : "bg-muted-foreground/60")} />
+              <span
+                className={cn(
+                  "size-1.5 rounded-full",
+                  isMyTurn ? "bg-primary animate-pulse" : "bg-muted-foreground/60",
+                )}
+              />
               {isMyTurn
                 ? "Your turn — take your action."
                 : `Waiting for ${turnPlayer.character_name || "another adventurer"}…`}
@@ -689,7 +760,11 @@ export function GameBoard({
               className="shrink-0"
               aria-label="Send action"
             >
-              {isSending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+              {isSending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Send className="size-4" />
+              )}
             </Button>
           </div>
         </div>
@@ -772,11 +847,17 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <Sheet
         open={!!rightPanelContent && typeof window !== "undefined" && window.innerWidth < 768}
-        onOpenChange={(open) => { if (!open) setRightPanelContent(null) }}
+        onOpenChange={(open) => {
+          if (!open) setRightPanelContent(null)
+        }}
       >
         <SheetContent side="bottom" className="h-[80dvh] flex flex-col p-0">
           <SheetTitle className="sr-only">
-            {rightPanelContent === "dice" ? "Dice Roller" : rightPanelContent === "map" ? "World Map" : "Spellbook"}
+            {rightPanelContent === "dice"
+              ? "Dice Roller"
+              : rightPanelContent === "map"
+                ? "World Map"
+                : "Spellbook"}
           </SheetTitle>
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
@@ -789,7 +870,13 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="size-7" aria-label="Close panel">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setRightPanelContent(null)}
+              className="size-7"
+              aria-label="Close panel"
+            >
               <X className="size-4" />
             </Button>
           </div>
@@ -846,12 +933,15 @@ function generateLevelUpReward(level: number, characterClass: string): LevelUpRe
   }
 
   if ([4, 8, 12, 16, 19].includes(level)) {
-    reward.features.push("Ability Score Improvement: Choose two ability scores to increase by 1, or one by 2.")
+    reward.features.push(
+      "Ability Score Improvement: Choose two ability scores to increase by 1, or one by 2.",
+    )
   }
 
   switch (characterClass) {
     case "Fighter":
-      if (level === 2) reward.new_abilities.push("Action Surge: Take an additional action once per rest")
+      if (level === 2)
+        reward.new_abilities.push("Action Surge: Take an additional action once per rest")
       if (level === 3) reward.features.push("Choose your Martial Archetype")
       if (level === 5) reward.new_abilities.push("Extra Attack")
       break

@@ -1,9 +1,14 @@
 import "server-only"
-import { eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
-import { billingEvents, subscription, user } from "@/lib/db/schema"
+import { billingEvents, packPurchases, subscription, user } from "@/lib/db/schema"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { logger } from "@/lib/logger"
+import {
+  paymentIntentFromStripeObject,
+  turnPackGrantFromCheckout,
+  type CheckoutSnapshot,
+} from "@/lib/billing/pack"
 
 /**
  * Processor-agnostic billing seam.
@@ -38,46 +43,152 @@ export interface NormalizedBillingEvent {
 }
 
 /**
- * Idempotency: record the event id, returning false if it was already seen.
- * Processors retry deliveries, so every handler must dedup first.
+ * Idempotency: record the event id. A database error throws so the webhook
+ * can return non-200 and Stripe will retry. A duplicate returns "duplicate".
  */
-export async function claimBillingEvent(event: NormalizedBillingEvent): Promise<boolean> {
+export async function claimBillingEvent(
+  event: NormalizedBillingEvent,
+): Promise<"new" | "duplicate"> {
   try {
     const inserted = await db
       .insert(billingEvents)
       .values({ id: event.id, type: event.type, processor: event.processor })
       .onConflictDoNothing()
       .returning({ id: billingEvents.id })
-    return inserted.length > 0
+    return inserted.length > 0 ? "new" : "duplicate"
   } catch (err) {
     logger.error("billing_event_claim_failed", { id: event.id, err: String(err) })
-    // Fail closed: skip processing rather than risk double-applying.
-    return false
+    throw err
   }
 }
 
 /**
- * Processor-agnostic dispatcher for the webhook events the Better Auth Stripe
- * plugin doesn't act on itself. Subscription create/update/cancel are handled
- * by the plugin; here we add dunning on payment failure.
+ * Processor-agnostic dispatcher for webhook events the Better Auth Stripe
+ * plugin doesn't fully act on. Subscription create/update/cancel are synced
+ * by the plugin. Here we add dunning, one-time turn packs, refunds, and
+ * dispute logging.
  */
 export async function handleBillingEvent(
   event: NormalizedBillingEvent,
-  details: { customerEmail?: string | null } = {},
+  details: { customerEmail?: string | null; object?: Record<string, unknown> } = {},
 ): Promise<void> {
-  if (!(await claimBillingEvent(event))) {
+  const claim = await claimBillingEvent(event)
+  if (claim === "duplicate") {
     logger.info("billing_event_duplicate_skipped", { id: event.id, type: event.type })
     return
   }
 
+  try {
+    await dispatchBillingEvent(event, details)
+  } catch (err) {
+    // Release the claim so Stripe's retry is not treated as a duplicate.
+    try {
+      await db.delete(billingEvents).where(eq(billingEvents.id, event.id))
+    } catch (releaseErr) {
+      logger.error("billing_event_release_failed", { id: event.id, err: String(releaseErr) })
+    }
+    throw err
+  }
+}
+
+async function dispatchBillingEvent(
+  event: NormalizedBillingEvent,
+  details: { customerEmail?: string | null; object?: Record<string, unknown> },
+): Promise<void> {
   switch (event.type) {
     case "invoice.payment_failed":
       await sendDunningEmail(event, details.customerEmail)
       break
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded":
+      await grantTurnPackFromCheckout(details.object)
+      break
+    case "charge.refunded":
+    case "charge.dispute.created":
+      await clawbackTurnPack(event, details.object)
+      break
+    case "radar.early_fraud_warning.created":
+      logger.error("stripe_early_fraud_warning", { id: event.id })
+      break
     default:
-      // Other events are recorded for idempotency but need no extra action.
       break
   }
+}
+
+async function grantTurnPackFromCheckout(
+  object: Record<string, unknown> | undefined,
+): Promise<void> {
+  if (!object) return
+  const grant = turnPackGrantFromCheckout(object as CheckoutSnapshot)
+  if (!grant) return
+  if (!grant.paymentIntentId) {
+    logger.warn("turn_pack_missing_payment_intent", { session: grant.checkoutSessionId })
+  }
+
+  await db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(packPurchases)
+      .values({
+        userId: grant.userId,
+        stripeCheckoutSessionId: grant.checkoutSessionId,
+        stripePaymentIntentId: grant.paymentIntentId,
+        turns: grant.turns,
+      })
+      .onConflictDoNothing()
+      .returning({ id: packPurchases.id })
+    if (inserted.length === 0) {
+      logger.info("turn_pack_already_granted", { session: grant.checkoutSessionId })
+      return
+    }
+    await tx
+      .update(user)
+      .set({ turnCredits: sql`${user.turnCredits} + ${grant.turns}` })
+      .where(eq(user.id, grant.userId))
+    logger.info("turn_pack_granted", { userId: grant.userId, turns: grant.turns })
+  })
+}
+
+async function clawbackTurnPack(
+  event: NormalizedBillingEvent,
+  object: Record<string, unknown> | undefined,
+): Promise<void> {
+  const paymentIntentId = paymentIntentFromStripeObject(object)
+  if (!paymentIntentId) {
+    logger.error("billing_risk_event_unmatched", { id: event.id, type: event.type })
+    return
+  }
+
+  await db.transaction(async (tx) => {
+    const [purchase] = await tx
+      .select()
+      .from(packPurchases)
+      .where(
+        and(
+          eq(packPurchases.stripePaymentIntentId, paymentIntentId),
+          eq(packPurchases.refunded, false),
+        ),
+      )
+    if (!purchase) {
+      logger.error("billing_risk_event", {
+        id: event.id,
+        type: event.type,
+        paymentIntentId,
+        pack: false,
+      })
+      return
+    }
+    await tx
+      .update(user)
+      .set({ turnCredits: sql`greatest(${user.turnCredits} - ${purchase.turns}, 0)` })
+      .where(eq(user.id, purchase.userId))
+    await tx.update(packPurchases).set({ refunded: true }).where(eq(packPurchases.id, purchase.id))
+    logger.error("turn_pack_clawed_back", {
+      id: event.id,
+      type: event.type,
+      userId: purchase.userId,
+      turns: purchase.turns,
+    })
+  })
 }
 
 async function sendDunningEmail(
@@ -123,7 +234,9 @@ export const stripeProcessor: BillingProcessor = {
 
 /** Active subscription count by plan (admin/processor-agnostic reporting). */
 export async function subscriptionCountsByPlan(): Promise<Record<string, number>> {
-  const rows = await db.select({ plan: subscription.plan, status: subscription.status }).from(subscription)
+  const rows = await db
+    .select({ plan: subscription.plan, status: subscription.status })
+    .from(subscription)
   const counts: Record<string, number> = {}
   for (const r of rows) {
     if (isActiveStatus(r.status)) counts[r.plan] = (counts[r.plan] ?? 0) + 1

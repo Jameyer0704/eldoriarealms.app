@@ -1,9 +1,10 @@
 "use client"
 
+import Link from "next/link"
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Menu, Swords, DoorOpen, Loader2 } from "lucide-react"
+import { Menu, Swords, DoorOpen, Loader2, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export interface GameHeaderProps {
@@ -75,7 +76,11 @@ export function GameHeader({
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              hpPercent > 50 ? "bg-accent" : hpPercent > 25 ? "bg-primary" : "bg-destructive animate-pulse",
+              hpPercent > 50
+                ? "bg-accent"
+                : hpPercent > 25
+                  ? "bg-primary"
+                  : "bg-destructive animate-pulse",
             )}
             style={{ width: `${Math.max(0, Math.min(100, hpPercent))}%` }}
           />
@@ -93,6 +98,17 @@ export function GameHeader({
         <Badge variant="outline" className="text-[10px] hidden sm:flex max-w-28 truncate">
           Lv {currentPlayer.level} · {currentPlayer.character_class}
         </Badge>
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="h-8 px-2 text-xs text-primary hover:text-primary"
+        >
+          <Link href="/pricing">
+            <Sparkles className="size-3.5 sm:mr-1.5" />
+            <span className="hidden sm:inline">Upgrade</span>
+          </Link>
+        </Button>
         <Button
           variant="ghost"
           size="sm"

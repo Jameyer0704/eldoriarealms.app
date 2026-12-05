@@ -58,6 +58,7 @@ describe("checkAiQuota — quota math against the month window", () => {
     expect(q.tier).toBe("free")
     expect(q.limit).toBe(FREE_TIER_AI_TURNS)
     expect(q.used).toBe(10)
+    expect(q.window).toBe("day")
     expect(q.allowed).toBe(true)
   })
 
@@ -74,25 +75,41 @@ describe("checkAiQuota — quota math against the month window", () => {
     expect((await checkAiQuota("user-1")).allowed).toBe(true)
   })
 
-  it("paid tier uses that tier's higher limit", async () => {
+  it("paid tier uses that tier's higher monthly limit", async () => {
     queueTier([{ plan: "basic", status: "active" }])
-    queueUsed(499)
+    queueUsed(399)
     const q = await checkAiQuota("user-1")
     expect(q.tier).toBe("basic")
-    expect(q.limit).toBe(500)
+    expect(q.limit).toBe(400)
+    expect(q.window).toBe("month")
     expect(q.allowed).toBe(true)
   })
 
-  it("unlimited (max) tier short-circuits without counting turns", async () => {
+  it("max tier is capped, not unlimited", async () => {
     queueTier([{ plan: "max", status: "active" }])
-    // NOTE: no queueUsed — the count query must not run for unlimited tiers.
+    queueUsed(10)
     const q = await checkAiQuota("user-1")
     expect(q.tier).toBe("max")
-    expect(q.limit).toBe(Number.POSITIVE_INFINITY)
+    expect(q.limit).toBe(3000)
     expect(q.allowed).toBe(true)
-    expect(q.used).toBe(0)
-    // The usage query was never consumed.
-    expect(selectResults.length).toBe(0)
+    expect(q.used).toBe(10)
+  })
+
+  it("banked credits cover a turn after the included allowance is gone", async () => {
+    queueTier([])
+    queueUsed(FREE_TIER_AI_TURNS)
+    selectResults.push([{ turnCredits: 3 }])
+    const q = await checkAiQuota("user-1")
+    expect(q.allowed).toBe(true)
+    expect(q.creditSpend).toBe(1)
+    expect(q.credits).toBe(3)
+  })
+
+  it("an image needs two units, so one leftover included turn is not enough without credits", async () => {
+    queueTier([])
+    queueUsed(FREE_TIER_AI_TURNS - 1)
+    const q = await checkAiQuota("user-1", { cost: 2 })
+    expect(q.allowed).toBe(false)
   })
 
   it("treats a null/missing count row as zero used", async () => {

@@ -26,6 +26,7 @@ export function SceneImage({
   const [imagePrompt, setImagePrompt] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [planRequired, setPlanRequired] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [hasTriggered, setHasTriggered] = useState(false)
 
@@ -33,6 +34,7 @@ export function SceneImage({
     if (isGenerating) return
     setIsGenerating(true)
     setError(null)
+    setPlanRequired(false)
 
     try {
       const res = await fetch("/api/generate-scene", {
@@ -44,6 +46,7 @@ export function SceneImage({
       const data = await res.json()
 
       if (!res.ok || data.error) {
+        setPlanRequired(data.code === "PLAN_REQUIRED")
         setError(data.error || "Failed to generate image")
         return
       }
@@ -66,16 +69,31 @@ export function SceneImage({
 
   if (!imageUrl && !isGenerating) {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={generateImage}
-        className="h-8 text-xs text-muted-foreground gap-1.5 hover:text-primary"
-        disabled={isGenerating}
-      >
-        <ImageIcon className="size-3.5" />
-        Generate Scene Art
-      </Button>
+      <div className="space-y-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={generateImage}
+          className="h-8 text-xs text-muted-foreground gap-1.5 hover:text-primary"
+          disabled={isGenerating}
+        >
+          <ImageIcon className="size-3.5" />
+          Generate Scene Art
+        </Button>
+        {error && (
+          <p className="text-xs text-destructive">
+            {error}
+            {planRequired && (
+              <>
+                {" "}
+                <a href="/pricing" className="underline">
+                  See plans
+                </a>
+              </>
+            )}
+          </p>
+        )}
+      </div>
     )
   }
 

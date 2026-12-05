@@ -1,9 +1,16 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
+import {
+  players,
+  gameSessions,
+  gameEvents,
+  aiAuditLog,
+  gameEngineOutputs,
+  inventory,
+} from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
-import { checkAiQuota } from "@/lib/billing/quota"
+import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
@@ -15,9 +22,24 @@ import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
-import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
-import { getModelForTier, getTextModelId, getUtilityModel, getUtilityModelId, textProviderOptions } from "@/lib/ai/provider"
-import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
+import {
+  rollHitPointIncrease,
+  shouldLevelUp,
+  proficiencyBonus as calcProficiencyBonus,
+} from "@/lib/game/progression"
+import {
+  getModelForTier,
+  getTextModelId,
+  getUtilityModel,
+  getUtilityModelId,
+  hasXAI,
+  textProviderOptions,
+} from "@/lib/ai/provider"
+import {
+  AI_NOT_CONFIGURED,
+  buildContentGuidelines,
+  resolveEffectiveContentMode,
+} from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import type { Tier } from "@/lib/billing/plans"
 import { parseDMResponse } from "@/lib/game/response-parser"
@@ -91,7 +113,9 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
       "Spellcasting (CHA based)",
       "Sorcerous Origin features",
       level >= 2 ? "Font of Magic: Sorcery Points for flexible spell casting" : "",
-      level >= 3 ? "Metamagic: Modify spells (Careful, Distant, Empowered, Extended, Heightened, Quickened, Subtle, Twinned)" : "",
+      level >= 3
+        ? "Metamagic: Modify spells (Careful, Distant, Empowered, Extended, Heightened, Quickened, Subtle, Twinned)"
+        : "",
     ],
     Warlock: [
       "Pact Magic (CHA based, short rest recovery, all slots same level)",
@@ -116,13 +140,18 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
   }
 
   const classFeatures = features[character_class] || ["Standard adventurer abilities"]
-  return classFeatures.filter(Boolean).map((f) => `  - ${f}`).join("\n")
+  return classFeatures
+    .filter(Boolean)
+    .map((f) => `  - ${f}`)
+    .join("\n")
 }
 
 export async function getGameEvents(session_id: string) {
   await requireAuth()
-  
-  const events = await db.select().from(gameEvents)
+
+  const events = await db
+    .select()
+    .from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
     .orderBy(gameEvents.created_at)
 
@@ -131,16 +160,15 @@ export async function getGameEvents(session_id: string) {
 
 export async function getGameEventsSince(session_id: string, cursor?: string | null) {
   await requireAuth()
-  
+
   if (!cursor) {
     return []
   }
 
-  const events = await db.select().from(gameEvents)
-    .where(and(
-      eq(gameEvents.session_id, session_id),
-      sqlOp`${gameEvents.created_at} > ${cursor}`
-    ))
+  const events = await db
+    .select()
+    .from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), sqlOp`${gameEvents.created_at} > ${cursor}`))
     .orderBy(gameEvents.created_at)
 
   return events
@@ -183,7 +211,8 @@ async function applyDeathSave(
     const newFailures = dp.death_save_failures + (result === "failure" ? count : 0)
 
     if (newSuccesses >= 3) {
-      await tx.update(players)
+      await tx
+        .update(players)
         .set({
           is_dying: false,
           hit_points: 1,
@@ -192,10 +221,14 @@ async function applyDeathSave(
           updated_at: new Date(),
         })
         .where(eq(players.id, dp.id))
-      return { message: `**${dp.character_name} stabilizes and clings to life with 1 HP!**`, died: false }
+      return {
+        message: `**${dp.character_name} stabilizes and clings to life with 1 HP!**`,
+        died: false,
+      }
     }
     if (newFailures >= 3) {
-      await tx.update(players)
+      await tx
+        .update(players)
         .set({
           is_dying: false,
           hit_points: 0,
@@ -204,9 +237,13 @@ async function applyDeathSave(
           updated_at: new Date(),
         })
         .where(eq(players.id, dp.id))
-      return { message: `**${dp.character_name} has perished. The adventure ends here...**`, died: true }
+      return {
+        message: `**${dp.character_name} has perished. The adventure ends here...**`,
+        died: true,
+      }
     }
-    await tx.update(players)
+    await tx
+      .update(players)
       .set({
         death_save_successes: newSuccesses,
         death_save_failures: newFailures,
@@ -242,7 +279,9 @@ async function callDungeonMasterAI(
     db.select().from(players).where(eq(players.id, player_id)),
     db.select().from(gameSessions).where(eq(gameSessions.id, session_id)),
     db.select().from(players).where(eq(players.session_id, session_id)),
-    db.select().from(gameEvents)
+    db
+      .select()
+      .from(gameEvents)
       .where(eq(gameEvents.session_id, session_id))
       .orderBy(desc(gameEvents.created_at))
       .limit(6),
@@ -254,13 +293,15 @@ async function callDungeonMasterAI(
       let spellList: string[] = []
       if (p.spells) {
         try {
-          spellList = typeof p.spells === "string" ? JSON.parse(p.spells) : p.spells as string[]
+          spellList = typeof p.spells === "string" ? JSON.parse(p.spells) : (p.spells as string[])
         } catch (err) {
           logger.warn("spell_list_parse_failed", { playerId: p.id, err: String(err) })
           spellList = []
         }
       }
-      const dyingStr = p.is_dying ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)` : ""
+      const dyingStr = p.is_dying
+        ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)`
+        : ""
       const conditionsArr = Array.isArray(p.conditions) ? p.conditions : []
       const condStr = conditionsArr.length > 0 ? ` Conditions: ${conditionsArr.join(", ")}` : ""
       return `- ${sanitizeField(p.character_name) || "Unnamed"}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
@@ -295,14 +336,28 @@ async function callDungeonMasterAI(
   const profBonus = calcProficiencyBonus(player.level)
 
   // Build the skill-modifier block from stored proficient_skills
-  const proficientSkills: string[] = Array.isArray(player.proficient_skills) ? player.proficient_skills : []
+  const proficientSkills: string[] = Array.isArray(player.proficient_skills)
+    ? player.proficient_skills
+    : []
   const SKILL_ABILITY_MAP: Record<string, number> = {
-    Acrobatics: dexMod, "Animal Handling": wisMod, Arcana: intMod,
-    Athletics: strMod, Deception: chaMod, History: intMod,
-    Insight: wisMod, Intimidation: chaMod, Investigation: intMod,
-    Medicine: wisMod, Nature: intMod, Perception: wisMod,
-    Performance: chaMod, Persuasion: chaMod, Religion: intMod,
-    "Sleight of Hand": dexMod, Stealth: dexMod, Survival: wisMod,
+    Acrobatics: dexMod,
+    "Animal Handling": wisMod,
+    Arcana: intMod,
+    Athletics: strMod,
+    Deception: chaMod,
+    History: intMod,
+    Insight: wisMod,
+    Intimidation: chaMod,
+    Investigation: intMod,
+    Medicine: wisMod,
+    Nature: intMod,
+    Perception: wisMod,
+    Performance: chaMod,
+    Persuasion: chaMod,
+    Religion: intMod,
+    "Sleight of Hand": dexMod,
+    Stealth: dexMod,
+    Survival: wisMod,
   }
   const skillBlock = Object.entries(SKILL_ABILITY_MAP)
     .map(([skill, abilMod]) => {
@@ -313,12 +368,18 @@ async function callDungeonMasterAI(
     .join("\n")
 
   // Spell slots summary for the prompt
-  const spellSlotsObj = (player.spell_slots && typeof player.spell_slots === "object" && !Array.isArray(player.spell_slots))
-    ? player.spell_slots as Record<string, number>
-    : {}
-  const spellSlotsMaxObj = (player.spell_slots_max && typeof player.spell_slots_max === "object" && !Array.isArray(player.spell_slots_max))
-    ? player.spell_slots_max as Record<string, number>
-    : {}
+  const spellSlotsObj =
+    player.spell_slots &&
+    typeof player.spell_slots === "object" &&
+    !Array.isArray(player.spell_slots)
+      ? (player.spell_slots as Record<string, number>)
+      : {}
+  const spellSlotsMaxObj =
+    player.spell_slots_max &&
+    typeof player.spell_slots_max === "object" &&
+    !Array.isArray(player.spell_slots_max)
+      ? (player.spell_slots_max as Record<string, number>)
+      : {}
   const hasSpellSlots = Object.keys(spellSlotsMaxObj).length > 0
   const spellSlotsStr = hasSpellSlots
     ? Object.entries(spellSlotsMaxObj)
@@ -489,7 +550,8 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
         logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
         throw new Error("DM_UNAVAILABLE")
       }
-      const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
+      const transient =
+        /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
       if (transient && attempt < maxAttempts) {
         logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
         await new Promise((r) => setTimeout(r, 1500 * attempt + Math.random() * 500))
@@ -521,7 +583,9 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
     if (total - session.summary_events_count < SUMMARY_BATCH) return
 
     // Events not yet folded in (oldest first), bounded.
-    const unfolded = await db.select().from(gameEvents)
+    const unfolded = await db
+      .select()
+      .from(gameEvents)
       .where(eq(gameEvents.session_id, session_id))
       .orderBy(gameEvents.created_at)
       .offset(session.summary_events_count)
@@ -543,7 +607,8 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       providerOptions: textProviderOptions(getUtilityModelId()),
     })
 
-    await db.update(gameSessions)
+    await db
+      .update(gameSessions)
       .set({
         story_summary: text.slice(0, 4000),
         summary_events_count: session.summary_events_count + unfolded.length,
@@ -600,19 +665,17 @@ async function processPlayerAction(
   if (!a) throw new Error("Action cannot be empty")
 
   // Get the player for this user in this session
-  const [player] = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, session_id),
-      eq(players.user_id, userId)
-    ))
+  const [player] = await db
+    .select()
+    .from(players)
+    .where(and(eq(players.session_id, session_id), eq(players.user_id, userId)))
 
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
 
   // Get the session to check turn order
-  const [session] = await db.select().from(gameSessions)
-    .where(eq(gameSessions.id, session_id))
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
 
   if (!session) {
     throw new Error("Game session not found")
@@ -620,7 +683,9 @@ async function processPlayerAction(
 
   // Task E: Session status guard — only allow actions while actively playing
   if (session.status !== "playing") {
-    throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
+    throw new Error(
+      `Game session is not active (status: ${session.status}). Only active sessions accept player actions.`,
+    )
   }
 
   const isDiceResult = opts.trustedDiceResult === true
@@ -636,13 +701,16 @@ async function processPlayerAction(
       // Atomic claim: only one concurrent first-actor can win the conditional
       // update. If we claimed nothing, another player grabbed the turn first —
       // re-read and reject unless it somehow resolved to us.
-      const claimed = await db.update(gameSessions)
+      const claimed = await db
+        .update(gameSessions)
         .set({ current_turn_player_id: player.id, updated_at: new Date() })
         .where(and(eq(gameSessions.id, session_id), sqlOp`current_turn_player_id IS NULL`))
         .returning({ turn: gameSessions.current_turn_player_id })
       if (claimed.length === 0) {
-        const [fresh] = await db.select({ turn: gameSessions.current_turn_player_id })
-          .from(gameSessions).where(eq(gameSessions.id, session_id))
+        const [fresh] = await db
+          .select({ turn: gameSessions.current_turn_player_id })
+          .from(gameSessions)
+          .where(eq(gameSessions.id, session_id))
         if (fresh?.turn && fresh.turn !== player.id) {
           throw new Error("NOT_YOUR_TURN")
         }
@@ -659,10 +727,14 @@ async function processPlayerAction(
 
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
-  // open on metering errors (gameplay > 25 free turns); accounts fail closed.
+  // open on metering errors; accounts fail closed.
   const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
   if (!isDiceResult && !quota.allowed) {
     throw new Error("AI_QUOTA_EXCEEDED")
+  }
+  if (!isDiceResult && quota.creditSpend > 0) {
+    const paid = await spendCredits(userId, quota.creditSpend)
+    if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
   }
 
   // Mature narration follows the campaign's saved content_mode, and only for an
@@ -679,15 +751,18 @@ async function processPlayerAction(
   // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
   // checkAiQuota counts only kind='turn', avoiding a double charge — while
   // still capturing token telemetry/cost for the follow-up call.
-  const [auditRow] = await db.insert(aiAuditLog).values({
-    session_id,
-    player_id: player.id,
-    user_id: userId,
-    action_hash: createHash("sha256").update(a).digest("hex"),
-    content_mode: effectiveNsfw ? "mature" : "standard",
-    model_name: getTextModelId(),
-    kind: isDiceResult ? "turn_followup" : "turn",
-  }).returning({ id: aiAuditLog.id })
+  const [auditRow] = await db
+    .insert(aiAuditLog)
+    .values({
+      session_id,
+      player_id: player.id,
+      user_id: userId,
+      action_hash: createHash("sha256").update(a).digest("hex"),
+      content_mode: effectiveNsfw ? "mature" : "standard",
+      model_name: getTextModelId(),
+      kind: isDiceResult ? "turn_followup" : "turn",
+    })
+    .returning({ id: aiAuditLog.id })
 
   if (!isDiceResult) {
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
@@ -695,7 +770,14 @@ async function processPlayerAction(
 
   let dmResult: DMCallResult
   try {
-    dmResult = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw, quota.tier, opts.onDelta)
+    dmResult = await callDungeonMasterAI(
+      session_id,
+      player.id,
+      a,
+      effectiveNsfw,
+      quota.tier,
+      opts.onDelta,
+    )
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const unconfigured = message === AI_NOT_CONFIGURED
@@ -721,7 +803,8 @@ async function processPlayerAction(
 
   // Token telemetry + the model actually used.
   if (auditRow) {
-    await db.update(aiAuditLog)
+    await db
+      .update(aiAuditLog)
       .set({
         model_name: dmResult.modelName,
         prompt_tokens: dmResult.promptTokens ?? null,
@@ -762,13 +845,15 @@ async function processPlayerAction(
   // XP & leveling (Task E: pass class hit die)
   if (parsed.xpGained > 0) {
     const newXp = livePlayer.experience_points + parsed.xpGained
-    await db.update(players)
+    await db
+      .update(players)
       .set({ experience_points: newXp, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
 
     if (shouldLevelUp(livePlayer.level, newXp)) {
       const newLevel = livePlayer.level + 1
-      const classHitDie = CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
+      const classHitDie =
+        CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
       const hpIncrease = rollHitPointIncrease(livePlayer.constitution, classHitDie)
       // Spell slots grow with level (full SRD tables); current slots gain the
       // difference so an unspent slot isn't wiped by leveling.
@@ -780,7 +865,8 @@ async function processPlayerAction(
         const gained = max - (oldMaxSlots[lvl] ?? 0)
         newSlots[lvl] = Math.min(max, Math.max(0, (oldSlots[lvl] ?? 0) + Math.max(0, gained)))
       }
-      await db.update(players)
+      await db
+        .update(players)
         .set({
           level: newLevel,
           max_hit_points: livePlayer.max_hit_points + hpIncrease,
@@ -790,7 +876,11 @@ async function processPlayerAction(
           updated_at: new Date(),
         })
         .where(eq(players.id, livePlayer.id))
-      await addGameEvent(session_id, "system", `Level up: **${livePlayer.character_name} has reached Level ${newLevel}!**`)
+      await addGameEvent(
+        session_id,
+        "system",
+        `Level up: **${livePlayer.character_name} has reached Level ${newLevel}!**`,
+      )
     }
   }
 
@@ -799,7 +889,8 @@ async function processPlayerAction(
     const newHp = Math.max(0, livePlayer.hit_points - parsed.damageTaken)
     if (newHp === 0 && !livePlayer.is_dying) {
       // Character falls — enter dying state
-      await db.update(players)
+      await db
+        .update(players)
         .set({
           hit_points: 0,
           is_dying: true,
@@ -814,7 +905,8 @@ async function processPlayerAction(
         `**${livePlayer.character_name} has fallen and is making death saving throws!**`,
       )
     } else {
-      await db.update(players)
+      await db
+        .update(players)
         .set({ hit_points: newHp, updated_at: new Date() })
         .where(eq(players.id, livePlayer.id))
     }
@@ -825,7 +917,11 @@ async function processPlayerAction(
   // Transaction-wrapped: the counter read+write must be atomic, and only
   // applies while the character is actually dying.
   if (parsed.deathSave && !opts.suppressDeathSaveTags) {
-    const outcome = await applyDeathSave(livePlayer.id, parsed.deathSave.result, parsed.deathSave.count)
+    const outcome = await applyDeathSave(
+      livePlayer.id,
+      parsed.deathSave.result,
+      parsed.deathSave.count,
+    )
     if (outcome) {
       await addGameEvent(session_id, "system", outcome.message)
       if (outcome.died) {
@@ -840,7 +936,8 @@ async function processPlayerAction(
     const hp = healPlayer ?? livePlayer
     const newHp = Math.min(hp.max_hit_points, hp.hit_points + parsed.healed)
     const wasDying = hp.is_dying
-    await db.update(players)
+    await db
+      .update(players)
       .set({
         hit_points: newHp,
         is_dying: false,
@@ -850,7 +947,11 @@ async function processPlayerAction(
       })
       .where(eq(players.id, hp.id))
     if (wasDying) {
-      await addGameEvent(session_id, "system", `**${hp.character_name} is healed and no longer dying!**`)
+      await addGameEvent(
+        session_id,
+        "system",
+        `**${hp.character_name} is healed and no longer dying!**`,
+      )
     }
   }
 
@@ -868,14 +969,19 @@ async function processPlayerAction(
       ? { ...(sp.spell_slots_max as Record<string, number>) }
       : (sp.spell_slots as Record<string, number>)
 
-    await db.update(players)
+    await db
+      .update(players)
       .set({
         hit_points: newHp,
         spell_slots: updatedSlots,
         updated_at: new Date(),
       })
       .where(eq(players.id, sp.id))
-    await addGameEvent(session_id, "system", `**Short rest:** ${sp.character_name} recovers ${healedHp} HP.${isWarlock ? " Warlock spell slots restored." : ""}`)
+    await addGameEvent(
+      session_id,
+      "system",
+      `**Short rest:** ${sp.character_name} recovers ${healedHp} HP.${isWarlock ? " Warlock spell slots restored." : ""}`,
+    )
   }
 
   // Task C: Long rest — full HP, reset all slots, clear conditions & death saves
@@ -888,7 +994,8 @@ async function processPlayerAction(
     const permanentConditions: string[] = [] // extend here if permanent conditions are added
     const clearedConditions = currentConditions.filter((c) => permanentConditions.includes(c))
 
-    await db.update(players)
+    await db
+      .update(players)
       .set({
         hit_points: lp.max_hit_points,
         spell_slots: { ...maxSlots },
@@ -899,7 +1006,11 @@ async function processPlayerAction(
         updated_at: new Date(),
       })
       .where(eq(players.id, lp.id))
-    await addGameEvent(session_id, "system", `**Long rest:** ${lp.character_name} fully recovers. HP and spell slots restored.`)
+    await addGameEvent(
+      session_id,
+      "system",
+      `**Long rest:** ${lp.character_name} fully recovers. HP and spell slots restored.`,
+    )
   }
 
   // Task C: Spell cast — validated against the class's castable spell levels,
@@ -923,7 +1034,8 @@ async function processPlayerAction(
         logger.warn("spell_cast_no_slot", { playerId: sc.id, castLevel: parsed.spellCastLevel })
       }
       slots[slotKey] = Math.max(0, current - 1)
-      await db.update(players)
+      await db
+        .update(players)
         .set({ spell_slots: slots, updated_at: new Date() })
         .where(eq(players.id, sc.id))
     }
@@ -944,7 +1056,8 @@ async function processPlayerAction(
       currentConditions = currentConditions.filter((c) => c !== cond)
     }
 
-    await db.update(players)
+    await db
+      .update(players)
       .set({ conditions: currentConditions, updated_at: new Date() })
       .where(eq(players.id, cp.id))
   }
@@ -953,14 +1066,16 @@ async function processPlayerAction(
   const netGold = parsed.goldGained - parsed.goldLost
   if (netGold !== 0) {
     const newGold = Math.max(0, livePlayer.gold + netGold)
-    await db.update(players)
+    await db
+      .update(players)
       .set({ gold: newGold, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
   }
 
   // Location
   if (parsed.newLocation) {
-    await db.update(players)
+    await db
+      .update(players)
       .set({ location: parsed.newLocation, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
   }
@@ -988,7 +1103,10 @@ async function processPlayerAction(
             value_gp: Math.round(w.valueGP),
             weight_lb: Math.round(w.weight),
             rarity: w.rarity,
-            properties: w.properties.reduce((acc: Record<string, unknown>, p: string) => { acc[p] = true; return acc }, {}),
+            properties: w.properties.reduce((acc: Record<string, unknown>, p: string) => {
+              acc[p] = true
+              return acc
+            }, {}),
           }
         }
         // Armor
@@ -1082,17 +1200,21 @@ async function processPlayerAction(
   // Advance the multiplayer turn after a completed DM exchange. A pending roll
   // request keeps the turn with the actor (they must resolve the roll first).
   if ((session.max_players ?? 1) > 1 && !parsed.diceRollRequested) {
-    const sessionPlayers = await db.select({ id: players.id }).from(players)
+    const sessionPlayers = await db
+      .select({ id: players.id })
+      .from(players)
       .where(eq(players.session_id, session_id))
       .orderBy(players.created_at)
     if (sessionPlayers.length > 1) {
       const idx = sessionPlayers.findIndex((p) => p.id === player.id)
       const next = sessionPlayers[(idx + 1) % sessionPlayers.length]
-      await db.update(gameSessions)
+      await db
+        .update(gameSessions)
         .set({ current_turn_player_id: next.id, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
     } else {
-      await db.update(gameSessions)
+      await db
+        .update(gameSessions)
         .set({ current_turn_player_id: null, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
     }
@@ -1108,11 +1230,10 @@ export async function initializeGameStory(session_id: string): Promise<void> {
 
 async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   // Check if game already has narration events
-  const existingEvents = await db.select().from(gameEvents)
-    .where(and(
-      eq(gameEvents.session_id, session_id),
-      eq(gameEvents.event_type, "narration")
-    ))
+  const existingEvents = await db
+    .select()
+    .from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
 
   if (existingEvents.length > 0) {
@@ -1120,8 +1241,7 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   }
 
   // Get all players
-  const sessionPlayers = await db.select().from(players)
-    .where(eq(players.session_id, session_id))
+  const sessionPlayers = await db.select().from(players).where(eq(players.session_id, session_id))
 
   if (sessionPlayers.length === 0) {
     throw new Error("No players found in session")
@@ -1136,9 +1256,15 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   let spellList: string[] = []
   if (firstPlayer.spells) {
     try {
-      spellList = typeof firstPlayer.spells === "string" ? JSON.parse(firstPlayer.spells) : firstPlayer.spells as string[]
+      spellList =
+        typeof firstPlayer.spells === "string"
+          ? JSON.parse(firstPlayer.spells)
+          : (firstPlayer.spells as string[])
     } catch (err) {
-      logger.warn("story_init_spell_list_parse_failed", { playerId: firstPlayer.id, err: String(err) })
+      logger.warn("story_init_spell_list_parse_failed", {
+        playerId: firstPlayer.id,
+        err: String(err),
+      })
       spellList = []
     }
   }
@@ -1170,12 +1296,53 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
 
   let narration: string
   let aiUnconfigured = false
+  // The opening narration is a real model call. Count it, unless the key is
+  // missing — that path shows a written intro and must not burn a turn.
+  const openingUserId = await getUserId()
+  const canCallAi = hasXAI()
+  let openingTier: Tier = "free"
+  if (canCallAi) {
+    const openingQuota = await checkAiQuota(openingUserId, { failOpen: await isGuest() })
+    openingTier = openingQuota.tier
+    if (!openingQuota.allowed) {
+      narration = FALLBACK_OPENING
+      aiUnconfigured = false
+      const when = openingQuota.window === "day" ? "tomorrow" : "next month"
+      await addGameEvent(session_id, "narration", parseDMResponse(narration).narration)
+      await addGameEvent(
+        session_id,
+        "system",
+        `You've used your AI turns. The written opening is here, and the Dungeon Master picks back up when you upgrade or ${when}.`,
+      )
+      revalidatePath(`/game/${session_id}`, "page")
+      return
+    }
+    if (openingQuota.creditSpend > 0) {
+      const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
+      if (!paid) {
+        narration = FALLBACK_OPENING
+        await addGameEvent(session_id, "narration", parseDMResponse(narration).narration)
+        revalidatePath(`/game/${session_id}`, "page")
+        return
+      }
+    }
+    await recordAiCall({
+      userId: openingUserId,
+      kind: "turn",
+      sessionId: session_id,
+      playerId: firstPlayer.id,
+      contentMode: mature ? "mature" : "standard",
+      modelName: getTextModelId(),
+    })
+  }
   try {
+    if (!canCallAi) throw new Error(AI_NOT_CONFIGURED)
     const dmResult = await callDungeonMasterAI(
       session_id,
       firstPlayer.id,
       openingAction,
       mature,
+      openingTier,
     )
     narration = dmResult.text
   } catch (err) {
@@ -1215,22 +1382,20 @@ export async function resolvePendingRoll(
 ): Promise<DiceRoll> {
   const userId = await getUserId()
 
-  const [player] = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, session_id),
-      eq(players.user_id, userId)
-    ))
+  const [player] = await db
+    .select()
+    .from(players)
+    .where(and(eq(players.session_id, session_id), eq(players.user_id, userId)))
 
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
 
   // Source of truth: the most recent narration event for this session.
-  const [lastNarration] = await db.select().from(gameEvents)
-    .where(and(
-      eq(gameEvents.session_id, session_id),
-      eq(gameEvents.event_type, "narration"),
-    ))
+  const [lastNarration] = await db
+    .select()
+    .from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .orderBy(desc(gameEvents.created_at))
     .limit(1)
 
@@ -1269,7 +1434,8 @@ Results: [${results.join(", ")}]`
     // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
     let dmNote: string
     if (rawDie === 20 && request.sides === 20) {
-      await db.update(players)
+      await db
+        .update(players)
         .set({
           is_dying: false,
           hit_points: 1,
@@ -1278,12 +1444,20 @@ Results: [${results.join(", ")}]`
           updated_at: new Date(),
         })
         .where(eq(players.id, player.id))
-      await addGameEvent(session_id, "system", `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`)
+      await addGameEvent(
+        session_id,
+        "system",
+        `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`,
+      )
       dmNote = "NATURAL 20 — the character regains 1 HP and is conscious again."
     } else {
       const result = rawDie === 1 ? "failure" : total >= (dc ?? 10) ? "success" : "failure"
       const count = rawDie === 1 ? 2 : 1
-      const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2)
+      const outcome = await applyDeathSave(
+        player.id,
+        result as "success" | "failure",
+        count as 1 | 2,
+      )
       if (outcome) {
         await addGameEvent(session_id, "system", outcome.message)
         if (outcome.died) {
@@ -1300,7 +1474,12 @@ Results: [${results.join(", ")}]`
       session_id,
       `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,
       true,
-      { trustedDiceResult: true, suppressDeathSaveTags: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady },
+      {
+        trustedDiceResult: true,
+        suppressDeathSaveTags: true,
+        onDelta: opts?.onDelta,
+        onNarrationReady: opts?.onNarrationReady,
+      },
     )
   } else {
     const outcomeStr = success !== undefined ? (success ? "SUCCESS" : "FAILURE") : `${total}`

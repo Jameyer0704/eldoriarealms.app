@@ -24,17 +24,21 @@ export default function TermsPage() {
 
       <h2>3. Subscriptions &amp; billing</h2>
       <p>
-        Paid plans grant a monthly allowance of AI Dungeon Master turns and tier features. Plans
-        renew automatically until cancelled. You may cancel anytime from your Account page; access
-        continues until the end of the paid period. See our <a href="/refunds">Refund Policy</a>.
+        Paid plans grant a monthly allowance of AI Dungeon Master turns, and some plans include
+        scene images or voice narration. One-time turn packs add extra turns that are used after the
+        included allowance. Plans renew automatically until cancelled. You may cancel anytime from
+        your Account page; access continues until the end of the paid period. See our{" "}
+        <a href="/refunds">Refund Policy</a>. Mature Mode is not a paid feature and is not sold. It
+        is free, off by default, and limited to accounts with a date of birth showing the player is
+        21 or older.
       </p>
 
       <h2>4. Acceptable use</h2>
       <p>
         You agree not to abuse the Service: no automated scraping of AI endpoints, no attempts to
         bypass quotas, rate limits, or the age gate, and no generating content that is illegal under
-        applicable law. Prohibited content is described in our <a href="/content-policy">Content
-        Policy</a>.
+        applicable law. Prohibited content is described in our{" "}
+        <a href="/content-policy">Content Policy</a>.
       </p>
 
       <h2>5. AI-generated content</h2>

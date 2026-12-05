@@ -1,7 +1,8 @@
 import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
 import { getUserId } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
-import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
+import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
+import { QUOTA_UNIT_COST } from "@/lib/billing/quota-math"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
@@ -18,7 +19,7 @@ interface TTSRequest {
 /**
  * Text-to-Speech API using xAI TTS (XAI_API_KEY, direct API — no gateway)
  * Returns audio stream for narration playback.
- * Gated: Legend (advanced) tier and up; counts against monthly AI quota window;
+ * Gated: Legend (advanced) tier and up; each narration spends 2 quota units;
  * rate-limited per user.
  */
 export async function POST(req: Request) {
@@ -36,10 +37,13 @@ export async function POST(req: Request) {
 
     let quota
     try {
-      quota = await checkAiQuota(userId)
+      quota = await checkAiQuota(userId, { cost: QUOTA_UNIT_COST.tts })
     } catch {
       // Fail closed: metering outage must not hand out free TTS compute.
-      return Response.json({ error: "Usage metering unavailable — try again shortly" }, { status: 503 })
+      return Response.json(
+        { error: "Usage metering unavailable — try again shortly" },
+        { status: 503 },
+      )
     }
 
     if (!tierHasFeature(quota.tier, "tts")) {
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
     }
     if (!quota.allowed) {
       return Response.json(
-        { error: "Monthly AI quota exhausted", code: "AI_QUOTA_EXCEEDED" },
+        { error: "AI turn allowance exhausted", code: "AI_QUOTA_EXCEEDED" },
         { status: 429 },
       )
     }
@@ -73,6 +77,16 @@ export async function POST(req: Request) {
         { error: "TTS not configured - please set XAI_API_KEY" },
         { status: 503 },
       )
+    }
+
+    if (quota.creditSpend > 0) {
+      const paid = await spendCredits(userId, quota.creditSpend)
+      if (!paid) {
+        return Response.json(
+          { error: "AI turn allowance exhausted", code: "AI_QUOTA_EXCEEDED" },
+          { status: 429 },
+        )
+      }
     }
 
     // Call xAI TTS directly (XAI_API_KEY, no Vercel AI Gateway)
@@ -114,7 +128,8 @@ export async function POST(req: Request) {
       logger.warn("tts_xai_error", { err: String(xaiError) })
     }
 
-    // xAI TTS call failed — return graceful error
+    // xAI TTS call failed — return the banked turns and a graceful error
+    await refundCredits(userId, quota.creditSpend)
     return Response.json({ error: "Text-to-speech generation failed" }, { status: 503 })
   } catch (error) {
     logger.error("tts_error", { err: String(error) })
