@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -47,6 +48,7 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
+import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { toast } from "sonner"
 
 // Game board sub-components (presentational; this container owns all state)
@@ -57,6 +59,7 @@ import {
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
+import { FirstGameTutorialBanner, useFirstGameTutorial } from "@/components/game/first-game-tutorial"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -101,7 +104,8 @@ export function GameBoard({
   const narrationBaseline = useRef<number | null>(null)
 
   // Desktop sidebar state
-  const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
+  const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
+  const tutorial = useFirstGameTutorial()
   const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
@@ -124,29 +128,21 @@ export function GameBoard({
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
+  const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(true)
+  const router = useRouter()
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const sendInFlightRef = useRef(false)
+  const dmStreamAbortRef = useRef<AbortController | null>(null)
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
     loadGameDataRef.current = loadGameData
   }, [loadGameData, loadGameDataRef])
-
-  // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
-  const handleSaveAndExit = async () => {
-    setIsExiting(true)
-    try {
-      await pauseGameSession(initialSession.id)
-    } catch {
-      // Progress is already persisted server-side; never block the exit.
-    }
-    window.location.href = "/"
-  }
 
   // Auto-resume a paused session when a member opens it again.
   useEffect(() => {
@@ -179,11 +175,11 @@ export function GameBoard({
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
   // through the ref so we don't re-establish the connection on every render.
-  const { isConnected: sseConnected } = useGameEvents({
+  const { isConnected: sseConnected, disconnect: disconnectSse } = useGameEvents({
     sessionId: initialSession.id,
     playerToken: currentPlayer?.id || "",
     since: latestEventCursor(events),
-    enabled: !isInitializing && !!currentPlayer?.id,
+    enabled: liveUpdatesEnabled && !isExiting && !isInitializing && !!currentPlayer?.id,
     onEvent: () => loadGameDataRef.current(),
     onSync: (sync) => {
       setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
@@ -191,14 +187,49 @@ export function GameBoard({
     },
   })
 
+  const disconnectSseRef = useRef(disconnectSse)
+  disconnectSseRef.current = disconnectSse
+
+  useEffect(() => {
+    if (isExiting) {
+      disconnectSseRef.current()
+    }
+  }, [isExiting])
+
+  const handleSaveAndExit = useCallback(() => {
+    if (isExiting) return
+    setIsExiting(true)
+    setLiveUpdatesEnabled(false)
+    disconnectSseRef.current()
+    dmStreamAbortRef.current?.abort()
+    dmStreamAbortRef.current = null
+    sendInFlightRef.current = false
+    setIsSending(false)
+    setStreamingNarration(null)
+
+    void Promise.race([
+      pauseGameSession(initialSession.id),
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 2500)
+      }),
+    ]).catch(() => {})
+
+    router.push("/")
+    window.setTimeout(() => {
+      if (window.location.pathname.includes("/game/")) {
+        window.location.assign("/")
+      }
+    }, 2000)
+  }, [initialSession.id, isExiting, router])
+
   // Safety net: SSE can silently stall behind some proxies. Poll slowly while
   // connected (30s) as a backstop, faster (5s) when the stream is down.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
-    if (isInitializing) return
+    if (isInitializing || isExiting) return
     const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
     return () => clearInterval(interval)
-  }, [isInitializing, sseConnected, loadGameDataRef])
+  }, [isInitializing, isExiting, sseConnected, loadGameDataRef])
 
   // Auto-scroll on new events
   useEffect(() => {
@@ -315,23 +346,33 @@ export function GameBoard({
     setIsSending(true)
     setError(null)
     setStreamingNarration("")
+    dmStreamAbortRef.current?.abort()
+    const abort = new AbortController()
+    dmStreamAbortRef.current = abort
     try {
       const response = await fetch("/api/dm/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: initialSession.id, ...body }),
+        signal: abort.signal,
       })
       await readDmStream(response, (text) => setStreamingNarration(text))
       await loadGameData()
       setStreamingNarration(null)
       setOptimisticAction(null)
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return
+      }
       setOptimisticAction(null)
       setStreamingNarration(null)
       narrationBaseline.current = null
       setIsSending(false)
       applyTurnError(err, restore)
     } finally {
+      if (dmStreamAbortRef.current === abort) {
+        dmStreamAbortRef.current = null
+      }
       if (narrationBaseline.current != null) {
         setIsSending(false)
       }
@@ -482,6 +523,12 @@ export function GameBoard({
     return meta ? formatAppearanceForPrompt(meta) : undefined
   })()
 
+  const dmChoiceCount = useMemo(() => {
+    const last = events.filter((e) => e.event_type === "narration").at(-1)
+    if (!last) return 0
+    return decodeNarrationMessage(last.message).choices.length
+  }, [events])
+
   return (
     <div className="flex h-dvh overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
       {/* ── Level Up Modal ── */}
@@ -533,6 +580,13 @@ export function GameBoard({
           onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
           onSaveAndExit={handleSaveAndExit}
           onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
+        />
+
+        <FirstGameTutorialBanner
+          active={tutorial.active && !isInitializing}
+          step={tutorial.step}
+          onNext={tutorial.next}
+          onDismiss={tutorial.dismiss}
         />
 
         {/* ── Roll Required Banner ── */}
@@ -634,6 +688,7 @@ export function GameBoard({
                   enableVoice={gameSettings.enableVoice}
                   enableImages={gameSettings.enableImages}
                   characterLook={characterLook}
+                  onChoiceSelect={(choice) => void handleSendAction(choice)}
                 />
               )}
             </CardContent>
@@ -659,19 +714,20 @@ export function GameBoard({
           </div>
         )}
 
-        {/* ── Quick Actions (collapsed by default — keeps focus on the story) ── */}
-        <details className="px-3 pt-1 shrink-0 group">
-          <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
-            Story prompts
-          </summary>
-          <div className="pt-2 pb-1">
-            <QuickActions
-              onAction={handleSendAction}
-              isLoading={isSending || isInitializing}
-              inCombat={inCombat}
-            />
-          </div>
-        </details>
+        {dmChoiceCount === 0 && (
+          <details className="px-3 pt-1 shrink-0 group">
+            <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
+              Story prompts
+            </summary>
+            <div className="pt-2 pb-1">
+              <QuickActions
+                onAction={handleSendAction}
+                isLoading={isSending || isInitializing}
+                inCombat={inCombat}
+              />
+            </div>
+          </details>
+        )}
 
         {/* ── Action Input ── */}
         <div className="p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

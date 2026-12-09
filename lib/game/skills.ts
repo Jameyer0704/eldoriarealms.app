@@ -191,11 +191,13 @@ export function calculateSkillBonus(
   }
 }
 
+/** Optional flat bonuses by skill id (e.g. persuasion: 2 from story background). */
 export function getAllSkillBonuses(
   characterClass: string,
   proficiencies: Proficiencies,
   abilityModifiers: Record<AbilityName, number>,
-  proficiencyBonus: number
+  proficiencyBonus: number,
+  flatSkillBonuses: Partial<Record<SkillName, number>> = {},
 ): SkillBonus[] {
   const skills: SkillName[] = [
     "acrobatics",
@@ -221,8 +223,28 @@ export function getAllSkillBonuses(
   return skills.map((skill) => {
     const ability = SKILL_TO_ABILITY[skill]
     const abilityMod = abilityModifiers[ability] || 0
-    return calculateSkillBonus(characterClass, proficiencies, abilityMod, proficiencyBonus, skill)
+    const base = calculateSkillBonus(characterClass, proficiencies, abilityMod, proficiencyBonus, skill)
+    const extra = flatSkillBonuses[skill] ?? 0
+    if (!extra) return base
+    return { ...base, bonus: base.bonus + extra }
   })
+}
+
+const DM_SKILL_TO_SKILL_NAME: Record<string, SkillName> = {
+  Persuasion: "persuasion",
+  Investigation: "investigation",
+  Stealth: "stealth",
+  Survival: "survival",
+  Insight: "insight",
+}
+
+export function flatBonusesFromDmSkills(bonuses: Record<string, number>): Partial<Record<SkillName, number>> {
+  const out: Partial<Record<SkillName, number>> = {}
+  for (const [skill, value] of Object.entries(bonuses)) {
+    const key = DM_SKILL_TO_SKILL_NAME[skill]
+    if (key) out[key] = value
+  }
+  return out
 }
 
 // Spell slots by class and level

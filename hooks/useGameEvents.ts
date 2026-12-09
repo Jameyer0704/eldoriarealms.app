@@ -45,6 +45,8 @@ interface UseGameEventsReturn {
   players: PlayerSync[]
   sessionStatus: "waiting" | "playing" | "paused" | "finished" | null
   reconnect: () => void
+  /** Close the stream and suppress automatic reconnect (e.g. on exit). */
+  disconnect: () => void
 }
 
 export function useGameEvents({
@@ -78,17 +80,36 @@ export function useGameEvents({
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const reconnectAttempts = useRef(0)
   const maxReconnectAttempts = 5
+  const allowReconnectRef = useRef(true)
 
   const sinceRef = useRef(since)
   sinceRef.current = since ?? null
 
-  const connect = useCallback(() => {
-    if (!enabled || !sessionId || !playerToken) return
-
-    // Close existing connection
+  const teardown = useCallback(() => {
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current)
+      reconnectTimeoutRef.current = null
+    }
     if (eventSourceRef.current) {
       eventSourceRef.current.close()
+      eventSourceRef.current = null
     }
+    setIsConnected(false)
+  }, [])
+
+  const disconnect = useCallback(() => {
+    allowReconnectRef.current = false
+    teardown()
+  }, [teardown])
+
+  const connect = useCallback(() => {
+    if (!enabled || !sessionId || !playerToken) {
+      teardown()
+      return
+    }
+    if (!allowReconnectRef.current) return
+
+    teardown()
 
     const params = new URLSearchParams({ token: playerToken })
     if (sinceRef.current) params.set("since", sinceRef.current)
@@ -125,6 +146,8 @@ export function useGameEvents({
       setIsConnected(false)
       onDisconnectRef.current?.()
 
+      if (!allowReconnectRef.current) return
+
       // Attempt to reconnect with exponential backoff
       if (reconnectAttempts.current < maxReconnectAttempts) {
         const delay = Math.min(1000 * Math.pow(2, reconnectAttempts.current), 30000)
@@ -137,7 +160,13 @@ export function useGameEvents({
         onErrorRef.current?.(new Error("Max reconnection attempts reached"))
       }
     }
-  }, [enabled, sessionId, playerToken])
+  }, [enabled, sessionId, playerToken, teardown])
+
+  useEffect(() => {
+    if (enabled) {
+      allowReconnectRef.current = true
+    }
+  }, [enabled])
 
   const reconnect = useCallback(() => {
     reconnectAttempts.current = 0
@@ -148,14 +177,9 @@ export function useGameEvents({
     connect()
 
     return () => {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close()
-      }
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current)
-      }
+      teardown()
     }
-  }, [connect])
+  }, [connect, teardown])
 
   return {
     isConnected,
@@ -163,6 +187,7 @@ export function useGameEvents({
     players,
     sessionStatus,
     reconnect,
+    disconnect,
   }
 }
 
