@@ -24,7 +24,7 @@ import {
   prepareGameStoryOpening,
 } from "@/app/actions/game-engine-actions"
 import { invokeServerAction, isStaleDeployClientError, tryAutoReloadForStaleDeploy } from "@/lib/client/stale-deploy"
-import { scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
+import { isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
@@ -352,10 +352,22 @@ export function GameBoard({
     return () => clearInterval(interval)
   }, [isInitializing, isExiting, sseConnected, loadGameDataRef])
 
-  // Auto-scroll on new events
+  // Follow new narration only while the reader is at the bottom; never yank them down while reading.
+  const stickToEndRef = useRef(true)
   useEffect(() => {
+    return onStoryLogScroll(scrollRef.current, () => {
+      stickToEndRef.current = isStoryLogNearEnd(scrollRef.current)
+    })
+  }, [isInitializing])
+  useEffect(() => {
+    if (isSending) stickToEndRef.current = true
+  }, [isSending])
+  useEffect(() => {
+    if (!stickToEndRef.current) return
     scrollStoryLogToEnd(scrollRef.current)
-    requestAnimationFrame(() => scrollStoryLogToEnd(scrollRef.current))
+    requestAnimationFrame(() => {
+      if (stickToEndRef.current) scrollStoryLogToEnd(scrollRef.current)
+    })
   }, [events, streamingNarration, isSending])
 
   // Combat detection. Depends only on `events` by design — it inspects the feed
