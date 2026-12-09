@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib/types"
+import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -171,6 +171,7 @@ export function GameBoard({
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const sendInFlightRef = useRef(false)
+  const rollInFlightRef = useRef(false)
   const dmStreamAbortRef = useRef<AbortController | null>(null)
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
@@ -494,12 +495,21 @@ export function GameBoard({
       setError(contentModeErrorMessage("AI_NOT_CONFIGURED") ?? "AI narration isn't configured.")
     } else if (message === "NO_PENDING_ROLL") {
       setError("There's no roll waiting.")
+    } else if (message === "ROLL_ALREADY_RESOLVED") {
+      setPendingDiceRoll(null)
+      setIsWaitingForRoll(false)
+      setRightPanelContent(null)
+      setMobileDrawerOpen(false)
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
   }
 
-  const streamTurn = useCallback(async (body: { action?: string; roll?: boolean }, restore?: string) => {
+  const streamTurn = useCallback(async (
+    body: { action?: string; roll?: boolean },
+    restore?: string,
+    opts?: { onRoll?: (roll: DiceRoll) => void },
+  ) => {
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
@@ -515,7 +525,12 @@ export function GameBoard({
         body: JSON.stringify({ sessionId: initialSession.id, ...body }),
         signal: abort.signal,
       })
-      await readDmStream(response, (text) => setStreamingNarration(text))
+      await readDmStream(
+        response,
+        (text) => setStreamingNarration(text),
+        undefined,
+        opts?.onRoll,
+      )
       await loadGameData()
       setStreamingNarration(null)
       setOptimisticAction(null)
@@ -541,17 +556,46 @@ export function GameBoard({
     }
   }, [events, initialSession.id, loadGameData, refreshQuota])
 
+  const dismissPendingRollPanel = useCallback(() => {
+    setPendingDiceRoll(null)
+    setIsWaitingForRoll(false)
+    setRightPanelContent(null)
+    setMobileDrawerOpen(false)
+  }, [])
+
+  const executePendingRoll = useCallback((): Promise<DiceRoll> => {
+    if (!pendingDiceRoll || isSending || rollInFlightRef.current) {
+      return Promise.reject(new Error("BUSY"))
+    }
+    rollInFlightRef.current = true
+    setIsWaitingForRoll(false)
+    let gotRoll = false
+    return new Promise<DiceRoll>((resolve, reject) => {
+      void streamTurn(
+        { roll: true },
+        undefined,
+        {
+          onRoll: (roll) => {
+            gotRoll = true
+            resolve(roll)
+          },
+        },
+      )
+        .catch((err) => {
+          if (!gotRoll) reject(err instanceof Error ? err : new Error(String(err)))
+        })
+        .finally(() => {
+          rollInFlightRef.current = false
+        })
+    })
+  }, [pendingDiceRoll, isSending, streamTurn])
+
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
-      if (!pendingDiceRoll || isSending) return
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
-      await streamTurn({ roll: true })
+      // Flavor dice in the panel do not resolve the DM's pending check.
     },
-    [pendingDiceRoll, isSending, streamTurn],
+    [],
   )
-
-  const autoRollAndContinue = handleDiceRoll
 
   const handleSendAction = useCallback(
     async (actionText?: string) => {
@@ -1008,7 +1052,8 @@ export function GameBoard({
             currentLocation={currentLocation}
             pendingDiceRoll={pendingDiceRoll}
             onRoll={handleDiceRoll}
-            onAutoRoll={autoRollAndContinue}
+            onAutoRoll={executePendingRoll}
+            onPendingRollFinished={dismissPendingRollPanel}
             onTravel={handleTravel}
             onCastSpell={handleCastSpell}
             onToggleEquip={handleToggleEquip}
@@ -1077,7 +1122,8 @@ export function GameBoard({
                 currentLocation={currentLocation}
                 pendingDiceRoll={pendingDiceRoll}
                 onRoll={handleDiceRoll}
-                onAutoRoll={autoRollAndContinue}
+                onAutoRoll={executePendingRoll}
+            onPendingRollFinished={dismissPendingRollPanel}
                 onTravel={handleTravel}
                 onCastSpell={handleCastSpell}
                 onToggleEquip={handleToggleEquip}
