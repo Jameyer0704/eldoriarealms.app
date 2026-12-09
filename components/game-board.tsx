@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -34,7 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 // HUD Components
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
-import { contentModeErrorMessage } from "@/lib/ai/content-mode"
+import { contentModeErrorMessage, STORY_INIT_FAILED } from "@/lib/ai/content-mode"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -47,7 +48,14 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
+import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { toast } from "sonner"
+import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
+import {
+  InGameUpgradeModal,
+  type UpgradePackCard,
+  type UpgradePlanCard,
+} from "@/components/game/in-game-upgrade-modal"
 
 // Game board sub-components (presentational; this container owns all state)
 import {
@@ -57,6 +65,8 @@ import {
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
+import { FirstGameTutorialBanner, useFirstGameTutorial } from "@/components/game/first-game-tutorial"
+import { BossIntro } from "@/components/motion/boss-intro"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -90,7 +100,15 @@ export function GameBoard({
   const [playerAction, setPlayerAction] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [quotaView, setQuotaView] = useState<QuotaView | null>(null)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [billingOffers, setBillingOffers] = useState<{
+    plans: UpgradePlanCard[]
+    pack: UpgradePackCard
+  } | null>(null)
+  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
+  const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
     initialSession.current_turn_player_id ?? null,
@@ -101,7 +119,8 @@ export function GameBoard({
   const narrationBaseline = useRef<number | null>(null)
 
   // Desktop sidebar state
-  const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
+  const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
+  const tutorial = useFirstGameTutorial()
   const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
@@ -121,15 +140,21 @@ export function GameBoard({
   } | null>(null)
   const [isWaitingForRoll, setIsWaitingForRoll] = useState(false)
   const [enemies, setEnemies] = useState<Enemy[]>([])
+  const [bossIntro, setBossIntro] = useState<{ title: string; subtitle?: string } | null>(null)
+  const [bossIntroActive, setBossIntroActive] = useState(false)
+  const lastBossIntroEventId = useRef<string | null>(null)
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
+  const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(true)
+  const router = useRouter()
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const sendInFlightRef = useRef(false)
+  const dmStreamAbortRef = useRef<AbortController | null>(null)
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
@@ -137,23 +162,41 @@ export function GameBoard({
     loadGameDataRef.current = loadGameData
   }, [loadGameData, loadGameDataRef])
 
-  // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
-  const handleSaveAndExit = async () => {
-    setIsExiting(true)
-    try {
-      await pauseGameSession(initialSession.id)
-    } catch {
-      // Progress is already persisted server-side; never block the exit.
-    }
-    window.location.href = "/"
-  }
-
   // Auto-resume a paused session when a member opens it again.
   useEffect(() => {
     if (initialSession.status === "paused") {
       resumeGameSession(initialSession.id).catch(() => {})
     }
   }, [initialSession.id, initialSession.status])
+
+  const hasOpeningNarration = useMemo(
+    () =>
+      events.some(
+        (e) =>
+          e.event_type === "narration" &&
+          decodeNarrationMessage(e.message).narration.trim().length > 0,
+      ),
+    [events],
+  )
+
+  const startOrRetryStory = useCallback(async () => {
+    setIsInitializing(true)
+    setStoryStartFailed(false)
+    setError(null)
+    try {
+      await initializeGameStory(initialSession.id)
+      await loadGameData()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ""
+      if (message === STORY_INIT_FAILED) {
+        setStoryStartFailed(true)
+      } else {
+        setError(message || "Failed to start adventure")
+      }
+    } finally {
+      setIsInitializing(false)
+    }
+  }, [initialSession.id, loadGameData])
 
   // Initialize game
   useEffect(() => {
@@ -163,12 +206,22 @@ export function GameBoard({
       setIsInitializing(true)
       try {
         const existingEvents = await getGameEvents(initialSession.id)
-        if (existingEvents.length === 0) {
+        const hasNarration = existingEvents.some(
+          (e) =>
+            e.event_type === "narration" &&
+            decodeNarrationMessage(e.message).narration.trim().length > 0,
+        )
+        if (!hasNarration) {
           await initializeGameStory(initialSession.id)
         }
         await loadGameData()
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to start adventure")
+        const message = err instanceof Error ? err.message : ""
+        if (message === STORY_INIT_FAILED) {
+          setStoryStartFailed(true)
+        } else {
+          setError(message || "Failed to start adventure")
+        }
       } finally {
         setIsInitializing(false)
       }
@@ -176,14 +229,20 @@ export function GameBoard({
     initGame()
   }, [initialSession.id, loadGameData])
 
+  useEffect(() => {
+    if (!isInitializing && !hasOpeningNarration && events.length > 0) {
+      setStoryStartFailed(true)
+    }
+  }, [isInitializing, hasOpeningNarration, events.length])
+
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
   // through the ref so we don't re-establish the connection on every render.
-  const { isConnected: sseConnected } = useGameEvents({
+  const { isConnected: sseConnected, disconnect: disconnectSse } = useGameEvents({
     sessionId: initialSession.id,
     playerToken: currentPlayer?.id || "",
     since: latestEventCursor(events),
-    enabled: !isInitializing && !!currentPlayer?.id,
+    enabled: liveUpdatesEnabled && !isExiting && !isInitializing && !!currentPlayer?.id,
     onEvent: () => loadGameDataRef.current(),
     onSync: (sync) => {
       setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
@@ -191,14 +250,49 @@ export function GameBoard({
     },
   })
 
+  const disconnectSseRef = useRef(disconnectSse)
+  disconnectSseRef.current = disconnectSse
+
+  useEffect(() => {
+    if (isExiting) {
+      disconnectSseRef.current()
+    }
+  }, [isExiting])
+
+  const handleSaveAndExit = useCallback(() => {
+    if (isExiting) return
+    setIsExiting(true)
+    setLiveUpdatesEnabled(false)
+    disconnectSseRef.current()
+    dmStreamAbortRef.current?.abort()
+    dmStreamAbortRef.current = null
+    sendInFlightRef.current = false
+    setIsSending(false)
+    setStreamingNarration(null)
+
+    void Promise.race([
+      pauseGameSession(initialSession.id),
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 2500)
+      }),
+    ]).catch(() => {})
+
+    router.push("/")
+    window.setTimeout(() => {
+      if (window.location.pathname.includes("/game/")) {
+        window.location.assign("/")
+      }
+    }, 2000)
+  }, [initialSession.id, isExiting, router])
+
   // Safety net: SSE can silently stall behind some proxies. Poll slowly while
   // connected (30s) as a backstop, faster (5s) when the stream is down.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
-    if (isInitializing) return
+    if (isInitializing || isExiting) return
     const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
     return () => clearInterval(interval)
-  }, [isInitializing, sseConnected, loadGameDataRef])
+  }, [isInitializing, isExiting, sseConnected, loadGameDataRef])
 
   // Auto-scroll on new events
   useEffect(() => {
@@ -228,6 +322,23 @@ export function GameBoard({
     } else {
       setEnemies([])
     }
+  }, [events])
+
+  useEffect(() => {
+    const candidate = [...events]
+      .reverse()
+      .find(
+        (e) =>
+          e.event_type === "narration" ||
+          e.event_type === "combat" ||
+          e.event_type === "system",
+      )
+    if (!candidate || candidate.id === lastBossIntroEventId.current) return
+    const parsed = parseBossIntroFromMessage(candidate.message)
+    if (!parsed) return
+    lastBossIntroEventId.current = candidate.id
+    setBossIntro(parsed)
+    setBossIntroActive(true)
   }, [events])
 
   // Level up detection
@@ -285,6 +396,27 @@ export function GameBoard({
     setIsSending(false)
   }, [events])
 
+  const refreshQuota = useCallback(async () => {
+    try {
+      setQuotaView(await getMyQuota())
+    } catch {
+      /* HUD */
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshQuota()
+    void fetch("/api/billing/offers")
+      .then((r) => r.json())
+      .then((data) => {
+        setBillingOffers({
+          plans: data.plans as UpgradePlanCard[],
+          pack: data.pack as UpgradePackCard,
+        })
+      })
+      .catch(() => {})
+  }, [refreshQuota])
+
   const applyTurnError = (err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
@@ -294,7 +426,8 @@ export function GameBoard({
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
-      setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
+      setError(null)
+      setUpgradeOpen(true)
     } else if (message === "NOT_YOUR_TURN") {
       setError("It's not your turn yet — wait for your party member to finish their action.")
     } else if (message === "RATE_LIMITED") {
@@ -314,29 +447,42 @@ export function GameBoard({
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
+    pendingTurnRef.current = { body, restore }
     setStreamingNarration("")
+    dmStreamAbortRef.current?.abort()
+    const abort = new AbortController()
+    dmStreamAbortRef.current = abort
     try {
       const response = await fetch("/api/dm/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: initialSession.id, ...body }),
+        signal: abort.signal,
       })
       await readDmStream(response, (text) => setStreamingNarration(text))
       await loadGameData()
       setStreamingNarration(null)
       setOptimisticAction(null)
+      pendingTurnRef.current = null
+      void refreshQuota()
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return
+      }
       setOptimisticAction(null)
       setStreamingNarration(null)
       narrationBaseline.current = null
       setIsSending(false)
       applyTurnError(err, restore)
     } finally {
+      if (dmStreamAbortRef.current === abort) {
+        dmStreamAbortRef.current = null
+      }
       if (narrationBaseline.current != null) {
         setIsSending(false)
       }
     }
-  }, [events, initialSession.id, loadGameData])
+  }, [events, initialSession.id, loadGameData, refreshQuota])
 
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
@@ -482,6 +628,12 @@ export function GameBoard({
     return meta ? formatAppearanceForPrompt(meta) : undefined
   })()
 
+  const dmChoiceCount = useMemo(() => {
+    const last = events.filter((e) => e.event_type === "narration").at(-1)
+    if (!last) return 0
+    return decodeNarrationMessage(last.message).choices.length
+  }, [events])
+
   return (
     <div className="flex h-dvh overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
       {/* ── Level Up Modal ── */}
@@ -493,6 +645,13 @@ export function GameBoard({
           onClose={() => setLevelUpReward(null)}
         />
       )}
+
+      <BossIntro
+        title={bossIntro?.title ?? ""}
+        subtitle={bossIntro?.subtitle}
+        active={bossIntroActive && Boolean(bossIntro)}
+        onDone={() => setBossIntroActive(false)}
+      />
 
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
@@ -533,6 +692,22 @@ export function GameBoard({
           onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
           onSaveAndExit={handleSaveAndExit}
           onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
+          turnsLabel={
+            quotaView && quotaView.limit !== null
+              ? `${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
+              : quotaView
+                ? "Unlimited turns"
+                : null
+          }
+          turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
+          onTurnsPillClick={() => setUpgradeOpen(true)}
+        />
+
+        <FirstGameTutorialBanner
+          active={tutorial.active && !isInitializing}
+          step={tutorial.step}
+          onNext={tutorial.next}
+          onDismiss={tutorial.dismiss}
         />
 
         {/* ── Roll Required Banner ── */}
@@ -625,6 +800,20 @@ export function GameBoard({
                     <p className="text-xs text-muted-foreground">Your unique world is being created</p>
                   </div>
                 </div>
+              ) : storyStartFailed || !hasOpeningNarration ? (
+                <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
+                  <p className="text-sm text-muted-foreground max-w-xs">
+                    The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button type="button" onClick={() => void startOrRetryStory()}>
+                      Start the story
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => void startOrRetryStory()}>
+                      Retry
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 <NarrationPanel
                   events={displayEvents}
@@ -635,6 +824,7 @@ export function GameBoard({
                   enableImages={gameSettings.enableImages}
                   characterLook={characterLook}
                   sceneLocation={currentLocation}
+                  onChoiceSelect={(choice) => void handleSendAction(choice)}
                 />
               )}
             </CardContent>
@@ -660,19 +850,20 @@ export function GameBoard({
           </div>
         )}
 
-        {/* ── Quick Actions (collapsed by default — keeps focus on the story) ── */}
-        <details className="px-3 pt-1 shrink-0 group">
-          <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
-            Story prompts
-          </summary>
-          <div className="pt-2 pb-1">
-            <QuickActions
-              onAction={handleSendAction}
-              isLoading={isSending || isInitializing}
-              inCombat={inCombat}
-            />
-          </div>
-        </details>
+        {dmChoiceCount === 0 && (
+          <details className="px-3 pt-1 shrink-0 group">
+            <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
+              Story prompts
+            </summary>
+            <div className="pt-2 pb-1">
+              <QuickActions
+                onAction={handleSendAction}
+                isLoading={isSending || isInitializing}
+                inCombat={inCombat}
+              />
+            </div>
+          </details>
+        )}
 
         {/* ── Action Input ── */}
         <div className="p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -822,6 +1013,28 @@ export function GameBoard({
           </div>
         </SheetContent>
       </Sheet>
+
+      {billingOffers && quotaView && (
+        <InGameUpgradeModal
+          open={upgradeOpen}
+          onOpenChange={setUpgradeOpen}
+          returnUrl={typeof window !== "undefined" ? window.location.href : `/game/${initialSession.id}`}
+          plans={billingOffers.plans}
+          pack={billingOffers.pack}
+          baselineTier={quotaView.tier}
+          baselineCredits={quotaView.credits}
+          exhaustedCopy={
+            quotaView.window === "day"
+              ? "Your free turns for today are spent — the ink is dry until midnight UTC unless you add a little torchlight."
+              : "This month's turns are spent — your story is safe on the shelf. Add a pack or choose a plan to turn the page."
+          }
+          onFulfillment={() => {
+            void refreshQuota()
+            const pending = pendingTurnRef.current
+            if (pending) void streamTurn(pending.body, pending.restore)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -841,6 +1054,20 @@ function extractEnemiesFromMessage(message: string): Enemy[] {
     })
   }
   return enemies
+}
+
+function parseBossIntroFromMessage(message: string): { title: string; subtitle?: string } | null {
+  const lower = message.toLowerCase()
+  const bossCue =
+    /\b(boss|champion|colossus|ancient|horror|warlord|lich|dragon|titan)\b/.test(lower) &&
+    /\b(emerges|appears|rises|blocks your path|stands before|roars|unleashes|materializes)\b/.test(lower)
+  if (!bossCue) return null
+  const bold = message.match(/\*\*([^*]+)\*\*/)
+  const title = bold?.[1]?.trim() || "A terrible foe"
+  return {
+    title,
+    subtitle: lower.includes("initiative") ? "Combat begins." : "The air turns cold.",
+  }
 }
 
 function generateLevelUpReward(level: number, characterClass: string): LevelUpReward {

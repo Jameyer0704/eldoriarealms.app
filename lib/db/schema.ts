@@ -17,6 +17,8 @@ export const user = pgTable('user', {
   role: text('role').notNull().default('user'),
   // Age-gate attestation (migration 016): mature mode requires DOB >= 21y ago.
   dateOfBirth: timestamp('dateOfBirth'),
+  // Banked one-time turn-pack units (migration 018). Spent after the included allowance.
+  turnCredits: integer('turnCredits').notNull().default(0),
 })
 
 export const session = pgTable('session', {
@@ -210,6 +212,20 @@ export const rateLimits = pgTable('rate_limits', {
   key: text('key').notNull(),
   window_start: timestamp('window_start').notNull(),
   count: integer('count').notNull().default(1),
+})
+
+// One-time turn packs (migration 018). Unique on the Checkout Session so a
+// webhook redelivery cannot grant the same pack twice.
+export const packPurchases = pgTable('pack_purchases', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  stripeCheckoutSessionId: text('stripe_checkout_session_id').notNull().unique(),
+  stripePaymentIntentId: text('stripe_payment_intent_id'),
+  turns: integer('turns').notNull(),
+  refunded: boolean('refunded').notNull().default(false),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
 // Webhook idempotency ledger (migration 017). One row per processed provider

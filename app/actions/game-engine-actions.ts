@@ -3,7 +3,9 @@
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
-import { checkAiQuota } from "@/lib/billing/quota"
+import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
+import type { Tier } from "@/lib/billing/plans"
+import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
@@ -17,37 +19,53 @@ import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import {
   getTextModelId,
+  hasXAI,
   resolveMatureFallbackRoute,
+  resolveMatureXaiRoute,
   resolveNarrationRoute,
   resolveUtilityRoute,
   textProviderOptions,
   type NarrationRoute,
 } from "@/lib/ai/provider"
-import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
-import { AI_NOT_CONFIGURED, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
+import { assertDmCompletion, DM_EMPTY_COMPLETION, isBlankDmCompletion } from "@/lib/ai/dm-completion"
+import {
+  isXaiCreditFailure,
+  loadXaiFailover,
+  markXaiCreditsExhausted,
+  shouldSkipXai,
+} from "@/lib/ai/xai-failover"
+import {
+  AI_NOT_CONFIGURED,
+  resolveEffectiveContentMode,
+  STORY_INIT_FAILED,
+} from "@/lib/ai/content-mode"
 import {
   buildCurrentUserMessage,
   buildDmChatHistory,
   buildDmSystemPrompt,
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
-import {
-  createEmptyStoryMemory,
-  type StoryMemory,
-} from "@/lib/game/story-memory"
+import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { ELDORIA_CENTRAL_MYSTERY } from "@/lib/world/eldoria-bible"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
-import type { Tier } from "@/lib/billing/plans"
+import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
+import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
 import {
+  buildRomancePreferenceGuidance,
   characterMetaFromConditions,
   formatAppearanceForPrompt,
   formatCharacterIdentityForPrompt,
   visibleConditions,
 } from "@/lib/game/character-meta"
+import {
+  backgroundSkillBonuses,
+  buildStoryBackgroundGuidance,
+  buildStoryHeartGuidance,
+} from "@/lib/game/story-picks"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -299,7 +317,8 @@ async function callDungeonMasterAI(
     })
     .join("\n")
 
-  const storySummary = (session?.story_summary ?? "").slice(0, 2800)
+  const storyMemoryChars = tierLimits(_tier).storyMemoryChars
+  const storySummary = (session?.story_summary ?? "").slice(0, storyMemoryChars)
 
   const strMod = Math.floor((player.strength - 10) / 2)
   const dexMod = Math.floor((player.dexterity - 10) / 2)
@@ -307,6 +326,12 @@ async function callDungeonMasterAI(
   const intMod = Math.floor((player.intelligence - 10) / 2)
   const wisMod = Math.floor((player.wisdom - 10) / 2)
   const chaMod = Math.floor((player.charisma - 10) / 2)
+
+  const activeMetaForPrompt = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  const romanceGuidance = buildRomancePreferenceGuidance(activeMetaForPrompt, nsfwMode)
+  const storyBgGuidance = buildStoryBackgroundGuidance(activeMetaForPrompt, player)
+  const storyHeartGuidance = buildStoryHeartGuidance(activeMetaForPrompt, player)
+  const bgSkillBonuses = backgroundSkillBonuses(activeMetaForPrompt, player)
 
   const profBonus = calcProficiencyBonus(player.level)
 
@@ -323,8 +348,16 @@ async function callDungeonMasterAI(
   const skillBlock = Object.entries(SKILL_ABILITY_MAP)
     .map(([skill, abilMod]) => {
       const isProficient = proficientSkills.includes(skill)
-      const total = abilMod + (isProficient ? profBonus : 0)
-      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${isProficient ? " (prof)" : ""}`
+      const bgBonus = bgSkillBonuses[skill] ?? 0
+      const total = abilMod + (isProficient ? profBonus : 0) + bgBonus
+      const tags = [
+        isProficient ? "prof" : null,
+        bgBonus ? `bg +${bgBonus}` : null,
+        skill === "Persuasion" && bgSkillBonuses.Persuasion ? "charm" : null,
+      ]
+        .filter(Boolean)
+        .join(", ")
+      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${tags ? ` (${tags})` : ""}`
     })
     .join("\n")
 
@@ -343,7 +376,7 @@ async function callDungeonMasterAI(
     : "none"
 
   const activeMeta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
-  const loveInterest: LoveInterestPreference = activeMeta?.loveInterest ?? "story-first"
+  const loveInterest: LoveInterestPreference = activeMeta?.loveInterest ?? "anyone"
   const memoryFallback = createEmptyStoryMemory({
     pronouns: activeMeta?.pronouns ?? "she/her",
     loveInterest,
@@ -377,6 +410,7 @@ async function callDungeonMasterAI(
       dexMod,
       playerDying: player.is_dying,
     },
+    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}`,
   })
 
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
@@ -393,6 +427,7 @@ async function callDungeonMasterAI(
   await loadXaiFailover()
   let route: NarrationRoute = resolveNarrationRoute(nsfwMode)
   let usedMatureFallback = false
+  let triedMatureXai = false
 
   // Retry budget: at most 2 retries with linear backoff + jitter on transient
   // errors. More retries silently multiplies token spend.
@@ -404,7 +439,7 @@ async function callDungeonMasterAI(
         model: route.model,
         system: systemPrompt,
         messages: [...chatHistory, { role: "user", content: userMessage }],
-        maxOutputTokens: 900,
+        maxOutputTokens: 400,
         temperature: 0.85,
         abortSignal: AbortSignal.timeout(25000),
         providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
@@ -424,7 +459,7 @@ async function callDungeonMasterAI(
         streamedToClient = true
         onDelta?.(tail)
       }
-      const text = (await result.text) || streamed
+      const text = assertDmCompletion((await result.text) || streamed)
       const usage = await result.usage
       return {
         text,
@@ -452,7 +487,23 @@ async function callDungeonMasterAI(
       if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
         usedMatureFallback = true
         route = resolveMatureFallbackRoute()
-        logger.warn("dm_mature_fallback", { sessionId: session_id, model: route.modelName, err: msg.slice(0, 140) })
+        logger.warn("dm_mature_fallback", {
+          sessionId: session_id,
+          model: route.modelName,
+          err: msg.slice(0, 140),
+          reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
+        })
+        continue
+      }
+      if (nsfwMode && route.provider !== "xai" && !triedMatureXai && hasXAI() && !shouldSkipXai()) {
+        triedMatureXai = true
+        route = resolveMatureXaiRoute()
+        logger.warn("dm_mature_xai_fallback", {
+          sessionId: session_id,
+          model: route.modelName,
+          err: msg.slice(0, 140),
+          reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
+        })
         continue
       }
       const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
@@ -636,19 +687,24 @@ async function processPlayerAction(
     }
   }
 
-  // Per-minute abuse guard (covers the server action and both /api/dm routes,
-  // which all funnel through here). Generous: a human turn takes >3s anyway.
-  const rate = await checkRateLimit(`dm:${userId}`, { limit: 20, windowSeconds: 60 })
-  if (!rate.allowed) {
-    throw new Error("RATE_LIMITED")
-  }
-
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
   const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+
+  // Per-minute abuse guard (covers the server action and both /api/dm routes,
+  // which all funnel through here). Generous: a human turn takes >3s anyway.
+  const dmRateLimit = tierLimits(quota.tier).priorityDm ? 28 : 20
+  const rate = await checkRateLimit(`dm:${userId}`, { limit: dmRateLimit, windowSeconds: 60 })
+  if (!rate.allowed) {
+    throw new Error("RATE_LIMITED")
+  }
   if (!isDiceResult && !quota.allowed) {
     throw new Error("AI_QUOTA_EXCEEDED")
+  }
+  if (!isDiceResult && quota.creditSpend > 0) {
+    const paid = await spendCredits(userId, quota.creditSpend)
+    if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
   }
 
   // Mature narration follows the campaign's saved content_mode, and only for an
@@ -736,8 +792,14 @@ async function processPlayerAction(
     model_name: dmResult.modelName,
   })
 
-  // Add narration event with tags stripped so players never see [..] tokens
-  await addGameEvent(session_id, "narration", parsed.narration, player.id)
+  // Add narration event with tags stripped; choice chips persisted in a suffix
+  const narrationChoices = splitChoicesFromDmText(parsed.narration)
+  await addGameEvent(
+    session_id,
+    "narration",
+    encodeNarrationMessage(narrationChoices.narration, narrationChoices.choices),
+    player.id,
+  )
   opts.onNarrationReady?.()
 
   if (!isDiceResult) {
@@ -1096,12 +1158,26 @@ export async function initializeGameStory(session_id: string): Promise<void> {
   await ensureGameStoryInitialized(session_id)
 }
 
+function storedNarrationHasContent(message: string): boolean {
+  return !isBlankDmCompletion(decodeNarrationMessage(message).narration)
+}
+
+async function deleteEmptyNarrationEvents(session_id: string): Promise<void> {
+  const rows = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+  for (const row of rows) {
+    if (!storedNarrationHasContent(row.message)) {
+      await db.delete(gameEvents).where(eq(gameEvents.id, row.id))
+    }
+  }
+}
+
 async function waitForOpeningNarration(session_id: string, attempts = 40): Promise<void> {
   for (let i = 0; i < attempts; i++) {
-    const [row] = await db.select({ id: gameEvents.id }).from(gameEvents)
+    const [row] = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
       .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
       .limit(1)
-    if (row) return
+    if (row && storedNarrationHasContent(row.message)) return
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
 }
@@ -1139,11 +1215,12 @@ async function persistStoryMemoryAfterTurn(
 async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   const lockEventId = `story-init-${session_id}`
 
-  const existingNarration = await db.select({ id: gameEvents.id }).from(gameEvents)
+  const [existingNarration] = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
     .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
-  if (existingNarration.length > 0) {
-    return
+  if (existingNarration) {
+    if (storedNarrationHasContent(existingNarration.message)) return
+    await db.delete(gameEvents).where(eq(gameEvents.id, existingNarration.id))
   }
 
   try {
@@ -1159,8 +1236,8 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   }
 
   try {
-  // Get all players
-  const sessionPlayers = await db.select().from(players)
+    // Get all players
+    const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
 
   if (sessionPlayers.length === 0) {
@@ -1211,7 +1288,7 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
 
   const seedMemory = createEmptyStoryMemory({
     pronouns: openingMeta?.pronouns ?? "she/her",
-    loveInterest: openingMeta?.loveInterest ?? "story-first",
+    loveInterest: openingMeta?.loveInterest ?? "anyone",
   })
   const withHook: StoryMemory = {
     ...seedMemory,
@@ -1225,22 +1302,79 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
     .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
     .where(eq(gameSessions.id, session_id))
 
+  const loveHint =
+    openingMeta?.loveInterest === "men"
+      ? " When romance or flirtation appears, lean toward a consenting adult man (21+) the protagonist might connect with."
+      : openingMeta?.loveInterest === "women"
+        ? " When romance or flirtation appears, lean toward a consenting adult woman (21+) the protagonist might connect with."
+        : openingMeta
+          ? " Romance or flirtation may appear with any consenting adult (21+) the story earns—follow chemistry."
+          : ""
+
   const openingAction = `BEGIN THE ADVENTURE — opening chapter of a romantasy novel. I am ${playerIntro}.
 
-Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollow Crown mystery). Introduce at least one recurring NPC from the cast with a distinct voice. ${
+Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollow Crown mystery). Introduce at least one recurring NPC from the cast with a distinct voice.${loveHint} ${
     mature
-      ? "Mature mode is on: slow-burn chemistry may include explicit consensual intimacy later — adults 21+ only in romantic beats."
+      ? "Mature mode is on: slow-burn chemistry may include explicit consensual intimacy later — adults 21+ only."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
-  } End on a sharp choice. Never speak my dialogue or decide my feelings.`
+  } End with [CHOICES] (2–3 options). Never speak my dialogue or decide my feelings.`
 
   let narration: string
   let aiUnconfigured = false
+  const openingUserId = await getUserId()
+  const canCallAi = hasXAI()
+  let openingTier: Tier = "free"
+  if (canCallAi) {
+    const openingQuota = await checkAiQuota(openingUserId, { failOpen: await isGuest() })
+    openingTier = openingQuota.tier
+    if (!openingQuota.allowed) {
+      narration = FALLBACK_OPENING
+      const when = openingQuota.window === "day" ? "tomorrow" : "next month"
+      const parsedOpening = parseDMResponse(narration)
+      const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+      await addGameEvent(
+        session_id,
+        "narration",
+        encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+      )
+      await addGameEvent(
+        session_id,
+        "system",
+        `You've used your AI turns for now. Your opening is here — the story continues when you add turns or ${when}.`,
+      )
+      return
+    }
+    if (openingQuota.creditSpend > 0) {
+      const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
+      if (!paid) {
+        narration = FALLBACK_OPENING
+        const parsedOpening = parseDMResponse(narration)
+        const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+        await addGameEvent(
+          session_id,
+          "narration",
+          encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+        )
+        return
+      }
+    }
+    await recordAiCall({
+      userId: openingUserId,
+      kind: "turn",
+      sessionId: session_id,
+      playerId: firstPlayer.id,
+      contentMode: mature ? "mature" : "standard",
+      modelName: getTextModelId(),
+    })
+  }
   try {
+    if (!canCallAi) throw new Error(AI_NOT_CONFIGURED)
     const dmResult = await callDungeonMasterAI(
       session_id,
       firstPlayer.id,
       openingAction,
       mature,
+      openingTier,
     )
     narration = dmResult.text
   } catch (err) {
@@ -1254,16 +1388,33 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     narration = FALLBACK_OPENING
   }
 
-  // Strip any mechanical tags from the opening narration before display
-  const parsed = parseDMResponse(narration)
-  await addGameEvent(session_id, "narration", parsed.narration)
-  if (aiUnconfigured) {
+    // Strip any mechanical tags from the opening narration before display
+    const parsed = parseDMResponse(narration)
+    let openingChoices = splitChoicesFromDmText(parsed.narration)
+    if (isBlankDmCompletion(openingChoices.narration)) {
+      openingChoices = splitChoicesFromDmText(FALLBACK_OPENING)
+    }
+    if (isBlankDmCompletion(openingChoices.narration)) {
+      throw new Error(STORY_INIT_FAILED)
+    }
     await addGameEvent(
       session_id,
-      "system",
-      "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
+      "narration",
+      encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
     )
-  }
+    if (aiUnconfigured) {
+      await addGameEvent(
+        session_id,
+        "system",
+        "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
+      )
+    }
+  } catch (err) {
+    await deleteEmptyNarrationEvents(session_id)
+    const msg = err instanceof Error ? err.message : String(err)
+    if (msg === STORY_INIT_FAILED || msg === AI_NOT_CONFIGURED) throw err
+    logger.error("story_init_failed", { sessionId: session_id, err: msg })
+    throw new Error(STORY_INIT_FAILED)
   } finally {
     await db.delete(gameEvents).where(eq(gameEvents.id, lockEventId))
   }
@@ -1324,8 +1475,7 @@ export async function resolvePendingRoll(
     dc,
   }
 
-  const rollMessage = `**${request.purpose}**: Rolled ${request.dice}${request.modifier ? ` + ${request.modifier}` : ""} = **${total}**${dc ? ` (DC ${dc}) - ${success ? "SUCCESS" : "FAIL"}` : ""}
-Results: [${results.join(", ")}]`
+  const rollMessage = formatPlainDiceSummary(rollData)
 
   await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef, useMemo, useCallback, useEffect, type ReactNode } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,8 +11,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   CHARACTER_CLASSES,
   CHARACTER_RACES,
-  CHARACTER_BACKGROUNDS,
-  CHARACTER_ALIGNMENTS,
   SPELLCASTER_SPELLS,
   type CharacterClass,
   type CharacterRace,
@@ -23,7 +21,30 @@ import { createCharacter } from "@/app/actions/character-actions"
 import { performAbilityScoreRolls } from "@/app/actions/dice-actions"
 import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2, UserPlus, Info } from "lucide-react"
 import { toast } from "sonner"
-import type { CharacterMeta, LoveInterestPreference } from "@/lib/game/character-meta"
+import {
+  defaultPronounsForGender,
+  type CharacterGender,
+  type CharacterMeta,
+  type LoveInterestPreference,
+} from "@/lib/game/character-meta"
+import {
+  ARCHETYPE_DEFAULT_BACKGROUND,
+  STORY_BACKGROUNDS,
+  STORY_HEARTS,
+  getStoryBackground,
+  getStoryHeart,
+  type StoryBackgroundId,
+  type StoryHeart,
+} from "@/lib/game/story-picks"
+import {
+  SPELLS_REQUIRED_COUNT,
+  getSpellPickInfo,
+  recommendedSpellsForClass,
+  spellsPickStatus,
+} from "@/lib/game/spell-picks"
+import { SpellPickCard } from "@/components/spell-pick-card"
+import { DndTerm } from "@/components/dnd-term"
+import { CharacterPortraitPreview } from "@/components/character-portrait-preview"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
@@ -161,15 +182,35 @@ const STORY_ARCHETYPES: StoryArchetype[] = [
 ]
 
 const PRONOUN_OPTIONS = ["she/her", "he/him", "they/them"] as const
-const LOVE_INTEREST_OPTIONS = [
-  { value: "men" as const, label: "Men" },
-  { value: "women" as const, label: "Women" },
-  { value: "any" as const, label: "Anyone" },
-  { value: "story-first" as const, label: "Story first" },
+const GENDER_OPTIONS: { id: CharacterGender; label: string }[] = [
+  { id: "woman", label: "Woman" },
+  { id: "man", label: "Man" },
+  { id: "nonbinary", label: "Nonbinary" },
+]
+const LOVE_INTEREST_OPTIONS: { id: LoveInterestPreference; label: string; hint: string }[] = [
+  { id: "anyone", label: "Anyone", hint: "Open to whoever the story brings" },
+  { id: "women", label: "Women", hint: "Romantic sparks with women" },
+  { id: "men", label: "Men", hint: "Romantic sparks with men" },
 ]
 const HAIR_OPTIONS = ["Raven black", "Golden", "Auburn", "Silver", "Chestnut"] as const
 const EYE_OPTIONS = ["Green", "Amber", "Violet", "Storm grey", "Warm brown"] as const
+const SKIN_OPTIONS = ["Porcelain", "Warm beige", "Golden", "Deep bronze", "Rich mahogany"] as const
+const PALETTE_OPTIONS = ["Rose gold", "Midnight jewel", "Forest sage", "Sunset ember", "Moonlit silver"] as const
 const STYLE_OPTIONS = ["Court gown", "Traveler's cloak", "Leather and lace", "Battle regalia", "Simple and elegant"] as const
+const SKIN_COLORS: Record<(typeof SKIN_OPTIONS)[number], string> = {
+  Porcelain: "#f3e0d0",
+  "Warm beige": "#d4a574",
+  Golden: "#c68642",
+  "Deep bronze": "#8d5524",
+  "Rich mahogany": "#3d2314",
+}
+const PALETTE_COLORS: Record<(typeof PALETTE_OPTIONS)[number], string> = {
+  "Rose gold": "#e8b4b8",
+  "Midnight jewel": "#4a3f6b",
+  "Forest sage": "#5c7a62",
+  "Sunset ember": "#c45c3e",
+  "Moonlit silver": "#a8b4c4",
+}
 
 interface CharacterCreatorProps {
   sessionId: string
@@ -350,11 +391,15 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const [mode, setMode] = useState<CreatorMode>("guided")
   const [guidedStep, setGuidedStep] = useState<"archetype" | "personalize">("archetype")
   const [selectedArchetype, setSelectedArchetype] = useState<StoryArchetype | null>(null)
+  const [gender, setGender] = useState<CharacterGender>("woman")
+  const pronounsTouched = useRef(false)
   const [pronouns, setPronouns] = useState<(typeof PRONOUN_OPTIONS)[number]>("she/her")
+  const [loveInterest, setLoveInterest] = useState<LoveInterestPreference>("anyone")
   const [hair, setHair] = useState<(typeof HAIR_OPTIONS)[number]>("Auburn")
   const [eyes, setEyes] = useState<(typeof EYE_OPTIONS)[number]>("Green")
+  const [skinTone, setSkinTone] = useState<(typeof SKIN_OPTIONS)[number]>("Warm beige")
+  const [palette, setPalette] = useState<(typeof PALETTE_OPTIONS)[number]>("Rose gold")
   const [style, setStyle] = useState<(typeof STYLE_OPTIONS)[number]>("Court gown")
-  const [loveInterest, setLoveInterest] = useState<LoveInterestPreference>("story-first")
   const [isCreating, setIsCreating] = useState(false)
   const [isRollingStats, setIsRollingStats] = useState(false)
 
@@ -367,10 +412,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     }
     return ""
   })
-  const [selectedClass, setSelectedClass] = useState<CharacterClass | null>(null)
-  const [selectedRace, setSelectedRace] = useState<CharacterRace | null>(null)
-  const [selectedBackground, setSelectedBackground] = useState<CharacterBackground | null>(null)
-  const [selectedAlignment, setSelectedAlignment] = useState<CharacterAlignment | null>(null)
+  const [selectedClass, setSelectedClass] = useState<CharacterClass | null>("Sorcerer")
+  const [selectedRace, setSelectedRace] = useState<CharacterRace | null>("Half-Elf")
+  const statsInitialized = useRef(false)
+  const [storyBackground, setStoryBackground] = useState<StoryBackgroundId>("everyfolk")
+  const [storyHeart, setStoryHeart] = useState<StoryHeart>("balanced")
   const [selectedSpells, setSelectedSpells] = useState<string[]>([])
   const [stats, setStats] = useState({
     strength: 10,
@@ -383,7 +429,47 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const [pointsRemaining, setPointsRemaining] = useState(27)
 
   const isSpellcaster = selectedClass && CLASS_INFO[selectedClass]?.isSpellcaster
-  const maxSpells = isSpellcaster ? 5 : 0
+  const maxSpells = isSpellcaster ? SPELLS_REQUIRED_COUNT : 0
+
+  const applyRecommendedSpells = useCallback((characterClass: CharacterClass) => {
+    setSelectedSpells(recommendedSpellsForClass(characterClass))
+  }, [])
+
+  useEffect(() => {
+    if (mode !== "manual") return
+    if (selectedClass && selectedSpells.length === 0 && CLASS_INFO[selectedClass]?.isSpellcaster) {
+      applyRecommendedSpells(selectedClass)
+    }
+  }, [mode, selectedClass, selectedSpells.length, applyRecommendedSpells])
+
+  useEffect(() => {
+    if (mode !== "manual" || step !== 5 || statsInitialized.current) return
+    statsInitialized.current = true
+    void rollStats()
+  }, [mode, step])
+
+  const pickGender = useCallback((next: CharacterGender) => {
+    setGender(next)
+    if (!pronounsTouched.current) {
+      setPronouns(defaultPronounsForGender(next) as (typeof PRONOUN_OPTIONS)[number])
+    }
+  }, [])
+
+  const portraitLook = useMemo(
+    () => ({
+      gender,
+      name: characterName.trim() || undefined,
+      archetypeTitle: selectedArchetype?.title,
+      characterClass: selectedArchetype?.preset.character_class,
+      characterRace: selectedArchetype?.preset.character_race,
+      hair,
+      eyes,
+      skinTone,
+      style,
+      palette,
+    }),
+    [gender, characterName, selectedArchetype, hair, eyes, skinTone, style, palette],
+  )
 
   // Apply a Quick-Start preset directly — no wizard steps needed
   const submitArchetype = async (archetype: StoryArchetype, name: string, meta: CharacterMeta) => {
@@ -395,8 +481,8 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         character_name: name.trim() || preset.label,
         character_class: preset.character_class,
         character_race: preset.character_race,
-        background: preset.background,
-        alignment: preset.alignment,
+        background: getStoryBackground(meta.storyBackground ?? storyBackground).dbBackground as CharacterBackground,
+        alignment: getStoryHeart(meta.storyHeart ?? storyHeart).label,
         spells: preset.spells,
         strength: preset.strength,
         dexterity: preset.dexterity,
@@ -447,14 +533,17 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const toggleSpell = (spell: string) => {
     if (selectedSpells.includes(spell)) {
       setSelectedSpells(selectedSpells.filter((s) => s !== spell))
-    } else if (selectedSpells.length < maxSpells) {
-      setSelectedSpells([...selectedSpells, spell])
+      return
     }
+    if (selectedSpells.length >= maxSpells) return
+    setSelectedSpells([...selectedSpells, spell])
   }
 
   const handleSubmit = async () => {
-    if (!characterName.trim() || !selectedClass || !selectedRace || !selectedBackground || !selectedAlignment) return
+    if (!characterName.trim() || !selectedClass || !selectedRace) return
 
+    const bg = getStoryBackground(storyBackground)
+    const heart = getStoryHeart(storyHeart)
     setIsCreating(true)
     try {
       await createCharacter({
@@ -462,9 +551,19 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         character_name: characterName,
         character_class: selectedClass,
         character_race: selectedRace,
-        background: selectedBackground,
-        alignment: selectedAlignment,
+        background: bg.dbBackground as CharacterBackground,
+        alignment: heart.label,
         spells: selectedSpells,
+        character_meta: {
+          gender: "woman",
+          pronouns: "she/her",
+          hair: "Auburn",
+          eyes: "Green",
+          style: "Simple and elegant",
+          archetypeTitle: "Custom hero",
+          storyBackground,
+          storyHeart,
+        },
         ...stats,
       })
       onComplete(characterName)
@@ -489,11 +588,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
       case 3:
         return selectedClass !== null
       case 4:
-        return selectedBackground !== null && selectedAlignment !== null
+        return true
       case 5:
-        return true // Stats are always valid
+        return pointsRemaining === 0
       case 6:
-        return !isSpellcaster || selectedSpells.length > 0
+        return !isSpellcaster || selectedSpells.length === maxSpells
       default:
         return false
     }
@@ -506,12 +605,17 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     const finishPersonalize = () => {
       if (!selectedArchetype || !characterName.trim()) return
       void submitArchetype(selectedArchetype, characterName, {
+        gender,
         pronouns,
         hair,
         eyes,
+        skinTone,
+        palette,
         style,
         archetypeTitle: selectedArchetype.title,
         loveInterest,
+        storyBackground,
+        storyHeart,
       })
     }
 
@@ -522,11 +626,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
             <header className="text-center mb-1">
               <Sparkles className="w-7 h-7 text-primary mx-auto mb-2" />
               <h1 className="text-2xl font-display font-semibold text-primary tracking-wide">
-                {guidedStep === "archetype" ? "Choose your story" : "Make her yours"}
+                {guidedStep === "archetype" ? "Choose your story" : "Shape your hero"}
               </h1>
               <p className="text-[15px] text-muted-foreground mt-2 font-sans italic leading-relaxed">
                 {guidedStep === "archetype"
-                  ? "No rulebooks—pick the heroine who feels like you."
+                  ? "No rulebooks—pick the archetype that feels like you."
                   : "The realm will describe you this way in art and narration."}
               </p>
             </header>
@@ -539,9 +643,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                     type="button"
                     onClick={() => {
                       setSelectedArchetype(archetype)
+                      setStoryBackground(ARCHETYPE_DEFAULT_BACKGROUND[archetype.id] ?? "everyfolk")
+                      setStoryHeart("balanced")
                       setGuidedStep("personalize")
                     }}
-                    className="min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all overflow-hidden relative"
+                    className="motion-card-flip min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all"
                   >
                     <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
                       <CachedArtImage
@@ -551,7 +657,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                         className="object-cover"
                       />
                     </div>
-                    <span className="text-3xl leading-none absolute left-3 top-3 opacity-0" aria-hidden>
+                    <span className="text-3xl leading-none absolute opacity-0 pointer-events-none" aria-hidden>
                       {archetype.emoji}
                     </span>
                     <span>
@@ -572,7 +678,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                 </details>
               </div>
             ) : (
-              <Card className="border-primary/20">
+              <Card className="border-primary/20 overflow-hidden">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg font-display text-primary">
                     {selectedArchetype?.emoji} {selectedArchetype?.title}
@@ -580,39 +686,76 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                   <CardDescription className="font-sans italic">{selectedArchetype?.tagline}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <CharacterPortraitPreview look={portraitLook} />
+
                   <div className="space-y-2">
                     <Label htmlFor="hero-name">Your name in the story</Label>
                     <Input
                       id="hero-name"
                       value={characterName}
                       onChange={(e) => setCharacterName(e.target.value)}
-                      placeholder="e.g. Lysa, Mira, Seraphine"
+                      placeholder="Your character's name"
                       className="min-h-12 h-12 text-base"
                       autoComplete="name"
                     />
                   </div>
 
-                  <CreatorChipGroup label="Pronouns" options={PRONOUN_OPTIONS} value={pronouns} onChange={setPronouns} />
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Romance preference</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {LOVE_INTEREST_OPTIONS.map((opt) => (
-                        <Button
-                          key={opt.value}
-                          type="button"
-                          size="sm"
-                          variant={loveInterest === opt.value ? "default" : "outline"}
-                          className="rounded-full text-xs"
-                          onClick={() => setLoveInterest(opt.value)}
-                        >
-                          {opt.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+                  <CreatorGenderGroup value={gender} onChange={pickGender} />
+
+                  <CreatorChipGroup
+                    label="Pronouns"
+                    hint="Filled from gender—you can change anytime"
+                    options={PRONOUN_OPTIONS}
+                    value={pronouns}
+                    onChange={(value) => {
+                      pronounsTouched.current = true
+                      setPronouns(value)
+                    }}
+                  />
+
+                  <CreatorChipGroup
+                    label="Love interest vibe (optional)"
+                    hint="Romance & mature mode respect this—it is never required"
+                    options={LOVE_INTEREST_OPTIONS.map((o) => o.label)}
+                    value={LOVE_INTEREST_OPTIONS.find((o) => o.id === loveInterest)?.label ?? "Anyone"}
+                    onChange={(label) => {
+                      const found = LOVE_INTEREST_OPTIONS.find((o) => o.label === label)
+                      if (found) setLoveInterest(found.id)
+                    }}
+                  />
+
+                  <CreatorSwatchGroup label="Skin tone" options={SKIN_OPTIONS} colors={SKIN_COLORS} value={skinTone} onChange={setSkinTone} />
                   <CreatorChipGroup label="Hair" options={HAIR_OPTIONS} value={hair} onChange={setHair} />
                   <CreatorChipGroup label="Eyes" options={EYE_OPTIONS} value={eyes} onChange={setEyes} />
-                  <CreatorChipGroup label="Outfit vibe" options={STYLE_OPTIONS} value={style} onChange={setStyle} />
+                  <CreatorSwatchGroup label="Color palette" options={PALETTE_OPTIONS} colors={PALETTE_COLORS} value={palette} onChange={setPalette} />
+                  <CreatorChipGroup label="Outfit style" options={STYLE_OPTIONS} value={style} onChange={setStyle} />
+
+                  <StoryPickSection
+                    title="Your past"
+                    subtitle="A real bonus in play and a hook for the narrator"
+                  >
+                    {STORY_BACKGROUNDS.map((pick) => (
+                      <StoryEffectCard
+                        key={pick.id}
+                        label={pick.label}
+                        effect={pick.effect}
+                        selected={storyBackground === pick.id}
+                        onSelect={() => setStoryBackground(pick.id)}
+                      />
+                    ))}
+                  </StoryPickSection>
+
+                  <StoryPickSection title="Your heart" subtitle="How the world reacts—and which choices we suggest">
+                    {STORY_HEARTS.map((pick) => (
+                      <StoryEffectCard
+                        key={pick.id}
+                        label={pick.label}
+                        effect={pick.effect}
+                        selected={storyHeart === pick.id}
+                        onSelect={() => setStoryHeart(pick.id)}
+                      />
+                    ))}
+                  </StoryPickSection>
 
                   <p className="text-xs text-muted-foreground leading-relaxed flex gap-1.5 items-start">
                     <Tooltip>
@@ -722,8 +865,10 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         {step === 2 && (
           <Card className="animate-in fade-in slide-in-from-right duration-300">
             <CardHeader>
-              <CardTitle>Choose Your Race</CardTitle>
-              <CardDescription>Your race determines your innate abilities and traits</CardDescription>
+              <CardTitle>Choose your ancestry</CardTitle>
+              <CardDescription>
+                <DndTerm term="Ability scores">Ability scores</DndTerm> get small bonuses from your lineage
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid gap-3 grid-cols-2 md:grid-cols-3">
@@ -764,8 +909,10 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         {step === 3 && (
           <Card className="animate-in fade-in slide-in-from-right duration-300">
             <CardHeader>
-              <CardTitle>Choose Your Class</CardTitle>
-              <CardDescription>Your class defines your combat style and abilities</CardDescription>
+              <CardTitle>Choose your class</CardTitle>
+              <CardDescription>
+                How you fight—and whether you&apos;re a <DndTerm term="Spellcaster">spellcaster</DndTerm>
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid gap-3 grid-cols-2 md:grid-cols-3">
@@ -774,7 +921,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                     key={charClass}
                     onClick={() => {
                       setSelectedClass(charClass)
-                      setSelectedSpells([]) // Reset spells when class changes
+                      if (CLASS_INFO[charClass]?.isSpellcaster) {
+                        applyRecommendedSpells(charClass)
+                      } else {
+                        setSelectedSpells([])
+                      }
                     }}
                     className={`p-4 min-h-[56px] rounded-lg border text-left transition-all ${
                       selectedClass === charClass
@@ -824,47 +975,35 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
           </Card>
         )}
 
-        {/* Step 4: Background & Alignment */}
         {step === 4 && (
           <Card className="animate-in fade-in slide-in-from-right duration-300">
             <CardHeader>
-              <CardTitle>Background & Alignment</CardTitle>
-              <CardDescription>Define your character&apos;s history and moral compass</CardDescription>
+              <CardTitle>Past & heart</CardTitle>
+              <CardDescription>Each pick changes dice and how NPCs treat you</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div>
-                <Label className="text-base mb-3 block">Background</Label>
-                <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-                  {CHARACTER_BACKGROUNDS.map((bg) => (
-                    <Button
-                      key={bg}
-                      variant={selectedBackground === bg ? "default" : "outline"}
-                      onClick={() => setSelectedBackground(bg)}
-                      className="h-auto min-h-[40px] py-2"
-                      size="sm"
-                    >
-                      {bg}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-base mb-3 block">Alignment</Label>
-                <div className="grid gap-2 grid-cols-3">
-                  {CHARACTER_ALIGNMENTS.map((alignment) => (
-                    <Button
-                      key={alignment}
-                      variant={selectedAlignment === alignment ? "default" : "outline"}
-                      onClick={() => setSelectedAlignment(alignment)}
-                      className="h-auto min-h-[40px] py-2 text-xs sm:text-sm"
-                      size="sm"
-                    >
-                      {alignment}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+              <StoryPickSection title="Your past" subtitle="Skill bonus + narrator hook">
+                {STORY_BACKGROUNDS.map((pick) => (
+                  <StoryEffectCard
+                    key={pick.id}
+                    label={pick.label}
+                    effect={pick.effect}
+                    selected={storyBackground === pick.id}
+                    onSelect={() => setStoryBackground(pick.id)}
+                  />
+                ))}
+              </StoryPickSection>
+              <StoryPickSection title="Your heart" subtitle="Shapes reactions and story choices">
+                {STORY_HEARTS.map((pick) => (
+                  <StoryEffectCard
+                    key={pick.id}
+                    label={pick.label}
+                    effect={pick.effect}
+                    selected={storyHeart === pick.id}
+                    onSelect={() => setStoryHeart(pick.id)}
+                  />
+                ))}
+              </StoryPickSection>
             </CardContent>
           </Card>
         )}
@@ -927,65 +1066,45 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         {/* Step 6: Spells (for spellcasters) */}
         {step === 6 && isSpellcaster && selectedClass && (
           <Card className="animate-in fade-in slide-in-from-right duration-300">
-            <CardHeader>
-              <CardTitle>Choose Your Spells</CardTitle>
+            <CardHeader className="space-y-2">
+              <CardTitle>Your spellbook</CardTitle>
               <CardDescription>
-                Select up to {maxSpells} spells ({selectedSpells.length}/{maxSpells} chosen)
+                We picked a solid starter set—swap any you like.{" "}
+                <span className={selectedSpells.length === maxSpells ? "text-primary" : "text-amber-600/90"}>
+                  {spellsPickStatus(selectedSpells.length, maxSpells)}
+                </span>
               </CardDescription>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-fit"
+                onClick={() => applyRecommendedSpells(selectedClass)}
+              >
+                Recommended
+              </Button>
             </CardHeader>
             <CardContent>
-              <Tabs defaultValue="cantrips">
-                <TabsList className="mb-4">
-                  <TabsTrigger value="cantrips">Cantrips</TabsTrigger>
-                  <TabsTrigger value="level1">1st Level</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="cantrips">
-                  <ScrollArea className="h-64">
-                    <div className="grid gap-2 grid-cols-2">
-                      {SPELLCASTER_SPELLS[selectedClass]?.cantrips.map((spell) => (
-                        <button
+              <ScrollArea className="h-[min(420px,55vh)] pr-2">
+                <div className="grid gap-2">
+                  {[...(SPELLCASTER_SPELLS[selectedClass]?.cantrips ?? []), ...(SPELLCASTER_SPELLS[selectedClass]?.level1 ?? [])].map(
+                    (spell) => {
+                      const selected = selectedSpells.includes(spell)
+                      const atCap = !selected && selectedSpells.length >= maxSpells
+                      return (
+                        <SpellPickCard
                           key={spell}
-                          onClick={() => toggleSpell(spell)}
-                          className={`p-3 rounded-lg border text-left transition-all ${
-                            selectedSpells.includes(spell)
-                              ? "border-primary bg-primary/10 ring-2 ring-primary"
-                              : "border-border hover:border-primary/50"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            {selectedSpells.includes(spell) && <Check className="w-4 h-4 text-primary" />}
-                            <span className="font-medium text-sm">{spell}</span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </TabsContent>
-
-                <TabsContent value="level1">
-                  <ScrollArea className="h-64">
-                    <div className="grid gap-2 grid-cols-2">
-                      {SPELLCASTER_SPELLS[selectedClass]?.level1.map((spell) => (
-                        <button
-                          key={spell}
-                          onClick={() => toggleSpell(spell)}
-                          className={`p-3 rounded-lg border text-left transition-all ${
-                            selectedSpells.includes(spell)
-                              ? "border-primary bg-primary/10 ring-2 ring-primary"
-                              : "border-border hover:border-primary/50"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            {selectedSpells.includes(spell) && <Check className="w-4 h-4 text-primary" />}
-                            <span className="font-medium text-sm">{spell}</span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </TabsContent>
-              </Tabs>
+                          name={spell}
+                          info={getSpellPickInfo(spell, selectedClass)}
+                          selected={selected}
+                          disabled={atCap}
+                          onToggle={() => toggleSpell(spell)}
+                        />
+                      )
+                    },
+                  )}
+                </div>
+              </ScrollArea>
             </CardContent>
           </Card>
         )}
@@ -1008,7 +1127,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
 
           {step < (isSpellcaster ? 6 : 5) ? (
             <Button onClick={() => setStep(step + 1)} disabled={!canProceed()}>
-              Continue
+              {step === 6 && isSpellcaster && selectedSpells.length < maxSpells
+                ? spellsPickStatus(selectedSpells.length, maxSpells)
+                : step === 5 && pointsRemaining > 0
+                  ? `Spend ${pointsRemaining} points first`
+                  : "Continue"}
               <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           ) : (
@@ -1022,20 +1145,102 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   )
 }
 
+function StoryPickSection({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string
+  subtitle?: string
+  children: ReactNode
+}) {
+  return (
+    <div className="space-y-2">
+      <div>
+        <Label className="text-base">{title}</Label>
+        {subtitle ? <p className="text-[11px] text-muted-foreground mt-0.5">{subtitle}</p> : null}
+      </div>
+      <div className="grid gap-2">{children}</div>
+    </div>
+  )
+}
+
+function StoryEffectCard({
+  label,
+  effect,
+  selected,
+  onSelect,
+}: {
+  label: string
+  effect: string
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={cn(
+        "w-full text-left rounded-xl border p-3 transition-colors",
+        selected ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/35",
+      )}
+    >
+      <span className="font-display text-sm text-primary block">{label}</span>
+      <span className="text-xs text-muted-foreground leading-snug mt-1 block">{effect}</span>
+    </button>
+  )
+}
+
+function CreatorGenderGroup({
+  value,
+  onChange,
+}: {
+  value: CharacterGender
+  onChange: (next: CharacterGender) => void
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>Gender</Label>
+      <div className="grid grid-cols-3 gap-2">
+        {GENDER_OPTIONS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => onChange(option.id)}
+            className={cn(
+              "min-h-11 rounded-xl text-sm border font-display transition-colors",
+              value === option.id
+                ? "border-primary bg-primary/15 text-primary shadow-sm"
+                : "border-border text-muted-foreground hover:border-primary/40",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function CreatorChipGroup<T extends string>({
   label,
+  hint,
   options,
   value,
   onChange,
 }: {
   label: string
+  hint?: string
   options: readonly T[]
   value: T
   onChange: (next: T) => void
 }) {
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <div>
+        <Label>{label}</Label>
+        {hint ? <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p> : null}
+      </div>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <button
@@ -1049,6 +1254,48 @@ function CreatorChipGroup<T extends string>({
                 : "border-border text-muted-foreground hover:border-primary/40",
             )}
           >
+            {option}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function CreatorSwatchGroup<T extends string>({
+  label,
+  options,
+  colors,
+  value,
+  onChange,
+}: {
+  label: string
+  options: readonly T[]
+  colors: Record<T, string>
+  value: T
+  onChange: (next: T) => void
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => onChange(option)}
+            className={cn(
+              "min-h-10 pl-2 pr-3 rounded-full text-sm border flex items-center gap-2 transition-colors",
+              value === option
+                ? "border-primary bg-primary/15 text-primary"
+                : "border-border text-muted-foreground hover:border-primary/40",
+            )}
+          >
+            <span
+              className="size-5 rounded-full border border-black/10 shrink-0"
+              style={{ backgroundColor: colors[option] }}
+              aria-hidden
+            />
             {option}
           </button>
         ))}

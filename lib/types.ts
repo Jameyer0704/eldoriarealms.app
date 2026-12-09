@@ -80,7 +80,7 @@ export interface InventoryItem {
 export interface GameEvent {
   id: string
   session_id: string
-  event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll"
+  event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll" | "loot" | "level_up"
   message: string
   player_id: string | null
   engine_output_id?: string | null

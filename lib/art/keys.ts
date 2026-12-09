@@ -1,17 +1,9 @@
-const KEY_RE = /^[a-z0-9][a-z0-9._-]{0,96}$/
+import { isValidArtKey } from "@/lib/art/manifest"
 
-export type ArtAssetKey =
-  | "landing.hero"
-  | `archetype.${string}`
-  | `region.${string}`
-  | `npc.${string}`
+export type ArtAssetKey = string
 
 export function parseArtAssetKey(raw: string): ArtAssetKey | null {
   const key = decodeURIComponent(raw.trim().toLowerCase())
-  if (!KEY_RE.test(key)) return null
-  if (key === "landing.hero") return key
-  if (key.startsWith("archetype.") || key.startsWith("region.") || key.startsWith("npc.")) {
-    return key as ArtAssetKey
-  }
-  return null
+  if (!isValidArtKey(key)) return null
+  return key
 }

@@ -29,5 +29,5 @@ export function detectSpeakingNpcName(narration: string): string | null {
 
 export function npcAssetKeyFromName(name: string): string | null {
   const def = npcDefinitionByName(name)
-  return def ? `npc.${def.id}` : null
+  return def ? `char.${def.id}.portrait` : null
 }

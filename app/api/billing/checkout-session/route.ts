@@ -1,0 +1,111 @@
+import { NextResponse } from "next/server"
+import Stripe from "stripe"
+import { eq } from "drizzle-orm"
+import { getAuthSession } from "@/lib/auth"
+import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
+import { TURN_PACK, type TierId } from "@/lib/billing/plans"
+import { turnPackPriceId, stripePriceId } from "@/lib/billing/stripe-prices"
+import { db } from "@/lib/db/index"
+import { user } from "@/lib/db/schema"
+import { rejectCrossOrigin } from "@/lib/security/origin"
+import { logger } from "@/lib/logger"
+
+export const dynamic = "force-dynamic"
+
+type Body =
+  | { kind: "pack"; returnUrl: string }
+  | { kind: "plan"; tierId: TierId; interval: BillingInterval; returnUrl: string }
+
+export async function POST(req: Request) {
+  const crossOrigin = rejectCrossOrigin(req)
+  if (crossOrigin) return crossOrigin
+
+  const session = await getAuthSession()
+  if (!session?.user) {
+    return NextResponse.json({ error: "Sign in to continue" }, { status: 401 })
+  }
+
+  const secret = process.env.STRIPE_SECRET_KEY
+  const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  if (!secret || !publishableKey) {
+    return NextResponse.json({ error: "Checkout is not configured yet" }, { status: 503 })
+  }
+
+  let body: Body
+  try {
+    body = (await req.json()) as Body
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+
+  const [row] = await db
+    .select({ stripeCustomerId: user.stripeCustomerId, email: user.email })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+
+  const stripe = new Stripe(secret)
+  const returnUrl = body.returnUrl?.startsWith("http") ? body.returnUrl : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/game`
+
+  try {
+    if (body.kind === "pack") {
+      const priceId = turnPackPriceId()
+      if (!priceId) return NextResponse.json({ error: "Turn pack unavailable" }, { status: 503 })
+      const checkout = await stripe.checkout.sessions.create({
+        mode: "payment",
+        ui_mode: "embedded",
+        redirect_on_completion: "if_required",
+        return_url: returnUrl,
+        line_items: [{ price: priceId, quantity: 1 }],
+        client_reference_id: session.user.id,
+        metadata: {
+          kind: "turn_pack",
+          userId: session.user.id,
+          turns: String(TURN_PACK.turns),
+        },
+        ...(row?.stripeCustomerId
+          ? { customer: row.stripeCustomerId }
+          : { customer_email: row?.email ?? session.user.email, customer_creation: "always" }),
+      })
+      if (!checkout.client_secret) {
+        return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
+      }
+      return NextResponse.json({
+        clientSecret: checkout.client_secret,
+        publishableKey,
+        sessionId: checkout.id,
+      })
+    }
+
+    const priceId = stripePriceId(body.tierId, body.interval)
+    if (!priceId) {
+      return NextResponse.json({ error: "That plan is not available yet" }, { status: 503 })
+    }
+    const planName = checkoutPlanId(body.tierId, body.interval)
+    const checkout = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      ui_mode: "embedded",
+      redirect_on_completion: "if_required",
+      return_url: returnUrl,
+      line_items: [{ price: priceId, quantity: 1 }],
+      client_reference_id: session.user.id,
+      subscription_data: {
+        metadata: { app: "eldoria", checkoutPlan: planName },
+      },
+      metadata: { app: "eldoria", checkoutPlan: planName },
+      ...(row?.stripeCustomerId
+        ? { customer: row.stripeCustomerId }
+        : { customer_email: row?.email ?? session.user.email }),
+    })
+    if (!checkout.client_secret) {
+      return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
+    }
+    return NextResponse.json({
+      clientSecret: checkout.client_secret,
+      publishableKey,
+      sessionId: checkout.id,
+    })
+  } catch (err) {
+    logger.error("embedded_checkout_failed", { err: err instanceof Error ? err.message : String(err) })
+    return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
+  }
+}

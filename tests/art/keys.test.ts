@@ -5,7 +5,7 @@ describe("parseArtAssetKey", () => {
   it("accepts global and namespaced keys", () => {
     expect(parseArtAssetKey("landing.hero")).toBe("landing.hero")
     expect(parseArtAssetKey("archetype.enchantress")).toBe("archetype.enchantress")
-    expect(parseArtAssetKey("npc.kael_rivervale")).toBe("npc.kael_rivervale")
+    expect(parseArtAssetKey("char.kael_rivervale.portrait")).toBe("char.kael_rivervale.portrait")
     expect(parseArtAssetKey("../evil")).toBeNull()
   })
 })

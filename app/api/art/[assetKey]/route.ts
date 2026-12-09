@@ -1,12 +1,6 @@
 import { getOrCreateGeneratedArt } from "@/lib/art/cache"
-import {
-  archetypeArtPrompt,
-  landingHeroPrompt,
-  npcPortraitPrompt,
-  regionBackgroundPrompt,
-} from "@/lib/art/direction"
+import { artPromptForKey } from "@/lib/art/manifest"
 import { parseArtAssetKey } from "@/lib/art/keys"
-import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 
 export const maxDuration = 120
@@ -21,24 +15,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ assetKey: strin
     return Response.json({ error: "Invalid asset key" }, { status: 400 })
   }
 
-  const buildPrompt = () => {
-    if (key === "landing.hero") return landingHeroPrompt()
-    if (key.startsWith("archetype.")) {
-      const id = key.slice("archetype.".length)
-      const title = id.replace(/_/g, " ")
-      return archetypeArtPrompt(id, title)
-    }
-    if (key.startsWith("region.")) {
-      const id = key.slice("region.".length)
-      const name = id.replace(/_/g, " ")
-      return regionBackgroundPrompt(id, name)
-    }
-    const npcId = key.slice("npc.".length)
-    const def = npcDefinitionById(npcId)
-    return npcPortraitPrompt(npcId, def?.name ?? npcId, def?.role ?? "fantasy npc")
+  const prompt = artPromptForKey(key)
+  if (!prompt) {
+    return Response.json({ error: "Unknown asset key" }, { status: 404 })
   }
 
-  const url = await getOrCreateGeneratedArt(key, buildPrompt)
+  const url = await getOrCreateGeneratedArt(key, () => prompt)
   if (!url) {
     return Response.json({ error: "Art unavailable" }, { status: 503 })
   }

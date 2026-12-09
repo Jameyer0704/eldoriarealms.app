@@ -7,6 +7,8 @@ import Stripe from "stripe"
 import { db } from "@/lib/db/index"
 import * as schema from "@/lib/db/schema"
 import { PLANS } from "@/lib/billing/plans"
+import { checkoutPlanId } from "@/lib/billing/plan-ids"
+import { stripePriceId } from "@/lib/billing/stripe-prices"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { handleBillingEvent } from "@/lib/billing/processor"
 
@@ -108,21 +110,30 @@ export const auth = betterAuth({
             createCustomerOnSignUp: true,
             subscription: {
               enabled: true,
-              plans: PLANS.map((p) => ({ name: p.id, priceId: p.priceId })),
+              // Only plans with a Price id for THIS key. A missing id used to
+              // fall back to a live-mode price, which test mode rejects.
+              plans: PLANS.flatMap((p) => {
+                const out: { name: string; priceId: string }[] = []
+                const monthly = stripePriceId(p.id, "month")
+                const annual = stripePriceId(p.id, "year")
+                if (monthly) out.push({ name: checkoutPlanId(p.id, "month"), priceId: monthly })
+                if (annual) out.push({ name: checkoutPlanId(p.id, "year"), priceId: annual })
+                return out
+              }),
             },
-            // Events the plugin doesn't act on itself: dunning on failed
-            // payments, with idempotency. Subscription create/update/cancel are
-            // handled by the plugin's own subscription sync.
+            // Subscription create/update/cancel are synced by the plugin.
+            // Throwing here lets Stripe retry when our side (packs, dunning)
+            // fails. Swallowing the error would ack the webhook and drop it.
             onEvent: async (event: Stripe.Event) => {
-              try {
-                const obj = event.data?.object as unknown as Record<string, unknown> | undefined
-                await handleBillingEvent(
-                  { id: event.id, type: event.type, processor: "stripe" },
-                  { customerEmail: (obj?.customer_email as string | undefined) ?? null },
-                )
-              } catch (err) {
-                console.error("[stripe] onEvent handler failed", err)
-              }
+              const obj = event.data?.object as unknown as Record<string, unknown> | undefined
+              const customerEmail = obj?.customer_email
+              await handleBillingEvent(
+                { id: event.id, type: event.type, processor: "stripe" },
+                {
+                  customerEmail: typeof customerEmail === "string" ? customerEmail : null,
+                  object: obj,
+                },
+              )
             },
           }),
         ]

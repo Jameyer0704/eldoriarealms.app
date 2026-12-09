@@ -395,6 +395,200 @@
   .panel-ornate--hover, .panel-ornate--hover:hover { transform: none; }
 }
 
+/* ============================================================
+   Eldoria motion — CSS / SVG only, mobile-friendly
+   ============================================================ */
+
+@keyframes motion-page-enter-keyframes {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-ink-char-keyframes {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes motion-dice-keyframes {
+  0% { transform: rotate(-18deg) scale(0.85); opacity: 0.6; }
+  45% { transform: rotate(12deg) scale(1.08); }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes motion-card-flip-keyframes {
+  from { transform: perspective(720px) rotateY(-12deg); opacity: 0.85; }
+  to { transform: perspective(720px) rotateY(0deg); opacity: 1; }
+}
+
+@keyframes motion-shimmer-keyframes {
+  0% { background-position: -120% 0; }
+  100% { background-position: 220% 0; }
+}
+
+@keyframes motion-legendary-glow-keyframes {
+  0%, 100% { box-shadow: 0 0 12px oklch(0.78 0.13 80 / 0.35), inset 0 0 0 1px oklch(0.87 0.12 88 / 0.25); }
+  50% { box-shadow: 0 0 28px oklch(0.87 0.12 88 / 0.55), inset 0 0 0 1px oklch(0.87 0.12 88 / 0.45); }
+}
+
+@keyframes motion-loot-reveal-keyframes {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes motion-celebration-keyframes {
+  0% { transform: scale(0.94); opacity: 0; }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes motion-heart-pulse-keyframes {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+
+@keyframes motion-particle-keyframes {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  15% { opacity: 0.55; }
+  100% { transform: translateY(-28px) translateX(6px); opacity: 0; }
+}
+
+@keyframes motion-ken-burns-keyframes {
+  0% { transform: scale(1.06) translate(0, 0); }
+  100% { transform: scale(1.12) translate(-1.2%, -0.8%); }
+}
+
+@keyframes motion-boss-intro-keyframes {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes motion-boss-title-keyframes {
+  from { opacity: 0; letter-spacing: 0.08em; transform: scale(0.92); }
+  to { opacity: 1; letter-spacing: 0.02em; transform: scale(1); }
+}
+
+.motion-page-enter {
+  animation: motion-page-enter-keyframes 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-ink-char {
+  display: inline;
+  animation: motion-ink-char-keyframes 340ms ease-out both;
+}
+
+.motion-dice-roll {
+  animation: motion-dice-keyframes 520ms cubic-bezier(0.34, 1.2, 0.64, 1) both;
+}
+
+.motion-card-flip {
+  animation: motion-card-flip-keyframes 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.motion-loot-reveal {
+  animation: motion-loot-reveal-keyframes 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-celebration {
+  animation: motion-celebration-keyframes 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-heart-pulse {
+  animation: motion-heart-pulse-keyframes 1.4s ease-in-out infinite;
+}
+
+.motion-particle {
+  animation: motion-particle-keyframes linear infinite;
+  will-change: transform, opacity;
+}
+
+.motion-ken-burns-inner {
+  animation: motion-ken-burns-keyframes 24s ease-in-out infinite alternate;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.motion-boss-intro {
+  animation: motion-boss-intro-keyframes 3.2s ease both;
+}
+.motion-boss-intro h2 {
+  animation: motion-boss-title-keyframes 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+.motion-rarity-uncommon {
+  border-color: oklch(0.65 0.13 160 / 0.45);
+}
+.motion-rarity-rare {
+  border-color: oklch(0.6 0.18 280 / 0.5);
+  background-image: linear-gradient(
+    105deg,
+    transparent 40%,
+    oklch(0.6 0.18 280 / 0.12) 50%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  animation: motion-shimmer-keyframes 2.8s ease-in-out infinite;
+}
+.motion-rarity-epic {
+  border-color: oklch(0.75 0.15 75 / 0.55);
+  background-image: linear-gradient(
+    105deg,
+    transparent 38%,
+    oklch(0.87 0.12 88 / 0.16) 50%,
+    transparent 62%
+  );
+  background-size: 200% 100%;
+  animation: motion-shimmer-keyframes 2.2s ease-in-out infinite;
+}
+.motion-rarity-legendary {
+  border-color: oklch(0.87 0.12 88 / 0.65);
+  animation: motion-legendary-glow-keyframes 2.4s ease-in-out infinite;
+  background-image: linear-gradient(
+    105deg,
+    transparent 35%,
+    oklch(0.87 0.12 88 / 0.2) 50%,
+    transparent 65%
+  );
+  background-size: 220% 100%;
+  animation-name: motion-shimmer-keyframes, motion-legendary-glow-keyframes;
+  animation-duration: 2s, 2.4s;
+  animation-iteration-count: infinite, infinite;
+}
+
+.motion-parallax-layer {
+  transition: transform 0.35s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .motion-parallax-host:hover .motion-parallax-layer {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-page-enter,
+  .motion-ink-char,
+  .motion-dice-roll,
+  .motion-card-flip,
+  .motion-loot-reveal,
+  .motion-celebration,
+  .motion-heart-pulse,
+  .motion-particle,
+  .motion-ken-burns-inner,
+  .motion-boss-intro,
+  .motion-boss-intro h2,
+  .motion-rarity-rare,
+  .motion-rarity-epic,
+  .motion-rarity-legendary {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+    background-position: 0 0 !important;
+  }
+}
+
 /* Primary CTA ember glow */
 .btn-ember {
   position: relative;

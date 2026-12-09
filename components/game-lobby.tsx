@@ -24,6 +24,7 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Users, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 import { toast } from "sonner"
+import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -177,7 +178,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
           </h1>
           <div className="divider-ornate w-36 sm:w-64 my-3 sm:my-4 reveal reveal-3" />
           <p className="max-w-sm sm:max-w-md text-[15px] sm:text-base text-foreground/80 italic font-sans leading-relaxed reveal reveal-3 px-1">
-            A living romance-and-fantasy novel where you are the heroine. Every choice turns the page.
+            A living romance-and-fantasy novel where you are the hero. Every choice turns the page.
           </p>
         </div>
       </div>
@@ -396,13 +397,17 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
           </div>
         )}
 
+        <div className="reveal reveal-4">
+          <LobbyPricingTeaser />
+        </div>
+
         {/* Footer */}
         <div className="text-center pt-4 pb-6 space-y-2">
           <div className="divider-ornate w-24 mx-auto opacity-60" />
           <p className="text-xs text-muted-foreground">
-            Play free as a guest, or{" "}
+            Play free as a guest — a handful of AI turns each day — or{" "}
             <a href="/signup" className="text-primary hover:underline">create an account</a>
-            {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">View plans</a>
+            {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">Upgrade</a>
           </p>
         </div>
       </div>

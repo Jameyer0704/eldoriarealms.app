@@ -8,7 +8,9 @@ import {
 import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
 import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
-import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
+import { mediaAllowance } from "@/lib/billing/media-quota"
+import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
+import { QUOTA_UNIT_COST } from "@/lib/billing/quota-math"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
@@ -56,7 +58,7 @@ export async function POST(req: Request) {
 
     let quota
     try {
-      quota = await checkAiQuota(userId)
+      quota = await checkAiQuota(userId, { cost: QUOTA_UNIT_COST.image })
     } catch {
       return Response.json({ error: "Usage metering unavailable — try again shortly" }, { status: 503 })
     }
@@ -67,9 +69,19 @@ export async function POST(req: Request) {
         { status: 403 },
       )
     }
+    const sceneCap = await mediaAllowance(userId, "image", quota.tier)
+    if (!sceneCap.allowed) {
+      return Response.json(
+        {
+          error: `You've used all ${sceneCap.limit} scene illustrations this month`,
+          code: "IMAGE_QUOTA_EXCEEDED",
+        },
+        { status: 429 },
+      )
+    }
     if (!quota.allowed) {
       return Response.json(
-        { error: "Monthly AI quota exhausted", code: "AI_QUOTA_EXCEEDED" },
+        { error: "AI turn allowance exhausted", code: "AI_QUOTA_EXCEEDED" },
         { status: 429 },
       )
     }
@@ -83,6 +95,16 @@ export async function POST(req: Request) {
     }
 
     const effectiveMature = matureMode && (await isAdultAccount())
+
+    if (quota.creditSpend > 0) {
+      const paid = await spendCredits(userId, quota.creditSpend)
+      if (!paid) {
+        return Response.json(
+          { error: "AI turn allowance exhausted", code: "AI_QUOTA_EXCEEDED" },
+          { status: 429 },
+        )
+      }
+    }
 
     await loadXaiFailover()
     const artDirection = `You are an art director for a dark fantasy romance RPG.
@@ -106,18 +128,26 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
         })
       ).text
     } catch (err) {
-      if (promptRoute.provider !== "xai" || !isXaiCreditFailure(err)) throw err
+      if (promptRoute.provider !== "xai" || !isXaiCreditFailure(err)) {
+        await refundCredits(userId, quota.creditSpend)
+        throw err
+      }
       await markXaiCreditsExhausted()
       promptRoute = resolveNarrationRoute(false)
-      imagePrompt = (
-        await generateText({
-          model: promptRoute.model,
-          system: artDirection,
-          prompt: artPrompt,
-          maxOutputTokens: 150,
-          abortSignal: AbortSignal.timeout(20000),
-        })
-      ).text
+      try {
+        imagePrompt = (
+          await generateText({
+            model: promptRoute.model,
+            system: artDirection,
+            prompt: artPrompt,
+            maxOutputTokens: 150,
+            abortSignal: AbortSignal.timeout(20000),
+          })
+        ).text
+      } catch (promptErr) {
+        await refundCredits(userId, quota.creditSpend)
+        throw promptErr
+      }
     }
 
     const painted = `${imagePrompt}, romantasy fantasy artwork, detailed digital painting, dramatic lighting, high quality`
@@ -139,6 +169,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       err: imageResult.error?.slice(0, 200),
       model: imageResult.model,
     })
+    await refundCredits(userId, quota.creditSpend)
     return Response.json({ error: "Image generation unavailable" }, { status: 503 })
   } catch (error) {
     logger.error("image_generation_error", { err: String(error) })

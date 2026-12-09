@@ -24,6 +24,8 @@ export interface DmContextInput {
   location: string
   identityLine: string
   mechanics: DmMechanicsBlock
+  /** Story picks, romance, and other per-player prompt blocks from main. */
+  extraGuidance?: string
 }
 
 export interface ChatTurn {
@@ -33,8 +35,18 @@ export interface ChatTurn {
 
 /** Build cache-friendly system prefix: rules + world + style + mechanics. */
 export function buildDmSystemPrompt(input: DmContextInput): string {
-  const { mature, loveInterest, memory, storySummary, partyInfo, sessionName, location, identityLine, mechanics } =
-    input
+  const {
+    mature,
+    loveInterest,
+    memory,
+    storySummary,
+    partyInfo,
+    sessionName,
+    location,
+    identityLine,
+    mechanics,
+    extraGuidance,
+  } = input
   const eligible = romanceInterestsForPreference(loveInterest).join(", ")
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
@@ -63,6 +75,16 @@ ${mechanics.skillBlock}
 
 ### CLASS FEATURES
 ${mechanics.classFeatures}
+
+${extraGuidance ?? ""}
+
+### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
+End every non-roll response with:
+[CHOICES]
+1. Short tap-friendly action (max 9 words)
+2. Second option
+3. Optional third
+Provide 2–3 numbered choices. Never include [CHOICES] on a roll-only response.
 
 ### COMBAT & TAGS (unchanged — emit tags exactly)
 [XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]

@@ -35,7 +35,7 @@ export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
       <div className="flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <Flame className="size-3.5 text-primary" />
-          AI turns this month
+          {quota.window === "day" ? "AI turns today" : "AI turns this month"}
         </span>
         <span className={exhausted ? "text-destructive font-medium" : "text-muted-foreground"}>
           {quota.used}
@@ -54,6 +54,12 @@ export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
         </div>
       )}
 
+      {quota.credits > 0 && (
+        <p className="text-[11px] text-muted-foreground">
+          {quota.credits} banked turns ready after this allowance
+        </p>
+      )}
+
       {(quota.nearLimit || exhausted) && (
         <Link
           href="/pricing"
@@ -61,8 +67,10 @@ export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
         >
           <Sparkles className="size-3" />
           {exhausted
-            ? "Out of AI turns — upgrade to keep playing"
-            : `${100 - quota.pct}% left — upgrade your plan`}
+            ? quota.window === "day"
+              ? "Today's turns are used — upgrade to keep playing"
+              : "This month's turns are used — upgrade to keep playing"
+            : `${100 - quota.pct}% of this allowance left`}
         </Link>
       )}
     </div>

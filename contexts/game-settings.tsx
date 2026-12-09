@@ -16,8 +16,10 @@ interface GameSettingsContextValue extends GameSettings {
 }
 
 const defaultSettings: GameSettings = {
-  enableVoice: true,
-  enableImages: true,
+  // Off until the player opts in. Voice and images are paid, and a default-on
+  // switch spends quota (or shows an error) on every narration.
+  enableVoice: false,
+  enableImages: false,
   matureMode: false,
 }
 
@@ -58,19 +60,19 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
   }, [settings, isLoaded])
 
   const setEnableVoice = useCallback((enabled: boolean) => {
-    setSettings(prev => ({ ...prev, enableVoice: enabled }))
+    setSettings((prev) => ({ ...prev, enableVoice: enabled }))
   }, [])
 
   const setEnableImages = useCallback((enabled: boolean) => {
-    setSettings(prev => ({ ...prev, enableImages: enabled }))
+    setSettings((prev) => ({ ...prev, enableImages: enabled }))
   }, [])
 
   const setMatureMode = useCallback((enabled: boolean) => {
-    setSettings(prev => ({ ...prev, matureMode: enabled }))
+    setSettings((prev) => ({ ...prev, matureMode: enabled }))
   }, [])
 
   const updateSettings = useCallback((newSettings: Partial<GameSettings>) => {
-    setSettings(prev => ({ ...prev, ...newSettings }))
+    setSettings((prev) => ({ ...prev, ...newSettings }))
   }, [])
 
   return (
@@ -99,7 +101,7 @@ export function useGameSettings() {
 // Hook for components that might be outside the provider
 export function useGameSettingsSafe(): GameSettingsContextValue {
   const context = useContext(GameSettingsContext)
-  
+
   // Return defaults if outside provider
   if (!context) {
     return {
@@ -110,6 +112,6 @@ export function useGameSettingsSafe(): GameSettingsContextValue {
       updateSettings: () => {},
     }
   }
-  
+
   return context
 }

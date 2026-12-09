@@ -153,10 +153,9 @@ export function initialNpcStates(): StoryMemoryNpc[] {
 
 export function romanceInterestsForPreference(preference: LoveInterestPreference | undefined): string[] {
   const pool = ELDORIA_NPC_CAST.filter((n) => n.romanceable)
-  if (!preference || preference === "story-first") {
+  if (!preference || preference === "story-first" || preference === "anyone") {
     return pool.map((n) => n.name)
   }
-  if (preference === "any") return pool.map((n) => n.name)
   if (preference === "men") return pool.filter((n) => n.gender === "man").map((n) => n.name)
   if (preference === "women") return pool.filter((n) => n.gender === "woman").map((n) => n.name)
   return pool.map((n) => n.name)

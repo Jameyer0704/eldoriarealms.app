@@ -21,6 +21,7 @@ import {
 } from "@/lib/game/content"
 import type { CanonicalArmor } from "@/lib/game/content"
 import { type CharacterMeta, encodeCharacterMeta } from "@/lib/game/character-meta"
+import { getStoryBackground, getStoryHeart } from "@/lib/game/story-picks"
 
 interface CreateCharacterData {
   session_id: string
@@ -29,7 +30,7 @@ interface CreateCharacterData {
   character_class: CharacterClass
   character_race: CharacterRace
   background?: CharacterBackground
-  alignment?: CharacterAlignment
+  alignment?: CharacterAlignment | string
   spells?: string[]
   strength: number
   dexterity: number
@@ -58,7 +59,13 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
   // ------------------------------------------------------------------
   const classKey = data.character_class.toLowerCase()
   const raceKey = data.character_race.toLowerCase().replace(/[\s-]/g, "_")
-  const backgroundKey = (data.background ?? "folk_hero").toLowerCase().replace(/[\s-]/g, "_")
+  const metaBg = data.character_meta?.storyBackground
+    ? getStoryBackground(data.character_meta.storyBackground).dbBackground
+    : data.background
+  const metaHeart = data.character_meta?.storyHeart
+    ? getStoryHeart(data.character_meta.storyHeart).label
+    : data.alignment
+  const backgroundKey = (metaBg ?? "Folk Hero").toLowerCase().replace(/[\s-]/g, "_")
 
   const raceBonuses = racialAbilityBonuses(raceKey)
 
@@ -215,8 +222,8 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
       character_name: data.character_name,
       character_class: data.character_class,
       character_race: data.character_race,
-      background: data.background ?? "Folk Hero",
-      alignment: data.alignment ?? "Neutral Good",
+      background: metaBg ?? data.background ?? "Folk Hero",
+      alignment: metaHeart ?? data.alignment ?? "Balanced",
       // Post-ASI ability scores
       strength:     finalScores.strength,
       dexterity:    finalScores.dexterity,

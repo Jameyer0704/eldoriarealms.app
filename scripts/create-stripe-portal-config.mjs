@@ -1,13 +1,19 @@
-// Idempotently ensure a default Stripe Billing Portal configuration exists so
-// authClient.subscription.cancel() (which redirects to the portal) works in
-// live mode without manual dashboard setup.
+// Ensures a test-mode Billing Portal configuration so cancellation redirects
+// work. Refuses live keys. Return URL follows BETTER_AUTH_URL (local by default).
+// Cancellation is at period end: the player keeps access until the time they
+// already paid for, which is what the refund policy says. The plan reverts to
+// free when Stripe later sends customer.subscription.deleted.
+
 import Stripe from "stripe"
 import { loadEnvFile } from "./env-loader.mjs"
+import { assertTestModeKey } from "./stripe-guard.mjs"
 
 loadEnvFile()
+assertTestModeKey(process.env.STRIPE_SECRET_KEY)
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-const RETURN_URL = "https://v0-dungeons-and-dragons-game-silk.vercel.app/account"
+const origin = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/$/, "")
+const RETURN_URL = `${origin}/account`
 
 const existing = await stripe.billingPortal.configurations.list({ limit: 10 })
 const active = existing.data.find((c) => c.active && c.is_default)
