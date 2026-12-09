@@ -45,6 +45,7 @@ import {
 import { SpellPickCard } from "@/components/spell-pick-card"
 import { DndTerm } from "@/components/dnd-term"
 import { CharacterPortraitPreview } from "@/components/character-portrait-preview"
+import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -646,9 +647,17 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                       setStoryHeart("balanced")
                       setGuidedStep("personalize")
                     }}
-                    className="min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all"
+                    className="motion-card-flip min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all"
                   >
-                    <span className="text-3xl leading-none" aria-hidden>
+                    <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
+                      <CachedArtImage
+                        assetKey={`archetype.${archetype.id}`}
+                        alt={archetype.title}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <span className="text-3xl leading-none absolute opacity-0 pointer-events-none" aria-hidden>
                       {archetype.emoji}
                     </span>
                     <span>

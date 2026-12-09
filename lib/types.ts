@@ -11,6 +11,7 @@ export interface GameSession {
   current_turn_player_id: string | null
   story_summary: string | null
   summary_events_count: number
+  story_memory: Record<string, unknown> | null
   created_at: Date
   started_at: Date | null
   updated_at: Date
@@ -79,7 +80,7 @@ export interface InventoryItem {
 export interface GameEvent {
   id: string
   session_id: string
-  event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll"
+  event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll" | "loot" | "level_up"
   message: string
   player_id: string | null
   engine_output_id?: string | null

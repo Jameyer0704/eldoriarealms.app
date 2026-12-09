@@ -13,7 +13,15 @@ import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { useTypingReveal } from "@/hooks/useTypingReveal"
 import type { ReactNode } from "react"
 import { SceneImage } from "@/components/scene-image"
+import { SceneHeaderArt } from "@/components/game/scene-header-art"
+import { CachedArtImage } from "@/components/art/cached-art-image"
+import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } from "@/lib/game/scene-location"
 import { useTTS } from "@/hooks/useTTS"
+import { StreamingInkText } from "@/components/motion/streaming-ink-text"
+import { LootReveal } from "@/components/motion/loot-reveal"
+import { CelebrationBurst } from "@/components/motion/celebration-burst"
+import { AffectionPulse } from "@/components/motion/affection-pulse"
+import { npcDefinitionByName } from "@/lib/world/npc-cast"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -23,6 +31,7 @@ interface NarrationPanelProps {
   enableVoice?: boolean
   enableImages?: boolean
   characterLook?: string
+  sceneLocation?: string | null
   onChoiceSelect?: (choice: string) => void
 }
 
@@ -80,6 +89,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     enableVoice = false,
     enableImages = false,
     characterLook,
+    sceneLocation,
     onChoiceSelect,
   }, ref) {
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
@@ -168,6 +178,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   isLatest={index === events.length - 1}
                   enableImages={enableImages}
                   characterLook={characterLook}
+                  sceneLocation={sceneLocation}
                   onChoiceSelect={onChoiceSelect}
                 />
               </div>
@@ -178,7 +189,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
             <div className="my-3 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/[0.08] to-card/40 p-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.06)] animate-in fade-in duration-300">
               <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">The Story</p>
               <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8]">
-                {formatNarration(revealedStream)}
+                <StreamingInkText text={revealedStream} />
                 <span className="inline-block w-0.5 h-4 ml-0.5 bg-primary/70 animate-pulse align-middle" aria-hidden />
               </div>
             </div>
@@ -212,12 +223,14 @@ function EventMessage({
   isLatest,
   enableImages = false,
   characterLook,
+  sceneLocation,
   onChoiceSelect,
 }: {
   event: GameEvent
   isLatest: boolean
   enableImages?: boolean
   characterLook?: string
+  sceneLocation?: string | null
   onChoiceSelect?: (choice: string) => void
 }) {
   const { narration: displayMessage, choices } = useMemo(
@@ -229,7 +242,20 @@ function EventMessage({
   const isNarration = event.event_type === "narration"
   const isAction = event.event_type === "player_action"
   const isSystem = event.event_type === "system"
-  const isLevelUp = event.message.toLowerCase().includes("level up") || event.message.toLowerCase().includes("reached level")
+  const isLevelUp =
+    event.event_type === "level_up" ||
+    event.message.toLowerCase().includes("level up") ||
+    event.message.toLowerCase().includes("reached level")
+  const isQuestComplete =
+    event.event_type === "system" &&
+    (/quest complete|quest fulfilled|objective complete/i.test(event.message) ||
+      /side quest.*complete/i.test(event.message))
+  const speakerName = isNarration ? detectSpeakingNpcName(event.message) : null
+  const speakerDef = speakerName ? npcDefinitionByName(speakerName) : null
+  const showAffection =
+    isNarration &&
+    speakerDef?.romanceable &&
+    /warm|closer|hand|heart|kiss|linger|smile|trust|affection/i.test(event.message)
 
   return (
     <div
@@ -257,17 +283,25 @@ function EventMessage({
 
       {/* System message — minimal */}
       {isSystem && (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
-          <Icon className="size-3 text-muted-foreground shrink-0" />
-          <p className={cn(
-            "text-xs text-muted-foreground flex-1 leading-snug",
-            isLevelUp && "text-accent font-semibold",
-          )}>
-            {event.message}
-          </p>
-          <span className="text-[10px] text-muted-foreground/60 shrink-0">{formatTime(event.created_at)}</span>
+        <div className="flex flex-col gap-2">
+          {(isLevelUp || isQuestComplete) && (
+            <CelebrationBurst
+              variant={isLevelUp ? "level_up" : "quest_complete"}
+              label={isLevelUp ? event.message : event.message}
+              show
+            />
+          )}
+          {!isLevelUp && !isQuestComplete && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
+              <Icon className="size-3 text-muted-foreground shrink-0" />
+              <p className="text-xs text-muted-foreground flex-1 leading-snug">{event.message}</p>
+              <span className="text-[10px] text-muted-foreground/60 shrink-0">{formatTime(event.created_at)}</span>
+            </div>
+          )}
         </div>
       )}
+
+      {event.event_type === "loot" && <LootReveal message={event.message} createdAt={event.created_at} />}
 
       {/* Dice roll — compact animated chip */}
       {event.event_type === "dice_roll" && (
@@ -302,14 +336,35 @@ function EventMessage({
         <div className={cn(
           "px-4 py-4 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.07] to-card/30",
           "shadow-[inset_0_1px_0_oklch(1_0_0/0.05)]",
+          isLatest && "animate-pulse-glow",
         )}>
+          {isLatest && sceneLocation && (
+            <SceneHeaderArt
+              regionSlug={regionSlugFromLocation(sceneLocation)}
+              locationLabel={sceneLocation}
+            />
+          )}
           {/* Header */}
           <div className="flex items-center gap-2 mb-3 pb-2 border-b border-primary/10">
-            <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-              <Sparkles className="size-3.5 text-primary" />
-            </div>
-            <span className="text-xs font-medium font-display text-primary tracking-[0.14em] uppercase">
-              The Story
+            {(() => {
+              const speaker = detectSpeakingNpcName(event.message)
+              const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
+              if (npcKey) {
+                return (
+                  <div className="size-9 rounded-full overflow-hidden border border-primary/30 shrink-0 relative">
+                    <CachedArtImage assetKey={npcKey} alt={speaker ?? "NPC"} fill className="object-cover" />
+                  </div>
+                )
+              }
+              return (
+                <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+                  <Sparkles className="size-3.5 text-primary" />
+                </div>
+              )
+            })()}
+            <span className="text-xs font-medium font-display text-primary tracking-[0.14em] uppercase flex items-center gap-1.5">
+              {speakerName ?? "The Story"}
+              <AffectionPulse active={showAffection} />
             </span>
             <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
           </div>
@@ -366,8 +421,8 @@ function DiceRollDisplay({ roll }: { roll: DiceRoll }) {
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm",
-        "border shadow-sm animate-in zoom-in-95 duration-300",
+        "inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm motion-dice-roll",
+        "border shadow-sm",
         isSuccess && "bg-accent/15 border-accent/35 text-foreground",
         isFail && "bg-destructive/10 border-destructive/30 text-foreground",
         !isSuccess && !isFail && "bg-chart-3/10 border-chart-3/25 text-foreground",

@@ -3,7 +3,7 @@ import type { StoryBackgroundId, StoryHeart } from "@/lib/game/story-picks"
 export const CHARACTER_META_PREFIX = "__char_meta:"
 
 export type CharacterGender = "woman" | "man" | "nonbinary"
-export type LoveInterestPreference = "women" | "men" | "anyone"
+export type LoveInterestPreference = "women" | "men" | "anyone" | "story-first"
 
 export interface CharacterMeta {
   gender: CharacterGender

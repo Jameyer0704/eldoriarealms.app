@@ -108,6 +108,7 @@ export const gameSessions = pgTable('game_sessions', {
   // bounded; summary_events_count = events folded into the summary so far.
   story_summary: text('story_summary'),
   summary_events_count: integer('summary_events_count').notNull().default(0),
+  story_memory: jsonb('story_memory').$type<Record<string, unknown>>(),
   created_at: timestamp('created_at').notNull().defaultNow(),
   started_at: timestamp('started_at'),
   updated_at: timestamp('updated_at').notNull().defaultNow(),
@@ -234,6 +235,14 @@ export const billingEvents = pgTable('billing_events', {
   type: text('type').notNull(),
   processor: text('processor').notNull().default('stripe'),
   processed_at: timestamp('processed_at').notNull().defaultNow(),
+})
+
+/** Global once-generated art URLs (migration 018). */
+export const generatedArt = pgTable('generated_art', {
+  asset_key: text('asset_key').primaryKey(),
+  url: text('url').notNull(),
+  model: text('model'),
+  created_at: timestamp('created_at').notNull().defaultNow(),
 })
 
 // Game Engine Outputs: Store AI-generated narrations

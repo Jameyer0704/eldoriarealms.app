@@ -66,6 +66,7 @@ import {
   AgeVerificationModal,
 } from "@/components/game"
 import { FirstGameTutorialBanner, useFirstGameTutorial } from "@/components/game/first-game-tutorial"
+import { BossIntro } from "@/components/motion/boss-intro"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -139,6 +140,9 @@ export function GameBoard({
   } | null>(null)
   const [isWaitingForRoll, setIsWaitingForRoll] = useState(false)
   const [enemies, setEnemies] = useState<Enemy[]>([])
+  const [bossIntro, setBossIntro] = useState<{ title: string; subtitle?: string } | null>(null)
+  const [bossIntroActive, setBossIntroActive] = useState(false)
+  const lastBossIntroEventId = useRef<string | null>(null)
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
@@ -318,6 +322,23 @@ export function GameBoard({
     } else {
       setEnemies([])
     }
+  }, [events])
+
+  useEffect(() => {
+    const candidate = [...events]
+      .reverse()
+      .find(
+        (e) =>
+          e.event_type === "narration" ||
+          e.event_type === "combat" ||
+          e.event_type === "system",
+      )
+    if (!candidate || candidate.id === lastBossIntroEventId.current) return
+    const parsed = parseBossIntroFromMessage(candidate.message)
+    if (!parsed) return
+    lastBossIntroEventId.current = candidate.id
+    setBossIntro(parsed)
+    setBossIntroActive(true)
   }, [events])
 
   // Level up detection
@@ -625,6 +646,13 @@ export function GameBoard({
         />
       )}
 
+      <BossIntro
+        title={bossIntro?.title ?? ""}
+        subtitle={bossIntro?.subtitle}
+        active={bossIntroActive && Boolean(bossIntro)}
+        onDone={() => setBossIntroActive(false)}
+      />
+
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -795,6 +823,7 @@ export function GameBoard({
                   enableVoice={gameSettings.enableVoice}
                   enableImages={gameSettings.enableImages}
                   characterLook={characterLook}
+                  sceneLocation={currentLocation}
                   onChoiceSelect={(choice) => void handleSendAction(choice)}
                 />
               )}
@@ -1025,6 +1054,20 @@ function extractEnemiesFromMessage(message: string): Enemy[] {
     })
   }
   return enemies
+}
+
+function parseBossIntroFromMessage(message: string): { title: string; subtitle?: string } | null {
+  const lower = message.toLowerCase()
+  const bossCue =
+    /\b(boss|champion|colossus|ancient|horror|warlord|lich|dragon|titan)\b/.test(lower) &&
+    /\b(emerges|appears|rises|blocks your path|stands before|roars|unleashes|materializes)\b/.test(lower)
+  if (!bossCue) return null
+  const bold = message.match(/\*\*([^*]+)\*\*/)
+  const title = bold?.[1]?.trim() || "A terrible foe"
+  return {
+    title,
+    subtitle: lower.includes("initiative") ? "Combat begins." : "The air turns cold.",
+  }
 }
 
 function generateLevelUpReward(level: number, characterClass: string): LevelUpReward {
