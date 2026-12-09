@@ -237,6 +237,22 @@ export const billingEvents = pgTable('billing_events', {
   processed_at: timestamp('processed_at').notNull().defaultNow(),
 })
 
+/** Scene captures per hero (migration 020). */
+export const playerKeepsakes = pgTable('player_keepsakes', {
+  id: text('id').primaryKey(),
+  session_id: text('session_id')
+    .notNull()
+    .references(() => gameSessions.id, { onDelete: 'cascade' }),
+  player_id: text('player_id')
+    .notNull()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  caption: text('caption'),
+  scene_key: text('scene_key'),
+  image_url: text('image_url').notNull(),
+  created_at: timestamp('created_at').notNull().defaultNow(),
+})
+
 /** Global once-generated art URLs (migration 018). */
 export const generatedArt = pgTable('generated_art', {
   asset_key: text('asset_key').primaryKey(),

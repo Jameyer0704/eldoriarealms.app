@@ -22,9 +22,10 @@ export interface PortraitLook {
 interface CharacterPortraitPreviewProps {
   look: PortraitLook
   className?: string
+  onPortraitUrl?: (url: string) => void
 }
 
-export function CharacterPortraitPreview({ look, className }: CharacterPortraitPreviewProps) {
+export function CharacterPortraitPreview({ look, className, onPortraitUrl }: CharacterPortraitPreviewProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -44,12 +45,13 @@ export function CharacterPortraitPreview({ look, className }: CharacterPortraitP
         return
       }
       setImageUrl(data.imageUrl)
+      onPortraitUrl?.(data.imageUrl)
     } catch {
       setError("Network error — try again")
     } finally {
       setLoading(false)
     }
-  }, [look])
+  }, [look, onPortraitUrl])
 
   return (
     <div

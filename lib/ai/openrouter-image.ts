@@ -67,6 +67,7 @@ export async function generateOpenRouterImage(prompt: string): Promise<{
       "HTTP-Referer": process.env.BETTER_AUTH_URL || "http://localhost:3000",
       "X-Title": "Eldoria",
     },
+    signal: AbortSignal.timeout(90_000),
     body: JSON.stringify({
       model,
       messages: [{ role: "user", content: prompt }],
@@ -80,5 +81,9 @@ export async function generateOpenRouterImage(prompt: string): Promise<{
   }
 
   const payload = await response.json()
-  return { imageUrl: extractOpenRouterImageUrl(payload), model }
+  const imageUrl = extractOpenRouterImageUrl(payload)
+  if (!imageUrl) {
+    return { imageUrl: null, model, error: "empty_image" }
+  }
+  return { imageUrl, model }
 }

@@ -14,6 +14,10 @@ export interface CharacterMeta {
   style: string
   palette?: string
   archetypeTitle: string
+  /** Story archetype id for default art (`archetype.{id}`). */
+  archetypeId?: string
+  /** Player-specific portrait URL from creation (optional). */
+  portraitUrl?: string
   loveInterest?: LoveInterestPreference
   storyBackground?: StoryBackgroundId
   storyHeart?: StoryHeart
@@ -65,6 +69,8 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
       style: parsed.style,
       palette: parsed.palette,
       archetypeTitle: parsed.archetypeTitle ?? "",
+      archetypeId: parsed.archetypeId,
+      portraitUrl: parsed.portraitUrl,
       loveInterest: parsed.loveInterest ?? "anyone",
       storyBackground: parsed.storyBackground,
       storyHeart: parsed.storyHeart,

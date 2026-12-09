@@ -26,8 +26,18 @@ import {
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { useGameData } from "@/hooks/useGameData"
-import { pauseGameSession, resumeGameSession, setSessionContentMode } from "@/app/actions/game-actions"
-import { setItemEquipped } from "@/app/actions/inventory-actions"
+import {
+  getSessionStoryMemory,
+  pauseGameSession,
+  resumeGameSession,
+  setSessionContentMode,
+} from "@/app/actions/game-actions"
+import {
+  dropInventoryItem,
+  setItemEquipped,
+  useInventoryItem,
+} from "@/app/actions/inventory-actions"
+import { parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -147,6 +157,9 @@ export function GameBoard({
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
   const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(true)
+  const [storyMemory, setStoryMemory] = useState<StoryMemory | null>(() =>
+    parseStoryMemory(initialSession.story_memory) ?? null,
+  )
   const router = useRouter()
 
   // Refs for scroll, init guard, and input focus.
@@ -183,6 +196,7 @@ export function GameBoard({
     setIsInitializing(true)
     setStoryStartFailed(false)
     setError(null)
+    initAttempted.current = true
     try {
       await initializeGameStory(initialSession.id)
       await loadGameData()
@@ -230,10 +244,19 @@ export function GameBoard({
   }, [initialSession.id, loadGameData])
 
   useEffect(() => {
-    if (!isInitializing && !hasOpeningNarration && events.length > 0) {
-      setStoryStartFailed(true)
+    if (isInitializing || hasOpeningNarration) return
+    const hasStoryBlockingSystem = events.some(
+      (e) =>
+        e.event_type === "system" &&
+        /story|opening|dungeon master prepares|STORY_INIT/i.test(e.message),
+    )
+    if (events.length > 0 && !hasStoryBlockingSystem) {
+      const onlyBenignSystem = events.every(
+        (e) => e.event_type === "system" || e.event_type === "dice_roll",
+      )
+      if (!onlyBenignSystem) setStoryStartFailed(true)
     }
-  }, [isInitializing, hasOpeningNarration, events.length])
+  }, [isInitializing, hasOpeningNarration, events])
 
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
@@ -522,6 +545,19 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
+  const refreshStoryMemory = useCallback(async () => {
+    try {
+      const raw = await getSessionStoryMemory(initialSession.id)
+      setStoryMemory(parseStoryMemory(raw) ?? null)
+    } catch {
+      /* optional */
+    }
+  }, [initialSession.id])
+
+  useEffect(() => {
+    void refreshStoryMemory()
+  }, [events, refreshStoryMemory])
+
   const handleToggleEquip = useCallback(async (itemId: string, equipped: boolean) => {
     try {
       await setItemEquipped(initialSession.id, itemId, equipped)
@@ -530,6 +566,31 @@ export function GameBoard({
       setError("Failed to update item equip state")
     }
   }, [initialSession.id, loadGameData])
+
+  const handleUseItem = useCallback(
+    async (itemId: string) => {
+      try {
+        const { message } = await useInventoryItem(initialSession.id, itemId)
+        toast.success(message)
+        await loadGameData()
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not use item")
+      }
+    },
+    [initialSession.id, loadGameData],
+  )
+
+  const handleDropItem = useCallback(
+    async (itemId: string) => {
+      try {
+        await dropInventoryItem(initialSession.id, itemId)
+        await loadGameData()
+      } catch {
+        setError("Failed to drop item")
+      }
+    },
+    [initialSession.id, loadGameData],
+  )
 
   const handleTravel = (locationName: string) => {
     setCurrentLocation(locationName)
@@ -675,6 +736,9 @@ export function GameBoard({
         onClose={() => setLeftSidebarOpen(false)}
         onSelectPanel={handleSelectPanel}
         onToggleEquip={handleToggleEquip}
+        storyMemory={storyMemory}
+        onUseItem={handleUseItem}
+        onDropItem={handleDropItem}
       />
 
       {/* ══════════════════════════════════════

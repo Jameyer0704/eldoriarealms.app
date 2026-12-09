@@ -6,6 +6,9 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Map, BookOpen, Dice6, Package, ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
+import { QuestLogPanel } from "@/components/hud/quest-log-panel"
+import { CompanionsPanel } from "@/components/hud/companions-panel"
+import type { StoryMemory } from "@/lib/game/story-memory"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -21,6 +24,9 @@ export interface GameSidebarProps {
   onClose: () => void
   onSelectPanel: (panel: RightPanel) => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
+  storyMemory: StoryMemory | null
+  onUseItem?: (itemId: string) => void
+  onDropItem?: (itemId: string) => void
 }
 
 const TOOL_BUTTONS = [
@@ -46,6 +52,9 @@ export function GameSidebar({
   onClose,
   onSelectPanel,
   onToggleEquip,
+  storyMemory,
+  onUseItem,
+  onDropItem,
 }: GameSidebarProps) {
   return (
     <aside
@@ -75,6 +84,8 @@ export function GameSidebar({
           <ScrollArea className="flex-1 min-h-0">
             <div className="p-3 space-y-3">
               <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
+              <QuestLogPanel memory={storyMemory} />
+              <CompanionsPanel memory={storyMemory} />
 
               {/* Tool Buttons */}
               <div className="grid grid-cols-2 gap-2">
@@ -106,7 +117,12 @@ export function GameSidebar({
               {allPlayers.length > 1 && (
                 <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
               )}
-              <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
+              <InventoryPanel
+                items={inventory}
+                onToggleEquip={onToggleEquip}
+                onUseItem={onUseItem}
+                onDropItem={onDropItem}
+              />
             </div>
           </ScrollArea>
         </div>

@@ -14,6 +14,8 @@ interface InventoryPanelProps {
   gold?: number
   className?: string
   onToggleEquip?: (itemId: string, equipped: boolean) => void
+  onUseItem?: (itemId: string) => void
+  onDropItem?: (itemId: string) => void
 }
 
 const ITEM_TYPE_ICONS: Record<string, typeof Sword> = {
@@ -38,7 +40,14 @@ const RARITY_COLORS: Record<string, string> = {
   legendary: "border-amber-500/50 text-amber-500",
 }
 
-export function InventoryPanel({ items, gold = 0, className, onToggleEquip }: InventoryPanelProps) {
+export function InventoryPanel({
+  items,
+  gold = 0,
+  className,
+  onToggleEquip,
+  onUseItem,
+  onDropItem,
+}: InventoryPanelProps) {
   const equippedItems = items.filter(item => item.is_equipped)
   const unequippedItems = items.filter(item => !item.is_equipped)
 
@@ -80,6 +89,8 @@ export function InventoryPanel({ items, gold = 0, className, onToggleEquip }: In
                         key={item.id}
                         item={item}
                         onToggleEquip={onToggleEquip}
+                        onUseItem={onUseItem}
+                        onDropItem={onDropItem}
                       />
                     ))}
                   </div>
@@ -98,6 +109,8 @@ export function InventoryPanel({ items, gold = 0, className, onToggleEquip }: In
                         key={item.id}
                         item={item}
                         onToggleEquip={onToggleEquip}
+                        onUseItem={onUseItem}
+                        onDropItem={onDropItem}
                       />
                     ))}
                   </div>
@@ -114,9 +127,13 @@ export function InventoryPanel({ items, gold = 0, className, onToggleEquip }: In
 function InventoryItemRow({
   item,
   onToggleEquip,
+  onUseItem,
+  onDropItem,
 }: {
   item: InventoryItem
   onToggleEquip?: (itemId: string, equipped: boolean) => void
+  onUseItem?: (itemId: string) => void
+  onDropItem?: (itemId: string) => void
 }) {
   const [expanded, setExpanded] = useState(false)
   const Icon = ITEM_TYPE_ICONS[item.item_type.toLowerCase()] || Package
@@ -137,6 +154,9 @@ function InventoryItemRow({
       "rounded-md text-xs transition-colors",
       "bg-muted/30 hover:bg-muted/50",
       item.is_equipped && "border border-primary/30 bg-primary/5",
+    item.rarity === "legendary" && "motion-rarity-legendary",
+    item.rarity === "epic" && "motion-rarity-epic",
+    item.rarity === "rare" && "motion-rarity-rare",
     )}>
       {/* Main row */}
       <div className="flex items-center justify-between p-2">
@@ -178,7 +198,7 @@ function InventoryItemRow({
               {expanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
             </button>
           )}
-          {onToggleEquip && (
+          {onToggleEquip && (item.item_type === "weapon" || item.item_type === "armor") && (
             <Button
               variant={item.is_equipped ? "default" : "outline"}
               size="sm"
@@ -191,6 +211,16 @@ function InventoryItemRow({
               onClick={() => onToggleEquip(item.id, !item.is_equipped)}
             >
               {item.is_equipped ? "Unequip" : "Equip"}
+            </Button>
+          )}
+          {onUseItem && (item.item_type === "potion" || item.item_type === "consumable") && (
+            <Button variant="secondary" size="sm" className="h-5 px-1.5 text-[10px]" onClick={() => onUseItem(item.id)}>
+              Use
+            </Button>
+          )}
+          {onDropItem && (
+            <Button variant="ghost" size="sm" className="h-5 px-1 text-[10px] text-destructive" onClick={() => onDropItem(item.id)}>
+              Drop
             </Button>
           )}
         </div>

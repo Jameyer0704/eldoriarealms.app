@@ -23,6 +23,7 @@ import {
 import { backgroundSkillBonuses } from "@/lib/game/story-picks"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
+import { HeroPortrait } from "@/components/game/hero-portrait"
 
 interface CharacterPanelProps {
   player: Player
@@ -252,9 +253,10 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
     <TooltipProvider delayDuration={200}>
     <Card className="border-primary/20">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-lg">{player.character_name}</CardTitle>
+        <div className="flex items-center justify-between gap-3">
+          <HeroPortrait player={player} size={52} />
+          <div className="flex-1 min-w-0">
+            <CardTitle className="text-lg truncate">{player.character_name}</CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
               {player.character_class} · {player.character_race}
             </p>

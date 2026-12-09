@@ -355,6 +355,13 @@ export async function getGameSession(session_id: string): Promise<GameSession | 
   return session
 }
 
+export async function getSessionStoryMemory(session_id: string) {
+  await getUserId()
+  const session = await getGameSession(session_id)
+  if (!session) return null
+  return session.story_memory
+}
+
 // Create an invite link for a session
 export async function createSessionInvite(session_id: string, maxUses?: number): Promise<string> {
   const userId = await getUserId()
