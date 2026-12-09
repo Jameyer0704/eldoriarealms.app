@@ -22,15 +22,27 @@ import {
   getTextModelId,
   hasXAI,
   resolveMatureFallbackRoute,
+  resolveMatureXaiRoute,
   resolveNarrationRoute,
   resolveUtilityRoute,
   textProviderOptions,
   type NarrationRoute,
 } from "@/lib/ai/provider"
-import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
-import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
+import { assertDmCompletion, DM_EMPTY_COMPLETION, isBlankDmCompletion } from "@/lib/ai/dm-completion"
+import {
+  isXaiCreditFailure,
+  loadXaiFailover,
+  markXaiCreditsExhausted,
+  shouldSkipXai,
+} from "@/lib/ai/xai-failover"
+import {
+  AI_NOT_CONFIGURED,
+  buildContentGuidelines,
+  resolveEffectiveContentMode,
+  STORY_INIT_FAILED,
+} from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
-import { encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
@@ -494,6 +506,7 @@ Rules:
   await loadXaiFailover()
   let route: NarrationRoute = resolveNarrationRoute(nsfwMode)
   let usedMatureFallback = false
+  let triedMatureXai = false
 
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
   const activeMeta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
@@ -540,7 +553,7 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
         streamedToClient = true
         onDelta?.(tail)
       }
-      const text = (await result.text) || streamed
+      const text = assertDmCompletion((await result.text) || streamed)
       const usage = await result.usage
       return {
         text,
@@ -568,7 +581,23 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
       if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
         usedMatureFallback = true
         route = resolveMatureFallbackRoute()
-        logger.warn("dm_mature_fallback", { sessionId: session_id, model: route.modelName, err: msg.slice(0, 140) })
+        logger.warn("dm_mature_fallback", {
+          sessionId: session_id,
+          model: route.modelName,
+          err: msg.slice(0, 140),
+          reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
+        })
+        continue
+      }
+      if (nsfwMode && route.provider !== "xai" && !triedMatureXai && hasXAI() && !shouldSkipXai()) {
+        triedMatureXai = true
+        route = resolveMatureXaiRoute()
+        logger.warn("dm_mature_xai_fallback", {
+          sessionId: session_id,
+          model: route.modelName,
+          err: msg.slice(0, 140),
+          reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
+        })
         continue
       }
       const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
@@ -1219,12 +1248,26 @@ export async function initializeGameStory(session_id: string): Promise<void> {
   await ensureGameStoryInitialized(session_id)
 }
 
+function storedNarrationHasContent(message: string): boolean {
+  return !isBlankDmCompletion(decodeNarrationMessage(message).narration)
+}
+
+async function deleteEmptyNarrationEvents(session_id: string): Promise<void> {
+  const rows = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+  for (const row of rows) {
+    if (!storedNarrationHasContent(row.message)) {
+      await db.delete(gameEvents).where(eq(gameEvents.id, row.id))
+    }
+  }
+}
+
 async function waitForOpeningNarration(session_id: string, attempts = 40): Promise<void> {
   for (let i = 0; i < attempts; i++) {
-    const [row] = await db.select({ id: gameEvents.id }).from(gameEvents)
+    const [row] = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
       .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
       .limit(1)
-    if (row) return
+    if (row && storedNarrationHasContent(row.message)) return
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
 }
@@ -1232,11 +1275,12 @@ async function waitForOpeningNarration(session_id: string, attempts = 40): Promi
 async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   const lockEventId = `story-init-${session_id}`
 
-  const existingNarration = await db.select({ id: gameEvents.id }).from(gameEvents)
+  const [existingNarration] = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
     .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
-  if (existingNarration.length > 0) {
-    return
+  if (existingNarration) {
+    if (storedNarrationHasContent(existingNarration.message)) return
+    await db.delete(gameEvents).where(eq(gameEvents.id, existingNarration.id))
   }
 
   try {
@@ -1252,8 +1296,8 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   }
 
   try {
-  // Get all players
-  const sessionPlayers = await db.select().from(players)
+    // Get all players
+    const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
 
   if (sessionPlayers.length === 0) {
@@ -1388,21 +1432,33 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
     narration = FALLBACK_OPENING
   }
 
-  // Strip any mechanical tags from the opening narration before display
-  const parsed = parseDMResponse(narration)
-  const openingChoices = splitChoicesFromDmText(parsed.narration)
-  await addGameEvent(
-    session_id,
-    "narration",
-    encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
-  )
-  if (aiUnconfigured) {
+    // Strip any mechanical tags from the opening narration before display
+    const parsed = parseDMResponse(narration)
+    let openingChoices = splitChoicesFromDmText(parsed.narration)
+    if (isBlankDmCompletion(openingChoices.narration)) {
+      openingChoices = splitChoicesFromDmText(FALLBACK_OPENING)
+    }
+    if (isBlankDmCompletion(openingChoices.narration)) {
+      throw new Error(STORY_INIT_FAILED)
+    }
     await addGameEvent(
       session_id,
-      "system",
-      "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
+      "narration",
+      encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
     )
-  }
+    if (aiUnconfigured) {
+      await addGameEvent(
+        session_id,
+        "system",
+        "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
+      )
+    }
+  } catch (err) {
+    await deleteEmptyNarrationEvents(session_id)
+    const msg = err instanceof Error ? err.message : String(err)
+    if (msg === STORY_INIT_FAILED || msg === AI_NOT_CONFIGURED) throw err
+    logger.error("story_init_failed", { sessionId: session_id, err: msg })
+    throw new Error(STORY_INIT_FAILED)
   } finally {
     await db.delete(gameEvents).where(eq(gameEvents.id, lockEventId))
   }
