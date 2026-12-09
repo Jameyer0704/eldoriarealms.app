@@ -1180,6 +1180,7 @@ async function waitForOpeningNarration(session_id: string, attempts = 40): Promi
     if (row && storedNarrationHasContent(row.message)) return
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
+  throw new Error(STORY_INIT_FAILED)
 }
 
 async function persistStoryMemoryAfterTurn(
@@ -1298,9 +1299,13 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
       secret: "Someone in Rivervale is trading names to the Hollow Crown",
     },
   }
-  await db.update(gameSessions)
-    .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
-    .where(eq(gameSessions.id, session_id))
+  try {
+    await db.update(gameSessions)
+      .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
+      .where(eq(gameSessions.id, session_id))
+  } catch (err) {
+    logger.warn("story_memory_seed_failed", { sessionId: session_id, err: String(err) })
+  }
 
   const loveHint =
     openingMeta?.loveInterest === "men"

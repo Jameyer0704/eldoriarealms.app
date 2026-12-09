@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Menu, DoorOpen, Loader2, Flame } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
+import { HeroPortrait } from "@/components/game/hero-portrait"
 
 export interface GameHeaderProps {
   sessionName: string
@@ -67,6 +68,7 @@ export function GameHeader({
           <Menu className="size-5" />
         </Button>
 
+        <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block" />
         <h1 className="font-display text-xs sm:text-sm font-semibold text-primary tracking-wider truncate max-w-[7rem] sm:max-w-none">
           {sessionName || "Eldoria"}
         </h1>

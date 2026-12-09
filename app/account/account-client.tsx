@@ -196,11 +196,11 @@ export function AccountClient({
 
   return (
     <div className="space-y-4">
-      {/* Subscription */}
+      {/* Manage subscription */}
       <section className="panel-ornate p-5 reveal reveal-3">
         <div className="flex items-center gap-2 mb-3">
           <Crown className="size-4 text-primary" />
-          <h2 className="font-display text-sm tracking-wide">Subscription</h2>
+          <h2 className="font-display text-sm tracking-wide">Manage subscription</h2>
         </div>
 
         {plan ? (

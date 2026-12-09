@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
 
 interface CachedArtImageProps {
@@ -15,6 +15,10 @@ interface CachedArtImageProps {
   fallbackSrc?: string
 }
 
+function artApiPath(assetKey: string): string {
+  return `/api/art/${encodeURIComponent(assetKey)}`
+}
+
 export function CachedArtImage({
   assetKey,
   alt,
@@ -25,30 +29,13 @@ export function CachedArtImage({
   priority,
   fallbackSrc = "/images/hero-banner.png",
 }: CachedArtImageProps) {
-  const [src, setSrc] = useState<string>(fallbackSrc)
+  const primarySrc = useMemo(() => artApiPath(assetKey), [assetKey])
   const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    const load = async () => {
-      try {
-        const res = await fetch(`/api/art/${encodeURIComponent(assetKey)}`)
-        if (!res.ok) return
-        const data = (await res.json()) as { url?: string }
-        if (!cancelled && data.url) setSrc(data.url)
-      } catch {
-        // keep fallback
-      }
-    }
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [assetKey])
+  const [failed, setFailed] = useState(false)
 
   return (
-  <Image
-      src={src}
+    <Image
+      src={failed ? fallbackSrc : primarySrc}
       alt={alt}
       className={cn(
         "transition-opacity duration-700 ease-out",
@@ -59,8 +46,14 @@ export function CachedArtImage({
       width={!fill ? width : undefined}
       height={!fill ? height : undefined}
       priority={priority}
+      unoptimized
       onLoad={() => setLoaded(true)}
-      unoptimized={src.startsWith("data:") || src.includes("blob.vercel-storage")}
+      onError={() => {
+        if (!failed) {
+          setFailed(true)
+          setLoaded(false)
+        }
+      }}
     />
   )
 }

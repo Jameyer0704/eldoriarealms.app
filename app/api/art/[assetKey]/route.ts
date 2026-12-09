@@ -1,6 +1,6 @@
-import { getOrCreateGeneratedArt } from "@/lib/art/cache"
 import { artPromptForKey } from "@/lib/art/manifest"
 import { parseArtAssetKey } from "@/lib/art/keys"
+import { artImageCacheHeaders, getArtImagePayload } from "@/lib/art/image-bytes"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 
 export const maxDuration = 120
@@ -20,10 +20,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ assetKey: strin
     return Response.json({ error: "Unknown asset key" }, { status: 404 })
   }
 
-  const url = await getOrCreateGeneratedArt(key, () => prompt)
-  if (!url) {
+  const payload = await getArtImagePayload(key, () => prompt)
+  if (!payload) {
     return Response.json({ error: "Art unavailable" }, { status: 503 })
   }
 
-  return Response.json({ url, key }, { headers: { "Cache-Control": "public, max-age=31536000, immutable" } })
+  return new Response(new Uint8Array(payload.bytes), {
+    status: 200,
+    headers: artImageCacheHeaders(payload.contentType),
+  })
 }

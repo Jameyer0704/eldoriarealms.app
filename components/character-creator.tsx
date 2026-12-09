@@ -400,6 +400,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const [skinTone, setSkinTone] = useState<(typeof SKIN_OPTIONS)[number]>("Warm beige")
   const [palette, setPalette] = useState<(typeof PALETTE_OPTIONS)[number]>("Rose gold")
   const [style, setStyle] = useState<(typeof STYLE_OPTIONS)[number]>("Court gown")
+  const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [isRollingStats, setIsRollingStats] = useState(false)
 
@@ -613,6 +614,8 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         palette,
         style,
         archetypeTitle: selectedArchetype.title,
+        archetypeId: selectedArchetype.id,
+        portraitUrl: portraitUrl ?? undefined,
         loveInterest,
         storyBackground,
         storyHeart,
@@ -686,7 +689,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                   <CardDescription className="font-sans italic">{selectedArchetype?.tagline}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <CharacterPortraitPreview look={portraitLook} />
+                  <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
 
                   <div className="space-y-2">
                     <Label htmlFor="hero-name">Your name in the story</Label>

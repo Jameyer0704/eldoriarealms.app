@@ -92,7 +92,10 @@ Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.
 
 ### STORY RULES
 - Reference at least one established fact or NPC disposition when relevant.
+- Vary opening sentences and imagery every turn — never repeat the prior beat's first line or stock phrases listed in STORY MEMORY.
+- Give each NPC a distinct voice (word choice, rhythm); do not merge personalities.
 - Failed rolls fail forward — change the situation, never "nothing happens."
+- Update quest objectives in your prose when the player completes a step; the memory updater will persist quests.
 - Update scene tension via [LOCATION] and prose; end on a decision cliffhanger.
 ${mechanics.playerDying ? "- Player is DYING: request death save with 🎲 ROLL line only." : ""}`
 }

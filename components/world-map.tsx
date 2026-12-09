@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { WORLD_LOCATIONS } from "@/lib/types"
+import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 import { MapPin, X, Castle, Trees, Skull, Crown, Navigation } from "lucide-react"
 import Image from "next/image"
 
@@ -131,6 +132,22 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
           )}
         </div>
       </CardHeader>
+      <div className="px-3 pt-0 pb-2 border-b border-stone-800">
+        <p className="text-[10px] uppercase tracking-wide text-stone-500 mb-1.5">Regions of Eldoria</p>
+        <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1">
+          {ELDORIA_REGIONS.map((region) => (
+            <button
+              key={region.id}
+              type="button"
+              className="shrink-0 rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-8"
+              onClick={() => onLocationSelect?.(region.name)}
+              title={region.mood}
+            >
+              {region.name}
+            </button>
+          ))}
+        </div>
+      </div>
       <CardContent className="flex-1 flex flex-col gap-3 p-3 overflow-hidden">
         {mapView === "map" ? (
           <>
