@@ -38,7 +38,7 @@ import {
 import {
   dropInventoryItem,
   setItemEquipped,
-  useInventoryItem,
+  useInventoryItem as consumeInventoryItem,
 } from "@/app/actions/inventory-actions"
 import { parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import { LevelUpModal } from "@/components/level-up-modal"
@@ -134,6 +134,10 @@ export function GameBoard({
   // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
   const tutorial = useFirstGameTutorial()
+  const [streamingRevealTick, setStreamingRevealTick] = useState(0)
+  const handleStreamingReveal = useCallback(() => {
+    setStreamingRevealTick((n) => n + 1)
+  }, [])
   const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
@@ -309,7 +313,9 @@ export function GameBoard({
   })
 
   const disconnectSseRef = useRef(disconnectSse)
-  disconnectSseRef.current = disconnectSse
+  useEffect(() => {
+    disconnectSseRef.current = disconnectSse
+  }, [disconnectSse])
 
   useEffect(() => {
     if (isExiting) {
@@ -368,7 +374,7 @@ export function GameBoard({
     requestAnimationFrame(() => {
       if (stickToEndRef.current) scrollStoryLogToEnd(scrollRef.current)
     })
-  }, [events, streamingNarration, isSending])
+  }, [events, streamingNarration, streamingRevealTick, isSending])
 
   // Combat detection. Depends only on `events` by design — it inspects the feed
   // and never needs to re-run when unrelated state changes.
@@ -660,7 +666,7 @@ export function GameBoard({
   const handleUseItem = useCallback(
     async (itemId: string) => {
       try {
-        const { message } = await useInventoryItem(initialSession.id, itemId)
+        const { message } = await consumeInventoryItem(initialSession.id, itemId)
         toast.success(message)
         await loadGameData()
       } catch (err) {
@@ -860,6 +866,8 @@ export function GameBoard({
         <FirstGameTutorialBanner
           active={tutorial.active && !isInitializing}
           step={tutorial.step}
+          stepIndex={tutorial.stepIndex}
+          stepCount={tutorial.stepCount}
           onNext={tutorial.next}
           onDismiss={tutorial.dismiss}
         />
@@ -886,10 +894,10 @@ export function GameBoard({
             <Button
               size="sm"
               variant="destructive"
-              className="h-7 text-xs shrink-0"
+              className="min-h-10 h-10 text-xs shrink-0 px-4"
               onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
             >
-              Roll Now
+              Roll dice
             </Button>
           </div>
         )}
@@ -911,12 +919,12 @@ export function GameBoard({
         )}
 
         {/* ── Adventure Log ── */}
-        <div className="flex-1 min-h-0 px-3 pt-2 pb-0">
-          <Card className="h-full flex flex-col bg-card/50 border-border overflow-hidden">
-            <CardHeader className="py-2 px-3 sm:px-4 border-b border-border/70 shrink-0">
-              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide text-primary/90">
+        <div className="flex-1 min-h-0 px-3 pt-2 pb-0 min-w-0">
+          <Card className="h-full flex flex-col border-0 md:border bg-transparent md:bg-card/40 shadow-none md:shadow-sm overflow-hidden rounded-xl md:rounded-2xl">
+            <CardHeader className="py-2.5 px-3 sm:px-4 border-b border-border/40 md:border-border/70 shrink-0">
+              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-[0.12em] uppercase text-primary/90">
                 <Sparkles className="size-4 text-primary shrink-0" />
-                Your story
+                Story
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
@@ -936,11 +944,11 @@ export function GameBoard({
                     The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
-                    <Button type="button" onClick={() => void startOrRetryStory()}>
-                      Start the story
+                    <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
+                      Start story
                     </Button>
-                    <Button type="button" variant="outline" onClick={() => void startOrRetryStory()}>
-                      Retry
+                    <Button type="button" variant="outline" className="min-h-11" onClick={() => void startOrRetryStory()}>
+                      Try again
                     </Button>
                   </div>
                 </div>
@@ -955,6 +963,7 @@ export function GameBoard({
                   characterLook={characterLook}
                   sceneLocation={currentLocation}
                   onChoiceSelect={(choice) => void handleSendAction(choice)}
+                  onStreamingReveal={handleStreamingReveal}
                 />
               )}
             </CardContent>
@@ -982,8 +991,8 @@ export function GameBoard({
 
         {dmChoiceCount === 0 && (
           <details className="px-3 pt-1 shrink-0 group">
-            <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
-              Story prompts
+            <summary className="touch-target list-none cursor-pointer text-center py-2.5 min-h-11 text-sm text-muted-foreground active:text-primary md:hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
+              Suggested actions
             </summary>
             <div className="pt-2 pb-1">
               <QuickActions
@@ -996,11 +1005,14 @@ export function GameBoard({
         )}
 
         {/* ── Action Input ── */}
-        <div className="game-composer z-20 p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
-          <div className="flex gap-2 max-w-3xl mx-auto w-full min-w-0">
+        <div className="game-composer story-composer-bar z-20 px-3 pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
+          <p className="text-[10px] font-display tracking-[0.18em] uppercase text-muted-foreground text-center mb-2 md:sr-only">
+            Your move
+          </p>
+          <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0">
             <Input
               ref={inputRef}
-              placeholder={isWaitingForRoll ? "Roll the dice first…" : "What do you do next?"}
+              placeholder={isWaitingForRoll ? "Roll dice first…" : "Type what you do…"}
               value={playerAction}
               onChange={(e) => setPlayerAction(e.target.value)}
               onKeyDown={(e) => {
@@ -1010,14 +1022,16 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll}
-              className="flex-1 min-h-11 h-11 text-[16px] bg-input/90 border-primary/20 rounded-xl shadow-inner"
+              className="flex-1 min-h-12 h-12 text-base bg-input/90 border-primary/30 rounded-xl shadow-inner touch-manipulation"
+              inputMode="text"
+              enterKeyHint="send"
               aria-label="Player action"
             />
             <Button
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
               size="icon"
-              className="shrink-0 min-h-11 min-w-11 size-11 rounded-xl"
+              className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-xl btn-ember border-0"
               aria-label="Send action"
             >
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}

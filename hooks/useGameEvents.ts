@@ -70,11 +70,13 @@ export function useGameEvents({
   const onConnectRef = useRef(onConnect)
   const onDisconnectRef = useRef(onDisconnect)
   const onErrorRef = useRef(onError)
-  onEventRef.current = onEvent
-  onSyncRef.current = onSync
-  onConnectRef.current = onConnect
-  onDisconnectRef.current = onDisconnect
-  onErrorRef.current = onError
+  useEffect(() => {
+    onEventRef.current = onEvent
+    onSyncRef.current = onSync
+    onConnectRef.current = onConnect
+    onDisconnectRef.current = onDisconnect
+    onErrorRef.current = onError
+  }, [onEvent, onSync, onConnect, onDisconnect, onError])
 
   const eventSourceRef = useRef<EventSource | null>(null)
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -83,7 +85,9 @@ export function useGameEvents({
   const allowReconnectRef = useRef(true)
 
   const sinceRef = useRef(since)
-  sinceRef.current = since ?? null
+  useEffect(() => {
+    sinceRef.current = since ?? null
+  }, [since])
 
   const teardown = useCallback(() => {
     if (reconnectTimeoutRef.current) {

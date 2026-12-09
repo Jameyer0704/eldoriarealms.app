@@ -392,7 +392,7 @@ async function callDungeonMasterAI(
     pronouns: activeMeta?.pronouns ?? "she/her",
     loveInterest,
   })
-  let storyMemory: StoryMemory = storyMemoryFromDb(session?.story_memory, memoryFallback)
+  const storyMemory: StoryMemory = storyMemoryFromDb(session?.story_memory, memoryFallback)
   if (!session?.story_memory) {
     void db.update(gameSessions)
       .set({ story_memory: storyMemory as unknown as Record<string, unknown>, updated_at: new Date() })

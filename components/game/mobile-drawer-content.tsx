@@ -49,22 +49,22 @@ export function MobileDrawerContent({
       onValueChange={(v) => setMobileDrawerTab(v as "character" | "inventory" | "party" | "tools")}
       className="flex flex-col h-full"
     >
-      <TabsList className="w-full rounded-none border-b border-border h-11 shrink-0">
-        <TabsTrigger value="character" className="flex-1 gap-1.5 text-xs">
-          <User className="size-3.5" />
-          <span className="hidden xs:inline">Character</span>
+      <TabsList className="w-full rounded-none border-b border-border h-auto min-h-12 p-1 gap-0.5 shrink-0 bg-muted/30">
+        <TabsTrigger value="character" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
+          <User className="size-4 shrink-0" />
+          <span>Hero</span>
         </TabsTrigger>
-        <TabsTrigger value="inventory" className="flex-1 gap-1.5 text-xs">
-          <Package className="size-3.5" />
-          <span className="hidden xs:inline">Items</span>
+        <TabsTrigger value="inventory" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
+          <Package className="size-4 shrink-0" />
+          <span>Items</span>
         </TabsTrigger>
-        <TabsTrigger value="party" className="flex-1 gap-1.5 text-xs" disabled={allPlayers.length <= 1}>
-          <Users className="size-3.5" />
-          <span className="hidden xs:inline">Party</span>
+        <TabsTrigger value="party" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card" disabled={allPlayers.length <= 1}>
+          <Users className="size-4 shrink-0" />
+          <span>Party</span>
         </TabsTrigger>
-        <TabsTrigger value="tools" className="flex-1 gap-1.5 text-xs">
-          <Dice6 className="size-3.5" />
-          <span className="hidden xs:inline">Tools</span>
+        <TabsTrigger value="tools" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
+          <Dice6 className="size-4 shrink-0" />
+          <span>Tools</span>
         </TabsTrigger>
       </TabsList>
 
@@ -84,12 +84,12 @@ export function MobileDrawerContent({
         </TabsContent>
         <TabsContent value="tools" className="m-0">
           <div className="p-3 space-y-3">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => { setRightPanelContent("map"); setMobileDrawerOpen(false) }}
-                className="flex-col h-auto py-3 gap-1"
+                className="flex-col min-h-[4.5rem] h-auto py-3 gap-1.5"
                 aria-label="Open world map"
               >
                 <Map className="size-5" />
@@ -99,7 +99,7 @@ export function MobileDrawerContent({
                 variant="outline"
                 size="sm"
                 onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
-                className="flex-col h-auto py-3 gap-1"
+                className="flex-col min-h-[4.5rem] h-auto py-3 gap-1.5"
                 disabled={playerSpells.length === 0}
                 aria-label="Open spellbook"
               >
@@ -110,7 +110,7 @@ export function MobileDrawerContent({
                 variant={isWaitingForRoll ? "destructive" : "outline"}
                 size="sm"
                 onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
-                className={cn("flex-col h-auto py-3 gap-1", isWaitingForRoll && "animate-pulse")}
+                className={cn("flex-col min-h-[4.5rem] h-auto py-3 gap-1.5", isWaitingForRoll && "animate-pulse")}
                 aria-label={isWaitingForRoll ? "Roll required — open dice roller" : "Open dice roller"}
               >
                 <Dice6 className="size-5" />
