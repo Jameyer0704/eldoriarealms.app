@@ -15,6 +15,7 @@ import { createOpenAI } from "@ai-sdk/openai"
 import { createXai } from "@ai-sdk/xai"
 import type { LanguageModel } from "ai"
 import { AI_NOT_CONFIGURED } from "@/lib/ai/content-mode"
+import { shouldSkipXai } from "@/lib/ai/xai-failover"
 
 export const DEFAULT_TEXT_MODEL = "grok-4.20-0309-non-reasoning"
 export const DEFAULT_IMAGE_MODEL = "grok-imagine-image"
@@ -26,6 +27,14 @@ export const DEFAULT_IMAGE_MODEL = "grok-imagine-image"
  */
 export const DEFAULT_MATURE_MODEL = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
 export const DEFAULT_MATURE_FALLBACK_MODEL = "mistralai/mistral-nemo"
+/**
+ * OpenRouter catalog 2026-12-09, quality per dollar for fast text:
+ * DeepSeek V4 Flash $0.09 / $0.18 per 1M. Summaries: Llama 3.1 8B $0.05 / $0.08.
+ * Images: Gemini 2.5 Flash Image, about $0.03 per output image. No drop-in TTS.
+ */
+export const DEFAULT_PG13_FALLBACK_MODEL = "deepseek/deepseek-v4-flash"
+export const DEFAULT_SUMMARY_FALLBACK_MODEL = "meta-llama/llama-3.1-8b-instruct"
+export const DEFAULT_IMAGE_FALLBACK_MODEL = "google/gemini-2.5-flash-image"
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
@@ -61,6 +70,18 @@ export function getMatureFallbackModelId(): string {
 }
 
 export const hasOpenRouter = () => !!process.env.OPENROUTER_API_KEY?.trim()
+
+export function getPg13FallbackModelId(): string {
+  return process.env.OPENROUTER_PG13_MODEL?.trim() || DEFAULT_PG13_FALLBACK_MODEL
+}
+
+export function getSummaryFallbackModelId(): string {
+  return process.env.OPENROUTER_SUMMARY_MODEL?.trim() || DEFAULT_SUMMARY_FALLBACK_MODEL
+}
+
+export function getImageFallbackModelId(): string {
+  return process.env.OPENROUTER_IMAGE_MODEL?.trim() || DEFAULT_IMAGE_FALLBACK_MODEL
+}
 
 export function assertAiConfigured(): void {
   if (!process.env.XAI_API_KEY) {
@@ -140,28 +161,49 @@ function openRouterModel(modelId: string): LanguageModel {
   return openrouter.chat(modelId)
 }
 
+function openRouterRoute(modelName: string): NarrationRoute {
+  return {
+    model: openRouterModel(modelName),
+    modelName,
+    provider: "openrouter",
+    declineNsfw: false,
+  }
+}
+
 /**
- * PG-13 turns stay on xAI and send nsfw=decline.
- * Mature turns use OpenRouter when OPENROUTER_API_KEY is set.
- * Without that key, mature turns stay on xAI but do not send the decline guideline.
+ * PG-13 turns stay on xAI and send nsfw=decline, unless xAI has no key,
+ * FORCE_OPENROUTER is set, or credits were exhausted in the last hour.
+ * Mature turns keep their own OpenRouter model.
  */
 export function resolveNarrationRoute(mature: boolean): NarrationRoute {
   if (mature && hasOpenRouter()) {
-    const modelName = getMatureModelId()
-    return {
-      model: openRouterModel(modelName),
-      modelName,
-      provider: "openrouter",
-      declineNsfw: false,
-    }
+    return openRouterRoute(getMatureModelId())
   }
-  if (!process.env.XAI_API_KEY) throw new Error(AI_NOT_CONFIGURED)
+  if (shouldSkipXai()) {
+    if (!hasOpenRouter()) throw new Error(AI_NOT_CONFIGURED)
+    return openRouterRoute(getPg13FallbackModelId())
+  }
   const modelName = getTextModelId()
   return {
     model: createChatModel(modelName, !mature),
     modelName,
     provider: "xai",
     declineNsfw: !mature,
+  }
+}
+
+/** Story summaries. Cheap OpenRouter model when xAI is being skipped. */
+export function resolveUtilityRoute(): NarrationRoute {
+  if (shouldSkipXai()) {
+    if (!hasOpenRouter()) throw new Error(AI_NOT_CONFIGURED)
+    return openRouterRoute(getSummaryFallbackModelId())
+  }
+  const modelName = getUtilityModelId()
+  return {
+    model: createChatModel(modelName, false),
+    modelName,
+    provider: "xai",
+    declineNsfw: false,
   }
 }
 
