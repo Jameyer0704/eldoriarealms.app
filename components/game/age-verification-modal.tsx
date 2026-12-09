@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import {
   Dialog,
@@ -14,6 +14,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { getAdultStatus, setDateOfBirth } from "@/app/actions/auth-actions"
+import {
+  ADULT_STATUS_CLIENT_TIMEOUT_MS,
+  type AdultGateStatus,
+} from "@/lib/auth/adult-status"
 
 export interface AgeVerificationModalProps {
   open: boolean
@@ -22,56 +26,76 @@ export interface AgeVerificationModalProps {
   onConfirm: () => void
 }
 
+type ViewState =
+  | { phase: "loading" }
+  | ({ phase: "ready" } & AdultGateStatus)
+
+async function fetchAdultStatusWithTimeout(): Promise<AdultGateStatus> {
+  const timeout = new Promise<AdultGateStatus>((resolve) => {
+    setTimeout(
+      () =>
+        resolve({
+          kind: "error",
+          message: "Checking your account took too long. Try again.",
+        }),
+      ADULT_STATUS_CLIENT_TIMEOUT_MS,
+    )
+  })
+  return Promise.race([getAdultStatus(), timeout])
+}
+
 /**
  * 21+ gate for mature mode. The yes/no button is not enough: the date of
  * birth is entered here (and on the Account page) and stored on the account.
  */
 export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerificationModalProps) {
-  const [status, setStatus] = useState<{ signedIn: boolean; adult: boolean; dobSet: boolean } | null>(null)
+  const [view, setView] = useState<ViewState>({ phase: "loading" })
   const [dob, setDob] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const loadStatus = useCallback(async () => {
+    setView({ phase: "loading" })
+    setError(null)
+    const result = await fetchAdultStatusWithTimeout()
+    setView({ phase: "ready", ...result })
+  }, [])
+
   useEffect(() => {
     if (!open) return
-    let cancelled = false
-    setError(null)
     setDob("")
-    getAdultStatus()
-      .then((next) => {
-        if (!cancelled) setStatus(next)
-      })
-      .catch(() => {
-        if (!cancelled) setStatus({ signedIn: false, adult: false, dobSet: false })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [open])
+    void loadStatus()
+  }, [open, loadStatus])
+
+  const gate = view.phase === "ready" ? view : null
 
   const enable = async () => {
-    if (!status?.signedIn) return
+    if (!gate || gate.kind === "error" || gate.kind === "sign_in_required") return
     setBusy(true)
     setError(null)
     try {
-      let adult = status.adult
-      if (!status.dobSet) {
+      let adult = gate.kind === "verified_adult"
+      if (gate.kind === "needs_dob") {
         if (!dob) {
           setError("Enter your date of birth.")
           return
         }
         const saved = await setDateOfBirth(dob)
         adult = saved.adult
-        setStatus({ signedIn: true, dobSet: true, adult })
+        setView(
+          adult
+            ? { phase: "ready", kind: "verified_adult" }
+            : { phase: "ready", kind: "underage" },
+        )
         if (!adult) {
           setError("Mature mode stays off. That date of birth is under 21.")
           return
         }
-      } else if (!adult) {
+      } else if (gate.kind === "underage") {
         setError("Mature mode stays off. Your date of birth on file is under 21.")
         return
       }
-      onConfirm()
+      if (adult) onConfirm()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save your date of birth")
     } finally {
@@ -91,9 +115,16 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
           </DialogDescription>
         </DialogHeader>
 
-        {status == null ? (
+        {view.phase === "loading" ? (
           <p className="text-sm text-muted-foreground">Checking your account…</p>
-        ) : !status.signedIn ? (
+        ) : gate?.kind === "error" ? (
+          <div className="space-y-3">
+            <p className="text-sm text-destructive">{gate.message}</p>
+            <Button type="button" variant="outline" className="w-full" onClick={() => void loadStatus()}>
+              Try again
+            </Button>
+          </div>
+        ) : gate?.kind === "sign_in_required" ? (
           <div className="space-y-3">
             <p className="text-sm text-foreground">
               Sign in, then enter your date of birth. A guest cannot turn mature mode on.
@@ -105,11 +136,11 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
               <Link href="/signup">Create an account</Link>
             </Button>
           </div>
-        ) : (
+        ) : gate ? (
           <div className="space-y-3">
-            {status.dobSet ? (
+            {gate.kind === "verified_adult" || gate.kind === "underage" ? (
               <p className="text-sm text-foreground">
-                {status.adult
+                {gate.kind === "verified_adult"
                   ? "Your date of birth is on file and you are 21 or older."
                   : "Your date of birth is on file. It is under 21, so mature mode stays off."}
               </p>
@@ -132,13 +163,19 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
             <Button
               onClick={() => void enable()}
-              disabled={busy || (!status.adult && status.dobSet)}
+              disabled={busy || gate.kind === "underage"}
               className="w-full"
             >
-              {busy ? "Saving…" : status.dobSet ? "Turn on mature mode" : "Save date of birth and continue"}
+              {busy
+                ? "Saving…"
+                : gate.kind === "verified_adult"
+                  ? "Turn on mature mode"
+                  : gate.kind === "needs_dob"
+                    ? "Save date of birth and continue"
+                    : "Turn on mature mode"}
             </Button>
           </div>
-        )}
+        ) : null}
 
         <DialogFooter>
           <Button onClick={() => onOpenChange(false)} variant="outline" className="w-full">

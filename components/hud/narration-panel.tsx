@@ -19,6 +19,7 @@ interface NarrationPanelProps {
   className?: string
   enableVoice?: boolean
   enableImages?: boolean
+  characterLook?: string
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -67,7 +68,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
-  function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false }, ref) {
+  function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false, characterLook }, ref) {
     const tts = useTTS({ enabled: enableVoice, voice: "rex", speed: 1.0 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
@@ -93,8 +94,8 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     }, [latestNarration, tts])
     
     return (
-      <ScrollArea className={cn("h-full", className)} ref={ref}>
-        <div className="px-4 py-3 space-y-1">
+      <ScrollArea className={cn("h-full overflow-x-hidden", className)} ref={ref}>
+        <div className="px-3 sm:px-4 py-3 space-y-1 max-w-3xl mx-auto w-full">
           {/* Voice control header */}
           {enableVoice && latestNarration && (
             <div className="flex items-center justify-end mb-2">
@@ -154,22 +155,22 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
           })}
 
           {streamingText ? (
-            <div className="my-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
-              <p className="text-xs font-display tracking-wide text-primary mb-2">Dungeon Master</p>
-              <div className="text-[15px] sm:text-base text-foreground leading-[1.75]">
+            <div className="my-3 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/[0.08] to-card/40 p-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.06)]">
+              <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">The Story</p>
+              <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8]">
                 {formatNarration(streamingText)}
               </div>
             </div>
           ) : null}
 
           {isLoading && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10">
-              <div className="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                <Sparkles className="size-3.5 text-primary animate-spin" />
+            <div className="flex items-start gap-3 p-4 rounded-2xl bg-primary/[0.06] border border-primary/15">
+              <div className="size-9 rounded-full bg-primary/15 flex items-center justify-center shrink-0 mt-0.5 animate-pulse">
+                <Sparkles className="size-4 text-primary" />
               </div>
               <div className="flex-1 space-y-2 pt-1">
-                <p className="text-xs text-primary font-display tracking-wide animate-pulse">
-                  The Dungeon Master is weaving your tale…
+                <p className="text-sm text-primary/90 font-display tracking-wide italic">
+                  The next page unfurls…
                 </p>
                 <div className="h-3 bg-primary/10 rounded-full w-full animate-pulse" />
                 <div className="h-3 bg-primary/10 rounded-full w-4/5 animate-pulse" />
@@ -206,14 +207,13 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
       {/* Player action — compact inline style */}
       {isAction && (
         <div className={cn(
-          "flex items-center gap-2.5 px-3 py-2 rounded-lg border",
+          "flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-chart-5/25 border-l-[3px] border-l-chart-5/70",
           config.bgColor,
-          config.borderColor,
         )}>
-          <div className="size-6 rounded-full bg-chart-5/20 flex items-center justify-center shrink-0">
-            <Icon className="size-3 text-chart-5" />
+          <div className="size-7 rounded-full bg-chart-5/15 flex items-center justify-center shrink-0">
+            <Icon className="size-3.5 text-chart-5" />
           </div>
-          <p className="text-sm text-chart-5 italic leading-snug flex-1">{event.message}</p>
+          <p className="text-[15px] text-chart-5/95 italic font-sans leading-snug flex-1 break-words">{event.message}</p>
           <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
         </div>
       )}
@@ -269,23 +269,22 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
       {/* Narration — main story block with full formatting */}
       {isNarration && (
         <div className={cn(
-          "px-4 py-4 rounded-xl border",
-          config.bgColor,
-          config.borderColor,
+          "px-4 py-4 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.07] to-card/30",
+          "shadow-[inset_0_1px_0_oklch(1_0_0/0.05)]",
         )}>
           {/* Header */}
-          <div className="flex items-center gap-2 mb-3">
-            <div className="size-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2 mb-3 pb-2 border-b border-primary/10">
+            <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
               <Sparkles className="size-3.5 text-primary" />
             </div>
-            <span className="text-xs font-medium font-display text-primary tracking-wide">
-              {config.label}
+            <span className="text-xs font-medium font-display text-primary tracking-[0.14em] uppercase">
+              The Story
             </span>
             <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
           </div>
 
           {/* Story text */}
-          <div className="text-[15px] sm:text-base text-foreground font-sans leading-[1.75]">
+          <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8] break-words">
             {formatNarration(event.message)}
           </div>
 
@@ -298,7 +297,7 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
           {/* Scene art generation — only when images enabled and narration is substantial */}
           {enableImages && event.message.length > 200 && (
             <div className="mt-3 pt-3 border-t border-primary/10">
-              <SceneImage narration={event.message} />
+              <SceneImage narration={event.message} characterLook={characterLook} />
             </div>
           )}
         </div>

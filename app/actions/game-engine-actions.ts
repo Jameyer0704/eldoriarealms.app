@@ -31,6 +31,12 @@ import type { Tier } from "@/lib/billing/plans"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
+import {
+  characterMetaFromConditions,
+  formatAppearanceForPrompt,
+  formatCharacterIdentityForPrompt,
+  visibleConditions,
+} from "@/lib/game/character-meta"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -269,14 +275,16 @@ async function callDungeonMasterAI(
         }
       }
       const dyingStr = p.is_dying ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)` : ""
-      const conditionsArr = Array.isArray(p.conditions) ? p.conditions : []
+      const conditionsArr = visibleConditions(Array.isArray(p.conditions) ? p.conditions : [])
       const condStr = conditionsArr.length > 0 ? ` Conditions: ${conditionsArr.join(", ")}` : ""
+      const meta = characterMetaFromConditions(Array.isArray(p.conditions) ? p.conditions : [])
+      const storyLook = meta ? ` Story look: ${formatAppearanceForPrompt(meta)} (${meta.pronouns}).` : ""
       return `- ${sanitizeField(p.character_name) || "Unnamed"}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
   HP: ${p.hit_points}/${p.max_hit_points}${dyingStr}, Gold: ${p.gold}
   Location: ${sanitizeField(p.location) || "Rivervale"}
   AC: ${p.armor_class}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
   Stats: STR ${p.strength}, DEX ${p.dexterity}, CON ${p.constitution}, INT ${p.intelligence}, WIS ${p.wisdom}, CHA ${p.charisma}
-  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${condStr}`
+  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${storyLook}${condStr}`
     })
     .join("\n")
 
@@ -349,6 +357,12 @@ ${partyInfo}
 
 ## ACTIVE PLAYER MECHANICS
 **${sanitizeField(player.character_name) || "Unnamed"} — Level ${player.level} ${player.character_race} ${player.character_class}**
+${(() => {
+  const meta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  return meta
+    ? `- Story identity: ${formatCharacterIdentityForPrompt(sanitizeField(player.character_name) || "Unnamed", meta, meta.archetypeTitle)}`
+    : ""
+})()}
 - Proficiency Bonus: +${profBonus}
 - Ability Modifiers: STR ${strMod >= 0 ? "+" : ""}${strMod} | DEX ${dexMod >= 0 ? "+" : ""}${dexMod} | CON ${conMod >= 0 ? "+" : ""}${conMod} | INT ${intMod >= 0 ? "+" : ""}${intMod} | WIS ${wisMod >= 0 ? "+" : ""}${wisMod} | CHA ${chaMod >= 0 ? "+" : ""}${chaMod}
 - Hit Points: ${player.hit_points}/${player.max_hit_points}  |  Armor Class: ${player.armor_class}
@@ -445,7 +459,12 @@ Rules:
   let usedMatureFallback = false
 
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
-  const userPrompt = `Player ${sanitizeField(player.character_name) || "Unnamed"} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
+  const activeMeta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  const identityLine = activeMeta
+    ? formatCharacterIdentityForPrompt(sanitizeField(player.character_name) || "Unnamed", activeMeta, activeMeta.archetypeTitle)
+    : `${sanitizeField(player.character_name) || "Unnamed"} (Level ${player.level} ${player.character_race} ${player.character_class})`
+
+  const userPrompt = `Player ${identityLine} takes action:
 
 <player_action>
 ${action}
@@ -1152,19 +1171,39 @@ export async function initializeGameStory(session_id: string): Promise<void> {
   await ensureGameStoryInitialized(session_id)
 }
 
-async function ensureGameStoryInitialized(session_id: string): Promise<void> {
-  // Check if game already has narration events
-  const existingEvents = await db.select().from(gameEvents)
-    .where(and(
-      eq(gameEvents.session_id, session_id),
-      eq(gameEvents.event_type, "narration")
-    ))
-    .limit(1)
+async function waitForOpeningNarration(session_id: string, attempts = 40): Promise<void> {
+  for (let i = 0; i < attempts; i++) {
+    const [row] = await db.select({ id: gameEvents.id }).from(gameEvents)
+      .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+      .limit(1)
+    if (row) return
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
+}
 
-  if (existingEvents.length > 0) {
+async function ensureGameStoryInitialized(session_id: string): Promise<void> {
+  const lockEventId = `story-init-${session_id}`
+
+  const existingNarration = await db.select({ id: gameEvents.id }).from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+    .limit(1)
+  if (existingNarration.length > 0) {
     return
   }
 
+  try {
+    await db.insert(gameEvents).values({
+      id: lockEventId,
+      session_id,
+      event_type: "system",
+      message: "The Dungeon Master prepares your opening…",
+    })
+  } catch {
+    await waitForOpeningNarration(session_id)
+    return
+  }
+
+  try {
   // Get all players
   const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
@@ -1196,7 +1235,16 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
       isAdult: await isAdultAccount(),
     }) === "mature"
 
-  const playerIntro = `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
+  const openingMeta = characterMetaFromConditions(
+    Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
+  )
+  const playerIntro = openingMeta
+    ? formatCharacterIdentityForPrompt(
+        firstPlayer.character_name || "Unnamed",
+        openingMeta,
+        `${openingMeta.archetypeTitle} in a ${firstPlayer.background || "mysterious"} past`,
+      )
+    : `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
   const FALLBACK_OPENING = `*The world of Eldoria stretches before you, ancient and full of peril.*
 
@@ -1244,6 +1292,9 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
       "system",
       "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
     )
+  }
+  } finally {
+    await db.delete(gameEvents).where(eq(gameEvents.id, lockEventId))
   }
 }
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
+import {
+  formatPlayerActionMessage,
+  hasPersistedPlayerAction,
+  latestEventCursor,
+  mergeEventsById,
+  shouldClearStreamedNarration,
+} from "@/lib/game/events"
 import type { GameEvent } from "@/lib/types"
 
 function event(id: string, createdAt: string, message = id): GameEvent {
@@ -27,6 +33,27 @@ describe("event cursor helpers", () => {
   it("returns the newest event timestamp as a cursor", () => {
     expect(latestEventCursor([])).toBeNull()
     expect(latestEventCursor([event("1", "2026-05-12T10:00:01.000Z")])).toBe("2026-05-12T10:00:01.000Z")
+  })
+
+  it("drops the optimistic player echo once the persisted action exists", () => {
+    const action = "I open the tavern door."
+    const saved: GameEvent = {
+      ...event("p1", "2026-05-12T10:00:01.000Z", formatPlayerActionMessage("Aldric", action)),
+      event_type: "player_action",
+      player_id: "player-1",
+    }
+
+    expect(hasPersistedPlayerAction([], "player-1", action, "Aldric")).toBe(false)
+    expect(hasPersistedPlayerAction([saved], "player-1", action, "Aldric")).toBe(true)
+  })
+
+  it("clears streamed narration when a new narration event is saved", () => {
+    const feed = [
+      { event_type: "narration" },
+      { event_type: "player_action" },
+    ]
+    expect(shouldClearStreamedNarration(1, feed)).toBe(false)
+    expect(shouldClearStreamedNarration(1, [...feed, { event_type: "narration" }])).toBe(true)
   })
 })
 

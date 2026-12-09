@@ -22,7 +22,7 @@ import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, lea
 import type { GameSession } from "@/lib/types"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
-import { Users, Swords, User, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
+import { Users, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 interface GameLobbyProps {
@@ -43,7 +43,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [activeTab, setActiveTab] = useState<"solo" | "multiplayer">("solo")
+  const [showMultiplayer, setShowMultiplayer] = useState(false)
   const [inviteCode, setInviteCode] = useState("")
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -151,9 +151,9 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const myFinishedGames = sessions.filter(s => s.status === "finished")
 
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground">
-      {/* Hero — cinematic banner with engraved frame */}
-      <div className="relative h-[42vh] min-h-[260px] overflow-hidden corners">
+    <div className="min-h-dvh bg-arcane grain text-foreground overflow-x-hidden">
+      {/* Hero — shorter on phones so the primary CTA stays thumb-reachable */}
+      <div className="relative h-[30vh] sm:h-[40vh] min-h-[200px] sm:min-h-[260px] overflow-hidden corners">
         <Image
           src="/images/hero-banner.png"
           alt="Eldoria"
@@ -168,24 +168,16 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
         {/* Top bar */}
         <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-8 py-4">
           <span className="eyebrow reveal reveal-1">Eldoria · Living Realms</span>
-          <div className="flex items-center gap-2 reveal reveal-1">
-            {onShowTutorial && (
-              <Button variant="outline" size="sm" onClick={onShowTutorial} className="btn-rune border-0">
-                <BookOpen className="size-3.5 mr-1.5" />
-                How to Play
-              </Button>
-            )}
-            <AccountMenu />
-          </div>
+          <AccountMenu />
         </div>
 
         <div className="relative z-10 flex flex-col items-center justify-end text-center h-full px-4 pb-10">
-          <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-gilt reveal reveal-2 drop-shadow-[0_2px_18px_oklch(0.78_0.13_80/0.25)]">
+          <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-wide text-gilt reveal reveal-2 drop-shadow-[0_2px_18px_oklch(0.76_0.11_45/0.28)]">
             ELDORIA
           </h1>
-          <div className="divider-ornate w-44 sm:w-64 my-4 reveal reveal-3" />
-          <p className="max-w-md text-sm sm:text-base text-foreground/75 italic reveal reveal-3">
-            An AI Dungeon Master. A world that remembers. Every choice carves the realm.
+          <div className="divider-ornate w-36 sm:w-64 my-3 sm:my-4 reveal reveal-3" />
+          <p className="max-w-sm sm:max-w-md text-[15px] sm:text-base text-foreground/80 italic font-sans leading-relaxed reveal reveal-3 px-1">
+            A living romance-and-fantasy novel where you are the heroine. Every choice turns the page.
           </p>
         </div>
       </div>
@@ -295,74 +287,58 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
 
         {/* Player Name */}
         <div className="space-y-2 reveal reveal-4">
-          <label htmlFor="lobby-player-name" className="eyebrow">Your Name</label>
+          <label htmlFor="lobby-player-name" className="eyebrow">Name for your story</label>
           <Input
             id="lobby-player-name"
-            placeholder="What shall the realm call you?"
+            placeholder="e.g. Lysa, Mira, or your own"
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && playerName.trim() && handleSinglePlayer()}
             disabled={isCreating}
-            className="h-12 bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50 text-base"
-            autoComplete="off"
+            className="h-12 min-h-12 bg-[oklch(0.15_0.014_55/0.7)] border-primary/25 focus-visible:border-primary/50 text-base"
+            autoComplete="name"
           />
         </div>
 
-        {/* Mode Tabs */}
-        <div className="flex gap-1 p-1 rounded-lg border border-primary/15 bg-[oklch(0.14_0.013_55/0.7)] reveal reveal-5">
-          <button
-            onClick={() => setActiveTab("solo")}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md text-sm font-display tracking-wide transition-all ${
-              activeTab === "solo"
-                ? "bg-[oklch(0.2_0.02_70)] text-primary shadow-[inset_0_0_0_1px_oklch(0.78_0.13_80/0.25)]"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <User className="size-4" />
-            Solo
-          </button>
-          <button
-            onClick={() => setActiveTab("multiplayer")}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md text-sm font-display tracking-wide transition-all ${
-              activeTab === "multiplayer"
-                ? "bg-[oklch(0.2_0.02_70)] text-primary shadow-[inset_0_0_0_1px_oklch(0.78_0.13_80/0.25)]"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Users className="size-4" />
-            Multiplayer
-          </button>
-        </div>
-
-        {/* Solo Tab */}
-        {activeTab === "solo" && (
-          <Card className="panel-ornate panel-ornate--hover border-0 bg-transparent reveal reveal-6">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="size-4 text-primary" />
-                <span className="text-sm font-display tracking-wide">Quick Start</span>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4 italic">
-                The Dungeon Master is waiting. Step into a solo tale woven just for you.
-              </p>
+        <Card className="panel-ornate panel-ornate--hover border-0 bg-transparent reveal reveal-5">
+          <CardContent className="p-5">
+            <Button
+              className="w-full min-h-12 h-12 btn-ember border-0 font-display tracking-wide text-base"
+              onClick={handleSinglePlayer}
+              disabled={isCreating || !playerName.trim()}
+            >
+              {isCreating ? (
+                <><Sparkles className="size-4 mr-2 animate-pulse" />Opening your book…</>
+              ) : (
+                <><Sparkles className="size-4 mr-2" />Begin your story</>
+              )}
+            </Button>
+            {onShowTutorial && (
               <Button
-                className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
-                onClick={handleSinglePlayer}
-                disabled={isCreating || !playerName.trim()}
+                type="button"
+                variant="ghost"
+                className="w-full mt-2 text-muted-foreground h-10 text-sm"
+                onClick={onShowTutorial}
               >
-                {isCreating ? (
-                  <><Sparkles className="size-4 mr-2 animate-spin" />Conjuring your world...</>
-                ) : (
-                  <><Swords className="size-4 mr-2" />Begin Your Adventure</>
-                )}
+                <BookOpen className="size-3.5 mr-1.5" />
+                How this works
               </Button>
-            </CardContent>
-          </Card>
-        )}
+            )}
+          </CardContent>
+        </Card>
 
-        {/* Multiplayer Tab */}
-        {activeTab === "multiplayer" && (
-          <div className="space-y-3 reveal">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full min-h-11 border-primary/20 reveal reveal-6"
+          onClick={() => setShowMultiplayer((open) => !open)}
+        >
+          <Users className="size-4 mr-2" />
+          {showMultiplayer ? "Hide party play" : "Play with friends"}
+        </Button>
+
+        {showMultiplayer && (
+          <div className="space-y-3 reveal animate-in fade-in slide-in-from-top-1 duration-200">
             {/* Join with Code */}
             <Card className="panel-ornate border-0 bg-transparent">
               <CardContent className="p-5">

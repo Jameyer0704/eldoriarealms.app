@@ -24,6 +24,7 @@ interface ImageGenerationRequest {
   narration: string
   location?: string
   characterClass?: string
+  characterLook?: string
   matureMode?: boolean
   sessionId?: string
 }
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
   if (crossOrigin) return crossOrigin
 
   try {
-    const { narration, location, characterClass, matureMode = false, sessionId }: ImageGenerationRequest =
+    const { narration, location, characterClass, characterLook, matureMode = false, sessionId }: ImageGenerationRequest =
       await req.json()
 
     if (!narration) {
@@ -93,7 +94,7 @@ Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
 Style: "epic dark fantasy digital painting, detailed, dramatic lighting, painterly style, concept art quality"
 ${effectiveMature ? "A romantic mood is allowed: candlelight, longing glances, elegant clothing. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
 Do NOT include text, UI elements, or player stats. Only describe the visual scene.`
-    const artPrompt = `Location: ${location || "Eldoria"}\nCharacter Class: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`
+    const artPrompt = `Location: ${location || "Eldoria"}\nHero appearance: ${characterLook || "fantasy romance heroine, elegant adventurer"}\nCharacter archetype: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`
     let promptRoute = resolveNarrationRoute(false)
     let imagePrompt: string
     try {

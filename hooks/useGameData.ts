@@ -96,6 +96,5 @@ export function useGameData(initialSessionId: string, initialPlayer: Player) {
     // refresh
     loadGameData,
     loadGameDataRef,
-    // (cursor is internal; exposed only if a future caller needs to inspect it)
   }
 }

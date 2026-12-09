@@ -5,7 +5,6 @@ import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import {
@@ -34,11 +33,20 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
-import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import { contentModeErrorMessage } from "@/lib/ai/content-mode"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
-import { countNarrations } from "@/lib/ai/visible-stream"
+import {
+  countNarrationEvents,
+  formatPlayerActionMessage,
+  hasPersistedPlayerAction,
+  latestEventCursor,
+  shouldClearStreamedNarration,
+} from "@/lib/game/events"
+import {
+  characterMetaFromConditions,
+  formatAppearanceForPrompt,
+} from "@/lib/game/character-meta"
 import { toast } from "sonner"
 
 // Game board sub-components (presentational; this container owns all state)
@@ -121,6 +129,7 @@ export function GameBoard({
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const sendInFlightRef = useRef(false)
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
@@ -173,6 +182,7 @@ export function GameBoard({
   const { isConnected: sseConnected } = useGameEvents({
     sessionId: initialSession.id,
     playerToken: currentPlayer?.id || "",
+    since: latestEventCursor(events),
     enabled: !isInitializing && !!currentPlayer?.id,
     onEvent: () => loadGameDataRef.current(),
     onSync: (sync) => {
@@ -268,14 +278,12 @@ export function GameBoard({
    * drop the weaving indicator immediately.
    */
   useEffect(() => {
-    if (!isSending || narrationBaseline.current == null) return
-    if (countNarrations(events) > narrationBaseline.current) {
-      narrationBaseline.current = null
-      setIsSending(false)
-      setStreamingNarration(null)
-      setOptimisticAction(null)
-    }
-  }, [events, isSending])
+    if (!shouldClearStreamedNarration(narrationBaseline.current, events)) return
+    narrationBaseline.current = null
+    setStreamingNarration(null)
+    setOptimisticAction(null)
+    setIsSending(false)
+  }, [events])
 
   const applyTurnError = (err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
@@ -303,7 +311,7 @@ export function GameBoard({
   }
 
   const streamTurn = useCallback(async (body: { action?: string; roll?: boolean }, restore?: string) => {
-    narrationBaseline.current = countNarrations(events)
+    narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
     setStreamingNarration("")
@@ -313,23 +321,20 @@ export function GameBoard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: initialSession.id, ...body }),
       })
-      await readDmStream(
-        response,
-        (text) => setStreamingNarration(text),
-        () => {
-          setIsSending(false)
-          narrationBaseline.current = null
-        },
-      )
-      setOptimisticAction(null)
+      await readDmStream(response, (text) => setStreamingNarration(text))
       await loadGameData()
       setStreamingNarration(null)
+      setOptimisticAction(null)
     } catch (err) {
       setOptimisticAction(null)
       setStreamingNarration(null)
+      narrationBaseline.current = null
+      setIsSending(false)
       applyTurnError(err, restore)
     } finally {
-      setIsSending(false)
+      if (narrationBaseline.current != null) {
+        setIsSending(false)
+      }
     }
   }, [events, initialSession.id, loadGameData])
 
@@ -353,10 +358,15 @@ export function GameBoard({
         return
       }
       const action = (actionText || playerAction).trim()
-      if (!action || isSending) return
+      if (!action || isSending || sendInFlightRef.current) return
+      sendInFlightRef.current = true
       setPlayerAction("")
       setOptimisticAction(action)
-      await streamTurn({ action }, action)
+      try {
+        await streamTurn({ action }, action)
+      } finally {
+        sendInFlightRef.current = false
+      }
     },
     [isWaitingForRoll, playerAction, isSending, streamTurn],
   )
@@ -407,14 +417,6 @@ export function GameBoard({
 
   // Toggle the mature-mode flag. Turning it on always asks for a 21+ confirmation;
   // the server still refuses unless the account's date of birth says so.
-  const handleToggleMature = useCallback(() => {
-    if (nsfwMode) {
-      void persistMature(false)
-      return
-    }
-    setShowAgeVerification(true)
-  }, [nsfwMode, persistMature])
-
   const confirmAgeVerification = useCallback(() => {
     setShowAgeVerification(false)
     void persistMature(true)
@@ -449,7 +451,11 @@ export function GameBoard({
 
   // Append the optimistic echo of the player's own action (cleared once the
   // real event is persisted) so the feed feels instant.
-  const displayEvents: GameEvent[] = optimisticAction
+  const showOptimisticAction =
+    optimisticAction != null &&
+    !hasPersistedPlayerAction(events, currentPlayer.id, optimisticAction, currentPlayer.character_name)
+
+  const displayEvents: GameEvent[] = showOptimisticAction
     ? [
         ...events,
         {
@@ -457,7 +463,7 @@ export function GameBoard({
           session_id: initialSession.id,
           player_id: currentPlayer.id,
           event_type: "player_action",
-          message: `**${currentPlayer.character_name || "You"}:** ${optimisticAction}`,
+          message: formatPlayerActionMessage(currentPlayer.character_name, optimisticAction),
           created_at: new Date().toISOString(),
           dice_data: null,
         } as unknown as GameEvent,
@@ -471,8 +477,13 @@ export function GameBoard({
     : null
   const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
 
+  const characterLook = (() => {
+    const meta = characterMetaFromConditions(currentPlayer.conditions)
+    return meta ? formatAppearanceForPrompt(meta) : undefined
+  })()
+
   return (
-    <div className="flex h-dvh overflow-hidden bg-background bg-[radial-gradient(125%_120%_at_50%_0%,oklch(0.17_0.025_75)_0%,oklch(0.13_0.012_255)_42%,oklch(0.11_0.01_255)_100%)]">
+    <div className="flex h-dvh overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
       {/* ── Level Up Modal ── */}
       {levelUpReward && (
         <LevelUpModal
@@ -502,11 +513,9 @@ export function GameBoard({
         playerSpells={playerSpells}
         isWaitingForRoll={isWaitingForRoll}
         rightPanelContent={rightPanelContent}
-        nsfwMode={nsfwMode}
         onClose={() => setLeftSidebarOpen(false)}
         onSelectPanel={handleSelectPanel}
         onToggleEquip={handleToggleEquip}
-        onToggleMature={handleToggleMature}
       />
 
       {/* ══════════════════════════════════════
@@ -518,12 +527,12 @@ export function GameBoard({
           sessionName={initialSession.name || ""}
           currentPlayer={currentPlayer}
           hpPercent={hpPercent}
-          inCombat={inCombat}
           leftSidebarOpen={leftSidebarOpen}
           isExiting={isExiting}
           onOpenSidebar={() => setLeftSidebarOpen(true)}
           onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
           onSaveAndExit={handleSaveAndExit}
+          onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
         />
 
         {/* ── Roll Required Banner ── */}
@@ -575,16 +584,10 @@ export function GameBoard({
         {/* ── Adventure Log ── */}
         <div className="flex-1 min-h-0 px-3 pt-2 pb-0">
           <Card className="h-full flex flex-col bg-card/50 border-border overflow-hidden">
-            <CardHeader className="py-2.5 px-4 border-b border-border shrink-0">
-              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide">
-                <Sparkles className="size-4 text-primary" />
-                Adventure Log
-                {events.length > 0 && (
-                  <Badge variant="secondary" className="text-[10px] ml-auto">
-                    {events.length} events
-                  </Badge>
-                )}
-                <GameSettingsPanel onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))} />
+            <CardHeader className="py-2 px-3 sm:px-4 border-b border-border/70 shrink-0">
+              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide text-primary/90">
+                <Sparkles className="size-4 text-primary shrink-0" />
+                Your story
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
@@ -630,6 +633,7 @@ export function GameBoard({
                   ref={scrollRef}
                   enableVoice={gameSettings.enableVoice}
                   enableImages={gameSettings.enableImages}
+                  characterLook={characterLook}
                 />
               )}
             </CardContent>
@@ -655,21 +659,26 @@ export function GameBoard({
           </div>
         )}
 
-        {/* ── Quick Actions ── */}
-        <div className="px-3 pt-2 shrink-0">
-          <QuickActions
-            onAction={handleSendAction}
-            isLoading={isSending || isInitializing}
-            inCombat={inCombat}
-          />
-        </div>
+        {/* ── Quick Actions (collapsed by default — keeps focus on the story) ── */}
+        <details className="px-3 pt-1 shrink-0 group">
+          <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
+            Story prompts
+          </summary>
+          <div className="pt-2 pb-1">
+            <QuickActions
+              onAction={handleSendAction}
+              isLoading={isSending || isInitializing}
+              inCombat={inCombat}
+            />
+          </div>
+        </details>
 
         {/* ── Action Input ── */}
-        <div className="p-3 pt-2 border-t border-border bg-card/30 shrink-0">
-          <div className="flex gap-2">
+        <div className="p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex gap-2 max-w-3xl mx-auto w-full">
             <Input
               ref={inputRef}
-              placeholder={isWaitingForRoll ? "Complete the dice roll first..." : "What do you do?"}
+              placeholder={isWaitingForRoll ? "Roll the dice first…" : "What do you do next?"}
               value={playerAction}
               onChange={(e) => setPlayerAction(e.target.value)}
               onKeyDown={(e) => {
@@ -679,17 +688,17 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll}
-              className="flex-1 bg-input border-border text-base"
+              className="flex-1 min-h-12 h-12 bg-input/90 border-primary/20 text-base rounded-xl shadow-inner"
               aria-label="Player action"
             />
             <Button
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
               size="icon"
-              className="shrink-0"
+              className="shrink-0 size-12 rounded-xl"
               aria-label="Send action"
             >
-              {isSending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+              {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
             </Button>
           </div>
         </div>
@@ -757,8 +766,6 @@ export function GameBoard({
             allPlayers={allPlayers}
             playerSpells={playerSpells}
             isWaitingForRoll={isWaitingForRoll}
-            nsfwMode={nsfwMode}
-            onToggleMature={handleToggleMature}
             setRightPanelContent={setRightPanelContent}
             setMobileDrawerOpen={setMobileDrawerOpen}
             effectiveAC={effectiveAC}
