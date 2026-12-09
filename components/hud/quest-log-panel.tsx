@@ -3,7 +3,6 @@
 import type { StoryMemory, StoryMemoryQuest } from "@/lib/game/story-memory"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Scroll } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -24,7 +23,7 @@ export function QuestLogPanel({ memory }: { memory: StoryMemory | null }) {
         {active.length === 0 && complete.length === 0 ? (
           <p className="text-xs text-muted-foreground">Quests appear as the story unfolds.</p>
         ) : (
-          <ScrollArea className="max-h-48">
+          <div className="max-h-72 overflow-y-auto overscroll-contain pr-1">
             <div className="space-y-3">
               {active.map((q) => (
                 <QuestCard key={q.id} quest={q} />
@@ -33,7 +32,7 @@ export function QuestLogPanel({ memory }: { memory: StoryMemory | null }) {
                 <QuestCard key={q.id} quest={q} done />
               ))}
             </div>
-          </ScrollArea>
+          </div>
         )}
       </CardContent>
     </Card>

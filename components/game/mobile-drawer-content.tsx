@@ -6,8 +6,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Map, BookOpen, Dice6, Package, User, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
+import { QuestLogPanel } from "@/components/hud/quest-log-panel"
+import { CompanionsPanel } from "@/components/hud/companions-panel"
+import type { StoryMemory } from "@/lib/game/story-memory"
 
 export interface MobileDrawerContentProps {
+  storyMemory?: StoryMemory | null
   mobileDrawerTab: "character" | "inventory" | "party" | "tools"
   setMobileDrawerTab: (tab: "character" | "inventory" | "party" | "tools") => void
   currentPlayer: Player
@@ -27,6 +31,7 @@ export interface MobileDrawerContentProps {
  */
 export function MobileDrawerContent({
   mobileDrawerTab,
+  storyMemory = null,
   setMobileDrawerTab,
   currentPlayer,
   inventory,
@@ -64,8 +69,10 @@ export function MobileDrawerContent({
       </TabsList>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <TabsContent value="character" className="m-0 p-3">
+        <TabsContent value="character" className="m-0 p-3 space-y-3">
           <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
+          <QuestLogPanel memory={storyMemory} />
+          <CompanionsPanel memory={storyMemory} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">
           <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />

@@ -1083,6 +1083,7 @@ export function GameBoard({
           <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
+            storyMemory={storyMemory}
             setMobileDrawerTab={setMobileDrawerTab}
             currentPlayer={currentPlayer}
             inventory={inventory}
