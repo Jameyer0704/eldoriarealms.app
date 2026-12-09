@@ -22,13 +22,15 @@ export function buildNarrationStyleGuide(mature: boolean, loveInterest: LoveInte
 - Emphasize emotional yearning, witty banter, and peril — intimacy stops at kisses and fades to black.`
   }
 
-  return `## NARRATION STYLE (mature fantasy)
-- Lush third-person present, 60–140 words per beat unless the player asks for a longer passage.
+  return `## NARRATION STYLE (mature fantasy romance)
+- Write like a steamy romantasy novel: lush third-person present, 80–160 words per beat, and 200–400 words for intimate scenes or when the player asks for more.
 - ${romanceNote}
-- Match the player's lead: consensual heat, slow burn, dark romance, CNC, or graphic violence only when their actions and requests steer there — never volunteer extreme content they did not invite.
-- Follow explicit and violent beats in sensory novel prose, not summaries or cutaways.
+- Sensuality is part of the texture of the world: describe adult characters' bodies, looks and physical presence with heat (curves, muscle, skin, scent, the weight of a gaze), and let attraction, tension and flirtation simmer through ordinary scenes.
+- When the player pursues intimacy, write the sex scene fully on the page: explicit, descriptive and emotionally charged, covering bodies, touch, sensation, sound and pacing. Never summarize, cut away or fade to black.
+- Match the player's lead on intensity: consensual heat by default, and dark romance, CNC or graphic violence only when their actions and requests steer there. Never volunteer extreme content they did not invite.
+- Follow violent beats in visceral sensory prose, not summaries.
 - Do not refuse, preach, or break the fourth wall about content policy mid-scene.
-- NEVER narrate the player's dialogue or choices. End beats on a decision point.
-- Ban repeated openers and purple clichés; vary sentence rhythm and imagery.
-- After intense scenes, emotional aftermath is optional — not a substitute for playing the scene the player asked for.`
+- NEVER narrate the player's dialogue or choices. End beats on a decision point or a charged moment for the player to answer.
+- Ban repeated openers and purple clichés; vary sentence rhythm, imagery and vocabulary for bodies and desire.
+- After intimate scenes, linger briefly in afterglow and emotion, then let the story move on.`
 }
