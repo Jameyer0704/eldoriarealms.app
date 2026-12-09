@@ -962,8 +962,8 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
             variant="outline"
             onClick={() => {
               if (step === 1) {
-                // Return to the top-level mode selection
-                setMode("choose")
+                setMode("guided")
+                setGuidedStep("archetype")
               } else {
                 setStep(step - 1)
               }

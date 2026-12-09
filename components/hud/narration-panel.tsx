@@ -69,7 +69,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
   function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false, characterLook }, ref) {
-    const tts = useTTS({ enabled: enableVoice, voice: "rex", speed: 1.0 })
+    const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
     // Auto-speak latest narration event
@@ -149,7 +149,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                     <Separator className="flex-1" />
                   </div>
                 )}
-                <EventMessage event={event} isLatest={index === events.length - 1} enableImages={enableImages} />
+                <EventMessage event={event} isLatest={index === events.length - 1} enableImages={enableImages} characterLook={characterLook} />
               </div>
             )
           })}
@@ -186,7 +186,17 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
   },
 )
 
-function EventMessage({ event, isLatest, enableImages = false }: { event: GameEvent; isLatest: boolean; enableImages?: boolean }) {
+function EventMessage({
+  event,
+  isLatest,
+  enableImages = false,
+  characterLook,
+}: {
+  event: GameEvent
+  isLatest: boolean
+  enableImages?: boolean
+  characterLook?: string
+}) {
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
   const isNarration = event.event_type === "narration"

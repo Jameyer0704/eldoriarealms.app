@@ -1,16 +1,11 @@
 import { generateText } from "ai"
-import { extractOpenRouterImageUrl } from "@/lib/ai/openrouter-image"
+import { generateOpenRouterImage } from "@/lib/ai/openrouter-image"
 import {
-  getImageFallbackModelId,
-  getImageModelId,
-  getXAIServicesKey,
   hasOpenRouter,
-  OPENROUTER_BASE_URL,
   resolveNarrationRoute,
   textProviderOptions,
-  XAI_ENDPOINTS,
 } from "@/lib/ai/provider"
-import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted, shouldSkipXai } from "@/lib/ai/xai-failover"
+import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
 import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
@@ -35,9 +30,8 @@ interface ImageGenerationResponse {
 }
 
 /**
- * Generate a scene image using xAI Grok Imagine (direct xAI API, no gateway).
- * Gated: Hero (medium) tier and up; counts against monthly AI quota window;
- * rate-limited per user. Scene art stays non-sexual; narration is what mature mode changes.
+ * Scene art via OpenRouter image models (default: google/gemini-2.5-flash-image).
+ * Gated: Hero (medium) tier and up; counts against monthly AI quota window.
  */
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
@@ -51,13 +45,19 @@ export async function POST(req: Request) {
       return Response.json({ error: "No narration provided" }, { status: 400 })
     }
 
+    if (!hasOpenRouter()) {
+      return Response.json(
+        { error: "Image generation is not configured. Set OPENROUTER_API_KEY.", code: "AI_NOT_CONFIGURED" },
+        { status: 503 },
+      )
+    }
+
     const userId = await getUserId()
 
     let quota
     try {
       quota = await checkAiQuota(userId)
     } catch {
-      // Fail closed: metering outage must not hand out free image compute.
       return Response.json({ error: "Usage metering unavailable — try again shortly" }, { status: 503 })
     }
 
@@ -82,16 +82,13 @@ export async function POST(req: Request) {
       )
     }
 
-    // Scene art stays non-sexual even in mature campaigns. Mature mode only
-    // changes narration. An attested adult is still required before the prompt
-    // is allowed to lean romantic.
     const effectiveMature = matureMode && (await isAdultAccount())
 
     await loadXaiFailover()
-    const artDirection = `You are an art director for a dark fantasy RPG game.
+    const artDirection = `You are an art director for a dark fantasy romance RPG.
 Convert the given story narration into a concise image generation prompt (max 100 words).
-Focus on: setting, atmosphere, key characters/monsters, lighting, mood, action.
-Style: "epic dark fantasy digital painting, detailed, dramatic lighting, painterly style, concept art quality"
+Focus on: setting, atmosphere, key characters, lighting, mood.
+Style: "romantasy digital painting, soft jewel tones, dramatic candlelight, painterly, book-cover quality"
 ${effectiveMature ? "A romantic mood is allowed: candlelight, longing glances, elegant clothing. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
 Do NOT include text, UI elements, or player stats. Only describe the visual scene.`
     const artPrompt = `Location: ${location || "Eldoria"}\nHero appearance: ${characterLook || "fantasy romance heroine, elegant adventurer"}\nCharacter archetype: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`
@@ -123,89 +120,25 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       ).text
     }
 
-    const painted = `${imagePrompt}, epic fantasy RPG artwork, detailed digital painting, dramatic lighting, high quality`
-    const xaiServicesKey = getXAIServicesKey()
-    if (!shouldSkipXai() && xaiServicesKey) {
-      try {
-        const xaiResponse = await fetch(XAI_ENDPOINTS.IMAGES, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${xaiServicesKey}`,
-          },
-          body: JSON.stringify({
-            model: getImageModelId(),
-            prompt: painted,
-            n: 1,
-            aspect_ratio: "1:1",
-          }),
-        })
-        if (xaiResponse.ok) {
-          const xaiData = await xaiResponse.json()
-          const imageUrl = xaiData?.data?.[0]?.url
-          if (imageUrl) {
-            await recordAiCall({
-              userId,
-              kind: "image",
-              sessionId,
-              modelName: getImageModelId(),
-              contentMode: effectiveMature ? "mature" : "standard",
-            })
-            return Response.json({ imageUrl, prompt: imagePrompt } satisfies ImageGenerationResponse)
-          }
-          logger.warn("image_xai_no_url", { body: JSON.stringify(xaiData).slice(0, 200) })
-        } else {
-          const errorText = await xaiResponse.text()
-          logger.warn("image_xai_failed", { status: xaiResponse.status, err: errorText })
-          if (isXaiCreditFailure({ status: xaiResponse.status, message: errorText })) {
-            await markXaiCreditsExhausted()
-          }
-        }
-      } catch (xaiError) {
-        logger.warn("image_xai_error", { err: String(xaiError) })
-        if (isXaiCreditFailure(xaiError)) await markXaiCreditsExhausted()
-      }
+    const painted = `${imagePrompt}, romantasy fantasy artwork, detailed digital painting, dramatic lighting, high quality`
+    const imageResult = await generateOpenRouterImage(painted)
+
+    if (imageResult.imageUrl) {
+      await recordAiCall({
+        userId,
+        kind: "image",
+        sessionId,
+        modelName: imageResult.model,
+        contentMode: effectiveMature ? "mature" : "standard",
+      })
+      return Response.json({ imageUrl: imageResult.imageUrl, prompt: imagePrompt } satisfies ImageGenerationResponse)
     }
 
-    if (shouldSkipXai() && hasOpenRouter()) {
-      const backupModel = getImageFallbackModelId()
-      try {
-        const backup = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-            "HTTP-Referer": process.env.BETTER_AUTH_URL || "http://localhost:3000",
-            "X-Title": "Eldoria",
-          },
-          body: JSON.stringify({
-            model: backupModel,
-            messages: [{ role: "user", content: painted }],
-            modalities: ["image", "text"],
-          }),
-        })
-        if (backup.ok) {
-          const payload = await backup.json()
-          const imageUrl = extractOpenRouterImageUrl(payload)
-          if (imageUrl) {
-            await recordAiCall({
-              userId,
-              kind: "image",
-              sessionId,
-              modelName: backupModel,
-              contentMode: effectiveMature ? "mature" : "standard",
-            })
-            return Response.json({ imageUrl, prompt: imagePrompt } satisfies ImageGenerationResponse)
-          }
-        } else {
-          logger.warn("image_openrouter_failed", { status: backup.status, err: (await backup.text()).slice(0, 200) })
-        }
-      } catch (err) {
-        logger.warn("image_openrouter_error", { err: String(err) })
-      }
-    }
-
-    // No picture. The scene button stays; narration is unaffected.
+    logger.warn("image_openrouter_failed", {
+      status: imageResult.status,
+      err: imageResult.error?.slice(0, 200),
+      model: imageResult.model,
+    })
     return Response.json({ error: "Image generation unavailable" }, { status: 503 })
   } catch (error) {
     logger.error("image_generation_error", { err: String(error) })
