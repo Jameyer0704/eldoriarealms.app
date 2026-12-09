@@ -224,6 +224,17 @@ export function resolveMatureFallbackRoute(): NarrationRoute {
   }
 }
 
+/** Mature narration on xAI when OpenRouter refuses or returns empty. */
+export function resolveMatureXaiRoute(): NarrationRoute {
+  const modelName = getTextModelId()
+  return {
+    model: createChatModel(modelName, false),
+    modelName,
+    provider: "xai",
+    declineNsfw: false,
+  }
+}
+
 /**
  * One current text model for every tier. Cost is controlled by the monthly
  * turn quota, not by retired model slugs. Images and summaries stay on xAI.
