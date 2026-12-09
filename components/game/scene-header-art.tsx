@@ -3,6 +3,7 @@
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { AmbientParticles } from "@/components/motion/ambient-particles"
 import { ArtKenBurns } from "@/components/motion/art-ken-burns"
+import { sceneArtKeyFromLocation } from "@/lib/game/scene-location"
 
 function particleVariantForRegion(regionSlug: string): "embers" | "petals" | "motes" {
   if (/ember|sunfire|forge|ash/i.test(regionSlug)) return "embers"
@@ -15,11 +16,11 @@ export function SceneHeaderArt({ regionSlug, locationLabel }: { regionSlug: stri
     <div className="motion-parallax-host relative w-full h-36 sm:h-44 -mx-3 sm:-mx-4 mb-4 overflow-hidden rounded-xl border border-primary/20 shadow-[0_8px_32px_oklch(0.09_0.01_55/0.45)]">
       <ArtKenBurns className="absolute inset-0 motion-parallax-layer">
         <CachedArtImage
-          assetKey={`region.${regionSlug}`}
+          assetKey={sceneArtKeyFromLocation(locationLabel)}
           alt={`${locationLabel} — Eldoria`}
           fill
           className="object-cover"
-          fallbackSrc="/images/world-map.png"
+          fallbackSrc="/api/art/location.rivervale"
         />
       </ArtKenBurns>
       <AmbientParticles variant={particleVariantForRegion(regionSlug)} density={10} />

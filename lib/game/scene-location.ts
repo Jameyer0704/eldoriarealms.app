@@ -1,5 +1,6 @@
 import { WORLD_LOCATIONS } from "@/lib/types"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
+import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 
 export function slugifyRegion(name: string): string {
   return name
@@ -12,6 +13,25 @@ export function regionSlugFromLocation(location: string | null | undefined): str
   const raw = (location ?? "Rivervale").trim()
   const match = WORLD_LOCATIONS.find((l) => l.name.toLowerCase() === raw.toLowerCase())
   return match?.id ?? slugifyRegion(raw)
+}
+
+/**
+ * Art key for the scene header. Prefers a matching world location, then a region,
+ * then any location/region whose name appears in the text, and falls back to the
+ * starting village (Rivervale) so the header is never an empty placeholder.
+ */
+export function sceneArtKeyFromLocation(location: string | null | undefined): string {
+  const raw = (location ?? "").trim().toLowerCase()
+  if (!raw) return "location.rivervale"
+  const exact = WORLD_LOCATIONS.find((l) => l.name.toLowerCase() === raw || l.id === raw)
+  if (exact) return `location.${exact.id}`
+  const region = ELDORIA_REGIONS.find((r) => r.name.toLowerCase() === raw || r.id === raw)
+  if (region) return `region.${region.id}`
+  const partial = WORLD_LOCATIONS.find((l) => raw.includes(l.name.toLowerCase()) || l.name.toLowerCase().includes(raw))
+  if (partial) return `location.${partial.id}`
+  const partialRegion = ELDORIA_REGIONS.find((r) => raw.includes(r.name.toLowerCase()))
+  if (partialRegion) return `region.${partialRegion.id}`
+  return "location.rivervale"
 }
 
 export function detectSpeakingNpcName(narration: string): string | null {
