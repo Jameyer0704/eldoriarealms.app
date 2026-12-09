@@ -2,7 +2,7 @@
 
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
-import { Menu, DoorOpen, Loader2 } from "lucide-react"
+import { Menu, DoorOpen, Loader2, Flame } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 
@@ -16,6 +16,9 @@ export interface GameHeaderProps {
   onOpenMobileDrawer: () => void
   onSaveAndExit: () => void
   onMatureChange?: (enabled: boolean) => void
+  turnsLabel?: string | null
+  turnsExhausted?: boolean
+  onTurnsPillClick?: () => void
 }
 
 /**
@@ -33,6 +36,9 @@ export function GameHeader({
   onOpenMobileDrawer,
   onSaveAndExit,
   onMatureChange,
+  turnsLabel,
+  turnsExhausted,
+  onTurnsPillClick,
 }: GameHeaderProps) {
   return (
     <header className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 safe-area-inset-x">
@@ -81,6 +87,21 @@ export function GameHeader({
 
       {/* Right: settings menu + save/exit */}
       <div className="flex items-center gap-0.5 shrink-0">
+        {turnsLabel && onTurnsPillClick && (
+          <button
+            type="button"
+            onClick={onTurnsPillClick}
+            className={cn(
+              "hidden sm:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors",
+              turnsExhausted
+                ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
+                : "border-primary/25 bg-primary/5 text-muted-foreground hover:text-primary",
+            )}
+          >
+            <Flame className="size-3 text-primary" />
+            {turnsLabel}
+          </button>
+        )}
         {onMatureChange && (
           <GameSettingsPanel onMatureChange={onMatureChange} />
         )}

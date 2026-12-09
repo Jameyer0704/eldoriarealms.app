@@ -222,7 +222,8 @@ export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettin
                 />
               </div>
               <p className="text-xs text-muted-foreground ml-7">
-                Listen to DM narrations with AI text-to-speech
+                Listen to DM narrations. Included with Legend.{" "}
+                <a href="/pricing" className="text-primary hover:underline">See plans</a>
               </p>
 
               <div className="flex items-center justify-between">
@@ -239,7 +240,8 @@ export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettin
                 />
               </div>
               <p className="text-xs text-muted-foreground ml-7">
-                Generate AI artwork for key story moments
+                Generate AI artwork for key moments. Included with Hero.{" "}
+                <a href="/pricing" className="text-primary hover:underline">See plans</a>
               </p>
             </div>
 

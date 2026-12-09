@@ -193,8 +193,8 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
   const [showTutorialDialog, setShowTutorialDialog] = useState(false)
   
   // Settings
-  const [enableVoice, setEnableVoice] = useState(true)
-  const [enableImages, setEnableImages] = useState(true)
+  const [enableVoice, setEnableVoice] = useState(false)
+  const [enableImages, setEnableImages] = useState(false)
   const [matureMode, setMatureMode] = useState(false)
   const [showAgeGate, setShowAgeGate] = useState(false)
 
@@ -527,12 +527,12 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Switch checked={enableVoice} onCheckedChange={setEnableVoice} />
                   <Volume2 className="size-4 text-muted-foreground" />
-                  <span className="text-sm">Voice</span>
+                  <span className="text-sm">Voice <span className="text-muted-foreground">(Legend)</span></span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Switch checked={enableImages} onCheckedChange={setEnableImages} />
                   <ImageIcon className="size-4 text-muted-foreground" />
-                  <span className="text-sm">Images</span>
+                  <span className="text-sm">Images <span className="text-muted-foreground">(Hero)</span></span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Switch checked={matureMode} onCheckedChange={handleMatureSwitch} />
@@ -675,11 +675,11 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
               <div className="grid grid-cols-3 gap-3">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Switch checked={enableVoice} onCheckedChange={setEnableVoice} />
-                  <span className="text-sm">Voice</span>
+                  <span className="text-sm">Voice <span className="text-muted-foreground">(Legend)</span></span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Switch checked={enableImages} onCheckedChange={setEnableImages} />
-                  <span className="text-sm">Images</span>
+                  <span className="text-sm">Images <span className="text-muted-foreground">(Hero)</span></span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Switch checked={matureMode} onCheckedChange={handleMatureSwitch} />

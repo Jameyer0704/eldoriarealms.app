@@ -3,7 +3,9 @@
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
-import { checkAiQuota } from "@/lib/billing/quota"
+import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
+import type { Tier } from "@/lib/billing/plans"
+import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
@@ -40,7 +42,6 @@ import {
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
-import type { Tier } from "@/lib/billing/plans"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { parseDMResponse } from "@/lib/game/response-parser"
@@ -316,7 +317,8 @@ async function callDungeonMasterAI(
     .map((e) => `[${e.event_type}]: ${e.message.replace(/\s+/g, " ").slice(0, 320)}`)
     .join("\n")
     .slice(-1600)
-  const storySummary = (session?.story_summary ?? "").slice(0, 700)
+  const storyMemoryChars = tierLimits(_tier).storyMemoryChars
+  const storySummary = (session?.story_summary ?? "").slice(0, storyMemoryChars)
 
   const worldLocations = WORLD_LOCATIONS.map((loc) => loc.name).join(", ")
 
@@ -779,19 +781,24 @@ async function processPlayerAction(
     }
   }
 
-  // Per-minute abuse guard (covers the server action and both /api/dm routes,
-  // which all funnel through here). Generous: a human turn takes >3s anyway.
-  const rate = await checkRateLimit(`dm:${userId}`, { limit: 20, windowSeconds: 60 })
-  if (!rate.allowed) {
-    throw new Error("RATE_LIMITED")
-  }
-
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
   const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+
+  // Per-minute abuse guard (covers the server action and both /api/dm routes,
+  // which all funnel through here). Generous: a human turn takes >3s anyway.
+  const dmRateLimit = tierLimits(quota.tier).priorityDm ? 28 : 20
+  const rate = await checkRateLimit(`dm:${userId}`, { limit: dmRateLimit, windowSeconds: 60 })
+  if (!rate.allowed) {
+    throw new Error("RATE_LIMITED")
+  }
   if (!isDiceResult && !quota.allowed) {
     throw new Error("AI_QUOTA_EXCEEDED")
+  }
+  if (!isDiceResult && quota.creditSpend > 0) {
+    const paid = await spendCredits(userId, quota.creditSpend)
+    if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
   }
 
   // Mature narration follows the campaign's saved content_mode, and only for an
@@ -1358,12 +1365,60 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
 
   let narration: string
   let aiUnconfigured = false
+  const openingUserId = await getUserId()
+  const canCallAi = hasXAI()
+  let openingTier: Tier = "free"
+  if (canCallAi) {
+    const openingQuota = await checkAiQuota(openingUserId, { failOpen: await isGuest() })
+    openingTier = openingQuota.tier
+    if (!openingQuota.allowed) {
+      narration = FALLBACK_OPENING
+      const when = openingQuota.window === "day" ? "tomorrow" : "next month"
+      const parsedOpening = parseDMResponse(narration)
+      const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+      await addGameEvent(
+        session_id,
+        "narration",
+        encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+      )
+      await addGameEvent(
+        session_id,
+        "system",
+        `You've used your AI turns for now. Your opening is here — the story continues when you add turns or ${when}.`,
+      )
+      return
+    }
+    if (openingQuota.creditSpend > 0) {
+      const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
+      if (!paid) {
+        narration = FALLBACK_OPENING
+        const parsedOpening = parseDMResponse(narration)
+        const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+        await addGameEvent(
+          session_id,
+          "narration",
+          encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+        )
+        return
+      }
+    }
+    await recordAiCall({
+      userId: openingUserId,
+      kind: "turn",
+      sessionId: session_id,
+      playerId: firstPlayer.id,
+      contentMode: mature ? "mature" : "standard",
+      modelName: getTextModelId(),
+    })
+  }
   try {
+    if (!canCallAi) throw new Error(AI_NOT_CONFIGURED)
     const dmResult = await callDungeonMasterAI(
       session_id,
       firstPlayer.id,
       openingAction,
       mature,
+      openingTier,
     )
     narration = dmResult.text
   } catch (err) {

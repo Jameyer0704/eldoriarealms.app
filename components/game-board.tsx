@@ -50,6 +50,12 @@ import {
 } from "@/lib/game/character-meta"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { toast } from "sonner"
+import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
+import {
+  InGameUpgradeModal,
+  type UpgradePackCard,
+  type UpgradePlanCard,
+} from "@/components/game/in-game-upgrade-modal"
 
 // Game board sub-components (presentational; this container owns all state)
 import {
@@ -93,6 +99,13 @@ export function GameBoard({
   const [playerAction, setPlayerAction] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [quotaView, setQuotaView] = useState<QuotaView | null>(null)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [billingOffers, setBillingOffers] = useState<{
+    plans: UpgradePlanCard[]
+    pack: UpgradePackCard
+  } | null>(null)
+  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
@@ -362,6 +375,27 @@ export function GameBoard({
     setIsSending(false)
   }, [events])
 
+  const refreshQuota = useCallback(async () => {
+    try {
+      setQuotaView(await getMyQuota())
+    } catch {
+      /* HUD */
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshQuota()
+    void fetch("/api/billing/offers")
+      .then((r) => r.json())
+      .then((data) => {
+        setBillingOffers({
+          plans: data.plans as UpgradePlanCard[],
+          pack: data.pack as UpgradePackCard,
+        })
+      })
+      .catch(() => {})
+  }, [refreshQuota])
+
   const applyTurnError = (err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
@@ -371,7 +405,8 @@ export function GameBoard({
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
-      setError("You've used all your AI turns for this month. Visit the Pricing page to upgrade your plan and keep adventuring.")
+      setError(null)
+      setUpgradeOpen(true)
     } else if (message === "NOT_YOUR_TURN") {
       setError("It's not your turn yet — wait for your party member to finish their action.")
     } else if (message === "RATE_LIMITED") {
@@ -391,6 +426,7 @@ export function GameBoard({
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
+    pendingTurnRef.current = { body, restore }
     setStreamingNarration("")
     dmStreamAbortRef.current?.abort()
     const abort = new AbortController()
@@ -406,6 +442,8 @@ export function GameBoard({
       await loadGameData()
       setStreamingNarration(null)
       setOptimisticAction(null)
+      pendingTurnRef.current = null
+      void refreshQuota()
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
         return
@@ -423,7 +461,7 @@ export function GameBoard({
         setIsSending(false)
       }
     }
-  }, [events, initialSession.id, loadGameData])
+  }, [events, initialSession.id, loadGameData, refreshQuota])
 
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
@@ -626,6 +664,15 @@ export function GameBoard({
           onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
           onSaveAndExit={handleSaveAndExit}
           onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
+          turnsLabel={
+            quotaView && quotaView.limit !== null
+              ? `${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
+              : quotaView
+                ? "Unlimited turns"
+                : null
+          }
+          turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
+          onTurnsPillClick={() => setUpgradeOpen(true)}
         />
 
         <FirstGameTutorialBanner
@@ -937,6 +984,28 @@ export function GameBoard({
           </div>
         </SheetContent>
       </Sheet>
+
+      {billingOffers && quotaView && (
+        <InGameUpgradeModal
+          open={upgradeOpen}
+          onOpenChange={setUpgradeOpen}
+          returnUrl={typeof window !== "undefined" ? window.location.href : `/game/${initialSession.id}`}
+          plans={billingOffers.plans}
+          pack={billingOffers.pack}
+          baselineTier={quotaView.tier}
+          baselineCredits={quotaView.credits}
+          exhaustedCopy={
+            quotaView.window === "day"
+              ? "Your free turns for today are spent — the ink is dry until midnight UTC unless you add a little torchlight."
+              : "This month's turns are spent — your story is safe on the shelf. Add a pack or choose a plan to turn the page."
+          }
+          onFulfillment={() => {
+            void refreshQuota()
+            const pending = pendingTurnRef.current
+            if (pending) void streamTurn(pending.body, pending.restore)
+          }}
+        />
+      )}
     </div>
   )
 }

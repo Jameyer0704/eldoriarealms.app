@@ -66,8 +66,10 @@ export default async function AccountPage() {
         <AccountClient
           plan={plan ? { id: plan.id, name: plan.name, priceUsd: plan.priceUsd } : null}
           quota={{
-            used: quota.used,
+            used: Number.isFinite(quota.limit) ? Math.min(quota.used, quota.limit) : quota.used,
             limit: Number.isFinite(quota.limit) ? quota.limit : null,
+            credits: quota.credits,
+            window: quota.window,
           }}
           renewsAt={sub?.periodEnd ? sub.periodEnd.toISOString() : null}
           cancelAtPeriodEnd={sub?.cancelAtPeriodEnd ?? false}

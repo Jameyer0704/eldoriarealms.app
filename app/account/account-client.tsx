@@ -24,7 +24,7 @@ import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Spark
 
 interface AccountClientProps {
   plan: { id: string; name: string; priceUsd: number } | null
-  quota: { used: number; limit: number | null }
+  quota: { used: number; limit: number | null; credits: number; window: "day" | "month" }
   renewsAt: string | null
   cancelAtPeriodEnd: boolean
   email: string
@@ -219,7 +219,7 @@ export function AccountClient({
             {/* Quota meter */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs text-muted-foreground">
-                <span>AI turns this month</span>
+                <span>{quota.window === "day" ? "AI turns today" : "AI turns this month"}</span>
                 <span>
                   {quota.used}
                   {quota.limit ? ` / ${quota.limit}` : " · unlimited"}
@@ -232,6 +232,9 @@ export function AccountClient({
                     style={{ width: `${pct}%` }}
                   />
                 </div>
+              )}
+              {quota.credits > 0 && (
+                <p className="text-xs text-muted-foreground">{quota.credits} banked turns, used after this allowance.</p>
               )}
             </div>
 
@@ -278,7 +281,8 @@ export function AccountClient({
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground italic">
               You&apos;re on the free tier — {quota.used}
-              {quota.limit ? ` of ${quota.limit}` : ""} AI turns used this month.
+              {quota.limit ? ` of ${quota.limit}` : ""} AI turns used today.
+              {quota.credits > 0 ? ` ${quota.credits} banked turns are waiting.` : ""}
             </p>
             <Button asChild className="w-full btn-ember border-0 font-display tracking-wide">
               <Link href="/pricing">
