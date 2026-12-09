@@ -4,6 +4,7 @@ import { generatedArt } from "@/lib/db/schema"
 import { generateOpenRouterImage } from "@/lib/ai/openrouter-image"
 import { eq } from "drizzle-orm"
 import { logger } from "@/lib/logger"
+import { bytesFromStoredArtUrl } from "@/lib/art/stored-url"
 
 async function uploadToBlob(assetKey: string, bytes: Buffer, contentType: string): Promise<string | null> {
   const token = process.env.BLOB_READ_WRITE_TOKEN?.trim()
@@ -24,23 +25,6 @@ async function uploadToBlob(assetKey: string, bytes: Buffer, contentType: string
   }
 }
 
-async function normalizeImageUrl(imageUrl: string): Promise<{ bytes: Buffer; contentType: string } | null> {
-  if (imageUrl.startsWith("data:image/")) {
-    const match = imageUrl.match(/^data:(image\/[a-z+]+);base64,(.+)$/i)
-    if (!match) return null
-    return { contentType: match[1], bytes: Buffer.from(match[2], "base64") }
-  }
-  try {
-    const res = await fetch(imageUrl, { signal: AbortSignal.timeout(30000) })
-    if (!res.ok) return null
-    const contentType = res.headers.get("content-type") ?? "image/webp"
-    const bytes = Buffer.from(await res.arrayBuffer())
-    return { bytes, contentType }
-  } catch {
-    return null
-  }
-}
-
 /** Look up cached URL; on miss, generate once and persist forever. */
 export async function getOrCreateGeneratedArt(assetKey: string, buildPrompt: () => string): Promise<string | null> {
   const [existing] = await db.select().from(generatedArt).where(eq(generatedArt.asset_key, assetKey)).limit(1)
@@ -54,7 +38,7 @@ export async function getOrCreateGeneratedArt(assetKey: string, buildPrompt: () 
   }
 
   let url = result.imageUrl
-  const normalized = await normalizeImageUrl(result.imageUrl)
+  const normalized = await bytesFromStoredArtUrl(result.imageUrl)
   if (normalized) {
     const blobUrl = await uploadToBlob(assetKey, normalized.bytes, normalized.contentType)
     if (blobUrl) url = blobUrl

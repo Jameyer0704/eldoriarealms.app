@@ -49,9 +49,14 @@ async function warm() {
       const res = await fetch(`${base}/api/art/${encodeURIComponent(key)}`, {
         signal: AbortSignal.timeout(180_000),
       })
-      if (res.ok) {
+      const ct = res.headers.get("content-type") ?? ""
+      if (res.ok && ct.startsWith("image/")) {
         ok++
-        console.log(`OK ${i + 1}/${keys.length} ${key}`)
+        const kb = Math.round(Number(res.headers.get("content-length") || 0) / 1024)
+        console.log(`OK ${i + 1}/${keys.length} ${key}${kb ? ` (~${kb}KB)` : ""}`)
+      } else if (res.ok) {
+        fail++
+        console.warn(`FAIL not-image ${ct} ${key}`)
       } else {
         fail++
         console.warn(`FAIL ${res.status} ${key}`)
