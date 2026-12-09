@@ -80,7 +80,16 @@ export const ELDORIA_FACTIONS = [
 ] as const
 
 /** ~400 tokens — keep dense, no filler. */
-export function formatWorldBibleForPrompt(): string {
+export function formatWorldBibleForPrompt(focusRegionId?: string): string {
+  if (focusRegionId) {
+    const region = ELDORIA_REGIONS.find((r) => r.id === focusRegionId)
+    const regionLine = region ? `${region.name}: ${region.mood}` : focusRegionId
+    return `## ELDORIA (focused)
+Tone: romantasy novel — sensory prose, dangerous beauty, consequences that linger.
+Central mystery — ${ELDORIA_CENTRAL_MYSTERY.title}: ${ELDORIA_CENTRAL_MYSTERY.hook}
+Current region focus: ${regionLine}
+Keep local colour; full realm knowledge is not needed this beat.`
+  }
   const regions = ELDORIA_REGIONS.map((r) => `- ${r.name}: ${r.mood}`).join("\n")
   const factions = ELDORIA_FACTIONS.map((f) => `- ${f.name} — wants: ${f.want}`).join("\n")
   return `## ELDORIA (setting bible)

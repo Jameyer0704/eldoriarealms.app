@@ -10,14 +10,14 @@ import { applyContentGuidelines } from "@/lib/ai/provider"
 describe("mature age gate", () => {
   const now = new Date("2026-12-04T15:00:00Z")
 
-  it("treats a 21st birthday as old enough", () => {
-    expect(MATURE_MIN_AGE).toBe(21)
-    expect(isAtLeastAge(new Date("2005-12-04T00:00:00Z"), 21, now)).toBe(true)
+  it("treats an 18th birthday as old enough", () => {
+    expect(MATURE_MIN_AGE).toBe(18)
+    expect(isAtLeastAge(new Date("2008-12-04T00:00:00Z"), 18, now)).toBe(true)
   })
 
-  it("rejects a player who is still 20", () => {
-    expect(isAtLeastAge(new Date("2005-12-05T00:00:00Z"), 21, now)).toBe(false)
-    expect(isAtLeastAge(new Date("2006-12-04T00:00:00Z"), 21, now)).toBe(false)
+  it("rejects a player who is still 17", () => {
+    expect(isAtLeastAge(new Date("2008-12-05T00:00:00Z"), 18, now)).toBe(false)
+    expect(isAtLeastAge(new Date("2009-12-04T00:00:00Z"), 18, now)).toBe(false)
   })
 })
 
@@ -41,17 +41,15 @@ describe("buildContentGuidelines", () => {
     expect(text).not.toMatch(/graphic violence is allowed/i)
   })
 
-  it("lets mature mode include explicit sex and graphic violence, and bans minors and non-consent", () => {
+  it("mature mode follows player choices, allows dark fiction when steered, and keeps absolute limits", () => {
     const text = buildContentGuidelines(true)
-    expect(text).toMatch(/explicit sexual content/i)
-    expect(text).toMatch(/graphic violence/i)
-    expect(text).toMatch(/21 or older/)
-    expect(text).toMatch(/enthusiastic, ongoing consent/i)
-    expect(text).toMatch(/minors/i)
-    expect(text).toMatch(/non-consent/i)
-    expect(text).toMatch(/sexual violence/i)
-    expect(text).not.toMatch(/slave market/i)
-    expect(text).not.toMatch(/ASSUME CONSENT/)
+    expect(text).toMatch(/follow the player's choices/i)
+    expect(text).toMatch(/do not push dark romance/i)
+    expect(text).toMatch(/CNC/i)
+    expect(text).toMatch(/18\+/)
+    expect(text).toMatch(/No one under 18/i)
+    expect(text).toMatch(/No real people/i)
+    expect(text).not.toMatch(/Dark themes/i)
   })
 })
 

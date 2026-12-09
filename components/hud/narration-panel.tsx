@@ -118,7 +118,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     }, [latestNarration, tts])
     
     return (
-      <ScrollArea className={cn("h-full overflow-x-hidden", className)} ref={ref}>
+      <ScrollArea className={cn("game-story-scroll h-full overflow-x-hidden", className)} ref={ref}>
         <div className="px-3 sm:px-4 py-3 space-y-1 max-w-3xl mx-auto w-full">
           {/* Voice control header */}
           {enableVoice && latestNarration && (
@@ -127,7 +127,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                 variant="ghost"
                 size="sm"
                 onClick={handleVoiceToggle}
-                className="h-7 px-2 gap-1.5 text-xs"
+                className="min-h-11 px-3 gap-1.5 text-xs"
               >
                 {tts.isLoading ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -399,7 +399,7 @@ function EventMessage({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="min-h-10 rounded-full border-primary/30 bg-primary/[0.05] text-sm font-sans hover:bg-primary/15"
+                  className="min-h-11 rounded-full border-primary/30 bg-primary/[0.05] text-sm font-sans active:bg-primary/15"
                   onClick={() => onChoiceSelect(choice)}
                 >
                   {choice}

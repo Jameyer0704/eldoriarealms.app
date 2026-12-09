@@ -15,7 +15,7 @@ export const user = pgTable('user', {
   stripeCustomerId: text('stripeCustomerId'),
   // 'user' | 'admin' — gates the /admin dashboard (migration 011).
   role: text('role').notNull().default('user'),
-  // Age-gate attestation (migration 016): mature mode requires DOB >= 21y ago.
+  // Age-gate attestation (migration 016): mature mode requires DOB >= 18y ago.
   dateOfBirth: timestamp('dateOfBirth'),
   // Banked one-time turn-pack units (migration 018). Spent after the included allowance.
   turnCredits: integer('turnCredits').notNull().default(0),

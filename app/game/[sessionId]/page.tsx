@@ -13,7 +13,7 @@ interface GamePageProps {
 
 function LoadingFallback() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background text-foreground">
       <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-card/50 p-8">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <div className="text-center">

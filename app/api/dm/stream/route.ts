@@ -1,4 +1,4 @@
-import { resolvePendingRoll, sendPlayerAction } from "@/app/actions/game-engine-actions"
+import { resolvePendingRoll, sendPlayerAction, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 
 export const maxDuration = 60
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
-  let body: { sessionId?: string; action?: string; roll?: boolean }
+  let body: { sessionId?: string; action?: string; roll?: boolean; opening?: boolean }
   try {
     body = await req.json()
   } catch {
@@ -47,7 +47,9 @@ export async function POST(req: Request) {
         send({ type: "done" })
       }
       try {
-        if (body.roll) {
+        if (body.opening) {
+          await streamGameStoryOpening(sessionId, { onDelta, onNarrationReady })
+        } else if (body.roll) {
           await resolvePendingRoll(sessionId, { onDelta, onNarrationReady })
         } else {
           await sendPlayerAction(sessionId, body.action ?? "", false, { onDelta, onNarrationReady })

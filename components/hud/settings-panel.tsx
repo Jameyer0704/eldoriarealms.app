@@ -269,9 +269,9 @@ export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettin
                 />
               </div>
               <p className="text-xs text-muted-foreground ml-7">
-                Opt-in explicit romance. Off by default. Every character is a consenting adult
-                aged 21 or older — no minors, no non-consent.
-                <span className="text-amber-500"> Requires a signed-in 21+ account.</span>
+                Opt-in explicit fiction for adults 18+. Off by default. The narrator follows your
+                choices — including darker beats only when you steer there.
+                <span className="text-amber-500"> Requires a signed-in 18+ account.</span>
               </p>
             </div>
 

@@ -152,6 +152,56 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* iOS Safari: prevent focus-zoom on inputs; 16px+ matches HIG. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
+
+  .safe-area-body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .safe-area-inset-x {
+    padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Story log: momentum scroll, no rubber-banding the whole page. */
+  .game-story-scroll [data-slot="scroll-area-viewport"] {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .game-media-frame {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: calc(var(--radius) + 2px);
+  }
+
+  .game-media-frame img,
+  .game-media-frame picture,
+  .game-media-frame [data-slot="cached-art"] {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: cover;
+  }
+
+  .game-composer {
+    transform: translateY(calc(-1 * var(--ios-keyboard-offset, 0px)));
+    will-change: transform;
+  }
   
   /* Scrollbar styling for dark theme */
   ::-webkit-scrollbar {
