@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm"
 import { logger } from "@/lib/logger"
 import { bytesFromStoredArtUrl } from "@/lib/art/stored-url"
 import { isRetryableArtFailure, softenArtPrompt } from "@/lib/art/soften-prompt"
+import { encodeArtWebp } from "@/lib/art/webp-encode"
 
 async function uploadToBlob(assetKey: string, bytes: Buffer, contentType: string): Promise<string | null> {
   const token = process.env.BLOB_READ_WRITE_TOKEN?.trim()
@@ -41,8 +42,12 @@ async function generateAndPersist(assetKey: string, prompt: string): Promise<str
   let url = result.imageUrl
   const normalized = await bytesFromStoredArtUrl(result.imageUrl)
   if (normalized) {
-    const blobUrl = await uploadToBlob(assetKey, normalized.bytes, normalized.contentType)
-    if (blobUrl) url = blobUrl
+    // Compress to WebP (<=1024px) before storing so the DB never holds multi-MB base64 PNGs.
+    const webp = await encodeArtWebp(normalized.bytes)
+    const storeBytes = webp ?? normalized.bytes
+    const storeType = webp ? "image/webp" : normalized.contentType
+    const blobUrl = await uploadToBlob(assetKey, storeBytes, storeType)
+    url = blobUrl ?? `data:${storeType};base64,${storeBytes.toString("base64")}`
   }
 
   try {
