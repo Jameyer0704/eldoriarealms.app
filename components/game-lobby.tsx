@@ -157,12 +157,13 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
       <header className="relative h-[58dvh] min-h-[300px] max-h-[540px] w-full overflow-hidden corners bg-[oklch(0.11_0.012_55)]">
         <CachedArtImage
           assetKey="landing.hero"
+          version="2"
           alt="Eldoria — fantasy realm"
           fill
           priority
           sizes="100vw"
-          objectPosition="50% 18%"
-          className="object-cover md:object-[center_26%]"
+          objectPosition="66% 50%"
+          className="object-cover"
           fallbackSrc="/images/hero-banner.png"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.78)] via-[oklch(0.09_0.01_55/0.35)] to-[oklch(0.09_0.01_55/0.94)]" />
