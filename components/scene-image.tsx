@@ -25,7 +25,7 @@ export function SceneImage({
   className,
 }: SceneImageProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
-  const [imagePrompt, setImagePrompt] = useState<string | null>(null)
+  const [, setImagePrompt] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [planRequired, setPlanRequired] = useState(false)
@@ -158,17 +158,12 @@ export function SceneImage({
             <div className="game-media-frame">
               <Image
                 src={imageUrl}
-                alt="Generated D&D scene illustration"
+                alt="Scene illustration"
                 fill
                 sizes="(max-width: 375px) 100vw, 480px"
                 className="object-cover"
                 unoptimized
               />
-              {imagePrompt && (
-                <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-3 py-2">
-                  <p className="text-[10px] text-white/70 line-clamp-2">{imagePrompt}</p>
-                </div>
-              )}
             </div>
           )}
 
