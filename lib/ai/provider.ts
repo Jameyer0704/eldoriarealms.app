@@ -71,6 +71,19 @@ export function getMatureFallbackModelId(): string {
 
 export const hasOpenRouter = () => !!process.env.OPENROUTER_API_KEY?.trim()
 
+/** True when at least one narration provider can run for this content mode. */
+export function hasDmNarrationConfigured(mature: boolean): boolean {
+  if (mature) return hasOpenRouter() || (hasXAI() && !shouldSkipXai())
+  if (hasXAI() && !shouldSkipXai()) return true
+  return hasOpenRouter()
+}
+
+export function getFastTextModelId(): string {
+  const configured = process.env.XAI_FAST_MODEL?.trim()
+  if (configured) return configured
+  return "grok-3-mini"
+}
+
 export function getPg13FallbackModelId(): string {
   return process.env.OPENROUTER_PG13_MODEL?.trim() || DEFAULT_PG13_FALLBACK_MODEL
 }
@@ -181,7 +194,7 @@ function openRouterRoute(modelName: string): NarrationRoute {
  * FORCE_OPENROUTER is set, or credits were exhausted in the last hour.
  * Mature turns keep their own OpenRouter model.
  */
-export function resolveNarrationRoute(mature: boolean): NarrationRoute {
+export function resolveNarrationRoute(mature: boolean, opts?: { preferFast?: boolean }): NarrationRoute {
   if (mature && hasOpenRouter()) {
     return openRouterRoute(getMatureModelId())
   }
@@ -189,7 +202,7 @@ export function resolveNarrationRoute(mature: boolean): NarrationRoute {
     if (!hasOpenRouter()) throw new Error(AI_NOT_CONFIGURED)
     return openRouterRoute(getPg13FallbackModelId())
   }
-  const modelName = getTextModelId()
+  const modelName = opts?.preferFast ? getFastTextModelId() : getTextModelId()
   return {
     model: createChatModel(modelName, !mature),
     modelName,

@@ -43,7 +43,7 @@ const joinSessionSchema = z.object({
 export type GameSession = typeof gameSessions.$inferSelect
 export type Player = typeof players.$inferSelect
 
-/** Mature campaigns require a signed-in account with an attested 21+ birthday. */
+/** Mature campaigns require a signed-in account with an attested 18+ birthday. */
 async function assertMatureAllowed(): Promise<void> {
   const authSession = await getAuthSession()
   if (!authSession?.user?.id) throw new Error(MATURE_SIGN_IN_REQUIRED)
@@ -123,7 +123,7 @@ export async function createGameWithEmptyPlayer(
 
 /**
  * Persist the campaign's content mode. Only the host can change it, and turning
- * mature mode on requires an attested 21+ account. Returns a code instead of
+ * mature mode on requires an attested 18+ account. Returns a code instead of
  * throwing so the client can show the reason (server-action errors are redacted).
  */
 export async function setSessionContentMode(

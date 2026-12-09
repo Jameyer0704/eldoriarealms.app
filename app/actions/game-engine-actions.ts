@@ -19,6 +19,7 @@ import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import {
   getTextModelId,
+  hasDmNarrationConfigured,
   hasXAI,
   resolveMatureFallbackRoute,
   resolveMatureXaiRoute,
@@ -36,6 +37,7 @@ import {
 } from "@/lib/ai/xai-failover"
 import {
   AI_NOT_CONFIGURED,
+  FICTION_ABSOLUTE_LIMITS,
   resolveEffectiveContentMode,
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
@@ -55,6 +57,8 @@ import {
   isStoryInitLockFresh,
   isStoryInitLockMessage,
 } from "@/lib/game/story-init-lock"
+import { logDmTtft } from "@/lib/ai/ttft"
+import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -400,6 +404,7 @@ async function callDungeonMasterAI(
     : `${sanitizeField(player.character_name) || "Unnamed"} (Level ${player.level} ${player.character_race} ${player.character_class})`
 
   const classFeatures = getClassFeaturesSummary(player.character_class || "Fighter", player.level)
+  const isOpeningBeat = action.startsWith("BEGIN THE ADVENTURE")
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
     loveInterest,
@@ -417,11 +422,10 @@ async function callDungeonMasterAI(
       dexMod,
       playerDying: player.is_dying,
     },
-    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}`,
+    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${OPENING_DM_WORD_CAP}` : ""}`,
   })
-
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
-  const chatHistory = buildDmChatHistory(recentEvents, action, 14)
+  const chatHistory = buildDmChatHistory(recentEvents, action, isOpeningBeat ? 0 : 8)
   const userMessage = buildCurrentUserMessage({
     identityLine,
     action,
@@ -432,7 +436,7 @@ async function callDungeonMasterAI(
   // PG-13 stays on xAI until credits run out. A credit failure before the
   // first token switches this same request onto OpenRouter.
   await loadXaiFailover()
-  let route: NarrationRoute = resolveNarrationRoute(nsfwMode)
+  let route: NarrationRoute = resolveNarrationRoute(nsfwMode, { preferFast: isOpeningBeat && !nsfwMode })
   let usedMatureFallback = false
   let triedMatureXai = false
 
@@ -446,14 +450,26 @@ async function callDungeonMasterAI(
         model: route.model,
         system: systemPrompt,
         messages: [...chatHistory, { role: "user", content: userMessage }],
-        maxOutputTokens: 400,
+        maxOutputTokens: isOpeningBeat ? 320 : 360,
         temperature: 0.85,
-        abortSignal: AbortSignal.timeout(25000),
+        abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
         providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
       })
       const visible = createVisibleNarrationFilter()
       let streamed = ""
+      const ttftStart = Date.now()
+      let loggedTtft = false
       for await (const delta of result.textStream) {
+        if (!loggedTtft) {
+          loggedTtft = true
+          logDmTtft({
+            sessionId: session_id,
+            phase: isOpeningBeat ? "opening" : "turn",
+            provider: route.provider,
+            model: route.modelName,
+            ttftMs: Date.now() - ttftStart,
+          })
+        }
         streamed += delta
         const shown = visible.push(delta)
         if (shown) {
@@ -564,7 +580,7 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
         await generateText({
           model: utility.model,
           system:
-            "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
+            `You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. ${FICTION_ABSOLUTE_LIMITS}`,
           prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
           maxOutputTokens: 500,
           abortSignal: AbortSignal.timeout(20000),
@@ -579,7 +595,7 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
         await generateText({
           model: utility.model,
           system:
-            "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
+            `You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. ${FICTION_ABSOLUTE_LIMITS}`,
           prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
           maxOutputTokens: 500,
           abortSignal: AbortSignal.timeout(20000),
@@ -714,9 +730,6 @@ async function processPlayerAction(
     if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
   }
 
-  // Mature narration follows the campaign's saved content_mode, and only for an
-  // attested 21+ account. The client flag cannot turn it on by itself, and a
-  // paid plan is not required.
   const effectiveNsfw =
     resolveEffectiveContentMode({
       sessionContentMode: session.content_mode,
@@ -1160,9 +1173,61 @@ async function processPlayerAction(
   revalidatePath(`/game/${session_id}`, "page")
 }
 
-export async function initializeGameStory(session_id: string): Promise<void> {
+/** Seed templated story memory before the opening stream (no LLM). */
+export async function prepareGameStoryOpening(
+  session_id: string,
+): Promise<{ heroName: string; hasOpening: boolean }> {
   await requireAuth()
-  await ensureGameStoryInitialized(session_id)
+
+  const [existingNarration] = await db
+    .select({ id: gameEvents.id, message: gameEvents.message })
+    .from(gameEvents)
+    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+    .limit(1)
+  if (existingNarration && storedNarrationHasContent(existingNarration.message)) {
+    const [p] = await db.select({ character_name: players.character_name }).from(players).where(eq(players.session_id, session_id)).limit(1)
+    return { heroName: p?.character_name ?? "Hero", hasOpening: true }
+  }
+
+  const sessionPlayers = await db.select().from(players).where(eq(players.session_id, session_id))
+  if (sessionPlayers.length === 0) throw new Error("No players found in session")
+  const [firstPlayer] = sessionPlayers
+  if (!firstPlayer.character_name) throw new Error("Player has not created a character yet")
+
+  const openingMeta = characterMetaFromConditions(
+    Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
+  )
+  const seedMemory = createEmptyStoryMemory({
+    pronouns: openingMeta?.pronouns ?? "she/her",
+    loveInterest: openingMeta?.loveInterest ?? "anyone",
+  })
+  const withHook: StoryMemory = {
+    ...seedMemory,
+    hook: {
+      threat: ELDORIA_CENTRAL_MYSTERY.hook,
+      patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
+      secret: "Someone in Rivervale is trading names to the Hollow Crown",
+    },
+  }
+  await db
+    .update(gameSessions)
+    .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
+    .where(eq(gameSessions.id, session_id))
+
+  return { heroName: firstPlayer.character_name, hasOpening: false }
+}
+
+export async function streamGameStoryOpening(
+  session_id: string,
+  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+): Promise<void> {
+  await requireAuth()
+  await ensureGameStoryInitialized(session_id, opts)
+}
+
+export async function initializeGameStory(session_id: string): Promise<void> {
+  const prep = await prepareGameStoryOpening(session_id)
+  if (!prep.hasOpening) await streamGameStoryOpening(session_id)
 }
 
 function storedNarrationHasContent(message: string): boolean {
@@ -1278,7 +1343,11 @@ async function persistStoryMemoryAfterTurn(
   }
 }
 
-async function ensureGameStoryInitialized(session_id: string, initAttempt = 0): Promise<void> {
+async function ensureGameStoryInitialized(
+  session_id: string,
+  streamOpts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+  initAttempt = 0,
+): Promise<void> {
   const MAX_INIT_ATTEMPTS = 3
 
   await clearStaleStoryInitLocks(session_id)
@@ -1320,7 +1389,7 @@ async function ensureGameStoryInitialized(session_id: string, initAttempt = 0): 
     } catch (err) {
       if (err instanceof Error && err.message === "STORY_INIT_STALE_LOCK_CLEARED") {
         if (initAttempt < MAX_INIT_ATTEMPTS) {
-          return ensureGameStoryInitialized(session_id, initAttempt + 1)
+          return ensureGameStoryInitialized(session_id, streamOpts, initAttempt + 1)
         }
       }
       throw err
@@ -1351,7 +1420,7 @@ async function ensureGameStoryInitialized(session_id: string, initAttempt = 0): 
         waitErr.message === "STORY_INIT_STALE_LOCK_CLEARED" &&
         initAttempt < MAX_INIT_ATTEMPTS
       ) {
-        return ensureGameStoryInitialized(session_id, initAttempt + 1)
+        return ensureGameStoryInitialized(session_id, streamOpts, initAttempt + 1)
       }
       throw waitErr
     }
@@ -1408,47 +1477,27 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
 
 *What do you do?*`
 
-  const seedMemory = createEmptyStoryMemory({
-    pronouns: openingMeta?.pronouns ?? "she/her",
-    loveInterest: openingMeta?.loveInterest ?? "anyone",
-  })
-  const withHook: StoryMemory = {
-    ...seedMemory,
-    hook: {
-      threat: ELDORIA_CENTRAL_MYSTERY.hook,
-      patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
-      secret: "Someone in Rivervale is trading names to the Hollow Crown",
-    },
-  }
-  try {
-    await db.update(gameSessions)
-      .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
-      .where(eq(gameSessions.id, session_id))
-  } catch (err) {
-    logger.warn("story_memory_seed_failed", { sessionId: session_id, err: String(err) })
-  }
-
   const loveHint =
     openingMeta?.loveInterest === "men"
-      ? " When romance or flirtation appears, lean toward a consenting adult man (21+) the protagonist might connect with."
+      ? " When romance or flirtation appears, lean toward a consenting adult man (18+) the protagonist might connect with."
       : openingMeta?.loveInterest === "women"
-        ? " When romance or flirtation appears, lean toward a consenting adult woman (21+) the protagonist might connect with."
+        ? " When romance or flirtation appears, lean toward a consenting adult woman (18+) the protagonist might connect with."
         : openingMeta
-          ? " Romance or flirtation may appear with any consenting adult (21+) the story earns—follow chemistry."
+          ? " Romance or flirtation may appear with any consenting adult (18+) the story earns—follow chemistry."
           : ""
 
   const openingAction = `BEGIN THE ADVENTURE — opening chapter of a romantasy novel. I am ${playerIntro}.
 
 Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollow Crown mystery). Introduce at least one recurring NPC from the cast with a distinct voice.${loveHint} ${
     mature
-      ? "Mature mode is on: slow-burn chemistry may include explicit consensual intimacy later — adults 21+ only."
+      ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
   } End with [CHOICES] (2–3 options). Never speak my dialogue or decide my feelings.`
 
   let narration: string
   let aiUnconfigured = false
   const openingUserId = await getUserId()
-  const canCallAi = hasXAI()
+  const canCallAi = hasDmNarrationConfigured(mature)
   let openingTier: Tier = "free"
   if (canCallAi) {
     const openingQuota = await checkAiQuota(openingUserId, { failOpen: await isGuest() })
@@ -1501,6 +1550,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
       openingAction,
       mature,
       openingTier,
+      streamOpts?.onDelta,
     )
     narration = dmResult.text
   } catch (err) {
@@ -1528,6 +1578,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
       "narration",
       encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
     )
+    streamOpts?.onNarrationReady?.()
     if (aiUnconfigured) {
       await addGameEvent(
         session_id,
@@ -1540,7 +1591,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     const msg = err instanceof Error ? err.message : String(err)
     if (msg === STORY_INIT_FAILED || msg === AI_NOT_CONFIGURED) throw err
     if (msg === "STORY_INIT_STALE_LOCK_CLEARED" && initAttempt < MAX_INIT_ATTEMPTS) {
-      return ensureGameStoryInitialized(session_id, initAttempt + 1)
+      return ensureGameStoryInitialized(session_id, streamOpts, initAttempt + 1)
     }
     logger.error("story_init_failed", { sessionId: session_id, err: msg })
     throw new Error(STORY_INIT_FAILED)

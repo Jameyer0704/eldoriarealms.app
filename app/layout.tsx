@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Cinzel, Crimson_Text } from "next/font/google"
 import { Toaster } from "sonner"
+import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
 
 const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel" })
@@ -23,7 +24,12 @@ export const metadata: Metadata = {
       { url: "/icon-dark-32x32.png", media: "(prefers-color-scheme: dark)" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: "/apple-icon.png",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Eldoria",
   },
 }
 
@@ -31,6 +37,7 @@ export const viewport: Viewport = {
   themeColor: "#0d0d14",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   // Pinch-to-zoom is left enabled for accessibility (WCAG 1.4.4 Resize Text).
   // Do not set maximumScale/userScalable restrictions here.
 }
@@ -42,8 +49,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`bg-background ${cinzel.variable} ${crimsonText.variable}`}>
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased min-h-[100dvh] overflow-x-hidden safe-area-body">
         {children}
+        <DeployRecovery />
         <Analytics />
         <Toaster richColors position="top-center" theme="dark" />
       </body>

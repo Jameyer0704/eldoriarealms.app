@@ -143,7 +143,7 @@ export function SceneImage({
       {!collapsed && (
         <>
           {isGenerating && (
-            <div className="aspect-square bg-muted/30 flex flex-col items-center justify-center gap-3">
+            <div className="game-media-frame bg-muted/30 flex flex-col items-center justify-center gap-3 aspect-video">
               <div className="relative">
                 <div className="size-12 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
                 <Sparkles className="absolute inset-0 m-auto size-5 text-primary/60" />
@@ -155,13 +155,13 @@ export function SceneImage({
           )}
 
           {imageUrl && !isGenerating && (
-            <div className="relative">
+            <div className="game-media-frame">
               <Image
                 src={imageUrl}
                 alt="Generated D&D scene illustration"
-                width={1024}
-                height={1024}
-                className="w-full h-auto"
+                fill
+                sizes="(max-width: 375px) 100vw, 480px"
+                className="object-cover"
                 unoptimized
               />
               {imagePrompt && (

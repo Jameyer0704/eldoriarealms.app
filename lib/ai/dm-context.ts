@@ -53,7 +53,7 @@ export function buildDmSystemPrompt(input: DmContextInput): string {
 ${buildContentGuidelines(mature)}
 ${buildNarrationStyleGuide(mature, loveInterest)}
 
-${formatWorldBibleForPrompt()}
+${formatWorldBibleForPrompt(location.toLowerCase().includes("rivervale") ? "rivervale" : undefined)}
 
 ${compactMemoryForPrompt(memory)}
 
@@ -115,7 +115,7 @@ const EVENT_TYPES_AS_ROLE: Record<string, "user" | "assistant"> = {
 export function buildDmChatHistory(
   events: Array<{ event_type: string; message: string }>,
   currentAction: string,
-  limit = 14,
+  limit = 8,
 ): ChatTurn[] {
   const chronological = [...events].reverse()
   const turns: ChatTurn[] = []
@@ -125,7 +125,7 @@ export function buildDmChatHistory(
     const text = e.message.replace(/\s+/g, " ").trim()
     if (!text) continue
   if (role === "user" && text === currentAction.trim()) continue
-    turns.push({ role, content: text.slice(0, 2400) })
+    turns.push({ role, content: text.slice(0, 1200) })
   }
   return turns.slice(-limit)
 }

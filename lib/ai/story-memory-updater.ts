@@ -40,6 +40,19 @@ const memoryUpdateSchema = z.object({
       }),
     )
     .max(8),
+  quests: z
+    .array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        kind: z.enum(["main", "side"]),
+        objectives: z.array(z.object({ id: z.string(), text: z.string(), done: z.boolean() })),
+        reward: z.string(),
+        status: z.enum(["active", "complete"]),
+      }),
+    )
+    .max(10)
+    .optional(),
 })
 
 function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema>): StoryMemory {
@@ -56,6 +69,7 @@ function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema
     facts: [...base.facts, ...patch.facts].slice(-40),
     npcs: [...npcMap.values()],
     threads: patch.threads.length > 0 ? patch.threads : base.threads,
+    quests: patch.quests && patch.quests.length > 0 ? patch.quests : base.quests,
   }
 }
 
@@ -69,7 +83,7 @@ export async function updateStoryMemoryFromTurn(input: {
   let memory = pushRecentOpener(input.memory, opener)
 
   const system = `You maintain structured JSON story memory for a romantasy RPG. ${buildContentGuidelines(input.mature)}
-Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat). Never add sexual content involving minors.`
+Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat).`
 
   const prompt = `CURRENT MEMORY:
 ${JSON.stringify(memory)}

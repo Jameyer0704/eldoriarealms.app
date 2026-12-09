@@ -7,9 +7,9 @@ describe("resolveAdultGateStatus", () => {
 
     expect(resolveAdultGateStatus({ userId: "u1", dateOfBirth: null }).kind).toBe("needs_dob")
 
-    const under21 = new Date()
-    under21.setFullYear(under21.getFullYear() - 20)
-    expect(resolveAdultGateStatus({ userId: "u1", dateOfBirth: under21 }).kind).toBe("underage")
+    const under18 = new Date()
+    under18.setFullYear(under18.getFullYear() - 17)
+    expect(resolveAdultGateStatus({ userId: "u1", dateOfBirth: under18 }).kind).toBe("underage")
 
     const adult = new Date()
     adult.setFullYear(adult.getFullYear() - 25)

@@ -42,7 +42,7 @@ export function GameHeader({
   onTurnsPillClick,
 }: GameHeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 safe-area-inset-x">
+    <header className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 safe-area-inset-x safe-area-top">
       {/* Left: sidebar toggle or mobile menu */}
       <div className="flex items-center gap-2">
         {/* Desktop sidebar toggle */}
@@ -51,7 +51,7 @@ export function GameHeader({
             variant="ghost"
             size="icon"
             onClick={onOpenSidebar}
-            className="hidden md:flex size-8"
+            className="hidden md:flex min-h-11 min-w-11 size-11 md:min-h-8 md:min-w-8 md:size-8"
             aria-label="Open sidebar"
           >
             <Menu className="size-4" />
@@ -62,7 +62,7 @@ export function GameHeader({
           variant="ghost"
           size="icon"
           onClick={onOpenMobileDrawer}
-          className="flex md:hidden size-10 shrink-0"
+          className="flex md:hidden min-h-11 min-w-11 size-11 shrink-0"
           aria-label="Open character panel"
         >
           <Menu className="size-5" />
@@ -112,7 +112,7 @@ export function GameHeader({
           size="icon"
           onClick={onSaveAndExit}
           disabled={isExiting}
-          className="size-10 text-muted-foreground hover:text-primary"
+          className="min-h-11 min-w-11 size-11 text-muted-foreground active:text-primary"
           aria-label="Save and exit to lobby"
         >
           {isExiting ? (

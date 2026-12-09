@@ -21,8 +21,11 @@ import {
 } from "lucide-react"
 import {
   getGameEvents,
-  initializeGameStory,
+  prepareGameStoryOpening,
 } from "@/app/actions/game-engine-actions"
+import { invokeServerAction, isStaleDeployClientError, tryAutoReloadForStaleDeploy } from "@/lib/client/stale-deploy"
+import { scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
+import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { useGameData } from "@/hooks/useGameData"
@@ -161,6 +164,7 @@ export function GameBoard({
     parseStoryMemory(initialSession.story_memory) ?? null,
   )
   const router = useRouter()
+  useIosVisualViewport()
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -192,25 +196,51 @@ export function GameBoard({
     [events],
   )
 
+  const streamOpening = useCallback(async () => {
+    narrationBaseline.current = countNarrationEvents(events)
+    setStreamingNarration("")
+    try {
+      const response = await fetch("/api/dm/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: initialSession.id, opening: true }),
+      })
+      await readDmStream(response, (text) => setStreamingNarration(text))
+      await loadGameData()
+      setStreamingNarration(null)
+    } catch (err) {
+      if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
+      setStreamingNarration(null)
+      const message = err instanceof Error ? err.message : ""
+      if (message === STORY_INIT_FAILED) setStoryStartFailed(true)
+      else setError("The Dungeon Master is catching their breath — tap Start to try again.")
+    }
+  }, [events, initialSession.id, loadGameData])
+
   const startOrRetryStory = useCallback(async () => {
     setIsInitializing(true)
     setStoryStartFailed(false)
     setError(null)
     initAttempted.current = true
     try {
-      await initializeGameStory(initialSession.id)
-      await loadGameData()
+      const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
+      if (prep.hasOpening) {
+        await loadGameData()
+        return
+      }
+      await streamOpening()
     } catch (err) {
+      if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       const message = err instanceof Error ? err.message : ""
       if (message === STORY_INIT_FAILED) {
         setStoryStartFailed(true)
       } else {
-        setError(message || "Failed to start adventure")
+        setError("Couldn't start the story right now — tap Start to try again.")
       }
     } finally {
       setIsInitializing(false)
     }
-  }, [initialSession.id, loadGameData])
+  }, [initialSession.id, loadGameData, streamOpening])
 
   // Initialize game
   useEffect(() => {
@@ -226,22 +256,26 @@ export function GameBoard({
             decodeNarrationMessage(e.message).narration.trim().length > 0,
         )
         if (!hasNarration) {
-          await initializeGameStory(initialSession.id)
+          const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
+          if (!prep.hasOpening) {
+            void streamOpening()
+          }
         }
         await loadGameData()
       } catch (err) {
+        if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
         const message = err instanceof Error ? err.message : ""
         if (message === STORY_INIT_FAILED) {
           setStoryStartFailed(true)
         } else {
-          setError(message || "Failed to start adventure")
+          setError("Couldn't start the adventure — tap Start to try again.")
         }
       } finally {
         setIsInitializing(false)
       }
     }
     initGame()
-  }, [initialSession.id, loadGameData])
+  }, [initialSession.id, loadGameData, streamOpening])
 
   useEffect(() => {
     if (isInitializing || hasOpeningNarration) return
@@ -319,10 +353,9 @@ export function GameBoard({
 
   // Auto-scroll on new events
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [events, streamingNarration])
+    scrollStoryLogToEnd(scrollRef.current)
+    requestAnimationFrame(() => scrollStoryLogToEnd(scrollRef.current))
+  }, [events, streamingNarration, isSending])
 
   // Combat detection. Depends only on `events` by design — it inspects the feed
   // and never needs to re-run when unrelated state changes.
@@ -492,6 +525,7 @@ export function GameBoard({
       if (err instanceof Error && err.name === "AbortError") {
         return
       }
+      if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       setOptimisticAction(null)
       setStreamingNarration(null)
       narrationBaseline.current = null
@@ -696,7 +730,7 @@ export function GameBoard({
   }, [events])
 
   return (
-    <div className="flex h-dvh overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
+    <div className="flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
       {/* ── Level Up Modal ── */}
       {levelUpReward && (
         <LevelUpModal
@@ -744,7 +778,7 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           MAIN CONTENT AREA
          ══════════════════════════════════════ */}
-      <main className="flex-1 flex flex-col min-w-0 min-h-0">
+      <main className="flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden">
         {/* ── Top bar ── */}
         <GameHeader
           sessionName={initialSession.name || ""}
@@ -814,7 +848,7 @@ export function GameBoard({
           <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2 shrink-0">
             <AlertCircle className="size-4 text-destructive shrink-0" />
             <span className="text-xs text-destructive flex-1">{error}</span>
-            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-6 shrink-0" aria-label="Dismiss error">
+            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-11 md:size-6 shrink-0" aria-label="Dismiss error">
               <X className="size-3" />
             </Button>
           </div>
@@ -830,41 +864,17 @@ export function GameBoard({
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
-              {isInitializing ? (
-                <div className="p-4 space-y-4">
-                  {/* DM header skeleton */}
-                  <div className="flex items-center gap-3 p-4 rounded-xl border border-primary/20 bg-primary/5">
-                    <Skeleton className="size-8 rounded-full shrink-0" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-3 w-24 rounded-full" />
-                      <Skeleton className="h-3.5 w-full rounded-full" />
-                      <Skeleton className="h-3.5 w-5/6 rounded-full" />
-                      <Skeleton className="h-3.5 w-3/4 rounded-full" />
-                    </div>
-                  </div>
-                  {/* Player action skeleton */}
-                  <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-chart-5/20 bg-chart-5/5">
-                    <Skeleton className="size-6 rounded-full shrink-0" />
-                    <Skeleton className="h-3 flex-1 rounded-full" />
-                  </div>
-                  {/* Second narration skeleton */}
-                  <div className="flex items-center gap-3 p-4 rounded-xl border border-primary/20 bg-primary/5">
-                    <Skeleton className="size-8 rounded-full shrink-0" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-3 w-24 rounded-full" />
-                      <Skeleton className="h-3.5 w-full rounded-full" />
-                      <Skeleton className="h-3.5 w-4/5 rounded-full" />
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-center gap-2 pt-2">
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="size-4 animate-spin text-primary" />
-                      <p className="font-display text-sm text-primary">The Dungeon Master is setting the stage…</p>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Your unique world is being created</p>
+              {isInitializing && !streamingNarration ? (
+                <div className="p-2 space-y-3 overflow-y-auto max-h-full">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin text-primary" />
+                    Summoning your first scene…
                   </div>
                 </div>
-              ) : storyStartFailed || !hasOpeningNarration ? (
+              ) : storyStartFailed || (!hasOpeningNarration && !streamingNarration && !isInitializing) ? (
                 <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
                   <p className="text-sm text-muted-foreground max-w-xs">
                     The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
@@ -930,8 +940,8 @@ export function GameBoard({
         )}
 
         {/* ── Action Input ── */}
-        <div className="p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="flex gap-2 max-w-3xl mx-auto w-full">
+        <div className="game-composer z-20 p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="flex gap-2 max-w-3xl mx-auto w-full min-w-0">
             <Input
               ref={inputRef}
               placeholder={isWaitingForRoll ? "Roll the dice first…" : "What do you do next?"}
@@ -944,14 +954,14 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll}
-              className="flex-1 min-h-12 h-12 bg-input/90 border-primary/20 text-base rounded-xl shadow-inner"
+              className="flex-1 min-h-11 h-11 text-[16px] bg-input/90 border-primary/20 rounded-xl shadow-inner"
               aria-label="Player action"
             />
             <Button
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
               size="icon"
-              className="shrink-0 size-12 rounded-xl"
+              className="shrink-0 min-h-11 min-w-11 size-11 rounded-xl"
               aria-label="Send action"
             >
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}

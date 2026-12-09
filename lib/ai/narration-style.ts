@@ -3,7 +3,6 @@ import { romanceInterestsForPreference } from "@/lib/world/npc-cast"
 
 /**
  * Novel-style narration rules separate from content policy (buildContentGuidelines).
- * PG-13: fantasy novel. Mature: fantasy romance / slow-burn smut when earned.
  */
 export function buildNarrationStyleGuide(mature: boolean, loveInterest: LoveInterestPreference): string {
   const interests = romanceInterestsForPreference(loveInterest).join(", ")
@@ -23,12 +22,13 @@ export function buildNarrationStyleGuide(mature: boolean, loveInterest: LoveInte
 - Emphasize emotional yearning, witty banter, and peril — intimacy stops at kisses and fades to black.`
   }
 
-  return `## NARRATION STYLE (mature fantasy romance)
-- Same beat length and sensory novel prose, but intimacy may become explicit when the story has built slow-burn trust and mutual desire between consenting adults 21+.
-- Tension first: charged glances, near-misses, jealousy, restraint — then consensual explicit sex when the player chooses it. Never rush without setup.
+  return `## NARRATION STYLE (mature fantasy)
+- Lush third-person present, 60–140 words per beat unless the player asks for a longer passage.
 - ${romanceNote}
-- Graphic violence in combat is allowed when appropriate; do not sexualize harm.
+- Match the player's lead: consensual heat, slow burn, dark romance, CNC, or graphic violence only when their actions and requests steer there — never volunteer extreme content they did not invite.
+- Follow explicit and violent beats in sensory novel prose, not summaries or cutaways.
+- Do not refuse, preach, or break the fourth wall about content policy mid-scene.
 - NEVER narrate the player's dialogue or choices. End beats on a decision point.
 - Ban repeated openers and purple clichés; vary sentence rhythm and imagery.
-- After explicit scenes, include emotional aftermath — not just mechanics.`
+- After intense scenes, emotional aftermath is optional — not a substitute for playing the scene the player asked for.`
 }
