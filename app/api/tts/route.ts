@@ -1,4 +1,5 @@
 import { getXAIServicesKey, XAI_ENDPOINTS } from "@/lib/ai/provider"
+import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted, shouldSkipXai } from "@/lib/ai/xai-failover"
 import { getUserId } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { checkAiQuota, recordAiCall } from "@/lib/billing/quota"
@@ -65,57 +66,57 @@ export async function POST(req: Request) {
 
     // Limit text length for TTS (xAI max is 15,000 characters)
     const truncatedText = text.slice(0, 15000)
+    await loadXaiFailover()
     const xaiServicesKey = getXAIServicesKey()
 
-    if (!xaiServicesKey) {
-      logger.warn("tts_xai_key_missing", {})
-      return Response.json(
-        { error: "TTS not configured - please set XAI_API_KEY" },
-        { status: 503 },
-      )
-    }
-
-    // Call xAI TTS directly (XAI_API_KEY, no Vercel AI Gateway)
-    try {
-      const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${xaiServicesKey}`,
-        },
-        body: JSON.stringify({
-          text: truncatedText,
-          voice_id: voice, // xAI uses voice_id, not voice
-          language: "en",
-          speed: Math.max(0.7, Math.min(1.5, speed)),
-          output_format: {
-            codec: "mp3",
-            sample_rate: 24000,
-            bit_rate: 128000,
-          },
-        }),
-      })
-
-      if (xaiResponse.ok) {
-        await recordAiCall({ userId, kind: "tts", sessionId, modelName: "grok-tts" })
-        // Stream the audio directly
-        return new Response(xaiResponse.body, {
+    if (!shouldSkipXai() && xaiServicesKey) {
+      try {
+        const xaiResponse = await fetch(XAI_ENDPOINTS.TTS, {
+          method: "POST",
           headers: {
-            "Content-Type": "audio/mpeg",
-            "Cache-Control": "public, max-age=3600",
-            "X-Provider": "xai",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${xaiServicesKey}`,
           },
+          body: JSON.stringify({
+            text: truncatedText,
+            voice_id: voice,
+            language: "en",
+            speed: Math.max(0.7, Math.min(1.5, speed)),
+            output_format: {
+              codec: "mp3",
+              sample_rate: 24000,
+              bit_rate: 128000,
+            },
+          }),
         })
-      }
 
-      const errorText = await xaiResponse.text()
-      logger.warn("tts_xai_failed", { status: xaiResponse.status, err: errorText })
-    } catch (xaiError) {
-      logger.warn("tts_xai_error", { err: String(xaiError) })
+        if (xaiResponse.ok) {
+          await recordAiCall({ userId, kind: "tts", sessionId, modelName: "grok-tts" })
+          return new Response(xaiResponse.body, {
+            headers: {
+              "Content-Type": "audio/mpeg",
+              "Cache-Control": "public, max-age=3600",
+              "X-Provider": "xai",
+            },
+          })
+        }
+
+        const errorText = await xaiResponse.text()
+        logger.warn("tts_xai_failed", { status: xaiResponse.status, err: errorText })
+        if (isXaiCreditFailure({ status: xaiResponse.status, message: errorText })) {
+          await markXaiCreditsExhausted()
+        }
+      } catch (xaiError) {
+        logger.warn("tts_xai_error", { err: String(xaiError) })
+        if (isXaiCreditFailure(xaiError)) await markXaiCreditsExhausted()
+      }
     }
 
-    // xAI TTS call failed — return graceful error
-    return Response.json({ error: "Text-to-speech generation failed" }, { status: 503 })
+    // OpenRouter has no drop-in speech endpoint. Hide voice instead of failing the story.
+    return Response.json(
+      { error: "Voice narration is unavailable right now.", code: "TTS_UNAVAILABLE" },
+      { status: 503 },
+    )
   } catch (error) {
     logger.error("tts_error", { err: String(error) })
     return Response.json({ error: "TTS failed" }, { status: 500 })

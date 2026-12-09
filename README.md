@@ -49,6 +49,18 @@ On 2026-12-09 OpenRouter had no free Venice or Dolphin model. Without
 guideline. Set `MATURE_MODEL` and `MATURE_FALLBACK_MODEL` to override the ids.
 Hard bans stay in the prompt: nobody under 21, and no non-consensual sex.
 
+If xAI returns HTTP 402 or a quota / insufficient-balance error, or
+`XAI_API_KEY` is missing, PG-13 narration, summaries, and scene images move to
+OpenRouter for about an hour, then xAI is tried again. `FORCE_OPENROUTER=1`
+does that immediately. Defaults (catalog 2026-12-09): narration
+`deepseek/deepseek-v4-flash` ($0.09 / $0.18 per million), summaries
+`meta-llama/llama-3.1-8b-instruct` ($0.05 / $0.08), images
+`google/gemini-2.5-flash-image` (about $0.03 per picture). Override with
+`OPENROUTER_PG13_MODEL`, `OPENROUTER_SUMMARY_MODEL`, and
+`OPENROUTER_IMAGE_MODEL`. OpenRouter has no drop-in voice API, so speech is
+hidden while the backup is in use. A credit failure before the first narration
+token is retried on OpenRouter in the same request.
+
 Billing (required once subscriptions are live — the app refuses to boot with a
 Stripe key but no webhook secret):
 

@@ -18,13 +18,13 @@ import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import {
   getTextModelId,
-  getUtilityModel,
-  getUtilityModelId,
   resolveMatureFallbackRoute,
   resolveNarrationRoute,
+  resolveUtilityRoute,
   textProviderOptions,
   type NarrationRoute,
 } from "@/lib/ai/provider"
+import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
 import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import type { Tier } from "@/lib/billing/plans"
@@ -438,8 +438,9 @@ Rules:
 
 `
 
-  // PG-13 stays on xAI with nsfw=decline. Mature uses OpenRouter when keyed,
-  // otherwise xAI without that decline guideline.
+  // PG-13 stays on xAI until credits run out. A credit failure before the
+  // first token switches this same request onto OpenRouter.
+  await loadXaiFailover()
   let route: NarrationRoute = resolveNarrationRoute(nsfwMode)
   let usedMatureFallback = false
 
@@ -498,7 +499,17 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
         logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
         throw new Error("DM_UNAVAILABLE")
       }
-      if (route.provider === "openrouter" && !usedMatureFallback) {
+      if (route.provider === "xai" && isXaiCreditFailure(err)) {
+        await markXaiCreditsExhausted()
+        const next = resolveNarrationRoute(nsfwMode)
+        if (next.provider !== "xai") {
+          route = next
+          logger.warn("dm_xai_failover", { sessionId: session_id, model: route.modelName })
+          attempt -= 1
+          continue
+        }
+      }
+      if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
         usedMatureFallback = true
         route = resolveMatureFallbackRoute()
         logger.warn("dm_mature_fallback", { sessionId: session_id, model: route.modelName, err: msg.slice(0, 140) })
@@ -547,16 +558,36 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       .join("\n")
       .slice(0, 12000)
 
-    const utility = getUtilityModel()
-    const { text } = await generateText({
-      model: utility,
-      system:
-        "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
-      prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
-      maxOutputTokens: 500,
-      abortSignal: AbortSignal.timeout(20000),
-      providerOptions: textProviderOptions(getUtilityModelId()),
-    })
+    await loadXaiFailover()
+    let utility = resolveUtilityRoute()
+    let text: string
+    try {
+      text = (
+        await generateText({
+          model: utility.model,
+          system:
+            "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
+          prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
+          maxOutputTokens: 500,
+          abortSignal: AbortSignal.timeout(20000),
+          providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
+        })
+      ).text
+    } catch (err) {
+      if (utility.provider !== "xai" || !isXaiCreditFailure(err)) throw err
+      await markXaiCreditsExhausted()
+      utility = resolveUtilityRoute()
+      text = (
+        await generateText({
+          model: utility.model,
+          system:
+            "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
+          prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
+          maxOutputTokens: 500,
+          abortSignal: AbortSignal.timeout(20000),
+        })
+      ).text
+    }
 
     await db.update(gameSessions)
       .set({

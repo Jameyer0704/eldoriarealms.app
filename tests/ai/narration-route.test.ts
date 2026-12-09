@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
+import { resetXaiFailoverForTests } from "@/lib/ai/xai-failover"
 import {
   DEFAULT_MATURE_FALLBACK_MODEL,
   DEFAULT_MATURE_MODEL,
@@ -13,6 +14,8 @@ describe("narration routing", () => {
   const previous: Record<string, string | undefined> = {}
 
   afterEach(() => {
+    resetXaiFailoverForTests()
+    delete process.env.FORCE_OPENROUTER
     for (const key of ENV_KEYS) {
       if (previous[key] === undefined) delete process.env[key]
       else process.env[key] = previous[key]
