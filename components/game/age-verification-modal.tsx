@@ -22,7 +22,7 @@ import {
 export interface AgeVerificationModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Called only after the account is a signed-in adult of 21 or older. */
+  /** Called only after the account is a signed-in adult of 18 or older. */
   onConfirm: () => void
 }
 
@@ -41,11 +41,14 @@ async function fetchAdultStatusWithTimeout(): Promise<AdultGateStatus> {
       ADULT_STATUS_CLIENT_TIMEOUT_MS,
     )
   })
-  return Promise.race([getAdultStatus(), timeout])
+  const viaRoute = fetch("/api/adult-status", { cache: "no-store", credentials: "same-origin" })
+    .then((r) => (r.ok ? (r.json() as Promise<AdultGateStatus>) : getAdultStatus()))
+    .catch(() => getAdultStatus())
+  return Promise.race([viaRoute, timeout])
 }
 
 /**
- * 21+ gate for mature mode. The yes/no button is not enough: the date of
+ * 18+ gate for mature mode. The yes/no button is not enough: the date of
  * birth is entered here (and on the Account page) and stored on the account.
  */
 export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerificationModalProps) {
@@ -88,11 +91,11 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
             : { phase: "ready", kind: "underage" },
         )
         if (!adult) {
-          setError("Mature mode stays off. That date of birth is under 21.")
+          setError("Mature mode stays off. That date of birth is under 18.")
           return
         }
       } else if (gate.kind === "underage") {
-        setError("Mature mode stays off. Your date of birth on file is under 21.")
+        setError("Mature mode stays off. Your date of birth on file is under 18.")
         return
       }
       if (adult) onConfirm()
@@ -110,8 +113,7 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
           <DialogTitle className="text-primary font-display">Age Verification</DialogTitle>
           <DialogDescription>
             Mature mode is off unless you turn it on. It writes you as the protagonist of an
-            explicit romance. Every character in those scenes is a consenting adult aged 21 or
-            older. The story will not include minors, or sex that is not consensual.
+            explicit romance. Every character in those scenes is an adult. The story never includes minors.
           </DialogDescription>
         </DialogHeader>
 
@@ -141,8 +143,8 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
             {gate.kind === "verified_adult" || gate.kind === "underage" ? (
               <p className="text-sm text-foreground">
                 {gate.kind === "verified_adult"
-                  ? "Your date of birth is on file and you are 21 or older."
-                  : "Your date of birth is on file. It is under 21, so mature mode stays off."}
+                  ? "Your date of birth is on file and you are 18 or older."
+                  : "Your date of birth is on file. It is under 18, so mature mode stays off."}
               </p>
             ) : (
               <div className="space-y-1.5">
