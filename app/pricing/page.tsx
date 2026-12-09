@@ -1,6 +1,6 @@
 import { getAuthSession } from "@/lib/auth"
 import { getUserTier } from "@/lib/billing/quota"
-import { PLANS, FREE_DAILY_AI_TURNS, TURN_PACK } from "@/lib/billing/plans"
+import { FEATURED_PLAN_ID, PLANS, FREE_DAILY_AI_TURNS, TURN_PACK } from "@/lib/billing/plans"
 import { stripePriceId, turnPackPriceId } from "@/lib/billing/stripe-prices"
 import { PricingClient } from "./pricing-client"
 
@@ -11,17 +11,18 @@ export default async function PricingPage() {
   const session = await getAuthSession()
   const currentTier = session?.user ? await getUserTier(session.user.id) : "free"
 
-  // Strip server-only price ids; the client subscribes by plan name.
-  // checkoutReady is false until that plan's Price id is configured, so the
-  // button cannot open Checkout against a missing or wrong-mode price.
-  const plans = PLANS.map(({ id, name, priceUsd, aiTurnsPerMonth, blurb, perks }) => ({
+  const plans = PLANS.map(({ id, name, priceUsd, annualPriceUsd, aiTurnsPerMonth, blurb, perks, featured, limits }) => ({
     id,
     name,
     priceUsd,
+    annualPriceUsd,
     aiTurnsPerMonth,
     blurb,
     perks,
-    checkoutReady: stripePriceId(id).length > 0,
+    featured,
+    limits,
+    checkoutReadyMonth: stripePriceId(id, "month").length > 0,
+    checkoutReadyYear: stripePriceId(id, "year").length > 0,
   }))
 
   return (
@@ -30,6 +31,7 @@ export default async function PricingPage() {
       currentTier={currentTier}
       isSignedIn={!!session?.user}
       freeTurns={FREE_DAILY_AI_TURNS}
+      featuredPlanId={FEATURED_PLAN_ID}
       pack={{
         name: TURN_PACK.name,
         turns: TURN_PACK.turns,

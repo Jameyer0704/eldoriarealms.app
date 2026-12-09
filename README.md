@@ -36,17 +36,30 @@ Without `XAI_API_KEY` the app still boots. The opening scene falls back to a
 written intro, and the next player action shows a clear “set XAI_API_KEY”
 message instead of crashing. Copy `.env.example` to `.env.local`.
 
-xAI is the narration provider. Its acceptable use policy forbids sexualizing
-children and pornographic depictions of real people. Fictional adult sexual
-content is allowed by default; the only API switch is a stricter
-`nsfw: decline` guideline, which Eldoria sends in standard mode and omits in
-mature mode. Mature mode is explicit consensual romance between adults aged
-21 or older. If a future xAI model starts refusing that fiction, set
-`XAI_MODEL` to another provider’s OpenAI-compatible model only after changing
-the provider in `lib/ai/provider.ts` — the env var selects the model id, not
-a different vendor. A vendor that documents adult fictional content (and still
-bans minors) is the right replacement; OpenAI and Anthropic’s usage policies
-generally disallow erotic roleplay, so they are a poor fit for mature mode.
+PG-13 narration uses xAI. Standard mode sends xAI's `nsfw: decline` guideline,
+so the story stays free of sex and gore. Fantasy combat is still allowed.
+
+Mature mode (21+, off by default) uses OpenRouter when `OPENROUTER_API_KEY` is
+set. The default model is Venice Uncensored
+(`cognitivecomputations/dolphin-mistral-24b-venice-edition`, about $0.20 / $0.90
+per million tokens). If that call fails before any tokens, the turn retries
+Mistral Nemo (`mistralai/mistral-nemo`, about $0.029 / $0.030 per million).
+On 2026-12-09 OpenRouter had no free Venice or Dolphin model. Without
+`OPENROUTER_API_KEY`, mature turns stay on xAI and do not send the decline
+guideline. Set `MATURE_MODEL` and `MATURE_FALLBACK_MODEL` to override the ids.
+Hard bans stay in the prompt: nobody under 21, and no non-consensual sex.
+
+If xAI returns HTTP 402 or a quota / insufficient-balance error, or
+`XAI_API_KEY` is missing, PG-13 narration, summaries, and scene images move to
+OpenRouter for about an hour, then xAI is tried again. `FORCE_OPENROUTER=1`
+does that immediately. Defaults (catalog 2026-12-09): narration
+`deepseek/deepseek-v4-flash` ($0.09 / $0.18 per million), summaries
+`meta-llama/llama-3.1-8b-instruct` ($0.05 / $0.08), images
+`google/gemini-2.5-flash-image` (about $0.03 per picture). Override with
+`OPENROUTER_PG13_MODEL`, `OPENROUTER_SUMMARY_MODEL`, and
+`OPENROUTER_IMAGE_MODEL`. OpenRouter has no drop-in voice API, so speech is
+hidden while the backup is in use. A credit failure before the first narration
+token is retried on OpenRouter in the same request.
 
 Billing (required once subscriptions are live — the app refuses to boot with a
 Stripe key but no webhook secret):

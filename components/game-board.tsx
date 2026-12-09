@@ -1,12 +1,11 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
-import Link from "next/link"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import {
@@ -20,15 +19,14 @@ import {
   Package,
   X,
 } from "lucide-react"
-import { getGameEvents, initializeGameStory } from "@/app/actions/game-engine-actions"
+import {
+  getGameEvents,
+  initializeGameStory,
+} from "@/app/actions/game-engine-actions"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { useGameData } from "@/hooks/useGameData"
-import {
-  pauseGameSession,
-  resumeGameSession,
-  setSessionContentMode,
-} from "@/app/actions/game-actions"
+import { pauseGameSession, resumeGameSession, setSessionContentMode } from "@/app/actions/game-actions"
 import { setItemEquipped } from "@/app/actions/inventory-actions"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
@@ -36,13 +34,28 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
-import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import { contentModeErrorMessage } from "@/lib/ai/content-mode"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
-import { countNarrations } from "@/lib/ai/visible-stream"
+import {
+  countNarrationEvents,
+  formatPlayerActionMessage,
+  hasPersistedPlayerAction,
+  latestEventCursor,
+  shouldClearStreamedNarration,
+} from "@/lib/game/events"
+import {
+  characterMetaFromConditions,
+  formatAppearanceForPrompt,
+} from "@/lib/game/character-meta"
+import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { toast } from "sonner"
-import { getMyQuota } from "@/app/actions/billing-actions"
+import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
+import {
+  InGameUpgradeModal,
+  type UpgradePackCard,
+  type UpgradePlanCard,
+} from "@/components/game/in-game-upgrade-modal"
 
 // Game board sub-components (presentational; this container owns all state)
 import {
@@ -52,6 +65,7 @@ import {
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
+import { FirstGameTutorialBanner, useFirstGameTutorial } from "@/components/game/first-game-tutorial"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -85,7 +99,13 @@ export function GameBoard({
   const [playerAction, setPlayerAction] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [quotaPaywall, setQuotaPaywall] = useState<null | "day" | "month">(null)
+  const [quotaView, setQuotaView] = useState<QuotaView | null>(null)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [billingOffers, setBillingOffers] = useState<{
+    plans: UpgradePlanCard[]
+    pack: UpgradePackCard
+  } | null>(null)
+  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
@@ -97,14 +117,13 @@ export function GameBoard({
   const narrationBaseline = useRef<number | null>(null)
 
   // Desktop sidebar state
-  const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
+  const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
+  const tutorial = useFirstGameTutorial()
   const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
-  const [mobileDrawerTab, setMobileDrawerTab] = useState<
-    "character" | "inventory" | "party" | "tools"
-  >("character")
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
 
   // Game / interaction state
   const [inCombat, setInCombat] = useState(false)
@@ -122,28 +141,21 @@ export function GameBoard({
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
+  const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(true)
+  const router = useRouter()
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const sendInFlightRef = useRef(false)
+  const dmStreamAbortRef = useRef<AbortController | null>(null)
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
     loadGameDataRef.current = loadGameData
   }, [loadGameData, loadGameDataRef])
-
-  // Save & exit: pause solo sessions (multiplayer keeps running) then return to lobby.
-  const handleSaveAndExit = async () => {
-    setIsExiting(true)
-    try {
-      await pauseGameSession(initialSession.id)
-    } catch {
-      // Progress is already persisted server-side; never block the exit.
-    }
-    window.location.href = "/"
-  }
 
   // Auto-resume a paused session when a member opens it again.
   useEffect(() => {
@@ -176,27 +188,61 @@ export function GameBoard({
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
   // through the ref so we don't re-establish the connection on every render.
-  const { isConnected: sseConnected } = useGameEvents({
+  const { isConnected: sseConnected, disconnect: disconnectSse } = useGameEvents({
     sessionId: initialSession.id,
     playerToken: currentPlayer?.id || "",
-    enabled: !isInitializing && !!currentPlayer?.id,
+    since: latestEventCursor(events),
+    enabled: liveUpdatesEnabled && !isExiting && !isInitializing && !!currentPlayer?.id,
     onEvent: () => loadGameDataRef.current(),
     onSync: (sync) => {
-      setCurrentTurnPlayerId(
-        (sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null,
-      )
+      setCurrentTurnPlayerId((sync as { currentTurnPlayerId?: string | null }).currentTurnPlayerId ?? null)
       loadGameDataRef.current()
     },
   })
+
+  const disconnectSseRef = useRef(disconnectSse)
+  disconnectSseRef.current = disconnectSse
+
+  useEffect(() => {
+    if (isExiting) {
+      disconnectSseRef.current()
+    }
+  }, [isExiting])
+
+  const handleSaveAndExit = useCallback(() => {
+    if (isExiting) return
+    setIsExiting(true)
+    setLiveUpdatesEnabled(false)
+    disconnectSseRef.current()
+    dmStreamAbortRef.current?.abort()
+    dmStreamAbortRef.current = null
+    sendInFlightRef.current = false
+    setIsSending(false)
+    setStreamingNarration(null)
+
+    void Promise.race([
+      pauseGameSession(initialSession.id),
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 2500)
+      }),
+    ]).catch(() => {})
+
+    router.push("/")
+    window.setTimeout(() => {
+      if (window.location.pathname.includes("/game/")) {
+        window.location.assign("/")
+      }
+    }, 2000)
+  }, [initialSession.id, isExiting, router])
 
   // Safety net: SSE can silently stall behind some proxies. Poll slowly while
   // connected (30s) as a backstop, faster (5s) when the stream is down.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
-    if (isInitializing) return
+    if (isInitializing || isExiting) return
     const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
     return () => clearInterval(interval)
-  }, [isInitializing, sseConnected, loadGameDataRef])
+  }, [isInitializing, isExiting, sseConnected, loadGameDataRef])
 
   // Auto-scroll on new events
   useEffect(() => {
@@ -235,9 +281,7 @@ export function GameBoard({
       const levelMatch = lastSystem.message.match(/Level (\d+)/)
       if (levelMatch) {
         const newLevel = Number.parseInt(levelMatch[1])
-        setLevelUpReward(
-          generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"),
-        )
+        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
       }
     }
   }, [events, currentPlayer.character_class])
@@ -252,10 +296,7 @@ export function GameBoard({
     if (rollReq) {
       const { dice, modifier, purpose, dc } = rollReq
       const rollResultExists = events.some(
-        (e) =>
-          e.event_type === "dice_roll" &&
-          e.message.includes(purpose) &&
-          e.created_at > lastNarration.created_at,
+        (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
       )
       if (!rollResultExists) {
         setPendingDiceRoll({ dice, modifier, purpose, dc })
@@ -281,31 +322,45 @@ export function GameBoard({
    * drop the weaving indicator immediately.
    */
   useEffect(() => {
-    if (!isSending || narrationBaseline.current == null) return
-    if (countNarrations(events) > narrationBaseline.current) {
-      narrationBaseline.current = null
-      setIsSending(false)
-      setStreamingNarration(null)
-      setOptimisticAction(null)
+    if (!shouldClearStreamedNarration(narrationBaseline.current, events)) return
+    narrationBaseline.current = null
+    setStreamingNarration(null)
+    setOptimisticAction(null)
+    setIsSending(false)
+  }, [events])
+
+  const refreshQuota = useCallback(async () => {
+    try {
+      setQuotaView(await getMyQuota())
+    } catch {
+      /* HUD */
     }
-  }, [events, isSending])
+  }, [])
+
+  useEffect(() => {
+    void refreshQuota()
+    void fetch("/api/billing/offers")
+      .then((r) => r.json())
+      .then((data) => {
+        setBillingOffers({
+          plans: data.plans as UpgradePlanCard[],
+          pack: data.pack as UpgradePackCard,
+        })
+      })
+      .catch(() => {})
+  }, [refreshQuota])
 
   const applyTurnError = (err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
     if (message === "CHARACTER_DEATH") {
       setError("Your character has died. Returning to lobby...")
-      setTimeout(() => {
-        window.location.href = "/"
-      }, 3000)
+      setTimeout(() => { window.location.href = "/" }, 3000)
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
       setError(null)
-      setQuotaPaywall("day")
-      void getMyQuota()
-        .then((quota) => setQuotaPaywall(quota.window === "month" ? "month" : "day"))
-        .catch(() => setQuotaPaywall("day"))
+      setUpgradeOpen(true)
     } else if (message === "NOT_YOUR_TURN") {
       setError("It's not your turn yet — wait for your party member to finish their action.")
     } else if (message === "RATE_LIMITED") {
@@ -321,40 +376,46 @@ export function GameBoard({
     }
   }
 
-  const streamTurn = useCallback(
-    async (body: { action?: string; roll?: boolean }, restore?: string) => {
-      narrationBaseline.current = countNarrations(events)
-      setIsSending(true)
-      setError(null)
-      setQuotaPaywall(null)
-      setStreamingNarration("")
-      try {
-        const response = await fetch("/api/dm/stream", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId: initialSession.id, ...body }),
-        })
-        await readDmStream(
-          response,
-          (text) => setStreamingNarration(text),
-          () => {
-            setIsSending(false)
-            narrationBaseline.current = null
-          },
-        )
-        setOptimisticAction(null)
-        await loadGameData()
-        setStreamingNarration(null)
-      } catch (err) {
-        setOptimisticAction(null)
-        setStreamingNarration(null)
-        applyTurnError(err, restore)
-      } finally {
+  const streamTurn = useCallback(async (body: { action?: string; roll?: boolean }, restore?: string) => {
+    narrationBaseline.current = countNarrationEvents(events)
+    setIsSending(true)
+    setError(null)
+    pendingTurnRef.current = { body, restore }
+    setStreamingNarration("")
+    dmStreamAbortRef.current?.abort()
+    const abort = new AbortController()
+    dmStreamAbortRef.current = abort
+    try {
+      const response = await fetch("/api/dm/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: initialSession.id, ...body }),
+        signal: abort.signal,
+      })
+      await readDmStream(response, (text) => setStreamingNarration(text))
+      await loadGameData()
+      setStreamingNarration(null)
+      setOptimisticAction(null)
+      pendingTurnRef.current = null
+      void refreshQuota()
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return
+      }
+      setOptimisticAction(null)
+      setStreamingNarration(null)
+      narrationBaseline.current = null
+      setIsSending(false)
+      applyTurnError(err, restore)
+    } finally {
+      if (dmStreamAbortRef.current === abort) {
+        dmStreamAbortRef.current = null
+      }
+      if (narrationBaseline.current != null) {
         setIsSending(false)
       }
-    },
-    [events, initialSession.id, loadGameData],
-  )
+    }
+  }, [events, initialSession.id, loadGameData, refreshQuota])
 
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
@@ -371,17 +432,20 @@ export function GameBoard({
   const handleSendAction = useCallback(
     async (actionText?: string) => {
       if (isWaitingForRoll) {
-        setError(
-          'Complete the dice roll first — or tap "🎲 Auto-Roll & Continue" in the dice panel.',
-        )
+        setError("Complete the dice roll first — or tap \"🎲 Auto-Roll & Continue\" in the dice panel.")
         setRightPanelContent("dice")
         return
       }
       const action = (actionText || playerAction).trim()
-      if (!action || isSending) return
+      if (!action || isSending || sendInFlightRef.current) return
+      sendInFlightRef.current = true
       setPlayerAction("")
       setOptimisticAction(action)
-      await streamTurn({ action }, action)
+      try {
+        await streamTurn({ action }, action)
+      } finally {
+        sendInFlightRef.current = false
+      }
     },
     [isWaitingForRoll, playerAction, isSending, streamTurn],
   )
@@ -391,17 +455,14 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
-  const handleToggleEquip = useCallback(
-    async (itemId: string, equipped: boolean) => {
-      try {
-        await setItemEquipped(initialSession.id, itemId, equipped)
-        await loadGameData()
-      } catch {
-        setError("Failed to update item equip state")
-      }
-    },
-    [initialSession.id, loadGameData],
-  )
+  const handleToggleEquip = useCallback(async (itemId: string, equipped: boolean) => {
+    try {
+      await setItemEquipped(initialSession.id, itemId, equipped)
+      await loadGameData()
+    } catch {
+      setError("Failed to update item equip state")
+    }
+  }, [initialSession.id, loadGameData])
 
   const handleTravel = (locationName: string) => {
     setCurrentLocation(locationName)
@@ -435,14 +496,6 @@ export function GameBoard({
 
   // Toggle the mature-mode flag. Turning it on always asks for a 21+ confirmation;
   // the server still refuses unless the account's date of birth says so.
-  const handleToggleMature = useCallback(() => {
-    if (nsfwMode) {
-      void persistMature(false)
-      return
-    }
-    setShowAgeVerification(true)
-  }, [nsfwMode, persistMature])
-
   const confirmAgeVerification = useCallback(() => {
     setShowAgeVerification(false)
     void persistMature(true)
@@ -461,7 +514,7 @@ export function GameBoard({
     if (typeof raw === "string") {
       try {
         const parsed = JSON.parse(raw)
-        return Array.isArray(parsed) ? (parsed as string[]) : []
+        return Array.isArray(parsed) ? parsed as string[] : []
       } catch {
         return []
       }
@@ -477,7 +530,11 @@ export function GameBoard({
 
   // Append the optimistic echo of the player's own action (cleared once the
   // real event is persisted) so the feed feels instant.
-  const displayEvents: GameEvent[] = optimisticAction
+  const showOptimisticAction =
+    optimisticAction != null &&
+    !hasPersistedPlayerAction(events, currentPlayer.id, optimisticAction, currentPlayer.character_name)
+
+  const displayEvents: GameEvent[] = showOptimisticAction
     ? [
         ...events,
         {
@@ -485,7 +542,7 @@ export function GameBoard({
           session_id: initialSession.id,
           player_id: currentPlayer.id,
           event_type: "player_action",
-          message: `**${currentPlayer.character_name || "You"}:** ${optimisticAction}`,
+          message: formatPlayerActionMessage(currentPlayer.character_name, optimisticAction),
           created_at: new Date().toISOString(),
           dice_data: null,
         } as unknown as GameEvent,
@@ -499,8 +556,19 @@ export function GameBoard({
     : null
   const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
 
+  const characterLook = (() => {
+    const meta = characterMetaFromConditions(currentPlayer.conditions)
+    return meta ? formatAppearanceForPrompt(meta) : undefined
+  })()
+
+  const dmChoiceCount = useMemo(() => {
+    const last = events.filter((e) => e.event_type === "narration").at(-1)
+    if (!last) return 0
+    return decodeNarrationMessage(last.message).choices.length
+  }, [events])
+
   return (
-    <div className="flex h-dvh overflow-hidden bg-background bg-[radial-gradient(125%_120%_at_50%_0%,oklch(0.17_0.025_75)_0%,oklch(0.13_0.012_255)_42%,oklch(0.11_0.01_255)_100%)]">
+    <div className="flex h-dvh overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
       {/* ── Level Up Modal ── */}
       {levelUpReward && (
         <LevelUpModal
@@ -530,11 +598,9 @@ export function GameBoard({
         playerSpells={playerSpells}
         isWaitingForRoll={isWaitingForRoll}
         rightPanelContent={rightPanelContent}
-        nsfwMode={nsfwMode}
         onClose={() => setLeftSidebarOpen(false)}
         onSelectPanel={handleSelectPanel}
         onToggleEquip={handleToggleEquip}
-        onToggleMature={handleToggleMature}
       />
 
       {/* ══════════════════════════════════════
@@ -546,12 +612,28 @@ export function GameBoard({
           sessionName={initialSession.name || ""}
           currentPlayer={currentPlayer}
           hpPercent={hpPercent}
-          inCombat={inCombat}
           leftSidebarOpen={leftSidebarOpen}
           isExiting={isExiting}
           onOpenSidebar={() => setLeftSidebarOpen(true)}
           onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
           onSaveAndExit={handleSaveAndExit}
+          onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
+          turnsLabel={
+            quotaView && quotaView.limit !== null
+              ? `${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
+              : quotaView
+                ? "Unlimited turns"
+                : null
+          }
+          turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
+          onTurnsPillClick={() => setUpgradeOpen(true)}
+        />
+
+        <FirstGameTutorialBanner
+          active={tutorial.active && !isInitializing}
+          step={tutorial.step}
+          onNext={tutorial.next}
+          onDismiss={tutorial.dismiss}
         />
 
         {/* ── Roll Required Banner ── */}
@@ -577,10 +659,7 @@ export function GameBoard({
               size="sm"
               variant="destructive"
               className="h-7 text-xs shrink-0"
-              onClick={() => {
-                setRightPanelContent("dice")
-                setMobileDrawerOpen(false)
-              }}
+              onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
             >
               Roll Now
             </Button>
@@ -592,39 +671,12 @@ export function GameBoard({
           <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
         )}
 
-        {quotaPaywall && (
-          <div
-            className="mx-3 mt-2 p-3 rounded-lg bg-primary/10 border border-primary/30 flex flex-col sm:flex-row sm:items-center gap-3 shrink-0"
-            role="status"
-          >
-            <p className="text-xs text-foreground flex-1">
-              {quotaPaywall === "month"
-                ? "This month's AI turns are used up. Your story is saved."
-                : "Today's free AI turns are used up. Your story is saved, and free turns return at midnight UTC."}
-            </p>
-            <div className="flex gap-2 shrink-0">
-              <Button asChild size="sm" variant="outline" className="h-8 text-xs btn-rune border-0">
-                <Link href="/pricing#torchlight">Add turns</Link>
-              </Button>
-              <Button asChild size="sm" className="h-8 text-xs btn-ember border-0">
-                <Link href="/pricing#plan-basic">Subscribe</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-
         {/* ── Error Display ── */}
         {error && (
           <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2 shrink-0">
             <AlertCircle className="size-4 text-destructive shrink-0" />
             <span className="text-xs text-destructive flex-1">{error}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setError(null)}
-              className="size-6 shrink-0"
-              aria-label="Dismiss error"
-            >
+            <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-6 shrink-0" aria-label="Dismiss error">
               <X className="size-3" />
             </Button>
           </div>
@@ -633,20 +685,10 @@ export function GameBoard({
         {/* ── Adventure Log ── */}
         <div className="flex-1 min-h-0 px-3 pt-2 pb-0">
           <Card className="h-full flex flex-col bg-card/50 border-border overflow-hidden">
-            <CardHeader className="py-2.5 px-4 border-b border-border shrink-0">
-              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide">
-                <Sparkles className="size-4 text-primary" />
-                Adventure Log
-                {events.length > 0 && (
-                  <Badge variant="secondary" className="text-[10px] ml-auto">
-                    {events.length} events
-                  </Badge>
-                )}
-                <GameSettingsPanel
-                  onMatureChange={(enabled) =>
-                    enabled ? setShowAgeVerification(true) : void persistMature(false)
-                  }
-                />
+            <CardHeader className="py-2 px-3 sm:px-4 border-b border-border/70 shrink-0">
+              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide text-primary/90">
+                <Sparkles className="size-4 text-primary shrink-0" />
+                Your story
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0">
@@ -679,13 +721,9 @@ export function GameBoard({
                   <div className="flex flex-col items-center gap-2 pt-2">
                     <div className="flex items-center gap-2">
                       <Loader2 className="size-4 animate-spin text-primary" />
-                      <p className="font-display text-sm text-primary">
-                        The Dungeon Master is setting the stage…
-                      </p>
+                      <p className="font-display text-sm text-primary">The Dungeon Master is setting the stage…</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Your unique world is being created
-                    </p>
+                    <p className="text-xs text-muted-foreground">Your unique world is being created</p>
                   </div>
                 </div>
               ) : (
@@ -696,6 +734,8 @@ export function GameBoard({
                   ref={scrollRef}
                   enableVoice={gameSettings.enableVoice}
                   enableImages={gameSettings.enableImages}
+                  characterLook={characterLook}
+                  onChoiceSelect={(choice) => void handleSendAction(choice)}
                 />
               )}
             </CardContent>
@@ -713,12 +753,7 @@ export function GameBoard({
                   : "border-border bg-muted/40 text-muted-foreground",
               )}
             >
-              <span
-                className={cn(
-                  "size-1.5 rounded-full",
-                  isMyTurn ? "bg-primary animate-pulse" : "bg-muted-foreground/60",
-                )}
-              />
+              <span className={cn("size-1.5 rounded-full", isMyTurn ? "bg-primary animate-pulse" : "bg-muted-foreground/60")} />
               {isMyTurn
                 ? "Your turn — take your action."
                 : `Waiting for ${turnPlayer.character_name || "another adventurer"}…`}
@@ -726,21 +761,27 @@ export function GameBoard({
           </div>
         )}
 
-        {/* ── Quick Actions ── */}
-        <div className="px-3 pt-2 shrink-0">
-          <QuickActions
-            onAction={handleSendAction}
-            isLoading={isSending || isInitializing}
-            inCombat={inCombat}
-          />
-        </div>
+        {dmChoiceCount === 0 && (
+          <details className="px-3 pt-1 shrink-0 group">
+            <summary className="list-none cursor-pointer text-center py-1.5 text-xs text-muted-foreground hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
+              Story prompts
+            </summary>
+            <div className="pt-2 pb-1">
+              <QuickActions
+                onAction={handleSendAction}
+                isLoading={isSending || isInitializing}
+                inCombat={inCombat}
+              />
+            </div>
+          </details>
+        )}
 
         {/* ── Action Input ── */}
-        <div className="p-3 pt-2 border-t border-border bg-card/30 shrink-0">
-          <div className="flex gap-2">
+        <div className="p-3 pt-1 border-t border-border/80 bg-card/40 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex gap-2 max-w-3xl mx-auto w-full">
             <Input
               ref={inputRef}
-              placeholder={isWaitingForRoll ? "Complete the dice roll first..." : "What do you do?"}
+              placeholder={isWaitingForRoll ? "Roll the dice first…" : "What do you do next?"}
               value={playerAction}
               onChange={(e) => setPlayerAction(e.target.value)}
               onKeyDown={(e) => {
@@ -750,21 +791,17 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll}
-              className="flex-1 bg-input border-border text-base"
+              className="flex-1 min-h-12 h-12 bg-input/90 border-primary/20 text-base rounded-xl shadow-inner"
               aria-label="Player action"
             />
             <Button
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
               size="icon"
-              className="shrink-0"
+              className="shrink-0 size-12 rounded-xl"
               aria-label="Send action"
             >
-              {isSending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Send className="size-4" />
-              )}
+              {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
             </Button>
           </div>
         </div>
@@ -832,8 +869,6 @@ export function GameBoard({
             allPlayers={allPlayers}
             playerSpells={playerSpells}
             isWaitingForRoll={isWaitingForRoll}
-            nsfwMode={nsfwMode}
-            onToggleMature={handleToggleMature}
             setRightPanelContent={setRightPanelContent}
             setMobileDrawerOpen={setMobileDrawerOpen}
             effectiveAC={effectiveAC}
@@ -847,17 +882,11 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <Sheet
         open={!!rightPanelContent && typeof window !== "undefined" && window.innerWidth < 768}
-        onOpenChange={(open) => {
-          if (!open) setRightPanelContent(null)
-        }}
+        onOpenChange={(open) => { if (!open) setRightPanelContent(null) }}
       >
         <SheetContent side="bottom" className="h-[80dvh] flex flex-col p-0">
           <SheetTitle className="sr-only">
-            {rightPanelContent === "dice"
-              ? "Dice Roller"
-              : rightPanelContent === "map"
-                ? "World Map"
-                : "Spellbook"}
+            {rightPanelContent === "dice" ? "Dice Roller" : rightPanelContent === "map" ? "World Map" : "Spellbook"}
           </SheetTitle>
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
@@ -870,13 +899,7 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setRightPanelContent(null)}
-              className="size-7"
-              aria-label="Close panel"
-            >
+            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="size-7" aria-label="Close panel">
               <X className="size-4" />
             </Button>
           </div>
@@ -901,6 +924,28 @@ export function GameBoard({
           </div>
         </SheetContent>
       </Sheet>
+
+      {billingOffers && quotaView && (
+        <InGameUpgradeModal
+          open={upgradeOpen}
+          onOpenChange={setUpgradeOpen}
+          returnUrl={typeof window !== "undefined" ? window.location.href : `/game/${initialSession.id}`}
+          plans={billingOffers.plans}
+          pack={billingOffers.pack}
+          baselineTier={quotaView.tier}
+          baselineCredits={quotaView.credits}
+          exhaustedCopy={
+            quotaView.window === "day"
+              ? "Your free turns for today are spent — the ink is dry until midnight UTC unless you add a little torchlight."
+              : "This month's turns are spent — your story is safe on the shelf. Add a pack or choose a plan to turn the page."
+          }
+          onFulfillment={() => {
+            void refreshQuota()
+            const pending = pendingTurnRef.current
+            if (pending) void streamTurn(pending.body, pending.restore)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -933,15 +978,12 @@ function generateLevelUpReward(level: number, characterClass: string): LevelUpRe
   }
 
   if ([4, 8, 12, 16, 19].includes(level)) {
-    reward.features.push(
-      "Ability Score Improvement: Choose two ability scores to increase by 1, or one by 2.",
-    )
+    reward.features.push("Ability Score Improvement: Choose two ability scores to increase by 1, or one by 2.")
   }
 
   switch (characterClass) {
     case "Fighter":
-      if (level === 2)
-        reward.new_abilities.push("Action Surge: Take an additional action once per rest")
+      if (level === 2) reward.new_abilities.push("Action Surge: Take an additional action once per rest")
       if (level === 3) reward.features.push("Choose your Martial Archetype")
       if (level === 5) reward.new_abilities.push("Extra Attack")
       break

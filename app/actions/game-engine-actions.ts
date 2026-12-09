@@ -1,16 +1,11 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import {
-  players,
-  gameSessions,
-  gameEvents,
-  aiAuditLog,
-  gameEngineOutputs,
-  inventory,
-} from "@/lib/db/schema"
+import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
 import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
+import type { Tier } from "@/lib/billing/plans"
+import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
@@ -22,29 +17,36 @@ import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
+import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import {
-  rollHitPointIncrease,
-  shouldLevelUp,
-  proficiencyBonus as calcProficiencyBonus,
-} from "@/lib/game/progression"
-import {
-  getModelForTier,
   getTextModelId,
-  getUtilityModel,
-  getUtilityModelId,
   hasXAI,
+  resolveMatureFallbackRoute,
+  resolveNarrationRoute,
+  resolveUtilityRoute,
   textProviderOptions,
+  type NarrationRoute,
 } from "@/lib/ai/provider"
-import {
-  AI_NOT_CONFIGURED,
-  buildContentGuidelines,
-  resolveEffectiveContentMode,
-} from "@/lib/ai/content-mode"
+import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
+import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
-import type { Tier } from "@/lib/billing/plans"
+import { encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
+import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
+import {
+  buildRomancePreferenceGuidance,
+  characterMetaFromConditions,
+  formatAppearanceForPrompt,
+  formatCharacterIdentityForPrompt,
+  visibleConditions,
+} from "@/lib/game/character-meta"
+import {
+  backgroundSkillBonuses,
+  buildStoryBackgroundGuidance,
+  buildStoryHeartGuidance,
+} from "@/lib/game/story-picks"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -113,9 +115,7 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
       "Spellcasting (CHA based)",
       "Sorcerous Origin features",
       level >= 2 ? "Font of Magic: Sorcery Points for flexible spell casting" : "",
-      level >= 3
-        ? "Metamagic: Modify spells (Careful, Distant, Empowered, Extended, Heightened, Quickened, Subtle, Twinned)"
-        : "",
+      level >= 3 ? "Metamagic: Modify spells (Careful, Distant, Empowered, Extended, Heightened, Quickened, Subtle, Twinned)" : "",
     ],
     Warlock: [
       "Pact Magic (CHA based, short rest recovery, all slots same level)",
@@ -140,18 +140,13 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
   }
 
   const classFeatures = features[character_class] || ["Standard adventurer abilities"]
-  return classFeatures
-    .filter(Boolean)
-    .map((f) => `  - ${f}`)
-    .join("\n")
+  return classFeatures.filter(Boolean).map((f) => `  - ${f}`).join("\n")
 }
 
 export async function getGameEvents(session_id: string) {
   await requireAuth()
-
-  const events = await db
-    .select()
-    .from(gameEvents)
+  
+  const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
     .orderBy(gameEvents.created_at)
 
@@ -160,15 +155,16 @@ export async function getGameEvents(session_id: string) {
 
 export async function getGameEventsSince(session_id: string, cursor?: string | null) {
   await requireAuth()
-
+  
   if (!cursor) {
     return []
   }
 
-  const events = await db
-    .select()
-    .from(gameEvents)
-    .where(and(eq(gameEvents.session_id, session_id), sqlOp`${gameEvents.created_at} > ${cursor}`))
+  const events = await db.select().from(gameEvents)
+    .where(and(
+      eq(gameEvents.session_id, session_id),
+      sqlOp`${gameEvents.created_at} > ${cursor}`
+    ))
     .orderBy(gameEvents.created_at)
 
   return events
@@ -211,8 +207,7 @@ async function applyDeathSave(
     const newFailures = dp.death_save_failures + (result === "failure" ? count : 0)
 
     if (newSuccesses >= 3) {
-      await tx
-        .update(players)
+      await tx.update(players)
         .set({
           is_dying: false,
           hit_points: 1,
@@ -221,14 +216,10 @@ async function applyDeathSave(
           updated_at: new Date(),
         })
         .where(eq(players.id, dp.id))
-      return {
-        message: `**${dp.character_name} stabilizes and clings to life with 1 HP!**`,
-        died: false,
-      }
+      return { message: `**${dp.character_name} stabilizes and clings to life with 1 HP!**`, died: false }
     }
     if (newFailures >= 3) {
-      await tx
-        .update(players)
+      await tx.update(players)
         .set({
           is_dying: false,
           hit_points: 0,
@@ -237,13 +228,9 @@ async function applyDeathSave(
           updated_at: new Date(),
         })
         .where(eq(players.id, dp.id))
-      return {
-        message: `**${dp.character_name} has perished. The adventure ends here...**`,
-        died: true,
-      }
+      return { message: `**${dp.character_name} has perished. The adventure ends here...**`, died: true }
     }
-    await tx
-      .update(players)
+    await tx.update(players)
       .set({
         death_save_successes: newSuccesses,
         death_save_failures: newFailures,
@@ -269,7 +256,7 @@ async function callDungeonMasterAI(
   player_id: string,
   action: string,
   nsfwMode = false,
-  tier: Tier = "free",
+  _tier: Tier = "free",
   onDelta?: (text: string) => void,
 ): Promise<DMCallResult> {
   // One round trip for the context the prompt needs. These used to run one
@@ -279,9 +266,7 @@ async function callDungeonMasterAI(
     db.select().from(players).where(eq(players.id, player_id)),
     db.select().from(gameSessions).where(eq(gameSessions.id, session_id)),
     db.select().from(players).where(eq(players.session_id, session_id)),
-    db
-      .select()
-      .from(gameEvents)
+    db.select().from(gameEvents)
       .where(eq(gameEvents.session_id, session_id))
       .orderBy(desc(gameEvents.created_at))
       .limit(6),
@@ -293,23 +278,23 @@ async function callDungeonMasterAI(
       let spellList: string[] = []
       if (p.spells) {
         try {
-          spellList = typeof p.spells === "string" ? JSON.parse(p.spells) : (p.spells as string[])
+          spellList = typeof p.spells === "string" ? JSON.parse(p.spells) : p.spells as string[]
         } catch (err) {
           logger.warn("spell_list_parse_failed", { playerId: p.id, err: String(err) })
           spellList = []
         }
       }
-      const dyingStr = p.is_dying
-        ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)`
-        : ""
-      const conditionsArr = Array.isArray(p.conditions) ? p.conditions : []
+      const dyingStr = p.is_dying ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)` : ""
+      const conditionsArr = visibleConditions(Array.isArray(p.conditions) ? p.conditions : [])
       const condStr = conditionsArr.length > 0 ? ` Conditions: ${conditionsArr.join(", ")}` : ""
+      const meta = characterMetaFromConditions(Array.isArray(p.conditions) ? p.conditions : [])
+      const storyLook = meta ? ` Story look: ${formatAppearanceForPrompt(meta)} (${meta.pronouns}).` : ""
       return `- ${sanitizeField(p.character_name) || "Unnamed"}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
   HP: ${p.hit_points}/${p.max_hit_points}${dyingStr}, Gold: ${p.gold}
   Location: ${sanitizeField(p.location) || "Rivervale"}
   AC: ${p.armor_class}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
   Stats: STR ${p.strength}, DEX ${p.dexterity}, CON ${p.constitution}, INT ${p.intelligence}, WIS ${p.wisdom}, CHA ${p.charisma}
-  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${condStr}`
+  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${storyLook}${condStr}`
     })
     .join("\n")
 
@@ -320,7 +305,8 @@ async function callDungeonMasterAI(
     .map((e) => `[${e.event_type}]: ${e.message.replace(/\s+/g, " ").slice(0, 320)}`)
     .join("\n")
     .slice(-1600)
-  const storySummary = (session?.story_summary ?? "").slice(0, 700)
+  const storyMemoryChars = tierLimits(_tier).storyMemoryChars
+  const storySummary = (session?.story_summary ?? "").slice(0, storyMemoryChars)
 
   const worldLocations = WORLD_LOCATIONS.map((loc) => loc.name).join(", ")
 
@@ -332,54 +318,47 @@ async function callDungeonMasterAI(
   const chaMod = Math.floor((player.charisma - 10) / 2)
 
   const nsfwGuidelines = buildContentGuidelines(nsfwMode)
+  const activeMetaForPrompt = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  const romanceGuidance = buildRomancePreferenceGuidance(activeMetaForPrompt, nsfwMode)
+  const storyBgGuidance = buildStoryBackgroundGuidance(activeMetaForPrompt, player)
+  const storyHeartGuidance = buildStoryHeartGuidance(activeMetaForPrompt, player)
+  const bgSkillBonuses = backgroundSkillBonuses(activeMetaForPrompt, player)
 
   const profBonus = calcProficiencyBonus(player.level)
 
   // Build the skill-modifier block from stored proficient_skills
-  const proficientSkills: string[] = Array.isArray(player.proficient_skills)
-    ? player.proficient_skills
-    : []
+  const proficientSkills: string[] = Array.isArray(player.proficient_skills) ? player.proficient_skills : []
   const SKILL_ABILITY_MAP: Record<string, number> = {
-    Acrobatics: dexMod,
-    "Animal Handling": wisMod,
-    Arcana: intMod,
-    Athletics: strMod,
-    Deception: chaMod,
-    History: intMod,
-    Insight: wisMod,
-    Intimidation: chaMod,
-    Investigation: intMod,
-    Medicine: wisMod,
-    Nature: intMod,
-    Perception: wisMod,
-    Performance: chaMod,
-    Persuasion: chaMod,
-    Religion: intMod,
-    "Sleight of Hand": dexMod,
-    Stealth: dexMod,
-    Survival: wisMod,
+    Acrobatics: dexMod, "Animal Handling": wisMod, Arcana: intMod,
+    Athletics: strMod, Deception: chaMod, History: intMod,
+    Insight: wisMod, Intimidation: chaMod, Investigation: intMod,
+    Medicine: wisMod, Nature: intMod, Perception: wisMod,
+    Performance: chaMod, Persuasion: chaMod, Religion: intMod,
+    "Sleight of Hand": dexMod, Stealth: dexMod, Survival: wisMod,
   }
   const skillBlock = Object.entries(SKILL_ABILITY_MAP)
     .map(([skill, abilMod]) => {
       const isProficient = proficientSkills.includes(skill)
-      const total = abilMod + (isProficient ? profBonus : 0)
-      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${isProficient ? " (prof)" : ""}`
+      const bgBonus = bgSkillBonuses[skill] ?? 0
+      const total = abilMod + (isProficient ? profBonus : 0) + bgBonus
+      const tags = [
+        isProficient ? "prof" : null,
+        bgBonus ? `bg +${bgBonus}` : null,
+        skill === "Persuasion" && bgSkillBonuses.Persuasion ? "charm" : null,
+      ]
+        .filter(Boolean)
+        .join(", ")
+      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${tags ? ` (${tags})` : ""}`
     })
     .join("\n")
 
   // Spell slots summary for the prompt
-  const spellSlotsObj =
-    player.spell_slots &&
-    typeof player.spell_slots === "object" &&
-    !Array.isArray(player.spell_slots)
-      ? (player.spell_slots as Record<string, number>)
-      : {}
-  const spellSlotsMaxObj =
-    player.spell_slots_max &&
-    typeof player.spell_slots_max === "object" &&
-    !Array.isArray(player.spell_slots_max)
-      ? (player.spell_slots_max as Record<string, number>)
-      : {}
+  const spellSlotsObj = (player.spell_slots && typeof player.spell_slots === "object" && !Array.isArray(player.spell_slots))
+    ? player.spell_slots as Record<string, number>
+    : {}
+  const spellSlotsMaxObj = (player.spell_slots_max && typeof player.spell_slots_max === "object" && !Array.isArray(player.spell_slots_max))
+    ? player.spell_slots_max as Record<string, number>
+    : {}
   const hasSpellSlots = Object.keys(spellSlotsMaxObj).length > 0
   const spellSlotsStr = hasSpellSlots
     ? Object.entries(spellSlotsMaxObj)
@@ -390,6 +369,9 @@ async function callDungeonMasterAI(
   const systemPrompt = `You are a masterful, creative Dungeon Master running an immersive D&D 5th Edition campaign in the world of Eldoria. You weave vivid, reactive stories that honor true D&D rules.
 
 ${nsfwGuidelines}
+${romanceGuidance}
+${storyBgGuidance}
+${storyHeartGuidance}
 
 ## WORLD OF ELDORIA
 Places: ${worldLocations}. Name a place when the player travels; do not recap the whole map.
@@ -402,6 +384,12 @@ ${partyInfo}
 
 ## ACTIVE PLAYER MECHANICS
 **${sanitizeField(player.character_name) || "Unnamed"} — Level ${player.level} ${player.character_race} ${player.character_class}**
+${(() => {
+  const meta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  return meta
+    ? `- Story identity: ${formatCharacterIdentityForPrompt(sanitizeField(player.character_name) || "Unnamed", meta, meta.archetypeTitle)}`
+    : ""
+})()}
 - Proficiency Bonus: +${profBonus}
 - Ability Modifiers: STR ${strMod >= 0 ? "+" : ""}${strMod} | DEX ${dexMod >= 0 ? "+" : ""}${dexMod} | CON ${conMod >= 0 ? "+" : ""}${conMod} | INT ${intMod >= 0 ? "+" : ""}${intMod} | WIS ${wisMod >= 0 ? "+" : ""}${wisMod} | CHA ${chaMod >= 0 ? "+" : ""}${chaMod}
 - Hit Points: ${player.hit_points}/${player.max_hit_points}  |  Armor Class: ${player.armor_class}
@@ -433,11 +421,21 @@ ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 - Death Saving Throws: 3 successes = stabilize, 3 failures = death
 - Conditions: Blinded, Charmed, Deafened, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious
 
-### NARRATIVE STRUCTURE
-- **Scene descriptions**: Rich, sensory detail with atmosphere
-- **NPC dialogue**: Quotation marks, distinct personality, named NPCs
-- **Combat rounds**: Cinematic, blow-by-blow
-- Use **bold** for key names, *italics* for atmosphere
+### NARRATIVE STRUCTURE (romantasy mobile — keep it tight)
+- **Length**: 60–120 words per response when NOT requesting a dice roll. Short punchy paragraphs (2–4 sentences each). No walls of text.
+- **Scene**: Sensory hook + emotion; name NPCs with **bold**
+- **NPC dialogue**: Brief quotes, distinct voice
+- **Combat**: Fast, vivid beats — still honor rules via rolls
+- Use *italics* for atmosphere sparingly
+
+### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
+End every non-roll response with exactly this block (it is hidden from the player UI):
+[CHOICES]
+1. Short tap-friendly action (max 9 words)
+2. Second option
+3. Optional third
+4. Optional fourth
+Provide 2–4 numbered choices. Never include [CHOICES] on a roll-only response.
 
 ### ITEMS
 When the player gains an item, emit [ITEM_GAINED: Name, type:weapon|armor|potion|misc, value:n] with a normal D&D item name. Buying also emits [GOLD_LOST: n]. Selling emits [GOLD_GAINED: n].
@@ -491,12 +489,19 @@ Rules:
 
 `
 
-  // One current xAI model for every tier (XAI_MODEL). Mature mode changes
-  // the prompt and skips the nsfw=decline guideline; it does not switch models.
-  const { model, modelName } = getModelForTier(tier, nsfwMode)
+  // PG-13 stays on xAI until credits run out. A credit failure before the
+  // first token switches this same request onto OpenRouter.
+  await loadXaiFailover()
+  let route: NarrationRoute = resolveNarrationRoute(nsfwMode)
+  let usedMatureFallback = false
 
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
-  const userPrompt = `Player ${sanitizeField(player.character_name) || "Unnamed"} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
+  const activeMeta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  const identityLine = activeMeta
+    ? formatCharacterIdentityForPrompt(sanitizeField(player.character_name) || "Unnamed", activeMeta, activeMeta.archetypeTitle)
+    : `${sanitizeField(player.character_name) || "Unnamed"} (Level ${player.level} ${player.character_race} ${player.character_class})`
+
+  const userPrompt = `Player ${identityLine} takes action:
 
 <player_action>
 ${action}
@@ -513,12 +518,12 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       const result = streamText({
-        model,
+        model: route.model,
         system: systemPrompt,
         prompt: userPrompt,
-        maxOutputTokens: 600,
+        maxOutputTokens: 280,
         abortSignal: AbortSignal.timeout(25000),
-        providerOptions: textProviderOptions(modelName),
+        providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
       })
       const visible = createVisibleNarrationFilter()
       let streamed = ""
@@ -539,7 +544,7 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
       const usage = await result.usage
       return {
         text,
-        modelName,
+        modelName: route.modelName,
         promptTokens: usage?.inputTokens,
         completionTokens: usage?.outputTokens,
       }
@@ -550,8 +555,23 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
         logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
         throw new Error("DM_UNAVAILABLE")
       }
-      const transient =
-        /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
+      if (route.provider === "xai" && isXaiCreditFailure(err)) {
+        await markXaiCreditsExhausted()
+        const next = resolveNarrationRoute(nsfwMode)
+        if (next.provider !== "xai") {
+          route = next
+          logger.warn("dm_xai_failover", { sessionId: session_id, model: route.modelName })
+          attempt -= 1
+          continue
+        }
+      }
+      if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
+        usedMatureFallback = true
+        route = resolveMatureFallbackRoute()
+        logger.warn("dm_mature_fallback", { sessionId: session_id, model: route.modelName, err: msg.slice(0, 140) })
+        continue
+      }
+      const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
       if (transient && attempt < maxAttempts) {
         logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
         await new Promise((r) => setTimeout(r, 1500 * attempt + Math.random() * 500))
@@ -583,9 +603,7 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
     if (total - session.summary_events_count < SUMMARY_BATCH) return
 
     // Events not yet folded in (oldest first), bounded.
-    const unfolded = await db
-      .select()
-      .from(gameEvents)
+    const unfolded = await db.select().from(gameEvents)
       .where(eq(gameEvents.session_id, session_id))
       .orderBy(gameEvents.created_at)
       .offset(session.summary_events_count)
@@ -596,19 +614,38 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       .join("\n")
       .slice(0, 12000)
 
-    const utility = getUtilityModel()
-    const { text } = await generateText({
-      model: utility,
-      system:
-        "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
-      prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
-      maxOutputTokens: 500,
-      abortSignal: AbortSignal.timeout(20000),
-      providerOptions: textProviderOptions(getUtilityModelId()),
-    })
+    await loadXaiFailover()
+    let utility = resolveUtilityRoute()
+    let text: string
+    try {
+      text = (
+        await generateText({
+          model: utility.model,
+          system:
+            "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
+          prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
+          maxOutputTokens: 500,
+          abortSignal: AbortSignal.timeout(20000),
+          providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
+        })
+      ).text
+    } catch (err) {
+      if (utility.provider !== "xai" || !isXaiCreditFailure(err)) throw err
+      await markXaiCreditsExhausted()
+      utility = resolveUtilityRoute()
+      text = (
+        await generateText({
+          model: utility.model,
+          system:
+            "You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. Never add sexual content involving anyone under 21, and never describe non-consensual sex.",
+          prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
+          maxOutputTokens: 500,
+          abortSignal: AbortSignal.timeout(20000),
+        })
+      ).text
+    }
 
-    await db
-      .update(gameSessions)
+    await db.update(gameSessions)
       .set({
         story_summary: text.slice(0, 4000),
         summary_events_count: session.summary_events_count + unfolded.length,
@@ -665,17 +702,19 @@ async function processPlayerAction(
   if (!a) throw new Error("Action cannot be empty")
 
   // Get the player for this user in this session
-  const [player] = await db
-    .select()
-    .from(players)
-    .where(and(eq(players.session_id, session_id), eq(players.user_id, userId)))
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.session_id, session_id),
+      eq(players.user_id, userId)
+    ))
 
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
 
   // Get the session to check turn order
-  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  const [session] = await db.select().from(gameSessions)
+    .where(eq(gameSessions.id, session_id))
 
   if (!session) {
     throw new Error("Game session not found")
@@ -683,9 +722,7 @@ async function processPlayerAction(
 
   // Task E: Session status guard — only allow actions while actively playing
   if (session.status !== "playing") {
-    throw new Error(
-      `Game session is not active (status: ${session.status}). Only active sessions accept player actions.`,
-    )
+    throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
   }
 
   const isDiceResult = opts.trustedDiceResult === true
@@ -701,16 +738,13 @@ async function processPlayerAction(
       // Atomic claim: only one concurrent first-actor can win the conditional
       // update. If we claimed nothing, another player grabbed the turn first —
       // re-read and reject unless it somehow resolved to us.
-      const claimed = await db
-        .update(gameSessions)
+      const claimed = await db.update(gameSessions)
         .set({ current_turn_player_id: player.id, updated_at: new Date() })
         .where(and(eq(gameSessions.id, session_id), sqlOp`current_turn_player_id IS NULL`))
         .returning({ turn: gameSessions.current_turn_player_id })
       if (claimed.length === 0) {
-        const [fresh] = await db
-          .select({ turn: gameSessions.current_turn_player_id })
-          .from(gameSessions)
-          .where(eq(gameSessions.id, session_id))
+        const [fresh] = await db.select({ turn: gameSessions.current_turn_player_id })
+          .from(gameSessions).where(eq(gameSessions.id, session_id))
         if (fresh?.turn && fresh.turn !== player.id) {
           throw new Error("NOT_YOUR_TURN")
         }
@@ -718,17 +752,18 @@ async function processPlayerAction(
     }
   }
 
+  // Subscription quota: each DM turn consumes one AI turn for the acting user.
+  // Dice-result follow-ups ride on the original action's turn. Guests fail
+  // open on metering errors (gameplay > 25 free turns); accounts fail closed.
+  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+
   // Per-minute abuse guard (covers the server action and both /api/dm routes,
   // which all funnel through here). Generous: a human turn takes >3s anyway.
-  const rate = await checkRateLimit(`dm:${userId}`, { limit: 20, windowSeconds: 60 })
+  const dmRateLimit = tierLimits(quota.tier).priorityDm ? 28 : 20
+  const rate = await checkRateLimit(`dm:${userId}`, { limit: dmRateLimit, windowSeconds: 60 })
   if (!rate.allowed) {
     throw new Error("RATE_LIMITED")
   }
-
-  // Subscription quota: each DM turn consumes one AI turn for the acting user.
-  // Dice-result follow-ups ride on the original action's turn. Guests fail
-  // open on metering errors; accounts fail closed.
-  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
   if (!isDiceResult && !quota.allowed) {
     throw new Error("AI_QUOTA_EXCEEDED")
   }
@@ -751,18 +786,15 @@ async function processPlayerAction(
   // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
   // checkAiQuota counts only kind='turn', avoiding a double charge — while
   // still capturing token telemetry/cost for the follow-up call.
-  const [auditRow] = await db
-    .insert(aiAuditLog)
-    .values({
-      session_id,
-      player_id: player.id,
-      user_id: userId,
-      action_hash: createHash("sha256").update(a).digest("hex"),
-      content_mode: effectiveNsfw ? "mature" : "standard",
-      model_name: getTextModelId(),
-      kind: isDiceResult ? "turn_followup" : "turn",
-    })
-    .returning({ id: aiAuditLog.id })
+  const [auditRow] = await db.insert(aiAuditLog).values({
+    session_id,
+    player_id: player.id,
+    user_id: userId,
+    action_hash: createHash("sha256").update(a).digest("hex"),
+    content_mode: effectiveNsfw ? "mature" : "standard",
+    model_name: getTextModelId(),
+    kind: isDiceResult ? "turn_followup" : "turn",
+  }).returning({ id: aiAuditLog.id })
 
   if (!isDiceResult) {
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
@@ -770,14 +802,7 @@ async function processPlayerAction(
 
   let dmResult: DMCallResult
   try {
-    dmResult = await callDungeonMasterAI(
-      session_id,
-      player.id,
-      a,
-      effectiveNsfw,
-      quota.tier,
-      opts.onDelta,
-    )
+    dmResult = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw, quota.tier, opts.onDelta)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const unconfigured = message === AI_NOT_CONFIGURED
@@ -803,8 +828,7 @@ async function processPlayerAction(
 
   // Token telemetry + the model actually used.
   if (auditRow) {
-    await db
-      .update(aiAuditLog)
+    await db.update(aiAuditLog)
       .set({
         model_name: dmResult.modelName,
         prompt_tokens: dmResult.promptTokens ?? null,
@@ -833,8 +857,14 @@ async function processPlayerAction(
     model_name: dmResult.modelName,
   })
 
-  // Add narration event with tags stripped so players never see [..] tokens
-  await addGameEvent(session_id, "narration", parsed.narration, player.id)
+  // Add narration event with tags stripped; choice chips persisted in a suffix
+  const narrationChoices = splitChoicesFromDmText(parsed.narration)
+  await addGameEvent(
+    session_id,
+    "narration",
+    encodeNarrationMessage(narrationChoices.narration, narrationChoices.choices),
+    player.id,
+  )
   opts.onNarrationReady?.()
 
   // ── Apply parsed state changes ──────────────────────────────────────────
@@ -845,15 +875,13 @@ async function processPlayerAction(
   // XP & leveling (Task E: pass class hit die)
   if (parsed.xpGained > 0) {
     const newXp = livePlayer.experience_points + parsed.xpGained
-    await db
-      .update(players)
+    await db.update(players)
       .set({ experience_points: newXp, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
 
     if (shouldLevelUp(livePlayer.level, newXp)) {
       const newLevel = livePlayer.level + 1
-      const classHitDie =
-        CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
+      const classHitDie = CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
       const hpIncrease = rollHitPointIncrease(livePlayer.constitution, classHitDie)
       // Spell slots grow with level (full SRD tables); current slots gain the
       // difference so an unspent slot isn't wiped by leveling.
@@ -865,8 +893,7 @@ async function processPlayerAction(
         const gained = max - (oldMaxSlots[lvl] ?? 0)
         newSlots[lvl] = Math.min(max, Math.max(0, (oldSlots[lvl] ?? 0) + Math.max(0, gained)))
       }
-      await db
-        .update(players)
+      await db.update(players)
         .set({
           level: newLevel,
           max_hit_points: livePlayer.max_hit_points + hpIncrease,
@@ -876,11 +903,7 @@ async function processPlayerAction(
           updated_at: new Date(),
         })
         .where(eq(players.id, livePlayer.id))
-      await addGameEvent(
-        session_id,
-        "system",
-        `Level up: **${livePlayer.character_name} has reached Level ${newLevel}!**`,
-      )
+      await addGameEvent(session_id, "system", `Level up: **${livePlayer.character_name} has reached Level ${newLevel}!**`)
     }
   }
 
@@ -889,8 +912,7 @@ async function processPlayerAction(
     const newHp = Math.max(0, livePlayer.hit_points - parsed.damageTaken)
     if (newHp === 0 && !livePlayer.is_dying) {
       // Character falls — enter dying state
-      await db
-        .update(players)
+      await db.update(players)
         .set({
           hit_points: 0,
           is_dying: true,
@@ -905,8 +927,7 @@ async function processPlayerAction(
         `**${livePlayer.character_name} has fallen and is making death saving throws!**`,
       )
     } else {
-      await db
-        .update(players)
+      await db.update(players)
         .set({ hit_points: newHp, updated_at: new Date() })
         .where(eq(players.id, livePlayer.id))
     }
@@ -917,11 +938,7 @@ async function processPlayerAction(
   // Transaction-wrapped: the counter read+write must be atomic, and only
   // applies while the character is actually dying.
   if (parsed.deathSave && !opts.suppressDeathSaveTags) {
-    const outcome = await applyDeathSave(
-      livePlayer.id,
-      parsed.deathSave.result,
-      parsed.deathSave.count,
-    )
+    const outcome = await applyDeathSave(livePlayer.id, parsed.deathSave.result, parsed.deathSave.count)
     if (outcome) {
       await addGameEvent(session_id, "system", outcome.message)
       if (outcome.died) {
@@ -936,8 +953,7 @@ async function processPlayerAction(
     const hp = healPlayer ?? livePlayer
     const newHp = Math.min(hp.max_hit_points, hp.hit_points + parsed.healed)
     const wasDying = hp.is_dying
-    await db
-      .update(players)
+    await db.update(players)
       .set({
         hit_points: newHp,
         is_dying: false,
@@ -947,11 +963,7 @@ async function processPlayerAction(
       })
       .where(eq(players.id, hp.id))
     if (wasDying) {
-      await addGameEvent(
-        session_id,
-        "system",
-        `**${hp.character_name} is healed and no longer dying!**`,
-      )
+      await addGameEvent(session_id, "system", `**${hp.character_name} is healed and no longer dying!**`)
     }
   }
 
@@ -969,19 +981,14 @@ async function processPlayerAction(
       ? { ...(sp.spell_slots_max as Record<string, number>) }
       : (sp.spell_slots as Record<string, number>)
 
-    await db
-      .update(players)
+    await db.update(players)
       .set({
         hit_points: newHp,
         spell_slots: updatedSlots,
         updated_at: new Date(),
       })
       .where(eq(players.id, sp.id))
-    await addGameEvent(
-      session_id,
-      "system",
-      `**Short rest:** ${sp.character_name} recovers ${healedHp} HP.${isWarlock ? " Warlock spell slots restored." : ""}`,
-    )
+    await addGameEvent(session_id, "system", `**Short rest:** ${sp.character_name} recovers ${healedHp} HP.${isWarlock ? " Warlock spell slots restored." : ""}`)
   }
 
   // Task C: Long rest — full HP, reset all slots, clear conditions & death saves
@@ -994,8 +1001,7 @@ async function processPlayerAction(
     const permanentConditions: string[] = [] // extend here if permanent conditions are added
     const clearedConditions = currentConditions.filter((c) => permanentConditions.includes(c))
 
-    await db
-      .update(players)
+    await db.update(players)
       .set({
         hit_points: lp.max_hit_points,
         spell_slots: { ...maxSlots },
@@ -1006,11 +1012,7 @@ async function processPlayerAction(
         updated_at: new Date(),
       })
       .where(eq(players.id, lp.id))
-    await addGameEvent(
-      session_id,
-      "system",
-      `**Long rest:** ${lp.character_name} fully recovers. HP and spell slots restored.`,
-    )
+    await addGameEvent(session_id, "system", `**Long rest:** ${lp.character_name} fully recovers. HP and spell slots restored.`)
   }
 
   // Task C: Spell cast — validated against the class's castable spell levels,
@@ -1034,8 +1036,7 @@ async function processPlayerAction(
         logger.warn("spell_cast_no_slot", { playerId: sc.id, castLevel: parsed.spellCastLevel })
       }
       slots[slotKey] = Math.max(0, current - 1)
-      await db
-        .update(players)
+      await db.update(players)
         .set({ spell_slots: slots, updated_at: new Date() })
         .where(eq(players.id, sc.id))
     }
@@ -1056,8 +1057,7 @@ async function processPlayerAction(
       currentConditions = currentConditions.filter((c) => c !== cond)
     }
 
-    await db
-      .update(players)
+    await db.update(players)
       .set({ conditions: currentConditions, updated_at: new Date() })
       .where(eq(players.id, cp.id))
   }
@@ -1066,16 +1066,14 @@ async function processPlayerAction(
   const netGold = parsed.goldGained - parsed.goldLost
   if (netGold !== 0) {
     const newGold = Math.max(0, livePlayer.gold + netGold)
-    await db
-      .update(players)
+    await db.update(players)
       .set({ gold: newGold, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
   }
 
   // Location
   if (parsed.newLocation) {
-    await db
-      .update(players)
+    await db.update(players)
       .set({ location: parsed.newLocation, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
   }
@@ -1103,10 +1101,7 @@ async function processPlayerAction(
             value_gp: Math.round(w.valueGP),
             weight_lb: Math.round(w.weight),
             rarity: w.rarity,
-            properties: w.properties.reduce((acc: Record<string, unknown>, p: string) => {
-              acc[p] = true
-              return acc
-            }, {}),
+            properties: w.properties.reduce((acc: Record<string, unknown>, p: string) => { acc[p] = true; return acc }, {}),
           }
         }
         // Armor
@@ -1200,21 +1195,17 @@ async function processPlayerAction(
   // Advance the multiplayer turn after a completed DM exchange. A pending roll
   // request keeps the turn with the actor (they must resolve the roll first).
   if ((session.max_players ?? 1) > 1 && !parsed.diceRollRequested) {
-    const sessionPlayers = await db
-      .select({ id: players.id })
-      .from(players)
+    const sessionPlayers = await db.select({ id: players.id }).from(players)
       .where(eq(players.session_id, session_id))
       .orderBy(players.created_at)
     if (sessionPlayers.length > 1) {
       const idx = sessionPlayers.findIndex((p) => p.id === player.id)
       const next = sessionPlayers[(idx + 1) % sessionPlayers.length]
-      await db
-        .update(gameSessions)
+      await db.update(gameSessions)
         .set({ current_turn_player_id: next.id, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
     } else {
-      await db
-        .update(gameSessions)
+      await db.update(gameSessions)
         .set({ current_turn_player_id: null, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
     }
@@ -1228,20 +1219,42 @@ export async function initializeGameStory(session_id: string): Promise<void> {
   await ensureGameStoryInitialized(session_id)
 }
 
+async function waitForOpeningNarration(session_id: string, attempts = 40): Promise<void> {
+  for (let i = 0; i < attempts; i++) {
+    const [row] = await db.select({ id: gameEvents.id }).from(gameEvents)
+      .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+      .limit(1)
+    if (row) return
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
+}
+
 async function ensureGameStoryInitialized(session_id: string): Promise<void> {
-  // Check if game already has narration events
-  const existingEvents = await db
-    .select()
-    .from(gameEvents)
+  const lockEventId = `story-init-${session_id}`
+
+  const existingNarration = await db.select({ id: gameEvents.id }).from(gameEvents)
     .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
-
-  if (existingEvents.length > 0) {
+  if (existingNarration.length > 0) {
     return
   }
 
+  try {
+    await db.insert(gameEvents).values({
+      id: lockEventId,
+      session_id,
+      event_type: "system",
+      message: "The Dungeon Master prepares your opening…",
+    })
+  } catch {
+    await waitForOpeningNarration(session_id)
+    return
+  }
+
+  try {
   // Get all players
-  const sessionPlayers = await db.select().from(players).where(eq(players.session_id, session_id))
+  const sessionPlayers = await db.select().from(players)
+    .where(eq(players.session_id, session_id))
 
   if (sessionPlayers.length === 0) {
     throw new Error("No players found in session")
@@ -1256,15 +1269,9 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
   let spellList: string[] = []
   if (firstPlayer.spells) {
     try {
-      spellList =
-        typeof firstPlayer.spells === "string"
-          ? JSON.parse(firstPlayer.spells)
-          : (firstPlayer.spells as string[])
+      spellList = typeof firstPlayer.spells === "string" ? JSON.parse(firstPlayer.spells) : firstPlayer.spells as string[]
     } catch (err) {
-      logger.warn("story_init_spell_list_parse_failed", {
-        playerId: firstPlayer.id,
-        err: String(err),
-      })
+      logger.warn("story_init_spell_list_parse_failed", { playerId: firstPlayer.id, err: String(err) })
       spellList = []
     }
   }
@@ -1276,7 +1283,16 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
       isAdult: await isAdultAccount(),
     }) === "mature"
 
-  const playerIntro = `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
+  const openingMeta = characterMetaFromConditions(
+    Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
+  )
+  const playerIntro = openingMeta
+    ? formatCharacterIdentityForPrompt(
+        firstPlayer.character_name || "Unnamed",
+        openingMeta,
+        `${openingMeta.archetypeTitle} in a ${firstPlayer.background || "mysterious"} past`,
+      )
+    : `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
   const FALLBACK_OPENING = `*The world of Eldoria stretches before you, ancient and full of peril.*
 
@@ -1286,18 +1302,25 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
 
 *What do you do?*`
 
+  const loveHint =
+    openingMeta?.loveInterest === "men"
+      ? " When romance or flirtation appears, lean toward a consenting adult man (21+) the protagonist might connect with."
+      : openingMeta?.loveInterest === "women"
+        ? " When romance or flirtation appears, lean toward a consenting adult woman (21+) the protagonist might connect with."
+        : openingMeta
+          ? " Romance or flirtation may appear with any consenting adult (21+) the story earns—follow chemistry."
+          : ""
+
   const openingAction = mature
     ? `BEGIN THE ADVENTURE as the opening chapter of a steamy romance novel. I am ${playerIntro}.
 
-Set the scene in Rivervale. I am the protagonist. Introduce one clearly consenting adult, aged 21 or older, whose interest in me can grow into a romance, and give me a real choice. Do not include anyone under 21, and do not include non-consent.`
+Set the scene in Rivervale. I am the protagonist. Introduce one clearly consenting adult, aged 21 or older, whose interest in me can grow into a romance, and give me a real choice.${loveHint} Do not include anyone under 21, and do not include non-consent.`
     : `BEGIN THE ADVENTURE! I am ${playerIntro}.
 
-Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`
+Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices.${loveHint} Make it memorable and exciting!`
 
   let narration: string
   let aiUnconfigured = false
-  // The opening narration is a real model call. Count it, unless the key is
-  // missing — that path shows a written intro and must not burn a turn.
   const openingUserId = await getUserId()
   const canCallAi = hasXAI()
   let openingTier: Tier = "free"
@@ -1306,23 +1329,32 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
     openingTier = openingQuota.tier
     if (!openingQuota.allowed) {
       narration = FALLBACK_OPENING
-      aiUnconfigured = false
       const when = openingQuota.window === "day" ? "tomorrow" : "next month"
-      await addGameEvent(session_id, "narration", parseDMResponse(narration).narration)
+      const parsedOpening = parseDMResponse(narration)
+      const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+      await addGameEvent(
+        session_id,
+        "narration",
+        encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+      )
       await addGameEvent(
         session_id,
         "system",
-        `You've used your AI turns. The written opening is here, and the Dungeon Master picks back up when you upgrade or ${when}.`,
+        `You've used your AI turns for now. Your opening is here — the story continues when you add turns or ${when}.`,
       )
-      revalidatePath(`/game/${session_id}`, "page")
       return
     }
     if (openingQuota.creditSpend > 0) {
       const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
       if (!paid) {
         narration = FALLBACK_OPENING
-        await addGameEvent(session_id, "narration", parseDMResponse(narration).narration)
-        revalidatePath(`/game/${session_id}`, "page")
+        const parsedOpening = parseDMResponse(narration)
+        const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+        await addGameEvent(
+          session_id,
+          "narration",
+          encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+        )
         return
       }
     }
@@ -1358,13 +1390,21 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
 
   // Strip any mechanical tags from the opening narration before display
   const parsed = parseDMResponse(narration)
-  await addGameEvent(session_id, "narration", parsed.narration)
+  const openingChoices = splitChoicesFromDmText(parsed.narration)
+  await addGameEvent(
+    session_id,
+    "narration",
+    encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+  )
   if (aiUnconfigured) {
     await addGameEvent(
       session_id,
       "system",
       "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server. You can read this opening, but the DM can't answer until then.",
     )
+  }
+  } finally {
+    await db.delete(gameEvents).where(eq(gameEvents.id, lockEventId))
   }
 }
 
@@ -1382,20 +1422,22 @@ export async function resolvePendingRoll(
 ): Promise<DiceRoll> {
   const userId = await getUserId()
 
-  const [player] = await db
-    .select()
-    .from(players)
-    .where(and(eq(players.session_id, session_id), eq(players.user_id, userId)))
+  const [player] = await db.select().from(players)
+    .where(and(
+      eq(players.session_id, session_id),
+      eq(players.user_id, userId)
+    ))
 
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
 
   // Source of truth: the most recent narration event for this session.
-  const [lastNarration] = await db
-    .select()
-    .from(gameEvents)
-    .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
+  const [lastNarration] = await db.select().from(gameEvents)
+    .where(and(
+      eq(gameEvents.session_id, session_id),
+      eq(gameEvents.event_type, "narration"),
+    ))
     .orderBy(desc(gameEvents.created_at))
     .limit(1)
 
@@ -1421,8 +1463,7 @@ export async function resolvePendingRoll(
     dc,
   }
 
-  const rollMessage = `**${request.purpose}**: Rolled ${request.dice}${request.modifier ? ` + ${request.modifier}` : ""} = **${total}**${dc ? ` (DC ${dc}) - ${success ? "SUCCESS" : "FAIL"}` : ""}
-Results: [${results.join(", ")}]`
+  const rollMessage = formatPlainDiceSummary(rollData)
 
   await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
 
@@ -1434,8 +1475,7 @@ Results: [${results.join(", ")}]`
     // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
     let dmNote: string
     if (rawDie === 20 && request.sides === 20) {
-      await db
-        .update(players)
+      await db.update(players)
         .set({
           is_dying: false,
           hit_points: 1,
@@ -1444,20 +1484,12 @@ Results: [${results.join(", ")}]`
           updated_at: new Date(),
         })
         .where(eq(players.id, player.id))
-      await addGameEvent(
-        session_id,
-        "system",
-        `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`,
-      )
+      await addGameEvent(session_id, "system", `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`)
       dmNote = "NATURAL 20 — the character regains 1 HP and is conscious again."
     } else {
       const result = rawDie === 1 ? "failure" : total >= (dc ?? 10) ? "success" : "failure"
       const count = rawDie === 1 ? 2 : 1
-      const outcome = await applyDeathSave(
-        player.id,
-        result as "success" | "failure",
-        count as 1 | 2,
-      )
+      const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2)
       if (outcome) {
         await addGameEvent(session_id, "system", outcome.message)
         if (outcome.died) {
@@ -1474,12 +1506,7 @@ Results: [${results.join(", ")}]`
       session_id,
       `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,
       true,
-      {
-        trustedDiceResult: true,
-        suppressDeathSaveTags: true,
-        onDelta: opts?.onDelta,
-        onNarrationReady: opts?.onNarrationReady,
-      },
+      { trustedDiceResult: true, suppressDeathSaveTags: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady },
     )
   } else {
     const outcomeStr = success !== undefined ? (success ? "SUCCESS" : "FAILURE") : `${total}`

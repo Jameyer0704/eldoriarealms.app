@@ -38,14 +38,28 @@ const ENV_USD = {
 const stripe = new Stripe(key)
 
 const items = [
-  ...catalog.plans.map((plan) => ({
-    id: plan.id,
-    name: `Eldoria ${plan.name}`,
-    env: `STRIPE_PRICE_${plan.id.toUpperCase()}`,
-    lookupKey: `eldoria_${plan.id}_monthly`,
-    amount: Math.round(envNumber(ENV_USD[plan.id], plan.priceUsd) * 100),
-    recurring: { interval: "month" },
-  })),
+  ...catalog.plans.flatMap((plan) => {
+    const monthlyUsd = envNumber(ENV_USD[plan.id], plan.priceUsd)
+    const tier = plan.id.toUpperCase()
+    return [
+      {
+        id: `${plan.id}_monthly`,
+        name: `Eldoria ${plan.name}`,
+        env: `STRIPE_PRICE_${tier}`,
+        lookupKey: `eldoria_${plan.id}_monthly`,
+        amount: Math.round(monthlyUsd * 100),
+        recurring: { interval: "month" },
+      },
+      {
+        id: `${plan.id}_annual`,
+        name: `Eldoria ${plan.name} (Annual)`,
+        env: `STRIPE_PRICE_${tier}_ANNUAL`,
+        lookupKey: `eldoria_${plan.id}_annual`,
+        amount: Math.round(monthlyUsd * 10 * 100),
+        recurring: { interval: "year" },
+      },
+    ]
+  }),
   {
     id: "turn_pack",
     name: `Eldoria ${catalog.turnPack.name}`,

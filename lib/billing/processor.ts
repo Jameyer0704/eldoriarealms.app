@@ -103,6 +103,13 @@ async function dispatchBillingEvent(
     case "checkout.session.async_payment_succeeded":
       await grantTurnPackFromCheckout(details.object)
       break
+    case "invoice.paid":
+      await onInvoicePaid(details.object)
+      break
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+      await onSubscriptionChanged(event, details.object)
+      break
     case "charge.refunded":
     case "charge.dispute.created":
       await clawbackTurnPack(event, details.object)
@@ -113,6 +120,45 @@ async function dispatchBillingEvent(
     default:
       break
   }
+}
+
+async function onInvoicePaid(object: Record<string, unknown> | undefined): Promise<void> {
+  if (!object) return
+  const billingReason = object.billing_reason
+  const interval =
+    object.lines &&
+    typeof object.lines === "object" &&
+    Array.isArray((object.lines as { data?: unknown[] }).data)
+      ? ((object.lines as { data: Array<{ price?: { recurring?: { interval?: string } } }> })
+          .data[0]?.price?.recurring?.interval ?? "month")
+      : "month"
+  logger.info("stripe_invoice_paid", {
+    reason: billingReason,
+    interval,
+    subscription: object.subscription ?? null,
+  })
+  // Annual plans still open calendar-month quota windows in checkAiQuota (syncMonthlyQuotaAccess).
+  // Do not grant a year's worth of turns here.
+}
+
+async function onSubscriptionChanged(
+  event: NormalizedBillingEvent,
+  object: Record<string, unknown> | undefined,
+): Promise<void> {
+  if (!object) return
+  const status = typeof object.status === "string" ? object.status : "unknown"
+  const plan =
+    object.items &&
+    typeof object.items === "object" &&
+    Array.isArray((object.items as { data?: unknown[] }).data)
+      ? ((object.items as { data: Array<{ price?: { id?: string } }> }).data[0]?.price?.id ?? null)
+      : null
+  logger.info("stripe_subscription_changed", {
+    id: event.id,
+    type: event.type,
+    status,
+    priceId: plan,
+  })
 }
 
 async function grantTurnPackFromCheckout(

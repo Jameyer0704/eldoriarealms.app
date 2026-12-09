@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { Sparkles, User, Swords, Dice6, Info, Star, Coins, Volume2, VolumeX, Loader2 } from "lucide-react"
-import { forwardRef, useState, useCallback } from "react"
+import { forwardRef, useState, useCallback, useMemo } from "react"
+import { decodeNarrationMessage } from "@/lib/game/dm-choices"
+import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
+import { useTypingReveal } from "@/hooks/useTypingReveal"
 import type { ReactNode } from "react"
 import { SceneImage } from "@/components/scene-image"
 import { useTTS } from "@/hooks/useTTS"
@@ -19,6 +22,8 @@ interface NarrationPanelProps {
   className?: string
   enableVoice?: boolean
   enableImages?: boolean
+  characterLook?: string
+  onChoiceSelect?: (choice: string) => void
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -67,12 +72,22 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
-  function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false }, ref) {
-    const tts = useTTS({ enabled: enableVoice, voice: "rex", speed: 1.0 })
+  function NarrationPanel({
+    events,
+    isLoading,
+    streamingText,
+    className,
+    enableVoice = false,
+    enableImages = false,
+    characterLook,
+    onChoiceSelect,
+  }, ref) {
+    const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
     // Auto-speak latest narration event
-    const latestNarration = events.filter(e => e.event_type === "narration").at(-1)
+    const latestNarration = events.filter((e) => e.event_type === "narration").at(-1)
+    const revealedStream = useTypingReveal(streamingText, Boolean(streamingText))
     
     const handleVoiceToggle = useCallback(() => {
       if (!latestNarration) return
@@ -81,7 +96,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
         tts.stop()
       } else {
         // Strip any markdown/HTML for clean TTS
-        const cleanText = latestNarration.message
+        const cleanText = decodeNarrationMessage(latestNarration.message).narration
           .replace(/\*\*([^*]+)\*\*/g, "$1")
           .replace(/\*([^*]+)\*/g, "$1")
           .replace(/\[([^\]]+)\]/g, "")
@@ -93,8 +108,8 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     }, [latestNarration, tts])
     
     return (
-      <ScrollArea className={cn("h-full", className)} ref={ref}>
-        <div className="px-4 py-3 space-y-1">
+      <ScrollArea className={cn("h-full overflow-x-hidden", className)} ref={ref}>
+        <div className="px-3 sm:px-4 py-3 space-y-1 max-w-3xl mx-auto w-full">
           {/* Voice control header */}
           {enableVoice && latestNarration && (
             <div className="flex items-center justify-end mb-2">
@@ -148,28 +163,35 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                     <Separator className="flex-1" />
                   </div>
                 )}
-                <EventMessage event={event} isLatest={index === events.length - 1} enableImages={enableImages} />
+                <EventMessage
+                  event={event}
+                  isLatest={index === events.length - 1}
+                  enableImages={enableImages}
+                  characterLook={characterLook}
+                  onChoiceSelect={onChoiceSelect}
+                />
               </div>
             )
           })}
 
           {streamingText ? (
-            <div className="my-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
-              <p className="text-xs font-display tracking-wide text-primary mb-2">Dungeon Master</p>
-              <div className="text-[15px] sm:text-base text-foreground leading-[1.75]">
-                {formatNarration(streamingText)}
+            <div className="my-3 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/[0.08] to-card/40 p-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.06)] animate-in fade-in duration-300">
+              <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">The Story</p>
+              <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8]">
+                {formatNarration(revealedStream)}
+                <span className="inline-block w-0.5 h-4 ml-0.5 bg-primary/70 animate-pulse align-middle" aria-hidden />
               </div>
             </div>
           ) : null}
 
           {isLoading && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10">
-              <div className="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                <Sparkles className="size-3.5 text-primary animate-spin" />
+            <div className="flex items-start gap-3 p-4 rounded-2xl bg-primary/[0.06] border border-primary/15">
+              <div className="size-9 rounded-full bg-primary/15 flex items-center justify-center shrink-0 mt-0.5 animate-pulse">
+                <Sparkles className="size-4 text-primary" />
               </div>
               <div className="flex-1 space-y-2 pt-1">
-                <p className="text-xs text-primary font-display tracking-wide animate-pulse">
-                  The Dungeon Master is weaving your tale…
+                <p className="text-sm text-primary/90 font-display tracking-wide italic">
+                  The next page unfurls…
                 </p>
                 <div className="h-3 bg-primary/10 rounded-full w-full animate-pulse" />
                 <div className="h-3 bg-primary/10 rounded-full w-4/5 animate-pulse" />
@@ -185,7 +207,23 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
   },
 )
 
-function EventMessage({ event, isLatest, enableImages = false }: { event: GameEvent; isLatest: boolean; enableImages?: boolean }) {
+function EventMessage({
+  event,
+  isLatest,
+  enableImages = false,
+  characterLook,
+  onChoiceSelect,
+}: {
+  event: GameEvent
+  isLatest: boolean
+  enableImages?: boolean
+  characterLook?: string
+  onChoiceSelect?: (choice: string) => void
+}) {
+  const { narration: displayMessage, choices } = useMemo(
+    () => decodeNarrationMessage(event.message),
+    [event.message],
+  )
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
   const isNarration = event.event_type === "narration"
@@ -206,14 +244,13 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
       {/* Player action — compact inline style */}
       {isAction && (
         <div className={cn(
-          "flex items-center gap-2.5 px-3 py-2 rounded-lg border",
+          "flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-chart-5/25 border-l-[3px] border-l-chart-5/70",
           config.bgColor,
-          config.borderColor,
         )}>
-          <div className="size-6 rounded-full bg-chart-5/20 flex items-center justify-center shrink-0">
-            <Icon className="size-3 text-chart-5" />
+          <div className="size-7 rounded-full bg-chart-5/15 flex items-center justify-center shrink-0">
+            <Icon className="size-3.5 text-chart-5" />
           </div>
-          <p className="text-sm text-chart-5 italic leading-snug flex-1">{event.message}</p>
+          <p className="text-[15px] text-chart-5/95 italic font-sans leading-snug flex-1 break-words">{event.message}</p>
           <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
         </div>
       )}
@@ -232,21 +269,15 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
         </div>
       )}
 
-      {/* Dice roll — styled result card */}
+      {/* Dice roll — compact animated chip */}
       {event.event_type === "dice_roll" && (
-        <div className={cn(
-          "flex items-start gap-2.5 px-3 py-2.5 rounded-lg border",
-          config.bgColor,
-          config.borderColor,
-        )}>
-          <div className="size-6 rounded-full bg-chart-3/20 flex items-center justify-center shrink-0 mt-0.5">
-            <Dice6 className="size-3 text-chart-3" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm text-foreground leading-snug">{event.message}</p>
-            {event.dice_data && <DiceRollDisplay roll={event.dice_data} />}
-          </div>
-          <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
+        <div className="flex items-center gap-2 my-2 animate-in zoom-in-95 duration-300">
+          {event.dice_data ? (
+            <DiceRollDisplay roll={event.dice_data} />
+          ) : (
+            <span className="text-sm text-foreground">{event.message}</span>
+          )}
+          <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
         </div>
       )}
 
@@ -269,36 +300,56 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
       {/* Narration — main story block with full formatting */}
       {isNarration && (
         <div className={cn(
-          "px-4 py-4 rounded-xl border",
-          config.bgColor,
-          config.borderColor,
+          "px-4 py-4 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.07] to-card/30",
+          "shadow-[inset_0_1px_0_oklch(1_0_0/0.05)]",
         )}>
           {/* Header */}
-          <div className="flex items-center gap-2 mb-3">
-            <div className="size-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2 mb-3 pb-2 border-b border-primary/10">
+            <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
               <Sparkles className="size-3.5 text-primary" />
             </div>
-            <span className="text-xs font-medium font-display text-primary tracking-wide">
-              {config.label}
+            <span className="text-xs font-medium font-display text-primary tracking-[0.14em] uppercase">
+              The Story
             </span>
             <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
           </div>
 
+          {enableImages && isLatest && displayMessage.length > 60 && (
+            <div className="mb-3">
+              <SceneImage
+                narration={displayMessage}
+                characterLook={characterLook}
+                autoGenerate
+                className="shadow-md"
+              />
+            </div>
+          )}
+
           {/* Story text */}
-          <div className="text-[15px] sm:text-base text-foreground font-sans leading-[1.75]">
-            {formatNarration(event.message)}
+          <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8] break-words">
+            {formatNarration(displayMessage)}
           </div>
 
           {event.dice_data && (
-            <div className="mt-3 pt-3 border-t border-primary/10">
+            <div className="mt-3">
               <DiceRollDisplay roll={event.dice_data} />
             </div>
           )}
 
-          {/* Scene art generation — only when images enabled and narration is substantial */}
-          {enableImages && event.message.length > 200 && (
-            <div className="mt-3 pt-3 border-t border-primary/10">
-              <SceneImage narration={event.message} />
+          {isLatest && choices.length > 0 && onChoiceSelect && (
+            <div className="mt-4 pt-3 border-t border-primary/10 flex flex-wrap gap-2">
+              {choices.map((choice) => (
+                <Button
+                  key={choice}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-10 rounded-full border-primary/30 bg-primary/[0.05] text-sm font-sans hover:bg-primary/15"
+                  onClick={() => onChoiceSelect(choice)}
+                >
+                  {choice}
+                </Button>
+              ))}
             </div>
           )}
         </div>
@@ -308,49 +359,22 @@ function EventMessage({ event, isLatest, enableImages = false }: { event: GameEv
 }
 
 function DiceRollDisplay({ roll }: { roll: DiceRoll }) {
-  // Handle both old format (dice array of objects) and new format (results array of numbers)
-  const results = roll.results || (Array.isArray(roll.dice) ? (roll.dice as unknown as Array<{value: number}>).map(d => d.value) : [])
-  const diceStr = typeof roll.dice === 'string' ? roll.dice : (roll as unknown as {expression?: string}).expression || 'd20'
-  
   const isSuccess = roll.success === true
   const isFail = roll.success === false
-  const isCrit = results.includes(20) && diceStr.includes("d20")
-  const isCritFail = results.every((r) => r === 1) && diceStr.includes("d20")
+  const line = formatPlainDiceSummary(roll)
 
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs mt-2",
-        "border font-mono",
-        isSuccess && "bg-accent/10 border-accent/30 text-accent",
-        isFail && "bg-destructive/10 border-destructive/30 text-destructive",
-        !isSuccess && !isFail && "bg-chart-3/10 border-chart-3/20 text-foreground",
+        "inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm",
+        "border shadow-sm animate-in zoom-in-95 duration-300",
+        isSuccess && "bg-accent/15 border-accent/35 text-foreground",
+        isFail && "bg-destructive/10 border-destructive/30 text-foreground",
+        !isSuccess && !isFail && "bg-chart-3/10 border-chart-3/25 text-foreground",
       )}
     >
-      <Dice6 className="size-3.5 text-chart-3 shrink-0" />
-      <span className="text-muted-foreground">{diceStr}:</span>
-      <span className="font-bold">
-        [{results.join(", ")}]
-        {roll.modifier !== undefined && roll.modifier !== 0 && (
-          <span className="text-muted-foreground font-normal">
-            {roll.modifier > 0 ? ` +${roll.modifier}` : ` ${roll.modifier}`}
-          </span>
-        )}
-        {" = "}
-        <span className={cn(isCrit && "text-primary", isCritFail && "text-destructive")}>{roll.total}</span>
-      </span>
-      {roll.purpose && <span className="text-muted-foreground font-sans">({roll.purpose})</span>}
-      {roll.dc && (
-        <Badge variant={isSuccess ? "default" : "destructive"} className="text-[9px] ml-1">
-          DC {roll.dc} — {isSuccess ? "Pass" : "Fail"}
-        </Badge>
-      )}
-      {isCrit && (
-        <Badge className="text-[9px] bg-primary animate-pulse">CRITICAL!</Badge>
-      )}
-      {isCritFail && (
-        <Badge variant="destructive" className="text-[9px]">Fumble</Badge>
-      )}
+      <Dice6 className={cn("size-4 shrink-0", isSuccess && "text-accent", isFail && "text-destructive", "animate-[bounce_0.6s_ease-in-out_1]")} />
+      <span className="font-sans leading-snug">{line}</span>
     </div>
   )
 }

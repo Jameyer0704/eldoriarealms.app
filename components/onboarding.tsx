@@ -38,6 +38,7 @@ import {
 } from "lucide-react"
 import { createGameSession, joinGameSession } from "@/app/actions/game-actions"
 import { getAdultStatus } from "@/app/actions/auth-actions"
+import { adultGateToLegacy } from "@/lib/auth/adult-status"
 import { AgeVerificationModal } from "@/components/game/age-verification-modal"
 import { contentModeErrorMessage, matureRequirementMessage } from "@/lib/ai/content-mode"
 import { cn } from "@/lib/utils"
@@ -207,10 +208,13 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
 
   const confirmMatureAge = async () => {
     setShowAgeGate(false)
-    const status = await getAdultStatus()
+    const gate = await getAdultStatus()
+    const status = adultGateToLegacy(gate)
     if (!status.signedIn || !status.adult) {
       setMatureMode(false)
-      toast.error(matureRequirementMessage(status))
+      toast.error(
+        gate.kind === "error" ? gate.message : matureRequirementMessage(status),
+      )
       return
     }
     setMatureMode(true)

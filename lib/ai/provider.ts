@@ -11,12 +11,31 @@
  * a stricter "decline" switch, not an allow switch. See README.
  */
 
+import { createOpenAI } from "@ai-sdk/openai"
 import { createXai } from "@ai-sdk/xai"
 import type { LanguageModel } from "ai"
 import { AI_NOT_CONFIGURED } from "@/lib/ai/content-mode"
+import { shouldSkipXai } from "@/lib/ai/xai-failover"
 
 export const DEFAULT_TEXT_MODEL = "grok-4.20-0309-non-reasoning"
 export const DEFAULT_IMAGE_MODEL = "grok-imagine-image"
+
+/**
+ * Live OpenRouter catalog on 2026-12-09 had no `:free` Venice/Dolphin model.
+ * Venice Uncensored is the cheapest listed uncensored roleplay model.
+ * Mistral Nemo is the cheap paid fallback ($0.029 / $0.030 per 1M tokens).
+ */
+export const DEFAULT_MATURE_MODEL = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+export const DEFAULT_MATURE_FALLBACK_MODEL = "mistralai/mistral-nemo"
+/**
+ * OpenRouter catalog 2026-12-09, quality per dollar for fast text:
+ * DeepSeek V4 Flash $0.09 / $0.18 per 1M. Summaries: Llama 3.1 8B $0.05 / $0.08.
+ * Images: Gemini 2.5 Flash Image, about $0.03 per output image. No drop-in TTS.
+ */
+export const DEFAULT_PG13_FALLBACK_MODEL = "deepseek/deepseek-v4-flash"
+export const DEFAULT_SUMMARY_FALLBACK_MODEL = "meta-llama/llama-3.1-8b-instruct"
+export const DEFAULT_IMAGE_FALLBACK_MODEL = "google/gemini-2.5-flash-image"
+export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
 export const hasXAIChatKey = () => !!process.env.integration_XAI_API_KEY
@@ -38,6 +57,36 @@ export function getUtilityModelId(): string {
 export function getImageModelId(): string {
   const configured = process.env.XAI_IMAGE_MODEL?.trim()
   return configured || DEFAULT_IMAGE_MODEL
+}
+
+export function getMatureModelId(): string {
+  const configured = process.env.MATURE_MODEL?.trim()
+  return configured || DEFAULT_MATURE_MODEL
+}
+
+export function getMatureFallbackModelId(): string {
+  const configured = process.env.MATURE_FALLBACK_MODEL?.trim()
+  return configured || DEFAULT_MATURE_FALLBACK_MODEL
+}
+
+export const hasOpenRouter = () => !!process.env.OPENROUTER_API_KEY?.trim()
+
+export function getPg13FallbackModelId(): string {
+  return process.env.OPENROUTER_PG13_MODEL?.trim() || DEFAULT_PG13_FALLBACK_MODEL
+}
+
+export function getSummaryFallbackModelId(): string {
+  return process.env.OPENROUTER_SUMMARY_MODEL?.trim() || DEFAULT_SUMMARY_FALLBACK_MODEL
+}
+
+/** Primary OpenRouter image model for scene/portrait art. */
+export function getOpenRouterImageModelId(): string {
+  return process.env.OPENROUTER_IMAGE_MODEL?.trim() || DEFAULT_IMAGE_FALLBACK_MODEL
+}
+
+/** @deprecated Use getOpenRouterImageModelId */
+export function getImageFallbackModelId(): string {
+  return getOpenRouterImageModelId()
 }
 
 export function assertAiConfigured(): void {
@@ -94,17 +143,97 @@ export const getModel = (_preferXAI = false) => createChatModel(getTextModelId()
 
 export const getMatureModel = () => createChatModel(getTextModelId(), false)
 
+export type NarrationProvider = "xai" | "openrouter"
+
+export interface NarrationRoute {
+  model: LanguageModel
+  modelName: string
+  provider: NarrationProvider
+  /** xAI only. Mature OpenRouter calls, and the xAI fallback, leave this off. */
+  declineNsfw: boolean
+}
+
+function openRouterModel(modelId: string): LanguageModel {
+  const key = process.env.OPENROUTER_API_KEY?.trim()
+  if (!key) throw new Error(AI_NOT_CONFIGURED)
+  const openrouter = createOpenAI({
+    apiKey: key,
+    baseURL: OPENROUTER_BASE_URL,
+    headers: {
+      "HTTP-Referer": process.env.BETTER_AUTH_URL || "http://localhost:3000",
+      "X-Title": "Eldoria",
+    },
+  })
+  return openrouter.chat(modelId)
+}
+
+function openRouterRoute(modelName: string): NarrationRoute {
+  return {
+    model: openRouterModel(modelName),
+    modelName,
+    provider: "openrouter",
+    declineNsfw: false,
+  }
+}
+
+/**
+ * PG-13 turns stay on xAI and send nsfw=decline, unless xAI has no key,
+ * FORCE_OPENROUTER is set, or credits were exhausted in the last hour.
+ * Mature turns keep their own OpenRouter model.
+ */
+export function resolveNarrationRoute(mature: boolean): NarrationRoute {
+  if (mature && hasOpenRouter()) {
+    return openRouterRoute(getMatureModelId())
+  }
+  if (shouldSkipXai()) {
+    if (!hasOpenRouter()) throw new Error(AI_NOT_CONFIGURED)
+    return openRouterRoute(getPg13FallbackModelId())
+  }
+  const modelName = getTextModelId()
+  return {
+    model: createChatModel(modelName, !mature),
+    modelName,
+    provider: "xai",
+    declineNsfw: !mature,
+  }
+}
+
+/** Story summaries. Cheap OpenRouter model when xAI is being skipped. */
+export function resolveUtilityRoute(): NarrationRoute {
+  if (shouldSkipXai()) {
+    if (!hasOpenRouter()) throw new Error(AI_NOT_CONFIGURED)
+    return openRouterRoute(getSummaryFallbackModelId())
+  }
+  const modelName = getUtilityModelId()
+  return {
+    model: createChatModel(modelName, false),
+    modelName,
+    provider: "xai",
+    declineNsfw: false,
+  }
+}
+
+/** Second OpenRouter model if the primary mature model fails before any tokens. */
+export function resolveMatureFallbackRoute(): NarrationRoute {
+  const modelName = getMatureFallbackModelId()
+  return {
+    model: openRouterModel(modelName),
+    modelName,
+    provider: "openrouter",
+    declineNsfw: false,
+  }
+}
+
 /**
  * One current text model for every tier. Cost is controlled by the monthly
- * turn quota, not by retired model slugs. Mature mode uses the same model
- * and simply does not send the nsfw=decline guideline.
+ * turn quota, not by retired model slugs. Images and summaries stay on xAI.
  */
 export function getModelForTier(
   _tier: "free" | "basic" | "medium" | "advanced" | "max",
   mature: boolean,
 ): { model: LanguageModel; modelName: string } {
-  const modelName = getTextModelId()
-  return { model: createChatModel(modelName, !mature), modelName }
+  const route = resolveNarrationRoute(mature)
+  return { model: route.model, modelName: route.modelName }
 }
 
 export const getUtilityModel = () => createChatModel(getUtilityModelId(), false)

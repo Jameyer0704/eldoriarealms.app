@@ -16,10 +16,7 @@ export function HomePageClient({ initialSessions }: HomePageClientProps) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const hasCompletedOnboarding = localStorage.getItem(ONBOARDING_COMPLETE_KEY)
-    if (!hasCompletedOnboarding) {
-      setShowOnboarding(true)
-    }
+    // Skip the tutorial gate — players can open it from the lobby when they want.
     setIsLoading(false)
   }, [])
 

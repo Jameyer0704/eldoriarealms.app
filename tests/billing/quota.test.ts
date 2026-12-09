@@ -32,6 +32,10 @@ vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }))
 
+vi.mock("@/lib/billing/annual-quota", () => ({
+  syncMonthlyQuotaAccess: vi.fn().mockResolvedValue(undefined),
+}))
+
 import { checkAiQuota } from "@/lib/billing/quota"
 import { FREE_TIER_AI_TURNS } from "@/lib/billing/plans"
 
@@ -40,6 +44,9 @@ function queueTier(rows: Array<{ plan: string; status: string }>) {
 }
 function queueUsed(used: number) {
   selectResults.push([{ used }])
+}
+function queueCredits(credits: number) {
+  selectResults.push([{ turnCredits: credits }])
 }
 
 beforeEach(() => {
@@ -54,6 +61,7 @@ describe("checkAiQuota — quota math against the month window", () => {
   it("free user under the limit is allowed and reports usage", async () => {
     queueTier([]) // no subscription → free
     queueUsed(10)
+    queueCredits(0)
     const q = await checkAiQuota("user-1")
     expect(q.tier).toBe("free")
     expect(q.limit).toBe(FREE_TIER_AI_TURNS)
@@ -64,7 +72,8 @@ describe("checkAiQuota — quota math against the month window", () => {
 
   it("blocks exactly at the limit (used === limit is NOT allowed)", async () => {
     queueTier([])
-    queueUsed(FREE_TIER_AI_TURNS) // 25 used of 25
+    queueUsed(FREE_TIER_AI_TURNS)
+    queueCredits(0)
     const q = await checkAiQuota("user-1")
     expect(q.allowed).toBe(false)
   })
@@ -72,15 +81,17 @@ describe("checkAiQuota — quota math against the month window", () => {
   it("allows the final turn one below the limit", async () => {
     queueTier([])
     queueUsed(FREE_TIER_AI_TURNS - 1)
+    queueCredits(0)
     expect((await checkAiQuota("user-1")).allowed).toBe(true)
   })
 
   it("paid tier uses that tier's higher monthly limit", async () => {
     queueTier([{ plan: "basic", status: "active" }])
-    queueUsed(399)
+    queueUsed(199)
+    queueCredits(0)
     const q = await checkAiQuota("user-1")
     expect(q.tier).toBe("basic")
-    expect(q.limit).toBe(400)
+    expect(q.limit).toBe(200)
     expect(q.window).toBe("month")
     expect(q.allowed).toBe(true)
   })
@@ -88,9 +99,10 @@ describe("checkAiQuota — quota math against the month window", () => {
   it("max tier is capped, not unlimited", async () => {
     queueTier([{ plan: "max", status: "active" }])
     queueUsed(10)
+    queueCredits(0)
     const q = await checkAiQuota("user-1")
     expect(q.tier).toBe("max")
-    expect(q.limit).toBe(3000)
+    expect(q.limit).toBe(1100)
     expect(q.allowed).toBe(true)
     expect(q.used).toBe(10)
   })
@@ -108,6 +120,7 @@ describe("checkAiQuota — quota math against the month window", () => {
   it("an image needs two units, so one leftover included turn is not enough without credits", async () => {
     queueTier([])
     queueUsed(FREE_TIER_AI_TURNS - 1)
+    queueCredits(0)
     const q = await checkAiQuota("user-1", { cost: 2 })
     expect(q.allowed).toBe(false)
   })
@@ -115,6 +128,7 @@ describe("checkAiQuota — quota math against the month window", () => {
   it("treats a null/missing count row as zero used", async () => {
     queueTier([])
     selectResults.push([]) // count query returns no row
+    queueCredits(0)
     const q = await checkAiQuota("user-1")
     expect(q.used).toBe(0)
     expect(q.allowed).toBe(true)

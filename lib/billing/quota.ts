@@ -3,6 +3,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
 import { aiAuditLog, subscription, user } from "@/lib/db/schema"
 import { logger } from "@/lib/logger"
+import { syncMonthlyQuotaAccess } from "./annual-quota"
 import { aiTurnLimit, resolveTier, type Tier } from "./plans"
 import {
   QUOTA_UNIT_COST,
@@ -95,6 +96,7 @@ export async function checkAiQuota(
 ): Promise<QuotaStatus> {
   try {
     const tier = await getUserTier(userId)
+    await syncMonthlyQuotaAccess(userId, tier)
     const limit = aiTurnLimit(tier)
     const window = quotaWindow(tier)
     const [used, credits] = await Promise.all([
@@ -185,7 +187,7 @@ export async function clawbackCredits(userId: string, amount: number): Promise<n
 /** Record a metered AI call (every paid AI surface must be counted). */
 export async function recordAiCall(entry: {
   userId: string
-  kind: QuotaKind | "turn_followup"
+  kind: QuotaKind | "turn_followup" | "portrait"
   sessionId?: string | null
   playerId?: string | null
   modelName?: string

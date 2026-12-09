@@ -15,8 +15,6 @@ export interface MobileDrawerContentProps {
   allPlayers: Player[]
   playerSpells: string[]
   isWaitingForRoll: boolean
-  nsfwMode: boolean
-  onToggleMature: () => void
   setRightPanelContent: (val: "dice" | "map" | "spellbook" | "inventory" | null) => void
   setMobileDrawerOpen: (val: boolean) => void
   effectiveAC: number
@@ -35,8 +33,6 @@ export function MobileDrawerContent({
   allPlayers,
   playerSpells,
   isWaitingForRoll,
-  nsfwMode,
-  onToggleMature,
   setRightPanelContent,
   setMobileDrawerOpen,
   effectiveAC,
@@ -114,14 +110,6 @@ export function MobileDrawerContent({
                 <span className="text-[11px]">Dice</span>
               </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onToggleMature}
-              className={cn("w-full", nsfwMode && "bg-destructive/20 border-destructive text-destructive")}
-            >
-              {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
-            </Button>
           </div>
         </TabsContent>
       </div>

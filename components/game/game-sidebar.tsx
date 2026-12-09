@@ -18,11 +18,9 @@ export interface GameSidebarProps {
   playerSpells: string[]
   isWaitingForRoll: boolean
   rightPanelContent: RightPanel | null
-  nsfwMode: boolean
   onClose: () => void
   onSelectPanel: (panel: RightPanel) => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
-  onToggleMature: () => void
 }
 
 const TOOL_BUTTONS = [
@@ -45,11 +43,9 @@ export function GameSidebar({
   playerSpells,
   isWaitingForRoll,
   rightPanelContent,
-  nsfwMode,
   onClose,
   onSelectPanel,
   onToggleEquip,
-  onToggleMature,
 }: GameSidebarProps) {
   return (
     <aside
@@ -111,18 +107,6 @@ export function GameSidebar({
                 <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
               )}
               <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onToggleMature}
-                className={cn(
-                  "w-full text-xs",
-                  nsfwMode && "bg-destructive/20 border-destructive text-destructive",
-                )}
-              >
-                {nsfwMode ? "Mature Mode ON" : "PG-13 Mode"}
-              </Button>
             </div>
           </ScrollArea>
         </div>

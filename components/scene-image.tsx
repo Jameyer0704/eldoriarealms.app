@@ -10,6 +10,7 @@ interface SceneImageProps {
   narration: string
   location?: string
   characterClass?: string
+  characterLook?: string
   /** If provided, auto-generates the image on mount */
   autoGenerate?: boolean
   className?: string
@@ -19,6 +20,7 @@ export function SceneImage({
   narration,
   location,
   characterClass,
+  characterLook,
   autoGenerate = false,
   className,
 }: SceneImageProps) {
@@ -40,7 +42,7 @@ export function SceneImage({
       const res = await fetch("/api/generate-scene", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ narration, location, characterClass }),
+        body: JSON.stringify({ narration, location, characterClass, characterLook }),
       })
 
       const data = await res.json()
@@ -58,10 +60,10 @@ export function SceneImage({
     } finally {
       setIsGenerating(false)
     }
-  }, [isGenerating, narration, location, characterClass])
+  }, [isGenerating, narration, location, characterClass, characterLook])
 
   useEffect(() => {
-    if (autoGenerate && !hasTriggered && narration.length > 100) {
+    if (autoGenerate && !hasTriggered && narration.length > 60) {
       setHasTriggered(true)
       generateImage()
     }

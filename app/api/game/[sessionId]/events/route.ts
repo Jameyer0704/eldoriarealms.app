@@ -40,12 +40,17 @@ export async function GET(
     return new Response("Unauthorized", { status: 401 })
   }
 
+  const sinceParam = request.nextUrl.searchParams.get("since")
+  const sinceDate = sinceParam ? new Date(sinceParam) : null
+  const resumeFrom =
+    sinceDate && !Number.isNaN(sinceDate.getTime()) ? sinceDate : new Date(0)
+
   // Create a readable stream for SSE
   const encoder = new TextEncoder()
   let intervalId: NodeJS.Timeout
   let pingInterval: NodeJS.Timeout
   // Cursor by event timestamp (event ids are UUIDs, not sequential)
-  let lastTimestamp = new Date(0)
+  let lastTimestamp = resumeFrom
   // Only emit a sync frame when the session/player snapshot actually changes,
   // instead of re-broadcasting every 2s (reduces client work and bandwidth).
   let lastSyncHash = ""

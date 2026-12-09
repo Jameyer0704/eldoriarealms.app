@@ -8,11 +8,21 @@ import { Progress } from "@/components/ui/progress"
 import { Heart, Shield, Star, ChevronDown, ChevronRight, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { abilityModifier, proficiencyBonus, xpForNextLevel, xpProgress } from "@/lib/game/progression"
-import { getAllSkillBonuses } from "@/lib/game/skills"
+import { flatBonusesFromDmSkills, getAllSkillBonuses } from "@/lib/game/skills"
 import type { AbilityName, Proficiencies, SkillName } from "@/lib/game/skills"
 import { CANONICAL_RACES } from "@/lib/game/content/races"
 import { CANONICAL_CLASSES } from "@/lib/game/content/classes"
-import { CANONICAL_BACKGROUNDS } from "@/lib/game/content/backgrounds"
+import { characterMetaFromConditions, visibleConditions } from "@/lib/game/character-meta"
+import {
+  findStoryBackgroundByDbName,
+  getStoryBackground,
+  getStoryHeart,
+  resolveStoryBackgroundId,
+  resolveStoryHeart,
+} from "@/lib/game/story-picks"
+import { backgroundSkillBonuses } from "@/lib/game/story-picks"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Info } from "lucide-react"
 
 interface CharacterPanelProps {
   player: Player
@@ -204,11 +214,15 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
   // Build proficiencies from stored player data (not an empty placeholder)
   const proficiencies = buildProficiencies(player)
 
+  const sheetMeta = characterMetaFromConditions(player.conditions)
+  const flatBg = flatBonusesFromDmSkills(backgroundSkillBonuses(sheetMeta, player))
+
   const allSkillBonuses = getAllSkillBonuses(
     player.character_class ?? "",
     proficiencies,
     abilityMods,
     profBonus,
+    flatBg,
   )
   const hudSkillBonuses = HUD_SKILLS.map(
     (name) => allSkillBonuses.find((s) => s.name === name)!,
@@ -217,12 +231,13 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
   // ── Canonical content lookups ─────────────────────────────────────────────
   const raceKey = (player.character_race ?? "").toLowerCase()
   const classKey = (player.character_class ?? "").toLowerCase()
-  const bgKey = (player.background ?? "").toLowerCase()
+  const storyBgId = resolveStoryBackgroundId(sheetMeta, player)
+  const storyBg = storyBgId ? getStoryBackground(storyBgId) : findStoryBackgroundByDbName(player.background)
+  const storyHeartId = resolveStoryHeart(sheetMeta, player)
+  const storyHeart = storyHeartId ? getStoryHeart(storyHeartId) : null
 
   const raceData = CANONICAL_RACES[raceKey]
   const classData = CANONICAL_CLASSES[classKey]
-  const bgData = CANONICAL_BACKGROUNDS[bgKey]
-
   // Class features filtered to current level
   const classFeatures = classData?.features.filter((f) => f.level <= player.level) ?? []
 
@@ -231,10 +246,10 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
   const spellSlotsMax = player.spell_slots_max ?? {}
   const hasSpellSlots = Object.keys(spellSlotsMax).some((k) => (spellSlotsMax[k] ?? 0) > 0)
 
-  // ── Conditions ────────────────────────────────────────────────────────────
-  const conditions = player.conditions ?? []
+  const conditions = visibleConditions(player.conditions)
 
   return (
+    <TooltipProvider delayDuration={200}>
     <Card className="border-primary/20">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
@@ -265,7 +280,17 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <Heart className={cn("size-4", hpColor)} />
-              <span className="font-medium">HP</span>
+              <span className="font-medium">Vitality</span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="text-muted-foreground hover:text-primary" aria-label="What is Vitality?">
+                    <Info className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[220px] text-xs leading-relaxed">
+                  Your heroine&apos;s wellbeing. When it hits zero, the story turns dangerous—fate may ask for a dice moment to see what happens next.
+                </TooltipContent>
+              </Tooltip>
               {player.is_dying && (
                 <Badge variant="destructive" className="text-[9px] animate-pulse">Dying</Badge>
               )}
@@ -461,23 +486,18 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
           </CollapsibleSection>
         )}
 
-        {/* ── Background Feature ── */}
-        {bgData && (
-          <CollapsibleSection title={`Background: ${bgData.name}`}>
-            <div className="space-y-0.5">
-              <p className="text-xs font-medium text-foreground">{bgData.feature.name}</p>
-              <p className="text-[10px] text-muted-foreground leading-relaxed">{bgData.feature.description}</p>
-            </div>
-            {bgData.skillProficiencies.length > 0 && (
-              <div className="flex flex-wrap gap-1 pt-1">
-                {bgData.skillProficiencies.map((s) => (
-                  <Badge key={s} variant="secondary" className="text-[9px]">{s}</Badge>
-                ))}
-              </div>
-            )}
+        {storyBg && (
+          <CollapsibleSection title={`Past: ${storyBg.label}`}>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{storyBg.effect}</p>
+          </CollapsibleSection>
+        )}
+        {storyHeart && (
+          <CollapsibleSection title={`Heart: ${storyHeart.label}`}>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{storyHeart.effect}</p>
           </CollapsibleSection>
         )}
       </CardContent>
     </Card>
+    </TooltipProvider>
   )
 }

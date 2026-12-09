@@ -2,57 +2,101 @@
   "freeDailyTurns": 12,
   "turnPack": {
     "name": "Torchlight pack",
-    "turns": 40,
-    "priceUsd": 5,
-    "blurb": "Forty extra turns for the night the story will not stop. They never expire, and they are used only after today's or this month's included turns run out."
+    "turns": 35,
+    "priceUsd": 6,
+    "blurb": "A gentle glow for the chapter you cannot put down — banked turns that wait until your daily or monthly allowance is spent."
   },
   "plans": [
     {
       "id": "basic",
       "name": "Adventurer",
-      "priceUsd": 15,
-      "aiTurnsPerMonth": 400,
-      "blurb": "For the nights you do not want to stop",
+      "featured": false,
+      "priceUsd": 22,
+      "aiTurnsPerMonth": 200,
+      "sceneImagesPerMonth": 0,
+      "portraitsPerMonth": 0,
+      "savedAdventures": 3,
+      "characterSlots": 2,
+      "storyMemoryChars": 700,
+      "turnRolloverPercent": 0,
+      "priorityDm": false,
+      "premiumNarratorVoices": false,
+      "exclusiveArchetypes": false,
+      "portraitStyleCount": 1,
+      "blurb": "For moonlit chapters whenever the heart stirs",
       "perks": [
-        "400 AI turns / month",
-        "Spend them in one sitting or across the month",
-        "Solo and multiplayer games"
+        "200 AI story turns each month",
+        "3 saved adventures & 2 character slots",
+        "Standard story memory for your campaign"
       ]
     },
     {
       "id": "medium",
       "name": "Hero",
-      "priceUsd": 29,
-      "aiTurnsPerMonth": 900,
-      "blurb": "For campaigns with scene art",
+      "featured": true,
+      "priceUsd": 45,
+      "aiTurnsPerMonth": 450,
+      "sceneImagesPerMonth": 28,
+      "portraitsPerMonth": 4,
+      "savedAdventures": 8,
+      "characterSlots": 4,
+      "storyMemoryChars": 1400,
+      "turnRolloverPercent": 0,
+      "priorityDm": false,
+      "premiumNarratorVoices": false,
+      "exclusiveArchetypes": true,
+      "portraitStyleCount": 3,
+      "blurb": "Paint your romance in candlelight",
       "perks": [
-        "900 AI turns / month",
-        "Scene images (each uses 2 turns)",
-        "Everything in Adventurer"
+        "450 AI turns & 28 scene illustrations / month",
+        "4 portrait previews & exclusive archetypes",
+        "8 saved adventures, deeper story memory"
       ]
     },
     {
       "id": "advanced",
       "name": "Legend",
-      "priceUsd": 49,
-      "aiTurnsPerMonth": 1500,
-      "blurb": "For parties who want a voice",
+      "featured": false,
+      "priceUsd": 72,
+      "aiTurnsPerMonth": 720,
+      "sceneImagesPerMonth": 55,
+      "portraitsPerMonth": 10,
+      "savedAdventures": 16,
+      "characterSlots": 6,
+      "storyMemoryChars": 2200,
+      "turnRolloverPercent": 10,
+      "priorityDm": false,
+      "premiumNarratorVoices": true,
+      "exclusiveArchetypes": true,
+      "portraitStyleCount": 6,
+      "blurb": "Let the court hear your story aloud",
       "perks": [
-        "1,500 AI turns / month",
-        "Voice narration (each use spends 2 turns)",
-        "Everything in Hero"
+        "720 AI turns, 55 scenes & premium narrator voices",
+        "16 adventures, 10% unused turn rollover",
+        "6 character slots & richer story memory"
       ]
     },
     {
       "id": "max",
-      "name": "Demigod",
-      "priceUsd": 99,
-      "aiTurnsPerMonth": 3000,
-      "blurb": "The highest turn cap",
+      "name": "Sovereign",
+      "featured": false,
+      "priceUsd": 120,
+      "aiTurnsPerMonth": 1100,
+      "sceneImagesPerMonth": 90,
+      "portraitsPerMonth": 20,
+      "savedAdventures": 32,
+      "characterSlots": 10,
+      "storyMemoryChars": 4000,
+      "turnRolloverPercent": 25,
+      "priorityDm": true,
+      "premiumNarratorVoices": true,
+      "exclusiveArchetypes": true,
+      "portraitStyleCount": 12,
+      "blurb": "The realm bends to your rhythm",
       "perks": [
-        "3,000 AI turns / month",
-        "Scene images and voice narration",
-        "Everything in Legend"
+        "1,100 AI turns, 90 scenes, priority narration speed",
+        "25% turn rollover & 32 saved adventures",
+        "All portrait styles & every archetype"
       ]
     }
   ]

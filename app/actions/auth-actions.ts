@@ -6,7 +6,14 @@ import { z } from "zod"
 import { db } from "@/lib/db/index"
 import { gameSessions, players, aiAuditLog, user } from "@/lib/db/schema"
 import { getAuthSession, getAnonUserId, clearAnonCookies, isAdultAccount } from "@/lib/auth"
+import {
+  AUTH_SESSION_LOOKUP_TIMEOUT_MS,
+  type AdultGateStatus,
+  resolveAdultGateStatus,
+} from "@/lib/auth/adult-status"
 import { logger } from "@/lib/logger"
+import { headers } from "next/headers"
+import { auth } from "@/lib/auth-server"
 
 /**
  * Move games created as an anonymous guest onto the signed-in account.
@@ -75,13 +82,63 @@ export async function setDateOfBirth(dobIso: string): Promise<{ adult: boolean }
   return { adult: await isAdultAccount() }
 }
 
-/** Whether the current account is a server-verified adult (mature gate). */
-export async function getAdultStatus(): Promise<{ signedIn: boolean; adult: boolean; dobSet: boolean }> {
-  const session = await getAuthSession()
-  if (!session?.user?.id) return { signedIn: false, adult: false, dobSet: false }
-  const [row] = await db
-    .select({ dateOfBirth: user.dateOfBirth })
-    .from(user)
-    .where(eq(user.id, session.user.id))
-  return { signedIn: true, adult: await isAdultAccount(), dobSet: !!row?.dateOfBirth }
+async function getAuthSessionForAdultGate(): Promise<{
+  userId: string | null
+  error?: AdultGateStatus
+}> {
+  try {
+    const headerList = await headers()
+    const sessionResult = await Promise.race([
+      auth.api.getSession({ headers: headerList }).then((session) => ({ type: "session" as const, session })),
+      new Promise<{ type: "timeout" }>((resolve) => {
+        setTimeout(() => resolve({ type: "timeout" }), AUTH_SESSION_LOOKUP_TIMEOUT_MS)
+      }),
+    ])
+
+    if (sessionResult.type === "timeout") {
+      return {
+        userId: null,
+        error: {
+          kind: "error",
+          message: "Checking your account took too long. Try again.",
+        },
+      }
+    }
+
+    return { userId: sessionResult.session?.user?.id ?? null }
+  } catch (err) {
+    logger.error("adult_gate_session_failed", { err: String(err) })
+    return {
+      userId: null,
+      error: {
+        kind: "error",
+        message: "We could not verify your account. Try again.",
+      },
+    }
+  }
+}
+
+/** Whether the current account may enable mature mode (21+ attestation). */
+export async function getAdultStatus(): Promise<AdultGateStatus> {
+  try {
+    const sessionLookup = await getAuthSessionForAdultGate()
+    if (sessionLookup.error) return sessionLookup.error
+    if (!sessionLookup.userId) return { kind: "sign_in_required" }
+
+    const [row] = await db
+      .select({ dateOfBirth: user.dateOfBirth })
+      .from(user)
+      .where(eq(user.id, sessionLookup.userId))
+
+    return resolveAdultGateStatus({
+      userId: sessionLookup.userId,
+      dateOfBirth: row?.dateOfBirth ?? null,
+    })
+  } catch (err) {
+    logger.error("adult_gate_status_failed", { err: String(err) })
+    return {
+      kind: "error",
+      message: "We could not verify your account. Try again.",
+    }
+  }
 }

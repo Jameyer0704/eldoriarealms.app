@@ -3,6 +3,7 @@
 import { db } from "@/lib/db/index"
 import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
 import { getUserId, requireAuth, getAuthSession, isAdultAccount } from "@/lib/auth"
+import { assertCanCreateAdventure } from "@/lib/billing/entitlements"
 import { MATURE_AGE_REQUIRED, MATURE_SIGN_IN_REQUIRED } from "@/lib/ai/content-mode"
 import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
@@ -58,6 +59,7 @@ export async function createGameSession(
   const input = createSessionSchema.parse({ sessionName, isSinglePlayer, matureMode })
   const userId = await getUserId()
   if (input.matureMode) await assertMatureAllowed()
+  await assertCanCreateAdventure(userId)
 
   const sessionId = randomUUID()
   
@@ -85,6 +87,7 @@ export async function createGameWithEmptyPlayer(
   const input = createGameWithEmptyPlayerSchema.parse({ sessionName, isSinglePlayer, matureMode })
   const userId = await getUserId()
   if (input.matureMode) await assertMatureAllowed()
+  await assertCanCreateAdventure(userId)
 
   const sessionId = randomUUID()
 

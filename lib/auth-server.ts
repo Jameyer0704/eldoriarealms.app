@@ -7,6 +7,7 @@ import Stripe from "stripe"
 import { db } from "@/lib/db/index"
 import * as schema from "@/lib/db/schema"
 import { PLANS } from "@/lib/billing/plans"
+import { checkoutPlanId } from "@/lib/billing/plan-ids"
 import { stripePriceId } from "@/lib/billing/stripe-prices"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { handleBillingEvent } from "@/lib/billing/processor"
@@ -112,8 +113,12 @@ export const auth = betterAuth({
               // Only plans with a Price id for THIS key. A missing id used to
               // fall back to a live-mode price, which test mode rejects.
               plans: PLANS.flatMap((p) => {
-                const priceId = stripePriceId(p.id)
-                return priceId ? [{ name: p.id, priceId }] : []
+                const out: { name: string; priceId: string }[] = []
+                const monthly = stripePriceId(p.id, "month")
+                const annual = stripePriceId(p.id, "year")
+                if (monthly) out.push({ name: checkoutPlanId(p.id, "month"), priceId: monthly })
+                if (annual) out.push({ name: checkoutPlanId(p.id, "year"), priceId: annual })
+                return out
               }),
             },
             // Subscription create/update/cancel are synced by the plugin.

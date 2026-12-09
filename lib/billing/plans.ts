@@ -2,10 +2,18 @@
 // be overridden with env vars (no code change). Stripe Price ids are NOT in
 // this module — they live in lib/billing/stripe-prices.ts (server-only) so a
 // test-mode key is never paired with a baked-in live price id.
+//
+// Worst-case margin math: lib/billing/cost.ts (3× net after Stripe fees vs max
+// turns + images + portraits + summaries at catalog limits).
+// Annual list price = 10× monthly (~2 months free); quota still refills monthly.
+//
 // This module must stay importable from client components: no server-only imports.
 
 import catalog from "./catalog.json"
-import { allowanceStaysAboveCost } from "./cost"
+import { annualListPriceUsd, priceMeetsMargin, worstCaseMonthlyAiUsd } from "./cost"
+import type { TierLimitProfile } from "./tier-limits"
+import { tierIdFromSubscriptionPlan } from "./plan-ids"
+import { tierLimitsForCatalog } from "./tier-limits"
 
 export type TierId = "basic" | "medium" | "advanced" | "max"
 export type Tier = TierId | "free"
@@ -14,10 +22,14 @@ export interface Plan {
   id: TierId
   name: string
   priceUsd: number
-  /** AI quota units per calendar month. Every plan is capped so cost stays bounded. */
+  /** Billed yearly at ~2 months free (10× monthly). */
+  annualPriceUsd: number
+  featured: boolean
+  /** AI quota units per calendar month (same for monthly and annual billing). */
   aiTurnsPerMonth: number
   blurb: string
   perks: string[]
+  limits: TierLimitProfile
 }
 
 export interface TurnPack {
@@ -54,16 +66,25 @@ export const FREE_DAILY_AI_TURNS = envInt("FREE_DAILY_AI_TURNS", catalog.freeDai
 /** @deprecated Use FREE_DAILY_AI_TURNS. Kept so older imports keep compiling. */
 export const FREE_TIER_AI_TURNS = FREE_DAILY_AI_TURNS
 
+export const FEATURED_PLAN_ID: TierId =
+  (catalog.plans.find((p) => p.featured)?.id as TierId | undefined) ?? "medium"
+
 export const PLANS: Plan[] = catalog.plans.map((plan) => {
   const id = plan.id as TierId
   const env = PLAN_ENV[id]
+  const priceUsd = envNumber(env.usd, plan.priceUsd)
+  const limits = tierLimitsForCatalog(id)
+  const aiTurnsPerMonth = envInt(env.turns, plan.aiTurnsPerMonth)
   return {
     id,
     name: plan.name,
-    priceUsd: envNumber(env.usd, plan.priceUsd),
-    aiTurnsPerMonth: envInt(env.turns, plan.aiTurnsPerMonth),
+    priceUsd,
+    annualPriceUsd: annualListPriceUsd(priceUsd),
+    featured: !!plan.featured,
+    aiTurnsPerMonth,
     blurb: plan.blurb,
     perks: plan.perks,
+    limits: { ...limits, aiTurnsPerMonth },
   }
 })
 
@@ -75,44 +96,57 @@ export const TURN_PACK: TurnPack = {
 }
 
 for (const plan of PLANS) {
-  if (!allowanceStaysAboveCost(plan.priceUsd, plan.aiTurnsPerMonth)) {
+  const worst = {
+    aiTurnsPerMonth: plan.aiTurnsPerMonth,
+    sceneImagesPerMonth: plan.limits.sceneImagesPerMonth,
+    portraitsPerMonth: plan.limits.portraitsPerMonth,
+  }
+  if (!priceMeetsMargin(plan.priceUsd, worst)) {
     console.warn(
-      `[billing] ${plan.name} ($${plan.priceUsd} / ${plan.aiTurnsPerMonth} turns) is below the estimated xAI cost at full usage. Raise the price or lower the allowance before charging customers.`,
+      `[billing] ${plan.name} ($${plan.priceUsd} / ${plan.aiTurnsPerMonth} turns, ${plan.limits.sceneImagesPerMonth} images) is below the ${3}× worst-case AI floor. Raise price or lower caps.`,
     )
   }
 }
-if (!allowanceStaysAboveCost(TURN_PACK.priceUsd, TURN_PACK.turns)) {
-  console.warn(
-    `[billing] ${TURN_PACK.name} ($${TURN_PACK.priceUsd} / ${TURN_PACK.turns} turns) is below the estimated xAI cost.`,
-  )
+if (
+  !priceMeetsMargin(TURN_PACK.priceUsd, {
+    aiTurnsPerMonth: TURN_PACK.turns,
+    sceneImagesPerMonth: 0,
+    portraitsPerMonth: 0,
+  })
+) {
+  console.warn(`[billing] ${TURN_PACK.name} ($${TURN_PACK.priceUsd}) is below the worst-case AI floor.`)
 }
 
 export function getPlan(id: string): Plan | undefined {
-  return PLANS.find((p) => p.id === id)
+  const tier = tierIdFromSubscriptionPlan(id) ?? (id as TierId)
+  return PLANS.find((p) => p.id === tier)
 }
 
-// --- Tier-gated features (mirrors the perks lists above) ---------------------
+// --- Tier-gated features ------------------------------------------------------
 
-export type TierFeature = "mature" | "images" | "tts"
+export type TierFeature =
+  | "mature"
+  | "images"
+  | "tts"
+  | "premium_narrator"
+  | "exclusive_archetypes"
+  | "priority_dm"
 
 const TIER_RANK: Record<Tier, number> = { free: 0, basic: 1, medium: 2, advanced: 3, max: 4 }
 
 const FEATURE_MIN_TIER: Record<TierFeature, Tier> = {
-  // Mature narration is age-gated (attested 21+), not sold. Stripe's
-  // restricted-businesses list prohibits selling adult content, including
-  // AI-generated media made for sexual gratification. Images and voice are
-  // the paid features.
   mature: "free",
   images: "medium",
   tts: "advanced",
+  premium_narrator: "advanced",
+  exclusive_archetypes: "medium",
+  priority_dm: "max",
 }
 
-/** Whether a tier includes a gated feature (higher tiers inherit lower perks). */
 export function tierHasFeature(tier: Tier, feature: TierFeature): boolean {
   return TIER_RANK[tier] >= TIER_RANK[FEATURE_MIN_TIER[feature]]
 }
 
-/** Quota units included for a tier. Free is a daily allowance; paid is monthly. */
 export function aiTurnLimit(tier: Tier): number {
   if (tier === "free") return FREE_DAILY_AI_TURNS
   const plan = getPlan(tier)
@@ -120,25 +154,32 @@ export function aiTurnLimit(tier: Tier): number {
   return plan.aiTurnsPerMonth
 }
 
-/** Start of the current calendar month in UTC (paid quota window). */
 export function monthStartUtc(now: Date = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
 }
 
-/**
- * Pick the effective tier from subscription rows: highest-priced plan whose
- * status is active or trialing. Canceled and incomplete rows do not grant access.
- */
 export function resolveTier(rows: Array<{ plan: string; status: string }>): Tier {
   const active = rows.filter((r) => r.status === "active" || r.status === "trialing")
   let best: Tier = "free"
   let bestPrice = -1
   for (const row of active) {
-    const plan = getPlan(row.plan)
+    const tierId = tierIdFromSubscriptionPlan(row.plan)
+    const plan = tierId ? getPlan(tierId) : undefined
     if (plan && plan.priceUsd > bestPrice) {
       best = plan.id
       bestPrice = plan.priceUsd
     }
   }
   return best
+}
+
+/** For pricing UI / tests. */
+export function worstCaseAiUsdForTier(tierId: TierId): number {
+  const plan = getPlan(tierId)
+  if (!plan) return 0
+  return worstCaseMonthlyAiUsd({
+    aiTurnsPerMonth: plan.aiTurnsPerMonth,
+    sceneImagesPerMonth: plan.limits.sceneImagesPerMonth,
+    portraitsPerMonth: plan.limits.portraitsPerMonth,
+  })
 }
