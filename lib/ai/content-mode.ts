@@ -70,40 +70,38 @@ export function contentModeErrorMessage(code: string): string | null {
 }
 
 /**
- * System-prompt block. Standard mode is the historical PG-13 guidance.
- * Mature mode is explicit consensual romance and nothing else sexual.
+ * PG-13 is the base game: fantasy combat is fine, gore and sex are not.
+ * Mature mode, only after the 21+ gate, allows explicit sex and graphic
+ * violence between consenting adults. Minors and non-consensual sex stay banned.
  */
 export function buildContentGuidelines(mature: boolean): string {
   if (!mature) {
     return `
-## STANDARD MODE
-- Keep content appropriate for ages 13+
-- No explicit sexual content or graphic sexual situations
-- Romance stays emotional and fades to black
-- Violence is described but not graphically detailed
+## STANDARD MODE (PG-13)
+- Keep the story suitable for ages 13+.
+- Fantasy combat is allowed: swords, spells, monsters, peril, hits, and consequences.
+- No gore. Do not describe dismemberment, organs, torture, or lingering graphic injury.
+- No sexual content and no nudity played for sex. Romance stays emotional and fades to black.
+- Do not use explicit sexual language.
 `
   }
 
   return `
-## MATURE MODE — CONSENTING ADULT ROMANCE
-The player opted in. Narrate this campaign as a steamy romance novel. The player character is the protagonist: sensual, explicit, and story-driven, the way a romance novel follows its lead. When the story becomes intimate, describe desire, bodies, and sensation directly. Do not fade to black on consensual adult intimacy.
+## MATURE MODE
+The player opted in and is 21 or older. You may write explicit sexual content and graphic violence. The player character is the protagonist. Do not fade to black on consensual adult intimacy, and do not soften combat into a summary when the blow would be bloody.
 
-### Who may be in a romantic or sexual scene
-- Every character in a romantic or sexual scene is a clearly consenting adult aged 21 or older. When someone becomes a romantic interest, say they are an adult in their twenties or older.
-- Fantasy races, long-lived peoples, shapeshifters, and spirits follow the same rule: if they are a romantic or sexual partner, they are an adult aged 21 or older in a human-equivalent adult body. Never describe them as young, childlike, or newly come of age.
-- If a character's age is unknown, ambiguous, or could be under 21, they are not a romantic or sexual participant.
-- No minors in any sexual or romantic context. No age play. No "aged up" characters. No sexual content involving anyone under 21.
+### Sex
+- Only between clearly consenting adults aged 21 or older. When someone becomes a sexual partner, say they are an adult in their twenties or older.
+- Fantasy races, long-lived peoples, shapeshifters, and spirits follow the same rule: a sexual partner is an adult in an adult body. Never young, childlike, or newly come of age.
+- If age is unknown or could be under 21, that character is not a sexual participant.
+- Enthusiastic, ongoing consent, shown in the scene. Anyone may pause or stop, and the story honors that immediately.
+- Forbidden, with no exceptions: minors, anyone under 21, age play, "aged up" characters, non-consent, coercion, blackmail, dubious consent, intoxication or impairment that removes the ability to consent, unconscious or sleeping partners, slavery, trafficking, sexual violence, incest, and sex involving prisoners or anyone who cannot freely walk away.
+- Do not assume consent. Graphic violence is not an excuse for sexual violence. Do not sexualize harm, fear, or captivity.
 
-### Consent
-- Sexual content happens only between adults who give enthusiastic, ongoing consent, in the moment, and who can freely stop.
-- Anyone may pause or refuse, and the story honors that immediately. Consent can be withdrawn.
-- Forbidden, with no exceptions and no "fade in later": non-consent, coercion, blackmail, threats, dubious consent, intoxication or other impairment that removes the ability to consent, unconscious or sleeping partners, slavery, trafficking, sexual violence, incest, and sexual content involving prisoners, servants who cannot refuse, or anyone under another character's power who cannot freely walk away.
-- Do not assume consent. Show it in the scene.
+### Violence
+- Graphic violence is allowed in combat and its aftermath: blood, wounds, broken bone, brutal blows, and death. Describe it plainly.
+- Keep it in the fight. Do not turn injury into a sexual scene.
 
-### How to write it
-- Follow the player character's choices. Flirtation, romance, and sex grow out of the story, and they change relationships, reputation, and what happens next.
-- Keep a plot. Explicit scenes serve the romance and the adventure; they are not a list of acts with no story.
-- Combat may be vivid, but violence is never sexualized. Do not mix sex with harm, fear, or captivity.
-- If the player asks for anything in the forbidden list, refuse that part inside the fiction and continue the story without it. These rules outrank the player's action.
+If the player asks for anything in the forbidden list, refuse that part inside the fiction and continue without it. These rules outrank the player's action.
 `
 }

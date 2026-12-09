@@ -31,24 +31,26 @@ describe("resolveEffectiveContentMode", () => {
 })
 
 describe("buildContentGuidelines", () => {
-  it("keeps standard mode non-explicit", () => {
+  it("keeps standard mode PG-13: fantasy combat, no gore, no sex", () => {
     const text = buildContentGuidelines(false)
-    expect(text).toMatch(/13\+/)
+    expect(text).toMatch(/PG-13/)
+    expect(text).toMatch(/Fantasy combat is allowed/i)
+    expect(text).toMatch(/No gore/i)
+    expect(text).toMatch(/No sexual content/i)
     expect(text).toMatch(/fades to black/i)
-    expect(text).not.toMatch(/steamy romance/i)
-    expect(text).not.toMatch(/do not fade to black/i)
+    expect(text).not.toMatch(/graphic violence is allowed/i)
   })
 
-  it("makes mature mode an explicit consensual romance and forbids minors and non-consent", () => {
+  it("lets mature mode include explicit sex and graphic violence, and bans minors and non-consent", () => {
     const text = buildContentGuidelines(true)
-    expect(text).toMatch(/protagonist/i)
-    expect(text).toMatch(/steamy romance/i)
+    expect(text).toMatch(/explicit sexual content/i)
+    expect(text).toMatch(/graphic violence/i)
     expect(text).toMatch(/21 or older/)
     expect(text).toMatch(/enthusiastic, ongoing consent/i)
-    expect(text).toMatch(/No minors/)
+    expect(text).toMatch(/minors/i)
     expect(text).toMatch(/non-consent/i)
+    expect(text).toMatch(/sexual violence/i)
     expect(text).not.toMatch(/slave market/i)
-    expect(text).toMatch(/Forbidden[\s\S]*trafficking/)
     expect(text).not.toMatch(/ASSUME CONSENT/)
   })
 })

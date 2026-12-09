@@ -16,7 +16,15 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
 import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
-import { getModelForTier, getTextModelId, getUtilityModel, getUtilityModelId, textProviderOptions } from "@/lib/ai/provider"
+import {
+  getTextModelId,
+  getUtilityModel,
+  getUtilityModelId,
+  resolveMatureFallbackRoute,
+  resolveNarrationRoute,
+  textProviderOptions,
+  type NarrationRoute,
+} from "@/lib/ai/provider"
 import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import type { Tier } from "@/lib/billing/plans"
@@ -232,7 +240,7 @@ async function callDungeonMasterAI(
   player_id: string,
   action: string,
   nsfwMode = false,
-  tier: Tier = "free",
+  _tier: Tier = "free",
   onDelta?: (text: string) => void,
 ): Promise<DMCallResult> {
   // One round trip for the context the prompt needs. These used to run one
@@ -430,9 +438,10 @@ Rules:
 
 `
 
-  // One current xAI model for every tier (XAI_MODEL). Mature mode changes
-  // the prompt and skips the nsfw=decline guideline; it does not switch models.
-  const { model, modelName } = getModelForTier(tier, nsfwMode)
+  // PG-13 stays on xAI with nsfw=decline. Mature uses OpenRouter when keyed,
+  // otherwise xAI without that decline guideline.
+  let route: NarrationRoute = resolveNarrationRoute(nsfwMode)
+  let usedMatureFallback = false
 
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
   const userPrompt = `Player ${sanitizeField(player.character_name) || "Unnamed"} (Level ${player.level} ${player.character_race} ${player.character_class}) takes action:
@@ -452,12 +461,12 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       const result = streamText({
-        model,
+        model: route.model,
         system: systemPrompt,
         prompt: userPrompt,
         maxOutputTokens: 600,
         abortSignal: AbortSignal.timeout(25000),
-        providerOptions: textProviderOptions(modelName),
+        providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
       })
       const visible = createVisibleNarrationFilter()
       let streamed = ""
@@ -478,7 +487,7 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
       const usage = await result.usage
       return {
         text,
-        modelName,
+        modelName: route.modelName,
         promptTokens: usage?.inputTokens,
         completionTokens: usage?.outputTokens,
       }
@@ -488,6 +497,12 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
       if (streamedToClient) {
         logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
         throw new Error("DM_UNAVAILABLE")
+      }
+      if (route.provider === "openrouter" && !usedMatureFallback) {
+        usedMatureFallback = true
+        route = resolveMatureFallbackRoute()
+        logger.warn("dm_mature_fallback", { sessionId: session_id, model: route.modelName, err: msg.slice(0, 140) })
+        continue
       }
       const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
       if (transient && attempt < maxAttempts) {
