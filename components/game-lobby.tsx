@@ -177,7 +177,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
           </h1>
           <div className="divider-ornate w-36 sm:w-64 my-3 sm:my-4 reveal reveal-3" />
           <p className="max-w-sm sm:max-w-md text-[15px] sm:text-base text-foreground/80 italic font-sans leading-relaxed reveal reveal-3 px-1">
-            A living romance-and-fantasy novel where you are the heroine. Every choice turns the page.
+            A living romance-and-fantasy novel where you are the hero. Every choice turns the page.
           </p>
         </div>
       </div>

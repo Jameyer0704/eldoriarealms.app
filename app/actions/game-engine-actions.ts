@@ -28,15 +28,23 @@ import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/
 import { AI_NOT_CONFIGURED, buildContentGuidelines, resolveEffectiveContentMode } from "@/lib/ai/content-mode"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import type { Tier } from "@/lib/billing/plans"
+import { encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
+import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
 import {
+  buildRomancePreferenceGuidance,
   characterMetaFromConditions,
   formatAppearanceForPrompt,
   formatCharacterIdentityForPrompt,
   visibleConditions,
 } from "@/lib/game/character-meta"
+import {
+  backgroundSkillBonuses,
+  buildStoryBackgroundGuidance,
+  buildStoryHeartGuidance,
+} from "@/lib/game/story-picks"
 
 function getClassFeaturesSummary(character_class: string, level: number, chaMod?: number): string {
   const chaBonus = chaMod ?? 0
@@ -307,6 +315,11 @@ async function callDungeonMasterAI(
   const chaMod = Math.floor((player.charisma - 10) / 2)
 
   const nsfwGuidelines = buildContentGuidelines(nsfwMode)
+  const activeMetaForPrompt = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  const romanceGuidance = buildRomancePreferenceGuidance(activeMetaForPrompt, nsfwMode)
+  const storyBgGuidance = buildStoryBackgroundGuidance(activeMetaForPrompt, player)
+  const storyHeartGuidance = buildStoryHeartGuidance(activeMetaForPrompt, player)
+  const bgSkillBonuses = backgroundSkillBonuses(activeMetaForPrompt, player)
 
   const profBonus = calcProficiencyBonus(player.level)
 
@@ -323,8 +336,16 @@ async function callDungeonMasterAI(
   const skillBlock = Object.entries(SKILL_ABILITY_MAP)
     .map(([skill, abilMod]) => {
       const isProficient = proficientSkills.includes(skill)
-      const total = abilMod + (isProficient ? profBonus : 0)
-      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${isProficient ? " (prof)" : ""}`
+      const bgBonus = bgSkillBonuses[skill] ?? 0
+      const total = abilMod + (isProficient ? profBonus : 0) + bgBonus
+      const tags = [
+        isProficient ? "prof" : null,
+        bgBonus ? `bg +${bgBonus}` : null,
+        skill === "Persuasion" && bgSkillBonuses.Persuasion ? "charm" : null,
+      ]
+        .filter(Boolean)
+        .join(", ")
+      return `  ${skill}: ${total >= 0 ? "+" : ""}${total}${tags ? ` (${tags})` : ""}`
     })
     .join("\n")
 
@@ -345,6 +366,9 @@ async function callDungeonMasterAI(
   const systemPrompt = `You are a masterful, creative Dungeon Master running an immersive D&D 5th Edition campaign in the world of Eldoria. You weave vivid, reactive stories that honor true D&D rules.
 
 ${nsfwGuidelines}
+${romanceGuidance}
+${storyBgGuidance}
+${storyHeartGuidance}
 
 ## WORLD OF ELDORIA
 Places: ${worldLocations}. Name a place when the player travels; do not recap the whole map.
@@ -394,11 +418,21 @@ ${getClassFeaturesSummary(player.character_class || "Fighter", player.level)}
 - Death Saving Throws: 3 successes = stabilize, 3 failures = death
 - Conditions: Blinded, Charmed, Deafened, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious
 
-### NARRATIVE STRUCTURE
-- **Scene descriptions**: Rich, sensory detail with atmosphere
-- **NPC dialogue**: Quotation marks, distinct personality, named NPCs
-- **Combat rounds**: Cinematic, blow-by-blow
-- Use **bold** for key names, *italics* for atmosphere
+### NARRATIVE STRUCTURE (romantasy mobile — keep it tight)
+- **Length**: 60–120 words per response when NOT requesting a dice roll. Short punchy paragraphs (2–4 sentences each). No walls of text.
+- **Scene**: Sensory hook + emotion; name NPCs with **bold**
+- **NPC dialogue**: Brief quotes, distinct voice
+- **Combat**: Fast, vivid beats — still honor rules via rolls
+- Use *italics* for atmosphere sparingly
+
+### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
+End every non-roll response with exactly this block (it is hidden from the player UI):
+[CHOICES]
+1. Short tap-friendly action (max 9 words)
+2. Second option
+3. Optional third
+4. Optional fourth
+Provide 2–4 numbered choices. Never include [CHOICES] on a roll-only response.
 
 ### ITEMS
 When the player gains an item, emit [ITEM_GAINED: Name, type:weapon|armor|potion|misc, value:n] with a normal D&D item name. Buying also emits [GOLD_LOST: n]. Selling emits [GOLD_GAINED: n].
@@ -484,7 +518,7 @@ ${isTrustedDiceResult ? "The player has completed their roll. Use this EXACT res
         model: route.model,
         system: systemPrompt,
         prompt: userPrompt,
-        maxOutputTokens: 600,
+        maxOutputTokens: 280,
         abortSignal: AbortSignal.timeout(25000),
         providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
       })
@@ -815,8 +849,14 @@ async function processPlayerAction(
     model_name: dmResult.modelName,
   })
 
-  // Add narration event with tags stripped so players never see [..] tokens
-  await addGameEvent(session_id, "narration", parsed.narration, player.id)
+  // Add narration event with tags stripped; choice chips persisted in a suffix
+  const narrationChoices = splitChoicesFromDmText(parsed.narration)
+  await addGameEvent(
+    session_id,
+    "narration",
+    encodeNarrationMessage(narrationChoices.narration, narrationChoices.choices),
+    player.id,
+  )
   opts.onNarrationReady?.()
 
   // ── Apply parsed state changes ──────────────────────────────────────────
@@ -1254,13 +1294,22 @@ ${firstPlayer.character_name}, your journey begins here. A cloaked figure at the
 
 *What do you do?*`
 
+  const loveHint =
+    openingMeta?.loveInterest === "men"
+      ? " When romance or flirtation appears, lean toward a consenting adult man (21+) the protagonist might connect with."
+      : openingMeta?.loveInterest === "women"
+        ? " When romance or flirtation appears, lean toward a consenting adult woman (21+) the protagonist might connect with."
+        : openingMeta
+          ? " Romance or flirtation may appear with any consenting adult (21+) the story earns—follow chemistry."
+          : ""
+
   const openingAction = mature
     ? `BEGIN THE ADVENTURE as the opening chapter of a steamy romance novel. I am ${playerIntro}.
 
-Set the scene in Rivervale. I am the protagonist. Introduce one clearly consenting adult, aged 21 or older, whose interest in me can grow into a romance, and give me a real choice. Do not include anyone under 21, and do not include non-consent.`
+Set the scene in Rivervale. I am the protagonist. Introduce one clearly consenting adult, aged 21 or older, whose interest in me can grow into a romance, and give me a real choice.${loveHint} Do not include anyone under 21, and do not include non-consent.`
     : `BEGIN THE ADVENTURE! I am ${playerIntro}.
 
-Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices. Make it memorable and exciting!`
+Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale, introduce the setting with rich atmosphere, present an intriguing hook or quest, and give me my first meaningful choices.${loveHint} Make it memorable and exciting!`
 
   let narration: string
   let aiUnconfigured = false
@@ -1285,7 +1334,12 @@ Start our epic D&D campaign in the world of Eldoria! Set the scene in Rivervale,
 
   // Strip any mechanical tags from the opening narration before display
   const parsed = parseDMResponse(narration)
-  await addGameEvent(session_id, "narration", parsed.narration)
+  const openingChoices = splitChoicesFromDmText(parsed.narration)
+  await addGameEvent(
+    session_id,
+    "narration",
+    encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+  )
   if (aiUnconfigured) {
     await addGameEvent(
       session_id,
@@ -1353,8 +1407,7 @@ export async function resolvePendingRoll(
     dc,
   }
 
-  const rollMessage = `**${request.purpose}**: Rolled ${request.dice}${request.modifier ? ` + ${request.modifier}` : ""} = **${total}**${dc ? ` (DC ${dc}) - ${success ? "SUCCESS" : "FAIL"}` : ""}
-Results: [${results.join(", ")}]`
+  const rollMessage = formatPlainDiceSummary(rollData)
 
   await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
 

@@ -60,7 +60,7 @@ export function SceneImage({
   }, [isGenerating, narration, location, characterClass, characterLook])
 
   useEffect(() => {
-    if (autoGenerate && !hasTriggered && narration.length > 100) {
+    if (autoGenerate && !hasTriggered && narration.length > 60) {
       setHasTriggered(true)
       generateImage()
     }

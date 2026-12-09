@@ -1,11 +1,47 @@
+import type { StoryBackgroundId, StoryHeart } from "@/lib/game/story-picks"
+
 export const CHARACTER_META_PREFIX = "__char_meta:"
 
+export type CharacterGender = "woman" | "man" | "nonbinary"
+export type LoveInterestPreference = "women" | "men" | "anyone"
+
 export interface CharacterMeta {
+  gender: CharacterGender
   pronouns: string
   hair: string
   eyes: string
+  skinTone?: string
   style: string
+  palette?: string
   archetypeTitle: string
+  loveInterest?: LoveInterestPreference
+  storyBackground?: StoryBackgroundId
+  storyHeart?: StoryHeart
+}
+
+export function defaultPronounsForGender(gender: CharacterGender): string {
+  switch (gender) {
+    case "man":
+      return "he/him"
+    case "nonbinary":
+      return "they/them"
+    case "woman":
+    default:
+      return "she/her"
+  }
+}
+
+export function genderDisplayLabel(gender: CharacterGender | undefined): string {
+  switch (gender) {
+    case "man":
+      return "man"
+    case "nonbinary":
+      return "nonbinary person"
+    case "woman":
+      return "woman"
+    default:
+      return "adventurer"
+  }
 }
 
 export function encodeCharacterMeta(conditions: string[] | undefined, meta: CharacterMeta): string[] {
@@ -18,7 +54,21 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
   const raw = conditions.find((entry) => entry.startsWith(CHARACTER_META_PREFIX))
   if (!raw) return null
   try {
-    return JSON.parse(raw.slice(CHARACTER_META_PREFIX.length)) as CharacterMeta
+    const parsed = JSON.parse(raw.slice(CHARACTER_META_PREFIX.length)) as Partial<CharacterMeta>
+    if (!parsed.pronouns || !parsed.hair || !parsed.eyes || !parsed.style) return null
+    return {
+      gender: parsed.gender ?? "woman",
+      pronouns: parsed.pronouns,
+      hair: parsed.hair,
+      eyes: parsed.eyes,
+      skinTone: parsed.skinTone,
+      style: parsed.style,
+      palette: parsed.palette,
+      archetypeTitle: parsed.archetypeTitle ?? "",
+      loveInterest: parsed.loveInterest ?? "anyone",
+      storyBackground: parsed.storyBackground,
+      storyHeart: parsed.storyHeart,
+    }
   } catch {
     return null
   }
@@ -29,7 +79,45 @@ export function visibleConditions(conditions: string[] | undefined): string[] {
 }
 
 export function formatAppearanceForPrompt(meta: CharacterMeta): string {
-  return `${meta.hair} hair, ${meta.eyes} eyes, ${meta.style.toLowerCase()} outfit vibe`
+  const skin = meta.skinTone ? `${meta.skinTone} skin, ` : ""
+  const palette = meta.palette ? `${meta.palette} palette, ` : ""
+  const genderLine = meta.gender ? `${genderDisplayLabel(meta.gender)}, ` : ""
+  return `${genderLine}${skin}${meta.hair} hair, ${meta.eyes} eyes, ${palette}${meta.style.toLowerCase()} outfit vibe`
+}
+
+export function formatGenderForPortrait(meta: CharacterMeta): string {
+  switch (meta.gender) {
+    case "man":
+      return "adult fantasy romance hero portrait, man clearly 21+"
+    case "nonbinary":
+      return "adult fantasy romance protagonist portrait, nonbinary person clearly 21+"
+    case "woman":
+    default:
+      return "adult fantasy romance heroine portrait, woman clearly 21+"
+  }
+}
+
+/** DM guidance for PG-13 flirtation and mature romance arcs. */
+export function buildRomancePreferenceGuidance(meta: CharacterMeta | null, mature: boolean): string {
+  if (!meta) return ""
+  const pref = meta.loveInterest ?? "anyone"
+  const prefLine =
+    pref === "men"
+      ? "When introducing romantic or flirtatious NPCs (consenting adults 21+), lean toward men the protagonist might connect with."
+      : pref === "women"
+        ? "When introducing romantic or flirtatious NPCs (consenting adults 21+), lean toward women the protagonist might connect with."
+        : "When introducing romantic or flirtatious NPCs (consenting adults 21+), any gender is welcome—follow chemistry and the story."
+
+  const tone = mature
+    ? "In mature mode, explicit intimacy is allowed only with consenting adults 21+."
+    : "In standard mode, keep romance PG-13: chemistry, tension, and emotion—no explicit sex or nudity."
+
+  return `
+### PROTAGONIST IDENTITY & ROMANCE
+- The active player is a ${genderDisplayLabel(meta.gender)}; use pronouns **${meta.pronouns}** in narration and NPC address.
+- ${prefLine}
+- ${tone}
+`
 }
 
 export function formatCharacterIdentityForPrompt(
@@ -38,8 +126,10 @@ export function formatCharacterIdentityForPrompt(
   archetypeLine?: string,
 ): string {
   const parts = [name]
-  if (meta?.pronouns) parts.push(`(${meta.pronouns})`)
-  if (meta) parts.push(formatAppearanceForPrompt(meta))
+  if (meta) {
+    parts.push(`(${meta.pronouns}, ${genderDisplayLabel(meta.gender)})`)
+    parts.push(formatAppearanceForPrompt(meta))
+  }
   if (archetypeLine) parts.push(archetypeLine)
   return parts.join(", ")
 }
