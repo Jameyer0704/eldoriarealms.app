@@ -26,6 +26,8 @@ export interface AgeVerificationModalProps {
   onConfirm: () => void
 }
 
+const ADULT_VERIFIED_KEY = "eldoria_adult_verified"
+
 type ViewState =
   | { phase: "loading" }
   | ({ phase: "ready" } & AdultGateStatus)
@@ -57,18 +59,40 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const confirmVerified = useCallback(() => {
+    try {
+      window.localStorage.setItem(ADULT_VERIFIED_KEY, "1")
+    } catch {}
+    onConfirm()
+    onOpenChange(false)
+  }, [onConfirm, onOpenChange])
+
   const loadStatus = useCallback(async () => {
     setView({ phase: "loading" })
     setError(null)
     const result = await fetchAdultStatusWithTimeout()
+    if (result.kind === "verified_adult") {
+      // One-time check: a verified account never sees this dialog again.
+      confirmVerified()
+      return
+    }
     setView({ phase: "ready", ...result })
-  }, [])
+  }, [confirmVerified])
 
   useEffect(() => {
     if (!open) return
     setDob("")
+    let cached = false
+    try {
+      cached = window.localStorage.getItem(ADULT_VERIFIED_KEY) === "1"
+    } catch {}
+    if (cached) {
+      // Server still enforces the age gate on every mature request.
+      confirmVerified()
+      return
+    }
     void loadStatus()
-  }, [open, loadStatus])
+  }, [open, loadStatus, confirmVerified])
 
   const gate = view.phase === "ready" ? view : null
 
@@ -98,7 +122,7 @@ export function AgeVerificationModal({ open, onOpenChange, onConfirm }: AgeVerif
         setError("Mature mode stays off. Your date of birth on file is under 18.")
         return
       }
-      if (adult) onConfirm()
+      if (adult) confirmVerified()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save your date of birth")
     } finally {
