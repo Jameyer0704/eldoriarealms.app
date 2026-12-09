@@ -11,12 +11,22 @@
  * a stricter "decline" switch, not an allow switch. See README.
  */
 
+import { createOpenAI } from "@ai-sdk/openai"
 import { createXai } from "@ai-sdk/xai"
 import type { LanguageModel } from "ai"
 import { AI_NOT_CONFIGURED } from "@/lib/ai/content-mode"
 
 export const DEFAULT_TEXT_MODEL = "grok-4.20-0309-non-reasoning"
 export const DEFAULT_IMAGE_MODEL = "grok-imagine-image"
+
+/**
+ * Live OpenRouter catalog on 2026-12-09 had no `:free` Venice/Dolphin model.
+ * Venice Uncensored is the cheapest listed uncensored roleplay model.
+ * Mistral Nemo is the cheap paid fallback ($0.029 / $0.030 per 1M tokens).
+ */
+export const DEFAULT_MATURE_MODEL = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+export const DEFAULT_MATURE_FALLBACK_MODEL = "mistralai/mistral-nemo"
+export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 export const hasXAIServices = () => !!process.env.XAI_API_KEY
 export const hasXAIChatKey = () => !!process.env.integration_XAI_API_KEY
@@ -39,6 +49,18 @@ export function getImageModelId(): string {
   const configured = process.env.XAI_IMAGE_MODEL?.trim()
   return configured || DEFAULT_IMAGE_MODEL
 }
+
+export function getMatureModelId(): string {
+  const configured = process.env.MATURE_MODEL?.trim()
+  return configured || DEFAULT_MATURE_MODEL
+}
+
+export function getMatureFallbackModelId(): string {
+  const configured = process.env.MATURE_FALLBACK_MODEL?.trim()
+  return configured || DEFAULT_MATURE_FALLBACK_MODEL
+}
+
+export const hasOpenRouter = () => !!process.env.OPENROUTER_API_KEY?.trim()
 
 export function assertAiConfigured(): void {
   if (!process.env.XAI_API_KEY) {
@@ -94,17 +116,76 @@ export const getModel = (_preferXAI = false) => createChatModel(getTextModelId()
 
 export const getMatureModel = () => createChatModel(getTextModelId(), false)
 
+export type NarrationProvider = "xai" | "openrouter"
+
+export interface NarrationRoute {
+  model: LanguageModel
+  modelName: string
+  provider: NarrationProvider
+  /** xAI only. Mature OpenRouter calls, and the xAI fallback, leave this off. */
+  declineNsfw: boolean
+}
+
+function openRouterModel(modelId: string): LanguageModel {
+  const key = process.env.OPENROUTER_API_KEY?.trim()
+  if (!key) throw new Error(AI_NOT_CONFIGURED)
+  const openrouter = createOpenAI({
+    apiKey: key,
+    baseURL: OPENROUTER_BASE_URL,
+    headers: {
+      "HTTP-Referer": process.env.BETTER_AUTH_URL || "http://localhost:3000",
+      "X-Title": "Eldoria",
+    },
+  })
+  return openrouter.chat(modelId)
+}
+
+/**
+ * PG-13 turns stay on xAI and send nsfw=decline.
+ * Mature turns use OpenRouter when OPENROUTER_API_KEY is set.
+ * Without that key, mature turns stay on xAI but do not send the decline guideline.
+ */
+export function resolveNarrationRoute(mature: boolean): NarrationRoute {
+  if (mature && hasOpenRouter()) {
+    const modelName = getMatureModelId()
+    return {
+      model: openRouterModel(modelName),
+      modelName,
+      provider: "openrouter",
+      declineNsfw: false,
+    }
+  }
+  if (!process.env.XAI_API_KEY) throw new Error(AI_NOT_CONFIGURED)
+  const modelName = getTextModelId()
+  return {
+    model: createChatModel(modelName, !mature),
+    modelName,
+    provider: "xai",
+    declineNsfw: !mature,
+  }
+}
+
+/** Second OpenRouter model if the primary mature model fails before any tokens. */
+export function resolveMatureFallbackRoute(): NarrationRoute {
+  const modelName = getMatureFallbackModelId()
+  return {
+    model: openRouterModel(modelName),
+    modelName,
+    provider: "openrouter",
+    declineNsfw: false,
+  }
+}
+
 /**
  * One current text model for every tier. Cost is controlled by the monthly
- * turn quota, not by retired model slugs. Mature mode uses the same model
- * and simply does not send the nsfw=decline guideline.
+ * turn quota, not by retired model slugs. Images and summaries stay on xAI.
  */
 export function getModelForTier(
   _tier: "free" | "basic" | "medium" | "advanced" | "max",
   mature: boolean,
 ): { model: LanguageModel; modelName: string } {
-  const modelName = getTextModelId()
-  return { model: createChatModel(modelName, !mature), modelName }
+  const route = resolveNarrationRoute(mature)
+  return { model: route.model, modelName: route.modelName }
 }
 
 export const getUtilityModel = () => createChatModel(getUtilityModelId(), false)
