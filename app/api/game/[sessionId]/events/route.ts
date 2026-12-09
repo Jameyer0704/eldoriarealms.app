@@ -8,6 +8,8 @@ import { logger } from "@/lib/logger"
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 export const maxDuration = 60
+/** Close cleanly before the platform kills the function at 60s so clients reconnect. */
+const SSE_STREAM_LIFETIME_MS = 50_000
 
 /**
  * Server-Sent Events endpoint for real-time game updates
@@ -49,6 +51,7 @@ export async function GET(
   const encoder = new TextEncoder()
   let intervalId: NodeJS.Timeout
   let pingInterval: NodeJS.Timeout
+  let rotateTimeout: NodeJS.Timeout
   // Cursor by event timestamp (event ids are UUIDs, not sequential)
   let lastTimestamp = resumeFrom
   // Only emit a sync frame when the session/player snapshot actually changes,
@@ -63,6 +66,7 @@ export async function GET(
         closed = true
         clearInterval(intervalId)
         clearInterval(pingInterval)
+        if (rotateTimeout) clearTimeout(rotateTimeout)
         try {
           controller.close()
         } catch {
@@ -167,12 +171,22 @@ export async function GET(
         })
       }, 30000)
 
+      rotateTimeout = setTimeout(() => {
+        enqueue({
+          type: "reconnect",
+          data: { reason: "rotation" },
+          timestamp: Date.now(),
+        })
+        stop()
+      }, SSE_STREAM_LIFETIME_MS)
+
       // Cleanup on close
       request.signal.addEventListener("abort", stop)
     },
     cancel() {
       if (intervalId) clearInterval(intervalId)
       if (pingInterval) clearInterval(pingInterval)
+      if (rotateTimeout) clearTimeout(rotateTimeout)
     },
   })
 

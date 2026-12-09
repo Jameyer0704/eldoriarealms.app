@@ -7,7 +7,7 @@ import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
-import { eq, and, desc, sql as sqlOp } from "drizzle-orm"
+import { eq, and, desc, lt, or, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -48,6 +48,13 @@ import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-mem
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { ELDORIA_CENTRAL_MYSTERY } from "@/lib/world/eldoria-bible"
+import {
+  STORY_INIT_LEGACY_PREP_MESSAGE,
+  STORY_INIT_LOCK_MESSAGE,
+  STORY_INIT_LOCK_TTL_MS,
+  isStoryInitLockFresh,
+  isStoryInitLockMessage,
+} from "@/lib/game/story-init-lock"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -1172,12 +1179,70 @@ async function deleteEmptyNarrationEvents(session_id: string): Promise<void> {
   }
 }
 
-async function waitForOpeningNarration(session_id: string, attempts = 40): Promise<void> {
+async function clearStaleStoryInitLocks(session_id: string): Promise<void> {
+  const cutoff = new Date(Date.now() - STORY_INIT_LOCK_TTL_MS)
+  await db
+    .delete(gameEvents)
+    .where(
+      and(
+        eq(gameEvents.session_id, session_id),
+        eq(gameEvents.event_type, "system"),
+        or(
+          eq(gameEvents.message, STORY_INIT_LOCK_MESSAGE),
+          eq(gameEvents.message, STORY_INIT_LEGACY_PREP_MESSAGE),
+        ),
+        lt(gameEvents.created_at, cutoff),
+      ),
+    )
+}
+
+async function clearAllStoryInitLocks(session_id: string): Promise<void> {
+  await db
+    .delete(gameEvents)
+    .where(
+      and(
+        eq(gameEvents.session_id, session_id),
+        eq(gameEvents.event_type, "system"),
+        or(
+          eq(gameEvents.message, STORY_INIT_LOCK_MESSAGE),
+          eq(gameEvents.message, STORY_INIT_LEGACY_PREP_MESSAGE),
+        ),
+      ),
+    )
+}
+
+async function waitForOpeningNarration(
+  session_id: string,
+  attempts = Math.ceil(STORY_INIT_LOCK_TTL_MS / 500) + 8,
+): Promise<void> {
   for (let i = 0; i < attempts; i++) {
-    const [row] = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
+    const [row] = await db
+      .select({ id: gameEvents.id, message: gameEvents.message })
+      .from(gameEvents)
       .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
       .limit(1)
     if (row && storedNarrationHasContent(row.message)) return
+
+    const [lock] = await db
+      .select({ id: gameEvents.id, message: gameEvents.message, created_at: gameEvents.created_at })
+      .from(gameEvents)
+      .where(
+        and(
+          eq(gameEvents.session_id, session_id),
+          eq(gameEvents.event_type, "system"),
+          or(
+            eq(gameEvents.message, STORY_INIT_LOCK_MESSAGE),
+            eq(gameEvents.message, STORY_INIT_LEGACY_PREP_MESSAGE),
+          ),
+        ),
+      )
+      .orderBy(desc(gameEvents.created_at))
+      .limit(1)
+    if (lock && isStoryInitLockMessage(lock.message) && !isStoryInitLockFresh(lock.created_at)) {
+      await db.delete(gameEvents).where(eq(gameEvents.id, lock.id))
+      throw new Error("STORY_INIT_STALE_LOCK_CLEARED")
+    }
+
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
   throw new Error(STORY_INIT_FAILED)
@@ -1213,10 +1278,14 @@ async function persistStoryMemoryAfterTurn(
   }
 }
 
-async function ensureGameStoryInitialized(session_id: string): Promise<void> {
-  const lockEventId = `story-init-${session_id}`
+async function ensureGameStoryInitialized(session_id: string, initAttempt = 0): Promise<void> {
+  const MAX_INIT_ATTEMPTS = 3
 
-  const [existingNarration] = await db.select({ id: gameEvents.id, message: gameEvents.message }).from(gameEvents)
+  await clearStaleStoryInitLocks(session_id)
+
+  const [existingNarration] = await db
+    .select({ id: gameEvents.id, message: gameEvents.message })
+    .from(gameEvents)
     .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
   if (existingNarration) {
@@ -1224,16 +1293,68 @@ async function ensureGameStoryInitialized(session_id: string): Promise<void> {
     await db.delete(gameEvents).where(eq(gameEvents.id, existingNarration.id))
   }
 
+  const [activeLock] = await db
+    .select({ id: gameEvents.id, created_at: gameEvents.created_at, message: gameEvents.message })
+    .from(gameEvents)
+    .where(
+      and(
+        eq(gameEvents.session_id, session_id),
+        eq(gameEvents.event_type, "system"),
+        or(
+          eq(gameEvents.message, STORY_INIT_LOCK_MESSAGE),
+          eq(gameEvents.message, STORY_INIT_LEGACY_PREP_MESSAGE),
+        ),
+      ),
+    )
+    .orderBy(desc(gameEvents.created_at))
+    .limit(1)
+
+  if (
+    activeLock &&
+    isStoryInitLockMessage(activeLock.message) &&
+    isStoryInitLockFresh(activeLock.created_at)
+  ) {
+    try {
+      await waitForOpeningNarration(session_id)
+      return
+    } catch (err) {
+      if (err instanceof Error && err.message === "STORY_INIT_STALE_LOCK_CLEARED") {
+        if (initAttempt < MAX_INIT_ATTEMPTS) {
+          return ensureGameStoryInitialized(session_id, initAttempt + 1)
+        }
+      }
+      throw err
+    }
+  }
+  if (activeLock && isStoryInitLockMessage(activeLock.message)) {
+    await db.delete(gameEvents).where(eq(gameEvents.id, activeLock.id))
+  }
+
+  const lockId = randomUUID()
+  let lockHeld = false
   try {
     await db.insert(gameEvents).values({
-      id: lockEventId,
+      id: lockId,
       session_id,
       event_type: "system",
-      message: "The Dungeon Master prepares your opening…",
+      message: STORY_INIT_LOCK_MESSAGE,
     })
-  } catch {
-    await waitForOpeningNarration(session_id)
-    return
+    lockHeld = true
+  } catch (err) {
+    logger.warn("story_init_lock_contention", { sessionId: session_id, err: String(err) })
+    try {
+      await waitForOpeningNarration(session_id)
+      return
+    } catch (waitErr) {
+      if (
+        waitErr instanceof Error &&
+        waitErr.message === "STORY_INIT_STALE_LOCK_CLEARED" &&
+        initAttempt < MAX_INIT_ATTEMPTS
+      ) {
+        return ensureGameStoryInitialized(session_id, initAttempt + 1)
+      }
+      throw waitErr
+    }
   }
 
   try {
@@ -1418,10 +1539,16 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     await deleteEmptyNarrationEvents(session_id)
     const msg = err instanceof Error ? err.message : String(err)
     if (msg === STORY_INIT_FAILED || msg === AI_NOT_CONFIGURED) throw err
+    if (msg === "STORY_INIT_STALE_LOCK_CLEARED" && initAttempt < MAX_INIT_ATTEMPTS) {
+      return ensureGameStoryInitialized(session_id, initAttempt + 1)
+    }
     logger.error("story_init_failed", { sessionId: session_id, err: msg })
     throw new Error(STORY_INIT_FAILED)
   } finally {
-    await db.delete(gameEvents).where(eq(gameEvents.id, lockEventId))
+    if (lockHeld) {
+      await db.delete(gameEvents).where(eq(gameEvents.id, lockId)).catch(() => {})
+    }
+    await clearAllStoryInitLocks(session_id)
   }
 }
 
