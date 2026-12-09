@@ -152,39 +152,39 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const myFinishedGames = sessions.filter(s => s.status === "finished")
 
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground overflow-x-hidden">
-      {/* Hero — shorter on phones so the primary CTA stays thumb-reachable */}
-      <div className="relative h-[30vh] sm:h-[40vh] min-h-[200px] sm:min-h-[260px] overflow-hidden corners">
+    <div className="min-h-[100dvh] bg-arcane grain text-foreground overflow-x-hidden touch-manipulation">
+      {/* Full-bleed hero — tuned for iPhone safe areas & subject focal point */}
+      <header className="relative h-[58dvh] min-h-[300px] max-h-[540px] w-full overflow-hidden corners bg-[oklch(0.11_0.012_55)]">
         <CachedArtImage
           assetKey="landing.hero"
-          alt="Eldoria"
+          alt="Eldoria — fantasy realm"
           fill
           priority
-          className="object-cover object-center scale-105"
+          sizes="100vw"
+          objectPosition="50% 18%"
+          className="object-cover md:object-[center_26%]"
           fallbackSrc="/images/hero-banner.png"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.45)] via-[oklch(0.09_0.01_55/0.55)] to-[oklch(0.09_0.01_55)]" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[oklch(0.09_0.01_55)] to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.78)] via-[oklch(0.09_0.01_55/0.35)] to-[oklch(0.09_0.01_55/0.94)]" />
+        <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[oklch(0.09_0.01_55)] via-[oklch(0.09_0.01_55/0.88)] to-transparent" />
 
-        {/* Top bar */}
-        <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-8 py-4">
-          <span className="eyebrow reveal reveal-1">Eldoria · Living Realms</span>
+        <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between safe-area-inset-x safe-area-top px-4 py-3">
+          <span className="eyebrow text-[11px] reveal reveal-1">Eldoria</span>
           <AccountMenu />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-end text-center h-full px-4 pb-10">
-          <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-wide text-gilt reveal reveal-2 drop-shadow-[0_2px_18px_oklch(0.76_0.11_45/0.28)]">
+        <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center text-center px-5 pb-10 pointer-events-none">
+          <h1 className="font-display text-[2.65rem] leading-none sm:text-6xl font-bold tracking-wide text-gilt reveal reveal-2 drop-shadow-[0_4px_28px_oklch(0.05_0.02_55/0.9)]">
             ELDORIA
           </h1>
-          <div className="divider-ornate w-36 sm:w-64 my-3 sm:my-4 reveal reveal-3" />
-          <p className="max-w-sm sm:max-w-md text-[15px] sm:text-base text-foreground/80 italic font-sans leading-relaxed reveal reveal-3 px-1">
+          <div className="divider-ornate w-40 sm:w-64 my-3 reveal reveal-3 opacity-90" />
+          <p className="max-w-[22rem] sm:max-w-lg text-base text-foreground/95 italic font-sans leading-relaxed reveal reveal-3 text-balance drop-shadow-[0_2px_14px_oklch(0.05_0.02_55/0.85)]">
             A living romance-and-fantasy novel where you are the hero. Every choice turns the page.
           </p>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
-      <div className="px-4 py-8 space-y-5 max-w-lg mx-auto relative z-10">
+      <main className="relative z-10 -mt-7 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4 max-w-lg mx-auto">
         {/* Content advisory (dismissible) */}
         <ContentWarning />
 
@@ -197,7 +197,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                   <History className="size-4 text-primary" />
                   Continue Your Tale
                 </CardTitle>
-                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-7" aria-label="Refresh game list">
+                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-11 sm:size-9" aria-label="Refresh game list">
                   <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
                 </Button>
               </div>
@@ -215,7 +215,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-7" aria-label="Copy invite link">
+                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-10 sm:size-9" aria-label="Copy invite link">
                       {copiedInvite === game.id ? <Check className="size-3.5 text-green-500" /> : <Link2 className="size-3.5" />}
                     </Button>
                     <AlertDialog>
@@ -251,8 +251,8 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-                    <Button size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs btn-ember border-0">
-                      Play
+                    <Button size="sm" onClick={() => handleResumeGame(game.id)} className="min-h-10 h-10 px-4 text-xs btn-ember border-0">
+                      Continue
                     </Button>
                   </div>
                 </div>
@@ -301,10 +301,10 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
           />
         </div>
 
-        <Card className="panel-ornate panel-ornate--hover border-0 bg-transparent reveal reveal-5">
+        <Card className="story-glass-panel border-0 reveal reveal-5 shadow-none">
           <CardContent className="p-5">
             <Button
-              className="w-full min-h-12 h-12 btn-ember border-0 font-display tracking-wide text-base"
+              className="touch-target w-full min-h-12 h-12 btn-ember border-0 font-display tracking-wide text-base"
               onClick={handleSinglePlayer}
               disabled={isCreating || !playerName.trim()}
             >
@@ -410,7 +410,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
             {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">Upgrade</a>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

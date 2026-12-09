@@ -63,7 +63,7 @@ export function GameHeader({
           size="icon"
           onClick={onOpenMobileDrawer}
           className="flex md:hidden min-h-11 min-w-11 size-11 shrink-0"
-          aria-label="Open character panel"
+          aria-label="Open menu — character, quests, and tools"
         >
           <Menu className="size-5" />
         </Button>
@@ -113,7 +113,7 @@ export function GameHeader({
           onClick={onSaveAndExit}
           disabled={isExiting}
           className="min-h-11 min-w-11 size-11 text-muted-foreground active:text-primary"
-          aria-label="Save and exit to lobby"
+          aria-label="Leave game and return to home"
         >
           {isExiting ? (
             <Loader2 className="size-4 animate-spin" />

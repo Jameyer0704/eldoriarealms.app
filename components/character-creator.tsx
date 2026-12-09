@@ -626,7 +626,11 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
       <TooltipProvider delayDuration={200}>
         <div className="min-h-dvh bg-gradient-to-b from-background to-muted/20 py-5 sm:py-8 overflow-x-hidden">
           <div className="px-4 mx-auto max-w-lg w-full pb-8 space-y-5">
-            <header className="text-center mb-1">
+            <header className="text-center mb-1 safe-area-top px-1">
+              <div className="story-creator-step mb-4" aria-hidden>
+                <span className="story-creator-step-dot" data-active={guidedStep === "archetype" ? "true" : "false"} />
+                <span className="story-creator-step-dot" data-active={guidedStep === "personalize" ? "true" : "false"} />
+              </div>
               <Sparkles className="w-7 h-7 text-primary mx-auto mb-2" />
               <h1 className="text-2xl font-display font-semibold text-primary tracking-wide">
                 {guidedStep === "archetype" ? "Choose your story" : "Shape your hero"}
@@ -650,7 +654,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                       setStoryHeart("balanced")
                       setGuidedStep("personalize")
                     }}
-                    className="motion-card-flip min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all"
+                    className="touch-target motion-card-flip min-h-[3.25rem] p-4 rounded-2xl border border-primary/25 active:border-primary/50 active:bg-primary/[0.08] md:hover:border-primary/45 md:hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all touch-manipulation"
                   >
                     <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
                       <CachedArtImage

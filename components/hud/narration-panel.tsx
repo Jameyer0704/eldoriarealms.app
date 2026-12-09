@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { Sparkles, User, Swords, Dice6, Info, Star, Coins, Volume2, VolumeX, Loader2 } from "lucide-react"
-import { forwardRef, useState, useCallback, useMemo } from "react"
+import { forwardRef, useState, useCallback, useMemo, useEffect } from "react"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { useTypingReveal } from "@/hooks/useTypingReveal"
@@ -19,6 +19,7 @@ import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } fr
 import { useTTS } from "@/hooks/useTTS"
 import { StreamingInkText } from "@/components/motion/streaming-ink-text"
 import { LootReveal } from "@/components/motion/loot-reveal"
+import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
@@ -33,6 +34,7 @@ interface NarrationPanelProps {
   characterLook?: string
   sceneLocation?: string | null
   onChoiceSelect?: (choice: string) => void
+  onStreamingReveal?: (visible: string) => void
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -91,13 +93,21 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     characterLook,
     sceneLocation,
     onChoiceSelect,
+    onStreamingReveal,
   }, ref) {
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
     // Auto-speak latest narration event
     const latestNarration = events.filter((e) => e.event_type === "narration").at(-1)
-    const revealedStream = useTypingReveal(streamingText, Boolean(streamingText))
+    const { visible: revealedStream, skip: skipStreamingReveal } = useTypingReveal(
+      streamingText,
+      Boolean(streamingText),
+    )
+
+    useEffect(() => {
+      if (streamingText && revealedStream) onStreamingReveal?.(revealedStream)
+    }, [streamingText, revealedStream, onStreamingReveal])
     
     const handleVoiceToggle = useCallback(() => {
       if (!latestNarration) return
@@ -141,13 +151,15 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
             </div>
           )}
           
-          {events.length === 0 && !isLoading && (
-            <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
+          {events.length === 0 && !isLoading && !streamingText && (
+            <div className="flex flex-col items-center justify-center py-14 sm:py-16 text-center gap-3 px-4">
               <div className="size-14 rounded-full bg-primary/10 flex items-center justify-center">
                 <Sparkles className="size-6 text-primary/60" />
               </div>
-              <p className="font-display text-lg text-foreground/60">Your adventure awaits...</p>
-              <p className="text-xs text-muted-foreground">The story will appear here as you play</p>
+              <p className="font-display text-lg text-foreground/70">Story appears here</p>
+              <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
+                Scenes show as cards. Pick a gold button under the latest scene, or type your own action below.
+              </p>
             </div>
           )}
 
@@ -186,12 +198,25 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
           })}
 
           {streamingText ? (
-            <div className="my-3 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/[0.08] to-card/40 p-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.06)] animate-in fade-in duration-300">
-              <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">The Story</p>
-              <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8]">
+            <div
+              className="story-narration-page my-3 p-4 sm:p-5 animate-in fade-in duration-300 cursor-pointer touch-manipulation"
+              role="button"
+              tabIndex={0}
+              onClick={skipStreamingReveal}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  skipStreamingReveal()
+                }
+              }}
+              aria-label="Show full narration (skip typing effect)"
+            >
+              <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">Now writing…</p>
+              <div className="story-prose whitespace-pre-wrap break-words">
                 <StreamingInkText text={revealedStream} />
-                <span className="inline-block w-0.5 h-4 ml-0.5 bg-primary/70 animate-pulse align-middle" aria-hidden />
+                <span className="inline-block w-0.5 h-[1.1em] ml-0.5 bg-primary/80 motion-safe:animate-pulse align-text-bottom" aria-hidden />
               </div>
+              <p className="text-[11px] text-muted-foreground mt-2">Tap to show all text</p>
             </div>
           ) : null}
 
@@ -334,9 +359,8 @@ function EventMessage({
       {/* Narration — main story block with full formatting */}
       {isNarration && (
         <div className={cn(
-          "px-4 py-4 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.07] to-card/30",
-          "shadow-[inset_0_1px_0_oklch(1_0_0/0.05)]",
-          isLatest && "animate-pulse-glow",
+          "story-narration-page px-4 py-4 sm:px-5 sm:py-5",
+          isLatest && "motion-safe:animate-pulse-glow",
         )}>
           {isLatest && sceneLocation && (
             <SceneHeaderArt
@@ -381,7 +405,7 @@ function EventMessage({
           )}
 
           {/* Story text */}
-          <div className="max-w-[68ch] text-[16px] sm:text-[17px] text-foreground/95 font-sans leading-[1.8] break-words">
+          <div className="story-prose break-words">
             {formatNarration(displayMessage)}
           </div>
 
@@ -392,20 +416,7 @@ function EventMessage({
           )}
 
           {isLatest && choices.length > 0 && onChoiceSelect && (
-            <div className="mt-4 pt-3 border-t border-primary/10 flex flex-wrap gap-2">
-              {choices.map((choice) => (
-                <Button
-                  key={choice}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-11 rounded-full border-primary/30 bg-primary/[0.05] text-sm font-sans active:bg-primary/15"
-                  onClick={() => onChoiceSelect(choice)}
-                >
-                  {choice}
-                </Button>
-              ))}
-            </div>
+            <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
           )}
         </div>
       )}

@@ -80,7 +80,7 @@ export async function updateStoryMemoryFromTurn(input: {
   mature: boolean
 }): Promise<StoryMemory> {
   const opener = extractOpenerLine(input.dmNarration)
-  let memory = pushRecentOpener(input.memory, opener)
+  const memory = pushRecentOpener(input.memory, opener)
 
   const system = `You maintain structured JSON story memory for a romantasy RPG. ${buildContentGuidelines(input.mature)}
 Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat).`

@@ -13,6 +13,9 @@ interface CachedArtImageProps {
   height?: number
   priority?: boolean
   fallbackSrc?: string
+  /** CSS object-position, e.g. `50% 22%` — keeps hero/subject in frame on crop. */
+  objectPosition?: string
+  sizes?: string
 }
 
 function artApiPath(assetKey: string): string {
@@ -28,6 +31,8 @@ export function CachedArtImage({
   height,
   priority,
   fallbackSrc = "/images/hero-banner.png",
+  objectPosition,
+  sizes,
 }: CachedArtImageProps) {
   const primarySrc = useMemo(() => artApiPath(assetKey), [assetKey])
   const [loaded, setLoaded] = useState(false)
@@ -42,9 +47,11 @@ export function CachedArtImage({
         loaded ? "opacity-100" : "opacity-0",
         className,
       )}
+      style={objectPosition ? { objectPosition } : undefined}
       fill={fill}
       width={!fill ? width : undefined}
       height={!fill ? height : undefined}
+      sizes={sizes}
       priority={priority}
       unoptimized
       onLoad={() => setLoaded(true)}
