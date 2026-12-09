@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
+import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -154,13 +154,13 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
     <div className="min-h-dvh bg-arcane grain text-foreground overflow-x-hidden">
       {/* Hero — shorter on phones so the primary CTA stays thumb-reachable */}
       <div className="relative h-[30vh] sm:h-[40vh] min-h-[200px] sm:min-h-[260px] overflow-hidden corners">
-        <Image
-          src="/images/hero-banner.png"
+        <CachedArtImage
+          assetKey="landing.hero"
           alt="Eldoria"
           fill
           priority
-          sizes="100vw"
           className="object-cover object-center scale-105"
+          fallbackSrc="/images/hero-banner.png"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.45)] via-[oklch(0.09_0.01_55/0.55)] to-[oklch(0.09_0.01_55)]" />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[oklch(0.09_0.01_55)] to-transparent" />

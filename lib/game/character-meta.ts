@@ -1,11 +1,14 @@
 export const CHARACTER_META_PREFIX = "__char_meta:"
 
+export type LoveInterestPreference = "men" | "women" | "any" | "story-first"
+
 export interface CharacterMeta {
   pronouns: string
   hair: string
   eyes: string
   style: string
   archetypeTitle: string
+  loveInterest: LoveInterestPreference
 }
 
 export function encodeCharacterMeta(conditions: string[] | undefined, meta: CharacterMeta): string[] {
@@ -18,7 +21,8 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
   const raw = conditions.find((entry) => entry.startsWith(CHARACTER_META_PREFIX))
   if (!raw) return null
   try {
-    return JSON.parse(raw.slice(CHARACTER_META_PREFIX.length)) as CharacterMeta
+    const parsed = JSON.parse(raw.slice(CHARACTER_META_PREFIX.length)) as CharacterMeta
+    return { ...parsed, loveInterest: parsed.loveInterest ?? "story-first" }
   } catch {
     return null
   }

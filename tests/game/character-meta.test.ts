@@ -15,6 +15,7 @@ describe("character meta encoding", () => {
       eyes: "Green",
       style: "Court gown",
       archetypeTitle: "The Enchantress",
+      loveInterest: "story-first" as const,
     }
     const encoded = encodeCharacterMeta(["Blessed"], meta)
     expect(encoded).toHaveLength(2)

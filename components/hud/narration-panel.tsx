@@ -10,6 +10,9 @@ import { Sparkles, User, Swords, Dice6, Info, Star, Coins, Volume2, VolumeX, Loa
 import { forwardRef, useState, useCallback } from "react"
 import type { ReactNode } from "react"
 import { SceneImage } from "@/components/scene-image"
+import { SceneHeaderArt } from "@/components/game/scene-header-art"
+import { CachedArtImage } from "@/components/art/cached-art-image"
+import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } from "@/lib/game/scene-location"
 import { useTTS } from "@/hooks/useTTS"
 
 interface NarrationPanelProps {
@@ -20,6 +23,7 @@ interface NarrationPanelProps {
   enableVoice?: boolean
   enableImages?: boolean
   characterLook?: string
+  sceneLocation?: string | null
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -68,7 +72,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; bor
 }
 
 export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
-  function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false, characterLook }, ref) {
+  function NarrationPanel({ events, isLoading, streamingText, className, enableVoice = false, enableImages = false, characterLook, sceneLocation }, ref) {
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
@@ -149,7 +153,13 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                     <Separator className="flex-1" />
                   </div>
                 )}
-                <EventMessage event={event} isLatest={index === events.length - 1} enableImages={enableImages} characterLook={characterLook} />
+                <EventMessage
+                  event={event}
+                  isLatest={index === events.length - 1}
+                  enableImages={enableImages}
+                  characterLook={characterLook}
+                  sceneLocation={sceneLocation}
+                />
               </div>
             )
           })}
@@ -191,11 +201,13 @@ function EventMessage({
   isLatest,
   enableImages = false,
   characterLook,
+  sceneLocation,
 }: {
   event: GameEvent
   isLatest: boolean
   enableImages?: boolean
   characterLook?: string
+  sceneLocation?: string | null
 }) {
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
@@ -281,14 +293,34 @@ function EventMessage({
         <div className={cn(
           "px-4 py-4 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.07] to-card/30",
           "shadow-[inset_0_1px_0_oklch(1_0_0/0.05)]",
+          isLatest && "animate-pulse-glow",
         )}>
+          {isLatest && sceneLocation && (
+            <SceneHeaderArt
+              regionSlug={regionSlugFromLocation(sceneLocation)}
+              locationLabel={sceneLocation}
+            />
+          )}
           {/* Header */}
           <div className="flex items-center gap-2 mb-3 pb-2 border-b border-primary/10">
-            <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-              <Sparkles className="size-3.5 text-primary" />
-            </div>
+            {(() => {
+              const speaker = detectSpeakingNpcName(event.message)
+              const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
+              if (npcKey) {
+                return (
+                  <div className="size-9 rounded-full overflow-hidden border border-primary/30 shrink-0 relative">
+                    <CachedArtImage assetKey={npcKey} alt={speaker ?? "NPC"} fill className="object-cover" />
+                  </div>
+                )
+              }
+              return (
+                <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+                  <Sparkles className="size-3.5 text-primary" />
+                </div>
+              )
+            })()}
             <span className="text-xs font-medium font-display text-primary tracking-[0.14em] uppercase">
-              The Story
+              {detectSpeakingNpcName(event.message) ?? "The Story"}
             </span>
             <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
           </div>

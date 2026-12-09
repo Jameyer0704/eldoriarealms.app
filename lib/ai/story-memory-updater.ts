@@ -1,0 +1,128 @@
+import { generateText } from "ai"
+import { z } from "zod"
+import { resolveUtilityRoute, textProviderOptions } from "@/lib/ai/provider"
+import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
+import { buildContentGuidelines } from "@/lib/ai/content-mode"
+import {
+  extractOpenerLine,
+  parseStoryMemory,
+  pushRecentOpener,
+  type StoryMemory,
+} from "@/lib/game/story-memory"
+import { logger } from "@/lib/logger"
+
+const memoryUpdateSchema = z.object({
+  scene: z.object({
+    where: z.string(),
+    present: z.array(z.string()),
+    timeOfDay: z.string(),
+    tension: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+    beat: z.enum(["quiet", "rising", "crisis", "fallout"]),
+  }),
+  facts: z.array(z.string()).max(16),
+  npcs: z
+    .array(
+      z.object({
+        id: z.string(),
+        affection: z.number().min(-3).max(10),
+        disposition: z.string(),
+        lastSeen: z.string(),
+      }),
+    )
+    .max(12),
+  threads: z
+    .array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        stakes: z.string(),
+        status: z.enum(["open", "resolved"]),
+      }),
+    )
+    .max(8),
+})
+
+function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema>): StoryMemory {
+  const npcMap = new Map(base.npcs.map((n) => [n.id, n]))
+  for (const delta of patch.npcs) {
+    const prev = npcMap.get(delta.id)
+    if (prev) {
+      npcMap.set(delta.id, { ...prev, ...delta })
+    }
+  }
+  return {
+    ...base,
+    scene: patch.scene,
+    facts: [...base.facts, ...patch.facts].slice(-40),
+    npcs: [...npcMap.values()],
+    threads: patch.threads.length > 0 ? patch.threads : base.threads,
+  }
+}
+
+export async function updateStoryMemoryFromTurn(input: {
+  memory: StoryMemory
+  playerAction: string
+  dmNarration: string
+  mature: boolean
+}): Promise<StoryMemory> {
+  const opener = extractOpenerLine(input.dmNarration)
+  let memory = pushRecentOpener(input.memory, opener)
+
+  const system = `You maintain structured JSON story memory for a romantasy RPG. ${buildContentGuidelines(input.mature)}
+Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat). Never add sexual content involving minors.`
+
+  const prompt = `CURRENT MEMORY:
+${JSON.stringify(memory)}
+
+PLAYER ACTION:
+${input.playerAction.slice(0, 800)}
+
+DM NARRATION:
+${input.dmNarration.slice(0, 2000)}
+
+Update scene, facts, npc affection/disposition, and quest threads. JSON only:
+{"scene":{...},"facts":["new fact"],"npcs":[{"id":"...","affection":0,"disposition":"...","lastSeen":"..."}],"threads":[...]}`
+
+  try {
+    await loadXaiFailover()
+    let utility = resolveUtilityRoute()
+    let text: string
+    try {
+      text = (
+        await generateText({
+          model: utility.model,
+          system,
+          prompt,
+          maxOutputTokens: 700,
+          abortSignal: AbortSignal.timeout(18000),
+          providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
+        })
+      ).text
+    } catch (err) {
+      if (utility.provider !== "xai" || !isXaiCreditFailure(err)) throw err
+      await markXaiCreditsExhausted()
+      utility = resolveUtilityRoute()
+      text = (
+        await generateText({
+          model: utility.model,
+          system,
+          prompt,
+          maxOutputTokens: 700,
+          abortSignal: AbortSignal.timeout(18000),
+        })
+      ).text
+    }
+    const jsonMatch = text.match(/\{[\s\S]*\}/)
+    if (!jsonMatch) return memory
+    const parsed = memoryUpdateSchema.safeParse(JSON.parse(jsonMatch[0]))
+    if (!parsed.success) return memory
+    return mergeMemory(memory, parsed.data)
+  } catch (err) {
+    logger.warn("story_memory_update_failed", { err: String(err) })
+    return memory
+  }
+}
+
+export function storyMemoryFromDb(raw: unknown, fallback: StoryMemory): StoryMemory {
+  return parseStoryMemory(raw) ?? fallback
+}

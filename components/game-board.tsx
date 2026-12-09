@@ -634,6 +634,7 @@ export function GameBoard({
                   enableVoice={gameSettings.enableVoice}
                   enableImages={gameSettings.enableImages}
                   characterLook={characterLook}
+                  sceneLocation={currentLocation}
                 />
               )}
             </CardContent>

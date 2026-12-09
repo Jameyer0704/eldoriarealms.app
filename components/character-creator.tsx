@@ -23,7 +23,8 @@ import { createCharacter } from "@/app/actions/character-actions"
 import { performAbilityScoreRolls } from "@/app/actions/dice-actions"
 import { Dice6, Sparkles, Wand2, ChevronRight, Check, Loader2, UserPlus, Info } from "lucide-react"
 import { toast } from "sonner"
-import type { CharacterMeta } from "@/lib/game/character-meta"
+import type { CharacterMeta, LoveInterestPreference } from "@/lib/game/character-meta"
+import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -160,6 +161,12 @@ const STORY_ARCHETYPES: StoryArchetype[] = [
 ]
 
 const PRONOUN_OPTIONS = ["she/her", "he/him", "they/them"] as const
+const LOVE_INTEREST_OPTIONS = [
+  { value: "men" as const, label: "Men" },
+  { value: "women" as const, label: "Women" },
+  { value: "any" as const, label: "Anyone" },
+  { value: "story-first" as const, label: "Story first" },
+]
 const HAIR_OPTIONS = ["Raven black", "Golden", "Auburn", "Silver", "Chestnut"] as const
 const EYE_OPTIONS = ["Green", "Amber", "Violet", "Storm grey", "Warm brown"] as const
 const STYLE_OPTIONS = ["Court gown", "Traveler's cloak", "Leather and lace", "Battle regalia", "Simple and elegant"] as const
@@ -347,6 +354,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const [hair, setHair] = useState<(typeof HAIR_OPTIONS)[number]>("Auburn")
   const [eyes, setEyes] = useState<(typeof EYE_OPTIONS)[number]>("Green")
   const [style, setStyle] = useState<(typeof STYLE_OPTIONS)[number]>("Court gown")
+  const [loveInterest, setLoveInterest] = useState<LoveInterestPreference>("story-first")
   const [isCreating, setIsCreating] = useState(false)
   const [isRollingStats, setIsRollingStats] = useState(false)
 
@@ -503,6 +511,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         eyes,
         style,
         archetypeTitle: selectedArchetype.title,
+        loveInterest,
       })
     }
 
@@ -532,9 +541,17 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                       setSelectedArchetype(archetype)
                       setGuidedStep("personalize")
                     }}
-                    className="min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all"
+                    className="min-h-14 p-4 rounded-2xl border border-primary/20 hover:border-primary/45 hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all overflow-hidden relative"
                   >
-                    <span className="text-3xl leading-none" aria-hidden>
+                    <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
+                      <CachedArtImage
+                        assetKey={`archetype.${archetype.id}`}
+                        alt={archetype.title}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <span className="text-3xl leading-none absolute left-3 top-3 opacity-0" aria-hidden>
                       {archetype.emoji}
                     </span>
                     <span>
@@ -576,6 +593,23 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                   </div>
 
                   <CreatorChipGroup label="Pronouns" options={PRONOUN_OPTIONS} value={pronouns} onChange={setPronouns} />
+                  <div className="space-y-2">
+                    <Label className="text-xs text-muted-foreground">Romance preference</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {LOVE_INTEREST_OPTIONS.map((opt) => (
+                        <Button
+                          key={opt.value}
+                          type="button"
+                          size="sm"
+                          variant={loveInterest === opt.value ? "default" : "outline"}
+                          className="rounded-full text-xs"
+                          onClick={() => setLoveInterest(opt.value)}
+                        >
+                          {opt.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
                   <CreatorChipGroup label="Hair" options={HAIR_OPTIONS} value={hair} onChange={setHair} />
                   <CreatorChipGroup label="Eyes" options={EYE_OPTIONS} value={eyes} onChange={setEyes} />
                   <CreatorChipGroup label="Outfit vibe" options={STYLE_OPTIONS} value={style} onChange={setStyle} />
