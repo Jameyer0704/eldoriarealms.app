@@ -406,7 +406,7 @@ export function AccountClient({
             {adult ? (
               <span className="text-accent">mature content available</span>
             ) : (
-              <span>mature content locked (21+)</span>
+              <span>mature content locked (18+)</span>
             )}
           </p>
         ) : (

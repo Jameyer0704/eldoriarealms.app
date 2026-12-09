@@ -9,6 +9,8 @@ interface CachedArtImageProps {
   alt: string
   className?: string
   fill?: boolean
+  /** Cache-bust token for art that was replaced in place (responses are immutable). */
+  version?: string
   width?: number
   height?: number
   priority?: boolean
@@ -18,8 +20,9 @@ interface CachedArtImageProps {
   sizes?: string
 }
 
-function artApiPath(assetKey: string): string {
-  return `/api/art/${encodeURIComponent(assetKey)}`
+function artApiPath(assetKey: string, version?: string): string {
+  const base = `/api/art/${encodeURIComponent(assetKey)}`
+  return version ? `${base}?v=${encodeURIComponent(version)}` : base
 }
 
 export function CachedArtImage({
@@ -33,8 +36,9 @@ export function CachedArtImage({
   fallbackSrc = "/images/hero-banner.png",
   objectPosition,
   sizes,
+  version,
 }: CachedArtImageProps) {
-  const primarySrc = useMemo(() => artApiPath(assetKey), [assetKey])
+  const primarySrc = useMemo(() => artApiPath(assetKey, version), [assetKey, version])
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 
