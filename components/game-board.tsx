@@ -35,7 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 // HUD Components
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
-import { contentModeErrorMessage } from "@/lib/ai/content-mode"
+import { contentModeErrorMessage, STORY_INIT_FAILED } from "@/lib/ai/content-mode"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -94,6 +94,7 @@ export function GameBoard({
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
+  const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
     initialSession.current_turn_player_id ?? null,
@@ -151,6 +152,35 @@ export function GameBoard({
     }
   }, [initialSession.id, initialSession.status])
 
+  const hasOpeningNarration = useMemo(
+    () =>
+      events.some(
+        (e) =>
+          e.event_type === "narration" &&
+          decodeNarrationMessage(e.message).narration.trim().length > 0,
+      ),
+    [events],
+  )
+
+  const startOrRetryStory = useCallback(async () => {
+    setIsInitializing(true)
+    setStoryStartFailed(false)
+    setError(null)
+    try {
+      await initializeGameStory(initialSession.id)
+      await loadGameData()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ""
+      if (message === STORY_INIT_FAILED) {
+        setStoryStartFailed(true)
+      } else {
+        setError(message || "Failed to start adventure")
+      }
+    } finally {
+      setIsInitializing(false)
+    }
+  }, [initialSession.id, loadGameData])
+
   // Initialize game
   useEffect(() => {
     const initGame = async () => {
@@ -159,18 +189,34 @@ export function GameBoard({
       setIsInitializing(true)
       try {
         const existingEvents = await getGameEvents(initialSession.id)
-        if (existingEvents.length === 0) {
+        const hasNarration = existingEvents.some(
+          (e) =>
+            e.event_type === "narration" &&
+            decodeNarrationMessage(e.message).narration.trim().length > 0,
+        )
+        if (!hasNarration) {
           await initializeGameStory(initialSession.id)
         }
         await loadGameData()
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to start adventure")
+        const message = err instanceof Error ? err.message : ""
+        if (message === STORY_INIT_FAILED) {
+          setStoryStartFailed(true)
+        } else {
+          setError(message || "Failed to start adventure")
+        }
       } finally {
         setIsInitializing(false)
       }
     }
     initGame()
   }, [initialSession.id, loadGameData])
+
+  useEffect(() => {
+    if (!isInitializing && !hasOpeningNarration && events.length > 0) {
+      setStoryStartFailed(true)
+    }
+  }, [isInitializing, hasOpeningNarration, events.length])
 
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
@@ -677,6 +723,20 @@ export function GameBoard({
                       <p className="font-display text-sm text-primary">The Dungeon Master is setting the stage…</p>
                     </div>
                     <p className="text-xs text-muted-foreground">Your unique world is being created</p>
+                  </div>
+                </div>
+              ) : storyStartFailed || !hasOpeningNarration ? (
+                <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
+                  <p className="text-sm text-muted-foreground max-w-xs">
+                    The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button type="button" onClick={() => void startOrRetryStory()}>
+                      Start the story
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => void startOrRetryStory()}>
+                      Retry
+                    </Button>
                   </div>
                 </div>
               ) : (
