@@ -29,7 +29,20 @@ export async function POST(req: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       let closed = false
-      const send = (payload: { type: string; text?: string; code?: string }) => {
+      const send = (payload: {
+        type: string
+        text?: string
+        code?: string
+        roll?: {
+          dice: string
+          results: number[]
+          modifier?: number
+          total: number
+          purpose?: string
+          success?: boolean
+          dc?: number
+        }
+      }) => {
         if (closed) return
         try {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`))
@@ -46,11 +59,22 @@ export async function POST(req: Request) {
         toldClient = true
         send({ type: "done" })
       }
+      const onRollResolved = (roll: {
+        dice: string
+        results: number[]
+        modifier?: number
+        total: number
+        purpose?: string
+        success?: boolean
+        dc?: number
+      }) => {
+        send({ type: "roll", roll })
+      }
       try {
         if (body.opening) {
           await streamGameStoryOpening(sessionId, { onDelta, onNarrationReady })
         } else if (body.roll) {
-          await resolvePendingRoll(sessionId, { onDelta, onNarrationReady })
+          await resolvePendingRoll(sessionId, { onDelta, onNarrationReady, onRollResolved })
         } else {
           await sendPlayerAction(sessionId, body.action ?? "", false, { onDelta, onNarrationReady })
         }

@@ -32,6 +32,7 @@ export function DiceRoller({
   const [error, setError] = useState<string | null>(null)
 
   const rollDice = useCallback(async (diceName: string, sides: number) => {
+    if (rolling !== null) return
     setRolling(diceName)
     setLastRoll(null)
     setError(null)
@@ -76,7 +77,7 @@ export function DiceRoller({
       setRolling(null)
       setError(err instanceof Error ? err.message : "Roll failed")
     }
-  }, [sessionId, onRoll])
+  }, [sessionId, onRoll, rolling])
 
   const getDiceColor = (diceName: string): string => {
     const config = DICE_CONFIG[diceName as keyof typeof DICE_CONFIG]

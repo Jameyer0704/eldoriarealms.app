@@ -4,10 +4,21 @@
  * The caller should unlock the input as soon as this resolves — it does not
  * wait for images, speech, or the story-summary model.
  */
+export type DmStreamRollPayload = {
+  dice: string
+  results: number[]
+  modifier?: number
+  total: number
+  purpose?: string
+  success?: boolean
+  dc?: number
+}
+
 export async function readDmStream(
   response: Response,
   onText: (visible: string) => void,
   onReady?: () => void,
+  onRoll?: (roll: DmStreamRollPayload) => void,
 ): Promise<void> {
   if (!response.ok || !response.body) {
     let code = "DM_UNAVAILABLE"
@@ -29,10 +40,17 @@ export async function readDmStream(
   const take = (block: string) => {
     const line = block.split("\n").find((entry) => entry.startsWith("data:"))
     if (!line) return
-    const msg = JSON.parse(line.slice(5).trim()) as { type?: string; text?: string; code?: string }
+    const msg = JSON.parse(line.slice(5).trim()) as {
+      type?: string
+      text?: string
+      code?: string
+      roll?: DmStreamRollPayload
+    }
     if (msg.type === "delta" && msg.text) {
       visible += msg.text
       onText(visible)
+    } else if (msg.type === "roll" && msg.roll) {
+      onRoll?.(msg.roll)
     } else if (msg.type === "done") {
       onReady?.()
     } else if (msg.type === "error") {

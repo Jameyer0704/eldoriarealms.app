@@ -7,7 +7,7 @@ import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
-import { eq, and, desc, lt, or, sql as sqlOp } from "drizzle-orm"
+import { eq, and, desc, gt, lt, or, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -1613,7 +1613,11 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
  */
 export async function resolvePendingRoll(
   session_id: string,
-  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+  opts?: {
+    onDelta?: (text: string) => void
+    onNarrationReady?: () => void
+    onRollResolved?: (roll: DiceRoll) => void
+  },
 ): Promise<DiceRoll> {
   const userId = await getUserId()
 
@@ -1641,6 +1645,21 @@ export async function resolvePendingRoll(
     throw new Error("NO_PENDING_ROLL")
   }
 
+  const [alreadyRolled] = await db
+    .select({ id: gameEvents.id })
+    .from(gameEvents)
+    .where(
+      and(
+        eq(gameEvents.session_id, session_id),
+        eq(gameEvents.event_type, "dice_roll"),
+        gt(gameEvents.created_at, lastNarration!.created_at),
+      ),
+    )
+    .limit(1)
+  if (alreadyRolled) {
+    throw new Error("ROLL_ALREADY_RESOLVED")
+  }
+
   const rollResult = rollDiceRoll({ expression: request.dice, rollType: "generic" })
   const rawDie = rollResult.dice[0]?.value ?? rollResult.total
   const total = rollResult.total + request.modifier
@@ -1660,6 +1679,7 @@ export async function resolvePendingRoll(
 
   const rollMessage = formatPlainDiceSummary(rollData)
 
+  opts?.onRollResolved?.(rollData)
   await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
 
   // Re-check dying state from the database (the narration could be stale).

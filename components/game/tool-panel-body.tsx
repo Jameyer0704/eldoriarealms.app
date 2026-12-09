@@ -1,6 +1,6 @@
 "use client"
 
-import type { Player, InventoryItem } from "@/lib/types"
+import type { DiceRoll, Player, InventoryItem } from "@/lib/types"
 import { WorldMap } from "@/components/world-map"
 import { Spellbook } from "@/components/spellbook"
 import { InventoryPanel } from "@/components/hud"
@@ -17,7 +17,8 @@ export interface ToolPanelBodyProps {
   currentLocation: string
   pendingDiceRoll: { dice: string; modifier: number; purpose: string; dc?: number } | null
   onRoll: (result: { expression: string; dice: { value: number }[]; total: number }) => Promise<void>
-  onAutoRoll?: () => Promise<void>
+  onAutoRoll?: () => Promise<DiceRoll>
+  onPendingRollFinished?: () => void
   onTravel: (locationName: string) => void
   onCastSpell: (spell: string) => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
@@ -41,6 +42,7 @@ export function ToolPanelBody({
   pendingDiceRoll,
   onRoll,
   onAutoRoll,
+  onPendingRollFinished,
   onTravel,
   onCastSpell,
   onToggleEquip,
@@ -55,6 +57,7 @@ export function ToolPanelBody({
           sessionId={sessionId}
           onRoll={onRoll}
           onAutoRoll={pendingDiceRoll ? onAutoRoll : undefined}
+          onPendingRollFinished={onPendingRollFinished}
         />
       )}
       {content === "map" && (

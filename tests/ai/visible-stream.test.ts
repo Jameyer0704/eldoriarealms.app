@@ -67,6 +67,21 @@ describe("readDmStream", () => {
       readDmStream(sseResponse(['data: {"type":"error","code":"DM_UNAVAILABLE"}\n\n']), () => {}),
     ).rejects.toThrow("DM_UNAVAILABLE")
   })
+
+  it("forwards authoritative roll payloads before narration deltas", async () => {
+    const rolls: unknown[] = []
+    await readDmStream(
+      sseResponse([
+        'data: {"type":"roll","roll":{"dice":"d20","results":[17],"modifier":2,"total":19}}\n\n',
+        'data: {"type":"delta","text":"You slip past."}\n\n',
+        'data: {"type":"done"}\n\n',
+      ]),
+      () => {},
+      undefined,
+      (roll) => rolls.push(roll),
+    )
+    expect(rolls).toEqual([{ dice: "d20", results: [17], modifier: 2, total: 19 }])
+  })
 })
 
 describe("countNarrations", () => {
