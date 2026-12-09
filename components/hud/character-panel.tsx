@@ -13,6 +13,9 @@ import type { AbilityName, Proficiencies, SkillName } from "@/lib/game/skills"
 import { CANONICAL_RACES } from "@/lib/game/content/races"
 import { CANONICAL_CLASSES } from "@/lib/game/content/classes"
 import { CANONICAL_BACKGROUNDS } from "@/lib/game/content/backgrounds"
+import { visibleConditions } from "@/lib/game/character-meta"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Info } from "lucide-react"
 
 interface CharacterPanelProps {
   player: Player
@@ -231,10 +234,10 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
   const spellSlotsMax = player.spell_slots_max ?? {}
   const hasSpellSlots = Object.keys(spellSlotsMax).some((k) => (spellSlotsMax[k] ?? 0) > 0)
 
-  // ── Conditions ────────────────────────────────────────────────────────────
-  const conditions = player.conditions ?? []
+  const conditions = visibleConditions(player.conditions)
 
   return (
+    <TooltipProvider delayDuration={200}>
     <Card className="border-primary/20">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
@@ -265,7 +268,17 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <Heart className={cn("size-4", hpColor)} />
-              <span className="font-medium">HP</span>
+              <span className="font-medium">Vitality</span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="text-muted-foreground hover:text-primary" aria-label="What is Vitality?">
+                    <Info className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[220px] text-xs leading-relaxed">
+                  Your heroine&apos;s wellbeing. When it hits zero, the story turns dangerous—fate may ask for a dice moment to see what happens next.
+                </TooltipContent>
+              </Tooltip>
               {player.is_dying && (
                 <Badge variant="destructive" className="text-[9px] animate-pulse">Dying</Badge>
               )}
@@ -479,5 +492,6 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
         )}
       </CardContent>
     </Card>
+    </TooltipProvider>
   )
 }

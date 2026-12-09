@@ -108,4 +108,19 @@ describe("extractOpenRouterImageUrl", () => {
   it("returns null when the backup model did not draw anything", () => {
     expect(extractOpenRouterImageUrl({ choices: [{ message: { content: "sorry" } }] })).toBeNull()
   })
+
+  it("accepts inline data URLs from multimodal content parts", () => {
+    const data = "data:image/png;base64,AAAA"
+    expect(
+      extractOpenRouterImageUrl({
+        choices: [
+          {
+            message: {
+              content: [{ type: "image_url", image_url: { url: data } }],
+            },
+          },
+        ],
+      }),
+    ).toBe(data)
+  })
 })

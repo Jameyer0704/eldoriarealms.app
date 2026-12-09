@@ -18,9 +18,9 @@
   --popover: oklch(0.165 0.015 55);
   --popover-foreground: oklch(0.92 0.015 85);
 
-  /* Primary - candlelight gold */
-  --primary: oklch(0.78 0.13 80);
-  --primary-foreground: oklch(0.13 0.012 55);
+  /* Primary - warm rose-gold (romantasy accent) */
+  --primary: oklch(0.76 0.11 45);
+  --primary-foreground: oklch(0.14 0.02 45);
 
   /* Secondary - warm charcoal for secondary actions */
   --secondary: oklch(0.235 0.014 55);
@@ -55,7 +55,7 @@
   --chart-2: oklch(0.65 0.15 160);  /* Emerald */
   --chart-3: oklch(0.60 0.18 280);  /* Purple/Magic */
   --chart-4: oklch(0.55 0.2 25);    /* Red/Danger */
-  --chart-5: oklch(0.60 0.15 220);  /* Blue/Ice */
+  --chart-5: oklch(0.68 0.09 15);  /* Soft rose — player voice */
   
   /* Border radius */
   --radius: 0.5rem;
@@ -104,7 +104,7 @@
 
 @theme inline {
   /* Fantasy fonts: Cinzel for headings, Crimson Text for body/narrative */
-  --font-sans: "Crimson Text", "Georgia", ui-serif, serif;
+  --font-sans: var(--font-crimson), "Crimson Text", "Georgia", ui-serif, serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
   --font-display: var(--font-cinzel), "Times New Roman", serif;
   --color-background: var(--background);

@@ -79,8 +79,14 @@ export function getSummaryFallbackModelId(): string {
   return process.env.OPENROUTER_SUMMARY_MODEL?.trim() || DEFAULT_SUMMARY_FALLBACK_MODEL
 }
 
-export function getImageFallbackModelId(): string {
+/** Primary OpenRouter image model for scene/portrait art. */
+export function getOpenRouterImageModelId(): string {
   return process.env.OPENROUTER_IMAGE_MODEL?.trim() || DEFAULT_IMAGE_FALLBACK_MODEL
+}
+
+/** @deprecated Use getOpenRouterImageModelId */
+export function getImageFallbackModelId(): string {
+  return getOpenRouterImageModelId()
 }
 
 export function assertAiConfigured(): void {

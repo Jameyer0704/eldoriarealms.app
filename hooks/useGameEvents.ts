@@ -29,6 +29,8 @@ export interface SyncData {
 interface UseGameEventsOptions {
   sessionId: string
   playerToken: string
+  /** ISO timestamp cursor — SSE only streams events newer than this. */
+  since?: string | null
   onEvent?: (event: GameEventData) => void
   onSync?: (data: SyncData) => void
   onConnect?: () => void
@@ -48,6 +50,7 @@ interface UseGameEventsReturn {
 export function useGameEvents({
   sessionId,
   playerToken,
+  since = null,
   onEvent,
   onSync,
   onConnect,
@@ -59,11 +62,25 @@ export function useGameEvents({
   const [lastEvent, setLastEvent] = useState<GameEventData | null>(null)
   const [players, setPlayers] = useState<PlayerSync[]>([])
   const [sessionStatus, setSessionStatus] = useState<"waiting" | "playing" | "paused" | "finished" | null>(null)
-  
+
+  const onEventRef = useRef(onEvent)
+  const onSyncRef = useRef(onSync)
+  const onConnectRef = useRef(onConnect)
+  const onDisconnectRef = useRef(onDisconnect)
+  const onErrorRef = useRef(onError)
+  onEventRef.current = onEvent
+  onSyncRef.current = onSync
+  onConnectRef.current = onConnect
+  onDisconnectRef.current = onDisconnect
+  onErrorRef.current = onError
+
   const eventSourceRef = useRef<EventSource | null>(null)
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const reconnectAttempts = useRef(0)
   const maxReconnectAttempts = 5
+
+  const sinceRef = useRef(since)
+  sinceRef.current = since ?? null
 
   const connect = useCallback(() => {
     if (!enabled || !sessionId || !playerToken) return
@@ -73,14 +90,16 @@ export function useGameEvents({
       eventSourceRef.current.close()
     }
 
-    const url = `/api/game/${sessionId}/events?token=${encodeURIComponent(playerToken)}`
+    const params = new URLSearchParams({ token: playerToken })
+    if (sinceRef.current) params.set("since", sinceRef.current)
+    const url = `/api/game/${sessionId}/events?${params.toString()}`
     const eventSource = new EventSource(url)
     eventSourceRef.current = eventSource
 
     eventSource.onopen = () => {
       setIsConnected(true)
       reconnectAttempts.current = 0
-      onConnect?.()
+      onConnectRef.current?.()
     }
 
     eventSource.onmessage = (event) => {
@@ -93,9 +112,9 @@ export function useGameEvents({
           const syncData = data.data as SyncData
           setPlayers(syncData.players)
           setSessionStatus(syncData.sessionStatus)
-          onSync?.(syncData)
+          onSyncRef.current?.(syncData)
         } else if (data.type !== "ping" && data.type !== "connected") {
-          onEvent?.(data)
+          onEventRef.current?.(data)
         }
       } catch (error) {
         console.error("[SSE] Error parsing event:", error)
@@ -104,21 +123,21 @@ export function useGameEvents({
 
     eventSource.onerror = () => {
       setIsConnected(false)
-      onDisconnect?.()
-      
+      onDisconnectRef.current?.()
+
       // Attempt to reconnect with exponential backoff
       if (reconnectAttempts.current < maxReconnectAttempts) {
         const delay = Math.min(1000 * Math.pow(2, reconnectAttempts.current), 30000)
         reconnectAttempts.current++
-        
+
         reconnectTimeoutRef.current = setTimeout(() => {
           connect()
         }, delay)
       } else {
-        onError?.(new Error("Max reconnection attempts reached"))
+        onErrorRef.current?.(new Error("Max reconnection attempts reached"))
       }
     }
-  }, [enabled, sessionId, playerToken, onConnect, onDisconnect, onEvent, onSync, onError])
+  }, [enabled, sessionId, playerToken])
 
   const reconnect = useCallback(() => {
     reconnectAttempts.current = 0

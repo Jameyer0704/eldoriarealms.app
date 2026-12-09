@@ -20,10 +20,12 @@ import {
   lookupCanonicalItem,
 } from "@/lib/game/content"
 import type { CanonicalArmor } from "@/lib/game/content"
+import { type CharacterMeta, encodeCharacterMeta } from "@/lib/game/character-meta"
 
 interface CreateCharacterData {
   session_id: string
   character_name: string
+  character_meta?: CharacterMeta
   character_class: CharacterClass
   character_race: CharacterRace
   background?: CharacterBackground
@@ -235,6 +237,9 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
       spell_slots_max: spellSlots,
       // Spells from the UI
       spells: data.spells ?? [],
+      conditions: data.character_meta
+        ? encodeCharacterMeta(existingPlayer.conditions ?? [], data.character_meta)
+        : existingPlayer.conditions ?? [],
       updated_at: new Date(),
     })
     .where(eq(players.id, existingPlayer.id))

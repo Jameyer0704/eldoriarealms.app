@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest"
+import {
+  CHARACTER_META_PREFIX,
+  characterMetaFromConditions,
+  encodeCharacterMeta,
+  formatAppearanceForPrompt,
+  visibleConditions,
+} from "@/lib/game/character-meta"
+
+describe("character meta encoding", () => {
+  it("round-trips appearance metadata in conditions without showing it as a game condition", () => {
+    const meta = {
+      pronouns: "she/her",
+      hair: "Auburn",
+      eyes: "Green",
+      style: "Court gown",
+      archetypeTitle: "The Enchantress",
+    }
+    const encoded = encodeCharacterMeta(["Blessed"], meta)
+    expect(encoded).toHaveLength(2)
+    expect(encoded[0]).toBe("Blessed")
+    expect(encoded[1]?.startsWith(CHARACTER_META_PREFIX)).toBe(true)
+    expect(characterMetaFromConditions(encoded)).toEqual(meta)
+    expect(visibleConditions(encoded)).toEqual(["Blessed"])
+    expect(formatAppearanceForPrompt(meta)).toContain("court gown")
+  })
+})
