@@ -134,6 +134,10 @@ export function useGameEvents({
           setPlayers(syncData.players)
           setSessionStatus(syncData.sessionStatus)
           onSyncRef.current?.(syncData)
+        } else if (data.type === "reconnect") {
+          teardown()
+          reconnectAttempts.current = 0
+          reconnectTimeoutRef.current = setTimeout(() => connect(), 250)
         } else if (data.type !== "ping" && data.type !== "connected") {
           onEventRef.current?.(data)
         }
