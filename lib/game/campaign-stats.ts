@@ -54,7 +54,12 @@ export function ownedCampaignFromRow(row: {
   storyMemory: unknown
   turnCount: number
 }): OwnedCampaignSource {
-  const memory = parseStoryMemory(row.storyMemory)
+  let memory: StoryMemory | null = null
+  try {
+    memory = parseStoryMemory(row.storyMemory)
+  } catch {
+    memory = null
+  }
   const archivedAt = parseArchivedAt(memory?.archivedAt) ?? null
   const status = (SESSION_STATUSES as readonly string[]).includes(row.status)
     ? (row.status as SessionStatus)

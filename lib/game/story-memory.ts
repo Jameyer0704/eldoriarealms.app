@@ -263,7 +263,8 @@ function sanitizeTraits(raw: unknown): string[] | undefined {
     .slice(0, 4)
 }
 
-function sanitizeCompanionRow(c: StoryMemoryCompanion): StoryMemoryCompanion {
+function sanitizeCompanionRow(c: StoryMemoryCompanion): StoryMemoryCompanion | null {
+  if (!c || typeof c !== "object") return null
   return {
     ...c,
     voice: typeof c.voice === "string" ? c.voice.slice(0, 80) : c.voice,
@@ -271,7 +272,8 @@ function sanitizeCompanionRow(c: StoryMemoryCompanion): StoryMemoryCompanion {
   }
 }
 
-function sanitizeNpcRow(n: StoryMemoryNpc): StoryMemoryNpc {
+function sanitizeNpcRow(n: StoryMemoryNpc): StoryMemoryNpc | null {
+  if (!n || typeof n !== "object") return null
   return {
     ...n,
     traits: sanitizeTraits(n.traits),
@@ -321,9 +323,13 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     rescuesUsed = Math.min(99, Math.max(0, rawPlayer.rescuesUsed))
   }
   const companions = Array.isArray(o.companions)
-    ? o.companions.map((c) => sanitizeCompanionRow(c))
+    ? o.companions
+        .map((c) => sanitizeCompanionRow(c))
+        .filter((c): c is StoryMemoryCompanion => c !== null)
     : empty.companions
-  const npcs = Array.isArray(o.npcs) ? o.npcs.map((n) => sanitizeNpcRow(n)) : empty.npcs
+  const npcs = Array.isArray(o.npcs)
+    ? o.npcs.map((n) => sanitizeNpcRow(n)).filter((n): n is StoryMemoryNpc => n !== null)
+    : empty.npcs
   const journal = parseJournal(o.journal)
   const partyGate = parsePartyGate((o as { partyGate?: unknown }).partyGate)
   const lastTurn = sanitizeTurnSnapshot((o as { lastTurn?: unknown }).lastTurn)

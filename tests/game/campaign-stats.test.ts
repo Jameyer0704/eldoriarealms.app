@@ -143,6 +143,46 @@ describe("adventurer stats", () => {
     expect(titled.updatedAtMs).toBe(0)
   })
 
+  it("keeps going when a campaign row or its memory is malformed", () => {
+    const broken = ownedCampaignFromRow({
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      name: "Hollow Crown",
+      status: "playing",
+      updatedAt: "2026-12-02T00:00:00.000Z",
+      storyMemory: {
+        version: 1,
+        npcs: [null, { id: "npc", name: "Lyra" }],
+        companions: [null, { id: "a", name: "Ash", recruited: true, affection: 1, romanceable: false }],
+        archivedAt: "2026-12-01T00:00:00.000Z",
+        facts: [],
+      },
+      turnCount: 2,
+    })
+    expect(broken.companionsMet).toBe(1)
+    expect(broken.archivedAt).toBeTruthy()
+    expect(broken.status).toBe("playing")
+    const stats = buildAdventurerStats({
+      unlockedMilestones: 0,
+      campaigns: [
+        broken,
+        ownedCampaignFromRow({
+          id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          name: "Still Going",
+          status: "paused",
+          updatedAt: "2026-12-03T00:00:00.000Z",
+          storyMemory: null,
+          turnCount: Number.NaN,
+        }),
+      ],
+    })
+    expect(stats.latest).toEqual({
+      sessionId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      title: "Still Going",
+    })
+    expect(stats.archivedCampaigns).toBe(1)
+    expect(stats.totalTurns).toBe(2)
+  })
+
   it("keeps the stats copy PG-13", () => {
     const banned = /mature|adult|nsfw|18\+|21\+/i
     for (const rel of ["lib/game/campaign-stats.ts", "components/game/campaign-stats-summary.tsx"]) {

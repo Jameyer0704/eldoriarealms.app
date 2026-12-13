@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { saveDmLength, savePacingNote } from "@/app/actions/pacing-actions"
 import { PACING_PRESETS } from "@/lib/game/pacing-note"
@@ -72,6 +72,7 @@ export function GameSettingsPanel({
   const [savingNote, setSavingNote] = useState(false)
   const [length, setLength] = useState<DmLength>(initialDmLength ?? DEFAULT_DM_LENGTH)
   const [pendingLength, setPendingLength] = useState(false)
+  const lengthLock = useRef(false)
 
   useEffect(() => {
     setDraft(initialPacingNote ?? "")
@@ -82,8 +83,9 @@ export function GameSettingsPanel({
   }, [initialDmLength])
 
   const chooseLength = async (next: DmLength) => {
-    if (!sessionId || pendingLength || next === length) return
+    if (!sessionId || lengthLock.current || next === length) return
     const previous = length
+    lengthLock.current = true
     setLength(next)
     setPendingLength(true)
     try {
@@ -107,6 +109,7 @@ export function GameSettingsPanel({
       setLength(previous)
       toast.message("That length can't be saved.")
     } finally {
+      lengthLock.current = false
       setPendingLength(false)
     }
   }
