@@ -256,6 +256,36 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps the pricing FAQ free of mature wording", () => {
+    const files = [
+      "lib/pricing/faq.ts",
+      "components/marketing/pricing-faq.tsx",
+      "components/marketing/pricing-compare.tsx",
+      "app/pricing/page.tsx",
+      "app/pricing/pricing-client.tsx",
+      "lib/seo/json-ld.ts",
+    ]
+    const banned = /mature|adult|nsfw|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+    expect(read("app/pricing/page.tsx")).toMatch(/faqPageJsonLd/)
+  })
+
+  it("keeps the hero card and companion codex free of banned share words", () => {
+    const files = [
+      "lib/game/hero-card.ts",
+      "components/game/hero-card-share.tsx",
+      "lib/game/companion-codex.ts",
+      "components/game/companion-codex.tsx",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+|18\+|adult/i)
+    }
+  })
+
   it("keeps unrendered portrait age anchors", () => {
     const meta = { gender: "woman" } as CharacterMeta
     expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")

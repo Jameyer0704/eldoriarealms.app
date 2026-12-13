@@ -9,10 +9,13 @@ import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
+import { CompanionCodex } from "@/components/game/companion-codex"
+import type { HeroCardData } from "@/lib/game/hero-card"
 import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -39,6 +42,11 @@ export interface GameSidebarProps {
   isHost?: boolean
   currentTurnPlayerId?: string | null
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
+  heroCard: HeroCardData
+  onSpeakCompanion: (prompt: string) => void
+  transcriptMessages?: readonly TranscriptSearchMessage[]
+  bookmarkedIds?: readonly string[]
+  onJumpToMessage?: (messageId: string) => void
 }
 
 const TOOL_BUTTONS = [
@@ -75,6 +83,11 @@ export function GameSidebar({
   isHost = false,
   currentTurnPlayerId = null,
   onBookmarksChange,
+  heroCard,
+  onSpeakCompanion,
+  transcriptMessages,
+  bookmarkedIds,
+  onJumpToMessage,
 }: GameSidebarProps) {
   return (
     <aside
@@ -109,6 +122,7 @@ export function GameSidebar({
                 effectiveArmorClass={effectiveAC}
                 sessionId={sessionId}
                 milestones={milestones}
+                heroCard={heroCard}
                 onAppearanceSaved={onAppearanceSaved}
                 onToggleEquip={onToggleEquip}
                 onUseItem={onUseItem}
@@ -119,8 +133,13 @@ export function GameSidebar({
                 recap={recap}
                 sessionId={sessionId}
                 onBookmarksChange={onBookmarksChange}
+                transcriptMessages={transcriptMessages}
+                bookmarkedIds={bookmarkedIds}
+                currentPlayerId={currentPlayer.id}
+                onJumpToMessage={onJumpToMessage}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
+              <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
 
               {/* Tool Buttons */}
               <div className="grid grid-cols-2 gap-2">
