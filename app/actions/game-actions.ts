@@ -27,6 +27,7 @@ import { revalidatePath } from "next/cache"
 import { randomUUID } from "crypto"
 import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
+import { omitPlayerNotesFromMemory } from "@/lib/game/player-notes"
 
 // Validation schemas
 const createSessionSchema = z.object({
@@ -512,8 +513,11 @@ export async function getGameSession(session_id: string): Promise<GameSession | 
   if (!playerAccess) {
     throw new Error("You don't have access to this game session")
   }
-  
-  return session
+
+  return {
+    ...session,
+    story_memory: omitPlayerNotesFromMemory(session.story_memory ?? null),
+  }
 }
 
 export async function getSessionStoryMemory(session_id: string) {

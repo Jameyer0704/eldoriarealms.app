@@ -50,6 +50,7 @@ export interface GameSidebarProps {
   bookmarkedIds?: readonly string[]
   onJumpToMessage?: (messageId: string) => void
   onPinnedFactsChange?: (facts: PinnedFact[]) => void
+  onPlayerNotesChange?: (notes: string | null) => void
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
 }
@@ -94,6 +95,7 @@ export function GameSidebar({
   bookmarkedIds,
   onJumpToMessage,
   onPinnedFactsChange,
+  onPlayerNotesChange,
   timelineMessages,
   searchRequest,
 }: GameSidebarProps) {
@@ -148,6 +150,8 @@ export function GameSidebar({
                 onJumpToMessage={onJumpToMessage}
                 canEditPinnedFacts={isHost}
                 onPinnedFactsChange={onPinnedFactsChange}
+                canEditPlayerNotes={isHost}
+                onPlayerNotesChange={onPlayerNotesChange}
                 searchRequest={searchRequest}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />

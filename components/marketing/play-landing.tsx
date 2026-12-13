@@ -1,7 +1,10 @@
 import { PublicShell } from "@/components/marketing/public-shell"
 import { serializeJsonLd } from "@/lib/seo/json-ld"
+import { getRelatedContentForPlay } from "@/lib/seo/related-links"
+import { RelatedGuides } from "@/components/marketing/related-guides"
 
 export function PlayLanding({
+  slug,
   heading,
   lede,
   points,
@@ -10,6 +13,7 @@ export function PlayLanding({
   playHref,
   playLabel,
 }: {
+  slug: string
   heading: string
   lede: string
   points: readonly string[]
@@ -49,6 +53,7 @@ export function PlayLanding({
           </details>
         ))}
       </div>
+      <RelatedGuides content={getRelatedContentForPlay(slug)} />
     </PublicShell>
   )
 }

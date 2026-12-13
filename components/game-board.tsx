@@ -127,6 +127,7 @@ import { D20RollBanner } from "@/components/game/d20-roll-banner"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { replaceBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 import { applyFreshPinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
+import { applyFreshPlayerNotes } from "@/lib/game/player-notes"
 import { applyFreshDmLength, type DmLength } from "@/lib/game/dm-length"
 import { buildHeroCardData } from "@/lib/game/hero-card"
 import {
@@ -653,6 +654,9 @@ export function GameBoard({
     setStoryMemory((prev) =>
       prev ? applyFreshPinnedFacts(prev, pinnedFacts.length > 0 ? pinnedFacts : undefined) : prev,
     )
+  }, [])
+  const handlePlayerNotesChange = useCallback((playerNotes: string | null) => {
+    setStoryMemory((prev) => (prev ? applyFreshPlayerNotes(prev, playerNotes) : prev))
   }, [])
   useEffect(() => {
     if (!stickToEndRef.current) return
@@ -1361,6 +1365,7 @@ export function GameBoard({
         bookmarkedIds={bookmarkedIds}
         onJumpToMessage={jumpToTranscriptMessage}
         onPinnedFactsChange={handlePinnedFactsChange}
+        onPlayerNotesChange={handlePlayerNotesChange}
         searchRequest={storySearchRequest}
       />
 
@@ -1789,6 +1794,7 @@ export function GameBoard({
             onPrefillTravel={prefillComposer}
             travelDisabled={travelPrefillDisabled}
             includeInventory
+            diceMessages={events}
           />
         </aside>
       )}
@@ -1843,6 +1849,7 @@ export function GameBoard({
             bookmarkedIds={bookmarkedIds}
             onJumpToMessage={jumpToTranscriptMessage}
             onPinnedFactsChange={handlePinnedFactsChange}
+            onPlayerNotesChange={handlePlayerNotesChange}
             searchRequest={storySearchRequest}
           />
         </DrawerContent>
@@ -1903,6 +1910,7 @@ export function GameBoard({
                 discoveredLocations={discoveredLocations}
                 onPrefillTravel={prefillComposer}
                 travelDisabled={travelPrefillDisabled}
+                diceMessages={events}
               />
             )}
           </div>
