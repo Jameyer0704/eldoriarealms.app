@@ -1,8 +1,17 @@
 import { withSentryConfig } from "@sentry/nextjs";
+import { LAUNCH_SECURITY_HEADERS } from "./lib/security/launch-headers.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: LAUNCH_SECURITY_HEADERS,
+      },
+    ];
+  },
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
   },

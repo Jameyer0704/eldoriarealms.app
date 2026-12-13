@@ -94,14 +94,67 @@ function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema
   }
 }
 
+export interface MemoryModelAttempt {
+  provider: "xai" | "openrouter"
+  modelName: string
+  inputTokens: number
+  outputTokens: number
+  status: "ok" | "error"
+}
+
+export interface StoryMemoryUpdateResult {
+  memory: StoryMemory
+  attempts: MemoryModelAttempt[]
+}
+
+async function runMemoryModel(
+  utility: ReturnType<typeof resolveUtilityRoute>,
+  system: string,
+  prompt: string,
+): Promise<{ text: string; attempt: MemoryModelAttempt }> {
+  try {
+    const result = await generateText({
+      model: utility.model,
+      system,
+      prompt,
+      maxOutputTokens: 700,
+      abortSignal: AbortSignal.timeout(18000),
+      providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
+    })
+    const usage = await result.usage
+    return {
+      text: result.text,
+      attempt: {
+        provider: utility.provider,
+        modelName: utility.modelName,
+        inputTokens: usage?.inputTokens ?? 0,
+        outputTokens: usage?.outputTokens ?? 0,
+        status: "ok",
+      },
+    }
+  } catch (err) {
+    return {
+      text: "",
+      attempt: {
+        provider: utility.provider,
+        modelName: utility.modelName,
+        inputTokens: 0,
+        outputTokens: 0,
+        status: "error",
+      },
+    }
+  }
+}
+
 export async function updateStoryMemoryFromTurn(input: {
   memory: StoryMemory
   playerAction: string
   dmNarration: string
   mature: boolean
-}): Promise<StoryMemory> {
+}): Promise<StoryMemoryUpdateResult> {
   const opener = extractOpenerLine(input.dmNarration)
   const memory = pushRecentOpener(input.memory, opener)
+  const attempts: MemoryModelAttempt[] = []
 
   const system = `You maintain structured JSON story memory for a romantasy RPG. ${buildContentGuidelines(input.mature)}
 Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat).`
@@ -121,40 +174,28 @@ Update scene, facts, npc affection/disposition, and quest threads. JSON only:
   try {
     await loadXaiFailover()
     let utility = resolveUtilityRoute()
-    let text: string
-    try {
-      text = (
-        await generateText({
-          model: utility.model,
-          system,
-          prompt,
-          maxOutputTokens: 700,
-          abortSignal: AbortSignal.timeout(18000),
-          providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
-        })
-      ).text
-    } catch (err) {
-      if (utility.provider !== "xai" || !isXaiCreditFailure(err)) throw err
+    let run = await runMemoryModel(utility, system, prompt)
+    attempts.push(run.attempt)
+
+    if (run.attempt.status === "error" && utility.provider === "xai") {
       await markXaiCreditsExhausted()
       utility = resolveUtilityRoute()
-      text = (
-        await generateText({
-          model: utility.model,
-          system,
-          prompt,
-          maxOutputTokens: 700,
-          abortSignal: AbortSignal.timeout(18000),
-        })
-      ).text
+      run = await runMemoryModel(utility, system, prompt)
+      attempts.push(run.attempt)
     }
-    const jsonMatch = text.match(/\{[\s\S]*\}/)
-    if (!jsonMatch) return memory
+
+    if (run.attempt.status === "error" || !run.text) {
+      return { memory, attempts }
+    }
+
+    const jsonMatch = run.text.match(/\{[\s\S]*\}/)
+    if (!jsonMatch) return { memory, attempts }
     const parsed = memoryUpdateSchema.safeParse(JSON.parse(jsonMatch[0]))
-    if (!parsed.success) return memory
-    return mergeMemory(memory, parsed.data)
+    if (!parsed.success) return { memory, attempts }
+    return { memory: mergeMemory(memory, parsed.data), attempts }
   } catch (err) {
     logger.warn("story_memory_update_failed", { err: String(err) })
-    return memory
+    return { memory, attempts }
   }
 }
 

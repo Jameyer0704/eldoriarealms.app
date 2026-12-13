@@ -1,6 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Analytics } from "@vercel/analytics/next"
+import { AnalyticsGate } from "@/components/legal/analytics-gate"
+import { CookieBanner } from "@/components/legal/cookie-banner"
 import { Cinzel, Crimson_Text } from "next/font/google"
 import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
@@ -52,7 +53,8 @@ export default function RootLayout({
       <body className="font-sans antialiased min-h-[100dvh] overflow-x-hidden safe-area-body">
         {children}
         <DeployRecovery />
-        <Analytics />
+        <AnalyticsGate />
+        <CookieBanner />
         <Toaster richColors position="top-center" theme="dark" />
       </body>
     </html>

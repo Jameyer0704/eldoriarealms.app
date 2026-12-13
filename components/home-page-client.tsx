@@ -2,16 +2,18 @@
 
 import { useState, useEffect } from "react"
 import type { GameSession } from "@/lib/types"
+import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { GameLobby } from "@/components/game-lobby"
 import { Onboarding } from "@/components/onboarding"
 
 interface HomePageClientProps {
   initialSessions: GameSession[]
+  legalStatus: LegalAcceptanceStatus
 }
 
 const ONBOARDING_COMPLETE_KEY = "eldoria_onboarding_complete"
 
-export function HomePageClient({ initialSessions }: HomePageClientProps) {
+export function HomePageClient({ initialSessions, legalStatus }: HomePageClientProps) {
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -55,6 +57,7 @@ export function HomePageClient({ initialSessions }: HomePageClientProps) {
   return (
     <GameLobby
       initialSessions={initialSessions}
+      legalStatus={legalStatus}
       onShowTutorial={() => setShowOnboarding(true)}
     />
   )

@@ -118,13 +118,13 @@ export function buildRomancePreferenceGuidance(meta: CharacterMeta | null, matur
   const pref = meta.loveInterest ?? "anyone"
   const prefLine =
     pref === "men"
-      ? "When introducing romantic or flirtatious NPCs (consenting adults 21+), lean toward men the protagonist might connect with."
+      ? "When introducing romantic or flirtatious NPCs (consenting adults 18+), lean toward men the protagonist might connect with."
       : pref === "women"
-        ? "When introducing romantic or flirtatious NPCs (consenting adults 21+), lean toward women the protagonist might connect with."
-        : "When introducing romantic or flirtatious NPCs (consenting adults 21+), any gender is welcome—follow chemistry and the story."
+        ? "When introducing romantic or flirtatious NPCs (consenting adults 18+), lean toward women the protagonist might connect with."
+        : "When introducing romantic or flirtatious NPCs (consenting adults 18+), any gender is welcome—follow chemistry and the story."
 
   const tone = mature
-    ? "In mature mode, explicit intimacy is allowed only with consenting adults 21+."
+    ? "In mature mode, explicit intimacy is allowed only with consenting adults 18+."
     : "In standard mode, keep romance PG-13: chemistry, tension, and emotion—no explicit sex or nudity."
 
   return `

@@ -9,6 +9,9 @@ import { getPlan } from "@/lib/billing/plans"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Shield } from "lucide-react"
 import { isAtLeastAge, MATURE_MIN_AGE } from "@/lib/ai/content-mode"
+import { getUserLegalAcceptanceStatus } from "@/lib/legal/acceptance"
+import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
+import { SiteFooter } from "@/components/legal/site-footer"
 import { AccountClient } from "./account-client"
 
 export const dynamic = "force-dynamic"
@@ -31,6 +34,12 @@ export default async function AccountPage() {
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
   const adult = !!userRow?.dateOfBirth && isAtLeastAge(userRow.dateOfBirth, MATURE_MIN_AGE)
+  let legalStatus: LegalAcceptanceStatus = "unavailable"
+  try {
+    legalStatus = await getUserLegalAcceptanceStatus(userId)
+  } catch {
+    legalStatus = "unavailable"
+  }
 
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground">
@@ -77,7 +86,9 @@ export default async function AccountPage() {
           emailVerified={userRow?.emailVerified ?? false}
           dobSet={!!userRow?.dateOfBirth}
           adult={adult}
+          legalStatus={legalStatus}
         />
+        <SiteFooter />
       </div>
     </div>
   )

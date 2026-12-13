@@ -1,59 +1,122 @@
+/**
+ * LEGAL DRAFT — counsel must review before public launch.
+ * This comment must never be rendered. Do not add a review banner to the page.
+ */
 import { LegalShell } from "@/components/legal/legal-shell"
+import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
 
 export const metadata = { title: "Privacy Policy — Eldoria" }
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" updated="June 2026">
+    <LegalShell title="Privacy Policy" effective={LEGAL_EFFECTIVE_DATE}>
       <p>
-        This policy explains what data Eldoria collects, why, and your choices. We aim to collect
-        only what the Service needs to function.
+        This policy explains what Eldoria collects, why, and your choices. We collect only what the Service needs to run
+        your games and billing.
       </p>
 
       <h2>Data we collect</h2>
       <p>
-        <strong>Account data:</strong> email, display name, hashed password, and (if you enable
-        Mature Mode) your attested date of birth. <strong>Gameplay data:</strong> characters,
-        sessions, events, and inventory you create. <strong>Billing data:</strong> subscription
-        status and customer id; card details are handled entirely by our payment processor and never
-        touch our servers. <strong>Usage data:</strong> AI-call metering (counts and token totals)
-        for quota enforcement and cost control.
+        <strong>Account data:</strong> email, display name, password hash, optional date of birth, and (when you agree)
+        terms acceptance time and policy version.
+      </p>
+      <p>
+        <strong>Gameplay data:</strong> characters, sessions, story memory, and inventory you create.
+      </p>
+      <p>
+        <strong>Billing data:</strong> Stripe customer id, subscription status, and pack purchases. Card numbers never
+        touch Eldoria servers.
+      </p>
+      <p>
+        <strong>AI metering:</strong> model id, token counts, and estimated cost for quota enforcement and accounting.
+      </p>
+      <p>
+        <strong>Cookies:</strong> see our <a href="/cookies">Cookie Policy</a>.
       </p>
 
-      <h2>How we use it</h2>
-      <p>
-        To run your games, enforce subscription quotas, process payments, send transactional email
-        (verification, password reset, payment notices), and keep the Service secure.
-      </p>
+      <h2>Subprocessors</h2>
+      <p>We use the following providers to run the Service:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>xAI</td>
+            <td>PG-13 narration and story-memory updates</td>
+          </tr>
+          <tr>
+            <td>OpenRouter</td>
+            <td>Mature narration failover, summaries, and image generation routing</td>
+          </tr>
+          <tr>
+            <td>Venice / Dolphin (via OpenRouter)</td>
+            <td>Mature narration model cognitivecomputations/dolphin-mistral-24b-venice-edition</td>
+          </tr>
+          <tr>
+            <td>Mistral Nemo, DeepSeek, Llama, Gemini (via OpenRouter)</td>
+            <td>Failover narration, memory updates, and scene/portrait images</td>
+          </tr>
+          <tr>
+            <td>Neon Postgres</td>
+            <td>Database hosting</td>
+          </tr>
+          <tr>
+            <td>Vercel</td>
+            <td>Application hosting</td>
+          </tr>
+          <tr>
+            <td>Vercel Analytics</td>
+            <td>Optional analytics when you opt in</td>
+          </tr>
+          <tr>
+            <td>Stripe</td>
+            <td>Payments and subscriptions</td>
+          </tr>
+          <tr>
+            <td>Resend</td>
+            <td>Transactional email</td>
+          </tr>
+          <tr>
+            <td>Sentry</td>
+            <td>Error monitoring; Session Replay only with analytics opt-in</td>
+          </tr>
+        </tbody>
+      </table>
 
-      <h2>AI processing</h2>
+      <h2>Legal bases</h2>
       <p>
-        Your in-game actions and character context are sent to our AI provider (xAI) to generate
-        narration. Do not include real personal or sensitive information in your actions.
-      </p>
-
-      <h2>Sharing</h2>
-      <p>
-        We share data only with processors that run the Service (hosting, database, payments, email,
-        AI) under their respective terms. We do not sell your personal data.
+        <strong>Contract:</strong> running the game and processing subscriptions.{" "}
+        <strong>Legitimate interests:</strong> security, fraud prevention, and AI cost metering.{" "}
+        <strong>Consent:</strong> optional analytics cookies and date of birth for Mature Mode.
       </p>
 
       <h2>Retention</h2>
       <p>
-        Game events on finished sessions are pruned after 30 days. Deleting your account erases your
-        games, characters, and inventory; anonymized AI usage counts are retained for accounting.
+        Finished-session events are pruned after 30 days by our cleanup job. Account deletion removes your games and
+        characters. AI audit rows are kept for accounting with <code>user_id</code> set to null. Revenue ledger rows are
+        kept with <code>user_id</code> set to null after deletion.
       </p>
+
+      <h2>Children</h2>
+      <p>The Service is not directed at children under 13.</p>
+
+      <h2>International transfers</h2>
+      <p>Processors may store and process data in the United States.</p>
 
       <h2>Your rights</h2>
       <p>
-        You can change your email, reset your password, and delete your account from the Account
-        page. For other data requests, contact privacy@eldoria.app.
+        Access your data with <strong>Download my data</strong> on Account. Delete your account on Account. Email{" "}
+        privacy@eldoria.app for other requests; we aim to respond within 30 days.
       </p>
 
-      <h2>Cookies</h2>
+      <h2>CCPA / CPRA</h2>
       <p>
-        We use first-party cookies for authentication (session and guest identity). No third-party
-        advertising cookies are used.
+        We do not sell or share personal information as defined under California law.{" "}
+        <strong>Do Not Sell or Share:</strong> we do not sell or share your personal information.
       </p>
 
       <h2>Contact</h2>

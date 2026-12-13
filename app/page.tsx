@@ -1,3 +1,6 @@
+import { getAuthSession } from "@/lib/auth"
+import { getUserLegalAcceptanceStatus } from "@/lib/legal/acceptance"
+import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { getMyGameSessions } from "./actions/game-actions"
 import { HomePageClient } from "@/components/home-page-client"
 
@@ -17,5 +20,15 @@ export default async function Home() {
     }
   }
 
-  return <HomePageClient initialSessions={sessions} />
+  let legalStatus: LegalAcceptanceStatus = "unavailable"
+  try {
+    const authSession = await getAuthSession()
+    if (authSession?.user?.id) {
+      legalStatus = await getUserLegalAcceptanceStatus(authSession.user.id)
+    }
+  } catch {
+    legalStatus = "unavailable"
+  }
+
+  return <HomePageClient initialSessions={sessions} legalStatus={legalStatus} />
 }

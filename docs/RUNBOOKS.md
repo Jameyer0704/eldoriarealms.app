@@ -30,10 +30,16 @@ failed webhook deliveries.
 2. The endpoint is `…/api/auth/stripe/webhook` (Better Auth plugin). Verify it
    is subscribed to: `checkout.session.completed`,
    `customer.subscription.{created,updated,deleted}`,
-   `invoice.payment_{failed,succeeded}` (see `scripts/create-stripe-webhook.mjs`).
-3. Redeliver the failed events from the Stripe dashboard. Duplicate deliveries
+   `invoice.payment_{failed,succeeded}`, `charge.dispute.closed` (see
+   `scripts/create-stripe-webhook.mjs`). The live Dashboard endpoint must also
+   subscribe to `charge.dispute.closed` so dispute outcomes land on
+   `billing_revenue_ledger`.
+3. `GET /api/health` is the uptime probe (`{ ok, db, buildId }`, `Cache-Control:
+   no-store`). Apply migration `021_launch_legal_metering_ledger` before code that
+   reads legal columns or the revenue ledger.
+4. Redeliver the failed events from the Stripe dashboard. Duplicate deliveries
    are safe — `billing_events` (migration 017) dedups by event id.
-4. Check Sentry / `vercel logs` for `billing_event_*` or `dunning_*` entries.
+5. Check Sentry / `vercel logs` for `billing_event_*` or `dunning_*` entries.
 
 ## Rotating the Stripe / xAI / auth keys
 

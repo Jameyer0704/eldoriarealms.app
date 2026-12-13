@@ -10,6 +10,7 @@ import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
+import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { QUOTA_UNIT_COST } from "@/lib/billing/quota-math"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
@@ -157,12 +158,32 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       await recordAiCall({
         userId,
         kind: "image",
+        callType: "scene_art",
+        provider: "openrouter",
         sessionId,
         modelName: imageResult.model,
         contentMode: effectiveMature ? "mature" : "standard",
+        status: "ok",
+        estimatedCostMicrocents: estimateAiCallCostMicrocents({
+          model: imageResult.model,
+          callType: "scene_art",
+          units: 1,
+        }),
       })
       return Response.json({ imageUrl: imageResult.imageUrl, prompt: imagePrompt } satisfies ImageGenerationResponse)
     }
+
+    await recordAiCall({
+      userId,
+      kind: "other",
+      callType: "scene_art",
+      provider: "openrouter",
+      sessionId,
+      modelName: imageResult.model,
+      contentMode: effectiveMature ? "mature" : "standard",
+      status: "error",
+      estimatedCostMicrocents: 0,
+    })
 
     logger.warn("image_openrouter_failed", {
       status: imageResult.status,

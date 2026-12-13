@@ -25,6 +25,7 @@ export const WEBHOOK_EVENTS = [
   "invoice.paid",
   "charge.refunded",
   "charge.dispute.created",
+  "charge.dispute.closed",
   "radar.early_fraud_warning.created",
 ]
 
