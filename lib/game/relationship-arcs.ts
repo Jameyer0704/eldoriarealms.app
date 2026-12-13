@@ -19,12 +19,13 @@ export function clampBond(
   maxRise: number,
   maxFall: number,
   cap: number,
+  floor = 0,
 ): number {
   const prev = Number.isFinite(previous) ? Math.trunc(previous) : 0
   const next = Number.isFinite(proposed) ? Math.trunc(proposed) : prev
   const risen = Math.min(prev + maxRise, next)
   const fallen = Math.max(prev - maxFall, risen)
-  return Math.max(0, Math.min(cap, fallen))
+  return Math.max(floor, Math.min(cap, fallen))
 }
 
 type BondSubject = {

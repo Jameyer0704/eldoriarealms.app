@@ -958,35 +958,37 @@ export function GameBoard({
           </div>
         )}
 
-        <BossIntro
-          title={bossIntro?.title ?? ""}
-          subtitle={bossIntro?.subtitle}
-          active={bossIntroActive && Boolean(bossIntro)}
-          onDone={() => setBossIntroActive(false)}
-        />
+        <div className="max-h-[min(45dvh,22rem)] overflow-y-auto overflow-x-hidden shrink min-h-0">
+          <BossIntro
+            title={bossIntro?.title ?? ""}
+            subtitle={bossIntro?.subtitle}
+            active={bossIntroActive && Boolean(bossIntro)}
+            onDone={() => setBossIntroActive(false)}
+          />
 
-        {inCombat && enemies.length > 0 && (
-          <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
-        )}
-        {inCombat && enemies.length > 0 && (
-          <div className="mx-3 mt-2 shrink-0">
-            <CombatActionBar
-              onAction={(action) => void handleSendAction(action)}
-              disabled={isSending || isInitializing || isWaitingForRoll}
-            />
-          </div>
-        )}
+          {inCombat && enemies.length > 0 && (
+            <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
+          )}
+          {inCombat && enemies.length > 0 && (
+            <div className="mx-3 mt-2 shrink-0">
+              <CombatActionBar
+                onAction={(action) => void handleSendAction(action)}
+                disabled={isSending || isInitializing || isWaitingForRoll}
+              />
+            </div>
+          )}
 
-        {levelUpReward && (
-          <div className="mx-3 mt-2 shrink-0">
-            <LevelUpModal
-              reward={levelUpReward}
-              characterName={currentPlayer.character_name || "Hero"}
-              characterClass={currentPlayer.character_class || "Adventurer"}
-              onClose={() => setLevelUpReward(null)}
-            />
-          </div>
-        )}
+          {levelUpReward && (
+            <div className="mx-3 mt-2 mb-2 shrink-0">
+              <LevelUpModal
+                reward={levelUpReward}
+                characterName={currentPlayer.character_name || "Hero"}
+                characterClass={currentPlayer.character_class || "Adventurer"}
+                onClose={() => setLevelUpReward(null)}
+              />
+            </div>
+          )}
+        </div>
 
         {/* ── Error Display ── */}
         {error && (

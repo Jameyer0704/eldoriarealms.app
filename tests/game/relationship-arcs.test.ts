@@ -73,6 +73,8 @@ describe("relationship journal", () => {
     expect(clampBond(1, 10, 2, 1, 10)).toBe(3)
     expect(clampBond(5, 0, 2, 1, 10)).toBe(4)
     expect(clampBond(0, -3, 2, 1, 10)).toBe(0)
+    expect(clampBond(-2, 8, 2, 1, 10, -3)).toBe(0)
+    expect(clampBond(-2, -3, 2, 1, 10, -3)).toBe(-3)
   })
 
   it("round-trips a journal through parseStoryMemory", () => {

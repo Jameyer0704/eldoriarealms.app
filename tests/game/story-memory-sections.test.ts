@@ -5,9 +5,27 @@ import { syncRelationshipJournal } from "@/lib/game/relationship-arcs"
 describe("structured story memory", () => {
   it("parses a version-1 memory that has no new fields", () => {
     const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
-    const parsed = parseStoryMemory(JSON.parse(JSON.stringify(memory)))
+    const legacy = JSON.parse(JSON.stringify(memory)) as Record<string, unknown>
+    delete legacy.journal
+    const companions = legacy.companions as Array<Record<string, unknown>>
+    for (const c of companions) {
+      delete c.voice
+      delete c.traits
+      delete c.trust
+      delete c.tension
+    }
+    const npcs = legacy.npcs as Array<Record<string, unknown>>
+    for (const n of npcs) delete n.traits
+    delete (legacy.player as Record<string, unknown>).difficulty
+    delete (legacy.player as Record<string, unknown>).rescuesUsed
+    legacy.journal = [{ nope: true }]
+    const parsed = parseStoryMemory(legacy)
     expect(parsed?.version).toBe(1)
     expect(parsed?.companions.map((c) => c.name)).toContain("Miri Vale")
+    expect(parsed?.companions[0]?.voice).toBeUndefined()
+    expect(parsed?.companions[0]?.traits).toBeUndefined()
+    expect(parsed?.journal).toBeUndefined()
+    expect(parsed?.player.difficulty).toBeUndefined()
     expect(parsed?.player.craft).toBeUndefined()
   })
 

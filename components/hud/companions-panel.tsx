@@ -61,10 +61,10 @@ export function CompanionsPanel({
     return (
       <div
         key={id}
-        className="text-xs rounded-md border border-border/60 px-2 py-1.5 min-h-11 flex flex-col justify-center"
+        className="text-xs rounded-md border border-border/60 px-2 py-1.5 min-h-11 min-w-0 flex flex-col justify-center"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium">{name}</span>
+          <span className="font-medium break-words min-w-0">{name}</span>
           <div className="flex items-center gap-1.5">
             {milestone && (
               <Badge variant="secondary" className="text-xs h-5">
@@ -106,7 +106,7 @@ export function CompanionsPanel({
   }
 
   return (
-    <Card className="bg-card/80 border-border">
+    <Card className="bg-card/80 border-border min-w-0 max-w-full overflow-x-hidden">
       <CardHeader className="py-2 px-3">
         <CardTitle className="text-sm flex items-center gap-2">
           <Users className="size-4 text-primary" />
@@ -163,14 +163,14 @@ export function CompanionsPanel({
             {journal.map((entry) => {
               const live = memory ? subjectStats(memory, entry.subjectId) : null
               return (
-                <div key={entry.id} className="min-h-11 rounded-md border border-border/50 px-2 py-2">
+                <div key={entry.id} className="min-h-11 min-w-0 rounded-md border border-border/50 px-2 py-2">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <Badge variant="secondary" className="text-xs">
                       {entry.title}
                     </Badge>
                     <span className="text-xs font-medium">{entry.subjectName}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground">{entry.memory}</p>
+                  <p className="text-xs text-muted-foreground break-words">{entry.memory}</p>
                   {live && (
                     <p className="text-[10px] text-muted-foreground mt-1">
                       Affection {live.affection} · Trust {live.trust}

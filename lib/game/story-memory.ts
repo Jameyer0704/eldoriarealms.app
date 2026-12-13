@@ -308,7 +308,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     quests: Array.isArray(o.quests) && o.quests.length > 0 ? o.quests : empty.quests,
     companions,
     npcs,
-    ...(journal ? { journal } : {}),
+    journal,
     recentOpeners: Array.isArray(o.recentOpeners) ? o.recentOpeners : [],
     promises: Array.isArray(o.promises) ? o.promises.slice(0, 12) : empty.promises,
     secrets: Array.isArray(o.secrets) ? o.secrets.slice(0, 12) : empty.secrets,

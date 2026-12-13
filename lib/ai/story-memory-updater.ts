@@ -101,11 +101,11 @@ function mergeMemory(
     if (prev) {
       npcMap.set(delta.id, {
         ...prev,
-        affection: clampBond(prev.affection, delta.affection, 2, 1, 10),
+        affection: clampBond(prev.affection, delta.affection, 2, 1, 10, -3),
         trust:
-          delta.trust !== undefined && prev.trust !== undefined
-            ? clampBond(prev.trust, delta.trust, 2, 1, 10)
-            : delta.trust ?? prev.trust,
+          delta.trust !== undefined
+            ? clampBond(prev.trust ?? 0, delta.trust, 2, 1, 10)
+            : prev.trust,
         tension:
           delta.tension !== undefined
             ? clampBond(prev.tension ?? 0, delta.tension, 2, 1, 5)
