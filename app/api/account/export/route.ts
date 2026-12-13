@@ -5,8 +5,32 @@ import { buildAccountExport } from "@/lib/account/export-data"
 import { db } from "@/lib/db/index"
 import { gameSessions, packPurchases, players, subscription, user } from "@/lib/db/schema"
 import { checkRateLimit } from "@/lib/security/rate-limit"
+import { postgresErrorCode } from "@/lib/security/postgres-error"
 
 export const dynamic = "force-dynamic"
+
+async function loadExportProfile(userId: string) {
+  try {
+    const [profile] = await db.select().from(user).where(eq(user.id, userId))
+    return profile
+  } catch (err) {
+    if (postgresErrorCode(err) !== "42703") throw err
+    const [profile] = await db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+        dateOfBirth: user.dateOfBirth,
+        turnCredits: user.turnCredits,
+        stripeCustomerId: user.stripeCustomerId,
+      })
+      .from(user)
+      .where(eq(user.id, userId))
+    return profile
+  }
+}
 
 export async function GET() {
   const session = await getAuthSession()
@@ -21,8 +45,8 @@ export async function GET() {
   }
 
   try {
-    const [[profile], characters, sessions, subscriptions, packs] = await Promise.all([
-      db.select().from(user).where(eq(user.id, userId)),
+    const [profile, characters, sessions, subscriptions, packs] = await Promise.all([
+      loadExportProfile(userId),
       db.select().from(players).where(eq(players.user_id, userId)),
       db.select().from(gameSessions).where(eq(gameSessions.owner_user_id, userId)),
       db.select().from(subscription).where(eq(subscription.referenceId, userId)),

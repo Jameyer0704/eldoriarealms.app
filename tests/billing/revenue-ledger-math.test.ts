@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { draftsFromStripeEvent } from "@/lib/billing/revenue-ledger-math"
+import { draftsFromStripeEvent, sumBalanceTransactionFees } from "@/lib/billing/revenue-ledger-math"
+
+describe("sumBalanceTransactionFees", () => {
+  it("sums expanded dispute fees and ignores bare ids", () => {
+    expect(sumBalanceTransactionFees([{ fee: 1500 }, { fee: 0 }])).toBe(1500)
+    expect(sumBalanceTransactionFees(["txn_1"])).toBeNull()
+  })
+})
 
 describe("draftsFromStripeEvent", () => {
   it("ignores subscription checkout sessions", () => {

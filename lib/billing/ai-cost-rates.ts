@@ -97,13 +97,17 @@ function resolveRates(model: string, callType: AiCallType): RateRow {
 
 export function estimateAiCallCostMicrocents(input: AiCallCostInput): number {
   if (input.callType === "tts") return 0
-  const rates = resolveRates(input.model, input.callType)
-  const units = input.units ?? 0
-  const unitCost = units > 0 ? rates.unitMicrocents * units : 0
+  const model = typeof input.model === "string" ? input.model : ""
+  const rates = resolveRates(model, input.callType)
+  const rawUnits = input.units ?? 0
+  const units = Number.isFinite(rawUnits) && rawUnits > 0 ? rawUnits : 0
+  const unitCost = Math.round(rates.unitMicrocents * units)
   const tokenCost =
     tokensToMicrocents(input.inputTokens ?? 0, rates.inputMicrocentsPerM) +
     tokensToMicrocents(input.outputTokens ?? 0, rates.outputMicrocentsPerM)
-  return unitCost + tokenCost
+  const total = unitCost + tokenCost
+  if (!Number.isFinite(total) || total < 0) return 0
+  return Math.round(total)
 }
 
 export function microcentsToCents(microcents: number): number {

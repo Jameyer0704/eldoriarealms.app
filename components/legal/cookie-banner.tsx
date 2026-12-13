@@ -44,8 +44,9 @@ export function CookieBanner() {
   }
 
   const onAccept = () => {
-    const analytics = globalPrivacyControlEnabled() ? false : true
-    persist({ v: 1, analytics })
+    const gpc = globalPrivacyControlEnabled()
+    persist({ v: 1, analytics: gpc ? false : true })
+    if (gpc) setDialogOpen(true)
   }
 
   const onReject = () => persist({ v: 1, analytics: false })

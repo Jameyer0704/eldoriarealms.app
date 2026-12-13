@@ -24,6 +24,21 @@ export interface RevenueLedgerDraft {
   userIdHint: string | null
 }
 
+/** Sum `fee` on expanded Stripe balance transactions. String ids count as unknown. */
+export function sumBalanceTransactionFees(value: unknown): number | null {
+  if (!Array.isArray(value) || value.length === 0) return null
+  let fee = 0
+  let found = false
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object" || !("fee" in entry)) continue
+    const amount = (entry as { fee?: unknown }).fee
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0) continue
+    fee += amount
+    found = true
+  }
+  return found ? fee : null
+}
+
 function asStringId(value: unknown): string | null {
   if (typeof value === "string" && value.length > 0) return value
   if (value && typeof value === "object" && "id" in value) {

@@ -47,6 +47,17 @@ describe("estimateAiCallCostMicrocents", () => {
     ).toBe(0)
   })
 
+  it("treats non-finite tokens as zero", () => {
+    expect(
+      estimateAiCallCostMicrocents({
+        model: "grok-4.20-0309-non-reasoning",
+        callType: "dm_turn",
+        inputTokens: Number.NaN,
+        outputTokens: Number.POSITIVE_INFINITY,
+      }),
+    ).toBe(0)
+  })
+
   it("matches mistral nemo input", () => {
     expect(
       estimateAiCallCostMicrocents({

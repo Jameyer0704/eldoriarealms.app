@@ -4,8 +4,9 @@ import { db } from "@/lib/db/index"
 import { billingRevenueLedger, subscription, user } from "@/lib/db/schema"
 import { logger } from "@/lib/logger"
 import { utcMonthRange } from "@/lib/billing/ai-cost-query"
-import { draftsFromStripeEvent } from "@/lib/billing/revenue-ledger-math"
+import { draftsFromStripeEvent, sumBalanceTransactionFees } from "@/lib/billing/revenue-ledger-math"
 import { getStripeClient } from "@/lib/billing/stripe-client"
+import { postgresErrorCode } from "@/lib/security/postgres-error"
 
 const REVENUE_EVENT_TYPES = new Set([
   "invoice.paid",
@@ -56,18 +57,28 @@ async function resolveBalanceFeeCents(
   const stripe = getStripeClient()
   if (!stripe) return null
   try {
+    if (eventType === "charge.dispute.created") {
+      const inline = sumBalanceTransactionFees(object.balance_transactions)
+      if (inline != null) return inline
+      const disputeId = typeof object.id === "string" ? object.id : null
+      if (!disputeId) return null
+      const dispute = await stripe.disputes.retrieve(disputeId, {
+        expand: ["balance_transactions"],
+      })
+      return sumBalanceTransactionFees(dispute.balance_transactions)
+    }
+
     let chargeId: string | null = null
     if (eventType === "invoice.paid") {
-      chargeId = typeof object.charge === "string" ? object.charge : null
+      chargeId = stripeObjectId(object.charge)
     } else if (
       eventType === "checkout.session.completed" ||
       eventType === "checkout.session.async_payment_succeeded"
     ) {
-      const pi = object.payment_intent
-      if (typeof pi === "string") {
+      const pi = stripeObjectId(object.payment_intent)
+      if (pi) {
         const intent = await stripe.paymentIntents.retrieve(pi)
-        chargeId =
-          typeof intent.latest_charge === "string" ? intent.latest_charge : null
+        chargeId = stripeObjectId(intent.latest_charge)
       }
     }
     if (!chargeId) return null
@@ -83,6 +94,15 @@ async function resolveBalanceFeeCents(
     logger.warn("stripe_balance_fee_lookup_failed", { eventType, err: String(err) })
     return null
   }
+}
+
+function stripeObjectId(value: unknown): string | null {
+  if (typeof value === "string" && value.length > 0) return value
+  if (value && typeof value === "object" && "id" in value) {
+    const id = (value as { id?: unknown }).id
+    if (typeof id === "string" && id.length > 0) return id
+  }
+  return null
 }
 
 function stripeSubscriptionIdFromObject(object: Record<string, unknown> | undefined): string | null {
@@ -139,6 +159,23 @@ export async function recordRevenueLedgerEntries(
   if (!REVENUE_EVENT_TYPES.has(event.type)) return
   if (!object) return
 
+  try {
+    await insertRevenueDrafts(event, object)
+  } catch (err) {
+    // Deploy can land before migration 021. Do not fail the webhook (that
+    // releases the billing_events claim and retries pack grants / dunning).
+    if (postgresErrorCode(err) === "42P01") {
+      logger.warn("revenue_ledger_table_missing", { eventId: event.id, type: event.type })
+      return
+    }
+    throw err
+  }
+}
+
+async function insertRevenueDrafts(
+  event: { id: string; type: string },
+  object: Record<string, unknown>,
+): Promise<void> {
   const prior =
     event.type === "charge.refunded" && typeof object.id === "string"
       ? await priorRefundedCents(object.id)
