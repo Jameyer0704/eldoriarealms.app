@@ -30,7 +30,14 @@ describe("public seo routes", () => {
   })
 
   it("disallows private trees", () => {
-    expect([...ROBOTS_DISALLOW]).toEqual(["/api/", "/admin/", "/game/", "/account/", "/dev/"])
+    expect([...ROBOTS_DISALLOW]).toEqual([
+      "/api/",
+      "/admin/",
+      "/game/",
+      "/account/",
+      "/dev/",
+      "/join/",
+    ])
   })
 
   it("description is PG-13", () => {

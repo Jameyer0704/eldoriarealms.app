@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { logger } from "@/lib/logger"
 import { rejectCrossOrigin } from "@/lib/security/origin"
+import { isPlayerMuted } from "@/lib/game/party-gate"
 
 // Clients may only broadcast non-authoritative player events. narration /
 // dice_roll / system / combat are written exclusively by the server engine —
@@ -46,6 +47,10 @@ export async function POST(
 
     if (!player) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    if (isPlayerMuted(Array.isArray(player.conditions) ? player.conditions : [])) {
+      return NextResponse.json({ error: "MUTED" }, { status: 403 })
     }
 
     // Insert the event into game_events

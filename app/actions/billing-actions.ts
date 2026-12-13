@@ -1,7 +1,11 @@
 "use server"
 
 import { getUserId, isGuest } from "@/lib/auth"
-import { checkAiQuota } from "@/lib/billing/quota"
+import { checkAiQuota, type QuotaStatus } from "@/lib/billing/quota"
+import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
+import { db } from "@/lib/db/index"
+import { gameSessions, players, user } from "@/lib/db/schema"
+import { eq, and } from "drizzle-orm"
 
 export interface QuotaView {
   tier: string
@@ -19,10 +23,7 @@ export interface QuotaView {
   nearLimit: boolean
 }
 
-/** Current AI-turn quota for the signed-in user (or guest), for the HUD meter. */
-export async function getMyQuota(): Promise<QuotaView> {
-  const userId = await getUserId()
-  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+function toQuotaView(quota: QuotaStatus): QuotaView {
   const limit = Number.isFinite(quota.limit) ? quota.limit : null
   const includedUsed = limit !== null ? Math.min(quota.used, limit) : quota.used
   const pct = limit && limit > 0 ? Math.min(100, Math.round((includedUsed / limit) * 100)) : 0
@@ -34,5 +35,38 @@ export async function getMyQuota(): Promise<QuotaView> {
     window: quota.window,
     pct,
     nearLimit: limit !== null && pct >= 80,
+  }
+}
+
+/** Current AI-turn quota for the signed-in user (or guest), for the HUD meter. */
+export async function getMyQuota(): Promise<QuotaView> {
+  const userId = await getUserId()
+  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+  return toQuotaView(quota)
+}
+
+export async function getPartyTurnQuota(
+  sessionId: string,
+): Promise<QuotaView & { payer: "you" | "host" }> {
+  const userId = await getUserId()
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
+  if (!session) return { ...(await getMyQuota()), payer: "you" }
+  const [member] = await db
+    .select({ id: players.id })
+    .from(players)
+    .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId)))
+  if (!member && session.owner_user_id !== userId) return { ...(await getMyQuota()), payer: "you" }
+
+  const seatRows = await db.select({ id: players.id }).from(players).where(eq(players.session_id, sessionId))
+  const billedUserId = billableUserId({
+    actorUserId: userId,
+    ownerUserId: session.owner_user_id,
+    seatedPlayers: seatRows.length,
+  })
+  const [billedUser] = await db.select({ email: user.email }).from(user).where(eq(user.id, billedUserId))
+  const quota = await checkAiQuota(billedUserId, { failOpen: isAnonymousEmail(billedUser?.email) })
+  return {
+    ...toQuotaView(quota),
+    payer: billedUserId === userId ? "you" : "host",
   }
 }

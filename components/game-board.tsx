@@ -80,7 +80,13 @@ import {
 } from "@/lib/game/character-meta"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { toast } from "sonner"
-import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
+import { getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
+import {
+  isPlayerMuted,
+  PARTY_HOST_OUT_OF_TURNS,
+  PARTY_MUTED_MESSAGE,
+  JOIN_AGE_GATE_MESSAGE,
+} from "@/lib/game/party-gate"
 import {
   InGameUpgradeModal,
   type UpgradePackCard,
@@ -130,7 +136,7 @@ export function GameBoard({
   const [playerAction, setPlayerAction] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [quotaView, setQuotaView] = useState<QuotaView | null>(null)
+  const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [billingOffers, setBillingOffers] = useState<{
     plans: UpgradePlanCard[]
@@ -498,13 +504,16 @@ export function GameBoard({
     setIsSending(false)
   }, [events])
 
+  const isMultiplayer = (initialSession.max_players ?? 1) > 1 && allPlayers.length > 1
+  const muted = isPlayerMuted(currentPlayer.conditions)
+
   const refreshQuota = useCallback(async () => {
     try {
-      setQuotaView(await getMyQuota())
+      setQuotaView(await getPartyTurnQuota(initialSession.id))
     } catch {
       /* HUD */
     }
-  }, [])
+  }, [initialSession.id])
 
   useEffect(() => {
     void refreshQuota()
@@ -527,8 +536,16 @@ export function GameBoard({
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
+      if (isMultiplayer && initialSession.owner_user_id !== currentPlayer.user_id) {
+        setError(PARTY_HOST_OUT_OF_TURNS)
+        return
+      }
       setError(null)
       setUpgradeOpen(true)
+    } else if (message === "PARTY_MUTED") {
+      setError(PARTY_MUTED_MESSAGE)
+    } else if (message === "PARTY_AGE_REQUIRED") {
+      setError(JOIN_AGE_GATE_MESSAGE)
     } else if (message === "AI_SPEND_BREAKER_FREE") {
       setError(SPEND_BREAKER_FREE_MESSAGE)
       return
@@ -649,6 +666,10 @@ export function GameBoard({
 
   const handleSendAction = useCallback(
     async (actionText?: string) => {
+      if (muted) {
+        setError(PARTY_MUTED_MESSAGE)
+        return
+      }
       if (isWaitingForRoll) {
         setError("Complete the dice roll first — or tap \"🎲 Auto-Roll & Continue\" in the dice panel.")
         setRightPanelContent("dice")
@@ -665,7 +686,7 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [isWaitingForRoll, playerAction, isSending, streamTurn],
+    [muted, isWaitingForRoll, playerAction, isSending, streamTurn],
   )
 
   const handleCastSpell = (spell: string) => {
@@ -846,7 +867,6 @@ export function GameBoard({
     : events
 
   // Multiplayer presence: whose turn is it (only meaningful with >1 seat).
-  const isMultiplayer = (initialSession.max_players ?? 1) > 1 && allPlayers.length > 1
   const turnPlayer = currentTurnPlayerId
     ? allPlayers.find((p) => p.id === currentTurnPlayerId)
     : null
@@ -893,6 +913,8 @@ export function GameBoard({
         onAppearanceSaved={() => void loadGameData()}
         onUseItem={handleUseItem}
         onDropItem={handleDropItem}
+        isHost={initialSession.owner_user_id === currentPlayer.user_id}
+        currentTurnPlayerId={currentTurnPlayerId}
       />
 
       {/* ══════════════════════════════════════
@@ -921,9 +943,10 @@ export function GameBoard({
               if (ok) toast.message("Fading this scene to black.")
             })()
           }}
+          sessionId={initialSession.id}
           turnsLabel={
             quotaView && quotaView.limit !== null
-              ? `${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
+              ? `${quotaView.payer === "host" ? "Party " : ""}${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
               : quotaView
                 ? "Unlimited turns"
                 : null
@@ -983,7 +1006,7 @@ export function GameBoard({
             <div className="mx-3 mt-2 shrink-0">
               <CombatActionBar
                 onAction={(action) => void handleSendAction(action)}
-                disabled={isSending || isInitializing || isWaitingForRoll}
+                disabled={isSending || isInitializing || isWaitingForRoll || muted}
               />
             </div>
           )}
@@ -1057,7 +1080,13 @@ export function GameBoard({
                   currentPlayer={currentPlayer}
                   sceneLocation={currentLocation}
                   sessionId={initialSession.id}
-                  onChoiceSelect={(choice) => void handleSendAction(choice)}
+                  onChoiceSelect={(choice) => {
+                    if (muted) {
+                      setError(PARTY_MUTED_MESSAGE)
+                      return
+                    }
+                    void handleSendAction(choice)
+                  }}
                   onStreamingReveal={handleStreamingReveal}
                 />
               )}
@@ -1092,7 +1121,7 @@ export function GameBoard({
             <div className="pt-2 pb-1">
               <QuickActions
                 onAction={handleSendAction}
-                isLoading={isSending || isInitializing}
+                isLoading={isSending || isInitializing || muted}
                 inCombat={inCombat}
               />
             </div>
@@ -1107,7 +1136,13 @@ export function GameBoard({
           <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0">
             <Input
               ref={inputRef}
-              placeholder={isWaitingForRoll ? "Roll dice first…" : "Type what you do…"}
+              placeholder={
+                muted
+                  ? "The host has muted you"
+                  : isWaitingForRoll
+                    ? "Roll dice first…"
+                    : "Type what you do…"
+              }
               value={playerAction}
               onChange={(e) => setPlayerAction(e.target.value)}
               onKeyDown={(e) => {
@@ -1116,7 +1151,7 @@ export function GameBoard({
                   handleSendAction()
                 }
               }}
-              disabled={isSending || isInitializing || isWaitingForRoll}
+              disabled={isSending || isInitializing || isWaitingForRoll || muted}
               className="flex-1 min-h-12 h-12 text-base bg-input/90 border-primary/30 rounded-xl shadow-inner touch-manipulation"
               inputMode="text"
               enterKeyHint="send"
@@ -1206,6 +1241,8 @@ export function GameBoard({
             bondDeltas={bondDeltas}
             onAppearanceSaved={() => void loadGameData()}
             onToggleEquip={handleToggleEquip}
+            isHost={initialSession.owner_user_id === currentPlayer.user_id}
+            currentTurnPlayerId={currentTurnPlayerId}
           />
         </DrawerContent>
       </Drawer>

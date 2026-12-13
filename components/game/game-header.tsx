@@ -27,6 +27,7 @@ export interface GameHeaderProps {
   onTurnsPillClick?: () => void
   onUpgrade?: () => void
   onDifficultyChange?: (mode: DifficultyMode) => void
+  sessionId?: string
 }
 
 /**
@@ -52,6 +53,7 @@ export function GameHeader({
   onTurnsPillClick,
   onUpgrade,
   onDifficultyChange,
+  sessionId,
 }: GameHeaderProps) {
   return (
     <header className="flex items-center gap-1 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-hidden safe-area-inset-x safe-area-top">
@@ -132,6 +134,7 @@ export function GameHeader({
             onFadeToBlack={onFadeToBlack}
             onUpgrade={onUpgrade}
             onDifficultyChange={onDifficultyChange}
+            sessionId={sessionId}
           />
         )}
         <Button

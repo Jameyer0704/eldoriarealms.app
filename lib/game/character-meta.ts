@@ -89,7 +89,7 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
 }
 
 export function visibleConditions(conditions: string[] | undefined): string[] {
-  return (conditions ?? []).filter((entry) => !entry.startsWith(CHARACTER_META_PREFIX))
+  return (conditions ?? []).filter((entry) => !entry.startsWith("__"))
 }
 
 export function formatAppearanceForPrompt(meta: CharacterMeta): string {

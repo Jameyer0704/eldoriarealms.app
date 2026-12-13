@@ -1,34 +1,45 @@
+import type { Metadata } from "next"
 import { db } from "@/lib/db/index"
 import { gameSessions, players } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth"
+import { getUserId, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { JoinGameClient } from "./client"
+import { JoinGameClient, type JoinPreview } from "./client"
+import { joinBlock, isKicked, parsePartyGate } from "@/lib/game/party-gate"
+import { parseStoryMemory } from "@/lib/game/story-memory"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
 interface JoinPageProps {
   params: Promise<{ sessionId: string }>
 }
 
+export async function generateMetadata({ params }: JoinPageProps): Promise<Metadata> {
+  const { sessionId } = await params
+  return publicPageMetadata({
+    title: "Join an adventure — Eldoria",
+    path: `/join/${sessionId}`,
+    description:
+      "A friend invited you to a fantasy adventure in Eldoria. Name your hero and take a seat.",
+  })
+}
+
 export default async function JoinGamePage({ params }: JoinPageProps) {
   const { sessionId } = await params
 
-  // Get user ID (auto-creates anonymous user if needed)
   const userId = await getUserId()
 
-  // Check if session exists
-  const [dbSession] = await db.select().from(gameSessions)
-    .where(eq(gameSessions.id, sessionId))
+  const [dbSession] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
 
   if (!dbSession) {
     return (
-      <div className="min-h-dvh bg-background flex items-center justify-center p-4">
-        <div className="text-center space-y-4 max-w-sm">
+      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center p-4">
+        <div className="text-center space-y-4 max-w-sm min-w-0">
           <h1 className="text-xl font-bold">Game Not Found</h1>
           <p className="text-sm text-muted-foreground">
             This game session doesn&apos;t exist or has been deleted.
           </p>
-          <Link href="/" className="inline-block text-sm text-primary underline">
+          <Link href="/" className="inline-flex items-center min-h-11 text-sm text-primary underline">
             Return to lobby
           </Link>
         </div>
@@ -36,31 +47,47 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
     )
   }
 
-  // Check if user already has a player in this session
-  const [existingPlayer] = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, sessionId),
-      eq(players.user_id, userId)
-    ))
+  const [existingPlayer] = await db
+    .select()
+    .from(players)
+    .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId)))
 
-  // If already in the game, redirect to game
   if (existingPlayer) {
     redirect(`/game/${sessionId}`)
   }
 
-  // Check if session is full (max 4 players)
-  const sessionPlayers = await db.select().from(players)
-    .where(eq(players.session_id, sessionId))
+  const sessionPlayers = await db.select().from(players).where(eq(players.session_id, sessionId))
+  const maxPlayers = dbSession.max_players || 4
 
-  if (sessionPlayers.length >= (dbSession.max_players || 4)) {
+  let gate: JoinPreview["gate"] = "open"
+  if (sessionPlayers.length >= maxPlayers) {
+    gate = "full"
+  } else {
+    const memory = parseStoryMemory(dbSession.story_memory)
+    const partyGate = parsePartyGate(memory?.partyGate)
+    const adult = (await isAdultUserId(userId)) && (await isAdultAccount())
+    const block = joinBlock({
+      contentMode: dbSession.content_mode,
+      adult,
+      kicked: isKicked(partyGate, userId),
+    })
+    if (block === "age") gate = "age"
+    else if (block === "kicked") gate = "kicked"
+  }
+
+  const preview: JoinPreview = {
+    sessionId,
+    name: dbSession.name,
+    gate,
+  }
+
+  if (gate === "full") {
     return (
-      <div className="min-h-dvh bg-background flex items-center justify-center p-4">
-        <div className="text-center space-y-4 max-w-sm">
-          <h1 className="text-xl font-bold">Game Full</h1>
-          <p className="text-sm text-muted-foreground">
-            This game already has the maximum of {dbSession.max_players || 4} players.
-          </p>
-          <Link href="/" className="inline-block text-sm text-primary underline">
+      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 py-6">
+        <div className="text-center space-y-4 max-w-sm min-w-0 w-full">
+          <h1 className="text-xl font-bold">Game full</h1>
+          <p className="text-sm text-muted-foreground">This table has no open seats.</p>
+          <Link href="/" className="inline-flex items-center min-h-11 text-sm text-primary underline">
             Return to lobby
           </Link>
         </div>
@@ -68,6 +95,5 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
     )
   }
 
-  // Show join form - pass session with snake_case properties
-  return <JoinGameClient session={dbSession} />
+  return <JoinGameClient preview={preview} />
 }

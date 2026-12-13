@@ -2,7 +2,9 @@
 
 import { db } from "@/lib/db/index"
 import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
-import { getUserId, requireAuth, getAuthSession, isAdultAccount } from "@/lib/auth"
+import { getUserId, requireAuth, getAuthSession, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { assertCanJoinSession } from "@/app/actions/party-actions"
+import { canEnableMature } from "@/lib/game/party-gate"
 import { assertCanCreateAdventure } from "@/lib/billing/entitlements"
 import {
   MATURE_AGE_REQUIRED,
@@ -154,6 +156,17 @@ export async function setSessionContentMode(
     const authSession = await getAuthSession()
     if (!authSession?.user?.id) return { ok: false, code: MATURE_SIGN_IN_REQUIRED }
     if (!(await isAdultAccount())) return { ok: false, code: MATURE_AGE_REQUIRED }
+
+    const seats = await db
+      .select({ user_id: players.user_id })
+      .from(players)
+      .where(eq(players.session_id, sessionId))
+    const flags = await Promise.all(
+      seats.map((seat) => (seat.user_id ? isAdultUserId(seat.user_id) : Promise.resolve(false))),
+    )
+    if (!canEnableMature({ hostAdult: true, everySeatAdult: flags.every(Boolean) })) {
+      return { ok: false, code: "PARTY_AGE_INCOMPLETE" }
+    }
   }
 
   await db
@@ -547,6 +560,14 @@ export async function joinGameSessionWithInvite(
         throw new Error("This game session is full")
       }
 
+      const [existingSeat] = await tx
+        .select({ id: players.id })
+        .from(players)
+        .where(and(eq(players.session_id, invite.session_id), eq(players.user_id, userId)))
+      if (!existingSeat) {
+        await assertCanJoinSession(session, userId)
+      }
+
       const [created] = await tx.insert(players).values({
         id: randomUUID(),
         user_id: userId,
@@ -616,6 +637,8 @@ export async function joinGameSession(
   if (existingPlayer) {
     return existingPlayer
   }
+
+  await assertCanJoinSession(session, userId)
 
   // Calculate stats
   const playerStats = input.stats || { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }
@@ -708,6 +731,8 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
       if (existing) {
         return existing
       }
+
+      await assertCanJoinSession(session, userId)
 
       if (sessionPlayers.length >= (session.max_players || 4)) {
         throw new Error("This game is full (max " + (session.max_players || 4) + " players)")
@@ -1038,8 +1063,8 @@ export async function getGameEvents(session_id: string, limit = 50): Promise<typ
     .where(eq(gameEvents.session_id, session_id))
     .orderBy(desc(gameEvents.created_at))
     .limit(limit)
-  
-  return events.reverse() // Return in chronological order
+
+  return events.filter((e) => e.event_type !== "moderation_report").reverse()
 }
 
 // Add a game event

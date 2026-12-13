@@ -143,15 +143,19 @@ export async function setUserName(name: string): Promise<void> {
  * date of birth at least MATURE_MIN_AGE years ago. Guests and unattested
  * accounts are never adult — explicit narration requires that attestation.
  */
-export async function isAdultAccount(): Promise<boolean> {
-  const session = await getAuthSession()
-  if (!session?.user?.id) return false
+export async function isAdultUserId(userId: string): Promise<boolean> {
   const [row] = await db
     .select({ dateOfBirth: user.dateOfBirth })
     .from(user)
-    .where(eq(user.id, session.user.id))
+    .where(eq(user.id, userId))
   if (!row?.dateOfBirth) return false
   return isAtLeastAge(row.dateOfBirth, MATURE_MIN_AGE)
+}
+
+export async function isAdultAccount(): Promise<boolean> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) return false
+  return isAdultUserId(session.user.id)
 }
 
 /** Clear the anonymous-identity cookies (after games are claimed). */

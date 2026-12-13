@@ -102,6 +102,8 @@ export function contentModeErrorMessage(code: string): string | null {
       return "Only the host can change mature mode for this campaign."
     case "NOT_FOUND":
       return "This adventure could not be found."
+    case "PARTY_AGE_INCOMPLETE":
+      return `Everyone at the table needs a confirmed date of birth showing they are ${MATURE_MIN_AGE} or older before this can turn on.`
     case AI_NOT_CONFIGURED:
       return "AI narration isn't configured. Set XAI_API_KEY and restart the server (see the README)."
     default:
