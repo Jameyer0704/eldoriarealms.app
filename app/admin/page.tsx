@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { getAuthSession } from "@/lib/auth"
-import { isAdmin, getAdminStats } from "@/lib/admin"
+import { isAdmin, getAdminStats, loadOperatorKpis } from "@/lib/admin"
+import { OperatorOverview } from "@/components/admin/operator-overview"
 import { loadFunnelStages } from "@/lib/growth/funnel-query"
 import { FunnelCard } from "@/components/admin/funnel-card"
 import { getPlan } from "@/lib/billing/plans"
@@ -41,7 +42,11 @@ export default async function AdminPage() {
   if (!session?.user) redirect("/login")
   if (!(await isAdmin())) redirect("/")
 
-  const [stats, funnelStages] = await Promise.all([getAdminStats(), loadFunnelStages()])
+  const [stats, funnelStages, kpis] = await Promise.all([
+    getAdminStats(),
+    loadFunnelStages(),
+    loadOperatorKpis(),
+  ])
   const subSummary =
     stats.activeSubscriptions.length > 0
       ? stats.activeSubscriptions
@@ -50,10 +55,10 @@ export default async function AdminPage() {
       : "No active subscriptions yet"
 
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground">
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <div className="min-h-dvh bg-arcane grain text-foreground overflow-x-hidden">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] space-y-8 min-w-0">
         {/* Header */}
-        <div className="flex items-center justify-between reveal reveal-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 reveal reveal-1 min-w-0">
           <Button asChild variant="outline" size="sm" className="btn-rune border-0">
             <Link href="/account">
               <ArrowLeft className="size-3.5 mr-1.5" />
@@ -70,6 +75,11 @@ export default async function AdminPage() {
             <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
               <Link href="/admin/reports">Reports</Link>
             </Button>
+            <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
+              <a href="/api/health" target="_blank" rel="noreferrer">
+                Health
+              </a>
+            </Button>
             <Shield className="size-4 text-primary" />
             <span className="eyebrow">Realm Administration</span>
           </div>
@@ -81,6 +91,8 @@ export default async function AdminPage() {
           </h1>
           <div className="divider-ornate w-40 mx-auto mt-3" />
         </div>
+
+        <OperatorOverview kpis={kpis} />
 
         {/* Revenue + usage stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

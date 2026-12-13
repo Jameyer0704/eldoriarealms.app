@@ -76,6 +76,8 @@ describe("launch copy", () => {
     "lib/seo/public-routes.ts",
     "components/home-page-client.tsx",
     "components/game-lobby.tsx",
+    "lib/game/daily-chronicle.ts",
+    "components/game/daily-chronicle-card.tsx",
     "components/content-warning.tsx",
     "components/onboarding.tsx",
     "components/marketing/lobby-pricing-teaser.tsx",
@@ -221,6 +223,17 @@ describe("launch copy", () => {
     const routes = read("lib/seo/public-routes.ts")
     expect(routes).toMatch(/gothic-romance/)
     expect(routes).toMatch(/coop-rpg/)
+  })
+
+  it("keeps the daily chronicle free of mature wording", () => {
+    const files = [
+      "lib/game/daily-chronicle.ts",
+      "components/game/daily-chronicle-card.tsx",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
   })
 
   it("keeps unrendered portrait age anchors", () => {

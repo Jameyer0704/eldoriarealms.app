@@ -1,6 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
+import { savePacingNote } from "@/app/actions/pacing-actions"
+import { PACING_PRESETS } from "@/lib/game/pacing-note"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
@@ -36,6 +39,8 @@ interface GameSettingsPanelProps {
   onUpgrade?: () => void
   onDifficultyChange?: (mode: DifficultyMode) => void
   sessionId?: string
+  initialPacingNote?: string
+  onPacingNoteChange?: (note: string | null) => void
 }
 
 export function GameSettingsPanel({
@@ -46,10 +51,44 @@ export function GameSettingsPanel({
   onUpgrade,
   onDifficultyChange,
   sessionId,
+  initialPacingNote,
+  onPacingNoteChange,
 }: GameSettingsPanelProps) {
   const settings = useGameSettings()
   const [rulesOpen, setRulesOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [draft, setDraft] = useState(initialPacingNote ?? "")
+  const [savingNote, setSavingNote] = useState(false)
+
+  useEffect(() => {
+    setDraft(initialPacingNote ?? "")
+  }, [initialPacingNote])
+
+  const persistNote = async (raw: string) => {
+    if (!sessionId || savingNote) return
+    setSavingNote(true)
+    try {
+      const result = await savePacingNote(sessionId, raw)
+      if (!result.ok) {
+        const copy =
+          result.code === "FICTION_LIMIT"
+            ? "That note can't steer the story. Try a different one."
+            : result.code === "FORBIDDEN"
+              ? "Only people in this adventure can set the direction."
+              : result.code === "RATE"
+                ? "Too many changes. Try again in a minute."
+                : result.code === "NOT_FOUND"
+                  ? "This adventure is no longer available."
+                  : "That note can't be saved."
+        toast.error(copy)
+        return
+      }
+      onPacingNoteChange?.(result.pacingNote)
+      toast.success(result.pacingNote ? "Story direction saved." : "Story direction cleared.")
+    } finally {
+      setSavingNote(false)
+    }
+  }
 
   const handleHowToPlay = () => {
     setSheetOpen(false)
@@ -164,6 +203,65 @@ export function GameSettingsPanel({
                   }}
                 />
               </div>
+
+              {sessionId ? (
+                <div className="space-y-2 pt-2 min-w-0">
+                  {/* Presets: More dialogue, Slow-burn tension, Snappier combat, Cozy & descriptive */}
+                  <h4 className="text-sm font-medium">Story Direction</h4>
+                  <p className="text-xs text-muted-foreground">
+                    A pacing preference for this adventure. It never overrides the narrator&apos;s rules.
+                  </p>
+                  <label htmlFor="story-direction-note" className="text-sm font-medium">
+                    Story direction note
+                  </label>
+                  <textarea
+                    id="story-direction-note"
+                    value={draft}
+                    maxLength={240}
+                    rows={3}
+                    disabled={savingNote}
+                    placeholder="Optional. One line for the narrator, such as more dialogue or a slower scene."
+                    onChange={(event) => setDraft(event.target.value)}
+                    className="text-base min-h-24 w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2"
+                  />
+                  <p className="text-xs text-muted-foreground tabular-nums">{draft.length}/240</p>
+                  <div className="flex flex-col gap-2 min-w-0">
+                    {PACING_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={draft === preset.label}
+                        className={cn(
+                          "min-h-11 w-full max-w-full text-base text-left rounded-lg border px-3 transition-colors",
+                          draft === preset.label
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border hover:border-primary/35",
+                        )}
+                        onClick={() => setDraft(preset.label)}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      className="min-h-11 w-full text-base rounded-lg border border-primary bg-primary/10"
+                      disabled={savingNote}
+                      onClick={() => void persistNote(draft)}
+                    >Save</button>
+                    <button
+                      type="button"
+                      className="min-h-11 w-full text-base rounded-lg border border-border"
+                      disabled={savingNote}
+                      onClick={() => {
+                        setDraft("")
+                        void persistNote("")
+                      }}
+                    >Clear</button>
+                  </div>
+                </div>
+              ) : null}
 
               {settings.matureMode && onCraftChange && (
                 <div className="ml-0 sm:ml-7 space-y-4 pt-2 border-t border-border/60">

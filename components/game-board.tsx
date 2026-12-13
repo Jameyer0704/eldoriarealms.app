@@ -1123,6 +1123,15 @@ export function GameBoard({
           onDifficultyChange={(mode) => {
             void setCampaignDifficulty(initialSession.id, mode)
           }}
+          initialPacingNote={storyMemory?.pacingNote}
+          onPacingNoteChange={(note) => {
+            setStoryMemory((prev) => {
+              if (!prev) return prev
+              if (note) return { ...prev, pacingNote: note }
+              const { pacingNote: _drop, ...rest } = prev
+              return rest
+            })
+          }}
         />
 
         {!isInitializing && <FirstGameTutorialBanner />}

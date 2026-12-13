@@ -11,6 +11,7 @@ import { sanitizeTurnSnapshot, type TurnSnapshot } from "@/lib/game/turn-snapsho
 import { parseBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 import { parseArchivedAt } from "@/lib/game/campaign-library"
 import { parseCustomWorld, type CustomWorldSeed } from "@/lib/game/custom-world"
+import { parsePacingNote } from "@/lib/game/pacing-note"
 
 export interface StoryMemoryThread {
   id: string
@@ -122,6 +123,8 @@ export interface StoryMemory {
   archivedAt?: string
   /** Player-built world seed. Absent when using STARTER_SCENARIOS or Hollow Crown default. */
   customWorld?: CustomWorldSeed
+  /** Player pacing preference. Absent when unset. */
+  pacingNote?: string
 }
 
 export function createEmptyStoryMemory(input: {
@@ -323,6 +326,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
   const parsedBookmarks = parseBookmarks((o as { bookmarks?: unknown }).bookmarks)
   const archivedAt = parseArchivedAt((o as { archivedAt?: unknown }).archivedAt)
+  const pacingNote = parsePacingNote((o as { pacingNote?: unknown }).pacingNote)
   const resolvedWorld = parseCustomWorld((o as { customWorld?: unknown }).customWorld)
   const persistedWorld = resolvedWorld
     ? {
@@ -336,12 +340,14 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     bookmarks: _omitBookmarks,
     archivedAt: _omitArchived,
     customWorld: _omitCustom,
+    pacingNote: _omitPacing,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
     bookmarks?: unknown
     archivedAt?: unknown
     customWorld?: unknown
+    pacingNote?: unknown
   }
   return {
     ...empty,
@@ -368,6 +374,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(parsedBookmarks ? { bookmarks: parsedBookmarks } : {}),
     ...(archivedAt ? { archivedAt } : {}),
     ...(persistedWorld ? { customWorld: persistedWorld } : {}),
+    ...(pacingNote ? { pacingNote } : {}),
   }
 }
 

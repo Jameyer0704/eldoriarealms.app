@@ -1,9 +1,10 @@
 import "server-only"
 import { and, count, desc, eq, gte, inArray, notLike, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
-import { user, subscription, aiAuditLog, gameSessions } from "@/lib/db/schema"
+import { user, subscription, aiAuditLog, gameSessions, gameEvents, affiliatePayouts } from "@/lib/db/schema"
 import { getAuthSession } from "@/lib/auth"
 import { getPlan, monthStartUtc } from "@/lib/billing/plans"
+import { loadDailySpendView, type DailySpendView } from "@/lib/billing/spend-breaker"
 
 /** True when the signed-in user has the admin role. */
 export async function isAdmin(): Promise<boolean> {
@@ -123,5 +124,43 @@ export async function getAdminStats(): Promise<AdminStats> {
     recentSubscriptions: recentSubs,
     aiUsageByKind: usageByKind,
     aiUsageByModel: usageByModel,
+  }
+}
+
+export interface OperatorKpis {
+  activeSessions24h: number
+  newSignups24h: number
+  openReports: number
+  pendingPayouts: number
+  spend: DailySpendView
+}
+
+export async function loadOperatorKpis(now = new Date()): Promise<OperatorKpis> {
+  const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+  const [[active], [signups], [reports], [payouts], spend] = await Promise.all([
+    db
+      .select({ n: sql<number>`count(distinct ${gameEvents.session_id})::int` })
+      .from(gameEvents)
+      .where(gte(gameEvents.created_at, cutoff)),
+    db
+      .select({ n: count() })
+      .from(user)
+      .where(and(notLike(user.email, "%@anonymous.eldoria"), gte(user.createdAt, cutoff))),
+    db
+      .select({ n: count() })
+      .from(gameEvents)
+      .where(eq(gameEvents.event_type, "moderation_report")),
+    db
+      .select({ n: count() })
+      .from(affiliatePayouts)
+      .where(eq(affiliatePayouts.status, "pending_approval")),
+    loadDailySpendView(now),
+  ])
+  return {
+    activeSessions24h: Number(active?.n ?? 0),
+    newSignups24h: Number(signups?.n ?? 0),
+    openReports: Number(reports?.n ?? 0),
+    pendingPayouts: Number(payouts?.n ?? 0),
+    spend,
   }
 }

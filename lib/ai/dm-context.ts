@@ -6,6 +6,7 @@ import { parseDifficultyMode } from "@/lib/game/difficulty"
 import { unconsumedRelationshipCues } from "@/lib/game/relationship-arcs"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { romanceInterestsForPreference } from "@/lib/world/npc-cast"
+import { parsePacingNote, pacingPromptBlock } from "@/lib/game/pacing-note"
 
 export interface DmMechanicsBlock {
   skillBlock: string
@@ -80,6 +81,7 @@ When someone sees the hero, or the scene is intimate, mention one concrete detai
     : ""
   const companionBlock = companionCue?.trim() ? `Primary companion: ${companionCue.trim()}\n` : ""
   const styleCraft = mature ? (craft ?? memory.player.craft ?? DEFAULT_MATURE_CRAFT) : DEFAULT_MATURE_CRAFT
+  const pacingBlock = pacingPromptBlock(parsePacingNote(memory.pacingNote))
 
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
@@ -111,7 +113,7 @@ ${mechanics.skillBlock}
 ${mechanics.classFeatures}
 
 ${extraGuidance ?? ""}
-
+${pacingBlock}
 ### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
 End every non-roll response with:
 [CHOICES]

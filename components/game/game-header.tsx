@@ -28,6 +28,8 @@ export interface GameHeaderProps {
   onUpgrade?: () => void
   onDifficultyChange?: (mode: DifficultyMode) => void
   sessionId?: string
+  initialPacingNote?: string
+  onPacingNoteChange?: (note: string | null) => void
 }
 
 /**
@@ -54,6 +56,8 @@ export function GameHeader({
   onUpgrade,
   onDifficultyChange,
   sessionId,
+  initialPacingNote,
+  onPacingNoteChange,
 }: GameHeaderProps) {
   return (
     <header className="flex items-center gap-1 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-hidden safe-area-inset-x safe-area-top">
@@ -142,6 +146,8 @@ export function GameHeader({
             onUpgrade={onUpgrade}
             onDifficultyChange={onDifficultyChange}
             sessionId={sessionId}
+            initialPacingNote={initialPacingNote}
+            onPacingNoteChange={onPacingNoteChange}
           />
         )}
         <Button
