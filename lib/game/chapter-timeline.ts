@@ -170,6 +170,15 @@ export function buildChapterTimeline(input: {
   for (const message of messages) {
     if (message.eventType === "player_action") turns += 1
     const chapterNumber = Math.max(1, Math.ceil(turns / CHAPTER_TURN_SIZE))
+    if (message.eventType === "narration") {
+      const key = reactionMap[message.id]
+      if (isTurnReactionKey(key)) {
+        const badgeList = ensureReactions(chapterNumber)
+        if (badgeList.length < CHAPTER_REACTION_BADGE_CAP) {
+          badgeList.push({ messageId: message.id, label: TURN_REACTION_LABELS[key] })
+        }
+      }
+    }
     const saved = bookmarkById.get(message.id)
     if (saved) {
       ensure(chapterNumber).push({
@@ -181,16 +190,7 @@ export function buildChapterTimeline(input: {
       })
       continue
     }
-    if (message.eventType === "narration") {
-      const key = reactionMap[message.id]
-      if (isTurnReactionKey(key)) {
-        const badgeList = ensureReactions(chapterNumber)
-        if (badgeList.length < CHAPTER_REACTION_BADGE_CAP) {
-          badgeList.push({ messageId: message.id, label: TURN_REACTION_LABELS[key] })
-        }
-      }
-      continue
-    }
+    if (message.eventType === "narration") continue
     if (message.eventType !== "dice_roll") continue
     const natural = standoutNatural(message.diceData)
     if (!natural) continue

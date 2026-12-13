@@ -144,6 +144,16 @@ describe("buildChapterTimeline", () => {
     })
     expect(withReaction.chapters[0]?.milestones.length).toBe(without.chapters[0]?.milestones.length)
     expect(withReaction.chapters[0]?.reactions).toEqual([{ messageId: EVENT_A, label: "Chills" }])
+    const bookmarked = buildChapterTimeline({
+      messages,
+      storyMemory: null,
+      bookmarks: [bookmark(EVENT_A, "A hush fell")],
+      reactions: { [EVENT_A]: "chills" },
+    })
+    expect(bookmarked.chapters[0]?.milestones.some((row) => row.kind === "bookmark" && row.messageId === EVENT_A)).toBe(
+      true,
+    )
+    expect(bookmarked.chapters[0]?.reactions).toEqual([{ messageId: EVENT_A, label: "Chills" }])
   })
 
   it("caps reaction badges per chapter and shows reaction-only chapters", () => {

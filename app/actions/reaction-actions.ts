@@ -44,7 +44,7 @@ export async function toggleTurnReactionAction(
     const fallback = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
     const memory = storyMemoryFromDb(session.story_memory, fallback)
     const removing = memory.turnReactions?.[eventId] === key
-    if (!removing && !memory.turnReactions?.[eventId]) {
+    if (!removing) {
       const [event] = await tx
         .select({ id: gameEvents.id, event_type: gameEvents.event_type })
         .from(gameEvents)
