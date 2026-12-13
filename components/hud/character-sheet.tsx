@@ -20,6 +20,7 @@ export function CharacterSheet({
   onToggleEquip,
   onUseItem,
   onDropItem,
+  onOpenStorybook,
 }: {
   player: Player
   inventory: InventoryItem[]
@@ -31,6 +32,7 @@ export function CharacterSheet({
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
   onDropItem?: (itemId: string) => void
+  onOpenStorybook?: () => void
 }) {
   const equipped = inventory.filter((item) => item.is_equipped)
   const consumables = inventory.filter((item) => {
@@ -104,6 +106,15 @@ export function CharacterSheet({
       >
         Download HTML Book
       </a>
+      {onOpenStorybook ? (
+        <button
+          type="button"
+          className="inline-flex min-h-[44px] w-full min-w-0 max-w-full items-center justify-center rounded-md border px-3 text-base break-words"
+          onClick={onOpenStorybook}
+        >
+          Read as Book
+        </button>
+      ) : null}
       <HeroCardShare data={heroCard} />
     </section>
   )

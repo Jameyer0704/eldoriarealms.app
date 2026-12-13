@@ -11,6 +11,11 @@ export const CHAPTER_MEMORY_CAP = 6
 export const CHAPTER_LABEL_MAX = 72
 export const CHAPTER_REACTION_BADGE_CAP = 4
 
+export function storyChapterNumber(playerTurns: number): number {
+  const turns = Number.isFinite(playerTurns) ? playerTurns : 0
+  return Math.max(1, Math.ceil(turns / CHAPTER_TURN_SIZE))
+}
+
 export interface ChapterReactionBadge {
   messageId: string
   label: string
@@ -169,7 +174,7 @@ export function buildChapterTimeline(input: {
   let turns = 0
   for (const message of messages) {
     if (message.eventType === "player_action") turns += 1
-    const chapterNumber = Math.max(1, Math.ceil(turns / CHAPTER_TURN_SIZE))
+    const chapterNumber = storyChapterNumber(turns)
     if (message.eventType === "narration") {
       const key = reactionMap[message.id]
       if (isTurnReactionKey(key)) {

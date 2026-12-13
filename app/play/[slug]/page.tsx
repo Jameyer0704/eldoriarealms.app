@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { PlayLanding } from "@/components/marketing/play-landing"
-import { audienceJsonLd, faqPageJsonLd } from "@/lib/seo/json-ld"
+import { audienceJsonLd, breadcrumbListJsonLd, faqPageJsonLd } from "@/lib/seo/json-ld"
 import { PLAY_LANDINGS, playLandingBySlug } from "@/lib/seo/play-landings"
 import { publicPageMetadata, siteOriginFromEnv } from "@/lib/seo/public-routes"
 
@@ -33,6 +33,14 @@ export default async function PlaySlugPage({ params }: { params: Promise<{ slug:
       playHref={`/?scenario=${page.scenarioId}`}
       playLabel={page.playLabel}
       jsonLd={[
+        breadcrumbListJsonLd({
+          origin,
+          crumbs: [
+            { name: "Eldoria", path: "/" },
+            { name: "Guides", path: "/guides" },
+            { name: page.heading, path: page.path },
+          ],
+        }),
         audienceJsonLd({ origin, path: page.path, name: page.title, description: page.description }),
         faqPageJsonLd(page.faqs),
       ]}

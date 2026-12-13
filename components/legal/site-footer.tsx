@@ -13,6 +13,7 @@ const FOOTER_LINKS = [
   { href: "/affiliate-terms", label: "Affiliates" },
   { href: "/world", label: "World" },
   { href: "/worlds", label: "Worlds" },
+  { href: "/guides", label: "Guides" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
   { href: "/account", label: "Account" },

@@ -53,6 +53,7 @@ export interface GameSidebarProps {
   onPlayerNotesChange?: (notes: string | null) => void
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
+  onOpenStorybook?: () => void
 }
 
 const TOOL_BUTTONS = [
@@ -98,6 +99,7 @@ export function GameSidebar({
   onPlayerNotesChange,
   timelineMessages,
   searchRequest,
+  onOpenStorybook,
 }: GameSidebarProps) {
   return (
     <aside
@@ -137,6 +139,7 @@ export function GameSidebar({
                 onToggleEquip={onToggleEquip}
                 onUseItem={onUseItem}
                 onDropItem={onDropItem}
+                onOpenStorybook={onOpenStorybook}
               />
               <JournalPanel
                 memory={storyMemory}
@@ -154,6 +157,7 @@ export function GameSidebar({
                 onPlayerNotesChange={onPlayerNotesChange}
                 canReact={isHost}
                 searchRequest={searchRequest}
+                onOpenStorybook={onOpenStorybook}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

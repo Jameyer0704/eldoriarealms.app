@@ -25,6 +25,7 @@ describe("public seo routes", () => {
       "/affiliate-terms",
       "/world",
       "/worlds",
+      "/guides",
       "/play/fantasy-romance",
       "/play/solo-rpg",
       "/play/gothic-romance",

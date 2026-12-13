@@ -97,6 +97,47 @@ export function worldsBreadcrumbJsonLd(input: { origin: string }) {
   }
 }
 
+export function guidesCollectionJsonLd(input: { origin: string; name: string; description: string }) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "CollectionPage" as const,
+    name: input.name,
+    description: input.description,
+    url: `${origin}/guides`,
+    isPartOf: { "@type": "WebSite" as const, name: "Eldoria", url: origin },
+  }
+}
+
+export function guidesItemListJsonLd(input: {
+  origin: string
+  cards: readonly { title: string; guideHref: string }[]
+}) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "ItemList" as const,
+    itemListElement: input.cards.map((card, index) => ({
+      "@type": "ListItem" as const,
+      position: index + 1,
+      name: card.title,
+      url: `${origin}${card.guideHref}`,
+    })),
+  }
+}
+
+export function guidesBreadcrumbJsonLd(input: { origin: string }) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "BreadcrumbList" as const,
+    itemListElement: [
+      { "@type": "ListItem" as const, position: 1, name: "Eldoria", item: origin },
+      { "@type": "ListItem" as const, position: 2, name: "Guides", item: `${origin}/guides` },
+    ],
+  }
+}
+
 export function audienceJsonLd(input: {
   origin: string
   path: string

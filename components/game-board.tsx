@@ -132,6 +132,8 @@ import { applyFreshTurnReactions, type TurnReactions } from "@/lib/game/turn-rea
 import { applyFreshDmLength, type DmLength } from "@/lib/game/dm-length"
 import { buildHeroCardData } from "@/lib/game/hero-card"
 import { QuickReferenceModal } from "@/components/hud/quick-reference-modal"
+import { StorybookReaderModal } from "@/components/hud/storybook-reader-modal"
+import { AmbienceHost } from "@/components/hud/ambience-host"
 import {
   COMPOSER_DRAFT_DEBOUNCE_MS,
   clearComposerDraft,
@@ -197,6 +199,7 @@ export function GameBoard({
   const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [storybookOpen, setStorybookOpen] = useState(false)
   const [billingOffers, setBillingOffers] = useState<{
     plans: UpgradePlanCard[]
     pack: UpgradePackCard
@@ -1374,6 +1377,7 @@ export function GameBoard({
         onPinnedFactsChange={handlePinnedFactsChange}
         onPlayerNotesChange={handlePlayerNotesChange}
         searchRequest={storySearchRequest}
+        onOpenStorybook={() => setStorybookOpen(true)}
       />
 
       {/* ══════════════════════════════════════
@@ -1433,6 +1437,13 @@ export function GameBoard({
           onOpenGuide={() => setGuideOpen(true)}
         />
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
+        <StorybookReaderModal
+          open={storybookOpen}
+          onOpenChange={setStorybookOpen}
+          title={initialSession.name || "Eldoria"}
+          messages={timelineMessages}
+        />
+        <AmbienceHost />
 
         {!isInitializing && <FirstGameTutorialBanner />}
         {!isInitializing && (
@@ -1867,6 +1878,7 @@ export function GameBoard({
             onPlayerNotesChange={handlePlayerNotesChange}
             searchRequest={storySearchRequest}
             onOpenGuide={() => setGuideOpen(true)}
+            onOpenStorybook={() => setStorybookOpen(true)}
           />
         </DrawerContent>
       </Drawer>

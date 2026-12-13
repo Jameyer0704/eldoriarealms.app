@@ -17,7 +17,8 @@ describe("reading comfort markup", () => {
     expect(comfort).toMatch(/Sound effects/)
     expect(comfort).toMatch(/unlockSfx/)
     expect(comfort).toMatch(/text-base/)
-    expect(comfort).not.toMatch(/<input|<textarea|<select/)
+    expect(comfort).toMatch(/reader-ambience-volume/)
+    expect(comfort).not.toMatch(/<textarea|<select/)
     expect(comfort).not.toMatch(/mature|nsfw|21\+/i)
   })
 
