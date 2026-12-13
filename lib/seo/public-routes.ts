@@ -8,6 +8,7 @@ export const SEO_DESCRIPTION =
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
   "/pricing",
+  "/faq",
   "/terms",
   "/privacy",
   "/refunds",
@@ -26,7 +27,16 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/play/coop-rpg",
 ] as const
 
-export const ROBOTS_DISALLOW = ["/api/", "/admin/", "/game/", "/account/", "/dev/", "/join/", "/invite/"] as const
+export const ROBOTS_DISALLOW = [
+  "/api/",
+  "/admin/",
+  "/game/",
+  "/account/",
+  "/dev/",
+  "/join/",
+  "/invite/",
+  "/adventures",
+] as const
 
 export function siteOriginFromEnv(): string {
   return (process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app").replace(/\/$/, "")

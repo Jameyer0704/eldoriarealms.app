@@ -11,27 +11,34 @@ import {
 export function TranscriptSearchPanel({
   messages,
   bookmarkedIds,
+  reactedIds,
+  showReactedFilter = false,
   currentPlayerId,
   onJump,
 }: {
   messages: readonly TranscriptSearchMessage[]
   bookmarkedIds: readonly string[]
+  reactedIds?: readonly string[]
+  showReactedFilter?: boolean
   currentPlayerId: string
   onJump: (messageId: string) => void
 }) {
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<TranscriptFilter>("all")
+  const effectiveFilter = !showReactedFilter && filter === "reacted" ? "all" : filter
+  const chips = TRANSCRIPT_FILTERS.filter((chip) => chip.id !== "reacted" || showReactedFilter)
 
   const result = useMemo(
     () =>
       searchTranscript({
         messages,
         query,
-        filter,
+        filter: effectiveFilter,
         currentPlayerId,
         bookmarkedIds,
+        reactedIds: showReactedFilter ? reactedIds : [],
       }),
-    [messages, query, filter, currentPlayerId, bookmarkedIds],
+    [messages, query, effectiveFilter, currentPlayerId, bookmarkedIds, reactedIds, showReactedFilter],
   )
 
   const trimmed = query.trim()
@@ -76,11 +83,11 @@ export function TranscriptSearchPanel({
         role="group"
         aria-label="Filter story search"
       >
-        {TRANSCRIPT_FILTERS.map((chip) => (
+        {chips.map((chip) => (
           <button
             key={chip.id}
             type="button"
-            aria-pressed={filter === chip.id}
+            aria-pressed={effectiveFilter === chip.id}
             className="min-h-[44px] rounded-full border border-border px-3 text-base"
             onClick={() => setFilter(chip.id)}
           >

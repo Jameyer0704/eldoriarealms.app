@@ -1,6 +1,7 @@
 import { d20BannerModel } from "@/lib/game/dice-summary"
 import type { DiceRoll } from "@/lib/types"
 import type { StoryMemory } from "@/lib/game/story-memory"
+import { TURN_REACTION_LABELS, isTurnReactionKey, type TurnReactions } from "@/lib/game/turn-reactions"
 
 export const CHAPTER_TURN_SIZE = 10
 export const CHAPTER_SCAN_CAP = 400
@@ -8,6 +9,12 @@ export const CHAPTER_TIMELINE_CAP = 8
 export const CHAPTER_MILESTONE_CAP = 6
 export const CHAPTER_MEMORY_CAP = 6
 export const CHAPTER_LABEL_MAX = 72
+export const CHAPTER_REACTION_BADGE_CAP = 4
+
+export interface ChapterReactionBadge {
+  messageId: string
+  label: string
+}
 
 export type ChapterMilestoneKind = "memory" | "bookmark" | "natural-20" | "natural-1"
 
@@ -23,6 +30,7 @@ export interface ChapterBucket {
   number: number
   title: string
   milestones: ChapterMilestone[]
+  reactions: ChapterReactionBadge[]
 }
 
 export interface ChapterTimeline {
@@ -131,17 +139,27 @@ export function buildChapterTimeline(input: {
   messages: readonly ChapterTimelineMessage[] | null | undefined
   storyMemory: StoryMemory | null | undefined
   bookmarks: readonly ChapterTimelineBookmark[] | null | undefined
+  reactions?: TurnReactions | null | undefined
 }): ChapterTimeline {
   const messages = asMessages(input?.messages)
   const loaded = new Set(messages.map((message) => message.id))
   const bookmarks = asBookmarks(input?.bookmarks)
   const bookmarkById = new Map(bookmarks.map((row) => [row.eventId, row]))
+  const reactionMap = input?.reactions && typeof input.reactions === "object" ? input.reactions : {}
   const buckets = new Map<number, ChapterMilestone[]>()
+  const reactionBuckets = new Map<number, ChapterReactionBadge[]>()
   const ensure = (chapterNumber: number) => {
     const existing = buckets.get(chapterNumber)
     if (existing) return existing
     const created: ChapterMilestone[] = []
     buckets.set(chapterNumber, created)
+    return created
+  }
+  const ensureReactions = (chapterNumber: number) => {
+    const existing = reactionBuckets.get(chapterNumber)
+    if (existing) return existing
+    const created: ChapterReactionBadge[] = []
+    reactionBuckets.set(chapterNumber, created)
     return created
   }
 
@@ -161,6 +179,16 @@ export function buildChapterTimeline(input: {
         detail: clip(typeof saved.scene === "string" ? saved.scene : "", 80) || "Saved page",
         messageId: message.id,
       })
+      continue
+    }
+    if (message.eventType === "narration") {
+      const key = reactionMap[message.id]
+      if (isTurnReactionKey(key)) {
+        const badgeList = ensureReactions(chapterNumber)
+        if (badgeList.length < CHAPTER_REACTION_BADGE_CAP) {
+          badgeList.push({ messageId: message.id, label: TURN_REACTION_LABELS[key] })
+        }
+      }
       continue
     }
     if (message.eventType !== "dice_roll") continue
@@ -193,11 +221,19 @@ export function buildChapterTimeline(input: {
     bounded = sorted[0] === 1 && !tail.includes(1) ? [1, ...tail] : sorted.slice(-CHAPTER_TIMELINE_CAP)
   }
 
+  const chapterNumbers = new Set([...bounded, ...reactionBuckets.keys()])
+  const ordered = [...chapterNumbers].sort((a, b) => a - b)
+  let windowed = ordered
+  if (ordered.length > CHAPTER_TIMELINE_CAP) {
+    const tail = ordered.slice(-(CHAPTER_TIMELINE_CAP - 1))
+    windowed = ordered[0] === 1 && !tail.includes(1) ? [1, ...tail] : ordered.slice(-CHAPTER_TIMELINE_CAP)
+  }
   const chapters: ChapterBucket[] = []
-  for (const number of bounded) {
+  for (const number of windowed) {
     const milestones = (buckets.get(number) ?? []).slice(0, CHAPTER_MILESTONE_CAP)
-    if (milestones.length === 0) continue
-    chapters.push({ number, title: `Chapter ${number}`, milestones })
+    const reactions = (reactionBuckets.get(number) ?? []).slice(0, CHAPTER_REACTION_BADGE_CAP)
+    if (milestones.length === 0 && reactions.length === 0) continue
+    chapters.push({ number, title: `Chapter ${number}`, milestones, reactions })
   }
   return { chapters }
 }

@@ -35,6 +35,8 @@ import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { StoryBookmarkButton } from "@/components/hud/story-bookmark-button"
 import { ReadAloudButton } from "@/components/hud/read-aloud-button"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import { TurnReactionBar } from "@/components/hud/turn-reaction-bar"
+import type { TurnReactionKey, TurnReactions } from "@/lib/game/turn-reactions"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
 
 interface NarrationPanelProps {
@@ -53,6 +55,9 @@ interface NarrationPanelProps {
   onChoiceSelect?: (choice: string) => void
   onStreamingReveal?: (visible: string) => void
   highlightedMessageId?: string | null
+  canReact?: boolean
+  turnReactions?: TurnReactions
+  onTurnReactionsChange?: (reactions: TurnReactions | undefined) => void
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -117,6 +122,9 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     onChoiceSelect,
     onStreamingReveal,
     highlightedMessageId = null,
+    canReact = false,
+    turnReactions,
+    onTurnReactionsChange,
   }, ref) {
     const { prefs } = useReaderPreferences()
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
@@ -248,6 +256,9 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   readerLineComfort={prefs.lineComfort}
                   onChoiceSelect={onChoiceSelect}
                   highlighted={highlightedMessageId === event.id}
+                  canReact={canReact}
+                  turnReactions={turnReactions}
+                  onTurnReactionsChange={onTurnReactionsChange}
                 />
               </div>
             )
@@ -318,6 +329,9 @@ function EventMessage({
   readerLineComfort,
   onChoiceSelect,
   highlighted = false,
+  canReact = false,
+  turnReactions,
+  onTurnReactionsChange,
 }: {
   event: GameEvent
   isLatest: boolean
@@ -332,6 +346,9 @@ function EventMessage({
   readerLineComfort: ReaderLineComfort
   onChoiceSelect?: (choice: string) => void
   highlighted?: boolean
+  canReact?: boolean
+  turnReactions?: TurnReactions
+  onTurnReactionsChange?: (reactions: TurnReactions | undefined) => void
 }) {
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
   const heroLookLine =
@@ -521,6 +538,19 @@ function EventMessage({
           <div className="mt-3 min-w-0">
             <ReadAloudButton text={displayMessage} turnId={event.id} />
           </div>
+
+          {canReact &&
+          sessionId &&
+          onTurnReactionsChange &&
+          /^[0-9a-f-]{36}$/i.test(event.id) ? (
+            <TurnReactionBar
+              sessionId={sessionId}
+              eventId={event.id}
+              active={(turnReactions?.[event.id] as TurnReactionKey | undefined) ?? null}
+              reactions={turnReactions}
+              onChange={onTurnReactionsChange}
+            />
+          ) : null}
 
           {event.dice_data && (
             <div className="mt-3">

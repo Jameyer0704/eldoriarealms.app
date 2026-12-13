@@ -28,6 +28,7 @@ import { randomUUID } from "crypto"
 import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
 import { omitPlayerNotesFromMemory } from "@/lib/game/player-notes"
+import { omitTurnReactionsFromMemory } from "@/lib/game/turn-reactions"
 
 // Validation schemas
 const createSessionSchema = z.object({
@@ -354,7 +355,9 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
       ? session
       : {
           ...session,
-          story_memory: omitPlayerNotesFromMemory(session.story_memory ?? null),
+          story_memory: omitTurnReactionsFromMemory(
+            omitPlayerNotesFromMemory(session.story_memory ?? null),
+          ),
         },
   )
 }
@@ -523,7 +526,7 @@ export async function getGameSession(session_id: string): Promise<GameSession | 
 
   return {
     ...session,
-    story_memory: omitPlayerNotesFromMemory(session.story_memory ?? null),
+    story_memory: omitTurnReactionsFromMemory(omitPlayerNotesFromMemory(session.story_memory ?? null)),
   }
 }
 

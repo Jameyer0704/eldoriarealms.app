@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import { leaveGameSession } from "@/app/actions/game-actions"
@@ -24,7 +25,13 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
-import { Check, Link2, RefreshCw, Trash2 } from "lucide-react"
+import {
+  filterAdventures,
+  type AdventureFilter,
+  type AdventureSort,
+} from "@/lib/game/adventures-filter"
+import { AdventuresToolbar } from "@/components/game/adventures-toolbar"
+import { Check, Link2, Pin, RefreshCw, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 function statusLabel(status: CampaignLibraryCard["status"]): string {
@@ -49,6 +56,9 @@ function AdventureCard({
   onRestore,
   onDelete,
   onCopyInvite,
+  showPin,
+  pinned,
+  onTogglePin,
 }: {
   card: CampaignLibraryCard
   pendingId: string | null
@@ -64,6 +74,9 @@ function AdventureCard({
   onRestore: (sessionId: string) => void
   onDelete: (sessionId: string) => void
   onCopyInvite: (sessionId: string) => void
+  showPin?: boolean
+  pinned?: boolean
+  onTogglePin?: (sessionId: string) => void
 }) {
   const initial = card.characterName?.trim().charAt(0).toUpperCase() || "?"
   const alt = card.characterName?.trim() || "Hero"
@@ -102,6 +115,17 @@ function AdventureCard({
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-0.5">
+          {showPin && onTogglePin ? (
+            <button
+              type="button"
+              className="float-right inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border text-base"
+              aria-pressed={Boolean(pinned)}
+              aria-label={pinned ? "Unpin adventure" : "Pin adventure"}
+              onClick={() => onTogglePin(card.sessionId)}
+            >
+              <Pin className={`size-4 ${pinned ? "fill-primary text-primary" : ""}`} />
+            </button>
+          ) : null}
           {isRenaming ? (
             <input
               className="text-base min-h-12 w-full rounded-md border border-primary/30 bg-background px-2"
@@ -248,10 +272,23 @@ function AdventureCard({
   )
 }
 
-export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibraryCard[] }) {
+export function CampaignLibrary({
+  initialCards,
+  variant = "lobby",
+  pinnedIds = [],
+  onTogglePin,
+}: {
+  initialCards: CampaignLibraryCard[]
+  variant?: "lobby" | "library"
+  pinnedIds?: readonly string[]
+  onTogglePin?: (sessionId: string) => void
+}) {
   const router = useRouter()
   const [cards, setCards] = useState(initialCards)
   const [showArchived, setShowArchived] = useState(false)
+  const [query, setQuery] = useState("")
+  const [adventureFilter, setAdventureFilter] = useState<AdventureFilter>("all")
+  const [adventureSort, setAdventureSort] = useState<AdventureSort>("recent")
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [draftTitle, setDraftTitle] = useState("")
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -268,15 +305,47 @@ export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibrar
     setIsRefreshing(false)
   }, [])
 
+  const sourceCards = useMemo(() => {
+    if (variant !== "library") return cards
+    return filterAdventures({
+      cards,
+      query,
+      filter: adventureFilter,
+      sort: adventureSort,
+      pinnedIds,
+    })
+  }, [cards, variant, query, adventureFilter, adventureSort, pinnedIds])
+
   const active = useMemo(
-    () => cards.filter((c) => !c.archivedAt && c.status !== "finished"),
-    [cards],
+    () => sourceCards.filter((c) => !c.archivedAt && c.status !== "finished"),
+    [sourceCards],
   )
   const completed = useMemo(
-    () => cards.filter((c) => !c.archivedAt && c.status === "finished"),
+    () => sourceCards.filter((c) => !c.archivedAt && c.status === "finished"),
+    [sourceCards],
+  )
+  const archived = useMemo(() => sourceCards.filter((c) => c.archivedAt), [sourceCards])
+
+  const unfilteredActiveCount = useMemo(
+    () => cards.filter((c) => !c.archivedAt && c.status !== "finished").length,
     [cards],
   )
-  const archived = useMemo(() => cards.filter((c) => c.archivedAt), [cards])
+  const unfilteredCompletedCount = useMemo(
+    () => cards.filter((c) => !c.archivedAt && c.status === "finished").length,
+    [cards],
+  )
+  const showLibraryFilterEmpty =
+    variant === "library" &&
+    !showArchived &&
+    (unfilteredActiveCount > 0 || unfilteredCompletedCount > 0) &&
+    active.length === 0 &&
+    completed.length === 0
+
+  const showClearToolbar =
+    variant === "library" &&
+    (query.trim().length > 0 || adventureFilter !== "all" || adventureSort !== "recent")
+
+  const pinSet = useMemo(() => new Set(pinnedIds), [pinnedIds])
 
   const handleResume = async (card: CampaignLibraryCard) => {
     setPendingId(card.sessionId)
@@ -374,6 +443,9 @@ export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibrar
   }
 
   const cardProps = {
+    showPin: variant === "library" && Boolean(onTogglePin),
+    pinned: false as boolean,
+    onTogglePin,
     pendingId,
     renamingId,
     draftTitle,
@@ -394,8 +466,27 @@ export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibrar
 
   return (
     <div className="min-w-0 max-w-full overflow-x-hidden space-y-3">
+      {variant === "library" ? (
+        <AdventuresToolbar
+          query={query}
+          filter={adventureFilter}
+          sort={adventureSort}
+          onQuery={setQuery}
+          onFilter={setAdventureFilter}
+          onSort={setAdventureSort}
+          onClear={() => {
+            setQuery("")
+            setAdventureFilter("all")
+            setAdventureSort("recent")
+          }}
+          showClear={showClearToolbar}
+        />
+      ) : null}
+
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <h2 className="font-display text-sm tracking-wide">My Adventures</h2>
+        <Link href="/adventures" className="inline-flex min-h-11 items-center font-display text-sm tracking-wide">
+          My Adventures
+        </Link>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -419,7 +510,11 @@ export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibrar
         </div>
       </div>
 
-      {!showArchived && active.length === 0 && completed.length === 0 ? (
+      {showLibraryFilterEmpty ? (
+        <p className="text-sm text-muted-foreground">No adventures match these filters.</p>
+      ) : null}
+
+      {!showArchived && active.length === 0 && completed.length === 0 && !showLibraryFilterEmpty ? (
         <p className="text-sm text-muted-foreground">No adventures yet. Start one below.</p>
       ) : null}
 
@@ -429,17 +524,34 @@ export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibrar
 
       <div className="space-y-2">
         {showArchived
-          ? archived.map((card) => <AdventureCard key={card.sessionId} card={card} {...cardProps} />)
+          ? archived.map((card) => (
+              <AdventureCard
+                key={card.sessionId}
+                card={card}
+                {...cardProps}
+                pinned={pinSet.has(card.sessionId)}
+              />
+            ))
           : (
             <>
               {active.map((card) => (
-                <AdventureCard key={card.sessionId} card={card} {...cardProps} />
+                <AdventureCard
+                  key={card.sessionId}
+                  card={card}
+                  {...cardProps}
+                  pinned={pinSet.has(card.sessionId)}
+                />
               ))}
               {completed.length > 0 ? (
                 <p className="text-xs uppercase tracking-wide text-muted-foreground pt-2">Completed</p>
               ) : null}
               {completed.map((card) => (
-                <AdventureCard key={card.sessionId} card={card} {...cardProps} />
+                <AdventureCard
+                  key={card.sessionId}
+                  card={card}
+                  {...cardProps}
+                  pinned={pinSet.has(card.sessionId)}
+                />
               ))}
             </>
             )}

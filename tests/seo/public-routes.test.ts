@@ -13,6 +13,7 @@ describe("public seo routes", () => {
     expect([...PUBLIC_SITEMAP_PATHS]).toEqual([
       "/",
       "/pricing",
+      "/faq",
       "/terms",
       "/privacy",
       "/refunds",
@@ -44,6 +45,7 @@ describe("public seo routes", () => {
       "/dev/",
       "/join/",
       "/invite/",
+      "/adventures",
     ])
   })
 

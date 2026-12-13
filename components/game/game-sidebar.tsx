@@ -152,6 +152,7 @@ export function GameSidebar({
                 onPinnedFactsChange={onPinnedFactsChange}
                 canEditPlayerNotes={isHost}
                 onPlayerNotesChange={onPlayerNotesChange}
+                canReact={isHost}
                 searchRequest={searchRequest}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />

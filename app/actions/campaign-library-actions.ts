@@ -82,6 +82,8 @@ export async function listCampaignLibrary(): Promise<CampaignLibraryCard[]> {
       scenarioLabel,
       turnCount: turns?.n ?? 0,
       lastPlayedAt: turns?.last ?? null,
+      maxPlayers: session.max_players,
+      createdAt: session.created_at,
       nowMs,
     })
   })

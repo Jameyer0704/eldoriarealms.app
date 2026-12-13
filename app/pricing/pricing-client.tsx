@@ -262,6 +262,10 @@ export function PricingClient({
 
         <PricingFaq items={faqs} />
 
+        <Link href="/faq" className="inline-flex min-h-[44px] items-center text-base text-primary">
+          Help and players guide
+        </Link>
+
         <div className="text-center text-xs text-muted-foreground/70 space-y-2">
           <p>Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.</p>
         </div>
