@@ -107,6 +107,11 @@ describe("launch copy", () => {
     "lib/world/eldoria-bible.ts",
     "lib/world/npc-cast.ts",
     "lib/seo/json-ld.ts",
+    "lib/seo/og-card-data.ts",
+    "app/world/[slug]/opengraph-image.tsx",
+    "app/play/[slug]/opengraph-image.tsx",
+    "lib/affiliates/promo-kit.ts",
+    "components/affiliates/promo-kit-card.tsx",
     "lib/billing/spend-breaker-math.ts",
     "lib/email.ts",
     "components/admin/funnel-card.tsx",
@@ -306,6 +311,33 @@ describe("launch copy", () => {
     for (const rel of files) {
       expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
       expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+|18\+|adult/i)
+    }
+  })
+
+  it("keeps wave 19 OG cards free of banned wording", () => {
+    const files = [
+      "lib/seo/og-card-data.ts",
+      "app/world/[slug]/opengraph-image.tsx",
+      "app/play/[slug]/opengraph-image.tsx",
+    ]
+    const banned = /mature|adult|nsfw|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+    expect(read("lib/seo/og-card-data.ts")).not.toMatch(/formatAppearance|lookVibe|character-meta/)
+  })
+
+  it("keeps wave 19 affiliate promo copy free of banned wording", () => {
+    const files = [
+      "lib/affiliates/promo-kit.ts",
+      "components/affiliates/promo-kit-card.tsx",
+      "components/affiliates/portal.tsx",
+    ]
+    const banned = /mature|adult|nsfw|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
     }
   })
 

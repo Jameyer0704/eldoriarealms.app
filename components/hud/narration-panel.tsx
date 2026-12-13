@@ -31,6 +31,7 @@ import { keepsakeQuote } from "@/lib/game/keepsake-card"
 import { sceneArtKeyFromLocation } from "@/lib/game/scene-location"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { StoryBookmarkButton } from "@/components/hud/story-bookmark-button"
+import { ReadAloudButton } from "@/components/hud/read-aloud-button"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
 
@@ -487,6 +488,10 @@ function EventMessage({
             data-reader-leading={readerLineComfort}
           >
             {formatNarration(displayMessage)}
+          </div>
+
+          <div className="mt-3 min-w-0">
+            <ReadAloudButton text={displayMessage} turnId={event.id} />
           </div>
 
           {event.dice_data && (

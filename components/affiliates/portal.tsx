@@ -8,8 +8,8 @@ import type { AffiliateDashboard } from "@/lib/affiliates/queries"
 import { StatementCards } from "@/components/affiliates/statement-cards"
 import { Button } from "@/components/ui/button"
 import { MIN_PAYOUT_CENTS } from "@/lib/affiliates/constants"
-
-const FTC_DISCLOSURE = "I earn a commission if you subscribe to Eldoria through my link."
+import { AFFILIATE_PROMO_DISCLOSURE } from "@/lib/affiliates/promo-kit"
+import { PromoKitCard } from "@/components/affiliates/promo-kit-card"
 
 type View =
   | { kind: "apply" }
@@ -211,9 +211,17 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
         </Button>
       </div>
 
+      <PromoKitCard referralUrl={dash.referralPath} />
+
       <div className="panel-ornate p-4 space-y-2">
-        <p className="text-sm">{FTC_DISCLOSURE}</p>
-        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => copyText(FTC_DISCLOSURE)}>
+        <p className="text-sm">{AFFILIATE_PROMO_DISCLOSURE}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
+          onClick={() => copyText(AFFILIATE_PROMO_DISCLOSURE)}
+        >
           Copy disclosure
         </Button>
       </div>

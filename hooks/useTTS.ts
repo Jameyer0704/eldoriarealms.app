@@ -95,7 +95,13 @@ export function useTTS(options: UseTTSOptions = {}) {
         setIsPlaying(false)
         utteranceRef.current = null
       }
-      utterance.onerror = () => {
+      utterance.onerror = (event) => {
+        const reason = event?.error
+        if (reason === "interrupted" || reason === "canceled") {
+          setIsPlaying(false)
+          setIsLoading(false)
+          return
+        }
         setError("Could not play narration audio.")
         setIsPlaying(false)
         setIsLoading(false)
