@@ -1,4 +1,6 @@
 import type { StoryBackgroundId, StoryHeart } from "@/lib/game/story-picks"
+import type { CharacterAppearance } from "@/lib/game/appearance"
+import { formatAppearanceSummary, parseAppearance } from "@/lib/game/appearance"
 
 export const CHARACTER_META_PREFIX = "__char_meta:"
 
@@ -21,7 +23,10 @@ export interface CharacterMeta {
   loveInterest?: LoveInterestPreference
   storyBackground?: StoryBackgroundId
   storyHeart?: StoryHeart
+  appearance?: CharacterAppearance
 }
+
+export type { CharacterAppearance } from "@/lib/game/appearance"
 
 export function defaultPronounsForGender(gender: CharacterGender): string {
   switch (gender) {
@@ -60,7 +65,8 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
   try {
     const parsed = JSON.parse(raw.slice(CHARACTER_META_PREFIX.length)) as Partial<CharacterMeta>
     if (!parsed.pronouns || !parsed.hair || !parsed.eyes || !parsed.style) return null
-    return {
+    const appearance = parseAppearance(parsed.appearance)
+    const meta: CharacterMeta = {
       gender: parsed.gender ?? "woman",
       pronouns: parsed.pronouns,
       hair: parsed.hair,
@@ -75,6 +81,8 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
       storyBackground: parsed.storyBackground,
       storyHeart: parsed.storyHeart,
     }
+    if (appearance) meta.appearance = appearance
+    return meta
   } catch {
     return null
   }
@@ -85,6 +93,7 @@ export function visibleConditions(conditions: string[] | undefined): string[] {
 }
 
 export function formatAppearanceForPrompt(meta: CharacterMeta): string {
+  if (meta.appearance) return formatAppearanceSummary(meta)
   const skin = meta.skinTone ? `${meta.skinTone} skin, ` : ""
   const palette = meta.palette ? `${meta.palette} palette, ` : ""
   const genderLine = meta.gender ? `${genderDisplayLabel(meta.gender)}, ` : ""

@@ -66,6 +66,12 @@ async function generateAndPersist(assetKey: string, prompt: string): Promise<str
   return row?.url ?? url
 }
 
+/** Read a cached art URL without generating. */
+export async function peekGeneratedArt(assetKey: string): Promise<string | null> {
+  const [existing] = await db.select().from(generatedArt).where(eq(generatedArt.asset_key, assetKey)).limit(1)
+  return existing?.url ?? null
+}
+
 /** Look up cached URL; on miss, generate once and persist forever. */
 export async function getOrCreateGeneratedArt(assetKey: string, buildPrompt: () => string): Promise<string | null> {
   const [existing] = await db.select().from(generatedArt).where(eq(generatedArt.asset_key, assetKey)).limit(1)

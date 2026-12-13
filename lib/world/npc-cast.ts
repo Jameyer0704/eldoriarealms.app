@@ -165,6 +165,13 @@ export function npcDefinitionById(id: string): CastNpcDefinition | undefined {
   return ELDORIA_NPC_CAST.find((n) => n.id === id)
 }
 
+export function primaryCompanionCue(canonId: string | undefined): string {
+  if (!canonId) return ""
+  const def = npcDefinitionById(canonId)
+  if (!def) return ""
+  return `${def.name} (${def.role}).`
+}
+
 export function npcDefinitionByName(name: string): CastNpcDefinition | undefined {
   const key = name.trim().toLowerCase()
   return ELDORIA_NPC_CAST.find((n) => n.name.toLowerCase() === key)

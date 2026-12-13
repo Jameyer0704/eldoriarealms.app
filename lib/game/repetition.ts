@@ -1,5 +1,35 @@
 /** Detect repeated phrasing across consecutive DM narration turns. */
 
+export const BANNED_CLICHES = [
+  "little did you know",
+  "shiver runs down",
+  "shiver down your spine",
+  "time stood still",
+  "time seemed to stop",
+  "eyes darkened with desire",
+  "breath hitched",
+  "heart skipped a beat",
+  "the air crackled",
+  "you feel a pull",
+  "couldn't help but",
+  "smirk played",
+  "her orbs",
+  "his orbs",
+] as const
+
+export function bannedClicheHits(text: string): string[] {
+  const lower = text.toLowerCase()
+  const hits: string[] = []
+  for (const phrase of BANNED_CLICHES) {
+    if (phrase.includes(" orbs")) {
+      if (lower.includes(phrase)) hits.push(phrase)
+    } else if (lower.includes(phrase)) {
+      hits.push(phrase)
+    }
+  }
+  return hits
+}
+
 export function normalizeForRepetitionCheck(text: string): string {
   return text
     .toLowerCase()

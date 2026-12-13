@@ -43,4 +43,33 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toMatch(/Never narrate the player/i)
     expect(prompt).toMatch(/Kael Thornmantle/)
   })
+
+  it("tells the DM the hero's look without dumping JSON", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "women" })
+    const prompt = buildDmSystemPrompt({
+      mature: false,
+      loveInterest: "women",
+      memory,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "Rivervale",
+      identityLine: "Lyra",
+      appearanceSummary:
+        "A tall fae woman with golden hair, amber eyes, and fae wings, in a travel cloak.",
+      companionCue: "Kael Thornmantle, smuggler, vibe guarded",
+      mechanics: {
+        skillBlock: "  Stealth: +2",
+        classFeatures: "  - Sneak Attack",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(prompt).toContain("HOW THE HERO LOOKS")
+    expect(prompt).toContain("golden hair")
+    expect(prompt).toContain("Kael Thornmantle")
+    expect(prompt).not.toContain('"lineage"')
+  })
 })

@@ -1,5 +1,8 @@
-import { initialNpcStates } from "@/lib/world/npc-cast"
+import { initialNpcStates, npcDefinitionById } from "@/lib/world/npc-cast"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
+import { parseMatureCraft, type MatureCraft } from "@/lib/ai/content-mode"
+import type { CustomCompanion } from "@/lib/game/appearance"
+import { COMPANION_ARCHETYPE_LABELS } from "@/lib/game/appearance"
 
 export interface StoryMemoryThread {
   id: string
@@ -30,6 +33,10 @@ export interface StoryMemoryCompanion {
   recruited: boolean
   affection: number
   romanceable: boolean
+  trust?: number
+  tension?: number
+  boundaries?: string
+  primary?: boolean
 }
 
 export interface StoryMemoryNpc {
@@ -45,6 +52,17 @@ export interface StoryMemoryNpc {
   disposition: string
   lastSeen: string
   spokeRecently?: boolean
+  trust?: number
+  tension?: number
+  boundaries?: string
+  primary?: boolean
+}
+
+export interface StoryPromise {
+  id: string
+  who: string
+  text: string
+  status: "open" | "kept" | "broken"
 }
 
 export interface StoryMemoryScene {
@@ -72,17 +90,24 @@ export interface StoryMemory {
   scene: StoryMemoryScene
   hook?: CampaignHook
   recentOpeners: string[]
+  promises?: StoryPromise[]
+  secrets?: string[]
+  lookVibe?: string
+  avoidPhrases?: string[]
   player: {
     pronouns: string
     loveInterest: LoveInterestPreference
+    craft?: MatureCraft
   }
 }
 
 export function createEmptyStoryMemory(input: {
   pronouns: string
   loveInterest: LoveInterestPreference
+  lookVibe?: string
+  companion?: CustomCompanion
 }): StoryMemory {
-  return {
+  const memory: StoryMemory = {
     version: 1,
     threads: [
       {
@@ -134,8 +159,47 @@ export function createEmptyStoryMemory(input: {
       beat: "rising",
     },
     recentOpeners: [],
-    player: input,
+    promises: [],
+    secrets: [],
+    avoidPhrases: [],
+    lookVibe: input.lookVibe,
+    player: {
+      pronouns: input.pronouns,
+      loveInterest: input.loveInterest,
+    },
   }
+
+  if (input.companion?.source === "canon" && input.companion.canonId) {
+    const def = npcDefinitionById(input.companion.canonId)
+    if (def) {
+      memory.npcs = memory.npcs.map((n) =>
+        n.id === input.companion!.canonId
+          ? { ...n, primary: true, affection: Math.max(n.affection, 1) }
+          : n,
+      )
+    }
+  } else if (input.companion?.source === "custom" && input.companion.name) {
+    const arch = input.companion.archetype
+      ? COMPANION_ARCHETYPE_LABELS[input.companion.archetype]
+      : "Companion"
+    memory.companions = [
+      ...memory.companions,
+      {
+        id: "companion_custom",
+        name: input.companion.name,
+        role: arch,
+        recruited: true,
+        affection: 1,
+        trust: 0,
+        tension: 0,
+        boundaries: "",
+        romanceable: true,
+        primary: true,
+      },
+    ]
+  }
+
+  return memory
 }
 
 export function parseStoryMemory(raw: unknown): StoryMemory | null {
@@ -146,60 +210,199 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     pronouns: o.player?.pronouns ?? "she/her",
     loveInterest: o.player?.loveInterest ?? "anyone",
   })
+  const playerCraft = parseMatureCraft(o.player?.craft)
   return {
     ...empty,
     ...o,
     quests: Array.isArray(o.quests) && o.quests.length > 0 ? o.quests : empty.quests,
     companions: Array.isArray(o.companions) ? o.companions : empty.companions,
     recentOpeners: Array.isArray(o.recentOpeners) ? o.recentOpeners : [],
+    promises: Array.isArray(o.promises) ? o.promises.slice(0, 12) : empty.promises,
+    secrets: Array.isArray(o.secrets) ? o.secrets.slice(0, 12) : empty.secrets,
+    avoidPhrases: Array.isArray(o.avoidPhrases) ? o.avoidPhrases.slice(0, 12) : [],
+    lookVibe: typeof o.lookVibe === "string" ? o.lookVibe.slice(0, 320) : o.lookVibe,
+    player: {
+      pronouns: o.player?.pronouns ?? empty.player.pronouns,
+      loveInterest: o.player?.loveInterest ?? empty.player.loveInterest,
+      ...(playerCraft ? { craft: playerCraft } : {}),
+    },
   }
 }
 
-export function compactMemoryForPrompt(memory: StoryMemory): string {
-  const npcLines = memory.npcs
-    .slice(0, 12)
-    .map(
-      (n) =>
-        `- ${n.name} (${n.voice}): ${n.disposition}, affection ${n.affection}, wants "${n.want}", last at ${n.lastSeen}`,
-    )
-    .join("\n")
+function bondLine(name: string, affection: number, trust?: number, tension?: number, boundaries?: string): string {
+  let line = `${name} — affection ${affection}`
+  if (typeof trust === "number") line += `, trust ${trust}`
+  if (typeof tension === "number") line += `, tension ${tension}`
+  if (boundaries) line += `, boundaries ${boundaries}`
+  return line
+}
+
+export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number): string {
+  const look = memory.lookVibe?.trim() || "(unset)"
+
+  const bondCompanions = memory.companions
+    .filter((c) => c.recruited || c.primary)
+    .map((c) => `- ${bondLine(c.name, c.affection, c.trust, c.tension, c.boundaries)}`)
+  const bondNpcs = memory.npcs
+    .filter((n) => n.primary || n.affection >= 2)
+    .map((n) => `- ${bondLine(n.name, n.affection, n.trust, n.tension, n.boundaries)}`)
+  const bondsBlock = [...bondCompanions, ...bondNpcs].join("\n") || "(none yet)"
+
+  const openPromises = (memory.promises ?? []).filter((p) => p.status === "open").slice(0, 6)
+  const promiseLines = openPromises.map((p) => `- ${p.who}: ${p.text}`).join("\n")
+  const secretLines = (memory.secrets ?? []).slice(0, 6).map((s) => `- ${s}`).join("\n")
+  const promisesSecrets = [promiseLines, secretLines].filter(Boolean).join("\n") || "(none)"
+
   const threads = memory.threads
     .filter((t) => t.status === "open")
     .map((t) => `- ${t.title}: ${t.stakes}`)
     .join("\n")
   const quests = memory.quests
-    ?.filter((q) => q.status === "active")
+    .filter((q) => q.status === "active")
     .map((q) => {
       const obj = q.objectives.map((o) => `  ${o.done ? "✓" : "○"} ${o.text}`).join("\n")
       return `- [${q.kind}] ${q.title}\n${obj}`
     })
     .join("\n")
-  const companions = memory.companions
-    ?.filter((c) => c.recruited)
-    .map((c) => `- ${c.name} (${c.role}) affection ${c.affection}`)
+  const threadsQuests = [threads ? `Open threads:\n${threads}` : "", quests ? `Active quests:\n${quests}` : ""]
+    .filter(Boolean)
     .join("\n")
+
+  const places = memory.places.slice(-8).join(", ") || "Rivervale"
   const facts = memory.facts.slice(-12).map((f) => `- ${f}`).join("\n")
-  const hook = memory.hook
-    ? `Hook — Threat: ${memory.hook.threat} | Patron: ${memory.hook.patron} | Secret: ${memory.hook.secret}`
-    : ""
-  const openers =
-    memory.recentOpeners.length > 0
-      ? `\nDo NOT reuse these recent opening lines or images:\n${memory.recentOpeners.map((l) => `• ${l}`).join("\n")}`
-      : ""
-  return `## STORY MEMORY
-Scene: ${memory.scene.where} (${memory.scene.timeOfDay}, tension ${memory.scene.tension}/5, ${memory.scene.beat} beat). Present: ${memory.scene.present.join(", ") || "unknown"}.
-${hook}
-Open threads:
-${threads || "(none)"}
-Active quests (update objectives in memory when the player completes beats):
-${quests || "(none)"}
-Companions with the party:
-${companions || "(none yet)"}
-NPCs:
-${npcLines}
-Established facts:
-${facts || "(none)"}
-Player identity: pronouns ${memory.player.pronouns}; romance preference: ${memory.player.loveInterest}.${openers}`
+  const placesFacts = `Places: ${places}\n${facts ? `Facts:\n${facts}` : "Facts: (none)"}`
+
+  const sceneLine = `Scene: ${memory.scene.where} (${memory.scene.timeOfDay}, tension ${memory.scene.tension}/5, ${memory.scene.beat}). Present: ${memory.scene.present.join(", ") || "unknown"}.`
+
+  let npcCount = 12
+  const build = (): string => {
+    const npcLines = memory.npcs
+      .slice(0, npcCount)
+      .map(
+        (n) =>
+          `- ${n.name} (${n.voice}): ${n.disposition}, affection ${n.affection}, wants "${n.want}", last at ${n.lastSeen}`,
+      )
+      .join("\n")
+    const avoid =
+      (memory.avoidPhrases?.length ?? 0) > 0
+        ? `\nDo NOT use: ${memory.avoidPhrases!.join("; ")}`
+        : ""
+    const openers =
+      memory.recentOpeners.length > 0
+        ? `\nDo NOT reuse these recent opening lines:\n${memory.recentOpeners.map((l) => `• ${l}`).join("\n")}`
+        : ""
+    return `## STORY MEMORY
+### Character look
+${look}
+### Companions & bonds
+${bondsBlock}
+### Promises & secrets
+${promisesSecrets}
+### Open threads
+${threadsQuests || threads || "(none)"}
+### Places & facts
+${placesFacts}
+### Scene
+${sceneLine}
+### NPCs
+${npcLines || "(none)"}
+Player identity: pronouns ${memory.player.pronouns}; romance preference: ${memory.player.loveInterest}.${avoid}${openers}`
+  }
+
+  let text = build()
+  if (budgetChars === undefined) return text
+
+  while (text.length > budgetChars && npcCount > 2) {
+    npcCount -= 2
+    text = build()
+  }
+  if (text.length > budgetChars) {
+    text = text.slice(0, Math.max(0, budgetChars - 1)) + "…"
+  }
+  return text
+}
+
+export type BondMilestone = "none" | "warm" | "trust" | "intimacy"
+
+export interface AffectionDelta {
+  id: string
+  name: string
+  kind: "companion" | "npc"
+  previous: number
+  next: number
+  milestone: BondMilestone
+}
+
+export function milestoneForScore(score: number): BondMilestone {
+  if (score >= 8) return "intimacy"
+  if (score >= 5) return "trust"
+  if (score >= 2) return "warm"
+  return "none"
+}
+
+function milestoneCrossed(prev: number, next: number): BondMilestone {
+  const prevM = milestoneForScore(prev)
+  const nextM = milestoneForScore(next)
+  if (next <= prev) return "none"
+  if (nextM === "none" || nextM === prevM) return "none"
+  return nextM
+}
+
+export function diffBonds(prev: StoryMemory, next: StoryMemory): AffectionDelta[] {
+  const deltas: AffectionDelta[] = []
+  for (const c of next.companions) {
+    const was = prev.companions.find((p) => p.id === c.id)
+    const previous = was?.affection ?? 0
+  if (
+      previous !== c.affection ||
+      was?.trust !== c.trust ||
+      was?.tension !== c.tension
+    ) {
+      deltas.push({
+        id: c.id,
+        name: c.name,
+        kind: "companion",
+        previous,
+        next: c.affection,
+        milestone: milestoneCrossed(previous, c.affection),
+      })
+    }
+  }
+  for (const n of next.npcs) {
+    const was = prev.npcs.find((p) => p.id === n.id)
+    const previous = was?.affection ?? 0
+    if (
+      previous !== n.affection ||
+      was?.trust !== n.trust ||
+      was?.tension !== n.tension
+    ) {
+      deltas.push({
+        id: n.id,
+        name: n.name,
+        kind: "npc",
+        previous,
+        next: n.affection,
+        milestone: milestoneCrossed(previous, n.affection),
+      })
+    }
+  }
+  return deltas
+}
+
+export function milestoneCueLines(memory: StoryMemory): string[] {
+  const lines: string[] = []
+  const candidates = [
+    ...memory.companions.filter((c) => c.recruited && c.romanceable),
+    ...memory.npcs.filter((n) => n.romanceable),
+  ]
+  for (const c of candidates) {
+    const m = milestoneForScore(c.affection)
+    if (m === "none") continue
+    lines.push(
+      `MILESTONE ${c.name}: ${m}. If they are in the scene, you may offer one beat of banter or a confession. Do not force it.`,
+    )
+  }
+  return lines
 }
 
 export function extractOpenerLine(narration: string): string {

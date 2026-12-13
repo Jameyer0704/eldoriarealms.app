@@ -1,10 +1,19 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect, useMemo } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Loader2, Wand2, User } from "lucide-react"
+import { Loader2, Wand2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { portraitLookFingerprint } from "@/lib/client/portrait-look-key"
+import type {
+  AttireId,
+  DistinguishingFeatureId,
+  EyeShapeId,
+  HairLengthId,
+  HairStyleId,
+  LineageId,
+} from "@/lib/game/appearance"
 
 export interface PortraitLook {
   gender?: "woman" | "man" | "nonbinary"
@@ -17,20 +26,45 @@ export interface PortraitLook {
   style?: string
   palette?: string
   name?: string
+  hairStyle?: HairStyleId
+  hairLength?: HairLengthId
+  eyeShape?: EyeShapeId
+  lineage?: LineageId
+  features?: DistinguishingFeatureId[]
+  attire?: AttireId
 }
 
 interface CharacterPortraitPreviewProps {
   look: PortraitLook
   className?: string
   onPortraitUrl?: (url: string) => void
+  lookKey?: string
 }
 
-export function CharacterPortraitPreview({ look, className, onPortraitUrl }: CharacterPortraitPreviewProps) {
+export function CharacterPortraitPreview({
+  look,
+  className,
+  onPortraitUrl,
+  lookKey,
+}: CharacterPortraitPreviewProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [paintedKey, setPaintedKey] = useState<string | null>(null)
+
+  const fingerprint = useMemo(() => lookKey ?? portraitLookFingerprint(look), [look, lookKey])
+  const portraitReady = Boolean(imageUrl && paintedKey === fingerprint)
+
+  useEffect(() => {
+    if (paintedKey && paintedKey !== fingerprint) {
+      setImageUrl(null)
+      setPaintedKey(null)
+      setError(null)
+    }
+  }, [fingerprint, paintedKey])
 
   const generate = useCallback(async () => {
+    if (portraitReady) return
     setLoading(true)
     setError(null)
     try {
@@ -39,19 +73,25 @@ export function CharacterPortraitPreview({ look, className, onPortraitUrl }: Cha
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(look),
       })
-      const data = (await res.json()) as { imageUrl?: string; error?: string }
-      if (!res.ok || !data.imageUrl) {
-        setError(data.error || "Portrait unavailable")
+      const data = (await res.json()) as {
+        imageUrl?: string | null
+        cached?: boolean
+        fallback?: "silhouette" | null
+        error?: string
+      }
+      if (data.fallback === "silhouette" || !data.imageUrl) {
+        setError(data.error ?? "Portrait unavailable — you can still begin your adventure.")
         return
       }
       setImageUrl(data.imageUrl)
+      setPaintedKey(fingerprint)
       onPortraitUrl?.(data.imageUrl)
     } catch {
       setError("Network error — try again")
     } finally {
       setLoading(false)
     }
-  }, [look, onPortraitUrl])
+  }, [fingerprint, look, onPortraitUrl, portraitReady])
 
   return (
     <div
@@ -62,11 +102,17 @@ export function CharacterPortraitPreview({ look, className, onPortraitUrl }: Cha
     >
       <div className="relative aspect-[3/4] max-h-72 w-full mx-auto rounded-xl overflow-hidden bg-muted/40 border border-primary/15">
         {imageUrl ? (
-          <Image src={imageUrl} alt="Your heroine portrait" fill className="object-cover animate-in fade-in duration-500" unoptimized />
+          <Image
+            src={imageUrl}
+            alt="Your character"
+            fill
+            className="object-cover animate-in fade-in duration-500"
+            unoptimized
+          />
         ) : (
           <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground px-4 text-center">
-            <User className="size-10 text-primary/40" />
-            <p className="text-xs leading-relaxed">Tap below when your look feels right — we&apos;ll paint your portrait once.</p>
+            <Wand2 className="size-8 text-primary/40" />
+            <p className="text-xs leading-relaxed">Tap Paint portrait when your look feels right.</p>
           </div>
         )}
         {loading && (
@@ -79,8 +125,8 @@ export function CharacterPortraitPreview({ look, className, onPortraitUrl }: Cha
       <Button
         type="button"
         variant="secondary"
-        className="w-full mt-3 min-h-10 font-display"
-        disabled={loading}
+        className="w-full mt-3 min-h-11 text-base font-display"
+        disabled={loading || portraitReady}
         onClick={() => void generate()}
       >
         {loading ? (
@@ -88,10 +134,12 @@ export function CharacterPortraitPreview({ look, className, onPortraitUrl }: Cha
             <Loader2 className="size-4 mr-2 animate-spin" />
             Painting…
           </>
+        ) : portraitReady ? (
+          "Portrait ready"
         ) : (
           <>
             <Wand2 className="size-4 mr-2" />
-            Preview portrait
+            Paint portrait
           </>
         )}
       </Button>

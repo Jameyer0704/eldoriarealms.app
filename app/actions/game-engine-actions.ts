@@ -37,6 +37,7 @@ import {
 } from "@/lib/ai/xai-failover"
 import {
   AI_NOT_CONFIGURED,
+  DEFAULT_MATURE_CRAFT,
   FICTION_ABSOLUTE_LIMITS,
   resolveEffectiveContentMode,
   STORY_INIT_FAILED,
@@ -72,6 +73,13 @@ import {
   formatCharacterIdentityForPrompt,
   visibleConditions,
 } from "@/lib/game/character-meta"
+import {
+  companionCueFromMeta,
+  formatAppearanceSummary,
+  memorySeedFromMeta,
+} from "@/lib/game/appearance"
+import { fictionLimitViolation, FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-limits"
+import { bannedClicheHits } from "@/lib/game/repetition"
 import {
   backgroundSkillBonuses,
   buildStoryBackgroundGuidance,
@@ -388,10 +396,12 @@ async function callDungeonMasterAI(
 
   const activeMeta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
   const loveInterest: LoveInterestPreference = activeMeta?.loveInterest ?? "anyone"
-  const memoryFallback = createEmptyStoryMemory({
-    pronouns: activeMeta?.pronouns ?? "she/her",
-    loveInterest,
-  })
+  const memoryFallback = createEmptyStoryMemory(
+    memorySeedFromMeta(activeMetaForPrompt, {
+      pronouns: activeMeta?.pronouns ?? "she/her",
+      loveInterest,
+    }),
+  )
   const storyMemory: StoryMemory = storyMemoryFromDb(session?.story_memory, memoryFallback)
   if (!session?.story_memory) {
     void db.update(gameSessions)
@@ -410,10 +420,14 @@ async function callDungeonMasterAI(
     loveInterest,
     memory: storyMemory,
     storySummary,
+    memoryBudget: storyMemoryChars,
     partyInfo,
     sessionName: sanitizeField(session?.name) || "Adventure",
     location: sanitizeField(player.location) || "Rivervale",
     identityLine: `${identityLine} | HP ${player.hit_points}/${player.max_hit_points} AC ${player.armor_class} | Spell slots: ${spellSlotsStr}`,
+    appearanceSummary: activeMetaForPrompt ? formatAppearanceSummary(activeMetaForPrompt) : "",
+    companionCue: companionCueFromMeta(activeMetaForPrompt),
+    craft: nsfwMode ? (storyMemory.player.craft ?? DEFAULT_MATURE_CRAFT) : undefined,
     mechanics: {
       skillBlock,
       classFeatures,
@@ -710,6 +724,14 @@ async function processPlayerAction(
     }
   }
 
+  // Reject disallowed fiction before quota, audit, or the model call.
+  if (!isDiceResult && fictionLimitViolation(a)) {
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
+    await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
+    revalidatePath(`/game/${session_id}`, "page")
+    return
+  }
+
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
@@ -779,7 +801,10 @@ async function processPlayerAction(
     throw new Error(unconfigured ? AI_NOT_CONFIGURED : "DM_UNAVAILABLE")
   }
 
-  const rawNarration = dmResult.text
+  let rawNarration = dmResult.text
+  if (fictionLimitViolation(rawNarration)) {
+    rawNarration = FICTION_SKIP_NARRATION
+  }
 
   // Token telemetry + the model actually used.
   if (auditRow) {
@@ -1197,10 +1222,12 @@ export async function prepareGameStoryOpening(
   const openingMeta = characterMetaFromConditions(
     Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
   )
-  const seedMemory = createEmptyStoryMemory({
-    pronouns: openingMeta?.pronouns ?? "she/her",
-    loveInterest: openingMeta?.loveInterest ?? "anyone",
-  })
+  const seedMemory = createEmptyStoryMemory(
+    memorySeedFromMeta(openingMeta, {
+      pronouns: openingMeta?.pronouns ?? "she/her",
+      loveInterest: openingMeta?.loveInterest ?? "anyone",
+    }),
+  )
   const withHook: StoryMemory = {
     ...seedMemory,
     hook: {
@@ -1324,17 +1351,29 @@ async function persistStoryMemoryAfterTurn(
     if (!session) return
     const [actor] = await db.select().from(players).where(eq(players.session_id, session_id)).limit(1)
     const meta = characterMetaFromConditions(Array.isArray(actor?.conditions) ? actor.conditions : [])
-    const fallback = createEmptyStoryMemory({
+    const seed = memorySeedFromMeta(meta, {
       pronouns: meta?.pronouns ?? "she/her",
       loveInterest: meta?.loveInterest ?? "story-first",
     })
-    const base = storyMemoryFromDb(session.story_memory, fallback)
-    const updated = await updateStoryMemoryFromTurn({
+    const fallback = createEmptyStoryMemory(seed)
+    let base = storyMemoryFromDb(session.story_memory, fallback)
+    if (!base.lookVibe && meta) {
+      base = { ...base, lookVibe: formatAppearanceSummary(meta).slice(0, 320) }
+    }
+    let updated = await updateStoryMemoryFromTurn({
       memory: base,
       playerAction,
       dmNarration,
       mature,
     })
+    const clichés = bannedClicheHits(dmNarration)
+    if (clichés.length > 0) {
+      const prev = updated.avoidPhrases ?? []
+      updated = {
+        ...updated,
+        avoidPhrases: [...clichés, ...prev].filter((p, i, arr) => arr.indexOf(p) === i).slice(0, 12),
+      }
+    }
     await db.update(gameSessions)
       .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
       .where(eq(gameSessions.id, session_id))

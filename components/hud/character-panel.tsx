@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useState, useMemo, type ReactNode } from "react"
 import type { Player } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -24,11 +24,21 @@ import { backgroundSkillBonuses } from "@/lib/game/story-picks"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
 import { HeroPortrait } from "@/components/game/hero-portrait"
+import { formatAppearanceSummary, lineageToCharacterRace } from "@/lib/game/appearance"
+import type { CharacterMeta } from "@/lib/game/character-meta"
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
+import { Button } from "@/components/ui/button"
+import { AppearanceStudio } from "@/components/character/appearance-studio"
+import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
+import { updateCharacterAppearance } from "@/app/actions/character-actions"
+import { toast } from "sonner"
 
 interface CharacterPanelProps {
   player: Player
   compact?: boolean
   effectiveArmorClass?: number
+  sessionId?: string
+  onAppearanceSaved?: () => void
 }
 
 // Skills shown in the compact HUD skill list (ordered by gameplay importance)
@@ -163,7 +173,16 @@ function CollapsibleSection({
   )
 }
 
-export function CharacterPanel({ player, compact = false, effectiveArmorClass: effectiveAC }: CharacterPanelProps) {
+export function CharacterPanel({
+  player,
+  compact = false,
+  effectiveArmorClass: effectiveAC,
+  sessionId,
+  onAppearanceSaved,
+}: CharacterPanelProps) {
+  const [restyleOpen, setRestyleOpen] = useState(false)
+  const [restyleMeta, setRestyleMeta] = useState<CharacterMeta | null>(null)
+  const [savingLook, setSavingLook] = useState(false)
   const hpPercentage = (player.hit_points / player.max_hit_points) * 100
 
   const hpColor = hpPercentage < 25
@@ -177,6 +196,45 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
     : hpPercentage < 50
     ? "[&>div]:bg-primary"
     : "[&>div]:bg-accent"
+
+  const sheetMeta = characterMetaFromConditions(player.conditions)
+
+  const portraitLook = useMemo((): PortraitLook => {
+    if (!sheetMeta) return {}
+    const app = sheetMeta.appearance
+    return {
+      gender: sheetMeta.gender,
+      name: player.character_name ?? undefined,
+      archetypeTitle: sheetMeta.archetypeTitle,
+      characterClass: player.character_class ?? undefined,
+      characterRace: app?.lineage
+        ? lineageToCharacterRace(app.lineage)
+        : (player.character_race ?? undefined),
+      hair: sheetMeta.hair,
+      eyes: sheetMeta.eyes,
+      skinTone: sheetMeta.skinTone,
+      style: sheetMeta.style,
+      palette: sheetMeta.palette,
+      hairLength: app?.hairLength,
+      hairStyle: app?.hairStyle,
+      eyeShape: app?.eyeShape,
+      lineage: app?.lineage,
+      features: app?.features,
+      attire: app?.attire,
+    }
+  }, [
+    sheetMeta?.gender,
+    sheetMeta?.archetypeTitle,
+    sheetMeta?.hair,
+    sheetMeta?.eyes,
+    sheetMeta?.skinTone,
+    sheetMeta?.style,
+    sheetMeta?.palette,
+    sheetMeta?.appearance,
+    player.character_name,
+    player.character_class,
+    player.character_race,
+  ])
 
   if (compact) {
     return (
@@ -215,7 +273,6 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
   // Build proficiencies from stored player data (not an empty placeholder)
   const proficiencies = buildProficiencies(player)
 
-  const sheetMeta = characterMetaFromConditions(player.conditions)
   const flatBg = flatBonusesFromDmSkills(backgroundSkillBonuses(sheetMeta, player))
 
   const allSkillBonuses = getAllSkillBonuses(
@@ -249,8 +306,32 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
 
   const conditions = visibleConditions(player.conditions)
 
+  const openRestyle = () => {
+    if (!sheetMeta) return
+    setRestyleMeta({ ...sheetMeta })
+    setRestyleOpen(true)
+  }
+
+  const saveRestyle = async (meta: CharacterMeta) => {
+    if (!sessionId) return
+    setSavingLook(true)
+    try {
+      const result = await updateCharacterAppearance({ session_id: sessionId, meta })
+      if (!result.ok) {
+        toast.error("Couldn't save your look. Try again.")
+        return
+      }
+      toast.success("Look saved")
+      setRestyleOpen(false)
+      onAppearanceSaved?.()
+    } finally {
+      setSavingLook(false)
+    }
+  }
+
   return (
     <TooltipProvider delayDuration={200}>
+    <>
     <Card className="border-primary/20">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-3">
@@ -266,6 +347,16 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {sheetMeta && sessionId && (
+          <div className="space-y-2 rounded-lg border border-border/60 bg-muted/20 p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Look</p>
+            <p className="text-sm line-clamp-3 text-foreground/90">{formatAppearanceSummary(sheetMeta)}</p>
+            <Button type="button" variant="outline" className="w-full min-h-11" onClick={openRestyle}>
+              Restyle
+            </Button>
+          </div>
+        )}
+
         {/* ── Conditions ── */}
         {conditions.length > 0 && (
           <div className="flex flex-wrap gap-1">
@@ -500,6 +591,31 @@ export function CharacterPanel({ player, compact = false, effectiveArmorClass: e
         )}
       </CardContent>
     </Card>
+
+    <Drawer open={restyleOpen} onOpenChange={setRestyleOpen}>
+      <DrawerContent className="max-h-[var(--app-height,100dvh)] p-0">
+        <DrawerTitle className="sr-only">Restyle your character</DrawerTitle>
+        {restyleMeta && (
+          <AppearanceStudio
+            meta={restyleMeta}
+            onChange={setRestyleMeta}
+            intent="edit"
+            submitting={savingLook}
+            heroName={player.character_name ?? "Hero"}
+            onHeroNameChange={() => {}}
+            onBack={() => setRestyleOpen(false)}
+            onSubmit={(meta) => void saveRestyle(meta)}
+            portraitSlot={
+              <CharacterPortraitPreview
+                look={portraitLook}
+                onPortraitUrl={(url) => setRestyleMeta((m) => (m ? { ...m, portraitUrl: url } : m))}
+              />
+            }
+          />
+        )}
+      </DrawerContent>
+    </Drawer>
+    </>
     </TooltipProvider>
   )
 }

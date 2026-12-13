@@ -1,7 +1,6 @@
 import { generateOpenRouterImage } from "@/lib/ai/openrouter-image"
 import { hasOpenRouter } from "@/lib/ai/provider"
 import type { CharacterGender } from "@/lib/game/character-meta"
-import { formatGenderForPortrait } from "@/lib/game/character-meta"
 import { getUserId } from "@/lib/auth"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { tierHasFeature } from "@/lib/billing/plans"
@@ -9,45 +8,34 @@ import { getUserTier, recordAiCall } from "@/lib/billing/quota"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
+import { peekGeneratedArt, getOrCreateGeneratedArt } from "@/lib/art/cache"
+import {
+  buildPlayerPortraitPrompt,
+  portraitCacheKey,
+  type PortraitPromptInput,
+} from "@/lib/art/portrait-prompt"
+import { fictionLimitViolation } from "@/lib/ai/fiction-limits"
 
 export const maxDuration = 60
-
-interface PortraitRequest {
-  gender?: CharacterGender
-  archetypeTitle?: string
-  characterClass?: string
-  characterRace?: string
-  hair?: string
-  eyes?: string
-  skinTone?: string
-  style?: string
-  palette?: string
-  name?: string
-}
 
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
   try {
-    const {
-      gender,
-      archetypeTitle,
-      characterClass,
-      characterRace,
-      hair,
-      eyes,
-      skinTone,
-      style,
-      palette,
-      name,
-    }: PortraitRequest = await req.json()
+    const look = (await req.json()) as PortraitPromptInput
 
     if (!hasOpenRouter()) {
       return Response.json(
-        { error: "Portrait preview is not configured.", code: "AI_NOT_CONFIGURED" },
+        { error: "Portrait preview is not configured.", code: "AI_NOT_CONFIGURED", fallback: "silhouette" },
         { status: 503 },
       )
+    }
+
+    const key = portraitCacheKey(look)
+    const cachedUrl = await peekGeneratedArt(key)
+    if (cachedUrl) {
+      return Response.json({ imageUrl: cachedUrl, cached: true, fallback: null })
     }
 
     const userId = await getUserId()
@@ -70,43 +58,21 @@ export async function POST(req: Request) {
       return Response.json({ error: "Portrait limit for now — try again later." }, { status: 429 })
     }
 
-    const look = [
-      name && `${name},`,
-      archetypeTitle,
-      characterRace && `${characterRace}`,
-      characterClass && `${characterClass}`,
-      hair && `${hair} hair`,
-      eyes && `${eyes} eyes`,
-      skinTone && `${skinTone} skin`,
-      style && `wearing ${style.toLowerCase()}`,
-      palette && `${palette} color palette`,
-    ]
-      .filter(Boolean)
-      .join(", ")
-
-    const genderFrame = formatGenderForPortrait({
-      gender: gender ?? "woman",
-      pronouns: "",
-      hair: hair ?? "",
-      eyes: eyes ?? "",
-      style: style ?? "",
-      archetypeTitle: archetypeTitle ?? "",
-    })
-    const painted = `${genderFrame}, head and shoulders, soft jewel tones, painterly book-cover quality, warm candlelight, elegant expression, neutral blurred background, ${look}`
-
-    const imageResult = await generateOpenRouterImage(painted)
-    if (imageResult.imageUrl) {
-      await recordAiCall({ userId, kind: "portrait", modelName: imageResult.model })
-      return Response.json({ imageUrl: imageResult.imageUrl })
+    const prompt = buildPlayerPortraitPrompt(look)
+    if (fictionLimitViolation(prompt)) {
+      return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" })
     }
 
-    logger.warn("portrait_openrouter_failed", {
-      status: imageResult.status,
-      err: imageResult.error?.slice(0, 200),
-    })
-    return Response.json({ error: "Could not paint your portrait right now." }, { status: 503 })
+    const imageUrl = await getOrCreateGeneratedArt(key, () => prompt)
+    if (imageUrl) {
+      await recordAiCall({ userId, kind: "portrait", modelName: "openrouter-image" })
+      return Response.json({ imageUrl, cached: false, fallback: null })
+    }
+
+    logger.warn("portrait_openrouter_failed", { key: key.slice(0, 32) })
+    return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" })
   } catch (error) {
     logger.error("portrait_generation_error", { err: String(error) })
-    return Response.json({ error: "Portrait preview failed" }, { status: 500 })
+    return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" }, { status: 200 })
   }
 }

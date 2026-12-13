@@ -4,9 +4,19 @@ import { Heart } from "lucide-react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { cn } from "@/lib/utils"
 
-export function AffectionPulse({ active, className }: { active?: boolean; className?: string }) {
+export function AffectionPulse({
+  active,
+  delta,
+  className,
+}: {
+  active?: boolean
+  delta?: number
+  className?: string
+}) {
   const reduced = useReducedMotion()
-  if (!active) return null
+  const show = active || (typeof delta === "number" && delta > 0)
+  if (!show) return null
+  const label = typeof delta === "number" && delta > 0 ? "Bond deepened" : "Growing affection"
   return (
     <span
       className={cn(
@@ -14,7 +24,7 @@ export function AffectionPulse({ active, className }: { active?: boolean; classN
         !reduced && "motion-heart-pulse",
         className,
       )}
-      aria-label="Growing affection"
+      aria-label={label}
     >
       <Heart className="size-3.5 fill-current" />
     </span>

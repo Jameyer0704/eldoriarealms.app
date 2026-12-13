@@ -1,17 +1,32 @@
 "use client"
 
+import Image from "next/image"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { AmbientParticles } from "@/components/motion/ambient-particles"
 import { ArtKenBurns } from "@/components/motion/art-ken-burns"
 import { sceneArtKeyFromLocation } from "@/lib/game/scene-location"
-
 function particleVariantForRegion(regionSlug: string): "embers" | "petals" | "motes" {
   if (/ember|sunfire|forge|ash/i.test(regionSlug)) return "embers"
   if (/silk|garden|river|vale/i.test(regionSlug)) return "petals"
   return "motes"
 }
 
-export function SceneHeaderArt({ regionSlug, locationLabel }: { regionSlug: string; locationLabel: string }) {
+export function SceneHeaderArt({
+  regionSlug,
+  locationLabel,
+  hero,
+}: {
+  regionSlug: string
+  locationLabel: string
+  hero?: {
+    name: string
+    portraitUrl?: string | null
+    archetypeId?: string | null
+    lookLine?: string | null
+  }
+}) {
+  const archetypeKey = hero?.archetypeId ? `archetype.${hero.archetypeId}` : null
+
   return (
     <div className="story-scene-cinematic relative w-[calc(100%+1.5rem)] sm:w-[calc(100%+2rem)] -mx-3 sm:-mx-4 mb-5 aspect-[2.35/1] max-h-[11.5rem] sm:max-h-[13.5rem] bg-[oklch(0.12_0.012_55)]">
       <ArtKenBurns className="absolute inset-0">
@@ -28,13 +43,36 @@ export function SceneHeaderArt({ regionSlug, locationLabel }: { regionSlug: stri
       <AmbientParticles variant={particleVariantForRegion(regionSlug)} density={12} />
       <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.09_0.01_55/0.92)] via-[oklch(0.09_0.01_55/0.25)] to-[oklch(0.09_0.01_55/0.35)]" />
       <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_50%_100%,transparent_40%,oklch(0.04_0.01_55/0.55)_100%)]" />
-      <div className="absolute bottom-0 inset-x-0 px-4 pb-3 pt-8">
-        <p className="font-display text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[oklch(0.87_0.12_88/0.75)]">
-          Now playing
-        </p>
-        <h3 className="font-display text-lg sm:text-xl text-foreground drop-shadow-[0_2px_16px_oklch(0.05_0.01_55/0.9)]">
-          {locationLabel}
-        </h3>
+
+      <div className="absolute bottom-0 inset-x-0 px-3 pb-2.5 pt-8 flex flex-col gap-1 min-w-0">
+        {hero && (
+          <div className="flex items-center gap-2 max-w-full min-w-0">
+            <div className="relative size-9 rounded-full overflow-hidden border border-primary/40 shrink-0 bg-muted/50">
+              {hero.portraitUrl ? (
+                <Image
+                  src={hero.portraitUrl}
+                  alt={hero.name}
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              ) : archetypeKey ? (
+                <CachedArtImage assetKey={archetypeKey} alt={hero.name} fill className="object-cover" />
+              ) : null}
+            </div>
+            {hero.lookLine ? (
+              <p className="text-xs line-clamp-1 text-foreground/90 min-w-0">{hero.lookLine}</p>
+            ) : null}
+          </div>
+        )}
+        <div className="min-w-0">
+          <p className="font-display text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[oklch(0.87_0.12_88/0.75)]">
+            Now playing
+          </p>
+          <h3 className="font-display text-lg sm:text-xl text-foreground drop-shadow-[0_2px_16px_oklch(0.05_0.01_55/0.9)] line-clamp-1">
+            {locationLabel}
+          </h3>
+        </div>
       </div>
     </div>
   )
