@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import { Flame, Sparkles } from "lucide-react"
 import { getMyQuota, getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
+import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 
 /**
  * Compact AI-turn quota meter for the in-game HUD. Refreshes on mount and
@@ -103,6 +104,7 @@ export function QuotaMeter({
             {nudgeLabel}
           </Link>
         ))}
+      <InviteFriendCard variant="compact" />
     </div>
   )
 }

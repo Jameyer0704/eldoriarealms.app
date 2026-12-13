@@ -36,6 +36,7 @@ import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import type { LobbyRecap } from "@/app/actions/retention-actions"
 import { StreakRecapCard } from "@/components/game/streak-recap-card"
+import { ContinueAdventureCard } from "@/components/game/continue-adventure-card"
 import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import type { DifficultyMode } from "@/lib/game/difficulty"
@@ -225,6 +226,7 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
 
       <main className="relative z-10 -mt-7 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4 max-w-lg mx-auto">
         <IosInstallPrompt />
+        {recap?.continueAdventure ? <ContinueAdventureCard view={recap.continueAdventure} /> : null}
         {/* Resume Games */}
         {myActiveGames.length > 0 && (
           <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
@@ -260,7 +262,7 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          className="size-11 text-destructive hover:text-destructive hover:bg-destructive/10"
                           disabled={deletingId === game.id}
                           aria-label="Delete adventure"
                         >
@@ -288,9 +290,15 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-                    <Button size="sm" onClick={() => handleResumeGame(game.id)} className="min-h-10 h-10 px-4 text-xs btn-ember border-0">
-                      Continue
-                    </Button>
+                    {game.id !== recap?.continueAdventure?.sessionId ? (
+                      <Button
+                        size="sm"
+                        onClick={() => handleResumeGame(game.id)}
+                        className="min-h-10 h-10 px-4 text-xs btn-ember border-0"
+                      >
+                        Continue
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               ))}

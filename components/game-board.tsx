@@ -102,6 +102,7 @@ import {
   AgeVerificationModal,
 } from "@/components/game"
 import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
+import { RewindLastTurnButton } from "@/components/game/rewind-last-turn"
 import { BossIntro } from "@/components/motion/boss-intro"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
@@ -125,10 +126,12 @@ export function GameBoard({
     currentPlayer,
     allPlayers,
     events,
+    setEvents,
     inventory,
     currentLocation,
     setCurrentLocation,
     loadGameData,
+    reloadFromScratch,
     loadGameDataRef,
   } = useGameData(initialSession.id, initialPlayer)
 
@@ -703,6 +706,34 @@ export function GameBoard({
     }
   }, [initialSession.id])
 
+  const rewindVisible = useMemo(
+    () =>
+      initialSession.max_players === 1 &&
+      allPlayers.length === 1 &&
+      initialSession.owner_user_id === currentPlayer.user_id &&
+      events.some((e) => e.event_type === "player_action"),
+    [
+      initialSession.max_players,
+      initialSession.owner_user_id,
+      allPlayers.length,
+      currentPlayer.user_id,
+      events,
+    ],
+  )
+
+  const handleRewound = useCallback(
+    async (removedEventIds: string[]) => {
+      setEvents((prev) => prev.filter((e) => !removedEventIds.includes(e.id)))
+      setPendingDiceRoll(null)
+      setIsWaitingForRoll(false)
+      await reloadFromScratch()
+      const raw = await getSessionStoryMemory(initialSession.id)
+      setStoryMemory(parseStoryMemory(raw) ?? null)
+      router.refresh()
+    },
+    [initialSession.id, reloadFromScratch, router, setEvents],
+  )
+
   useEffect(() => {
     void refreshStoryMemory()
   }, [events, refreshStoryMemory])
@@ -1127,6 +1158,13 @@ export function GameBoard({
             </div>
           </details>
         )}
+
+        <RewindLastTurnButton
+          sessionId={initialSession.id}
+          visible={rewindVisible}
+          disabled={isSending || isInitializing}
+          onRewound={handleRewound}
+        />
 
         {/* ── Action Input ── */}
         <div className="game-composer story-composer-bar z-20 px-3 pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">

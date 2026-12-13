@@ -163,9 +163,13 @@ export async function refundCredits(userId: string, amount: number): Promise<voi
 }
 
 /** Add turn-pack units. Used by the webhook, not by the player. */
-export async function grantCredits(userId: string, amount: number): Promise<void> {
+export async function grantCredits(
+  userId: string,
+  amount: number,
+  executor: Pick<typeof db, "update"> = db,
+): Promise<void> {
   if (amount <= 0) return
-  await db
+  await executor
     .update(user)
     .set({ turnCredits: sql`${user.turnCredits} + ${amount}` })
     .where(eq(user.id, userId))

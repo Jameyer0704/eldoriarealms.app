@@ -74,6 +74,11 @@ export function useGameData(initialSessionId: string, initialPlayer: Player) {
     }
   }, [initialSessionId])
 
+  const reloadFromScratch = useCallback(async () => {
+    eventCursorRef.current = null
+    await loadGameData()
+  }, [loadGameData])
+
   // Keep the ref pointing at the latest loadGameData so SSE + interval
   // callbacks don't capture a stale closure.
   // (We intentionally do not include loadGameData in deps of the effect
@@ -95,6 +100,8 @@ export function useGameData(initialSessionId: string, initialPlayer: Player) {
 
     // refresh
     loadGameData,
+    reloadFromScratch,
     loadGameDataRef,
+    eventCursorRef,
   }
 }

@@ -26,7 +26,9 @@ describe("public seo routes", () => {
       "/play/fantasy-romance",
       "/play/solo-rpg",
     ])
-    expect(PUBLIC_SITEMAP_PATHS.join(" ")).not.toMatch(/\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\//)
+    expect(PUBLIC_SITEMAP_PATHS.join(" ")).not.toMatch(
+      /\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\/|\/invite/,
+    )
   })
 
   it("disallows private trees", () => {
@@ -37,6 +39,7 @@ describe("public seo routes", () => {
       "/account/",
       "/dev/",
       "/join/",
+      "/invite/",
     ])
   })
 
@@ -53,7 +56,9 @@ describe("public seo routes", () => {
     expect(paths).toContain("/play/fantasy-romance")
     expect(paths).toContain("/play/solo-rpg")
     expect(new Set(paths).size).toBe(paths.length)
-    expect(paths.join(" ")).not.toMatch(/\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\//)
+    expect(paths.join(" ")).not.toMatch(
+      /\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\/|\/invite/,
+    )
   })
 
   it("canonical for pricing is absolute", () => {

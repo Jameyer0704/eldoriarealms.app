@@ -5,7 +5,12 @@ import { aiAuditLog, gameEvents, gameSessions, players } from "@/lib/db/schema"
 import { getAnonUserId, getAuthSession } from "@/lib/auth"
 import { keepsakeQuote } from "@/lib/game/keepsake-card"
 import { consecutiveUtcStreak, utcDayKey } from "@/lib/game/play-streak"
-import { and, desc, eq, gte } from "drizzle-orm"
+import { buildContinueAdventureView, type ContinueAdventureView } from "@/lib/game/continue-adventure"
+import { buildAdventureJournal } from "@/lib/game/adventure-journal"
+import { parseStoryMemory } from "@/lib/game/story-memory"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
+import { heroPortraitAssetKey } from "@/components/game/hero-portrait"
+import { and, desc, eq, gte, sql } from "drizzle-orm"
 
 export interface LobbyRecap {
   streak: number
@@ -13,6 +18,7 @@ export interface LobbyRecap {
   chapterTitle: string | null
   quote: string | null
   characterName: string | null
+  continueAdventure: ContinueAdventureView | null
 }
 
 export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRecap | null> {
@@ -34,17 +40,28 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
     let chapterTitle: string | null = null
     let quote: string | null = null
     let characterName: string | null = null
+    let continueAdventure: ContinueAdventureView | null = null
 
     if (sessionId) {
       let allowed = false
+      let sessionStatus = "playing"
+      let storyMemoryRaw: Record<string, unknown> | null = null
+
       const [owned] = await db
-        .select({ id: gameSessions.id, name: gameSessions.name })
+        .select({
+          id: gameSessions.id,
+          name: gameSessions.name,
+          status: gameSessions.status,
+          story_memory: gameSessions.story_memory,
+        })
         .from(gameSessions)
         .where(and(eq(gameSessions.id, sessionId), eq(gameSessions.owner_user_id, userId)))
         .limit(1)
       if (owned) {
         allowed = true
         chapterTitle = owned.name
+        sessionStatus = owned.status
+        storyMemoryRaw = owned.story_memory
       } else {
         const [member] = await db
           .select({ id: players.id })
@@ -54,17 +71,27 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
         if (member) {
           allowed = true
           const [session] = await db
-            .select({ name: gameSessions.name })
+            .select({
+              name: gameSessions.name,
+              status: gameSessions.status,
+              story_memory: gameSessions.story_memory,
+            })
             .from(gameSessions)
             .where(eq(gameSessions.id, sessionId))
             .limit(1)
           chapterTitle = session?.name ?? null
+          sessionStatus = session?.status ?? "playing"
+          storyMemoryRaw = session?.story_memory ?? null
         }
       }
 
       if (allowed) {
         const [player] = await db
-          .select({ character_name: players.character_name })
+          .select({
+            character_name: players.character_name,
+            location: players.location,
+            conditions: players.conditions,
+          })
           .from(players)
           .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId)))
           .limit(1)
@@ -80,12 +107,42 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
           const trimmed = keepsakeQuote(narration.message)
           quote = trimmed || null
         }
+
+        if (player) {
+          const [turnRow] = await db
+            .select({ n: sql<number>`count(*)::int` })
+            .from(gameEvents)
+            .where(and(eq(gameEvents.session_id, sessionId), eq(gameEvents.event_type, "player_action")))
+          const meta = characterMetaFromConditions(
+            Array.isArray(player.conditions) ? player.conditions : [],
+          )
+          const memory = parseStoryMemory(storyMemoryRaw)
+          const questTitle =
+            memory != null
+              ? (buildAdventureJournal(memory).quests.find((q) => q.status === "active")?.title ?? null)
+              : null
+
+          continueAdventure = buildContinueAdventureView({
+            session: {
+              id: sessionId,
+              name: chapterTitle ?? "Adventure",
+              status: sessionStatus,
+            },
+            characterName: player.character_name ?? "",
+            location: player.location ?? "",
+            portraitUrl: meta?.portraitUrl ?? null,
+            portraitAssetKey: heroPortraitAssetKey(meta),
+            questTitle,
+            turnCount: turnRow?.n ?? 0,
+            streak: count,
+          })
+        }
       }
     }
 
-    if (count === 0 && !quote) return null
+    if (count === 0 && !quote && !continueAdventure) return null
 
-    return { streak: count, continuesToday, chapterTitle, quote, characterName }
+    return { streak: count, continuesToday, chapterTitle, quote, characterName, continueAdventure }
   } catch {
     return null
   }

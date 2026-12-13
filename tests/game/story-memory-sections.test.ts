@@ -65,4 +65,12 @@ describe("structured story memory", () => {
     expect(parsed?.player.rescuesUsed).toBe(1)
     expect(parsed?.journal?.some((e) => e.id.includes("loyalty"))).toBe(true)
   })
+
+  it("parses a version-1 save that has no lastTurn", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    const legacy = JSON.parse(JSON.stringify(memory)) as Record<string, unknown>
+    delete legacy.lastTurn
+    expect(parseStoryMemory(legacy)?.lastTurn).toBeUndefined()
+    expect(parseStoryMemory(legacy)?.version).toBe(1)
+  })
 })
