@@ -15,6 +15,7 @@ import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import type { PinnedFact } from "@/lib/game/pinned-facts"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 
 export interface MobileDrawerContentProps {
@@ -45,6 +46,7 @@ export interface MobileDrawerContentProps {
   transcriptMessages?: readonly TranscriptSearchMessage[]
   bookmarkedIds?: readonly string[]
   onJumpToMessage?: (messageId: string) => void
+  onPinnedFactsChange?: (facts: PinnedFact[]) => void
 }
 
 /**
@@ -79,6 +81,7 @@ export function MobileDrawerContent({
   transcriptMessages,
   bookmarkedIds,
   onJumpToMessage,
+  onPinnedFactsChange,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -128,6 +131,8 @@ export function MobileDrawerContent({
             bookmarkedIds={bookmarkedIds}
             currentPlayerId={currentPlayer.id}
             onJumpToMessage={onJumpToMessage}
+            canEditPinnedFacts={isHost}
+            onPinnedFactsChange={onPinnedFactsChange}
           />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
           <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

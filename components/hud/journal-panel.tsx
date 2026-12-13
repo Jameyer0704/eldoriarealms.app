@@ -15,6 +15,8 @@ import { quoteShareState } from "@/lib/game/quote-share"
 import { QuoteShareCard } from "@/components/growth/quote-share-card"
 import { TranscriptSearchPanel } from "@/components/game/transcript-search-panel"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
+import { PinnedFactsPanel } from "@/components/hud/pinned-facts-panel"
+import type { PinnedFact } from "@/lib/game/pinned-facts"
 
 export function JournalPanel({
   memory,
@@ -25,6 +27,8 @@ export function JournalPanel({
   bookmarkedIds,
   currentPlayerId,
   onJumpToMessage,
+  canEditPinnedFacts,
+  onPinnedFactsChange,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
@@ -34,6 +38,8 @@ export function JournalPanel({
   bookmarkedIds?: readonly string[]
   currentPlayerId?: string
   onJumpToMessage?: (messageId: string) => void
+  canEditPinnedFacts?: boolean
+  onPinnedFactsChange?: (facts: PinnedFact[]) => void
 }) {
   const journal = buildAdventureJournal(memory)
   const saved = memory?.bookmarks ?? []
@@ -101,6 +107,12 @@ export function JournalPanel({
           />
         ) : null}
       </div>
+      <PinnedFactsPanel
+        facts={memory?.pinnedFacts ?? []}
+        canEdit={Boolean(canEditPinnedFacts)}
+        sessionId={sessionId}
+        onChange={onPinnedFactsChange}
+      />
       <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
         <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
           <TabsTrigger value="quests" className="min-h-11 min-w-0 px-1 text-xs">

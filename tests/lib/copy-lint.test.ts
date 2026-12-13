@@ -286,6 +286,15 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps adventurer stats free of mature wording", () => {
+    const files = ["lib/game/campaign-stats.ts", "components/game/campaign-stats-summary.tsx"]
+    const banned = /mature|adult|nsfw|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+  })
+
   it("keeps the wave 17 public teaser and quick-build copy free of mature wording", () => {
     const files = [
       "lib/marketing/sample-chronicle.ts",

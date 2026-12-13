@@ -126,6 +126,8 @@ import { ApproachPills } from "@/components/game/approach-pills"
 import { D20RollBanner } from "@/components/game/d20-roll-banner"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { replaceBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
+import { applyFreshPinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
+import { applyFreshDmLength, type DmLength } from "@/lib/game/dm-length"
 import { buildHeroCardData } from "@/lib/game/hero-card"
 import {
   COMPOSER_DRAFT_DEBOUNCE_MS,
@@ -607,6 +609,11 @@ export function GameBoard({
   }, [events, prefs.sfxEnabled])
   const handleBookmarksChange = useCallback((bookmarks: StoryBookmark[]) => {
     setStoryMemory((prev) => (prev ? replaceBookmarks(prev, bookmarks.length > 0 ? bookmarks : undefined) : prev))
+  }, [])
+  const handlePinnedFactsChange = useCallback((pinnedFacts: PinnedFact[]) => {
+    setStoryMemory((prev) =>
+      prev ? applyFreshPinnedFacts(prev, pinnedFacts.length > 0 ? pinnedFacts : undefined) : prev,
+    )
   }, [])
   useEffect(() => {
     if (!stickToEndRef.current) return
@@ -1307,6 +1314,7 @@ export function GameBoard({
         transcriptMessages={transcriptMessages}
         bookmarkedIds={bookmarkedIds}
         onJumpToMessage={jumpToTranscriptMessage}
+        onPinnedFactsChange={handlePinnedFactsChange}
       />
 
       {/* ══════════════════════════════════════
@@ -1357,6 +1365,11 @@ export function GameBoard({
               const { pacingNote: _drop, ...rest } = prev
               return rest
             })
+          }}
+          initialDmLength={storyMemory?.dmLength}
+          canEditDmLength={initialSession.owner_user_id === currentPlayer.user_id}
+          onDmLengthChange={(dmLength: DmLength) => {
+            setStoryMemory((prev) => (prev ? applyFreshDmLength(prev, dmLength) : prev))
           }}
         />
 
@@ -1758,6 +1771,7 @@ export function GameBoard({
             transcriptMessages={transcriptMessages}
             bookmarkedIds={bookmarkedIds}
             onJumpToMessage={jumpToTranscriptMessage}
+            onPinnedFactsChange={handlePinnedFactsChange}
           />
         </DrawerContent>
       </Drawer>

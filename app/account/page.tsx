@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { getAuthSession } from "@/lib/auth"
 import { db } from "@/lib/db/index"
-import { user } from "@/lib/db/schema"
+import { gameSessions, user } from "@/lib/db/schema"
+import { buildAdventurerStats, ownedCampaignFromRow } from "@/lib/game/campaign-stats"
 import { getUserTier, checkAiQuota, getActiveSubscription } from "@/lib/billing/quota"
 import { getPlan } from "@/lib/billing/plans"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,37 @@ export default async function AccountPage() {
       .where(eq(user.id, userId)),
     loadAccountMilestones(),
   ])
+
+  const ownedRows = await db
+    .select({
+      id: gameSessions.id,
+      name: gameSessions.name,
+      status: gameSessions.status,
+      updated_at: gameSessions.updated_at,
+      story_memory: gameSessions.story_memory,
+      turnCount: sql<number>`(
+        select count(*)::int
+        from game_events
+        where game_events.session_id = ${gameSessions.id}
+          and game_events.event_type = 'player_action'
+      )`,
+    })
+    .from(gameSessions)
+    .where(eq(gameSessions.owner_user_id, userId))
+
+  const adventurerStats = buildAdventurerStats({
+    campaigns: ownedRows.map((row) =>
+      ownedCampaignFromRow({
+        id: row.id,
+        name: row.name,
+        status: row.status,
+        updatedAt: row.updated_at,
+        storyMemory: row.story_memory,
+        turnCount: row.turnCount ?? 0,
+      }),
+    ),
+    unlockedMilestones: milestones.filter((row) => row.unlocked).length,
+  })
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
   const adult = !!userRow?.dateOfBirth && isAtLeastAge(userRow.dateOfBirth, MATURE_MIN_AGE)
@@ -44,8 +76,8 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground">
-      <div className="relative z-10 max-w-xl mx-auto px-4 py-8 space-y-6">
+    <div className="min-h-dvh overflow-x-hidden bg-arcane grain text-foreground">
+      <div className="relative z-10 max-w-xl mx-auto min-w-0 px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-6">
         {/* Header with back nav */}
         <div className="flex items-center justify-between reveal reveal-1">
           <Button asChild variant="outline" size="sm" className="btn-rune border-0">
@@ -80,6 +112,7 @@ export default async function AccountPage() {
         <div className="divider-ornate w-32 mx-auto reveal reveal-2" />
 
         <AccountClient
+          stats={adventurerStats}
           milestones={milestones}
           plan={plan ? { id: plan.id, name: plan.name, priceUsd: plan.priceUsd } : null}
           quota={{

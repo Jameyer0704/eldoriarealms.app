@@ -26,8 +26,11 @@ import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Spark
 import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 import { MilestonesStrip } from "@/components/hud/milestones-strip"
 import type { MilestoneStatus } from "@/lib/game/milestones"
+import { CampaignStatsSummary } from "@/components/game/campaign-stats-summary"
+import type { AdventurerStats } from "@/lib/game/campaign-stats"
 
 interface AccountClientProps {
+  stats: AdventurerStats
   milestones: MilestoneStatus[]
   plan: { id: string; name: string; priceUsd: number } | null
   quota: { used: number; limit: number | null; credits: number; window: "day" | "month" }
@@ -49,6 +52,7 @@ interface DeviceSession {
 }
 
 export function AccountClient({
+  stats,
   milestones,
   plan,
   quota,
@@ -235,6 +239,10 @@ export function AccountClient({
         onResolved={() => setLegalResolved(true)}
       />
     <div className="space-y-4">
+      <section className="panel-ornate p-5 min-w-0 overflow-x-hidden reveal reveal-3">
+        <CampaignStatsSummary stats={stats} />
+      </section>
+
       <section className="panel-ornate p-5 min-w-0 overflow-x-hidden reveal reveal-3">
         <MilestonesStrip milestones={milestones} />
       </section>
