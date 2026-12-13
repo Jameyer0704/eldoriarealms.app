@@ -60,7 +60,7 @@ import {
   isStoryInitLockMessage,
 } from "@/lib/game/story-init-lock"
 import { logDmTtft } from "@/lib/ai/ttft"
-import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
+import { OPENING_DM_WORD_CAP, OPENING_FALLBACK_NARRATION } from "@/lib/game/opening-prologue"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -1546,14 +1546,6 @@ async function ensureGameStoryInitialized(
       )
     : `${firstPlayer.character_name}, a ${firstPlayer.alignment || "determined"} ${firstPlayer.character_race} ${firstPlayer.character_class} with a ${firstPlayer.background || "mysterious"} background${spellList.length > 0 ? `, wielding the powers of ${spellList.slice(0, 3).join(", ")}` : ""}`
 
-  const FALLBACK_OPENING = `*The world of Eldoria stretches before you, ancient and full of peril.*
-
-You find yourself in **Rivervale**, a weathered town at the crossroads of the realm. Torches flicker along cobblestone streets as townsfolk hurry indoors before nightfall. The sign above the nearest inn — the Tarnished Flagon — swings in a cold wind.
-
-${firstPlayer.character_name}, your journey begins here. A cloaked figure at the bar catches your eye and quickly looks away. The innkeeper slides a mug toward you without being asked. Something is afoot in Eldoria, and it seems to start right here in Rivervale.
-
-*What do you do?*`
-
   const loveHint =
     openingMeta?.loveInterest === "men"
       ? " When romance or flirtation appears, lean toward a consenting adult man (18+) the protagonist might connect with."
@@ -1569,7 +1561,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     mature
       ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
-  } End with [CHOICES] (2–3 options). Never speak my dialogue or decide my feelings.`
+  } End with [CHOICES] and exactly 3 options. Never speak my dialogue or decide my feelings.`
 
   let narration: string
   let aiUnconfigured = false
@@ -1580,7 +1572,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     const openingQuota = await checkAiQuota(openingUserId, { failOpen: await isGuest() })
     openingTier = openingQuota.tier
     if (!openingQuota.allowed) {
-      narration = FALLBACK_OPENING
+      narration = OPENING_FALLBACK_NARRATION
       const when = openingQuota.window === "day" ? "tomorrow" : "next month"
       const parsedOpening = parseDMResponse(narration)
       const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
@@ -1599,7 +1591,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     if (openingQuota.creditSpend > 0) {
       const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
       if (!paid) {
-        narration = FALLBACK_OPENING
+        narration = OPENING_FALLBACK_NARRATION
         const parsedOpening = parseDMResponse(narration)
         const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
         await addGameEvent(
@@ -1663,10 +1655,10 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
         playerId: firstPlayer.id,
         err: String(err),
       })
-      narration = FALLBACK_OPENING
+      narration = OPENING_FALLBACK_NARRATION
     }
   } else {
-    narration = FALLBACK_OPENING
+    narration = OPENING_FALLBACK_NARRATION
     aiUnconfigured = true
   }
 
@@ -1674,7 +1666,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
   const parsed = parseDMResponse(narration)
     let openingChoices = splitChoicesFromDmText(parsed.narration)
     if (isBlankDmCompletion(openingChoices.narration)) {
-      openingChoices = splitChoicesFromDmText(FALLBACK_OPENING)
+      openingChoices = splitChoicesFromDmText(OPENING_FALLBACK_NARRATION)
     }
     if (isBlankDmCompletion(openingChoices.narration)) {
       throw new Error(STORY_INIT_FAILED)

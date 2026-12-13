@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,9 @@ import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, lea
 import type { GameSession } from "@/lib/types"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
+import { Onboarding } from "@/components/onboarding"
+import { COACH_REPLAY_EVENT } from "@/lib/game/coach-marks"
+import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 import { Users, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
@@ -35,7 +39,7 @@ interface GameLobbyProps {
   onShowTutorial?: () => void
 }
 
-export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: GameLobbyProps) {
+export function GameLobby({ initialSessions, legalStatus }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
   const [playerName, setPlayerName] = useState(() => {
@@ -159,7 +163,7 @@ export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: Game
   return (
     <div className="min-h-[100dvh] bg-arcane grain text-foreground overflow-x-hidden touch-manipulation">
       {/* Full-bleed hero — tuned for iPhone safe areas & subject focal point */}
-      <header className="relative h-[58dvh] min-h-[300px] max-h-[540px] w-full overflow-hidden corners bg-[oklch(0.11_0.012_55)]">
+      <header className="relative h-[38dvh] min-h-[220px] max-h-[420px] w-full overflow-hidden corners bg-[oklch(0.11_0.012_55)]">
         <CachedArtImage
           assetKey="landing.hero"
           version="2"
@@ -191,9 +195,6 @@ export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: Game
       </header>
 
       <main className="relative z-10 -mt-7 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4 max-w-lg mx-auto">
-        {/* Content advisory (dismissible) */}
-        <ContentWarning />
-
         {/* Resume Games */}
         {myActiveGames.length > 0 && (
           <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
@@ -292,6 +293,8 @@ export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: Game
           </Card>
         )}
 
+        <Onboarding onComplete={() => undefined} />
+
         {/* Player Name */}
         <div className="space-y-2 reveal reveal-4">
           <label htmlFor="lobby-player-name" className="eyebrow">Name for your story</label>
@@ -317,22 +320,41 @@ export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: Game
               {isCreating ? (
                 <><Sparkles className="size-4 mr-2 animate-pulse" />Opening your book…</>
               ) : (
-                <><Sparkles className="size-4 mr-2" />Begin your story</>
+                <><Sparkles className="size-4 mr-2" />Play free</>
               )}
             </Button>
-            {onShowTutorial && (
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full mt-2 text-muted-foreground h-10 text-sm"
-                onClick={onShowTutorial}
-              >
-                <BookOpen className="size-3.5 mr-1.5" />
-                How this works
-              </Button>
-            )}
+            <p className="text-center text-xs text-muted-foreground mt-3">
+              Free · {FREE_DAILY_AI_TURNS} turns each day · no download
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full mt-2 min-h-11 text-muted-foreground text-sm"
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent(COACH_REPLAY_EVENT, { detail: { id: "lobby" } }),
+                )
+              }}
+            >
+              <BookOpen className="size-3.5 mr-1.5" />
+              How this works
+            </Button>
           </CardContent>
         </Card>
+
+        <div className="flex flex-wrap gap-2 min-w-0 text-xs text-muted-foreground reveal reveal-5">
+          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
+            Choices, not a script
+          </span>
+          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
+            Dice when it matters
+          </span>
+          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
+            Your story stays in this browser
+          </span>
+        </div>
+
+        <ContentWarning />
 
         <Button
           type="button"
@@ -403,15 +425,21 @@ export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: Game
           </div>
         )}
 
-        <div className="reveal reveal-4">
+        <div className="reveal reveal-4 hidden sm:block">
           <LobbyPricingTeaser />
         </div>
+        <Link
+          href="/pricing"
+          className="reveal reveal-4 sm:hidden inline-flex min-h-11 items-center text-sm text-primary hover:underline"
+        >
+          {FREE_DAILY_AI_TURNS} free turns a day — See plans
+        </Link>
 
         <div className="text-center pt-4 space-y-2">
           <div className="divider-ornate w-24 mx-auto opacity-60" />
           <p className="text-xs text-muted-foreground">
-            Play free as a guest — a handful of AI turns each day — or{" "}
-            <a href="/signup" className="text-primary hover:underline">create an account</a>
+            Play free as a guest. {FREE_DAILY_AI_TURNS} AI turns each day, then the story waits until tomorrow.{" "}
+            <a href="/signup" className="text-primary hover:underline">Create an account</a>
             {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">Upgrade</a>
           </p>
         </div>

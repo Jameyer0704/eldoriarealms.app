@@ -24,6 +24,7 @@ export interface GameHeaderProps {
   turnsLabel?: string | null
   turnsExhausted?: boolean
   onTurnsPillClick?: () => void
+  onUpgrade?: () => void
 }
 
 /**
@@ -47,6 +48,7 @@ export function GameHeader({
   turnsLabel,
   turnsExhausted,
   onTurnsPillClick,
+  onUpgrade,
 }: GameHeaderProps) {
   return (
     <header className="flex items-center gap-1 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-hidden safe-area-inset-x safe-area-top">
@@ -125,6 +127,7 @@ export function GameHeader({
             craft={matureCraft}
             onCraftChange={onCraftChange}
             onFadeToBlack={onFadeToBlack}
+            onUpgrade={onUpgrade}
           />
         )}
         <Button

@@ -1,3 +1,14 @@
 /** Opening beat constraints injected into the DM system prompt. */
 export const OPENING_DM_WORD_CAP =
-  "OPENING CHAPTER: Write 150–250 words only. One vivid scene in Rivervale at dusk, one recurring NPC with a distinct voice, then [CHOICES] with 2–3 options."
+  "OPENING CHAPTER: Write 70–110 words only. The first two sentences put the hero in immediate trouble or an urgent invitation in Rivervale at dusk. One named NPC speaks one line. Then [CHOICES] with exactly 3 concrete actions. Do not write the hero's dialogue. Do not decide the hero's feelings."
+
+export const OPENING_FALLBACK_NARRATION = `The door of the Tarnished Flagon slams shut behind you. Rain needles the square, and a hooded stranger slides a sealed letter across the bar — your name, in a hand you have never seen.
+
+"They are already outside," the stranger whispers. "Leave with me, or Rivervale burns at dusk."
+
+A shout rolls down the street. The innkeeper's hand freezes on a mug.
+
+[CHOICES]
+Take the letter and follow the stranger into the rain
+Stay and warn the innkeeper before the door opens
+Slip out the back and see who is waiting in the square`
