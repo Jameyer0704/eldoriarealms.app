@@ -4,8 +4,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "Content Policy — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "Content Policy — Eldoria",
+  path: "/content-policy",
+})
 
 export default function ContentPolicyPage() {
   return (

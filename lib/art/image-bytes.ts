@@ -1,16 +1,26 @@
 import "server-only"
-import { getOrCreateGeneratedArt } from "@/lib/art/cache"
+import { createHash } from "node:crypto"
+import { getOrCreateGeneratedArt, peekGeneratedArt } from "@/lib/art/cache"
 import { bytesFromStoredArtUrl } from "@/lib/art/stored-url"
 import { encodeArtWebp } from "@/lib/art/webp-encode"
 
 export { ART_MAX_EDGE_PX } from "@/lib/art/webp-encode"
 
-const CACHE_CONTROL = "public, max-age=31536000, immutable"
+export function artEntityTag(bytes: Buffer): string {
+  const hex = createHash("sha256").update(bytes).digest("hex")
+  return `"${hex}"`
+}
 
-export function artImageCacheHeaders(contentType: string): HeadersInit {
+export function artImageCacheHeaders(
+  contentType: string,
+  bytes: Buffer,
+  immutable: boolean,
+): HeadersInit {
+  const etag = artEntityTag(bytes)
   return {
     "Content-Type": contentType,
-    "Cache-Control": CACHE_CONTROL,
+    "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "private, max-age=3600",
+    ETag: etag,
   }
 }
 
@@ -29,10 +39,13 @@ export async function optimizeArtBytesForDelivery(
 export async function getArtImagePayload(
   assetKey: string,
   buildPrompt: () => string,
-): Promise<{ bytes: Buffer; contentType: string } | null> {
+): Promise<{ bytes: Buffer; contentType: string; immutable: boolean } | null> {
   const url = await getOrCreateGeneratedArt(assetKey, buildPrompt)
   if (!url) return null
+  const stored = await peekGeneratedArt(assetKey)
+  const immutable = Boolean(stored)
   const source = await bytesFromStoredArtUrl(url)
   if (!source) return null
-  return optimizeArtBytesForDelivery(source.bytes, source.contentType)
+  const optimized = await optimizeArtBytesForDelivery(source.bytes, source.contentType)
+  return { ...optimized, immutable }
 }

@@ -2,8 +2,8 @@
 
 CREATE TABLE IF NOT EXISTS player_keepsakes (
   id text PRIMARY KEY,
-  session_id text NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
-  player_id text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  session_id uuid NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
+  player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
   title text NOT NULL,
   caption text,
   scene_key text,

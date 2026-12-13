@@ -25,7 +25,6 @@ export function SceneImage({
   className,
 }: SceneImageProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
-  const [, setImagePrompt] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [planRequired, setPlanRequired] = useState(false)
@@ -54,7 +53,6 @@ export function SceneImage({
       }
 
       setImageUrl(data.imageUrl)
-      setImagePrompt(data.prompt)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate scene image")
     } finally {

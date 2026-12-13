@@ -35,8 +35,9 @@ export function SceneHeaderArt({
           alt={`${locationLabel} — Eldoria`}
           fill
           sizes="(max-width: 768px) 100vw, 560px"
-          objectPosition="50% 32%"
-          className="object-cover"
+          framing="face"
+          objectPosition="50% 18%"
+          className="object-cover object-top"
           fallbackSrc="/api/art/location.rivervale"
         />
       </ArtKenBurns>
@@ -53,11 +54,17 @@ export function SceneHeaderArt({
                   src={hero.portraitUrl}
                   alt={hero.name}
                   fill
-                  className="object-cover"
+                  className="object-cover object-top"
                   unoptimized
                 />
               ) : archetypeKey ? (
-                <CachedArtImage assetKey={archetypeKey} alt={hero.name} fill className="object-cover" />
+                <CachedArtImage
+                  assetKey={archetypeKey}
+                  alt={hero.name}
+                  fill
+                  framing="face"
+                  className="object-cover object-top"
+                />
               ) : null}
             </div>
             {hero.lookLine ? (

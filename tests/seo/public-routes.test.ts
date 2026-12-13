@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest"
+import {
+  PUBLIC_SITEMAP_PATHS,
+  ROBOTS_DISALLOW,
+  SEO_DESCRIPTION,
+  publicPageMetadata,
+  siteOriginFromEnv,
+} from "@/lib/seo/public-routes"
+
+describe("public seo routes", () => {
+  it("lists the launch pages and no app surfaces", () => {
+    expect([...PUBLIC_SITEMAP_PATHS]).toEqual([
+      "/",
+      "/pricing",
+      "/terms",
+      "/privacy",
+      "/refunds",
+      "/content-policy",
+      "/cookies",
+      "/dmca",
+      "/acceptable-use",
+      "/ai-disclosure",
+      "/affiliate-terms",
+    ])
+    expect(PUBLIC_SITEMAP_PATHS.join(" ")).not.toMatch(/\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\//)
+  })
+
+  it("disallows private trees", () => {
+    expect([...ROBOTS_DISALLOW]).toEqual(["/api/", "/admin/", "/game/", "/account/", "/dev/"])
+  })
+
+  it("description is PG-13", () => {
+    expect(SEO_DESCRIPTION).not.toMatch(/mature|nsfw|21\+/i)
+    expect(SEO_DESCRIPTION).toMatch(/Twelve turns/)
+  })
+
+  it("canonical for pricing is absolute", () => {
+    const previous = process.env.BETTER_AUTH_URL
+    process.env.BETTER_AUTH_URL = "https://eldoria.app/"
+    expect(siteOriginFromEnv()).toBe("https://eldoria.app")
+    const meta = publicPageMetadata({ title: "Pricing — Eldoria", path: "/pricing" })
+    expect(meta.alternates).toEqual({ canonical: "https://eldoria.app/pricing" })
+    process.env.BETTER_AUTH_URL = previous
+  })
+})

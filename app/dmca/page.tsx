@@ -5,8 +5,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "DMCA — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "DMCA — Eldoria",
+  path: "/dmca",
+})
 
 export default function DmcaPage() {
   return (

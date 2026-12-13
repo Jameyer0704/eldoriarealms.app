@@ -4,8 +4,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "Affiliate Program Terms — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "Affiliate Program Terms — Eldoria",
+  path: "/affiliate-terms",
+})
 
 export default function AffiliateTermsPage() {
   return (

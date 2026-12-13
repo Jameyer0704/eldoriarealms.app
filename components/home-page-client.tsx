@@ -4,33 +4,20 @@ import { useState, useEffect } from "react"
 import type { GameSession } from "@/lib/types"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { GameLobby } from "@/components/game-lobby"
-import { Onboarding } from "@/components/onboarding"
+import type { LobbyRecap } from "@/app/actions/retention-actions"
 
 interface HomePageClientProps {
   initialSessions: GameSession[]
   legalStatus: LegalAcceptanceStatus
+  recap: LobbyRecap | null
 }
 
-const ONBOARDING_COMPLETE_KEY = "eldoria_onboarding_complete"
-
-export function HomePageClient({ initialSessions, legalStatus }: HomePageClientProps) {
-  const [showOnboarding, setShowOnboarding] = useState(false)
+export function HomePageClient({ initialSessions, legalStatus, recap }: HomePageClientProps) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    // Skip the tutorial gate — players can open it from the lobby when they want.
     setIsLoading(false)
   }, [])
-
-  const handleOnboardingComplete = () => {
-    localStorage.setItem(ONBOARDING_COMPLETE_KEY, "true")
-    setShowOnboarding(false)
-  }
-
-  const handleSkipOnboarding = () => {
-    localStorage.setItem(ONBOARDING_COMPLETE_KEY, "true")
-    setShowOnboarding(false)
-  }
 
   if (isLoading) {
     return (
@@ -45,20 +32,7 @@ export function HomePageClient({ initialSessions, legalStatus }: HomePageClientP
     )
   }
 
-  if (showOnboarding) {
-    return (
-      <Onboarding 
-        onComplete={handleOnboardingComplete}
-        onSkip={handleSkipOnboarding}
-      />
-    )
-  }
-
   return (
-    <GameLobby
-      initialSessions={initialSessions}
-      legalStatus={legalStatus}
-      onShowTutorial={() => setShowOnboarding(true)}
-    />
+    <GameLobby initialSessions={initialSessions} legalStatus={legalStatus} recap={recap} />
   )
 }

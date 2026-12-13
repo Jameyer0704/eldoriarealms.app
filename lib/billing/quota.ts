@@ -192,8 +192,8 @@ export async function clawbackCredits(userId: string, amount: number): Promise<n
 }
 
 export interface RecordAiCallInput {
-  userId: string
-  kind: QuotaKind | "turn_followup" | "portrait" | "memory" | "other"
+  userId: string | null
+  kind: QuotaKind | "turn_followup" | "portrait" | "memory" | "library_art" | "other"
   callType?: AiCallType
   provider?: AiProvider
   sessionId?: string | null

@@ -89,7 +89,7 @@ import {
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
-import { FirstGameTutorialBanner, useFirstGameTutorial } from "@/components/game/first-game-tutorial"
+import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
 import { BossIntro } from "@/components/motion/boss-intro"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
@@ -144,7 +144,6 @@ export function GameBoard({
 
   // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
-  const tutorial = useFirstGameTutorial()
   const [streamingRevealTick, setStreamingRevealTick] = useState(0)
   const handleStreamingReveal = useCallback(() => {
     setStreamingRevealTick((n) => n + 1)
@@ -929,16 +928,10 @@ export function GameBoard({
           }
           turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
           onTurnsPillClick={() => setUpgradeOpen(true)}
+          onUpgrade={() => setUpgradeOpen(true)}
         />
 
-        <FirstGameTutorialBanner
-          active={tutorial.active && !isInitializing}
-          step={tutorial.step}
-          stepIndex={tutorial.stepIndex}
-          stepCount={tutorial.stepCount}
-          onNext={tutorial.next}
-          onDismiss={tutorial.dismiss}
-        />
+        {!isInitializing && <FirstGameTutorialBanner />}
 
         {/* ── Roll Required Banner ── */}
         {isWaitingForRoll && pendingDiceRoll && (
@@ -1031,6 +1024,7 @@ export function GameBoard({
                   characterLook={characterLook}
                   currentPlayer={currentPlayer}
                   sceneLocation={currentLocation}
+                  sessionId={initialSession.id}
                   onChoiceSelect={(choice) => void handleSendAction(choice)}
                   onStreamingReveal={handleStreamingReveal}
                 />

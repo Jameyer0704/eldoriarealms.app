@@ -29,7 +29,6 @@ interface ImageGenerationRequest {
 
 interface ImageGenerationResponse {
   imageUrl: string
-  prompt: string
 }
 
 /**
@@ -170,7 +169,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
           units: 1,
         }),
       })
-      return Response.json({ imageUrl: imageResult.imageUrl, prompt: imagePrompt } satisfies ImageGenerationResponse)
+      return Response.json({ imageUrl: imageResult.imageUrl } satisfies ImageGenerationResponse)
     }
 
     await recordAiCall({

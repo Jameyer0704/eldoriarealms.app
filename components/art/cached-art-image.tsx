@@ -18,6 +18,7 @@ interface CachedArtImageProps {
   /** CSS object-position, e.g. `50% 22%` — keeps hero/subject in frame on crop. */
   objectPosition?: string
   sizes?: string
+  framing?: "face" | "scene"
 }
 
 function artApiPath(assetKey: string, version?: string): string {
@@ -37,34 +38,52 @@ export function CachedArtImage({
   objectPosition,
   sizes,
   version,
+  framing = "scene",
 }: CachedArtImageProps) {
   const primarySrc = useMemo(() => artApiPath(assetKey, version), [assetKey, version])
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 
+  const resolvedObjectPosition =
+    objectPosition ?? (framing === "face" ? "50% 18%" : undefined)
+  const framingClass = framing === "face" ? "object-cover object-top" : undefined
+
+  const wrapperClass = fill ? "absolute inset-0" : "relative"
+  const wrapperStyle =
+    !fill && width && height ? { width, height } : !fill ? undefined : undefined
+
   return (
-    <Image
-      src={failed ? fallbackSrc : primarySrc}
-      alt={alt}
-      className={cn(
-        "transition-opacity duration-700 ease-out",
-        loaded ? "opacity-100" : "opacity-0",
-        className,
+    <div className={wrapperClass} style={wrapperStyle}>
+      {!loaded && !failed && (
+        <div
+          className="absolute inset-0 animate-pulse bg-[oklch(0.2_0.014_55)]"
+          aria-hidden
+        />
       )}
-      style={objectPosition ? { objectPosition } : undefined}
-      fill={fill}
-      width={!fill ? width : undefined}
-      height={!fill ? height : undefined}
-      sizes={sizes}
-      priority={priority}
-      unoptimized
-      onLoad={() => setLoaded(true)}
-      onError={() => {
-        if (!failed) {
-          setFailed(true)
-          setLoaded(false)
-        }
-      }}
-    />
+      <Image
+        src={failed ? fallbackSrc : primarySrc}
+        alt={alt}
+        className={cn(
+          "transition-opacity duration-700 ease-out",
+          loaded ? "opacity-100" : "opacity-0",
+          framingClass,
+          className,
+        )}
+        style={resolvedObjectPosition ? { objectPosition: resolvedObjectPosition } : undefined}
+        fill={fill}
+        width={!fill ? width : undefined}
+        height={!fill ? height : undefined}
+        sizes={sizes}
+        priority={priority}
+        unoptimized
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (!failed) {
+            setFailed(true)
+            setLoaded(false)
+          }
+        }}
+      />
+    </div>
   )
 }

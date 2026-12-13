@@ -249,7 +249,7 @@ function OfferRow({
         </p>
         <Button
           size="sm"
-          className="btn-ember border-0 h-8 text-xs"
+          className="btn-ember border-0 min-h-11 h-11 text-xs"
           disabled={disabled}
           onClick={onClick}
         >

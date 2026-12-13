@@ -10,7 +10,13 @@ import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
  * whenever `refreshKey` changes (the game board bumps it after each action).
  * Surfaces an upgrade nudge at 80% of a finite limit.
  */
-export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
+export function QuotaMeter({
+  refreshKey,
+  onUpgrade,
+}: {
+  refreshKey?: number
+  onUpgrade?: () => void
+}) {
   const [quota, setQuota] = useState<QuotaView | null>(null)
 
   const load = useCallback(async () => {
@@ -30,18 +36,30 @@ export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
   const unlimited = quota.limit === null
   const exhausted = !unlimited && quota.used >= (quota.limit ?? 0)
 
+  const nudgeLabel = exhausted
+    ? quota.window === "day"
+      ? "Today's free turns are used"
+      : "This month's turns are used — upgrade to keep playing"
+    : "Keep the story going"
+
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <Flame className="size-3.5 text-primary" />
-          {quota.window === "day" ? "AI turns today" : "AI turns this month"}
+          {quota.window === "day" ? "Free turns today" : "AI turns this month"}
         </span>
         <span className={exhausted ? "text-destructive font-medium" : "text-muted-foreground"}>
           {quota.used}
           {unlimited ? " · unlimited" : ` / ${quota.limit}`}
         </span>
       </div>
+
+      {quota.window === "day" && !unlimited && quota.limit != null && (
+        <p className="text-[11px] text-muted-foreground">
+          {quota.limit} free turns, back at midnight UTC
+        </p>
+      )}
 
       {!unlimited && (
         <div className="h-1.5 rounded-full bg-[oklch(0.2_0.014_55)] overflow-hidden">
@@ -60,19 +78,25 @@ export function QuotaMeter({ refreshKey }: { refreshKey?: number }) {
         </p>
       )}
 
-      {(quota.nearLimit || exhausted) && (
-        <Link
-          href="/pricing"
-          className="flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors"
-        >
-          <Sparkles className="size-3" />
-          {exhausted
-            ? quota.window === "day"
-              ? "Today's turns are used — upgrade to keep playing"
-              : "This month's turns are used — upgrade to keep playing"
-            : `${100 - quota.pct}% of this allowance left`}
-        </Link>
-      )}
+      {(quota.nearLimit || exhausted) &&
+        (onUpgrade ? (
+          <button
+            type="button"
+            className="flex min-h-11 w-full items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors text-left"
+            onClick={onUpgrade}
+          >
+            <Sparkles className="size-3" />
+            {nudgeLabel}
+          </button>
+        ) : (
+          <Link
+            href="/pricing"
+            className="flex min-h-11 items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors"
+          >
+            <Sparkles className="size-3" />
+            {nudgeLabel}
+          </Link>
+        ))}
     </div>
   )
 }

@@ -4,8 +4,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "Acceptable Use — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "Acceptable Use — Eldoria",
+  path: "/acceptable-use",
+})
 
 export default function AcceptableUsePage() {
   return (

@@ -3,9 +3,10 @@ import { getUserTier } from "@/lib/billing/quota"
 import { FEATURED_PLAN_ID, PLANS, FREE_DAILY_AI_TURNS, TURN_PACK } from "@/lib/billing/plans"
 import { stripePriceId, turnPackPriceId } from "@/lib/billing/stripe-prices"
 import { PricingClient } from "./pricing-client"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Pricing — Eldoria" }
+export const metadata = publicPageMetadata({ title: "Pricing — Eldoria", path: "/pricing" })
 
 export default async function PricingPage() {
   const session = await getAuthSession()
