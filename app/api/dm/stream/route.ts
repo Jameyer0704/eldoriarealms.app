@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
-  let body: { sessionId?: string; action?: string; roll?: boolean; opening?: boolean }
+  let body: { sessionId?: string; action?: string; roll?: boolean; opening?: boolean; approach?: string }
   try {
     body = await req.json()
   } catch {
@@ -41,6 +41,9 @@ export async function POST(req: Request) {
           purpose?: string
           success?: boolean
           dc?: number
+          advantage?: boolean
+          disadvantage?: boolean
+          dropped?: number[]
         }
       }) => {
         if (closed) return
@@ -67,8 +70,25 @@ export async function POST(req: Request) {
         purpose?: string
         success?: boolean
         dc?: number
+        advantage?: boolean
+        disadvantage?: boolean
+        dropped?: number[]
       }) => {
-        send({ type: "roll", roll })
+        send({
+          type: "roll",
+          roll: {
+            dice: roll.dice,
+            results: roll.results,
+            modifier: roll.modifier,
+            total: roll.total,
+            purpose: roll.purpose,
+            success: roll.success,
+            dc: roll.dc,
+            ...(roll.advantage ? { advantage: true } : {}),
+            ...(roll.disadvantage ? { disadvantage: true } : {}),
+            ...(roll.dropped?.length ? { dropped: roll.dropped } : {}),
+          },
+        })
       }
       try {
         if (body.opening) {
@@ -76,7 +96,11 @@ export async function POST(req: Request) {
         } else if (body.roll) {
           await resolvePendingRoll(sessionId, { onDelta, onNarrationReady, onRollResolved })
         } else {
-          await sendPlayerAction(sessionId, body.action ?? "", false, { onDelta, onNarrationReady })
+          await sendPlayerAction(sessionId, body.action ?? "", false, {
+            onDelta,
+            onNarrationReady,
+            approach: typeof body.approach === "string" ? body.approach : undefined,
+          })
         }
         onNarrationReady()
       } catch (error) {

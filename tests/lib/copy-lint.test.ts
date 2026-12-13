@@ -122,6 +122,14 @@ describe("launch copy", () => {
     "hooks/useReaderPreferences.ts",
     "lib/audio/sfx.ts",
     "lib/game/reader-preferences.ts",
+    "components/game/campaign-library.tsx",
+    "components/game/custom-world-builder.tsx",
+    "components/game/approach-pills.tsx",
+    "components/game/d20-roll-banner.tsx",
+    "lib/game/campaign-library.ts",
+    "lib/game/custom-world.ts",
+    "lib/game/approach.ts",
+    "app/actions/campaign-library-actions.ts",
   ]
 
   it("keeps starter scenarios and the upgrade sheet free of mature wording", () => {
@@ -144,6 +152,24 @@ describe("launch copy", () => {
       if (!fs.existsSync(path.join(root, rel))) continue
       expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
     }
+  })
+
+  it("keeps the campaign library, custom world builder, and approach UI free of mature wording", () => {
+    const files = [
+      "components/game/campaign-library.tsx",
+      "components/game/custom-world-builder.tsx",
+      "components/game/approach-pills.tsx",
+      "components/game/d20-roll-banner.tsx",
+      "lib/game/campaign-library.ts",
+      "lib/game/custom-world.ts",
+      "lib/game/approach.ts",
+      "app/actions/campaign-library-actions.ts",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+    expect(read("app/sitemap.ts")).not.toMatch(/custom-world|campaign-library/)
   })
 
   it("keeps quote cards and reader controls free of mature wording", () => {

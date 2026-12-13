@@ -1,0 +1,35 @@
+"use client"
+
+import type { D20BannerModel } from "@/lib/game/dice-summary"
+
+export function D20RollBanner({ model, onDismiss }: { model: D20BannerModel; onDismiss: () => void }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-label={model.aria}
+      className="max-w-3xl mx-auto w-full min-w-0 mb-2 rounded-xl border border-chart-3/30 bg-chart-3/10 px-3 py-2 text-sm"
+    >
+      <p className="font-medium">
+        Natural {model.natural}
+        {model.modifier >= 0 ? ` + ${model.modifier}` : ` − ${Math.abs(model.modifier)}`}
+        {` = ${model.total}`}
+        {model.dc != null ? ` vs DC ${model.dc}` : ""}
+      </p>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        {model.mode === "advantage" ? (
+          <span className="rounded-full border border-primary/30 px-2 py-1 text-xs">Advantage</span>
+        ) : null}
+        {model.mode === "disadvantage" ? (
+          <span className="rounded-full border border-primary/30 px-2 py-1 text-xs">Disadvantage</span>
+        ) : null}
+        {model.outcome === "success" ? <span className="text-xs">Success</span> : null}
+        {model.outcome === "fail" ? <span className="text-xs">Not enough</span> : null}
+        <button type="button" className="min-h-11 px-3 text-sm" onClick={onDismiss}>
+          Dismiss
+        </button>
+      </div>
+    </div>
+  )
+}

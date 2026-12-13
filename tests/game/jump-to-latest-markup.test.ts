@@ -22,7 +22,7 @@ describe("jump pill and chimes", () => {
 
   it("plays dice and level-up only for events that arrive after mount", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/playSfx\("dice"/)
+    expect(board).toMatch(/playDiceSfx\(/)
     expect(board).toMatch(/playSfx\("level_up"/)
     expect(board).toMatch(/unlockSfx\(\)/)
     expect(board).toMatch(/seenSfxIds/)

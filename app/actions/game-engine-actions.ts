@@ -88,6 +88,15 @@ import {
   sanitizeStarterScenarioId,
   starterScenarioById,
 } from "@/lib/game/starter-scenarios"
+import { parseArchivedAt } from "@/lib/game/campaign-library"
+import {
+  applyCustomWorld,
+  customWorldFallback,
+  customWorldOpeningGuidance,
+  customWorldSceneLine,
+  parseCustomWorld,
+} from "@/lib/game/custom-world"
+import { approachLabel, approachPromptLine, sanitizeApproach } from "@/lib/game/approach"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -435,6 +444,7 @@ async function callDungeonMasterAI(
   nsfwMode = false,
   _tier: Tier = "free",
   onDelta?: (text: string) => void,
+  approach?: string,
 ): Promise<DMCallResult> {
   // One round trip for the context the prompt needs. These used to run one
   // after another, so the model could not start until the slowest of four
@@ -577,16 +587,27 @@ async function callDungeonMasterAI(
     },
     extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${((): string => {
       const openingScenario = starterScenarioById(sanitizeStarterScenarioId(storyMemory.starterScenarioId))
-      return openingScenario ? openingScenario.openingGuidance : OPENING_DM_WORD_CAP
+      const openingWorld = openingScenario ? undefined : parseCustomWorld(storyMemory.customWorld)
+      return openingScenario
+        ? openingScenario.openingGuidance
+        : openingWorld
+          ? customWorldOpeningGuidance(openingWorld)
+          : OPENING_DM_WORD_CAP
     })()}` : ""}`,
   })
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
   const chatHistory = buildDmChatHistory(recentEvents, action, isOpeningBeat ? 0 : 8)
+  const approachHint = sanitizeApproach(approach)
+  const approachToneLine = approachPromptLine(approachHint)
   const userMessage = buildCurrentUserMessage({
     identityLine,
     action,
     isDiceResult: isTrustedDiceResult,
     playerDying: player.is_dying,
+    approachLabel:
+      !isTrustedDiceResult && !player.is_dying && approachToneLine
+        ? approachLabel(approachHint)
+        : undefined,
   })
 
   // PG-13 stays on xAI until credits run out. A credit failure before the
@@ -776,7 +797,7 @@ export async function sendPlayerAction(
   session_id: string,
   action: string,
   nsfwMode = false,
-  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void; approach?: string },
 ): Promise<void> {
   // Server-authoritative dice: clients may NOT submit roll results. Rolls are
   // resolved via resolvePendingRoll(), which rolls server-side (crypto RNG)
@@ -789,6 +810,7 @@ export async function sendPlayerAction(
   await processPlayerAction(session_id, sanitizePlayerAction(action), nsfwMode, {
     onDelta: opts?.onDelta,
     onNarrationReady: opts?.onNarrationReady,
+    approach: opts?.approach,
   })
 }
 
@@ -801,6 +823,7 @@ interface ProcessActionOpts {
   onDelta?: (text: string) => void
   /** Called once the narration row is saved, before slower follow-up work. */
   onNarrationReady?: () => void
+  approach?: string
 }
 
 async function processPlayerAction(
@@ -979,7 +1002,15 @@ async function processPlayerAction(
 
   let dmResult: DMCallResult
   try {
-    dmResult = await callDungeonMasterAI(session_id, player.id, a, effectiveNsfw, quota.tier, opts.onDelta)
+    dmResult = await callDungeonMasterAI(
+      session_id,
+      player.id,
+      a,
+      effectiveNsfw,
+      quota.tier,
+      opts.onDelta,
+      isDiceResult ? undefined : opts.approach,
+    )
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const unconfigured = message === AI_NOT_CONFIGURED
@@ -1481,6 +1512,8 @@ export async function prepareGameStoryOpening(
     .limit(1)
   const previous = storyMemoryFromDb(existingMemoryRow?.story_memory, seedMemory)
   const scenario = starterScenarioById(sanitizeStarterScenarioId(previous.starterScenarioId))
+  const custom = scenario ? undefined : parseCustomWorld(previous.customWorld)
+  const archivedAt = parseArchivedAt(previous.archivedAt)
   const base: StoryMemory = {
     ...seedMemory,
     journal: previous.journal,
@@ -1491,17 +1524,20 @@ export async function prepareGameStoryOpening(
     },
     ...(previous.partyGate && previous.partyGate.kickedUserIds.length > 0 ? { partyGate: previous.partyGate } : {}),
     ...(scenario ? { starterScenarioId: scenario.id } : {}),
+    ...(archivedAt ? { archivedAt } : {}),
   }
   const withHook: StoryMemory = scenario
     ? applyStarterScenario(base, scenario)
-    : {
-        ...base,
-        hook: {
-          threat: ELDORIA_CENTRAL_MYSTERY.hook,
-          patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
-          secret: "Someone in Rivervale is trading names to the Hollow Crown",
-        },
-      }
+    : custom
+      ? applyCustomWorld(base, custom)
+      : {
+          ...base,
+          hook: {
+            threat: ELDORIA_CENTRAL_MYSTERY.hook,
+            patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
+            secret: "Someone in Rivervale is trading names to the Hollow Crown",
+          },
+        }
   await db
     .update(gameSessions)
     .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
@@ -1511,6 +1547,11 @@ export async function prepareGameStoryOpening(
     await db
       .update(players)
       .set({ location: scenario.location, updated_at: new Date() })
+      .where(eq(players.session_id, session_id))
+  } else if (custom) {
+    await db
+      .update(players)
+      .set({ location: custom.location, updated_at: new Date() })
       .where(eq(players.session_id, session_id))
   }
 
@@ -1805,8 +1846,17 @@ async function ensureGameStoryInitialized(
     }),
   )
   const openingScenario = starterScenarioById(sanitizeStarterScenarioId(openingMemory.starterScenarioId))
-  const sceneLine = openingSceneLine(openingScenario)
-  const fallbackNarration = openingFallbackFor(openingScenario)
+  const openingWorld = openingScenario ? undefined : parseCustomWorld(openingMemory.customWorld)
+  const sceneLine = openingScenario
+    ? openingSceneLine(openingScenario)
+    : openingWorld
+      ? customWorldSceneLine(openingWorld)
+      : openingSceneLine(undefined)
+  const fallbackNarration = openingScenario
+    ? openingFallbackFor(openingScenario)
+    : openingWorld
+      ? customWorldFallback(openingWorld)
+      : openingFallbackFor(undefined)
   const actorAdult = await isAdultAccount()
   const everySeatAdult = (
     await Promise.all(

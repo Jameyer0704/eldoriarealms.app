@@ -103,7 +103,11 @@ import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
 import { RewindLastTurnButton } from "@/components/game/rewind-last-turn"
 import { BossIntro } from "@/components/motion/boss-intro"
 import { JumpToLatestPill } from "@/components/game/jump-to-latest"
-import { playSfx, unlockSfx } from "@/lib/audio/sfx"
+import { playDiceSfx, playSfx, unlockSfx } from "@/lib/audio/sfx"
+import { d20BannerModel } from "@/lib/game/dice-summary"
+import type { ApproachId } from "@/lib/game/approach"
+import { ApproachPills } from "@/components/game/approach-pills"
+import { D20RollBanner } from "@/components/game/d20-roll-banner"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { replaceBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 
@@ -139,6 +143,8 @@ export function GameBoard({
 
   // Local / transient UI state (input, panels, transient roll/combat UI, etc.)
   const [playerAction, setPlayerAction] = useState("")
+  const [approach, setApproach] = useState<ApproachId | null>(null)
+  const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
@@ -422,7 +428,12 @@ export function GameBoard({
     for (const event of events) {
       if (seenSfxIds.current.has(event.id)) continue
       seenSfxIds.current.add(event.id)
-      if (event.event_type === "dice_roll") playSfx("dice", prefs.sfxEnabled)
+      if (event.event_type === "dice_roll") {
+        playDiceSfx(prefs.sfxEnabled)
+        if (event.dice_data && d20BannerModel(event.dice_data)) {
+          setLiveRoll(event.dice_data)
+        }
+      }
       if (
         event.event_type === "level_up" ||
         (event.event_type === "system" && event.message.includes("reached Level"))
@@ -642,7 +653,7 @@ export function GameBoard({
   }
 
   const streamTurn = useCallback(async (
-    body: { action?: string; roll?: boolean },
+    body: { action?: string; roll?: boolean; approach?: ApproachId },
     restore?: string,
     opts?: { onRoll?: (roll: DiceRoll) => void },
   ) => {
@@ -665,7 +676,10 @@ export function GameBoard({
         response,
         (text) => setStreamingNarration(text),
         undefined,
-        opts?.onRoll,
+        (roll) => {
+          if (d20BannerModel(roll)) setLiveRoll(roll)
+          opts?.onRoll?.(roll)
+        },
       )
       await loadGameData()
       setStreamingNarration(null)
@@ -750,15 +764,18 @@ export function GameBoard({
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
       setPlayerAction("")
+      setLiveRoll(null)
       setOptimisticAction(action)
       try {
-        await streamTurn({ action }, action)
+        await streamTurn({ action, approach: approach ?? undefined }, action)
       } finally {
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled],
+    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled, approach],
   )
+
+  const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
 
   const handleCastSpell = (spell: string) => {
     handleSendAction(`I cast ${spell}!`)
@@ -1245,7 +1262,17 @@ export function GameBoard({
           <p className="text-[10px] font-display tracking-[0.18em] uppercase text-muted-foreground text-center mb-2 md:sr-only">
             Your move
           </p>
-          <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0">
+          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
+            {rollBannerModel ? (
+              <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
+            ) : null}
+            <ApproachPills
+              value={approach}
+              onChange={setApproach}
+              disabled={isSending || isInitializing || muted}
+            />
+          </div>
+          <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2">
             <Input
               ref={inputRef}
               placeholder={

@@ -18,6 +18,7 @@ import {
   sanitizeStarterScenarioId,
   starterScenarioById,
 } from "@/lib/game/starter-scenarios"
+import { applyCustomWorld, parseCustomWorld, premiseDecision } from "@/lib/game/custom-world"
 import { parseDifficultyMode, type DifficultyMode } from "@/lib/game/difficulty"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
@@ -40,6 +41,7 @@ const createGameWithEmptyPlayerSchema = z.object({
   matureMode: z.boolean().default(false),
   difficulty: z.enum(["story", "standard", "hard"]).optional(),
   scenarioId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+  customWorld: z.unknown().optional(),
 })
 
 const joinSessionSchema = z.object({
@@ -103,6 +105,7 @@ export async function createGameWithEmptyPlayer(
   matureMode = false,
   difficulty?: DifficultyMode,
   scenarioId?: string,
+  customWorldRaw?: unknown,
 ): Promise<GameSession> {
   const input = createGameWithEmptyPlayerSchema.parse({
     sessionName,
@@ -110,6 +113,7 @@ export async function createGameWithEmptyPlayer(
     matureMode,
     difficulty,
     scenarioId,
+    customWorld: customWorldRaw,
   })
   const userId = await getUserId()
   if (input.matureMode) await assertMatureAllowed()
@@ -120,9 +124,24 @@ export async function createGameWithEmptyPlayer(
   const seedMemory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
   seedMemory.player.difficulty = mode
   const scenario = starterScenarioById(sanitizeStarterScenarioId(input.scenarioId))
+  const premiseRaw =
+    input.customWorld && typeof input.customWorld === "object"
+      ? (input.customWorld as { premise?: unknown }).premise
+      : undefined
+  const premise = input.customWorld ? premiseDecision(premiseRaw) : { blocked: false as const }
+  if (premise.blocked) throw new Error("FICTION_LIMIT")
+  const custom = scenario
+    ? undefined
+    : parseCustomWorld(
+        input.customWorld && typeof input.customWorld === "object"
+          ? { ...(input.customWorld as object), premise: premise.premise }
+          : undefined,
+      )
   const memory = scenario
     ? applyStarterScenario({ ...seedMemory, starterScenarioId: scenario.id }, scenario)
-    : seedMemory
+    : custom
+      ? applyCustomWorld(seedMemory, custom)
+      : seedMemory
 
   // Session + empty player are one atomic unit: a half-created game (session
   // without the owner's player row) renders as a broken /join redirect.
@@ -144,7 +163,7 @@ export async function createGameWithEmptyPlayer(
     await tx.insert(players).values({
       user_id: userId,
       session_id: sessionId,
-      ...(scenario ? { location: scenario.location } : {}),
+      ...(scenario ? { location: scenario.location } : custom ? { location: custom.location } : {}),
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })

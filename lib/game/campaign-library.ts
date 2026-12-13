@@ -1,0 +1,110 @@
+import { sanitizeField } from "@/lib/ai/sanitize"
+
+export interface CampaignLibraryCard {
+  sessionId: string
+  name: string
+  status: "waiting" | "playing" | "paused" | "finished"
+  archivedAt: string | null
+  isOwner: boolean
+  characterName: string | null
+  portraitUrl: string | null
+  portraitAssetKey: string | null
+  location: string
+  scenarioLabel: string | null
+  turnCount: number
+  lastPlayedAt: string | null
+  lastPlayedLabel: string
+}
+
+export function sanitizeCampaignTitle(raw: unknown): string | null {
+  if (typeof raw !== "string" && raw !== null && raw !== undefined) return null
+  const cleaned = sanitizeField(typeof raw === "string" ? raw : "", 80)
+  if (cleaned.length < 2) return null
+  return cleaned
+}
+
+export function parseArchivedAt(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined
+  const ms = Date.parse(raw)
+  if (Number.isNaN(ms)) return undefined
+  return new Date(ms).toISOString()
+}
+
+function copyMemoryObject(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null
+  return { ...(raw as Record<string, unknown>) }
+}
+
+export function stampArchivedAt(raw: unknown, iso: string): Record<string, unknown> | null {
+  const copy = copyMemoryObject(raw)
+  if (!copy) return null
+  return { ...copy, archivedAt: iso }
+}
+
+export function clearArchivedAt(raw: unknown): Record<string, unknown> | null {
+  const copy = copyMemoryObject(raw)
+  if (!copy) return null
+  const { archivedAt: _drop, ...rest } = copy
+  return rest
+}
+
+export function formatLastPlayed(iso: string | null, nowMs: number): string {
+  if (!iso) return "Not started"
+  const ms = Date.parse(iso)
+  if (Number.isNaN(ms)) return "Not started"
+  const delta = nowMs - ms
+  if (delta < 60_000) return "Just now"
+  if (delta < 3_600_000) {
+    const n = Math.max(1, Math.floor(delta / 60_000))
+    return `${n} min ago`
+  }
+  if (delta < 86_400_000) {
+    const n = Math.max(1, Math.floor(delta / 3_600_000))
+    return `${n} hr ago`
+  }
+  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+}
+
+export function toCampaignCard(input: {
+  sessionId: string
+  name: string
+  status: CampaignLibraryCard["status"]
+  ownerUserId: string
+  viewerUserId: string
+  memory: unknown
+  characterName: string | null
+  location: string | null
+  portraitUrl: string | null
+  portraitAssetKey: string | null
+  scenarioLabel: string | null
+  turnCount: number
+  lastPlayedAt: Date | null
+  nowMs: number
+}): CampaignLibraryCard {
+  const archivedAt = parseArchivedAt(
+    input.memory && typeof input.memory === "object"
+      ? (input.memory as { archivedAt?: unknown }).archivedAt
+      : undefined,
+  )
+  const turns = Number.isFinite(input.turnCount) ? Math.max(0, Math.floor(input.turnCount)) : 0
+  const lastIso =
+    input.lastPlayedAt && !Number.isNaN(input.lastPlayedAt.getTime())
+      ? input.lastPlayedAt.toISOString()
+      : null
+  const portraitUrl = input.portraitUrl?.trim() ? input.portraitUrl.trim() : null
+  return {
+    sessionId: input.sessionId,
+    name: input.name.trim() || "Adventure",
+    status: input.status,
+    archivedAt: archivedAt ?? null,
+    isOwner: input.ownerUserId === input.viewerUserId,
+    characterName: input.characterName?.trim() ? input.characterName.trim() : null,
+    portraitUrl,
+    portraitAssetKey: portraitUrl ? null : input.portraitAssetKey,
+    location: input.location?.trim() || "Rivervale",
+    scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
+    turnCount: turns,
+    lastPlayedAt: turns > 0 ? lastIso : null,
+    lastPlayedLabel: formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
+  }
+}
