@@ -28,9 +28,9 @@ function collapseWS(value: string, max: number): string {
 }
 
 function displayNameForKey(key: string, fallback: string): string {
-  const official = locationNamesInText(key)
-  if (official.length > 0) return official[0]!
-  return fallback
+  const needle = key.trim().toLowerCase()
+  const official = locationNamesInText(key).find((name) => name.toLowerCase() === needle)
+  return official ?? fallback
 }
 
 function parsePlaces(memory: Record<string, unknown> | null): string[] {

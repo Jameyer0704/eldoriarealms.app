@@ -105,6 +105,21 @@ describe("world map log", () => {
     expect(rows.some((row) => row.name === long)).toBe(false)
   })
 
+  it("keeps a free-form place that only contains an official name", () => {
+    const rows = buildDiscoveredLocations({
+      memory: {
+        places: ["North of Frosthold", "Frosthold"],
+      },
+    })
+    const custom = rows.find((row) => row.name === "North of Frosthold")
+    const town = rows.find((row) => row.name === "Frosthold")
+    expect(custom).toBeDefined()
+    expect(custom?.current).toBe(false)
+    expect(town?.current).toBe(true)
+    expect(rows.filter((row) => row.name === "Frosthold")).toHaveLength(1)
+    expect(travelPrefill(custom!.name)).toBe("I set out for North of Frosthold.")
+  })
+
   it("formats travel prefill copy", () => {
     expect(travelPrefill("Frosthold")).toBe("I set out for Frosthold.")
     expect(travelPrefill("  The Ashbound Marches. ")).toBe("I set out for The Ashbound Marches.")
