@@ -102,9 +102,9 @@ export async function restoreGameState(session_id: string) {
   const allPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
 
-  const events = await db.select().from(gameEvents)
+  const events = (await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(gameEvents.created_at)
+    .orderBy(gameEvents.created_at)).filter((event) => event.event_type !== "moderation_report")
 
   return {
     session: { id: session_id },

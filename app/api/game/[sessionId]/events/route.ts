@@ -4,6 +4,7 @@ import { getUserId } from "@/lib/auth"
 import { eq, and, gt } from "drizzle-orm"
 import { NextRequest } from "next/server"
 import { logger } from "@/lib/logger"
+import { isPlayerMuted } from "@/lib/game/party-gate"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -104,6 +105,10 @@ export async function GET(
             .limit(50)
 
           for (const event of newEvents) {
+            lastTimestamp = event.created_at
+            if (event.event_type === "moderation_report") {
+              continue
+            }
             enqueue({
               type: event.event_type,
               data: {
@@ -114,7 +119,6 @@ export async function GET(
               },
               timestamp: event.created_at.getTime(),
             })
-            lastTimestamp = event.created_at
           }
 
           // Check for session status changes and send periodic sync
@@ -137,6 +141,7 @@ export async function GET(
                 level: p.level,
                 hit_points: p.hit_points,
                 max_hit_points: p.max_hit_points,
+                muted: isPlayerMuted(Array.isArray(p.conditions) ? p.conditions : []),
               })),
             }
 

@@ -34,6 +34,7 @@ interface GameSettingsPanelProps {
   onFadeToBlack?: () => void
   onUpgrade?: () => void
   onDifficultyChange?: (mode: DifficultyMode) => void
+  sessionId?: string
 }
 
 export function GameSettingsPanel({
@@ -43,6 +44,7 @@ export function GameSettingsPanel({
   onFadeToBlack,
   onUpgrade,
   onDifficultyChange,
+  sessionId,
 }: GameSettingsPanelProps) {
   const settings = useGameSettings()
   const [rulesOpen, setRulesOpen] = useState(false)
@@ -75,7 +77,7 @@ export function GameSettingsPanel({
           <div className="mt-6 space-y-6">
             {/* Subscription usage */}
             <div className="rounded-lg border border-primary/15 bg-primary/[0.03] p-3">
-              <QuotaMeter onUpgrade={onUpgrade} />
+              <QuotaMeter onUpgrade={onUpgrade} sessionId={sessionId} />
             </div>
 
             {/* AI Features */}

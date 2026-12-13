@@ -218,8 +218,10 @@ export async function updateStoryMemoryFromTurn(input: {
   const system = `You maintain structured JSON story memory for a romantasy RPG. ${buildContentGuidelines(input.mature)}
 Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat).`
 
+  const { partyGate: _hiddenGate, ...memoryForPrompt } = memory
+
   const prompt = `CURRENT MEMORY:
-${JSON.stringify(memory)}
+${JSON.stringify(memoryForPrompt)}
 
 PLAYER ACTION:
 ${input.playerAction.slice(0, 800)}

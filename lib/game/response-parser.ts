@@ -49,8 +49,11 @@ const TAGS = {
 }
 
 export function parseDMResponse(response: string): ParsedDMResponse {
+  const text = typeof response === "string" ? response.slice(0, 20_000) : ""
+  for (const re of Object.values(TAGS)) re.lastIndex = 0
+
   const parsed: ParsedDMResponse = {
-    narration: response,
+    narration: text,
     itemsGained: [],
     goldGained: 0,
     goldLost: 0,
@@ -66,7 +69,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
 
   // Parse item gains
   let match
-  while ((match = TAGS.ITEM_GAINED.exec(response)) !== null) {
+  while ((match = TAGS.ITEM_GAINED.exec(text)) !== null) {
     parsed.itemsGained.push({
       name: match[1].trim(),
       type: match[2].trim(),
@@ -75,43 +78,43 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   }
 
   // Parse gold
-  while ((match = TAGS.GOLD_GAINED.exec(response)) !== null) {
+  while ((match = TAGS.GOLD_GAINED.exec(text)) !== null) {
     parsed.goldGained += parseInt(match[1], 10)
   }
-  while ((match = TAGS.GOLD_LOST.exec(response)) !== null) {
+  while ((match = TAGS.GOLD_LOST.exec(text)) !== null) {
     parsed.goldLost += parseInt(match[1], 10)
   }
 
   // Parse XP
-  while ((match = TAGS.XP_GAINED.exec(response)) !== null) {
+  while ((match = TAGS.XP_GAINED.exec(text)) !== null) {
     parsed.xpGained += parseInt(match[1], 10)
   }
 
   // Parse damage/healing
-  while ((match = TAGS.DAMAGE.exec(response)) !== null) {
+  while ((match = TAGS.DAMAGE.exec(text)) !== null) {
     parsed.damageTaken += parseInt(match[1], 10)
   }
-  while ((match = TAGS.HEAL.exec(response)) !== null) {
+  while ((match = TAGS.HEAL.exec(text)) !== null) {
     parsed.healed += parseInt(match[1], 10)
   }
 
   // Parse location change
-  while ((match = TAGS.LOCATION.exec(response)) !== null) {
+  while ((match = TAGS.LOCATION.exec(text)) !== null) {
     parsed.newLocation = match[1].trim()
   }
 
   // Parse rest tags
-  if (TAGS.SHORT_REST.test(response)) {
+  if (TAGS.SHORT_REST.test(text)) {
     parsed.shortRest = true
   }
   TAGS.SHORT_REST.lastIndex = 0 // reset after .test()
-  if (TAGS.LONG_REST.test(response)) {
+  if (TAGS.LONG_REST.test(text)) {
     parsed.longRest = true
   }
   TAGS.LONG_REST.lastIndex = 0
 
   // Parse spell cast level (take the highest level cast if multiple)
-  while ((match = TAGS.SPELL_CAST.exec(response)) !== null) {
+  while ((match = TAGS.SPELL_CAST.exec(text)) !== null) {
     const level = parseInt(match[1], 10)
     if (parsed.spellCastLevel === undefined || level > parsed.spellCastLevel) {
       parsed.spellCastLevel = level
@@ -119,17 +122,17 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   }
 
   // Parse condition add/remove
-  while ((match = TAGS.CONDITION_ADD.exec(response)) !== null) {
+  while ((match = TAGS.CONDITION_ADD.exec(text)) !== null) {
     const cond = match[1].trim()
     if (cond) parsed.conditionsAdded.push(cond)
   }
-  while ((match = TAGS.CONDITION_REMOVE.exec(response)) !== null) {
+  while ((match = TAGS.CONDITION_REMOVE.exec(text)) !== null) {
     const cond = match[1].trim()
     if (cond) parsed.conditionsRemoved.push(cond)
   }
 
   // Parse death save (optional :2 suffix = nat 20/1 double count)
-  const deathMatch = TAGS.DEATH_SAVE.exec(response)
+  const deathMatch = TAGS.DEATH_SAVE.exec(text)
   if (deathMatch) {
     parsed.deathSave = {
       result: deathMatch[1].toLowerCase() as "success" | "failure",
@@ -139,7 +142,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   TAGS.DEATH_SAVE.lastIndex = 0
 
   // Check for dice roll request — delegate to the single canonical parser
-  const rollReq = parseRollRequest(response)
+  const rollReq = parseRollRequest(text)
   if (rollReq) {
     parsed.diceRollRequested = {
       expression: rollReq.dice,
@@ -149,7 +152,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   }
 
   // Remove ALL tags from narration (case/whitespace tolerant, matching TAGS)
-  const cleanNarration = response
+  const cleanNarration = text
     .replace(/\[\s*ITEM_GAINED\s*:[^\]]+\]/gi, "")
     .replace(/\[\s*GOLD_GAINED\s*:[^\]]+\]/gi, "")
     .replace(/\[\s*GOLD_LOST\s*:[^\]]+\]/gi, "")
@@ -167,13 +170,17 @@ export function parseDMResponse(response: string): ParsedDMResponse {
 
   // Anything that still looks like a mechanical tag was NOT understood —
   // surface it so the caller can log the parser miss instead of failing silently.
-  const suspectedTag = /\[\s*[A-Z][A-Z_ ]{2,}\s*(?::[^\]]*)?\]/g
+  const suspectedTag = /\[\s*(?!CHOICES\b)[A-Z][A-Z_ ]{2,}\s*(?::[^\]]*)?\]/gi
   let suspect
   while ((suspect = suspectedTag.exec(cleanNarration)) !== null) {
     parsed.unparsedTags.push(suspect[0])
   }
 
   parsed.narration = cleanNarration
+  for (const tag of parsed.unparsedTags) {
+    parsed.narration = parsed.narration.split(tag).join("")
+  }
+  parsed.narration = parsed.narration.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim()
 
   return parsed
 }

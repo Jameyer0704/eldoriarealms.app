@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { GameSession, Player } from "@/lib/types"
 import { startGame } from "@/app/actions/game-actions"
-import { Users, PlayCircle, Copy, Check } from "lucide-react"
+import { Users, PlayCircle } from "lucide-react"
 import { toast } from "sonner"
 
 interface WaitingRoomProps {
@@ -16,21 +16,31 @@ interface WaitingRoomProps {
   allPlayers: Player[]
 }
 
-export function WaitingRoom({
-  session,
-  currentPlayer,
-  allPlayers,
-}: WaitingRoomProps) {
+export function WaitingRoom({ session, currentPlayer, allPlayers }: WaitingRoomProps) {
   const router = useRouter()
   const [isStarting, setIsStarting] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const inviteUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/join/${session.id}`
+  const inviteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/join/${session.id}`
 
-  const handleCopyInvite = () => {
-    navigator.clipboard.writeText(inviteUrl)
+  const copyInvite = async () => {
+    await navigator.clipboard.writeText(inviteUrl)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    toast.success("Invite link copied.")
+    window.setTimeout(() => setCopied(false), 2000)
+  }
+
+  const shareInvite = async () => {
+    const payload = { title: session.name, text: "Join my Eldoria adventure.", url: inviteUrl }
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share(payload)
+        return
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return
+      }
+    }
+    await copyInvite()
   }
 
   const handleStartGame = async () => {
@@ -46,75 +56,62 @@ export function WaitingRoom({
   }
 
   const isOwner = session.owner_user_id === currentPlayer.user_id
+  const maxPlayers = session.max_players ?? 4
 
   return (
-    <div className="min-h-dvh bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-lg space-y-4">
-        {/* Session Info */}
-        <Card className="border-primary/20">
+    <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 py-6">
+      <div className="w-full max-w-lg min-w-0 space-y-4">
+        <Card className="border-primary/20 min-w-0 overflow-x-hidden">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="size-5" />
-              {session.name}
+            <CardTitle className="flex items-center gap-2 min-w-0">
+              <Users className="size-5 shrink-0" />
+              <span className="truncate">{session.name}</span>
             </CardTitle>
-            <CardDescription>Waiting for players · {allPlayers.length}/{session.max_players} joined</CardDescription>
+            <CardDescription>
+              Waiting for players · {allPlayers.length}/{maxPlayers} joined
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Players List */}
             <div className="space-y-2">
-              <p className="text-sm font-medium">Party Members ({allPlayers.length}/4)</p>
+              <p className="text-sm font-medium">Party ({allPlayers.length}/{maxPlayers})</p>
               <div className="space-y-2">
                 {allPlayers.map((player) => (
                   <div
                     key={player.id}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
+                    className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 min-w-0"
                   >
                     <Badge variant="outline">{player.level}</Badge>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{player.character_name}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground truncate">
                         {player.character_class} · {player.character_race}
                       </p>
                     </div>
                     {player.id === currentPlayer.id && (
-                      <Badge className="bg-primary/20 text-primary">You</Badge>
+                      <Badge className="bg-primary/20 text-primary shrink-0">You</Badge>
                     )}
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Invite Link */}
             <div className="space-y-2">
-              <p className="text-sm font-medium">Invite Link</p>
-              <div className="flex gap-2">
-                <div className="flex-1 p-2 rounded-lg bg-muted text-xs font-mono text-muted-foreground truncate">
-                  {inviteUrl}
-                </div>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  onClick={handleCopyInvite}
-                  className="shrink-0"
-                  aria-label="Copy invite link"
-                >
-                  {copied ? (
-                    <Check className="size-4 text-green-500" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </Button>
-              </div>
+              <p className="text-sm font-medium">Invite friends</p>
+              <p className="text-sm break-all text-muted-foreground">{inviteUrl}</p>
+              <Button type="button" className="w-full min-h-11" onClick={() => void shareInvite()}>
+                Share invite
+              </Button>
+              <Button type="button" variant="outline" className="w-full min-h-11" onClick={() => void copyInvite()}>
+                {copied ? "Copied" : "Copy link"}
+              </Button>
             </div>
 
-            {/* Actions */}
             <div className="space-y-2 pt-4 border-t">
               {isOwner && (
                 <Button
-                  onClick={handleStartGame}
+                  onClick={() => void handleStartGame()}
                   disabled={isStarting || allPlayers.length === 0}
-                  className="w-full"
-                  size="lg"
+                  className="w-full min-h-11"
                 >
                   {isStarting ? (
                     <>
@@ -132,7 +129,7 @@ export function WaitingRoom({
               <Button
                 variant="outline"
                 onClick={() => router.push("/")}
-                className="w-full"
+                className="w-full min-h-11"
               >
                 Back to Lobby
               </Button>
@@ -140,8 +137,7 @@ export function WaitingRoom({
           </CardContent>
         </Card>
 
-        {/* Instructions */}
-        <Card className="bg-muted/30 border-border">
+        <Card className="bg-muted/30 border-border min-w-0 overflow-x-hidden">
           <CardContent className="pt-4">
             <p className="text-xs text-muted-foreground">
               {isOwner

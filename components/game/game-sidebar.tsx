@@ -30,6 +30,8 @@ export interface GameSidebarProps {
   onAppearanceSaved?: () => void
   onUseItem?: (itemId: string) => void
   onDropItem?: (itemId: string) => void
+  isHost?: boolean
+  currentTurnPlayerId?: string | null
 }
 
 const TOOL_BUTTONS = [
@@ -61,6 +63,8 @@ export function GameSidebar({
   onAppearanceSaved,
   onUseItem,
   onDropItem,
+  isHost = false,
+  currentTurnPlayerId = null,
 }: GameSidebarProps) {
   return (
     <aside
@@ -126,7 +130,13 @@ export function GameSidebar({
               </div>
 
               {allPlayers.length > 1 && (
-                <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
+                <PartyPanel
+                  players={allPlayers}
+                  currentPlayerId={currentPlayer.id}
+                  sessionId={sessionId}
+                  isHost={isHost}
+                  currentTurnPlayerId={currentTurnPlayerId}
+                />
               )}
               <InventoryPanel
                 items={inventory}

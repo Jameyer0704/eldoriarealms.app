@@ -6,6 +6,7 @@ import { COMPANION_ARCHETYPE_LABELS, COMPANION_ARCHETYPE_VOICES } from "@/lib/ga
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
 import type { RelationshipJournalEntry } from "@/lib/game/relationship-arcs"
+import { parsePartyGate, type PartyGateState } from "@/lib/game/party-gate"
 
 export interface StoryMemoryThread {
   id: string
@@ -108,6 +109,7 @@ export interface StoryMemory {
     difficulty?: DifficultyMode
     rescuesUsed?: number
   }
+  partyGate?: PartyGateState
 }
 
 export function createEmptyStoryMemory(input: {
@@ -302,6 +304,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     : empty.companions
   const npcs = Array.isArray(o.npcs) ? o.npcs.map((n) => sanitizeNpcRow(n)) : empty.npcs
   const journal = parseJournal(o.journal)
+  const partyGate = parsePartyGate((o as { partyGate?: unknown }).partyGate)
   return {
     ...empty,
     ...o,
@@ -321,6 +324,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
       ...(difficulty !== undefined ? { difficulty } : {}),
       ...(rescuesUsed !== undefined ? { rescuesUsed } : {}),
     },
+    ...(partyGate.kickedUserIds.length > 0 ? { partyGate } : {}),
   }
 }
 

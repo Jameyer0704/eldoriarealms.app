@@ -26,6 +26,8 @@ export interface MobileDrawerContentProps {
   bondDeltas?: AffectionDelta[]
   onAppearanceSaved?: () => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
+  isHost?: boolean
+  currentTurnPlayerId?: string | null
 }
 
 /**
@@ -48,6 +50,8 @@ export function MobileDrawerContent({
   bondDeltas,
   onAppearanceSaved,
   onToggleEquip,
+  isHost = false,
+  currentTurnPlayerId = null,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -90,7 +94,13 @@ export function MobileDrawerContent({
         </TabsContent>
         <TabsContent value="party" className="m-0 p-3">
           {allPlayers.length > 1 && (
-            <PartyPanel players={allPlayers} currentPlayerId={currentPlayer.id} />
+            <PartyPanel
+              players={allPlayers}
+              currentPlayerId={currentPlayer.id}
+              sessionId={sessionId}
+              isHost={isHost}
+              currentTurnPlayerId={currentTurnPlayerId}
+            />
           )}
         </TabsContent>
         <TabsContent value="tools" className="m-0">

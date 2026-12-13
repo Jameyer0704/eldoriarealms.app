@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import { Flame, Sparkles } from "lucide-react"
-import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
+import { getMyQuota, getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
 
 /**
  * Compact AI-turn quota meter for the in-game HUD. Refreshes on mount and
@@ -13,19 +13,21 @@ import { getMyQuota, type QuotaView } from "@/app/actions/billing-actions"
 export function QuotaMeter({
   refreshKey,
   onUpgrade,
+  sessionId,
 }: {
   refreshKey?: number
   onUpgrade?: () => void
+  sessionId?: string
 }) {
-  const [quota, setQuota] = useState<QuotaView | null>(null)
+  const [quota, setQuota] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
 
   const load = useCallback(async () => {
     try {
-      setQuota(await getMyQuota())
+      setQuota(sessionId ? await getPartyTurnQuota(sessionId) : await getMyQuota())
     } catch {
       /* non-critical HUD element */
     }
-  }, [])
+  }, [sessionId])
 
   useEffect(() => {
     load()
@@ -47,7 +49,11 @@ export function QuotaMeter({
       <div className="flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <Flame className="size-3.5 text-primary" />
-          {quota.window === "day" ? "Free turns today" : "AI turns this month"}
+          {quota.payer === "host"
+            ? "Party turns"
+            : quota.window === "day"
+              ? "Free turns today"
+              : "AI turns this month"}
         </span>
         <span className={exhausted ? "text-destructive font-medium" : "text-muted-foreground"}>
           {quota.used}

@@ -67,6 +67,38 @@ export function consecutiveTurnsTooSimilar(previous: string, current: string): b
   return ratio > 0.72
 }
 
+export function choiceSetsCollapsed(previous: string[], current: string[]): boolean {
+  const norm = (list: string[]) => list.map((choice) => choice.trim().toLowerCase()).filter(Boolean)
+  const a = norm(previous)
+  const b = norm(current)
+  if (a.length === 0 || b.length === 0) return false
+  if (a.join("|") === b.join("|")) return true
+  const setA = new Set(a)
+  let overlap = 0
+  for (const item of b) if (setA.has(item)) overlap++
+  return overlap / Math.max(a.length, b.length) >= 0.75
+}
+
+export function transcriptRepetitionReport(turns: string[]): {
+  similarPairs: number
+  repeatedLineCount: number
+  clicheHits: string[]
+} {
+  let similarPairs = 0
+  let repeatedLineCount = 0
+  const clicheHits: string[] = []
+  for (let i = 1; i < turns.length; i++) {
+    const prev = turns[i - 1] ?? ""
+    const cur = turns[i] ?? ""
+    if (consecutiveTurnsTooSimilar(prev, cur)) similarPairs++
+    repeatedLineCount += narrationLinesRepeated(prev, cur).length
+    for (const hit of bannedClicheHits(cur)) {
+      if (!clicheHits.includes(hit)) clicheHits.push(hit)
+    }
+  }
+  return { similarPairs, repeatedLineCount, clicheHits }
+}
+
 export function narrationLinesRepeated(previous: string, current: string): string[] {
   const prevLines = previous
     .split("\n")

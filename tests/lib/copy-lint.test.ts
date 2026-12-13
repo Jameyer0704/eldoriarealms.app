@@ -105,6 +105,9 @@ describe("launch copy", () => {
     "components/admin/funnel-card.tsx",
     "components/pwa/ios-install-prompt.tsx",
     "components/legal/site-footer.tsx",
+    "app/join/[sessionId]/page.tsx",
+    "app/join/[sessionId]/client.tsx",
+    "components/waiting-room.tsx",
   ]
 
   it("never mentions mature mode on the homepage, SEO files, or affiliate surfaces", () => {

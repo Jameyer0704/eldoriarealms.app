@@ -21,7 +21,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/play/solo-rpg",
 ] as const
 
-export const ROBOTS_DISALLOW = ["/api/", "/admin/", "/game/", "/account/", "/dev/"] as const
+export const ROBOTS_DISALLOW = ["/api/", "/admin/", "/game/", "/account/", "/dev/", "/join/"] as const
 
 export function siteOriginFromEnv(): string {
   return (process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app").replace(/\/$/, "")

@@ -2,7 +2,17 @@
 
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
+import { getUserId, requireAuth, isGuest, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
+import { user } from "@/lib/db/schema"
+import {
+  isKicked,
+  isPlayerFacingCondition,
+  isPlayerMuted,
+  parsePartyGate,
+  tableNarrationMode,
+} from "@/lib/game/party-gate"
+import { recoverDmOutput } from "@/lib/game/dm-output"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
 import {
   evaluateSpendBreaker,
@@ -44,7 +54,6 @@ import {
   AI_NOT_CONFIGURED,
   DEFAULT_MATURE_CRAFT,
   FICTION_ABSOLUTE_LIMITS,
-  resolveEffectiveContentMode,
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
 import {
@@ -75,7 +84,6 @@ import { OPENING_DM_WORD_CAP, OPENING_FALLBACK_NARRATION } from "@/lib/game/open
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
-import { parseDMResponse } from "@/lib/game/response-parser"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
 import {
@@ -200,7 +208,7 @@ export async function getGameEvents(session_id: string) {
     .where(eq(gameEvents.session_id, session_id))
     .orderBy(gameEvents.created_at)
 
-  return events
+  return events.filter((e) => e.event_type !== "moderation_report")
 }
 
 export async function getGameEventsSince(session_id: string, cursor?: string | null) {
@@ -217,7 +225,7 @@ export async function getGameEventsSince(session_id: string, cursor?: string | n
     ))
     .orderBy(gameEvents.created_at)
 
-  return events
+  return events.filter((e) => e.event_type !== "moderation_report")
 }
 
 async function addGameEvent(
@@ -636,6 +644,7 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       .limit(SUMMARY_BATCH * 2)
 
     const chunk = unfolded
+      .filter((e) => e.event_type !== "moderation_report")
       .map((e) => `[${e.event_type}]: ${e.message.slice(0, 600)}`)
       .join("\n")
       .slice(0, 12000)
@@ -751,6 +760,15 @@ async function processPlayerAction(
     throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
   }
 
+  const partyGate = parsePartyGate(
+    session.story_memory && typeof session.story_memory === "object"
+      ? (session.story_memory as { partyGate?: unknown }).partyGate
+      : null,
+  )
+  if (isKicked(partyGate, userId)) {
+    throw new Error("PARTY_KICKED")
+  }
+
   const isDiceResult = opts.trustedDiceResult === true
 
   // Multiplayer turn queue: in sessions with more than one seat, only the
@@ -778,6 +796,32 @@ async function processPlayerAction(
     }
   }
 
+  if (!isDiceResult && isPlayerMuted(player.conditions)) {
+    throw new Error("PARTY_MUTED")
+  }
+
+  const seatUserIds = await db
+    .select({ user_id: players.user_id })
+    .from(players)
+    .where(eq(players.session_id, session_id))
+  const actorAdult = await isAdultAccount()
+  const everySeatAdult = (
+    await Promise.all(
+      seatUserIds.map((seat) => (seat.user_id ? isAdultUserId(seat.user_id) : Promise.resolve(false))),
+    )
+  ).every(Boolean)
+
+  if (session.content_mode === "mature" && !actorAdult && !isDiceResult) {
+    throw new Error("PARTY_AGE_REQUIRED")
+  }
+
+  const narrationMode = tableNarrationMode({
+    contentMode: session.content_mode,
+    everySeatAdult,
+    actorAdult,
+  })
+  const effectiveNsfw = narrationMode === "mature"
+
   // Reject disallowed fiction before quota, audit, or the model call.
   if (!isDiceResult && fictionLimitViolation(a)) {
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
@@ -789,7 +833,22 @@ async function processPlayerAction(
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
-  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
+  const seatCountRows = await db
+    .select({ id: players.id })
+    .from(players)
+    .where(eq(players.session_id, session_id))
+  const billedUserId = billableUserId({
+    actorUserId: userId,
+    ownerUserId: session.owner_user_id,
+    seatedPlayers: seatCountRows.length,
+  })
+  const [billedUser] = await db
+    .select({ email: user.email })
+    .from(user)
+    .where(eq(user.id, billedUserId))
+  const quota = await checkAiQuota(billedUserId, {
+    failOpen: isAnonymousEmail(billedUser?.email),
+  })
 
   // Per-minute abuse guard (covers the server action and both /api/dm routes,
   // which all funnel through here). Generous: a human turn takes >3s anyway.
@@ -802,7 +861,7 @@ async function processPlayerAction(
     throw new Error("AI_QUOTA_EXCEEDED")
   }
   if (!isDiceResult && quota.creditSpend > 0) {
-    const paid = await spendCredits(userId, quota.creditSpend)
+    const paid = await spendCredits(billedUserId, quota.creditSpend)
     if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
   }
 
@@ -811,12 +870,6 @@ async function processPlayerAction(
     if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
-  const effectiveNsfw =
-    resolveEffectiveContentMode({
-      sessionContentMode: session.content_mode,
-      isAdult: await isAdultAccount(),
-    }) === "mature"
-
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
   // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
@@ -824,7 +877,7 @@ async function processPlayerAction(
   // still capturing token telemetry/cost for the follow-up call.
   const auditKind = isDiceResult ? "turn_followup" : "turn"
   const auditId = await recordAiCall({
-    userId,
+    userId: billedUserId,
     kind: auditKind,
     sessionId: session_id,
     playerId: player.id,
@@ -894,7 +947,8 @@ async function processPlayerAction(
   }
 
   // Parse structured tags before persisting anything
-  const parsed = parseDMResponse(rawNarration)
+  const recovered = recoverDmOutput(rawNarration)
+  const parsed = recovered.parsed
 
   // Parser misses desync state silently — log every suspected-but-unparsed tag.
   if (parsed.unparsedTags.length > 0) {
@@ -914,17 +968,16 @@ async function processPlayerAction(
   })
 
   // Add narration event with tags stripped; choice chips persisted in a suffix
-  const narrationChoices = splitChoicesFromDmText(parsed.narration)
   await addGameEvent(
     session_id,
     "narration",
-    encodeNarrationMessage(narrationChoices.narration, narrationChoices.choices),
+    encodeNarrationMessage(recovered.narration, recovered.choices),
     player.id,
   )
   opts.onNarrationReady?.()
 
   if (!isDiceResult) {
-    void persistStoryMemoryAfterTurn(session_id, a, parsed.narration, effectiveNsfw)
+    void persistStoryMemoryAfterTurn(session_id, a, recovered.narration, effectiveNsfw)
   }
 
   // ── Apply parsed state changes ──────────────────────────────────────────
@@ -1120,11 +1173,13 @@ async function processPlayerAction(
     let currentConditions: string[] = Array.isArray(cp.conditions) ? cp.conditions : []
 
     for (const cond of parsed.conditionsAdded) {
+      if (!isPlayerFacingCondition(cond)) continue
       if (!currentConditions.includes(cond)) {
         currentConditions = [...currentConditions, cond]
       }
     }
     for (const cond of parsed.conditionsRemoved) {
+      if (!isPlayerFacingCondition(cond)) continue
       currentConditions = currentConditions.filter((c) => c !== cond)
     }
 
@@ -1623,10 +1678,17 @@ async function ensureGameStoryInitialized(
   }
 
   const [sessionRow] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  const actorAdult = await isAdultAccount()
+  const everySeatAdult = (
+    await Promise.all(
+      sessionPlayers.map((p) => (p.user_id ? isAdultUserId(p.user_id) : Promise.resolve(false))),
+    )
+  ).every(Boolean)
   const mature =
-    resolveEffectiveContentMode({
-      sessionContentMode: sessionRow?.content_mode,
-      isAdult: await isAdultAccount(),
+    tableNarrationMode({
+      contentMode: sessionRow?.content_mode,
+      everySeatAdult,
+      actorAdult,
     }) === "mature"
 
   const openingMeta = characterMetaFromConditions(
@@ -1659,21 +1721,31 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
 
   let narration: string
   let aiUnconfigured = false
-  const openingUserId = await getUserId()
+  const actorUserId = await getUserId()
+  const openingUserId = billableUserId({
+    actorUserId,
+    ownerUserId: sessionRow?.owner_user_id ?? null,
+    seatedPlayers: sessionPlayers.length,
+  })
   const canCallAi = hasDmNarrationConfigured(mature)
   let openingTier: Tier = "free"
   if (canCallAi) {
-    const openingQuota = await checkAiQuota(openingUserId, { failOpen: await isGuest() })
+    const [openingBilledUser] = await db
+      .select({ email: user.email })
+      .from(user)
+      .where(eq(user.id, openingUserId))
+    const openingQuota = await checkAiQuota(openingUserId, {
+      failOpen: isAnonymousEmail(openingBilledUser?.email),
+    })
     openingTier = openingQuota.tier
     if (!openingQuota.allowed) {
       narration = OPENING_FALLBACK_NARRATION
       const when = openingQuota.window === "day" ? "tomorrow" : "next month"
-      const parsedOpening = parseDMResponse(narration)
-      const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+      const recoveredOpening = recoverDmOutput(narration)
       await addGameEvent(
         session_id,
         "narration",
-        encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+        encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
       )
       await addGameEvent(
         session_id,
@@ -1686,12 +1758,11 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
       const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
       if (!paid) {
         narration = OPENING_FALLBACK_NARRATION
-        const parsedOpening = parseDMResponse(narration)
-        const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+        const recoveredOpening = recoverDmOutput(narration)
         await addGameEvent(
           session_id,
           "narration",
-          encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+          encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
         )
         return
       }
@@ -1702,12 +1773,11 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     })
     if (!openingBreaker.allowed) {
       narration = OPENING_FALLBACK_NARRATION
-      const parsedOpening = parseDMResponse(narration)
-      const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+      const recoveredOpening = recoverDmOutput(narration)
       await addGameEvent(
         session_id,
         "narration",
-        encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+        encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
       )
       await addGameEvent(
         session_id,
@@ -1777,18 +1847,17 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
   }
 
   // Strip any mechanical tags from the opening narration before display
-  const parsed = parseDMResponse(narration)
-    let openingChoices = splitChoicesFromDmText(parsed.narration)
-    if (isBlankDmCompletion(openingChoices.narration)) {
-      openingChoices = splitChoicesFromDmText(OPENING_FALLBACK_NARRATION)
+  let recoveredOpening = recoverDmOutput(narration)
+    if (isBlankDmCompletion(recoveredOpening.narration)) {
+      recoveredOpening = recoverDmOutput(OPENING_FALLBACK_NARRATION)
     }
-    if (isBlankDmCompletion(openingChoices.narration)) {
+    if (isBlankDmCompletion(recoveredOpening.narration)) {
       throw new Error(STORY_INIT_FAILED)
     }
     await addGameEvent(
       session_id,
       "narration",
-      encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+      encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
     )
     streamOpts?.onNarrationReady?.()
     if (aiUnconfigured) {
