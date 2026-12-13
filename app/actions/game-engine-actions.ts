@@ -100,6 +100,8 @@ import {
 } from "@/lib/game/appearance"
 import { fictionLimitViolation, FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-limits"
 import { bannedClicheHits } from "@/lib/game/repetition"
+import { nestTurnSnapshot, memoryWithoutTurnSnapshot } from "@/lib/game/turn-snapshot"
+import type { PlayerSheetSnapshot } from "@/lib/game/turn-snapshot"
 import {
   backgroundSkillBonuses,
   buildStoryBackgroundGuidance,
@@ -340,6 +342,66 @@ function campaignMemoryFromSession(session: {
 }): StoryMemory {
   const fallback = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
   return storyMemoryFromDb(session.story_memory, fallback)
+}
+
+async function captureTurnSnapshot(session_id: string, playerId: string): Promise<void> {
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  if (!session) return
+  const [player] = await db.select().from(players).where(eq(players.id, playerId))
+  if (!player) return
+
+  const itemRows = await db
+    .select({ id: inventory.id })
+    .from(inventory)
+    .where(eq(inventory.player_id, playerId))
+  const inventoryIds = itemRows.map((r) => r.id)
+
+  const [latestEvent] = await db
+    .select({ id: gameEvents.id })
+    .from(gameEvents)
+    .where(eq(gameEvents.session_id, session_id))
+    .orderBy(desc(gameEvents.created_at), desc(gameEvents.id))
+    .limit(1)
+
+  const meta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
+  const fallback = createEmptyStoryMemory({
+    pronouns: meta?.pronouns ?? "she/her",
+    loveInterest: meta?.loveInterest ?? "anyone",
+  })
+  const base = storyMemoryFromDb(session.story_memory, fallback)
+  const memory = memoryWithoutTurnSnapshot(base)
+
+  const spell_slots = (player.spell_slots ?? {}) as Record<string, number>
+  const spell_slots_max = (player.spell_slots_max ?? {}) as Record<string, number>
+  const conditions = Array.isArray(player.conditions) ? player.conditions : []
+
+  const sheet: PlayerSheetSnapshot = {
+    hit_points: player.hit_points,
+    max_hit_points: player.max_hit_points,
+    experience_points: player.experience_points,
+    level: player.level,
+    gold: player.gold,
+    location: player.location,
+    spell_slots: { ...spell_slots },
+    spell_slots_max: { ...spell_slots_max },
+    conditions: [...conditions],
+    is_dying: player.is_dying,
+    death_save_successes: player.death_save_successes,
+    death_save_failures: player.death_save_failures,
+    inventoryIds,
+  }
+
+  const next = nestTurnSnapshot(memory, {
+    capturedAt: new Date().toISOString(),
+    priorEventId: latestEvent?.id ?? null,
+    memory,
+    player: sheet,
+  })
+
+  await db
+    .update(gameSessions)
+    .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
+    .where(eq(gameSessions.id, session_id))
 }
 
 interface DMCallResult {
@@ -870,6 +932,10 @@ async function processPlayerAction(
     if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
+  if (!isDiceResult) {
+    await captureTurnSnapshot(session_id, player.id)
+  }
+
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
   // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
@@ -977,6 +1043,12 @@ async function processPlayerAction(
   opts.onNarrationReady?.()
 
   if (!isDiceResult) {
+    try {
+      const { maybeGrantPlayerReferralOnFirstTurn } = await import("@/lib/growth/player-referral")
+      await maybeGrantPlayerReferralOnFirstTurn(userId)
+    } catch (err) {
+      logger.warn("player_referral_grant_failed", { err: String(err) })
+    }
     void persistStoryMemoryAfterTurn(session_id, a, recovered.narration, effectiveNsfw)
   }
 
@@ -1524,6 +1596,7 @@ async function persistStoryMemoryAfterTurn(
     })
     const fallback = createEmptyStoryMemory(seed)
     let base = storyMemoryFromDb(session.story_memory, fallback)
+    const seen = base.lastTurn?.capturedAt ?? null
     if (!base.lookVibe && meta) {
       base = { ...base, lookVibe: formatAppearanceSummary(meta).slice(0, 320) }
     }
@@ -1544,9 +1617,15 @@ async function persistStoryMemoryAfterTurn(
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
     updated = consumePresentedCues(base, updated)
-    await db.update(gameSessions)
+    await db
+      .update(gameSessions)
       .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
-      .where(eq(gameSessions.id, session_id))
+      .where(
+        and(
+          eq(gameSessions.id, session_id),
+          sqlOp`coalesce(${gameSessions.story_memory}->'lastTurn'->>'capturedAt', '') = ${seen ?? ""}`,
+        ),
+      )
 
     const ownerId = session.owner_user_id
     const contentMode = mature ? "mature" : "standard"

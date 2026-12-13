@@ -81,6 +81,12 @@ export const auth = betterAuth({
             logger.error("affiliate_attribution_failed", { err: String(err) })
           }
           try {
+            const { rememberPlayerInvite } = await import("@/lib/growth/player-referral")
+            await rememberPlayerInvite({ userId: created.id, email: created.email })
+          } catch (err) {
+            logger.error("player_invite_remember_failed", { err: String(err) })
+          }
+          try {
             const { sendLifecycleEmail } = await import("@/lib/email")
             await sendLifecycleEmail("welcome", created.email)
           } catch (err) {

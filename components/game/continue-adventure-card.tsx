@@ -1,0 +1,69 @@
+"use client"
+
+import Image from "next/image"
+import { useRouter } from "next/navigation"
+import { CachedArtImage } from "@/components/art/cached-art-image"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import type { ContinueAdventureView } from "@/lib/game/continue-adventure"
+
+export function ContinueAdventureCard({ view }: { view: ContinueAdventureView }) {
+  const router = useRouter()
+  const initial = view.characterName.trim().charAt(0).toUpperCase() || "?"
+
+  return (
+    <div className="min-w-0 max-w-full overflow-x-hidden rounded-xl border border-primary/25 p-4 space-y-3">
+      <div className="flex gap-3 min-w-0 items-center">
+        <div className="relative size-12 overflow-hidden rounded-full shrink-0">
+          {view.portraitUrl ? (
+            <Image
+              src={view.portraitUrl}
+              alt={view.characterName}
+              fill
+              unoptimized
+              className="object-cover object-top"
+            />
+          ) : view.portraitAssetKey ? (
+            <CachedArtImage
+              assetKey={view.portraitAssetKey}
+              alt={view.characterName}
+              fill
+              framing="face"
+              className="object-cover object-top"
+            />
+          ) : (
+            <div
+              className="flex size-full items-center justify-center bg-primary/15 text-sm font-medium text-primary"
+              aria-hidden
+            >
+              {initial}
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <p className="truncate font-medium">{view.characterName}</p>
+          <p className="truncate text-xs text-muted-foreground">{view.sessionName}</p>
+          <p className="truncate text-sm">
+            {view.location}
+            {view.questTitle ? ` · ${view.questTitle}` : ""}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {view.turnCount} turns
+            {view.streak > 0 ? (
+              <Badge variant="secondary" className="ml-1.5 h-5 align-middle text-[10px]">
+                Day {view.streak}
+              </Badge>
+            ) : null}
+          </p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        className="min-h-12 w-full text-base"
+        onClick={() => router.push(`/game/${view.sessionId}`)}
+      >
+        Continue adventure
+      </Button>
+    </div>
+  )
+}

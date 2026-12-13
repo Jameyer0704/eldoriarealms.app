@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Map, BookOpen, Dice6, Package, User, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
-import { QuestLogPanel } from "@/components/hud/quest-log-panel"
+import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 
@@ -86,7 +86,7 @@ export function MobileDrawerContent({
             sessionId={sessionId}
             onAppearanceSaved={onAppearanceSaved}
           />
-          <QuestLogPanel memory={storyMemory} />
+          <JournalPanel memory={storyMemory} />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">

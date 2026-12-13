@@ -108,6 +108,10 @@ describe("launch copy", () => {
     "app/join/[sessionId]/page.tsx",
     "app/join/[sessionId]/client.tsx",
     "components/waiting-room.tsx",
+    "components/game/continue-adventure-card.tsx",
+    "components/growth/invite-friend-card.tsx",
+    "app/invite/[code]/route.ts",
+    "lib/growth/player-referral-math.ts",
   ]
 
   it("never mentions mature mode on the homepage, SEO files, or affiliate surfaces", () => {

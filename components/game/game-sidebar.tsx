@@ -6,7 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Map, BookOpen, Dice6, Package, ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
-import { QuestLogPanel } from "@/components/hud/quest-log-panel"
+import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 
@@ -99,7 +99,7 @@ export function GameSidebar({
                 sessionId={sessionId}
                 onAppearanceSaved={onAppearanceSaved}
               />
-              <QuestLogPanel memory={storyMemory} />
+              <JournalPanel memory={storyMemory} />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
 
               {/* Tool Buttons */}

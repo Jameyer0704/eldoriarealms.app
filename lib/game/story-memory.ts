@@ -7,6 +7,7 @@ import type { DifficultyMode } from "@/lib/game/difficulty"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
 import type { RelationshipJournalEntry } from "@/lib/game/relationship-arcs"
 import { parsePartyGate, type PartyGateState } from "@/lib/game/party-gate"
+import { sanitizeTurnSnapshot, type TurnSnapshot } from "@/lib/game/turn-snapshot"
 
 export interface StoryMemoryThread {
   id: string
@@ -110,6 +111,7 @@ export interface StoryMemory {
     rescuesUsed?: number
   }
   partyGate?: PartyGateState
+  lastTurn?: TurnSnapshot
 }
 
 export function createEmptyStoryMemory(input: {
@@ -305,9 +307,11 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const npcs = Array.isArray(o.npcs) ? o.npcs.map((n) => sanitizeNpcRow(n)) : empty.npcs
   const journal = parseJournal(o.journal)
   const partyGate = parsePartyGate((o as { partyGate?: unknown }).partyGate)
+  const lastTurn = sanitizeTurnSnapshot((o as { lastTurn?: unknown }).lastTurn)
   return {
     ...empty,
     ...o,
+    lastTurn,
     quests: Array.isArray(o.quests) && o.quests.length > 0 ? o.quests : empty.quests,
     companions,
     npcs,

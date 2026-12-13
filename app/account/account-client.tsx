@@ -23,6 +23,7 @@ import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { toast } from "sonner"
 import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Sparkles, UserRound } from "lucide-react"
+import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 
 interface AccountClientProps {
   plan: { id: string; name: string; priceUsd: number } | null
@@ -327,6 +328,8 @@ export function AccountClient({
           </div>
         )}
       </section>
+
+      <InviteFriendCard variant="account" />
 
       {/* Security */}
       <section className="panel-ornate p-5 reveal reveal-4">
