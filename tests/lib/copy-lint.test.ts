@@ -112,6 +112,7 @@ describe("launch copy", () => {
     "components/growth/invite-friend-card.tsx",
     "app/invite/[code]/route.ts",
     "lib/growth/player-referral-math.ts",
+    "app/cookies/page.tsx",
   ]
 
   it("never mentions mature mode on the homepage, SEO files, or affiliate surfaces", () => {

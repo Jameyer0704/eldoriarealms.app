@@ -134,8 +134,10 @@ export async function maybeGrantPlayerReferralOnFirstTurn(actorUserId: string): 
     }
 
     if (decision.reason === "granted") {
-      await grantCredits(referrerId, decision.grantTurns)
-      await grantCredits(actorUserId, decision.grantTurns)
+      // Same transaction as the referrer row lock. grantCredits on the pool
+      // would wait on that lock and deadlock the first-turn request.
+      await grantCredits(referrerId, decision.grantTurns, tx)
+      await grantCredits(actorUserId, decision.grantTurns, tx)
     }
 
     await tx.delete(billingEvents).where(eq(billingEvents.id, pendingId))

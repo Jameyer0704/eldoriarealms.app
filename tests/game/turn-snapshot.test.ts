@@ -5,6 +5,9 @@ import {
   memoryWithoutTurnSnapshot,
   rewindEventIds,
   sanitizeTurnSnapshot,
+  rewindAlreadySpent,
+  markRewindSpent,
+  nestTurnSnapshot,
 } from "@/lib/game/turn-snapshot"
 
 const events = [
@@ -68,5 +71,35 @@ describe("turn snapshot selection", () => {
     const kept = parseStoryMemory(base)
     expect(kept?.lastTurn?.priorEventId).toBe("open")
     expect(sanitizeTurnSnapshot({ capturedAt: 1 })).toBeUndefined()
+  })
+
+  it("marks a rewind as spent and a new snapshot clears that mark", () => {
+    const base = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    expect(rewindAlreadySpent(base)).toBe(false)
+    const spent = markRewindSpent(base)
+    expect(rewindAlreadySpent(spent)).toBe(true)
+    expect(spent.lastTurn).toBeUndefined()
+    const nested = nestTurnSnapshot(spent, {
+      capturedAt: "2026-01-02T00:00:00.000Z",
+      priorEventId: "open",
+      memory: base,
+      player: {
+        hit_points: 10,
+        max_hit_points: 10,
+        experience_points: 0,
+        level: 1,
+        gold: 0,
+        location: "Rivervale",
+        spell_slots: {},
+        spell_slots_max: {},
+        conditions: [],
+        is_dying: false,
+        death_save_successes: 0,
+        death_save_failures: 0,
+        inventoryIds: [],
+      },
+    })
+    expect(rewindAlreadySpent(nested)).toBe(false)
+    expect(nested.lastTurn?.priorEventId).toBe("open")
   })
 })

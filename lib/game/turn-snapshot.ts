@@ -35,6 +35,18 @@ export function memoryWithoutTurnSnapshot(memory: StoryMemory): StoryMemory {
   return rest as StoryMemory
 }
 
+/** Set after a rewind so a second call cannot delete an older exchange. */
+export function rewindAlreadySpent(raw: unknown): boolean {
+  return !!raw && typeof raw === "object" && (raw as { rewindSpent?: unknown }).rewindSpent === true
+}
+
+export function markRewindSpent(memory: StoryMemory): StoryMemory & { rewindSpent: true } {
+  const { rewindSpent: _prev, ...rest } = memoryWithoutTurnSnapshot(memory) as StoryMemory & {
+    rewindSpent?: unknown
+  }
+  return { ...rest, rewindSpent: true }
+}
+
 export function sanitizeTurnSnapshot(raw: unknown): TurnSnapshot | undefined {
   if (!isRecord(raw)) return undefined
   if (typeof raw.capturedAt !== "string") return undefined
@@ -84,8 +96,11 @@ export function nestTurnSnapshot(
   current: StoryMemory,
   snapshot: Omit<TurnSnapshot, "memory"> & { memory: StoryMemory },
 ): StoryMemory {
+  const { rewindSpent: _spent, ...rest } = memoryWithoutTurnSnapshot(current) as StoryMemory & {
+    rewindSpent?: unknown
+  }
   return {
-    ...memoryWithoutTurnSnapshot(current),
+    ...rest,
     lastTurn: {
       ...snapshot,
       memory: memoryWithoutTurnSnapshot(snapshot.memory),

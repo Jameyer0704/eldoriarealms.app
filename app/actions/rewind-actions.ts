@@ -4,7 +4,13 @@ import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, inventory, players } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import { parseStoryMemory, createEmptyStoryMemory } from "@/lib/game/story-memory"
-import { memoryWithoutTurnSnapshot, rewindEventIds, fallbackRewindEventIds } from "@/lib/game/turn-snapshot"
+import {
+  memoryWithoutTurnSnapshot,
+  rewindEventIds,
+  fallbackRewindEventIds,
+  rewindAlreadySpent,
+  markRewindSpent,
+} from "@/lib/game/turn-snapshot"
 import { eq, and, asc, inArray, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 
@@ -54,6 +60,9 @@ export async function rewindLastTurn(
 
     const parsed = parseStoryMemory(session.story_memory)
     const snap = parsed?.lastTurn
+    if (!snap && rewindAlreadySpent(session.story_memory)) {
+      return { ok: false as const, code: "NO_TURN" as const }
+    }
 
     const selection = snap
       ? rewindEventIds(rows, snap.priorEventId)
@@ -62,11 +71,12 @@ export async function rewindLastTurn(
 
     if (snap && selection.ok) {
       const restored = parseStoryMemory(memoryWithoutTurnSnapshot(snap.memory))
-      if (restored) {
+      const memoryToSave = restored ?? (parsed ? memoryWithoutTurnSnapshot(parsed) : null)
+      if (memoryToSave) {
         await tx
           .update(gameSessions)
           .set({
-            story_memory: memoryWithoutTurnSnapshot(restored) as unknown as Record<string, unknown>,
+            story_memory: markRewindSpent(memoryToSave) as unknown as Record<string, unknown>,
             updated_at: new Date(),
           })
           .where(eq(gameSessions.id, sessionId))
@@ -97,6 +107,14 @@ export async function rewindLastTurn(
       if (drop.length > 0) {
         await tx.delete(inventory).where(inArray(inventory.id, drop))
       }
+    } else if (parsed) {
+      await tx
+        .update(gameSessions)
+        .set({
+          story_memory: markRewindSpent(parsed) as unknown as Record<string, unknown>,
+          updated_at: new Date(),
+        })
+        .where(eq(gameSessions.id, sessionId))
     }
 
     if (selection.ids.length > 0) {
