@@ -16,8 +16,7 @@ export function AccountMenu() {
       <Button
         asChild
         variant="outline"
-        size="sm"
-        className="shrink-0 bg-background/60 backdrop-blur-sm border-primary/30 hover:bg-background/80 hover:border-primary/60"
+        className="h-11 min-h-11 shrink-0 bg-background px-3 border-primary/30 hover:bg-background/90 hover:border-primary/60"
       >
         <Link href="/account">
           <UserCircle className="size-3.5 mr-1.5" />
@@ -31,8 +30,7 @@ export function AccountMenu() {
     <Button
       asChild
       variant="outline"
-      size="sm"
-      className="shrink-0 bg-background/60 backdrop-blur-sm border-primary/30 hover:bg-background/80 hover:border-primary/60"
+      className="h-11 min-h-11 shrink-0 bg-background px-3 border-primary/30 hover:bg-background/90 hover:border-primary/60"
     >
       <Link href="/login">
         <LogIn className="size-3.5 mr-1.5" />

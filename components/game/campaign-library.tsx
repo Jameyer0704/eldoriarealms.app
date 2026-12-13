@@ -347,6 +347,8 @@ export function CampaignLibrary({
 
   const pinSet = useMemo(() => new Set(pinnedIds), [pinnedIds])
 
+  if (variant === "lobby" && cards.length === 0) return null
+
   const handleResume = async (card: CampaignLibraryCard) => {
     setPendingId(card.sessionId)
     try {
@@ -514,7 +516,7 @@ export function CampaignLibrary({
         <p className="text-sm text-muted-foreground">No adventures match these filters.</p>
       ) : null}
 
-      {!showArchived && active.length === 0 && completed.length === 0 && !showLibraryFilterEmpty ? (
+      {variant === "library" && cards.length === 0 && !showLibraryFilterEmpty ? (
         <p className="text-sm text-muted-foreground">No adventures yet. Start one below.</p>
       ) : null}
 

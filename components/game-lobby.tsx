@@ -17,7 +17,7 @@ import { CustomWorldBuilder } from "@/components/game/custom-world-builder"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
-import { COACH_REPLAY_EVENT } from "@/lib/game/coach-marks"
+import { coachStorageKey } from "@/lib/game/coach-marks"
 import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 import { Users, Sparkles, LogIn, Plus, BookOpen } from "lucide-react"
 import { toast } from "sonner"
@@ -51,6 +51,8 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
   const searchParams = useSearchParams()
   const gameSettings = useGameSettingsSafe()
   const [difficulty, setDifficulty] = useState<DifficultyMode>(() => gameSettings.difficulty)
+  const [coachNonce, setCoachNonce] = useState(0)
+  const hasAdventures = initialCampaigns.length > 0
 
   useEffect(() => {
     try {
@@ -86,6 +88,15 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
     const fromUrl = starterScenarioById(searchParams.get("scenario"))
     if (fromUrl) setSelectedScenarioId(fromUrl.id)
   }, [searchParams])
+
+  const replayLobbyCoach = () => {
+    try {
+      localStorage.removeItem(coachStorageKey("lobby"))
+    } catch {
+      /* private mode */
+    }
+    setCoachNonce((n) => n + 1)
+  }
 
   const persistPlayerName = () => {
     if (playerName.trim()) {
@@ -202,7 +213,6 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
     persistPlayerName()
     setIsCreating(true)
     try {
-      // Creates session + empty player row; game page will show CharacterCreator
       gameSettings.setDifficulty(difficulty)
       const session = await createGameWithEmptyPlayer(newGameName, false, false, difficulty)
       router.push(`/game/${session.id}`)
@@ -218,7 +228,6 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
     persistPlayerName()
     setJoiningSessionId("invite")
     try {
-      // Creates an empty player row; game page will show CharacterCreator
       await joinGameSessionEmpty(inviteCode.trim())
       router.push(`/game/${inviteCode.trim()}`)
     } catch (error) {
@@ -229,8 +238,7 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
 
   return (
     <div className="min-h-[100dvh] bg-arcane grain text-foreground overflow-x-hidden touch-manipulation">
-      {/* Full-bleed hero — tuned for iPhone safe areas & subject focal point */}
-      <header className="relative h-[38dvh] min-h-[220px] max-h-[420px] w-full overflow-hidden corners bg-[oklch(0.11_0.012_55)]">
+      <header className="relative h-[26dvh] min-h-[156px] max-h-[200px] md:h-[30dvh] md:min-h-[200px] md:max-h-[260px] w-full overflow-hidden bg-[oklch(0.11_0.012_55)]">
         <CachedArtImage
           assetKey="landing.hero"
           version="2"
@@ -242,60 +250,111 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
           className="object-cover"
           fallbackSrc="/images/hero-banner.png"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.78)] via-[oklch(0.09_0.01_55/0.35)] to-[oklch(0.09_0.01_55/0.94)]" />
-        <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[oklch(0.09_0.01_55)] via-[oklch(0.09_0.01_55/0.88)] to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.62)] via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-background from-[8%] via-background/75 to-transparent" />
 
-        <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between safe-area-inset-x safe-area-top px-4 py-3">
-          <span className="eyebrow text-[11px] reveal reveal-1">Eldoria</span>
-          <AccountMenu />
+        <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-3 safe-area-inset-x safe-area-top px-4 py-2">
+          <h1 className="font-display text-sm tracking-[0.32em] text-gilt">ELDORIA</h1>
+          <div className="flex items-center gap-1">
+            <nav className="hidden md:flex items-center" aria-label="Explore">
+              <Link
+                href="/worlds"
+                className="inline-flex min-h-11 items-center px-3 text-sm text-foreground/80 hover:text-foreground"
+              >
+                Worlds
+              </Link>
+              <Link
+                href="/pricing"
+                className="inline-flex min-h-11 items-center px-3 text-sm text-foreground/80 hover:text-foreground"
+              >
+                Pricing
+              </Link>
+            </nav>
+            <AccountMenu />
+          </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center text-center px-5 pb-10 pointer-events-none">
-          <h1 className="font-display text-[2.65rem] leading-none sm:text-6xl font-bold tracking-wide text-gilt reveal reveal-2 drop-shadow-[0_4px_28px_oklch(0.05_0.02_55/0.9)]">
-            ELDORIA
-          </h1>
-          <div className="divider-ornate w-40 sm:w-64 my-3 reveal reveal-3 opacity-90" />
-          <p className="max-w-[22rem] sm:max-w-lg text-base text-foreground/95 italic font-sans leading-relaxed reveal reveal-3 text-balance drop-shadow-[0_2px_14px_oklch(0.05_0.02_55/0.85)]">
+        <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center px-5 pb-5 text-center pointer-events-none">
+          <p className="max-w-xl text-base text-foreground/95 italic font-sans leading-snug text-balance drop-shadow-[0_2px_14px_oklch(0.05_0.02_55/0.85)]">
             A living romance-and-fantasy novel where you are the hero. Every choice turns the page.
           </p>
         </div>
       </header>
 
-      <main className="relative z-10 -mt-7 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4 max-w-lg mx-auto">
+      <main className="relative z-10 mt-0 w-full min-w-0 max-w-5xl mx-auto px-4 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))] space-y-6">
+        <section
+          aria-labelledby="start-adventure-heading"
+          className="story-glass-panel mx-auto w-full max-w-xl p-4 space-y-3 sm:p-5"
+        >
+          <h2 id="start-adventure-heading" className="font-display text-xl tracking-wide text-gilt">
+            Start Your Adventure
+          </h2>
+          <div className="space-y-1.5">
+            <label htmlFor="lobby-player-name" className="text-sm font-medium">
+              Hero name
+            </label>
+            <Input
+              id="lobby-player-name"
+              placeholder="e.g. Lysa, Mira, or your own"
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && playerName.trim() && handleSinglePlayer()}
+              disabled={isCreating}
+              className="h-11 min-h-[44px] text-base md:text-base bg-[oklch(0.15_0.014_55/0.7)] border-primary/25 focus-visible:border-primary/50"
+              autoComplete="name"
+            />
+          </div>
+          <DifficultyPicker
+            variant="pills"
+            value={difficulty}
+            onChange={(mode) => {
+              setDifficulty(mode)
+              gameSettings.setDifficulty(mode)
+            }}
+          />
+          <Button
+            className="touch-target w-full min-h-[44px] h-12 btn-ember border-0 font-display tracking-wide text-base font-semibold"
+            onClick={handleSinglePlayer}
+            disabled={isCreating || !playerName.trim()}
+          >
+            {isCreating ? (
+              <>
+                <Sparkles className="size-4 mr-2 animate-pulse" />
+                Opening your book…
+              </>
+            ) : (
+              <>
+                <Sparkles className="size-4 mr-2" />
+                Play Free
+              </>
+            )}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            {FREE_DAILY_AI_TURNS} free turns daily · No account needed
+          </p>
+        </section>
+
         <IosInstallPrompt />
-        {recap?.continueAdventure ? <ContinueAdventureCard view={recap.continueAdventure} /> : null}
-        <div className="reveal reveal-4">
-          <CampaignLibrary initialCards={initialCampaigns} />
+
+        <div className="mx-auto w-full max-w-xl space-y-3">
+          {hasAdventures && recap?.continueAdventure ? (
+            <ContinueAdventureCard view={recap.continueAdventure} />
+          ) : null}
+          {hasAdventures && recap ? <StreakRecapCard recap={recap} /> : null}
+          {hasAdventures ? <CampaignLibrary initialCards={initialCampaigns} /> : null}
+          {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
         </div>
 
-        {recap ? <StreakRecapCard recap={recap} /> : null}
-
-        <Onboarding onComplete={() => undefined} />
-
-        {/* Player Name */}
-        <div className="space-y-2 reveal reveal-4">
-          <label htmlFor="lobby-player-name" className="eyebrow">Name for your story</label>
-          <Input
-            id="lobby-player-name"
-            placeholder="e.g. Lysa, Mira, or your own"
-            value={playerName}
-            onChange={(e) => setPlayerName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && playerName.trim() && handleSinglePlayer()}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 items-start">
+          <SampleTurnPreview onSelectScenario={selectPreviewScenario} />
+          <DailyChronicleCard
+            view={chronicle}
             disabled={isCreating}
-            className="h-12 min-h-12 bg-[oklch(0.15_0.014_55/0.7)] border-primary/25 focus-visible:border-primary/50 text-base"
-            autoComplete="name"
+            onPlay={(view) => {
+              void startChronicle(view)
+            }}
           />
         </div>
-
-        <SampleTurnPreview onSelectScenario={selectPreviewScenario} />
-
-        <DailyChronicleCard
-          view={chronicle}
-          disabled={isCreating}
-          onPlay={(view) => {
-            void startChronicle(view)
-          }}
-        />
 
         <ScenarioGallery
           selectedId={selectedScenarioId}
@@ -305,14 +364,25 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
           onClearSelection={() => setSelectedScenarioId(null)}
         />
 
-        <button
-          type="button"
-          className="min-h-11 w-full text-sm reveal reveal-5"
-          aria-expanded={showCustomWorld}
-          onClick={() => setShowCustomWorld((open) => !open)}
-        >
-          {showCustomWorld ? "Hide custom world" : "Build a custom world"}
-        </button>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            className="min-h-11 rounded-md border border-primary/25 px-3 text-sm"
+            aria-expanded={showCustomWorld}
+            onClick={() => setShowCustomWorld((open) => !open)}
+          >
+            {showCustomWorld ? "Hide custom world" : "Custom world"}
+          </button>
+          <button
+            type="button"
+            className="min-h-11 rounded-md border border-primary/25 px-3 text-sm"
+            aria-expanded={showMultiplayer}
+            onClick={() => setShowMultiplayer((open) => !open)}
+          >
+            <Users className="mr-2 inline size-4" />
+            {showMultiplayer ? "Hide party play" : "Play with friends"}
+          </button>
+        </div>
         {showCustomWorld ? (
           <CustomWorldBuilder
             disabled={isCreating}
@@ -322,72 +392,8 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
           />
         ) : null}
 
-        <Card className="story-glass-panel border-0 reveal reveal-5 shadow-none max-w-full">
-          <CardContent className="p-5 space-y-4">
-            <DifficultyPicker
-              value={difficulty}
-              onChange={(mode) => {
-                setDifficulty(mode)
-                gameSettings.setDifficulty(mode)
-              }}
-            />
-            <Button
-              className="touch-target w-full min-h-12 h-12 btn-ember border-0 font-display tracking-wide text-base"
-              onClick={handleSinglePlayer}
-              disabled={isCreating || !playerName.trim()}
-            >
-              {isCreating ? (
-                <><Sparkles className="size-4 mr-2 animate-pulse" />Opening your book…</>
-              ) : (
-                <><Sparkles className="size-4 mr-2" />Play free</>
-              )}
-            </Button>
-            <p className="text-center text-xs text-muted-foreground mt-3">
-              Free · {FREE_DAILY_AI_TURNS} turns each day · no download
-            </p>
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full mt-2 min-h-11 text-muted-foreground text-sm"
-              onClick={() => {
-                window.dispatchEvent(
-                  new CustomEvent(COACH_REPLAY_EVENT, { detail: { id: "lobby" } }),
-                )
-              }}
-            >
-              <BookOpen className="size-3.5 mr-1.5" />
-              How this works
-            </Button>
-          </CardContent>
-        </Card>
-
-        <div className="flex flex-wrap gap-2 min-w-0 text-xs text-muted-foreground reveal reveal-5">
-          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
-            Choices, not a script
-          </span>
-          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
-            Dice when it matters
-          </span>
-          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
-            Your story stays in this browser
-          </span>
-        </div>
-
-        <ContentWarning />
-
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full min-h-11 border-primary/20 reveal reveal-6"
-          onClick={() => setShowMultiplayer((open) => !open)}
-        >
-          <Users className="size-4 mr-2" />
-          {showMultiplayer ? "Hide party play" : "Play with friends"}
-        </Button>
-
-        {showMultiplayer && (
-          <div className="space-y-3 reveal animate-in fade-in slide-in-from-top-1 duration-200">
-            {/* Join with Code */}
+        {showMultiplayer ? (
+          <div className="space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
             <Card className="panel-ornate border-0 bg-transparent">
               <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-3">
@@ -400,7 +406,7 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
                     placeholder="Paste invite code..."
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    className="flex-1 h-11 bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50"
+                    className="flex-1 h-11 min-h-11 text-base md:text-base bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50"
                     autoComplete="off"
                   />
                   <Button
@@ -415,7 +421,6 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
               </CardContent>
             </Card>
 
-            {/* Create Game */}
             <Card className="panel-ornate panel-ornate--hover border-0 bg-transparent">
               <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-3">
@@ -429,7 +434,7 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
                     value={newGameName}
                     onChange={(e) => setNewGameName(e.target.value)}
                     disabled={isCreating}
-                    className="h-11 bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50"
+                    className="h-11 min-h-11 text-base md:text-base bg-[oklch(0.15_0.014_55/0.7)] border-primary/20 focus-visible:border-primary/50"
                   />
                   <Button
                     className="w-full h-11 btn-ember border-0 font-display tracking-wide"
@@ -442,24 +447,40 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
               </CardContent>
             </Card>
           </div>
-        )}
+        ) : null}
 
-        <div className="reveal reveal-4 hidden sm:block">
-          <LobbyPricingTeaser />
+        <ContentWarning />
+
+        <div className="flex flex-wrap gap-2 min-w-0 text-xs text-muted-foreground">
+          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
+            Choices, not a script
+          </span>
+          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
+            Dice when it matters
+          </span>
+          <span className="rounded-full border border-primary/15 bg-[oklch(0.15_0.012_60/0.45)] px-2.5 py-1">
+            Your story stays in this browser
+          </span>
         </div>
-        <Link
-          href="/pricing"
-          className="reveal reveal-4 sm:hidden inline-flex min-h-11 items-center text-sm text-primary hover:underline"
-        >
-          {FREE_DAILY_AI_TURNS} free turns a day — See plans
-        </Link>
+
+        <Button type="button" variant="ghost" className="min-h-11 w-full text-muted-foreground text-sm" onClick={replayLobbyCoach}>
+          <BookOpen className="size-3.5 mr-1.5" />
+          How this works
+        </Button>
+
+        <LobbyPricingTeaser />
 
         <div className="text-center pt-4 space-y-2">
           <div className="divider-ornate w-24 mx-auto opacity-60" />
           <p className="text-xs text-muted-foreground">
             Play free as a guest. {FREE_DAILY_AI_TURNS} AI turns each day, then the story waits until tomorrow.{" "}
-            <a href="/signup" className="text-primary hover:underline">Create an account</a>
-            {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">Upgrade</a>
+            <a href="/signup" className="text-primary hover:underline">
+              Create an account
+            </a>{" "}
+            to keep your legend.{" "}
+            <a href="/pricing" className="text-primary hover:underline">
+              Upgrade
+            </a>
           </p>
         </div>
         <SiteFooter />
