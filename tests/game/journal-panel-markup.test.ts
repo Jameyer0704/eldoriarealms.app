@@ -11,9 +11,11 @@ describe("journal panel markup", () => {
     const text = read("components/hud/journal-panel.tsx")
     expect(text).toMatch(/min-h-11/)
     expect(text).toMatch(/overflow-x-hidden/)
+    expect(text).toMatch(/grid-cols-4/)
     expect(text).toMatch(/Quests/)
     expect(text).toMatch(/People/)
     expect(text).toMatch(/World/)
+    expect(text).toMatch(/Saved/)
     expect(text).not.toMatch(/formatGenderForPortrait|lookVibe|clearly 21\+|mature|nsfw/i)
   })
 

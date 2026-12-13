@@ -102,6 +102,10 @@ import {
 import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
 import { RewindLastTurnButton } from "@/components/game/rewind-last-turn"
 import { BossIntro } from "@/components/motion/boss-intro"
+import { JumpToLatestPill } from "@/components/game/jump-to-latest"
+import { playSfx, unlockSfx } from "@/lib/audio/sfx"
+import { useReaderPreferences } from "@/hooks/useReaderPreferences"
+import { replaceBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -197,6 +201,9 @@ export function GameBoard({
   const prevStoryMemoryRef = useRef<StoryMemory | null>(null)
   const router = useRouter()
   useIosVisualViewport()
+  const { prefs } = useReaderPreferences()
+  const [pinnedToEnd, setPinnedToEnd] = useState(true)
+  const seenSfxIds = useRef<Set<string> | null>(null)
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -390,12 +397,43 @@ export function GameBoard({
   const stickToEndRef = useRef(true)
   useEffect(() => {
     return onStoryLogScroll(scrollRef.current, () => {
-      stickToEndRef.current = isStoryLogNearEnd(scrollRef.current)
+      const atEnd = isStoryLogNearEnd(scrollRef.current)
+      stickToEndRef.current = atEnd
+      setPinnedToEnd(atEnd)
     })
   }, [isInitializing])
   useEffect(() => {
-    if (isSending) stickToEndRef.current = true
+    if (isSending) {
+      stickToEndRef.current = true
+      setPinnedToEnd(true)
+    }
   }, [isSending])
+  const jumpToLatest = useCallback(() => {
+    stickToEndRef.current = true
+    setPinnedToEnd(true)
+    scrollStoryLogToEnd(scrollRef.current)
+    requestAnimationFrame(() => scrollStoryLogToEnd(scrollRef.current))
+  }, [])
+  useEffect(() => {
+    if (seenSfxIds.current === null) {
+      seenSfxIds.current = new Set(events.map((event) => event.id))
+      return
+    }
+    for (const event of events) {
+      if (seenSfxIds.current.has(event.id)) continue
+      seenSfxIds.current.add(event.id)
+      if (event.event_type === "dice_roll") playSfx("dice", prefs.sfxEnabled)
+      if (
+        event.event_type === "level_up" ||
+        (event.event_type === "system" && event.message.includes("reached Level"))
+      ) {
+        playSfx("level_up", prefs.sfxEnabled)
+      }
+    }
+  }, [events, prefs.sfxEnabled])
+  const handleBookmarksChange = useCallback((bookmarks: StoryBookmark[]) => {
+    setStoryMemory((prev) => (prev ? replaceBookmarks(prev, bookmarks.length > 0 ? bookmarks : undefined) : prev))
+  }, [])
   useEffect(() => {
     if (!stickToEndRef.current) return
     scrollStoryLogToEnd(scrollRef.current)
@@ -665,6 +703,7 @@ export function GameBoard({
     if (!pendingDiceRoll || isSending || rollInFlightRef.current) {
       return Promise.reject(new Error("BUSY"))
     }
+    if (prefs.sfxEnabled) unlockSfx()
     rollInFlightRef.current = true
     setIsWaitingForRoll(false)
     let gotRoll = false
@@ -686,7 +725,7 @@ export function GameBoard({
           rollInFlightRef.current = false
         })
     })
-  }, [pendingDiceRoll, isSending, streamTurn])
+  }, [pendingDiceRoll, isSending, streamTurn, prefs.sfxEnabled])
 
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
@@ -708,6 +747,7 @@ export function GameBoard({
       }
       const action = (actionText || playerAction).trim()
       if (!action || isSending || sendInFlightRef.current) return
+      if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
       setPlayerAction("")
       setOptimisticAction(action)
@@ -717,7 +757,7 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, streamTurn],
+    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled],
   )
 
   const handleCastSpell = (spell: string) => {
@@ -974,6 +1014,7 @@ export function GameBoard({
         onDropItem={handleDropItem}
         isHost={initialSession.owner_user_id === currentPlayer.user_id}
         currentTurnPlayerId={currentTurnPlayerId}
+        onBookmarksChange={handleBookmarksChange}
       />
 
       {/* ══════════════════════════════════════
@@ -1102,7 +1143,7 @@ export function GameBoard({
                 Story
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex-1 min-h-0 p-0">
+            <CardContent className="flex-1 min-h-0 p-0 relative">
               {isInitializing && !streamingNarration ? (
                 <div className="p-2 space-y-3 overflow-y-auto max-h-full">
                   <Skeleton className="h-4 w-3/4" />
@@ -1128,26 +1169,31 @@ export function GameBoard({
                   </div>
                 </div>
               ) : (
-                <NarrationPanel
-                  events={displayEvents}
-                  isLoading={isSending && !streamingNarration}
-                  streamingText={streamingNarration}
-                  ref={scrollRef}
-                  enableVoice={gameSettings.enableVoice}
-                  enableImages={gameSettings.enableImages}
-                  characterLook={characterLook}
-                  currentPlayer={currentPlayer}
-                  sceneLocation={currentLocation}
-                  sessionId={initialSession.id}
-                  onChoiceSelect={(choice) => {
-                    if (muted) {
-                      setError(PARTY_MUTED_MESSAGE)
-                      return
-                    }
-                    void handleSendAction(choice)
-                  }}
-                  onStreamingReveal={handleStreamingReveal}
-                />
+                <>
+                  <NarrationPanel
+                    events={displayEvents}
+                    isLoading={isSending && !streamingNarration}
+                    streamingText={streamingNarration}
+                    ref={scrollRef}
+                    enableVoice={gameSettings.enableVoice}
+                    enableImages={gameSettings.enableImages}
+                    characterLook={characterLook}
+                    currentPlayer={currentPlayer}
+                    sceneLocation={currentLocation}
+                    sessionId={initialSession.id}
+                    bookmarks={storyMemory?.bookmarks ?? []}
+                    onBookmarksChange={handleBookmarksChange}
+                    onChoiceSelect={(choice) => {
+                      if (muted) {
+                        setError(PARTY_MUTED_MESSAGE)
+                        return
+                      }
+                      void handleSendAction(choice)
+                    }}
+                    onStreamingReveal={handleStreamingReveal}
+                  />
+                  <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
+                </>
               )}
             </CardContent>
           </Card>
@@ -1311,6 +1357,7 @@ export function GameBoard({
             onDropItem={handleDropItem}
             isHost={initialSession.owner_user_id === currentPlayer.user_id}
             currentTurnPlayerId={currentTurnPlayerId}
+            onBookmarksChange={handleBookmarksChange}
           />
         </DrawerContent>
       </Drawer>
@@ -1337,7 +1384,7 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="size-7" aria-label="Close panel">
+            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="min-h-11 min-w-11 size-11" aria-label="Close panel">
               <X className="size-4" />
             </Button>
           </div>

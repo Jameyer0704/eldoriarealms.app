@@ -24,6 +24,7 @@ import { DEFAULT_MATURE_CRAFT } from "@/lib/ai/content-mode"
 import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import { cn } from "@/lib/utils"
+import { ReadingComfort } from "@/components/hud/reading-comfort"
 
 interface GameSettingsPanelProps {
   onShowTutorial?: () => void
@@ -61,9 +62,8 @@ export function GameSettingsPanel({
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 size-11 shrink-0">
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 size-11 shrink-0" aria-label="Game settings">
             <Settings className="size-4" />
-            <span className="sr-only">Game Settings</span>
           </Button>
         </SheetTrigger>
         <SheetContent className="max-h-[var(--app-height,100dvh)] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -123,6 +123,7 @@ export function GameSettingsPanel({
               </p>
             </div>
 
+            <ReadingComfort />
             <Separator />
 
             {/* Content Settings */}
@@ -238,7 +239,7 @@ export function GameSettingsPanel({
               <div className="space-y-2">
                 <Button
                   variant="ghost"
-                  className="w-full justify-start h-9 px-3"
+                  className="w-full justify-start min-h-11 px-3 text-base"
                   onClick={handleHowToPlay}
                 >
                   <BookOpen className="size-4 mr-2" />
@@ -246,7 +247,7 @@ export function GameSettingsPanel({
                 </Button>
                 <Button
                   variant="ghost"
-                  className="w-full justify-start h-9 px-3"
+                  className="w-full justify-start min-h-11 px-3 text-base"
                   onClick={() => {
                     setSheetOpen(false)
                     setRulesOpen(true)

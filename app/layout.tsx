@@ -45,6 +45,11 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "Eldoria",
   },
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
 }
 
 export const viewport: Viewport = {
@@ -52,8 +57,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  // Pinch-to-zoom is left enabled for accessibility (WCAG 1.4.4 Resize Text).
-  // Do not set maximumScale/userScalable restrictions here.
+  // Pinch-to-zoom stays enabled for accessibility (WCAG 1.4.4 Resize Text).
 }
 
 export default function RootLayout({

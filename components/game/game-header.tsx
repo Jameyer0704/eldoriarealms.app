@@ -98,7 +98,14 @@ export function GameHeader({
 
       {/* Center: HP bar (compact on mobile) */}
       <div className="flex items-center gap-2 flex-1 min-w-0 max-w-[9rem] sm:max-w-48">
-        <div className="flex-1 h-2.5 bg-muted rounded-full overflow-hidden" title={`${currentPlayer.hit_points} / ${currentPlayer.max_hit_points} HP`}>
+        <div
+          className="flex-1 h-2.5 bg-muted rounded-full overflow-hidden"
+          role="meter"
+          aria-label="Hit points"
+          aria-valuemin={0}
+          aria-valuemax={Math.max(1, currentPlayer.max_hit_points)}
+          aria-valuenow={Math.max(0, Math.min(currentPlayer.max_hit_points, currentPlayer.hit_points))}
+        >
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",

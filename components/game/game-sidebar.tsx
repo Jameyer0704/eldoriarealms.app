@@ -10,6 +10,7 @@ import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
+import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -33,6 +34,7 @@ export interface GameSidebarProps {
   onDropItem?: (itemId: string) => void
   isHost?: boolean
   currentTurnPlayerId?: string | null
+  onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
 }
 
 const TOOL_BUTTONS = [
@@ -66,6 +68,7 @@ export function GameSidebar({
   onDropItem,
   isHost = false,
   currentTurnPlayerId = null,
+  onBookmarksChange,
 }: GameSidebarProps) {
   return (
     <aside
@@ -104,7 +107,7 @@ export function GameSidebar({
                 onUseItem={onUseItem}
                 onDropItem={onDropItem}
               />
-              <JournalPanel memory={storyMemory} />
+              <JournalPanel memory={storyMemory} sessionId={sessionId} onBookmarksChange={onBookmarksChange} />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
 
               {/* Tool Buttons */}

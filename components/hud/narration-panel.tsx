@@ -29,6 +29,10 @@ import { CaptureKeepsakeButton } from "@/components/game/capture-keepsake-button
 import { ShareKeepsakeButton } from "@/components/game/share-keepsake-button"
 import { keepsakeQuote } from "@/lib/game/keepsake-card"
 import { sceneArtKeyFromLocation } from "@/lib/game/scene-location"
+import { useReaderPreferences } from "@/hooks/useReaderPreferences"
+import { StoryBookmarkButton } from "@/components/hud/story-bookmark-button"
+import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -41,6 +45,8 @@ interface NarrationPanelProps {
   currentPlayer?: Player | null
   sceneLocation?: string | null
   sessionId?: string
+  bookmarks?: StoryBookmark[]
+  onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   onChoiceSelect?: (choice: string) => void
   onStreamingReveal?: (visible: string) => void
 }
@@ -102,9 +108,12 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     currentPlayer,
     sceneLocation,
     sessionId,
+    bookmarks = [],
+    onBookmarksChange,
     onChoiceSelect,
     onStreamingReveal,
   }, ref) {
+    const { prefs } = useReaderPreferences()
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
     
@@ -203,6 +212,10 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   currentPlayer={currentPlayer}
                   sceneLocation={sceneLocation}
                   sessionId={sessionId}
+                  bookmarks={bookmarks}
+                  onBookmarksChange={onBookmarksChange}
+                  readerFontSize={prefs.fontSize}
+                  readerLineComfort={prefs.lineComfort}
                   onChoiceSelect={onChoiceSelect}
                 />
               </div>
@@ -224,7 +237,11 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
               aria-label="Show full narration (skip typing effect)"
             >
               <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">Now writing…</p>
-              <div className="story-prose whitespace-pre-wrap break-words">
+              <div
+                className="story-prose whitespace-pre-wrap break-words"
+                data-reader-size={prefs.fontSize}
+                data-reader-leading={prefs.lineComfort}
+              >
                 <StreamingInkText text={revealedStream} />
                 <span className="inline-block w-0.5 h-[1.1em] ml-0.5 bg-primary/80 motion-safe:animate-pulse align-text-bottom" aria-hidden />
               </div>
@@ -263,6 +280,10 @@ function EventMessage({
   currentPlayer,
   sceneLocation,
   sessionId,
+  bookmarks,
+  onBookmarksChange,
+  readerFontSize,
+  readerLineComfort,
   onChoiceSelect,
 }: {
   event: GameEvent
@@ -272,6 +293,10 @@ function EventMessage({
   currentPlayer?: Player | null
   sceneLocation?: string | null
   sessionId?: string
+  bookmarks?: StoryBookmark[]
+  onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
+  readerFontSize: ReaderFontSize
+  readerLineComfort: ReaderLineComfort
   onChoiceSelect?: (choice: string) => void
 }) {
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
@@ -405,7 +430,13 @@ function EventMessage({
               if (npcKey) {
                 return (
                   <div className="size-9 rounded-full overflow-hidden border border-primary/30 shrink-0 relative">
-                    <CachedArtImage assetKey={npcKey} alt={speaker ?? "NPC"} fill className="object-cover" />
+                    <CachedArtImage
+                      assetKey={npcKey}
+                      alt={speaker ?? "NPC"}
+                      fill
+                      sizes="36px"
+                      className="object-cover"
+                    />
                   </div>
                 )
               }
@@ -419,7 +450,15 @@ function EventMessage({
               {speakerName ?? "The Story"}
               <AffectionPulse active={showAffection} />
             </span>
-            <span className="text-[10px] text-muted-foreground ml-auto">{formatTime(event.created_at)}</span>
+            {sessionId && onBookmarksChange ? (
+              <StoryBookmarkButton
+                sessionId={sessionId}
+                eventId={event.id}
+                saved={Boolean(bookmarks?.some((row) => row.eventId === event.id))}
+                onBookmarksChange={onBookmarksChange}
+              />
+            ) : null}
+            <span className="text-[10px] text-muted-foreground ml-auto shrink-0">{formatTime(event.created_at)}</span>
           </div>
 
           {enableImages && isLatest && displayMessage.length > 60 && (
@@ -434,7 +473,11 @@ function EventMessage({
           )}
 
           {/* Story text */}
-          <div className="story-prose break-words">
+          <div
+            className="story-prose break-words"
+            data-reader-size={readerFontSize}
+            data-reader-leading={readerLineComfort}
+          >
             {formatNarration(displayMessage)}
           </div>
 
@@ -516,7 +559,7 @@ function formatNarration(text: string): ReactNode {
         const lines = paragraph.split(/\n/)
 
         return (
-          <p key={i} className="text-foreground leading-[1.75]">
+          <p key={i} className="text-foreground">
             {lines.map((line, li) => (
               <span key={li}>
                 {li > 0 && <br />}

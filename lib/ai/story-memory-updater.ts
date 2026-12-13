@@ -220,8 +220,17 @@ export async function updateStoryMemoryFromTurn(input: {
 Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+0 to +2 per warm beat).`
 
   const memoryForPrompt = memoryWithoutTurnSnapshot(memory)
-  const { partyGate: _hiddenGate, lastTurn: _hiddenTurn, rewindSpent: _spent, ...promptMemory } =
-    memoryForPrompt as StoryMemory & { lastTurn?: unknown; rewindSpent?: unknown }
+  const {
+    partyGate: _hiddenGate,
+    lastTurn: _hiddenTurn,
+    rewindSpent: _spent,
+    bookmarks: _hiddenBookmarks,
+    ...promptMemory
+  } = memoryForPrompt as StoryMemory & {
+    lastTurn?: unknown
+    rewindSpent?: unknown
+    bookmarks?: unknown
+  }
 
   const prompt = `CURRENT MEMORY:
 ${JSON.stringify(promptMemory)}
