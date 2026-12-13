@@ -7,6 +7,8 @@ import { unconsumedRelationshipCues } from "@/lib/game/relationship-arcs"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { romanceInterestsForPreference } from "@/lib/world/npc-cast"
 import { parsePacingNote, pacingPromptBlock } from "@/lib/game/pacing-note"
+import { formatPinnedFactsForDm, parsePinnedFacts } from "@/lib/game/pinned-facts"
+import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 
 export interface DmMechanicsBlock {
   skillBlock: string
@@ -82,16 +84,18 @@ When someone sees the hero, or the scene is intimate, mention one concrete detai
   const companionBlock = companionCue?.trim() ? `Primary companion: ${companionCue.trim()}\n` : ""
   const styleCraft = mature ? (craft ?? memory.player.craft ?? DEFAULT_MATURE_CRAFT) : DEFAULT_MATURE_CRAFT
   const pacingBlock = pacingPromptBlock(parsePacingNote(memory.pacingNote))
+  const lengthBlock = dmLengthPromptBlock(memory.dmLength)
+  const pinnedBlock = formatPinnedFactsForDm(parsePinnedFacts(memory.pinnedFacts))
 
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
 ${buildContentGuidelines(mature)}
 ${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}
-
+${lengthBlock}
 ${formatWorldBibleForPrompt(regionIdForLocation(location))}
 
 ${compactMemoryForPrompt(memory, memoryBudget)}
-
+${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
 Romance-eligible names for this player: ${eligible}. Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.

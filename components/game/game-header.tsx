@@ -8,6 +8,7 @@ import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { HeroPortrait } from "@/components/game/hero-portrait"
 import type { MatureCraft } from "@/lib/ai/content-mode"
 import type { DifficultyMode } from "@/lib/game/difficulty"
+import type { DmLength } from "@/lib/game/dm-length"
 
 export interface GameHeaderProps {
   sessionName: string
@@ -30,6 +31,9 @@ export interface GameHeaderProps {
   sessionId?: string
   initialPacingNote?: string
   onPacingNoteChange?: (note: string | null) => void
+  initialDmLength?: DmLength
+  onDmLengthChange?: (length: DmLength) => void
+  canEditDmLength?: boolean
 }
 
 /**
@@ -58,6 +62,9 @@ export function GameHeader({
   sessionId,
   initialPacingNote,
   onPacingNoteChange,
+  initialDmLength,
+  onDmLengthChange,
+  canEditDmLength,
 }: GameHeaderProps) {
   return (
     <header className="flex items-center gap-1 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-hidden safe-area-inset-x safe-area-top">
@@ -148,6 +155,9 @@ export function GameHeader({
             sessionId={sessionId}
             initialPacingNote={initialPacingNote}
             onPacingNoteChange={onPacingNoteChange}
+            initialDmLength={initialDmLength}
+            onDmLengthChange={onDmLengthChange}
+            canEditDmLength={canEditDmLength}
           />
         )}
         <Button

@@ -12,6 +12,8 @@ import { parseBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 import { parseArchivedAt } from "@/lib/game/campaign-library"
 import { parseCustomWorld, type CustomWorldSeed } from "@/lib/game/custom-world"
 import { parsePacingNote } from "@/lib/game/pacing-note"
+import { parsePinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
+import { parseDmLength, type DmLength } from "@/lib/game/dm-length"
 
 export interface StoryMemoryThread {
   id: string
@@ -125,6 +127,10 @@ export interface StoryMemory {
   customWorld?: CustomWorldSeed
   /** Player pacing preference. Absent when unset. */
   pacingNote?: string
+  /** Player-pinned canon. Absent when the owner has not pinned a fact. */
+  pinnedFacts?: PinnedFact[]
+  /** Owner narration length preset. Absent means balanced in prompts. */
+  dmLength?: DmLength
 }
 
 export function createEmptyStoryMemory(input: {
@@ -327,6 +333,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const parsedBookmarks = parseBookmarks((o as { bookmarks?: unknown }).bookmarks)
   const archivedAt = parseArchivedAt((o as { archivedAt?: unknown }).archivedAt)
   const pacingNote = parsePacingNote((o as { pacingNote?: unknown }).pacingNote)
+  const parsedPins = parsePinnedFacts((o as { pinnedFacts?: unknown }).pinnedFacts)
+  const dmLength = parseDmLength((o as { dmLength?: unknown }).dmLength)
   const resolvedWorld = parseCustomWorld((o as { customWorld?: unknown }).customWorld)
   const persistedWorld = resolvedWorld
     ? {
@@ -341,6 +349,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     archivedAt: _omitArchived,
     customWorld: _omitCustom,
     pacingNote: _omitPacing,
+    pinnedFacts: _omitPins,
+    dmLength: _omitLength,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -348,6 +358,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     archivedAt?: unknown
     customWorld?: unknown
     pacingNote?: unknown
+    pinnedFacts?: unknown
+    dmLength?: unknown
   }
   return {
     ...empty,
@@ -375,6 +387,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(archivedAt ? { archivedAt } : {}),
     ...(persistedWorld ? { customWorld: persistedWorld } : {}),
     ...(pacingNote ? { pacingNote } : {}),
+    ...(parsedPins ? { pinnedFacts: parsedPins } : {}),
+    ...(dmLength ? { dmLength } : {}),
   }
 }
 

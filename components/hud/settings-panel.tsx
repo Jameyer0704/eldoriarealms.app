@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { savePacingNote } from "@/app/actions/pacing-actions"
+import { saveDmLength, savePacingNote } from "@/app/actions/pacing-actions"
 import { PACING_PRESETS } from "@/lib/game/pacing-note"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -28,6 +28,11 @@ import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import { cn } from "@/lib/utils"
 import { ReadingComfort } from "@/components/hud/reading-comfort"
+import {
+  DEFAULT_DM_LENGTH,
+  DM_LENGTH_OPTIONS,
+  type DmLength,
+} from "@/lib/game/dm-length"
 
 interface GameSettingsPanelProps {
   onShowTutorial?: () => void
@@ -41,6 +46,9 @@ interface GameSettingsPanelProps {
   sessionId?: string
   initialPacingNote?: string
   onPacingNoteChange?: (note: string | null) => void
+  initialDmLength?: DmLength
+  onDmLengthChange?: (length: DmLength) => void
+  canEditDmLength?: boolean
 }
 
 export function GameSettingsPanel({
@@ -53,16 +61,55 @@ export function GameSettingsPanel({
   sessionId,
   initialPacingNote,
   onPacingNoteChange,
+  initialDmLength,
+  onDmLengthChange,
+  canEditDmLength,
 }: GameSettingsPanelProps) {
   const settings = useGameSettings()
   const [rulesOpen, setRulesOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [draft, setDraft] = useState(initialPacingNote ?? "")
   const [savingNote, setSavingNote] = useState(false)
+  const [length, setLength] = useState<DmLength>(initialDmLength ?? DEFAULT_DM_LENGTH)
+  const [pendingLength, setPendingLength] = useState(false)
 
   useEffect(() => {
     setDraft(initialPacingNote ?? "")
   }, [initialPacingNote])
+
+  useEffect(() => {
+    setLength(initialDmLength ?? DEFAULT_DM_LENGTH)
+  }, [initialDmLength])
+
+  const chooseLength = async (next: DmLength) => {
+    if (!sessionId || pendingLength || next === length) return
+    const previous = length
+    setLength(next)
+    setPendingLength(true)
+    try {
+      const result = await saveDmLength(sessionId, next)
+      if (!result.ok) {
+        setLength(previous)
+        const copy =
+          result.code === "FORBIDDEN"
+            ? "Only the adventure owner can set the narration length."
+            : result.code === "RATE"
+              ? "Too many changes. Try again in a minute."
+              : result.code === "NOT_FOUND"
+                ? "This adventure is no longer available."
+                : "That length can't be saved."
+        toast.error(copy)
+        return
+      }
+      onDmLengthChange?.(result.dmLength)
+      toast.success("Narration length saved.")
+    } catch {
+      setLength(previous)
+      toast.message("That length can't be saved.")
+    } finally {
+      setPendingLength(false)
+    }
+  }
 
   const persistNote = async (raw: string) => {
     if (!sessionId || savingNote) return
@@ -259,6 +306,34 @@ export function GameSettingsPanel({
                         void persistNote("")
                       }}
                     >Clear</button>
+                  </div>
+                </div>
+              ) : null}
+
+              {sessionId && canEditDmLength ? (
+                <div className="space-y-2 pt-2 min-w-0">
+                  <h4 className="text-sm font-medium">Narration Length</h4>
+                  <p className="text-xs text-muted-foreground">
+                    How long each narrator reply runs. It never overrides the story rules.
+                  </p>
+                  <div className="flex flex-col gap-2 min-w-0">
+                    {DM_LENGTH_OPTIONS.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={length === option.id}
+                        disabled={pendingLength}
+                        className={cn(
+                          "min-h-[44px] w-full max-w-full rounded-full border px-3 text-base",
+                          length === option.id
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border",
+                        )}
+                        onClick={() => void chooseLength(option.id)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
               ) : null}

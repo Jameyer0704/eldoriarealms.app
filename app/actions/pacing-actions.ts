@@ -8,6 +8,7 @@ import { checkRateLimit } from "@/lib/security/rate-limit"
 import { createEmptyStoryMemory } from "@/lib/game/story-memory"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
 import { applyFreshPacingNote, pacingNoteDecision } from "@/lib/game/pacing-note"
+import { applyFreshDmLength, parseDmLength, type DmLength } from "@/lib/game/dm-length"
 import { revalidatePath } from "next/cache"
 
 const UUID_RE = /^[0-9a-f-]{36}$/i
@@ -51,6 +52,45 @@ export async function savePacingNote(
       })
       .where(eq(gameSessions.id, sessionId))
     return { ok: true as const, pacingNote: decision.note ?? null }
+  })
+
+  if (result.ok) revalidatePath(`/game/${sessionId}`)
+  return result
+}
+
+export async function saveDmLength(
+  sessionId: string,
+  rawLength: string,
+): Promise<
+  | { ok: true; dmLength: DmLength }
+  | { ok: false; code: "INVALID" | "NOT_FOUND" | "FORBIDDEN" | "RATE" }
+> {
+  if (!UUID_RE.test(sessionId)) return { ok: false, code: "INVALID" }
+  const length = parseDmLength(rawLength)
+  if (!length) return { ok: false, code: "INVALID" }
+  const userId = await getUserId()
+  const rate = await checkRateLimit(`dm-length:${userId}`, { limit: 20, windowSeconds: 60 })
+  if (!rate.allowed) return { ok: false, code: "RATE" }
+
+  const result = await db.transaction(async (tx) => {
+    const [session] = await tx
+      .select()
+      .from(gameSessions)
+      .where(eq(gameSessions.id, sessionId))
+      .for("update")
+    if (!session) return { ok: false as const, code: "NOT_FOUND" as const }
+    if (session.owner_user_id !== userId) return { ok: false as const, code: "FORBIDDEN" as const }
+    const fallback = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    const memory = storyMemoryFromDb(session.story_memory, fallback)
+    const next = applyFreshDmLength(memory, length)
+    await tx
+      .update(gameSessions)
+      .set({
+        story_memory: next as unknown as Record<string, unknown>,
+        updated_at: new Date(),
+      })
+      .where(eq(gameSessions.id, sessionId))
+    return { ok: true as const, dmLength: length }
   })
 
   if (result.ok) revalidatePath(`/game/${sessionId}`)
