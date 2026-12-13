@@ -5,6 +5,7 @@ import { WorldMap } from "@/components/world-map"
 import { Spellbook } from "@/components/spellbook"
 import { InventoryPanel } from "@/components/hud"
 import { DicePanelContent } from "@/components/game/dice-panel-content"
+import type { DiscoveredLocation } from "@/lib/game/world-map-log"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -23,6 +24,9 @@ export interface ToolPanelBodyProps {
   onCastSpell: (spell: string) => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
   onClose: () => void
+  discoveredLocations?: DiscoveredLocation[]
+  onPrefillTravel?: (placeName: string) => void
+  travelDisabled?: boolean
   /** Inventory is offered as a panel on desktop but not in the mobile sheet. */
   includeInventory?: boolean
 }
@@ -47,6 +51,9 @@ export function ToolPanelBody({
   onCastSpell,
   onToggleEquip,
   onClose,
+  discoveredLocations,
+  onPrefillTravel,
+  travelDisabled,
   includeInventory = false,
 }: ToolPanelBodyProps) {
   return (
@@ -65,6 +72,9 @@ export function ToolPanelBody({
           currentLocation={currentLocation}
           onLocationSelect={onTravel}
           onClose={onClose}
+          discovered={discoveredLocations}
+          onPrefillTravel={onPrefillTravel}
+          travelDisabled={travelDisabled}
         />
       )}
       {content === "spellbook" && playerSpells.length > 0 && (

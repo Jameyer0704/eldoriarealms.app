@@ -46,6 +46,12 @@ import { SpellPickCard } from "@/components/spell-pick-card"
 import { DndTerm } from "@/components/dnd-term"
 import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
 import { AppearanceStudio } from "@/components/character/appearance-studio"
+import { QuickArchetypePicker } from "@/components/character/quick-archetype-picker"
+import {
+  heroArchetypeById,
+  heroAppearance,
+  type HeroArchetype,
+} from "@/lib/game/hero-archetypes"
 import {
   presetAppearance,
   presetLegacyLook,
@@ -435,7 +441,9 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const [eyes, setEyes] = useState<(typeof EYE_OPTIONS)[number]>("Green")
   const [skinTone, setSkinTone] = useState<(typeof SKIN_OPTIONS)[number]>("Warm beige")
   const [palette, setPalette] = useState<(typeof PALETTE_OPTIONS)[number]>("Rose gold")
-  const [style, setStyle] = useState<(typeof STYLE_OPTIONS)[number]>("Court gown")
+  const [style, setStyle] = useState<string>("Court gown")
+  const [appliedHeroId, setAppliedHeroId] = useState<string | null>(null)
+  const lastAppliedNameRef = useRef<string | null>(null)
   const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [isRollingStats, setIsRollingStats] = useState(false)
@@ -584,11 +592,43 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     setSelectedSpells([...selectedSpells, spell])
   }
 
+  const applyHeroArchetype = (hero: HeroArchetype) => {
+    const bundle = heroAppearance(hero)
+    setSelectedClass(hero.characterClass)
+    setSelectedRace(bundle.race)
+    setStoryBackground(hero.storyBackground)
+    setStoryHeart(hero.storyHeart)
+    setStats({ ...hero.stats })
+    setPointsRemaining(0)
+    statsInitialized.current = true
+    setSelectedSpells([...hero.spells])
+    setGender(hero.gender)
+    setPronouns(hero.pronouns)
+    setLoveInterest(hero.loveInterest)
+    setHair(bundle.legacy.hair as (typeof HAIR_OPTIONS)[number])
+    setEyes(bundle.legacy.eyes as (typeof EYE_OPTIONS)[number])
+    setSkinTone(bundle.legacy.skinTone as (typeof SKIN_OPTIONS)[number])
+    setPalette(bundle.legacy.palette as (typeof PALETTE_OPTIONS)[number])
+    setStyle(bundle.legacy.style)
+    setAppliedHeroId(hero.id)
+    const trimmed = characterName.trim()
+    if (!trimmed || trimmed === lastAppliedNameRef.current) {
+      setCharacterName(hero.suggestedName)
+    }
+    lastAppliedNameRef.current = hero.suggestedName
+    setStudioMeta(null)
+    setGuidedStep("archetype")
+    setMode("manual")
+    setStep(1)
+  }
+
   const handleSubmit = async () => {
     if (!characterName.trim() || !selectedClass || !selectedRace) return
 
     const bg = getStoryBackground(storyBackground)
     const heart = getStoryHeart(storyHeart)
+    const appliedHero = appliedHeroId ? heroArchetypeById(appliedHeroId) : undefined
+    const appliedLook = appliedHero ? heroAppearance(appliedHero) : null
     setIsCreating(true)
     try {
       await createCharacter({
@@ -599,16 +639,34 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         background: bg.dbBackground as CharacterBackground,
         alignment: heart.label,
         spells: selectedSpells,
-        character_meta: {
-          gender: "woman",
-          pronouns: "she/her",
-          hair: "Auburn",
-          eyes: "Green",
-          style: "Simple and elegant",
-          archetypeTitle: "Custom hero",
-          storyBackground,
-          storyHeart,
-        },
+        character_meta: appliedHero
+          ? {
+              gender,
+              pronouns,
+              hair,
+              eyes,
+              skinTone,
+              palette,
+              style,
+              archetypeTitle: appliedHero.title,
+              archetypeId: appliedHero.appearancePresetId,
+              loveInterest,
+              storyBackground,
+              storyHeart,
+              ...(appliedLook && selectedRace === appliedLook.race
+                ? { appearance: appliedLook.appearance }
+                : {}),
+            }
+          : {
+              gender: "woman",
+              pronouns: "she/her",
+              hair: "Auburn",
+              eyes: "Green",
+              style: "Simple and elegant",
+              archetypeTitle: "Custom hero",
+              storyBackground,
+              storyHeart,
+            },
         ...stats,
       })
       onComplete(characterName)
@@ -690,6 +748,12 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                 No rulebooks—pick the archetype that feels like you.
               </p>
             </header>
+
+            <QuickArchetypePicker
+              selectedId={appliedHeroId}
+              disabled={isCreating}
+              onSelect={applyHeroArchetype}
+            />
 
             <div className="grid gap-3">
               {STORY_ARCHETYPES.map((archetype) => (
@@ -786,6 +850,12 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
           <Button type="button" variant="link" className="mt-2 text-xs" onClick={() => { setMode("guided"); setGuidedStep("archetype") }}>
             ← Back to simple story setup
           </Button>
+
+          <QuickArchetypePicker
+            selectedId={appliedHeroId}
+            disabled={isCreating}
+            onSelect={applyHeroArchetype}
+          />
 
           {/* Progress Steps */}
           <div className="flex justify-center gap-2 mt-4">

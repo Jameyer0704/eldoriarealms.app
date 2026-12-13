@@ -140,6 +140,7 @@ import {
 } from "@/lib/game/transcript-search"
 import { buildQuickGlance } from "@/lib/game/quick-glance"
 import { QuickGlanceStrip } from "@/components/game/quick-glance-strip"
+import { buildDiscoveredLocations, travelPrefill } from "@/lib/game/world-map-log"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -317,6 +318,7 @@ export function GameBoard({
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const returnFocusToComposer = useRef(false)
+  const focusComposerAfterPanelClose = useRef(false)
   const playerActionRef = useRef(playerAction)
   const draftSessionRef = useRef(initialSession.id)
   const isSendingRef = useRef(false)
@@ -1110,6 +1112,30 @@ export function GameBoard({
     setRightPanelContent(null)
   }
 
+  const discoveredLocations = useMemo(
+    () => buildDiscoveredLocations({ memory: storyMemory, playerLocation: currentLocation }),
+    [storyMemory, currentLocation],
+  )
+
+  const prefillComposer = (placeName: string) => {
+    if (isSending || isInitializing || isWaitingForRoll || muted) return
+    setPlayerAction(travelPrefill(placeName))
+    setMobileDrawerOpen(false)
+    const sheetOpen =
+      rightPanelContent != null && typeof window !== "undefined" && window.innerWidth < 768
+    setRightPanelContent(null)
+    if (sheetOpen) {
+      focusComposerAfterPanelClose.current = true
+      return
+    }
+    inputRef.current?.focus()
+    requestAnimationFrame(() => {
+      inputRef.current?.focus()
+    })
+  }
+
+  const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
+
   // The campaign row is the source of truth. localStorage alone used to light
   // the switch while the model stayed in standard mode.
   useEffect(() => {
@@ -1676,6 +1702,9 @@ export function GameBoard({
             onCastSpell={handleCastSpell}
             onToggleEquip={handleToggleEquip}
             onClose={() => setRightPanelContent(null)}
+            discoveredLocations={discoveredLocations}
+            onPrefillTravel={prefillComposer}
+            travelDisabled={travelPrefillDisabled}
             includeInventory
           />
         </aside>
@@ -1740,7 +1769,16 @@ export function GameBoard({
         open={!!rightPanelContent && typeof window !== "undefined" && window.innerWidth < 768}
         onOpenChange={(open) => { if (!open) setRightPanelContent(null) }}
       >
-        <SheetContent side="bottom" className="h-[80dvh] flex flex-col p-0">
+        <SheetContent
+          side="bottom"
+          className="h-[80dvh] flex flex-col p-0"
+          onCloseAutoFocus={(event) => {
+            if (!focusComposerAfterPanelClose.current) return
+            focusComposerAfterPanelClose.current = false
+            event.preventDefault()
+            inputRef.current?.focus()
+          }}
+        >
           <SheetTitle className="sr-only">
             {rightPanelContent === "dice" ? "Dice Roller" : rightPanelContent === "map" ? "World Map" : "Spellbook"}
           </SheetTitle>
@@ -1776,6 +1814,9 @@ export function GameBoard({
                 onCastSpell={handleCastSpell}
                 onToggleEquip={handleToggleEquip}
                 onClose={() => setRightPanelContent(null)}
+                discoveredLocations={discoveredLocations}
+                onPrefillTravel={prefillComposer}
+                travelDisabled={travelPrefillDisabled}
               />
             )}
           </div>

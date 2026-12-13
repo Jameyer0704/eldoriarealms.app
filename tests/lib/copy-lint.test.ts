@@ -286,6 +286,20 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps the wave 17 public teaser and quick-build copy free of mature wording", () => {
+    const files = [
+      "lib/marketing/sample-chronicle.ts",
+      "components/marketing/sample-turn-preview.tsx",
+      "lib/game/hero-archetypes.ts",
+      "components/character/quick-archetype-picker.tsx",
+      "lib/game/world-map-log.ts",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+|18\+|adult/i)
+    }
+  })
+
   it("keeps unrendered portrait age anchors", () => {
     const meta = { gender: "woman" } as CharacterMeta
     expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")
