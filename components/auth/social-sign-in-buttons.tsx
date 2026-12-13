@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
@@ -12,9 +13,8 @@ import {
 type SocialSignInButtonsProps = {
   providers: SocialProviderAvailability
   returnPath: string
-  /** Sign-up surface: require legal acceptance before starting OAuth. */
+  /** Sign-up surface: record legal acceptance on OAuth return via `/auth/continue?legal=1`. */
   recordLegalOnSuccess?: boolean
-  legalAccepted?: boolean
 }
 
 function AppleIcon({ className }: { className?: string }) {
@@ -40,7 +40,6 @@ export function SocialSignInButtons({
   providers,
   returnPath,
   recordLegalOnSuccess = false,
-  legalAccepted = true,
 }: SocialSignInButtonsProps) {
   const [busy, setBusy] = useState<"google" | "apple" | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -48,13 +47,12 @@ export function SocialSignInButtons({
   const anyProvider = providers.google || providers.apple
   if (!anyProvider) return null
 
-  const disabledByLegal = recordLegalOnSuccess && !legalAccepted
   const callbackURL = buildSocialAuthCallbackURL(returnPath, {
-    recordLegal: recordLegalOnSuccess && legalAccepted,
+    recordLegal: recordLegalOnSuccess,
   })
 
   const startSocial = async (provider: "google" | "apple") => {
-    if (busy || disabledByLegal) return
+    if (busy) return
     setBusy(provider)
     setError(null)
     try {
@@ -76,7 +74,7 @@ export function SocialSignInButtons({
           type="button"
           variant="outline"
           className="w-full min-h-[48px] h-12 bg-[oklch(0.12_0.01_55)] border-border/80 text-foreground font-medium"
-          disabled={Boolean(busy) || disabledByLegal}
+          disabled={Boolean(busy)}
           onClick={() => startSocial("apple")}
         >
           {busy === "apple" ? (
@@ -92,7 +90,7 @@ export function SocialSignInButtons({
           type="button"
           variant="outline"
           className="w-full min-h-[48px] h-12 bg-[oklch(0.98_0.01_55)] text-[oklch(0.2_0.02_55)] border-border/80 font-medium hover:bg-white"
-          disabled={Boolean(busy) || disabledByLegal}
+          disabled={Boolean(busy)}
           onClick={() => startSocial("google")}
         >
           {busy === "google" ? (
@@ -102,6 +100,19 @@ export function SocialSignInButtons({
           )}
           Continue with Google
         </Button>
+      )}
+      {recordLegalOnSuccess && (
+        <p className="text-sm text-muted-foreground leading-snug text-center px-1">
+          By continuing, you agree to the{" "}
+          <Link href="/terms" className="text-primary underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="text-primary underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2">

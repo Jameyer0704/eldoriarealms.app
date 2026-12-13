@@ -154,7 +154,6 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                 providers={providers}
                 returnPath={returnPath}
                 recordLegalOnSuccess={isSignup}
-                legalAccepted={agreedToLegal}
               />
               <p className="relative text-center text-xs text-muted-foreground my-4">
                 <span className="bg-[oklch(0.11_0.012_55)] px-2 relative z-10">or continue with email</span>
@@ -173,7 +172,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Thalia the Bold"
                   autoComplete="name"
-                  className="h-11 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                  className="h-11 text-base bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
                 />
               </div>
             )}
@@ -187,7 +186,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isSignup ? "you@example.com" : "you@example.com"}
                 autoComplete={isSignup ? "email" : "username"}
-                className="h-11 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                className="h-11 text-base bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
               />
             </div>
             <div className="space-y-1.5">
@@ -202,7 +201,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isSignup ? "At least 8 characters" : "Your password"}
                   autoComplete={isSignup ? "new-password" : "current-password"}
-                  className="h-11 pr-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                  className="h-11 text-base pr-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
                 />
                 <button
                   type="button"

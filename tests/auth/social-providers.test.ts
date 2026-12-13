@@ -130,6 +130,24 @@ describe("affiliate attribution on user create", () => {
   })
 })
 
+describe("SocialSignInButtons signup OAuth", () => {
+  it("never gates social buttons on the email checkbox and always passes legal=1 on signup", () => {
+    const src = fs.readFileSync(
+      path.join(process.cwd(), "components/auth/social-sign-in-buttons.tsx"),
+      "utf8",
+    )
+    expect(src).not.toMatch(/disabledByLegal/)
+    expect(src).not.toMatch(/legalAccepted/)
+    expect(src).toMatch(/recordLegal:\s*recordLegalOnSuccess/)
+    expect(src).toMatch(/By continuing, you agree to the/)
+    expect(src).toMatch(/href="\/terms"/)
+    expect(src).toMatch(/href="\/privacy"/)
+    expect(buildSocialAuthCallbackURL("/pricing", { recordLegal: true })).toBe(
+      "/auth/continue?next=%2Fpricing&legal=1",
+    )
+  })
+})
+
 describe("auth UI copy lint", () => {
   it("keeps mature-age wording off login/signup surfaces", () => {
     const root = process.cwd()
