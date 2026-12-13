@@ -1,7 +1,7 @@
 import { generateText } from "ai"
 import { z } from "zod"
 import { resolveUtilityRoute, textProviderOptions } from "@/lib/ai/provider"
-import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
+import { loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
 import { buildContentGuidelines } from "@/lib/ai/content-mode"
 import {
   extractOpenerLine,
@@ -132,7 +132,7 @@ async function runMemoryModel(
         status: "ok",
       },
     }
-  } catch (err) {
+  } catch (_err) {
     return {
       text: "",
       attempt: {
