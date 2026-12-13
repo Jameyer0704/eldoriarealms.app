@@ -97,6 +97,8 @@ export interface StoryMemory {
   places: string[]
   scene: StoryMemoryScene
   hook?: CampaignHook
+  /** Allowlisted id from STARTER_SCENARIOS. Absent on Hollow Crown campaigns. */
+  starterScenarioId?: string
   recentOpeners: string[]
   promises?: StoryPromise[]
   secrets?: string[]
@@ -308,9 +310,13 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const journal = parseJournal(o.journal)
   const partyGate = parsePartyGate((o as { partyGate?: unknown }).partyGate)
   const lastTurn = sanitizeTurnSnapshot((o as { lastTurn?: unknown }).lastTurn)
+  const starterRaw = (o as { starterScenarioId?: unknown }).starterScenarioId
+  const starterScenarioId =
+    typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
+  const { starterScenarioId: _omitStarter, ...oRest } = o as StoryMemory & { starterScenarioId?: string }
   return {
     ...empty,
-    ...o,
+    ...oRest,
     lastTurn,
     quests: Array.isArray(o.quests) && o.quests.length > 0 ? o.quests : empty.quests,
     companions,
@@ -329,6 +335,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
       ...(rescuesUsed !== undefined ? { rescuesUsed } : {}),
     },
     ...(partyGate.kickedUserIds.length > 0 ? { partyGate } : {}),
+    ...(starterScenarioId ? { starterScenarioId } : {}),
   }
 }
 

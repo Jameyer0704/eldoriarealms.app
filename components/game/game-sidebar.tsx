@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Map, BookOpen, Dice6, Package, ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
+import { InventoryPanel, PartyPanel } from "@/components/hud"
+import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
@@ -93,11 +94,15 @@ export function GameSidebar({
 
           <ScrollArea className="flex-1 min-h-0">
             <div className="p-3 space-y-3">
-              <CharacterPanel
+              <CharacterSheet
                 player={currentPlayer}
+                inventory={inventory}
                 effectiveArmorClass={effectiveAC}
                 sessionId={sessionId}
                 onAppearanceSaved={onAppearanceSaved}
+                onToggleEquip={onToggleEquip}
+                onUseItem={onUseItem}
+                onDropItem={onDropItem}
               />
               <JournalPanel memory={storyMemory} />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
@@ -140,6 +145,7 @@ export function GameSidebar({
               )}
               <InventoryPanel
                 items={inventory}
+                gold={currentPlayer.gold}
                 onToggleEquip={onToggleEquip}
                 onUseItem={onUseItem}
                 onDropItem={onDropItem}

@@ -80,7 +80,14 @@ import {
   isStoryInitLockMessage,
 } from "@/lib/game/story-init-lock"
 import { logDmTtft } from "@/lib/ai/ttft"
-import { OPENING_DM_WORD_CAP, OPENING_FALLBACK_NARRATION } from "@/lib/game/opening-prologue"
+import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
+import {
+  applyStarterScenario,
+  openingFallbackFor,
+  openingSceneLine,
+  sanitizeStarterScenarioId,
+  starterScenarioById,
+} from "@/lib/game/starter-scenarios"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -559,7 +566,10 @@ async function callDungeonMasterAI(
       dexMod,
       playerDying: player.is_dying,
     },
-    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${OPENING_DM_WORD_CAP}` : ""}`,
+    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${((): string => {
+      const openingScenario = starterScenarioById(sanitizeStarterScenarioId(storyMemory.starterScenarioId))
+      return openingScenario ? openingScenario.openingGuidance : OPENING_DM_WORD_CAP
+    })()}` : ""}`,
   })
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
   const chatHistory = buildDmChatHistory(recentEvents, action, isOpeningBeat ? 0 : 8)
@@ -1461,7 +1471,8 @@ export async function prepareGameStoryOpening(
     .where(eq(gameSessions.id, session_id))
     .limit(1)
   const previous = storyMemoryFromDb(existingMemoryRow?.story_memory, seedMemory)
-  const withHook: StoryMemory = {
+  const scenario = starterScenarioById(sanitizeStarterScenarioId(previous.starterScenarioId))
+  const base: StoryMemory = {
     ...seedMemory,
     journal: previous.journal,
     player: {
@@ -1469,16 +1480,30 @@ export async function prepareGameStoryOpening(
       difficulty: previous.player.difficulty ?? seedMemory.player.difficulty,
       rescuesUsed: previous.player.rescuesUsed ?? seedMemory.player.rescuesUsed,
     },
-    hook: {
-      threat: ELDORIA_CENTRAL_MYSTERY.hook,
-      patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
-      secret: "Someone in Rivervale is trading names to the Hollow Crown",
-    },
+    ...(previous.partyGate && previous.partyGate.kickedUserIds.length > 0 ? { partyGate: previous.partyGate } : {}),
+    ...(scenario ? { starterScenarioId: scenario.id } : {}),
   }
+  const withHook: StoryMemory = scenario
+    ? applyStarterScenario(base, scenario)
+    : {
+        ...base,
+        hook: {
+          threat: ELDORIA_CENTRAL_MYSTERY.hook,
+          patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
+          secret: "Someone in Rivervale is trading names to the Hollow Crown",
+        },
+      }
   await db
     .update(gameSessions)
     .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
     .where(eq(gameSessions.id, session_id))
+
+  if (scenario) {
+    await db
+      .update(players)
+      .set({ location: scenario.location, updated_at: new Date() })
+      .where(eq(players.session_id, session_id))
+  }
 
   return { heroName: firstPlayer.character_name, hasOpening: false }
 }
@@ -1757,6 +1782,16 @@ async function ensureGameStoryInitialized(
   }
 
   const [sessionRow] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  const openingMemory = storyMemoryFromDb(
+    sessionRow?.story_memory,
+    createEmptyStoryMemory({
+      pronouns: "she/her",
+      loveInterest: "anyone",
+    }),
+  )
+  const openingScenario = starterScenarioById(sanitizeStarterScenarioId(openingMemory.starterScenarioId))
+  const sceneLine = openingSceneLine(openingScenario)
+  const fallbackNarration = openingFallbackFor(openingScenario)
   const actorAdult = await isAdultAccount()
   const everySeatAdult = (
     await Promise.all(
@@ -1792,7 +1827,7 @@ async function ensureGameStoryInitialized(
 
   const openingAction = `BEGIN THE ADVENTURE — opening chapter of a romantasy novel. I am ${playerIntro}.
 
-Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollow Crown mystery). Introduce at least one recurring NPC from the cast with a distinct voice.${loveHint} ${
+${sceneLine}${loveHint} ${
     mature
       ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
@@ -1818,7 +1853,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     })
     openingTier = openingQuota.tier
     if (!openingQuota.allowed) {
-      narration = OPENING_FALLBACK_NARRATION
+      narration = fallbackNarration
       const when = openingQuota.window === "day" ? "tomorrow" : "next month"
       const recoveredOpening = recoverDmOutput(narration)
       await addGameEvent(
@@ -1836,7 +1871,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
     if (openingQuota.creditSpend > 0) {
       const paid = await spendCredits(openingUserId, openingQuota.creditSpend)
       if (!paid) {
-        narration = OPENING_FALLBACK_NARRATION
+        narration = fallbackNarration
         const recoveredOpening = recoverDmOutput(narration)
         await addGameEvent(
           session_id,
@@ -1851,7 +1886,7 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
       inFlightFollowUp: false,
     })
     if (!openingBreaker.allowed) {
-      narration = OPENING_FALLBACK_NARRATION
+      narration = fallbackNarration
       const recoveredOpening = recoverDmOutput(narration)
       await addGameEvent(
         session_id,
@@ -1918,17 +1953,17 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
         playerId: firstPlayer.id,
         err: String(err),
       })
-      narration = OPENING_FALLBACK_NARRATION
+      narration = fallbackNarration
     }
   } else {
-    narration = OPENING_FALLBACK_NARRATION
+    narration = fallbackNarration
     aiUnconfigured = true
   }
 
   // Strip any mechanical tags from the opening narration before display
   let recoveredOpening = recoverDmOutput(narration)
     if (isBlankDmCompletion(recoveredOpening.narration)) {
-      recoveredOpening = recoverDmOutput(OPENING_FALLBACK_NARRATION)
+      recoveredOpening = recoverDmOutput(fallbackNarration)
     }
     if (isBlankDmCompletion(recoveredOpening.narration)) {
       throw new Error(STORY_INIT_FAILED)

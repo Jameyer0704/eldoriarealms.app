@@ -94,6 +94,9 @@ describe("launch copy", () => {
     "app/play/solo-rpg/page.tsx",
     "components/marketing/public-shell.tsx",
     "components/marketing/world-index.tsx",
+    "lib/game/starter-scenarios.ts",
+    "components/game/scenario-gallery.tsx",
+    "components/billing/turn-upgrade-sheet.tsx",
     "components/marketing/lore-article.tsx",
     "components/marketing/play-landing.tsx",
     "lib/world/lore-pages.ts",
@@ -114,6 +117,21 @@ describe("launch copy", () => {
     "lib/growth/player-referral-math.ts",
     "app/cookies/page.tsx",
   ]
+
+  it("keeps starter scenarios and the upgrade sheet free of mature wording", () => {
+    const files = [
+      "lib/game/starter-scenarios.ts",
+      "components/game/scenario-gallery.tsx",
+      "components/billing/turn-upgrade-sheet.tsx",
+      "components/hud/character-sheet.tsx",
+      "lib/game/story-export.ts",
+      "components/marketing/world-index.tsx",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+  })
 
   it("never mentions mature mode on the homepage, SEO files, or affiliate surfaces", () => {
     for (const rel of PUBLIC_MARKETING_SURFACES) {

@@ -13,6 +13,11 @@ import {
   type MatureCraft,
 } from "@/lib/ai/content-mode"
 import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import {
+  applyStarterScenario,
+  sanitizeStarterScenarioId,
+  starterScenarioById,
+} from "@/lib/game/starter-scenarios"
 import { parseDifficultyMode, type DifficultyMode } from "@/lib/game/difficulty"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
@@ -34,6 +39,7 @@ const createGameWithEmptyPlayerSchema = z.object({
   isSinglePlayer: z.boolean().default(false),
   matureMode: z.boolean().default(false),
   difficulty: z.enum(["story", "standard", "hard"]).optional(),
+  scenarioId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
 })
 
 const joinSessionSchema = z.object({
@@ -96,8 +102,15 @@ export async function createGameWithEmptyPlayer(
   isSinglePlayer = false,
   matureMode = false,
   difficulty?: DifficultyMode,
+  scenarioId?: string,
 ): Promise<GameSession> {
-  const input = createGameWithEmptyPlayerSchema.parse({ sessionName, isSinglePlayer, matureMode, difficulty })
+  const input = createGameWithEmptyPlayerSchema.parse({
+    sessionName,
+    isSinglePlayer,
+    matureMode,
+    difficulty,
+    scenarioId,
+  })
   const userId = await getUserId()
   if (input.matureMode) await assertMatureAllowed()
   await assertCanCreateAdventure(userId)
@@ -106,6 +119,10 @@ export async function createGameWithEmptyPlayer(
   const mode = parseDifficultyMode(input.difficulty)
   const seedMemory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
   seedMemory.player.difficulty = mode
+  const scenario = starterScenarioById(sanitizeStarterScenarioId(input.scenarioId))
+  const memory = scenario
+    ? applyStarterScenario({ ...seedMemory, starterScenarioId: scenario.id }, scenario)
+    : seedMemory
 
   // Session + empty player are one atomic unit: a half-created game (session
   // without the owner's player row) renders as a broken /join redirect.
@@ -118,7 +135,7 @@ export async function createGameWithEmptyPlayer(
       status: input.isSinglePlayer ? "playing" : "waiting",
       max_players: input.isSinglePlayer ? 1 : 4,
       content_mode: input.matureMode ? "mature" : "standard",
-      story_memory: seedMemory as unknown as Record<string, unknown>,
+      story_memory: memory as unknown as Record<string, unknown>,
     }).returning()
 
     // 2. Insert an empty player row (character fields left null) so that:
@@ -127,6 +144,7 @@ export async function createGameWithEmptyPlayer(
     await tx.insert(players).values({
       user_id: userId,
       session_id: sessionId,
+      ...(scenario ? { location: scenario.location } : {}),
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })

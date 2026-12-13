@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -41,6 +41,8 @@ import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
+import { ScenarioGallery } from "@/components/game/scenario-gallery"
+import { starterScenarioById } from "@/lib/game/starter-scenarios"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -51,6 +53,7 @@ interface GameLobbyProps {
 
 export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const gameSettings = useGameSettingsSafe()
   const [difficulty, setDifficulty] = useState<DifficultyMode>(() => gameSettings.difficulty)
 
@@ -81,10 +84,16 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null)
 
   useEffect(() => {
     trackFunnel("landing")
   }, [])
+
+  useEffect(() => {
+    const fromUrl = starterScenarioById(searchParams.get("scenario"))
+    if (fromUrl) setSelectedScenarioId(fromUrl.id)
+  }, [searchParams])
 
   const persistPlayerName = () => {
     if (playerName.trim()) {
@@ -92,20 +101,34 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
     }
   }
 
-  const handleSinglePlayer = async () => {
-    if (!playerName.trim()) return
+  const startSolo = async (scenarioId?: string) => {
+    if (!playerName.trim()) {
+      document.getElementById("lobby-player-name")?.focus()
+      return
+    }
+    const scenario = scenarioId ? starterScenarioById(scenarioId) : undefined
     persistPlayerName()
+    if (scenario) sessionStorage.setItem("eldoria-archetype-hint", scenario.archetypeId)
     setIsCreating(true)
     try {
-      // Creates session + empty player row; game page will show CharacterCreator
       gameSettings.setDifficulty(difficulty)
-      const session = await createGameWithEmptyPlayer("Solo Adventure", true, false, difficulty)
+      const session = await createGameWithEmptyPlayer(
+        scenario?.title ?? "Solo Adventure",
+        true,
+        false,
+        difficulty,
+        scenario?.id,
+      )
       router.push(`/game/${session.id}`)
     } catch (error) {
       const message = error instanceof Error ? error.message : ""
       toast.error(message || "Couldn't start the adventure. Check that the database is running.")
       setIsCreating(false)
     }
+  }
+
+  const handleSinglePlayer = async () => {
+    await startSolo(selectedScenarioId ?? undefined)
   }
 
   const handleCreateGame = async () => {
@@ -349,6 +372,14 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
             autoComplete="name"
           />
         </div>
+
+        <ScenarioGallery
+          selectedId={selectedScenarioId}
+          onSelect={setSelectedScenarioId}
+          onPlay={(id) => void startSolo(id)}
+          disabled={isCreating}
+          onClearSelection={() => setSelectedScenarioId(null)}
+        />
 
         <Card className="story-glass-panel border-0 reveal reveal-5 shadow-none max-w-full">
           <CardContent className="p-5 space-y-4">

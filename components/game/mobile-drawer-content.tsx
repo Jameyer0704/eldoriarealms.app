@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Map, BookOpen, Dice6, Package, User, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
+import { InventoryPanel, PartyPanel } from "@/components/hud"
+import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
@@ -26,6 +27,8 @@ export interface MobileDrawerContentProps {
   bondDeltas?: AffectionDelta[]
   onAppearanceSaved?: () => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
+  onUseItem?: (itemId: string) => void
+  onDropItem?: (itemId: string) => void
   isHost?: boolean
   currentTurnPlayerId?: string | null
 }
@@ -50,6 +53,8 @@ export function MobileDrawerContent({
   bondDeltas,
   onAppearanceSaved,
   onToggleEquip,
+  onUseItem,
+  onDropItem,
   isHost = false,
   currentTurnPlayerId = null,
 }: MobileDrawerContentProps) {
@@ -80,17 +85,27 @@ export function MobileDrawerContent({
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <TabsContent value="character" className="m-0 p-3 space-y-3">
-          <CharacterPanel
+          <CharacterSheet
             player={currentPlayer}
+            inventory={inventory}
             effectiveArmorClass={effectiveAC}
             sessionId={sessionId}
             onAppearanceSaved={onAppearanceSaved}
+            onToggleEquip={onToggleEquip}
+            onUseItem={onUseItem}
+            onDropItem={onDropItem}
           />
           <JournalPanel memory={storyMemory} />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">
-          <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
+          <InventoryPanel
+            items={inventory}
+            gold={currentPlayer.gold}
+            onToggleEquip={onToggleEquip}
+            onUseItem={onUseItem}
+            onDropItem={onDropItem}
+          />
         </TabsContent>
         <TabsContent value="party" className="m-0 p-3">
           {allPlayers.length > 1 && (

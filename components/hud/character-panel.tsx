@@ -154,8 +154,9 @@ function CollapsibleSection({
   return (
     <div className="rounded-lg border border-border/60 bg-muted/20 overflow-hidden">
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-left hover:bg-muted/40 transition-colors"
+        className="w-full min-h-11 flex items-center justify-between px-3 py-2 text-xs font-semibold text-left hover:bg-muted/40 transition-colors"
       >
         <span className="text-muted-foreground uppercase tracking-wide">{title}</span>
         {open ? (

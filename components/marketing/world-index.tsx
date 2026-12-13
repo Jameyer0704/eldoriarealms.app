@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { LorePage } from "@/lib/world/lore-pages"
+import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
 
 function Section({
   title,
@@ -41,6 +42,22 @@ export function WorldIndex({ pages }: { pages: LorePage[] }) {
         Seven realms, five factions, and ten companions share one mystery: the Hollow Crown. Read a
         page, then play the story free in your browser.
       </p>
+      <section className="space-y-3">
+        <h2 className="font-display text-lg text-gilt">Play a scenario</h2>
+        <ul className="space-y-2">
+          {STARTER_SCENARIOS.map((scenario) => (
+            <li key={scenario.id}>
+              <Link
+                href={`/?scenario=${scenario.id}`}
+                className="flex flex-col min-h-11 py-2 gap-0.5 hover:text-primary transition-colors"
+              >
+                <span className="font-medium">{scenario.title}</span>
+                <span className="text-sm text-muted-foreground">{scenario.tagline}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       {mystery && (
         <section>
           <Link

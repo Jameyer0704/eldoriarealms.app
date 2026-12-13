@@ -87,11 +87,9 @@ import {
   PARTY_MUTED_MESSAGE,
   JOIN_AGE_GATE_MESSAGE,
 } from "@/lib/game/party-gate"
-import {
-  InGameUpgradeModal,
-  type UpgradePackCard,
-  type UpgradePlanCard,
-} from "@/components/game/in-game-upgrade-modal"
+import type { UpgradePackCard, UpgradePlanCard } from "@/components/game/in-game-upgrade-modal"
+import { TurnUpgradeSheet } from "@/components/billing/turn-upgrade-sheet"
+import { shouldOfferTurnRefill, turnsRemaining } from "@/lib/billing/turn-remaining"
 
 // Game board sub-components (presentational; this container owns all state)
 import {
@@ -146,6 +144,7 @@ export function GameBoard({
     pack: UpgradePackCard
   } | null>(null)
   const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
+  const turnSheetStorageFailed = useRef(false)
   const [isInitializing, setIsInitializing] = useState(true)
   const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
@@ -530,6 +529,35 @@ export function GameBoard({
       })
       .catch(() => {})
   }, [refreshQuota])
+
+  const remainingTurns = useMemo(() => {
+    if (!quotaView) return null
+    return turnsRemaining({
+      used: quotaView.used,
+      limit: quotaView.limit,
+      credits: quotaView.credits,
+    })
+  }, [quotaView])
+
+  useEffect(() => {
+    if (!quotaView || quotaView.payer === "host") return
+    const remaining = turnsRemaining({
+      used: quotaView.used,
+      limit: quotaView.limit,
+      credits: quotaView.credits,
+    })
+    if (!shouldOfferTurnRefill(remaining)) return
+    if (turnSheetStorageFailed.current) return
+    const bucket = remaining === 0 ? "0" : "low"
+    const key = `eld-turn-sheet:${initialSession.id}:${bucket}`
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, "1")
+    } catch {
+      turnSheetStorageFailed.current = true
+    }
+    setUpgradeOpen(true)
+  }, [quotaView, initialSession.id])
 
   const applyTurnError = (err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
@@ -1279,6 +1307,8 @@ export function GameBoard({
             bondDeltas={bondDeltas}
             onAppearanceSaved={() => void loadGameData()}
             onToggleEquip={handleToggleEquip}
+            onUseItem={handleUseItem}
+            onDropItem={handleDropItem}
             isHost={initialSession.owner_user_id === currentPlayer.user_id}
             currentTurnPlayerId={currentTurnPlayerId}
           />
@@ -1335,7 +1365,7 @@ export function GameBoard({
       </Sheet>
 
       {billingOffers && quotaView && (
-        <InGameUpgradeModal
+        <TurnUpgradeSheet
           open={upgradeOpen}
           onOpenChange={setUpgradeOpen}
           returnUrl={typeof window !== "undefined" ? window.location.href : `/game/${initialSession.id}`}
@@ -1343,11 +1373,8 @@ export function GameBoard({
           pack={billingOffers.pack}
           baselineTier={quotaView.tier}
           baselineCredits={quotaView.credits}
-          exhaustedCopy={
-            quotaView.window === "day"
-              ? "Your free turns for today are spent — the ink is dry until midnight UTC unless you add a little torchlight."
-              : "This month's turns are spent — your story is safe on the shelf. Add a pack or choose a plan to turn the page."
-          }
+          remaining={remainingTurns}
+          window={quotaView.window}
           onFulfillment={() => {
             void refreshQuota()
             const pending = pendingTurnRef.current
