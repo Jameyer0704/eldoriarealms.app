@@ -1,6 +1,7 @@
 import Link from "next/link"
 import type { LorePage } from "@/lib/world/lore-pages"
 import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
+import { WORLD_REALMS } from "@/lib/seo/world-realms"
 
 function Section({
   title,
@@ -42,6 +43,23 @@ export function WorldIndex({ pages }: { pages: LorePage[] }) {
         Seven realms, five factions, and ten companions share one mystery: the Hollow Crown. Read a
         page, then play the story free in your browser.
       </p>
+      <section className="space-y-3">
+        <h2 className="font-display text-lg text-gilt">Chronicles</h2>
+        <p className="break-words">Six starter tales have a longer chronicle.</p>
+        <ul className="space-y-2">
+          {WORLD_REALMS.map((realm) => (
+            <li key={realm.slug}>
+              <Link
+                href={`/world/${realm.slug}`}
+                className="flex min-h-11 min-w-0 flex-col gap-0.5 py-2 hover:text-primary transition-colors"
+              >
+                <span className="font-medium break-words">{realm.title}</span>
+                <span className="text-sm text-muted-foreground break-words">{realm.summary}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="space-y-3">
         <h2 className="font-display text-lg text-gilt">Play a scenario</h2>
         <ul className="space-y-2">

@@ -53,7 +53,7 @@ describe("approach hints", () => {
     expect(engine).toMatch(/approachPromptLine/)
     expect(engine).toMatch(/\`\*\*\$\{player\.character_name\}:\*\* \$\{a\}\`/)
     const route = read("app/api/dm/stream/route.ts")
-    expect(route).toMatch(/approach:\s*typeof body\.approach/)
+    expect(route).toMatch(/approach:\s*body\.approach/)
     const rollCall = route.match(/await resolvePendingRoll\([^)]+\)/)?.[0] ?? ""
     expect(rollCall).not.toMatch(/approach/)
     const actionCall = route.match(/await sendPlayerAction\([\s\S]*?\)\n/)?.[0] ?? ""

@@ -10,6 +10,7 @@ import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { MilestoneStatus } from "@/lib/game/milestones"
+import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 
@@ -28,6 +29,7 @@ export interface GameSidebarProps {
   onSelectPanel: (panel: RightPanel) => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
   storyMemory: StoryMemory | null
+  recap: ChapterRecap
   sessionId: string
   milestones: MilestoneStatus[]
   bondDeltas?: AffectionDelta[]
@@ -63,6 +65,7 @@ export function GameSidebar({
   onSelectPanel,
   onToggleEquip,
   storyMemory,
+  recap,
   sessionId,
   milestones,
   bondDeltas,
@@ -111,7 +114,12 @@ export function GameSidebar({
                 onUseItem={onUseItem}
                 onDropItem={onDropItem}
               />
-              <JournalPanel memory={storyMemory} sessionId={sessionId} onBookmarksChange={onBookmarksChange} />
+              <JournalPanel
+                memory={storyMemory}
+                recap={recap}
+                sessionId={sessionId}
+                onBookmarksChange={onBookmarksChange}
+              />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
 
               {/* Tool Buttons */}

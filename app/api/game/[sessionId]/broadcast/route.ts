@@ -3,21 +3,20 @@ import { players, gameEvents, gameSessions } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
-import { z } from "zod"
 import { logger } from "@/lib/logger"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { isKicked, isPlayerMuted, parsePartyGate } from "@/lib/game/party-gate"
+import {
+  BROADCAST_MAX_BYTES,
+  parseBroadcastFields,
+  readBoundedJson,
+} from "@/lib/security/request-body"
 
 // Clients may only broadcast non-authoritative player events. narration /
 // dice_roll / system / combat are written exclusively by the server engine —
 // allowing clients to post them would let a player forge a DM narration with a
 // favorable roll request and manipulate the server-authoritative dice
 // resolution (resolvePendingRoll reads the latest narration event).
-const broadcastSchema = z.object({
-  eventType: z.literal("player_action"),
-  eventData: z.record(z.unknown()).optional(),
-})
-
 /**
  * Broadcast a game event to all players in a session
  * Auth: Anonymous cookie-based
@@ -31,19 +30,23 @@ export async function POST(
 
   const { sessionId } = await params
 
+  // Oversized bodies return 413 Payload too large. Malformed JSON returns 400 Invalid request.
+  const parsed = await readBoundedJson(request, BROADCAST_MAX_BYTES)
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status })
+  }
+  const fields = parseBroadcastFields(parsed.value)
+  if (!fields.ok) {
+    return NextResponse.json({ error: fields.error }, { status: fields.status })
+  }
+
   try {
-    // Get user ID from anonymous auth
     const userId = await getUserId()
 
-    const body = await request.json()
-    const { eventType, eventData } = broadcastSchema.parse(body)
-
-    // Verify player has access to this session
-    const [player] = await db.select().from(players)
-      .where(and(
-        eq(players.session_id, sessionId),
-        eq(players.user_id, userId)
-      ))
+    const [player] = await db
+      .select()
+      .from(players)
+      .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId)))
 
     if (!player) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -66,13 +69,15 @@ export async function POST(
       return NextResponse.json({ error: "KICKED" }, { status: 403 })
     }
 
-    // Insert the event into game_events
-    const [event] = await db.insert(gameEvents).values({
-      session_id: sessionId,
-      player_id: player.id,
-      event_type: eventType,
-      message: JSON.stringify(eventData || {}),
-    }).returning()
+    const [event] = await db
+      .insert(gameEvents)
+      .values({
+        session_id: sessionId,
+        player_id: player.id,
+        event_type: fields.eventType,
+        message: JSON.stringify(fields.eventData || {}),
+      })
+      .returning()
 
     return NextResponse.json({
       success: true,
@@ -81,9 +86,6 @@ export async function POST(
     })
   } catch (error) {
     logger.error("broadcast_error", { sessionId, err: String(error) })
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to broadcast event" },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: "Failed to broadcast event" }, { status: 500 })
   }
 }

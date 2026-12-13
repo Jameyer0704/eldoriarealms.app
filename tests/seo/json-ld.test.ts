@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { audienceJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
+import { audienceJsonLd, creativeWorkJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
 
 describe("json-ld serialization", () => {
   it("escapes angle brackets so a script tag cannot close early", () => {
@@ -22,5 +22,18 @@ describe("json-ld serialization", () => {
       description: "A free cozy fantasy RPG in the browser.",
     })
     expect(game["@type"]).toEqual(["WebApplication", "VideoGame"])
+  })
+
+  it("builds a CreativeWork without a rating or an offer", () => {
+    const work = creativeWorkJsonLd({
+      origin: "https://eldoria.app/",
+      path: "/world/sunken-court",
+      name: "The Sunken Court",
+      description: "A tide-flooded palace.",
+    })
+    expect(work["@type"]).toBe("CreativeWork")
+    expect(work.url).toBe("https://eldoria.app/world/sunken-court")
+    expect(work.isPartOf).toEqual({ "@type": "WebSite", name: "Eldoria", url: "https://eldoria.app" })
+    expect(JSON.stringify(work)).not.toMatch(/aggregateRating|offers|mature|nsfw|21\+/i)
   })
 })
