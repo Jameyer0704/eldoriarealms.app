@@ -4,8 +4,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "Cookie Policy — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "Cookie Policy — Eldoria",
+  path: "/cookies",
+})
 
 export default function CookiesPage() {
   return (

@@ -4,13 +4,15 @@ import { useState, useEffect } from "react"
 import type { GameSession } from "@/lib/types"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { GameLobby } from "@/components/game-lobby"
+import type { LobbyRecap } from "@/app/actions/retention-actions"
 
 interface HomePageClientProps {
   initialSessions: GameSession[]
   legalStatus: LegalAcceptanceStatus
+  recap: LobbyRecap | null
 }
 
-export function HomePageClient({ initialSessions, legalStatus }: HomePageClientProps) {
+export function HomePageClient({ initialSessions, legalStatus, recap }: HomePageClientProps) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -30,5 +32,7 @@ export function HomePageClient({ initialSessions, legalStatus }: HomePageClientP
     )
   }
 
-  return <GameLobby initialSessions={initialSessions} legalStatus={legalStatus} />
+  return (
+    <GameLobby initialSessions={initialSessions} legalStatus={legalStatus} recap={recap} />
+  )
 }

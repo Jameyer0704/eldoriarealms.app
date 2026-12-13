@@ -4,8 +4,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "AI Disclosure — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "AI Disclosure — Eldoria",
+  path: "/ai-disclosure",
+})
 
 export default function AiDisclosurePage() {
   return (

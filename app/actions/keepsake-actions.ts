@@ -2,10 +2,12 @@
 
 import { db } from "@/lib/db/index"
 import { players, playerKeepsakes } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth"
-import { eq, and, desc } from "drizzle-orm"
+import { getAuthSession, getUserId } from "@/lib/auth"
+import { eq, and, desc, asc, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
-import { mediaAllowance } from "@/lib/billing/media-quota"
+import { getAffiliateByUserId } from "@/lib/affiliates/queries"
+import { siteOrigin } from "@/lib/affiliates/origin"
+import { keepsakeShareUrl, type KeepsakeShareTarget } from "@/lib/game/keepsake-card"
 
 export interface KeepsakeRow {
   id: string
@@ -26,6 +28,21 @@ async function ownedPlayer(session_id: string) {
   return player
 }
 
+export async function getKeepsakeShareTarget(): Promise<KeepsakeShareTarget> {
+  const session = await getAuthSession()
+  const userId = session?.user?.id ?? null
+  const origin = await siteOrigin()
+  if (!userId) {
+    return keepsakeShareUrl({ origin, affiliateCode: null, affiliateStatus: null })
+  }
+  const row = await getAffiliateByUserId(userId)
+  return keepsakeShareUrl({
+    origin,
+    affiliateCode: row?.code ?? null,
+    affiliateStatus: row?.status ?? null,
+  })
+}
+
 export async function listKeepsakes(session_id: string): Promise<KeepsakeRow[]> {
   const player = await ownedPlayer(session_id)
   const rows = await db
@@ -43,21 +60,38 @@ export async function listKeepsakes(session_id: string): Promise<KeepsakeRow[]> 
   }))
 }
 
+const MAX_KEEPSAKES_PER_PLAYER = 30
+const MAX_IMAGE_URL_LEN = 500
+
 export async function captureKeepsake(
   session_id: string,
   input: { title: string; caption?: string; sceneKey?: string; imageUrl: string },
-): Promise<{ ok: true } | { ok: false; code: "QUOTA" | "ERROR"; message: string }> {
-  const userId = await getUserId()
-  const allowance = await mediaAllowance(userId, "image")
-  if (!allowance.allowed) {
-    return {
-      ok: false,
-      code: "QUOTA",
-      message: `You've used ${allowance.used}/${allowance.limit} scene captures this ${allowance.tier === "free" ? "day" : "month"}.`,
-    }
+): Promise<{ ok: true } | { ok: false; code: "ERROR"; message: string }> {
+  if (
+    input.imageUrl.length > MAX_IMAGE_URL_LEN ||
+    /\s/.test(input.imageUrl) ||
+    input.imageUrl.includes("data:")
+  ) {
+    return { ok: false, code: "ERROR", message: "Could not save keepsake" }
   }
   try {
     const player = await ownedPlayer(session_id)
+    const [countRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(playerKeepsakes)
+      .where(eq(playerKeepsakes.player_id, player.id))
+    const count = countRow?.count ?? 0
+    if (count >= MAX_KEEPSAKES_PER_PLAYER) {
+      const [oldest] = await db
+        .select({ id: playerKeepsakes.id })
+        .from(playerKeepsakes)
+        .where(eq(playerKeepsakes.player_id, player.id))
+        .orderBy(asc(playerKeepsakes.created_at))
+        .limit(1)
+      if (oldest) {
+        await db.delete(playerKeepsakes).where(eq(playerKeepsakes.id, oldest.id))
+      }
+    }
     await db.insert(playerKeepsakes).values({
       id: crypto.randomUUID(),
       session_id,

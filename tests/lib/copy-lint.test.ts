@@ -67,6 +67,35 @@ describe("launch copy", () => {
     }
   })
 
+  const PUBLIC_MARKETING_SURFACES = [
+    "app/page.tsx",
+    "app/layout.tsx",
+    "app/sitemap.ts",
+    "app/robots.ts",
+    "app/opengraph-image.tsx",
+    "lib/seo/public-routes.ts",
+    "components/home-page-client.tsx",
+    "components/game-lobby.tsx",
+    "components/content-warning.tsx",
+    "components/onboarding.tsx",
+    "components/marketing/lobby-pricing-teaser.tsx",
+    "components/game/coach-mark.tsx",
+    "components/game/streak-recap-card.tsx",
+    "components/game/share-keepsake-button.tsx",
+    "components/game/in-game-upgrade-modal.tsx",
+    "app/pricing/page.tsx",
+    "app/affiliate-terms/page.tsx",
+    "app/affiliates/page.tsx",
+    "components/affiliates/portal.tsx",
+  ]
+
+  it("never mentions mature mode on the homepage, SEO files, or affiliate surfaces", () => {
+    for (const rel of PUBLIC_MARKETING_SURFACES) {
+      if (!fs.existsSync(path.join(root, rel))) continue
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+  })
+
   it("keeps unrendered portrait age anchors", () => {
     const meta = { gender: "woman" } as CharacterMeta
     expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")

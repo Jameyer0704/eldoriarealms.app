@@ -32,14 +32,17 @@ import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
 import { SiteFooter } from "@/components/legal/site-footer"
 import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
+import type { LobbyRecap } from "@/app/actions/retention-actions"
+import { StreakRecapCard } from "@/components/game/streak-recap-card"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
   legalStatus: LegalAcceptanceStatus
+  recap: LobbyRecap | null
   onShowTutorial?: () => void
 }
 
-export function GameLobby({ initialSessions, legalStatus }: GameLobbyProps) {
+export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
   const [playerName, setPlayerName] = useState(() => {
@@ -292,6 +295,8 @@ export function GameLobby({ initialSessions, legalStatus }: GameLobbyProps) {
             </CardContent>
           </Card>
         )}
+
+        {recap ? <StreakRecapCard recap={recap} /> : null}
 
         <Onboarding onComplete={() => undefined} />
 

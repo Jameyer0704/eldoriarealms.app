@@ -1024,6 +1024,7 @@ export function GameBoard({
                   characterLook={characterLook}
                   currentPlayer={currentPlayer}
                   sceneLocation={currentLocation}
+                  sessionId={initialSession.id}
                   onChoiceSelect={(choice) => void handleSendAction(choice)}
                   onStreamingReveal={handleStreamingReveal}
                 />

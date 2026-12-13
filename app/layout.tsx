@@ -6,6 +6,7 @@ import { Cinzel, Crimson_Text } from "next/font/google"
 import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
+import { SEO_DESCRIPTION, siteOriginFromEnv } from "@/lib/seo/public-routes"
 
 const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel" })
 const crimsonText = Crimson_Text({
@@ -16,9 +17,21 @@ const crimsonText = Crimson_Text({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOriginFromEnv()),
   title: "Eldoria: Living Realms",
-  description:
-    "An original multiplayer AI fantasy RPG where heroes, quests, travel, combat, and consequences persist across sessions.",
+  description: SEO_DESCRIPTION,
+  openGraph: {
+    title: "Eldoria: Living Realms",
+    description: SEO_DESCRIPTION,
+    siteName: "Eldoria",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Eldoria: Living Realms",
+    description: SEO_DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/icon-light-32x32.png", media: "(prefers-color-scheme: light)" },

@@ -25,6 +25,10 @@ import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
+import { CaptureKeepsakeButton } from "@/components/game/capture-keepsake-button"
+import { ShareKeepsakeButton } from "@/components/game/share-keepsake-button"
+import { keepsakeQuote } from "@/lib/game/keepsake-card"
+import { sceneArtKeyFromLocation } from "@/lib/game/scene-location"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -36,6 +40,7 @@ interface NarrationPanelProps {
   characterLook?: string
   currentPlayer?: Player | null
   sceneLocation?: string | null
+  sessionId?: string
   onChoiceSelect?: (choice: string) => void
   onStreamingReveal?: (visible: string) => void
 }
@@ -96,6 +101,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     characterLook,
     currentPlayer,
     sceneLocation,
+    sessionId,
     onChoiceSelect,
     onStreamingReveal,
   }, ref) {
@@ -196,6 +202,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   characterLook={characterLook}
                   currentPlayer={currentPlayer}
                   sceneLocation={sceneLocation}
+                  sessionId={sessionId}
                   onChoiceSelect={onChoiceSelect}
                 />
               </div>
@@ -255,6 +262,7 @@ function EventMessage({
   characterLook,
   currentPlayer,
   sceneLocation,
+  sessionId,
   onChoiceSelect,
 }: {
   event: GameEvent
@@ -263,6 +271,7 @@ function EventMessage({
   characterLook?: string
   currentPlayer?: Player | null
   sceneLocation?: string | null
+  sessionId?: string
   onChoiceSelect?: (choice: string) => void
 }) {
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
@@ -437,6 +446,24 @@ function EventMessage({
 
           {isLatest && choices.length > 0 && onChoiceSelect && (
             <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
+          )}
+
+          {isLatest && isNarration && sessionId && keepsakeQuote(event.message) && (
+            <div className="flex flex-wrap gap-2 mt-4">
+              <ShareKeepsakeButton
+                quote={keepsakeQuote(event.message)}
+                chapterTitle={sceneLocation || "Eldoria"}
+                characterName={currentPlayer?.character_name ?? null}
+                title={currentPlayer?.character_name || "A moment in Eldoria"}
+              />
+              <CaptureKeepsakeButton
+                sessionId={sessionId}
+                title={(currentPlayer?.character_name || "A moment in Eldoria").slice(0, 120)}
+                caption={keepsakeQuote(event.message)}
+                sceneKey={sceneArtKeyFromLocation(sceneLocation)}
+                imageUrl={`/api/art/${encodeURIComponent(sceneArtKeyFromLocation(sceneLocation))}`}
+              />
+            </div>
           )}
         </div>
       )}

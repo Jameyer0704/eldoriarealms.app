@@ -4,8 +4,12 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import { publicPageMetadata } from "@/lib/seo/public-routes"
 
-export const metadata = { title: "Refund Policy — Eldoria" }
+export const metadata = publicPageMetadata({
+  title: "Refund Policy — Eldoria",
+  path: "/refunds",
+})
 
 export default function RefundsPage() {
   return (

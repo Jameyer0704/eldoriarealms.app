@@ -15,6 +15,7 @@ const COMPONENT_FILES = [
   "components/motion/art-ken-burns.tsx",
   "components/game/hero-portrait.tsx",
   "components/game/capture-keepsake-button.tsx",
+  "components/game/share-keepsake-button.tsx",
 ]
 
 const PROMPT_IN_UI = /\{imagePrompt\}|\{artPrompt\}|\{[^}]*\.prompt\}|alt=\{[^}]*(prompt|artPrompt)/
@@ -26,13 +27,6 @@ describe("art prompt overlay", () => {
     })
   }
 
-  it("share-keepsake-button is optional until Task 3", () => {
-    const rel = "components/game/share-keepsake-button.tsx"
-    const abs = path.join(root, rel)
-    if (!fs.existsSync(abs)) return
-    expect(read(rel), rel).not.toMatch(PROMPT_IN_UI)
-  })
-
   it("scene-image does not keep imagePrompt state", () => {
     const src = read("components/scene-image.tsx")
     expect(src).not.toContain("setImagePrompt")
@@ -42,6 +36,6 @@ describe("art prompt overlay", () => {
   it("generate-scene success JSON is imageUrl only", () => {
     const src = read("app/api/generate-scene/route.ts")
     expect(src).not.toContain("prompt: imagePrompt")
-    expect(src).not.toMatch(/interface ImageGenerationResponse\s*\{[^}]*prompt:\s*string/s)
+    expect(src).not.toMatch(/interface ImageGenerationResponse[\s\S]*prompt:\s*string/)
   })
 })
