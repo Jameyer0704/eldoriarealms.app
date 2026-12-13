@@ -5,14 +5,16 @@ import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { GameLobby } from "@/components/game-lobby"
 import type { LobbyRecap } from "@/app/actions/retention-actions"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
+import type { DailyChronicleView } from "@/lib/game/daily-chronicle"
 
 interface HomePageClientProps {
   initialCampaigns: CampaignLibraryCard[]
   legalStatus: LegalAcceptanceStatus
   recap: LobbyRecap | null
+  chronicle: DailyChronicleView
 }
 
-export function HomePageClient({ initialCampaigns, legalStatus, recap }: HomePageClientProps) {
+export function HomePageClient({ initialCampaigns, legalStatus, recap, chronicle }: HomePageClientProps) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -34,7 +36,12 @@ export function HomePageClient({ initialCampaigns, legalStatus, recap }: HomePag
 
   return (
     <Suspense fallback={null}>
-      <GameLobby initialCampaigns={initialCampaigns} legalStatus={legalStatus} recap={recap} />
+      <GameLobby
+        initialCampaigns={initialCampaigns}
+        legalStatus={legalStatus}
+        recap={recap}
+        chronicle={chronicle}
+      />
     </Suspense>
   )
 }

@@ -118,6 +118,7 @@ import { fictionLimitViolation, FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-
 import { bannedClicheHits } from "@/lib/game/repetition"
 import { nestTurnSnapshot, memoryWithoutTurnSnapshot } from "@/lib/game/turn-snapshot"
 import { replaceBookmarks } from "@/lib/game/story-bookmarks"
+import { applyFreshPacingNote, parsePacingNote } from "@/lib/game/pacing-note"
 import type { PlayerSheetSnapshot } from "@/lib/game/turn-snapshot"
 import {
   backgroundSkillBonuses,
@@ -413,14 +414,18 @@ async function captureTurnSnapshot(session_id: string, playerId: string): Promis
     .from(gameSessions)
     .where(eq(gameSessions.id, session_id))
     .limit(1)
-  const next = replaceBookmarks(
-    nestTurnSnapshot(memory, {
-      capturedAt: new Date().toISOString(),
-      priorEventId: latestEvent?.id ?? null,
-      memory,
-      player: sheet,
-    }),
-    storyMemoryFromDb(freshRow?.story_memory, fallback).bookmarks,
+  const freshMemory = storyMemoryFromDb(freshRow?.story_memory, fallback)
+  const next = applyFreshPacingNote(
+    replaceBookmarks(
+      nestTurnSnapshot(memory, {
+        capturedAt: new Date().toISOString(),
+        priorEventId: latestEvent?.id ?? null,
+        memory,
+        player: sheet,
+      }),
+      freshMemory.bookmarks,
+    ),
+    freshMemory.pacingNote,
   )
 
   await db
@@ -1514,6 +1519,7 @@ export async function prepareGameStoryOpening(
   const scenario = starterScenarioById(sanitizeStarterScenarioId(previous.starterScenarioId))
   const custom = scenario ? undefined : parseCustomWorld(previous.customWorld)
   const archivedAt = parseArchivedAt(previous.archivedAt)
+  const pacingNote = parsePacingNote(previous.pacingNote)
   const base: StoryMemory = {
     ...seedMemory,
     journal: previous.journal,
@@ -1525,6 +1531,7 @@ export async function prepareGameStoryOpening(
     ...(previous.partyGate && previous.partyGate.kickedUserIds.length > 0 ? { partyGate: previous.partyGate } : {}),
     ...(scenario ? { starterScenarioId: scenario.id } : {}),
     ...(archivedAt ? { archivedAt } : {}),
+    ...(pacingNote ? { pacingNote } : {}),
   }
   const withHook: StoryMemory = scenario
     ? applyStarterScenario(base, scenario)
@@ -1697,7 +1704,9 @@ async function persistStoryMemoryAfterTurn(
       .from(gameSessions)
       .where(eq(gameSessions.id, session_id))
       .limit(1)
-    updated = replaceBookmarks(updated, storyMemoryFromDb(freshRow?.story_memory, fallback).bookmarks)
+    const freshMemory = storyMemoryFromDb(freshRow?.story_memory, fallback)
+    updated = replaceBookmarks(updated, freshMemory.bookmarks)
+    updated = applyFreshPacingNote(updated, freshMemory.pacingNote)
     await db
       .update(gameSessions)
       .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })

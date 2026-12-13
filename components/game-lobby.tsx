@@ -34,15 +34,18 @@ import type { DifficultyMode } from "@/lib/game/difficulty"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
 import { ScenarioGallery } from "@/components/game/scenario-gallery"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
+import { DailyChronicleCard } from "@/components/game/daily-chronicle-card"
+import { chronicleSeed, type DailyChronicleView } from "@/lib/game/daily-chronicle"
 
 interface GameLobbyProps {
   initialCampaigns: CampaignLibraryCard[]
   legalStatus: LegalAcceptanceStatus
   recap: LobbyRecap | null
+  chronicle: DailyChronicleView
   onShowTutorial?: () => void
 }
 
-export function GameLobby({ initialCampaigns, legalStatus, recap }: GameLobbyProps) {
+export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: GameLobbyProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const gameSettings = useGameSettingsSafe()
@@ -86,6 +89,35 @@ export function GameLobby({ initialCampaigns, legalStatus, recap }: GameLobbyPro
   const persistPlayerName = () => {
     if (playerName.trim()) {
       localStorage.setItem("eldoria_player_name", playerName.trim())
+    }
+  }
+
+  const startChronicle = async (view: DailyChronicleView) => {
+    if (!playerName.trim()) {
+      document.getElementById("lobby-player-name")?.focus()
+      return
+    }
+    persistPlayerName()
+    setIsCreating(true)
+    try {
+      gameSettings.setDifficulty(difficulty)
+      const session = await createGameWithEmptyPlayer(
+        view.title,
+        true,
+        false,
+        difficulty,
+        undefined,
+        chronicleSeed(view),
+      )
+      router.push(`/game/${session.id}`)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ""
+      if (message === "FICTION_LIMIT") {
+        toast.error("That hook can't start a story. Try a different one.")
+      } else {
+        toast.error(message || "Couldn't start the adventure. Check that the database is running.")
+      }
+      setIsCreating(false)
     }
   }
 
@@ -246,6 +278,14 @@ export function GameLobby({ initialCampaigns, legalStatus, recap }: GameLobbyPro
             autoComplete="name"
           />
         </div>
+
+        <DailyChronicleCard
+          view={chronicle}
+          disabled={isCreating}
+          onPlay={(view) => {
+            void startChronicle(view)
+          }}
+        />
 
         <ScenarioGallery
           selectedId={selectedScenarioId}
