@@ -18,6 +18,8 @@ describe("realm article markup", () => {
     expect(article).toMatch(/Companions/)
     expect(article).toMatch(/min-h-11/)
     expect(article).toMatch(/break-words/)
+    expect(article).toMatch(/href="\/worlds"/)
+    expect(article).toMatch(/>\s*Worlds\s*<\/Link>/)
     expect(article).not.toMatch(/JSON\.stringify/)
     expect(article).not.toMatch(/<img|next\/image|CachedArtImage|dangerouslySetInnerHTML\{\{ __html: JSON/i)
     expect(article).not.toMatch(/mature|nsfw|21\+/i)

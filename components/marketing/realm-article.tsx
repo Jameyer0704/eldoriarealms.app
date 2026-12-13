@@ -13,7 +13,12 @@ export function RealmArticle({ realm, origin }: { realm: WorldRealm; origin: str
       name: realm.title,
       description: realm.summary,
     }),
-    breadcrumbJsonLd({ origin, slug: realm.slug, title: realm.title }),
+    breadcrumbJsonLd({
+      origin,
+      slug: realm.slug,
+      title: realm.title,
+      hub: { name: "Worlds", path: "/worlds" },
+    }),
   ]
   return (
     <article className="min-w-0 space-y-6 text-sm leading-relaxed text-muted-foreground">
@@ -24,6 +29,14 @@ export function RealmArticle({ realm, origin }: { realm: WorldRealm; origin: str
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(node) }}
         />
       ))}
+      <nav aria-label="Breadcrumb" className="min-w-0">
+        <Link
+          href="/worlds"
+          className="inline-flex min-h-11 items-center text-primary hover:underline break-words"
+        >
+          Worlds
+        </Link>
+      </nav>
       <p className="text-base text-foreground/90 break-words">{realm.summary}</p>
       <section className="space-y-3">
         <h2 className="font-display text-lg text-gilt break-words">History</h2>

@@ -131,6 +131,7 @@ import { applyFreshPlayerNotes } from "@/lib/game/player-notes"
 import { applyFreshTurnReactions, type TurnReactions } from "@/lib/game/turn-reactions"
 import { applyFreshDmLength, type DmLength } from "@/lib/game/dm-length"
 import { buildHeroCardData } from "@/lib/game/hero-card"
+import { QuickReferenceModal } from "@/components/hud/quick-reference-modal"
 import {
   COMPOSER_DRAFT_DEBOUNCE_MS,
   clearComposerDraft,
@@ -195,6 +196,7 @@ export function GameBoard({
   const [error, setError] = useState<string | null>(null)
   const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const [billingOffers, setBillingOffers] = useState<{
     plans: UpgradePlanCard[]
     pack: UpgradePackCard
@@ -1428,7 +1430,9 @@ export function GameBoard({
           onDmLengthChange={(dmLength: DmLength) => {
             setStoryMemory((prev) => (prev ? applyFreshDmLength(prev, dmLength) : prev))
           }}
+          onOpenGuide={() => setGuideOpen(true)}
         />
+        <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
 
         {!isInitializing && <FirstGameTutorialBanner />}
         {!isInitializing && (
@@ -1592,6 +1596,9 @@ export function GameBoard({
                     canReact={canReact}
                     turnReactions={storyMemory?.turnReactions}
                     onTurnReactionsChange={handleTurnReactionsChange}
+                    allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
+                    campaignTitle={initialSession.name || ""}
+                    worldName={heroCard.realmTitle}
                   />
                   <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
                 </>
@@ -1859,6 +1866,7 @@ export function GameBoard({
             onPinnedFactsChange={handlePinnedFactsChange}
             onPlayerNotesChange={handlePlayerNotesChange}
             searchRequest={storySearchRequest}
+            onOpenGuide={() => setGuideOpen(true)}
           />
         </DrawerContent>
       </Drawer>

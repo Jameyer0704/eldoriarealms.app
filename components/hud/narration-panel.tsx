@@ -36,7 +36,8 @@ import { StoryBookmarkButton } from "@/components/hud/story-bookmark-button"
 import { ReadAloudButton } from "@/components/hud/read-aloud-button"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 import { TurnReactionBar } from "@/components/hud/turn-reaction-bar"
-import type { TurnReactionKey, TurnReactions } from "@/lib/game/turn-reactions"
+import { StoryMomentShare } from "@/components/game/story-moment-share"
+import { TURN_REACTION_LABELS, type TurnReactionKey, type TurnReactions } from "@/lib/game/turn-reactions"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
 
 interface NarrationPanelProps {
@@ -58,6 +59,9 @@ interface NarrationPanelProps {
   canReact?: boolean
   turnReactions?: TurnReactions
   onTurnReactionsChange?: (reactions: TurnReactions | undefined) => void
+  allowStoryShare?: boolean
+  campaignTitle?: string
+  worldName?: string
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -125,6 +129,9 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     canReact = false,
     turnReactions,
     onTurnReactionsChange,
+    allowStoryShare = false,
+    campaignTitle = "",
+    worldName = "",
   }, ref) {
     const { prefs } = useReaderPreferences()
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
@@ -259,6 +266,12 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   canReact={canReact}
                   turnReactions={turnReactions}
                   onTurnReactionsChange={onTurnReactionsChange}
+                  allowStoryShare={allowStoryShare}
+                  campaignTitle={campaignTitle}
+                  worldName={worldName}
+                  narrationTurnNumber={events
+                    .slice(0, index + 1)
+                    .filter((row) => row.event_type === "narration").length}
                 />
               </div>
             )
@@ -332,6 +345,10 @@ function EventMessage({
   canReact = false,
   turnReactions,
   onTurnReactionsChange,
+  allowStoryShare = false,
+  campaignTitle = "",
+  worldName = "",
+  narrationTurnNumber = 0,
 }: {
   event: GameEvent
   isLatest: boolean
@@ -349,6 +366,10 @@ function EventMessage({
   canReact?: boolean
   turnReactions?: TurnReactions
   onTurnReactionsChange?: (reactions: TurnReactions | undefined) => void
+  allowStoryShare?: boolean
+  campaignTitle?: string
+  worldName?: string
+  narrationTurnNumber?: number
 }) {
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
   const heroLookLine =
@@ -535,8 +556,24 @@ function EventMessage({
             {formatNarration(displayMessage)}
           </div>
 
-          <div className="mt-3 min-w-0">
+          <div className="mt-3 flex min-w-0 flex-wrap gap-2">
             <ReadAloudButton text={displayMessage} turnId={event.id} />
+            {allowStoryShare ? (
+              <StoryMomentShare
+                input={{
+                  excerpt: displayMessage,
+                  campaignTitle,
+                  heroName: currentPlayer?.character_name ?? "",
+                  worldName,
+                  reactionLabel: (() => {
+                    const key = turnReactions?.[event.id] as TurnReactionKey | undefined
+                    return key ? TURN_REACTION_LABELS[key] : undefined
+                  })(),
+                  turnNumber: narrationTurnNumber > 0 ? narrationTurnNumber : undefined,
+                  isMatureSession: false,
+                }}
+              />
+            ) : null}
           </div>
 
           {canReact &&

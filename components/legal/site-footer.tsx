@@ -12,6 +12,7 @@ const FOOTER_LINKS = [
   { href: "/ai-disclosure", label: "AI Disclosure" },
   { href: "/affiliate-terms", label: "Affiliates" },
   { href: "/world", label: "World" },
+  { href: "/worlds", label: "Worlds" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
   { href: "/account", label: "Account" },
