@@ -239,6 +239,9 @@ export function GameBoard({
   )
 
   useEffect(() => {
+    // Events start empty and load during init. Seeding before that treats
+    // trophies the player already earned as fresh unlocks.
+    if (isInitializing) return
     if (seenMilestoneIds.current === null) {
       seenMilestoneIds.current = new Set(
         milestoneStatuses.filter((row) => row.unlocked).map((row) => row.id),
@@ -254,7 +257,7 @@ export function GameBoard({
       unlockSfx()
       playMilestoneSfx(prefs.sfxEnabled)
     }
-  }, [milestoneStatuses, prefs.sfxEnabled])
+  }, [isInitializing, milestoneStatuses, prefs.sfxEnabled])
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
