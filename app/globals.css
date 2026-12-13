@@ -576,8 +576,8 @@
 }
 
 @keyframes motion-ken-burns-keyframes {
-  0% { transform: scale(1.06) translate(0, 0); }
-  100% { transform: scale(1.12) translate(-1.2%, -0.8%); }
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1%, 0, 0); }
 }
 
 @keyframes motion-boss-intro-keyframes {
@@ -630,7 +630,7 @@
 
 .motion-ken-burns-inner {
   animation: motion-ken-burns-keyframes 24s ease-in-out infinite alternate;
-  transform-origin: center center;
+  transform-origin: center top;
   will-change: transform;
 }
 

@@ -37,7 +37,13 @@ export function HeroPortrait({
         className={cn("relative overflow-hidden rounded-full border border-primary/30 shrink-0", className)}
         style={{ width: size, height: size }}
       >
-        <Image src={meta.portraitUrl} alt={player.character_name ?? "Hero"} fill className="object-cover" unoptimized />
+        <Image
+          src={meta.portraitUrl}
+          alt={player.character_name ?? "Hero"}
+          fill
+          className="object-cover object-top"
+          unoptimized
+        />
       </div>
     )
   }
@@ -48,7 +54,13 @@ export function HeroPortrait({
         className={cn("relative overflow-hidden rounded-full border border-primary/30 shrink-0", className)}
         style={{ width: size, height: size }}
       >
-        <CachedArtImage assetKey={assetKey} alt={player.character_name ?? "Hero"} fill className="object-cover" />
+        <CachedArtImage
+          assetKey={assetKey}
+          alt={player.character_name ?? "Hero"}
+          fill
+          framing="face"
+          className="object-cover object-top"
+        />
       </div>
     )
   }

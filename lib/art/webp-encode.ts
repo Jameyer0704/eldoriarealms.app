@@ -14,8 +14,8 @@ async function loadSharp(): Promise<SharpConstructor | null> {
   }
 }
 
-/** Resize to max edge and encode WebP. Returns null if sharp is unavailable or fails. */
-export async function encodeArtWebp(bytes: Buffer): Promise<Buffer | null> {
+/** Resize to max edge and encode WebP at the given quality. Returns null if sharp is unavailable or fails. */
+export async function encodeArtWebpAtQuality(bytes: Buffer, quality: number): Promise<Buffer | null> {
   const sharp = await loadSharp()
   if (!sharp) return null
   try {
@@ -27,10 +27,15 @@ export async function encodeArtWebp(bytes: Buffer): Promise<Buffer | null> {
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp({ quality: ART_WEBP_QUALITY, effort: 4 })
+      .webp({ quality, effort: 4 })
       .toBuffer()
   } catch (err) {
-    logger.warn("art_webp_encode_failed", { err: String(err) })
+    logger.warn("art_webp_encode_failed", { err: String(err), quality })
     return null
   }
+}
+
+/** Resize to max edge and encode WebP. Returns null if sharp is unavailable or fails. */
+export async function encodeArtWebp(bytes: Buffer): Promise<Buffer | null> {
+  return encodeArtWebpAtQuality(bytes, ART_WEBP_QUALITY)
 }

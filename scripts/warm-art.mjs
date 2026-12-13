@@ -46,8 +46,14 @@ async function warm() {
       continue
     }
     try {
+      const headers = {}
+      const warmSecret = process.env.ART_WARM_SECRET?.trim()
+      if (warmSecret) {
+        headers["x-eldoria-art-warm"] = warmSecret
+      }
       const res = await fetch(`${base}/api/art/${encodeURIComponent(key)}`, {
         signal: AbortSignal.timeout(180_000),
+        headers,
       })
       const ct = res.headers.get("content-type") ?? ""
       if (res.ok && ct.startsWith("image/")) {
