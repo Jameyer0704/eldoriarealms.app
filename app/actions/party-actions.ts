@@ -73,61 +73,71 @@ export async function kickPlayer(
   sessionId: string,
   playerId: string,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const host = await requireHost(sessionId)
-  if (!host.ok) return host
-
-  const [target] = await db
-    .select()
-    .from(players)
-    .where(and(eq(players.id, playerId), eq(players.session_id, sessionId)))
-  if (!target) return { ok: false, code: "NOT_FOUND" }
-  if (target.user_id === host.userId) return { ok: false, code: "SELF" }
-
-  if (target.user_id) {
-    const base = await hostStoryMemory(sessionId, host.userId)
-    const nextMemory = {
-      ...base,
-      partyGate: rememberKick(base.partyGate ?? { kickedUserIds: [] }, target.user_id),
-    }
-    await db
-      .update(gameSessions)
-      .set({
-        story_memory: nextMemory as unknown as Record<string, unknown>,
-        updated_at: new Date(),
-      })
+  const userId = await getUserId()
+  const result = await db.transaction(async (tx) => {
+    const [session] = await tx
+      .select()
+      .from(gameSessions)
       .where(eq(gameSessions.id, sessionId))
-  }
+      .for("update")
+    if (!session) return { ok: false as const, code: "NOT_FOUND" }
+    if (session.owner_user_id !== userId) return { ok: false as const, code: "NOT_HOST" }
 
-  const ordered = await db
-    .select({ id: players.id })
-    .from(players)
-    .where(eq(players.session_id, sessionId))
-    .orderBy(players.created_at)
+    const [target] = await tx
+      .select()
+      .from(players)
+      .where(and(eq(players.id, playerId), eq(players.session_id, sessionId)))
+    if (!target) return { ok: false as const, code: "NOT_FOUND" }
+    if (target.user_id === userId) return { ok: false as const, code: "SELF" }
 
-  await db.delete(players).where(eq(players.id, target.id))
-
-  const remaining = ordered.filter((p) => p.id !== target.id)
-  if (remaining.length > 0) {
-    const idx = ordered.findIndex((p) => p.id === target.id)
-    const nextIdx = idx >= 0 ? (idx + 1) % ordered.length : 0
-    const nextId = remaining.find((p) => p.id === ordered[nextIdx]?.id)?.id ?? remaining[0]?.id
-    if (nextId) {
-      await db
+    if (target.user_id) {
+      const base = await hostStoryMemory(sessionId, userId)
+      const nextMemory = {
+        ...base,
+        partyGate: rememberKick(base.partyGate ?? { kickedUserIds: [] }, target.user_id),
+      }
+      await tx
         .update(gameSessions)
-        .set({ current_turn_player_id: nextId, updated_at: new Date() })
+        .set({
+          story_memory: nextMemory as unknown as Record<string, unknown>,
+          updated_at: new Date(),
+        })
         .where(eq(gameSessions.id, sessionId))
     }
-  }
 
-  await db.insert(gameEvents).values({
-    id: randomUUID(),
-    session_id: sessionId,
-    event_type: "system",
-    message: `${target.character_name || "A player"} left the party.`,
+    const ordered = await tx
+      .select({ id: players.id })
+      .from(players)
+      .where(eq(players.session_id, sessionId))
+      .orderBy(players.created_at)
+
+    await tx.delete(players).where(eq(players.id, target.id))
+
+    const remaining = ordered.filter((p) => p.id !== target.id)
+    if (remaining.length > 0) {
+      const idx = ordered.findIndex((p) => p.id === target.id)
+      const nextIdx = idx >= 0 ? (idx + 1) % ordered.length : 0
+      const nextId = remaining.find((p) => p.id === ordered[nextIdx]?.id)?.id ?? remaining[0]?.id
+      if (nextId) {
+        await tx
+          .update(gameSessions)
+          .set({ current_turn_player_id: nextId, updated_at: new Date() })
+          .where(eq(gameSessions.id, sessionId))
+      }
+    }
+
+    await tx.insert(gameEvents).values({
+      id: randomUUID(),
+      session_id: sessionId,
+      event_type: "system",
+      message: `${target.character_name || "A player"} left the party.`,
+    })
+
+    return { ok: true as const }
   })
 
-  revalidatePath(`/game/${sessionId}`)
-  return { ok: true }
+  if (result.ok) revalidatePath(`/game/${sessionId}`)
+  return result
 }
 
 export async function setPlayerMuted(

@@ -5,7 +5,13 @@ import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from 
 import { getUserId, requireAuth, isGuest, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
-import { isPlayerFacingCondition, isPlayerMuted, tableNarrationMode } from "@/lib/game/party-gate"
+import {
+  isKicked,
+  isPlayerFacingCondition,
+  isPlayerMuted,
+  parsePartyGate,
+  tableNarrationMode,
+} from "@/lib/game/party-gate"
 import { recoverDmOutput } from "@/lib/game/dm-output"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
 import {
@@ -638,6 +644,7 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       .limit(SUMMARY_BATCH * 2)
 
     const chunk = unfolded
+      .filter((e) => e.event_type !== "moderation_report")
       .map((e) => `[${e.event_type}]: ${e.message.slice(0, 600)}`)
       .join("\n")
       .slice(0, 12000)
@@ -751,6 +758,15 @@ async function processPlayerAction(
   // Task E: Session status guard — only allow actions while actively playing
   if (session.status !== "playing") {
     throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
+  }
+
+  const partyGate = parsePartyGate(
+    session.story_memory && typeof session.story_memory === "object"
+      ? (session.story_memory as { partyGate?: unknown }).partyGate
+      : null,
+  )
+  if (isKicked(partyGate, userId)) {
+    throw new Error("PARTY_KICKED")
   }
 
   const isDiceResult = opts.trustedDiceResult === true
@@ -1706,7 +1722,11 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
   let narration: string
   let aiUnconfigured = false
   const actorUserId = await getUserId()
-  const openingUserId = sessionRow?.owner_user_id ?? actorUserId
+  const openingUserId = billableUserId({
+    actorUserId,
+    ownerUserId: sessionRow?.owner_user_id ?? null,
+    seatedPlayers: sessionPlayers.length,
+  })
   const canCallAi = hasDmNarrationConfigured(mature)
   let openingTier: Tier = "free"
   if (canCallAi) {

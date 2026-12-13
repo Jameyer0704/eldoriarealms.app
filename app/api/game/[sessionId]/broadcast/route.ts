@@ -1,12 +1,12 @@
 import { db } from "@/lib/db/index"
-import { players, gameEvents } from "@/lib/db/schema"
+import { players, gameEvents, gameSessions } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { logger } from "@/lib/logger"
 import { rejectCrossOrigin } from "@/lib/security/origin"
-import { isPlayerMuted } from "@/lib/game/party-gate"
+import { isKicked, isPlayerMuted, parsePartyGate } from "@/lib/game/party-gate"
 
 // Clients may only broadcast non-authoritative player events. narration /
 // dice_roll / system / combat are written exclusively by the server engine —
@@ -51,6 +51,19 @@ export async function POST(
 
     if (isPlayerMuted(Array.isArray(player.conditions) ? player.conditions : [])) {
       return NextResponse.json({ error: "MUTED" }, { status: 403 })
+    }
+
+    const [session] = await db
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, sessionId))
+    const gate = parsePartyGate(
+      session?.story_memory && typeof session.story_memory === "object"
+        ? (session.story_memory as { partyGate?: unknown }).partyGate
+        : null,
+    )
+    if (isKicked(gate, userId)) {
+      return NextResponse.json({ error: "KICKED" }, { status: 403 })
     }
 
     // Insert the event into game_events

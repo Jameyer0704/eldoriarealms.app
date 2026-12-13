@@ -152,30 +152,43 @@ export async function setSessionContentMode(
   if (!session) return { ok: false, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
 
-  if (mature) {
-    const authSession = await getAuthSession()
-    if (!authSession?.user?.id) return { ok: false, code: MATURE_SIGN_IN_REQUIRED }
-    if (!(await isAdultAccount())) return { ok: false, code: MATURE_AGE_REQUIRED }
+  const result = await db.transaction(async (tx) => {
+    const [locked] = await tx
+      .select()
+      .from(gameSessions)
+      .where(eq(gameSessions.id, sessionId))
+      .for("update")
+    if (!locked) return { ok: false as const, code: "NOT_FOUND" }
+    if (locked.owner_user_id !== userId) return { ok: false as const, code: "NOT_HOST" }
 
-    const seats = await db
-      .select({ user_id: players.user_id })
-      .from(players)
-      .where(eq(players.session_id, sessionId))
-    const flags = await Promise.all(
-      seats.map((seat) => (seat.user_id ? isAdultUserId(seat.user_id) : Promise.resolve(false))),
-    )
-    if (!canEnableMature({ hostAdult: true, everySeatAdult: flags.every(Boolean) })) {
-      return { ok: false, code: "PARTY_AGE_INCOMPLETE" }
+    if (mature) {
+      const authSession = await getAuthSession()
+      if (!authSession?.user?.id) return { ok: false as const, code: MATURE_SIGN_IN_REQUIRED }
+      const hostAdult = await isAdultAccount()
+      if (!hostAdult) return { ok: false as const, code: MATURE_AGE_REQUIRED }
+
+      const seats = await tx
+        .select({ user_id: players.user_id })
+        .from(players)
+        .where(eq(players.session_id, sessionId))
+      const flags = await Promise.all(
+        seats.map((seat) => (seat.user_id ? isAdultUserId(seat.user_id) : Promise.resolve(false))),
+      )
+      if (!canEnableMature({ hostAdult, everySeatAdult: flags.every(Boolean) })) {
+        return { ok: false as const, code: "PARTY_AGE_INCOMPLETE" }
+      }
     }
-  }
 
-  await db
-    .update(gameSessions)
-    .set({ content_mode: mature ? "mature" : "standard", updated_at: new Date() })
-    .where(eq(gameSessions.id, sessionId))
+    await tx
+      .update(gameSessions)
+      .set({ content_mode: mature ? "mature" : "standard", updated_at: new Date() })
+      .where(eq(gameSessions.id, sessionId))
 
-  revalidatePath(`/game/${sessionId}`)
-  return { ok: true }
+    return { ok: true as const }
+  })
+
+  if (result.ok) revalidatePath(`/game/${sessionId}`)
+  return result
 }
 
 export async function setMatureCraft(
@@ -550,8 +563,11 @@ export async function joinGameSessionWithInvite(
         throw new Error("This invite link has reached its maximum uses")
       }
 
-      const [session] = await tx.select().from(gameSessions)
+      const [session] = await tx
+        .select()
+        .from(gameSessions)
         .where(eq(gameSessions.id, invite.session_id))
+        .for("update")
       if (!session) throw new Error("Game session not found")
 
       const sessionPlayers = await tx.select({ id: players.id }).from(players)
@@ -638,8 +654,6 @@ export async function joinGameSession(
     return existingPlayer
   }
 
-  await assertCanJoinSession(session, userId)
-
   // Calculate stats
   const playerStats = input.stats || { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }
   const conMod = Math.floor((playerStats.con - 10) / 2)
@@ -651,9 +665,22 @@ export async function joinGameSession(
   let player: Player
   try {
     player = await db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select()
+        .from(gameSessions)
+        .where(eq(gameSessions.id, input.session_id))
+        .for("update")
+      if (!locked) throw new Error("Game session not found")
+
       const sessionPlayers = await tx.select({ id: players.id }).from(players)
         .where(eq(players.session_id, input.session_id))
-      const cap = session.max_players || 4
+      const [alreadySeated] = await tx
+        .select()
+        .from(players)
+        .where(and(eq(players.session_id, input.session_id), eq(players.user_id, userId)))
+      if (alreadySeated) return alreadySeated
+      await assertCanJoinSession(locked, userId)
+      const cap = locked.max_players || 4
       if (sessionPlayers.length >= cap) {
         throw new Error(`This game is full (max ${cap} players)`)
       }
@@ -723,6 +750,13 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
   let player: Player
   try {
     player = await db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select()
+        .from(gameSessions)
+        .where(eq(gameSessions.id, sessionIdParsed))
+        .for("update")
+      if (!locked) throw new Error("Game session not found")
+
       const sessionPlayers = await tx.select().from(players)
         .where(eq(players.session_id, sessionIdParsed))
 
@@ -732,10 +766,10 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
         return existing
       }
 
-      await assertCanJoinSession(session, userId)
+      await assertCanJoinSession(locked, userId)
 
-      if (sessionPlayers.length >= (session.max_players || 4)) {
-        throw new Error("This game is full (max " + (session.max_players || 4) + " players)")
+      if (sessionPlayers.length >= (locked.max_players || 4)) {
+        throw new Error("This game is full (max " + (locked.max_players || 4) + " players)")
       }
 
       const [created] = await tx.insert(players).values({
