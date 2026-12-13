@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { getAuthSession } from "@/lib/auth"
 import { isAdmin } from "@/lib/admin"
 import { loadMarginDashboard } from "@/lib/billing/margin-query"
+import { loadDailySpendView } from "@/lib/billing/spend-breaker"
 import { MarginDashboardView } from "@/components/admin/margin-dashboard"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react"
@@ -36,7 +37,7 @@ export default async function AdminMarginsPage({
   const params = await searchParams
   const rawMonth = params.month ?? ""
   const yearMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth) ? rawMonth : defaultMonth()
-  const data = await loadMarginDashboard(yearMonth)
+  const [data, breaker] = await Promise.all([loadMarginDashboard(yearMonth), loadDailySpendView()])
 
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground overflow-x-hidden">
@@ -63,7 +64,7 @@ export default async function AdminMarginsPage({
           </div>
         </div>
         <h1 className="font-display text-3xl text-gilt text-center">Margins</h1>
-        <MarginDashboardView data={data} />
+        <MarginDashboardView data={data} breaker={breaker} />
       </div>
     </div>
   )

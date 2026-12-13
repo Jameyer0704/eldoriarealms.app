@@ -3,6 +3,7 @@ import {
   PUBLIC_SITEMAP_PATHS,
   ROBOTS_DISALLOW,
   SEO_DESCRIPTION,
+  allPublicSitemapPaths,
   publicPageMetadata,
   siteOriginFromEnv,
 } from "@/lib/seo/public-routes"
@@ -21,6 +22,9 @@ describe("public seo routes", () => {
       "/acceptable-use",
       "/ai-disclosure",
       "/affiliate-terms",
+      "/world",
+      "/play/fantasy-romance",
+      "/play/solo-rpg",
     ])
     expect(PUBLIC_SITEMAP_PATHS.join(" ")).not.toMatch(/\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\//)
   })
@@ -32,6 +36,17 @@ describe("public seo routes", () => {
   it("description is PG-13", () => {
     expect(SEO_DESCRIPTION).not.toMatch(/mature|nsfw|21\+/i)
     expect(SEO_DESCRIPTION).toMatch(/Twelve turns/)
+  })
+
+  it("adds lore urls without app surfaces", () => {
+    const paths = allPublicSitemapPaths()
+    expect(paths).toContain("/world")
+    expect(paths).toContain("/world/rivervale")
+    expect(paths).toContain("/world/kael_rivervale")
+    expect(paths).toContain("/play/fantasy-romance")
+    expect(paths).toContain("/play/solo-rpg")
+    expect(new Set(paths).size).toBe(paths.length)
+    expect(paths.join(" ")).not.toMatch(/\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\//)
   })
 
   it("canonical for pricing is absolute", () => {

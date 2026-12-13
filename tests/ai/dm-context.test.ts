@@ -74,6 +74,34 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).not.toContain('"lineage"')
   })
 
+  it("focuses the bible on Frosthold instead of listing every realm", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "women" })
+    const prompt = buildDmSystemPrompt({
+      mature: false,
+      loveInterest: "women",
+      memory,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "Frosthold",
+      identityLine: "Lyra",
+      mechanics: {
+        skillBlock: "  Stealth: +2",
+        classFeatures: "  - Sneak Attack",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(prompt).toContain("## ELDORIA (focused)")
+    expect(prompt).not.toContain("## ELDORIA (setting bible)")
+    const bibleBlock = prompt.split("## STORY MEMORY")[0] ?? ""
+    expect(bibleBlock).toMatch(/Current region focus/)
+    expect(bibleBlock).toMatch(/Frosthold/)
+    expect(bibleBlock).not.toMatch(/Silkwood/)
+  })
+
   it("includes a confession cue without leaking NPC secrets", () => {
     const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
     memory.npcs = memory.npcs.map((n) =>

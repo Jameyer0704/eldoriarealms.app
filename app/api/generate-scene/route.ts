@@ -10,6 +10,7 @@ import { getUserId, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
+import { evaluateSpendBreaker } from "@/lib/billing/spend-breaker"
 import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { QUOTA_UNIT_COST } from "@/lib/billing/quota-math"
 import { rejectCrossOrigin } from "@/lib/security/origin"
@@ -104,6 +105,14 @@ export async function POST(req: Request) {
           { status: 429 },
         )
       }
+    }
+
+    const breaker = await evaluateSpendBreaker({ tier: quota.tier, inFlightFollowUp: false })
+    if (!breaker.allowed && breaker.code) {
+      return Response.json(
+        { error: breaker.playerMessage, code: breaker.code },
+        { status: 429 },
+      )
     }
 
     await loadXaiFailover()

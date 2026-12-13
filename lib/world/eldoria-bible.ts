@@ -79,6 +79,21 @@ export const ELDORIA_FACTIONS = [
   },
 ] as const
 
+export function regionIdForLocation(
+  location: string,
+): (typeof ELDORIA_REGIONS)[number]["id"] | undefined {
+  const hay = location.toLowerCase()
+  if (!hay.trim()) return undefined
+  for (const region of ELDORIA_REGIONS) {
+    const spaced = region.id.replaceAll("_", " ")
+    if (hay.includes(region.name.toLowerCase()) || hay.includes(spaced) || hay.includes(region.id)) {
+      return region.id
+    }
+  }
+  if (hay.includes("ashbound") || hay.includes("marches")) return "ashbound_marches"
+  return undefined
+}
+
 /** ~400 tokens — keep dense, no filler. */
 export function formatWorldBibleForPrompt(focusRegionId?: string): string {
   if (focusRegionId) {

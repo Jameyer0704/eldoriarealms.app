@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { trackFunnel } from "@/lib/growth/funnel-client"
+import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { CachedArtImage } from "@/components/art/cached-art-image"
@@ -78,6 +80,10 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
+
+  useEffect(() => {
+    trackFunnel("landing")
+  }, [])
 
   const persistPlayerName = () => {
     if (playerName.trim()) {
@@ -218,6 +224,7 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
       </header>
 
       <main className="relative z-10 -mt-7 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4 max-w-lg mx-auto">
+        <IosInstallPrompt />
         {/* Resume Games */}
         {myActiveGames.length > 0 && (
           <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">

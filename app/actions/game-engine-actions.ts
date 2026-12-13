@@ -4,6 +4,10 @@ import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
+import {
+  evaluateSpendBreaker,
+  SPEND_BREAKER_GLOBAL_MESSAGE,
+} from "@/lib/billing/spend-breaker"
 import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
@@ -800,6 +804,11 @@ async function processPlayerAction(
   if (!isDiceResult && quota.creditSpend > 0) {
     const paid = await spendCredits(userId, quota.creditSpend)
     if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
+  }
+
+  if (!isDiceResult) {
+    const breaker = await evaluateSpendBreaker({ tier: quota.tier, inFlightFollowUp: false })
+    if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
   const effectiveNsfw =
@@ -1686,6 +1695,26 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
         )
         return
       }
+    }
+    const openingBreaker = await evaluateSpendBreaker({
+      tier: openingQuota.tier,
+      inFlightFollowUp: false,
+    })
+    if (!openingBreaker.allowed) {
+      narration = OPENING_FALLBACK_NARRATION
+      const parsedOpening = parseDMResponse(narration)
+      const openingChoices = splitChoicesFromDmText(parsedOpening.narration)
+      await addGameEvent(
+        session_id,
+        "narration",
+        encodeNarrationMessage(openingChoices.narration, openingChoices.choices),
+      )
+      await addGameEvent(
+        session_id,
+        "system",
+        openingBreaker.playerMessage ?? SPEND_BREAKER_GLOBAL_MESSAGE,
+      )
+      return
     }
     const openingAuditId = await recordAiCall({
       userId: openingUserId,

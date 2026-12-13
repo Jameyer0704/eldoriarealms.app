@@ -7,9 +7,14 @@ import {
   DEFAULT_TEXT_MODEL,
   getImageModelId,
 } from "@/lib/ai/provider"
-import { IMAGE_USD_EACH, XAI_INPUT_USD_PER_MILLION, XAI_OUTPUT_USD_PER_MILLION } from "@/lib/billing/cost"
+import {
+  IMAGE_USD_EACH,
+  USD_MICROCENTS,
+  XAI_INPUT_USD_PER_MILLION,
+  XAI_OUTPUT_USD_PER_MILLION,
+} from "@/lib/billing/cost"
 
-export const USD_MICROCENTS = 100_000_000
+export { USD_MICROCENTS }
 export const MICROCENTS_PER_CENT = 1_000_000
 
 export type AiProvider = "xai" | "openrouter" | "none" | "unknown"

@@ -5,6 +5,7 @@ import { getUserId } from "@/lib/auth"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { getUserTier, recordAiCall } from "@/lib/billing/quota"
+import { evaluateSpendBreaker } from "@/lib/billing/spend-breaker"
 import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
@@ -62,6 +63,11 @@ export async function POST(req: Request) {
     const prompt = buildPlayerPortraitPrompt(look)
     if (fictionLimitViolation(prompt)) {
       return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" })
+    }
+
+    const breaker = await evaluateSpendBreaker({ tier, inFlightFollowUp: false })
+    if (!breaker.allowed && breaker.code) {
+      return Response.json({ error: breaker.playerMessage, code: breaker.code }, { status: 429 })
     }
 
     const imageUrl = await getOrCreateGeneratedArt(key, () => prompt)

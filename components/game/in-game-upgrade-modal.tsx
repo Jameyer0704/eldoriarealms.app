@@ -17,6 +17,7 @@ import { BillingIntervalToggle } from "@/components/billing/billing-interval-tog
 import type { BillingInterval } from "@/lib/billing/plan-ids"
 import type { TierId } from "@/lib/billing/plans"
 import { cn } from "@/lib/utils"
+import { trackFunnel } from "@/lib/growth/funnel-client"
 
 export interface UpgradePlanCard {
   id: TierId
@@ -98,6 +99,7 @@ export function InGameUpgradeModal({
   }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
+    trackFunnel("upgrade_click")
     const key = kind === "pack" ? "pack" : `${kind.tierId}-${interval}`
     setBusy(key)
     try {

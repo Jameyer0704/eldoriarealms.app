@@ -24,6 +24,10 @@ import {
   prepareGameStoryOpening,
 } from "@/app/actions/game-engine-actions"
 import { invokeServerAction, isStaleDeployClientError, tryAutoReloadForStaleDeploy } from "@/lib/client/stale-deploy"
+import {
+  SPEND_BREAKER_FREE_MESSAGE,
+  SPEND_BREAKER_GLOBAL_MESSAGE,
+} from "@/lib/billing/spend-breaker-math"
 import { isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { parseRollRequest } from "@/lib/game/roll-request"
@@ -525,6 +529,12 @@ export function GameBoard({
     if (message === "AI_QUOTA_EXCEEDED") {
       setError(null)
       setUpgradeOpen(true)
+    } else if (message === "AI_SPEND_BREAKER_FREE") {
+      setError(SPEND_BREAKER_FREE_MESSAGE)
+      return
+    } else if (message === "AI_SPEND_BREAKER_GLOBAL") {
+      setError(SPEND_BREAKER_GLOBAL_MESSAGE)
+      return
     } else if (message === "NOT_YOUR_TURN") {
       setError("It's not your turn yet — wait for your party member to finish their action.")
     } else if (message === "RATE_LIMITED") {

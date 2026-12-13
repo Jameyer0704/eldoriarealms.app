@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { lorePages } from "@/lib/world/lore-pages"
 
 export const SEO_DESCRIPTION =
   "Play a free AI fantasy RPG in your browser. You are the hero of Eldoria: make choices, roll dice, and keep a story that remembers you. Twelve turns a day, no download."
@@ -15,6 +16,9 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/acceptable-use",
   "/ai-disclosure",
   "/affiliate-terms",
+  "/world",
+  "/play/fantasy-romance",
+  "/play/solo-rpg",
 ] as const
 
 export const ROBOTS_DISALLOW = ["/api/", "/admin/", "/game/", "/account/", "/dev/"] as const
@@ -23,9 +27,14 @@ export function siteOriginFromEnv(): string {
   return (process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app").replace(/\/$/, "")
 }
 
+export function allPublicSitemapPaths(): string[] {
+  const lore = lorePages().map((page) => `/world/${page.slug}`)
+  return [...PUBLIC_SITEMAP_PATHS, ...lore]
+}
+
 export function publicPageMetadata(input: {
   title: string
-  path: (typeof PUBLIC_SITEMAP_PATHS)[number]
+  path: string
   description?: string
 }): Metadata {
   const origin = siteOriginFromEnv()

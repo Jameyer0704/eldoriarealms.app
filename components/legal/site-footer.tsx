@@ -11,6 +11,7 @@ const FOOTER_LINKS = [
   { href: "/dmca", label: "DMCA" },
   { href: "/ai-disclosure", label: "AI Disclosure" },
   { href: "/affiliate-terms", label: "Affiliates" },
+  { href: "/world", label: "World" },
   { href: "/pricing", label: "Pricing" },
   { href: "/account", label: "Account" },
 ] as const

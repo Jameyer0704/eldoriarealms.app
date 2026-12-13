@@ -1,0 +1,112 @@
+import {
+  ELDORIA_CENTRAL_MYSTERY,
+  ELDORIA_FACTIONS,
+  ELDORIA_REGIONS,
+} from "@/lib/world/eldoria-bible"
+import { ELDORIA_NPC_CAST } from "@/lib/world/npc-cast"
+
+export type LoreKind = "mystery" | "region" | "faction" | "companion"
+
+export interface LoreRelatedLink {
+  href: string
+  label: string
+}
+
+export interface LorePage {
+  slug: string
+  kind: LoreKind
+  title: string
+  kicker: string
+  summary: string
+  body: string[]
+  related: LoreRelatedLink[]
+}
+
+const PLAY_LINKS: LoreRelatedLink[] = [
+  { href: "/world", label: "All of Eldoria" },
+  { href: "/", label: "Play free" },
+]
+
+function withPlayLinks(related: LoreRelatedLink[]): LoreRelatedLink[] {
+  const seen = new Set<string>()
+  const out: LoreRelatedLink[] = []
+  for (const link of [...related, ...PLAY_LINKS]) {
+    if (seen.has(link.href)) continue
+    seen.add(link.href)
+    out.push(link)
+  }
+  return out
+}
+
+function buildMysteryPage(): LorePage {
+  return {
+    slug: "hollow-crown",
+    kind: "mystery",
+    title: ELDORIA_CENTRAL_MYSTERY.title,
+    kicker: "The central mystery",
+    summary: ELDORIA_CENTRAL_MYSTERY.hook,
+    body: [...ELDORIA_CENTRAL_MYSTERY.arcs],
+    related: withPlayLinks([]),
+  }
+}
+
+function buildRegionPage(region: (typeof ELDORIA_REGIONS)[number]): LorePage {
+  return {
+    slug: region.id,
+    kind: "region",
+    title: region.name,
+    kicker: "Realm",
+    summary: region.mood,
+    body: [`${region.name} is one of Eldoria's realms. ${region.mood}`],
+    related: withPlayLinks([]),
+  }
+}
+
+function buildFactionPage(faction: (typeof ELDORIA_FACTIONS)[number]): LorePage {
+  const related: LoreRelatedLink[] = ELDORIA_NPC_CAST.filter((n) => n.faction === faction.id).map(
+    (npc) => ({ href: `/world/${npc.id}`, label: npc.name }),
+  )
+  return {
+    slug: faction.id,
+    kind: "faction",
+    title: faction.name,
+    kicker: "Faction",
+    summary: faction.want,
+    body: [`${faction.name} wants ${faction.want}`],
+    related: withPlayLinks(related),
+  }
+}
+
+function buildCompanionPage(npc: (typeof ELDORIA_NPC_CAST)[number]): LorePage {
+  const related: LoreRelatedLink[] = []
+  const region = ELDORIA_REGIONS.find((r) => r.name === npc.region)
+  if (region) {
+    related.push({ href: `/world/${region.id}`, label: region.name })
+  }
+  return {
+    slug: npc.id,
+    kind: "companion",
+    title: npc.name,
+    kicker: "Companion",
+    summary: `${npc.role} in ${npc.region}.`,
+    body: [
+      `${npc.name} is ${npc.role} in ${npc.region}.`,
+      `Voice: ${npc.voice}.`,
+      `What they want: ${npc.want}`,
+    ],
+    related: withPlayLinks(related),
+  }
+}
+
+export function lorePages(): LorePage[] {
+  return [
+    buildMysteryPage(),
+    ...ELDORIA_REGIONS.map(buildRegionPage),
+    ...ELDORIA_FACTIONS.map(buildFactionPage),
+    ...ELDORIA_NPC_CAST.map(buildCompanionPage),
+  ]
+}
+
+export function lorePageBySlug(slug: string): LorePage | undefined {
+  return lorePages().find((p) => p.slug === slug)
+}

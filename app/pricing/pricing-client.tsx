@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { ArrowLeft, Check, Loader2 } from "lucide-react"
 import { BillingIntervalToggle } from "@/components/billing/billing-interval-toggle"
 import { SiteFooter } from "@/components/legal/site-footer"
+import { trackFunnel } from "@/lib/growth/funnel-client"
 
 interface PlanView {
   id: string
@@ -77,6 +78,7 @@ export function PricingClient({
   const [busyPlan, setBusyPlan] = useState<string | null>(null)
 
   const handleSubscribe = async (planId: string) => {
+    trackFunnel("upgrade_click")
     if (!isSignedIn) {
       router.push(`/signup?next=${encodeURIComponent("/pricing")}`)
       return
@@ -97,6 +99,7 @@ export function PricingClient({
   }
 
   const handlePack = async () => {
+    trackFunnel("upgrade_click")
     if (!isSignedIn) {
       router.push(`/signup?next=${encodeURIComponent("/pricing")}`)
       return

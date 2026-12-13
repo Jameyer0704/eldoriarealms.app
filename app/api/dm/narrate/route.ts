@@ -15,7 +15,13 @@ export async function POST(req: Request) {
     return Response.json({ success: true })
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to narrate"
-    const status = message === "RATE_LIMITED" || message === "AI_QUOTA_EXCEEDED" ? 429 : 400
+    const status =
+      message === "RATE_LIMITED" ||
+      message === "AI_QUOTA_EXCEEDED" ||
+      message === "AI_SPEND_BREAKER_FREE" ||
+      message === "AI_SPEND_BREAKER_GLOBAL"
+        ? 429
+        : 400
     return Response.json({ success: false, error: message }, { status })
   }
 }

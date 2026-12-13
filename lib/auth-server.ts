@@ -65,19 +65,26 @@ export const auth = betterAuth({
       create: {
         after: async (created) => {
           try {
-            if (!shouldRunAffiliateAttributionForNewUser(created.email)) return
-            const headerList = await headers()
-            const forwarded = headerList.get("x-forwarded-for")
-            const ip = forwarded?.split(",")[0]?.trim() || headerList.get("x-real-ip") || ""
-            await attributeNewUser({
-              userId: created.id,
-              email: created.email,
-              ip,
-              userAgent: headerList.get("user-agent") ?? "",
-              now: new Date(),
-            })
+            if (shouldRunAffiliateAttributionForNewUser(created.email)) {
+              const headerList = await headers()
+              const forwarded = headerList.get("x-forwarded-for")
+              const ip = forwarded?.split(",")[0]?.trim() || headerList.get("x-real-ip") || ""
+              await attributeNewUser({
+                userId: created.id,
+                email: created.email,
+                ip,
+                userAgent: headerList.get("user-agent") ?? "",
+                now: new Date(),
+              })
+            }
           } catch (err) {
             logger.error("affiliate_attribution_failed", { err: String(err) })
+          }
+          try {
+            const { sendLifecycleEmail } = await import("@/lib/email")
+            await sendLifecycleEmail("welcome", created.email)
+          } catch (err) {
+            logger.error("lifecycle_welcome_failed", { err: String(err) })
           }
         },
       },

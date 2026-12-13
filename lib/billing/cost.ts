@@ -16,6 +16,9 @@
  * worst-case monthly AI cost for a user who spends every included turn and every included image.
  */
 
+/** 1 USD = 100_000_000 microcents (shared with audit log `estimated_cost_microcents`). */
+export const USD_MICROCENTS = 100_000_000
+
 export const XAI_INPUT_USD_PER_MILLION = 1.25
 export const XAI_OUTPUT_USD_PER_MILLION = 2.5
 export const VENICE_INPUT_USD_PER_MILLION = 0.2
