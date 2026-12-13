@@ -64,13 +64,18 @@ export function StoryMomentShare({ input }: { input: StoryMomentInput }) {
   const busyRef = useRef(false)
   const [previewUrl, setPreviewUrl] = useState("")
 
-  const card = useMemo(
-    () => (input.isMatureSession ? null : buildStoryMomentCard(input)),
-    [input],
-  )
+  const card = useMemo(() => buildStoryMomentCard(input), [
+    input.excerpt,
+    input.campaignTitle,
+    input.heroName,
+    input.worldName,
+    input.reactionLabel,
+    input.turnNumber,
+    input.isMatureSession,
+  ])
 
   useEffect(() => {
-    if (!open || input.isMatureSession || !card) {
+    if (!open || !card || input.isMatureSession) {
       setPreviewUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev)
         return ""
@@ -87,11 +92,13 @@ export function StoryMomentShare({ input }: { input: StoryMomentInput }) {
     }
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }))
     setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev)
+      if (prev && prev !== url) URL.revokeObjectURL(prev)
       return url
     })
     return () => URL.revokeObjectURL(url)
-  }, [open, input, card])
+    // Preview bytes depend on the memoized card, not a fresh input object each parent render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, card, input.isMatureSession])
 
   if (input.isMatureSession || !card) return null
 

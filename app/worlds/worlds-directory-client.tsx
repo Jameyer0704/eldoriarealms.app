@@ -44,18 +44,20 @@ export function WorldsDirectoryClient({
               <h2 className="font-display text-lg text-gilt break-words">{card.title}</h2>
               <p className="text-xs text-muted-foreground break-words">{card.kicker}</p>
               <p className="text-base text-muted-foreground break-words">{card.summary}</p>
-              <Link
-                href={card.chronicleHref}
-                className="inline-flex min-h-11 items-center text-primary hover:underline break-words"
-              >
-                Read chronicle
-              </Link>
-              <Link
-                href={card.playHref}
-                className="inline-flex min-h-11 items-center text-primary hover:underline break-words ml-4"
-              >
-                {card.playLabel}
-              </Link>
+              <div className="flex min-w-0 max-w-full flex-col">
+                <Link
+                  href={card.chronicleHref}
+                  className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline break-words"
+                >
+                  Read chronicle
+                </Link>
+                <Link
+                  href={card.playHref}
+                  className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline break-words"
+                >
+                  {card.playLabel}
+                </Link>
+              </div>
             </article>
           ))
         )}
