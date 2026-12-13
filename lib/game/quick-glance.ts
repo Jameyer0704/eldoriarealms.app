@@ -36,8 +36,8 @@ type QuestRow = {
   objectives?: { text?: string; done?: boolean }[]
 }
 
-function collapseWs(s: string, max: number): string {
-  const t = s.replace(/\s+/g, " ").trim()
+function collapseWs(value: unknown, max: number): string {
+  const t = String(value ?? "").replace(/\s+/g, " ").trim()
   if (t.length <= max) return t
   return `${t.slice(0, max - 1).trim()}…`
 }
@@ -62,8 +62,9 @@ export function spellPrefill(name: string): string {
 }
 
 function pickQuest(memory: { quests?: QuestRow[] } | null | undefined): QuickGlanceQuest | null {
-  const quests = (memory?.quests ?? []).filter(
-    (q) => q && q.status === "active" && (q.kind === "main" || q.kind === "side"),
+  const rawQuests = memory?.quests
+  const quests = (Array.isArray(rawQuests) ? rawQuests : []).filter(
+    (q) => q && typeof q === "object" && q.status === "active" && (q.kind === "main" || q.kind === "side"),
   )
   if (quests.length === 0) return null
   quests.sort((a, b) => {
@@ -83,7 +84,8 @@ function pickQuest(memory: { quests?: QuestRow[] } | null | undefined): QuickGla
   return { title, objective, line }
 }
 
-function isConsumableType(type: string): boolean {
+function isConsumableType(type: unknown): boolean {
+  if (typeof type !== "string") return false
   const t = type.trim().toLowerCase()
   return t === "potion" || t === "consumable"
 }
@@ -91,10 +93,13 @@ function isConsumableType(type: string): boolean {
 function pushItem(
   actions: QuickGlanceAction[],
   seenIds: Set<string>,
-  item: QuickGlanceItem,
+  item: QuickGlanceItem | null | undefined,
 ): void {
+  if (!item || typeof item !== "object") return
+  if (typeof item.id !== "string" || !item.id) return
   if (actions.length >= QUICK_GLANCE_CAP || seenIds.has(item.id)) return
-  if (item.quantity <= 0) return
+  if (typeof item.quantity !== "number" || !(item.quantity > 0)) return
+  if (typeof item.item_name !== "string") return
   const label = glanceLabel(item.item_name)
   if (!label) return
   seenIds.add(item.id)
@@ -135,15 +140,16 @@ export function buildQuickGlance(input: {
   const actions: QuickGlanceAction[] = []
   const seenIds = new Set<string>()
   const seenSpells = new Set<string>()
-  const items = input.items ?? []
+  const items = Array.isArray(input.items) ? input.items : []
+  const spells = Array.isArray(input.spells) ? input.spells : []
 
   for (const item of items) {
-    if (item.is_equipped) pushItem(actions, seenIds, item)
+    if (item?.is_equipped) pushItem(actions, seenIds, item)
   }
   for (const item of items) {
-    if (isConsumableType(item.item_type)) pushItem(actions, seenIds, item)
+    if (isConsumableType(item?.item_type)) pushItem(actions, seenIds, item)
   }
-  for (const spell of input.spells ?? []) {
+  for (const spell of spells) {
     pushSpell(actions, seenSpells, spell)
   }
   for (const item of items) {

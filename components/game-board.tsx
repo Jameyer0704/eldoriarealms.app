@@ -216,6 +216,7 @@ export function GameBoard({
   // Mobile drawer state
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
+  const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
 
   // Game / interaction state
@@ -925,28 +926,55 @@ export function GameBoard({
     })
   }, [])
 
+  const scrollTranscriptMessage = useCallback((id: string) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let node: Element | null = null
+    try {
+      if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
+        node = document.querySelector(`[data-message-id="${CSS.escape(id)}"]`)
+      }
+    } catch {
+      node = null
+    }
+    if (!node) {
+      for (const candidate of document.querySelectorAll("[data-message-id]")) {
+        if (candidate.getAttribute("data-message-id") === id) {
+          node = candidate
+          break
+        }
+      }
+    }
+    node?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
+  }, [])
+
   const jumpToTranscriptMessage = useCallback((messageId: string) => {
     returnFocusToComposer.current = false
     setMobileDrawerOpen(false)
-    setTranscriptJump((current) => ({ id: messageId, token: (current?.token ?? 0) + 1 }))
+    setTranscriptJump((current) => {
+      const next = { id: messageId, token: (current?.token ?? 0) + 1 }
+      transcriptJumpRef.current = next
+      return next
+    })
   }, [])
 
   useEffect(() => {
     if (!transcriptJump) return
     const id = transcriptJump.id
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const frame = window.requestAnimationFrame(() => {
-      const node = document.querySelector(`[data-message-id="${CSS.escape(id)}"]`)
-      node?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
+      scrollTranscriptMessage(id)
     })
     const timer = window.setTimeout(() => {
-      setTranscriptJump((current) => (current?.id === id ? null : current))
+      setTranscriptJump((current) => {
+        if (current?.id !== id) return current
+        if (transcriptJumpRef.current?.id === id) transcriptJumpRef.current = null
+        return null
+      })
     }, TRANSCRIPT_HIGHLIGHT_MS)
     return () => {
       window.cancelAnimationFrame(frame)
       window.clearTimeout(timer)
     }
-  }, [transcriptJump])
+  }, [transcriptJump, scrollTranscriptMessage])
 
   const handleSendAction = useCallback(
     async (actionText?: string) => {
@@ -1660,10 +1688,16 @@ export function GameBoard({
         <DrawerContent
           className="h-[75dvh] flex flex-col"
           onCloseAutoFocus={(event) => {
-            if (!returnFocusToComposer.current) return
+            if (returnFocusToComposer.current) {
+              event.preventDefault()
+              returnFocusToComposer.current = false
+              inputRef.current?.focus()
+              return
+            }
+            const pending = transcriptJumpRef.current
+            if (!pending) return
             event.preventDefault()
-            returnFocusToComposer.current = false
-            inputRef.current?.focus()
+            scrollTranscriptMessage(pending.id)
           }}
         >
           <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>

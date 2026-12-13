@@ -127,6 +127,17 @@ describe("transcript search", () => {
     expect(dropped.hits.some((hit) => hit.messageId === "old")).toBe(false)
   })
 
+  it("ignores a non-string message instead of throwing", () => {
+    const result = searchTranscript({
+      messages: [msg({ id: "bad", message: null as unknown as string }), msg({ id: "ok", message: "Lantern" })],
+      query: "lantern",
+      filter: "all",
+      currentPlayerId: "me",
+      bookmarkedIds: [],
+    })
+    expect(result.hits.map((hit) => hit.messageId)).toEqual(["ok"])
+  })
+
   it("returns no hits for a blank query", () => {
     const result = searchTranscript({
       messages: [msg({ id: "n1", message: "Lantern" })],

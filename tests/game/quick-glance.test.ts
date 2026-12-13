@@ -73,6 +73,30 @@ describe("quick glance", () => {
     expect(model.actions.every((action) => action.prefill.endsWith(" "))).toBe(true)
   })
 
+  it("skips null item types, null rows, and non-string quest text", () => {
+    const model = buildQuickGlance({
+      memory: {
+        quests: [
+          {
+            status: "active",
+            kind: "main",
+            title: "Road",
+            objectives: [{ text: 12 as unknown as string, done: false }],
+          },
+          null as unknown as { title: string },
+        ],
+      },
+      items: [
+        null as unknown as { id: string; item_name: string; item_type: string; quantity: number; is_equipped: boolean },
+        { id: "torch", item_name: "Torch", item_type: null as unknown as string, quantity: 1, is_equipped: false },
+        { id: "gone", item_name: "Gone", item_type: "potion", quantity: null as unknown as number, is_equipped: true },
+      ],
+      spells: null as unknown as string[],
+    })
+    expect(model.quest?.line).toBe("Road — 12")
+    expect(model.actions.map((action) => action.id)).toEqual(["torch"])
+  })
+
   it("returns an empty model when nothing is actionable", () => {
     expect(buildQuickGlance({ memory: { quests: [] }, items: [], spells: [42, "   "] })).toEqual({
       quest: null,

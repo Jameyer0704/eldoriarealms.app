@@ -258,10 +258,7 @@ export function PricingClient({
           })}
         </div>
 
-        <div className="panel-ornate reveal reveal-4 p-4 sm:p-6">
-          <h2 className="mb-4 font-display text-lg text-gilt">Compare plans</h2>
-          <PricingCompare model={pricingComparison()} interval={interval} />
-        </div>
+        <PricingCompare model={pricingComparison()} interval={interval} />
 
         <PricingFaq items={faqs} />
 

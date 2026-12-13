@@ -43,8 +43,9 @@ export interface TranscriptSearchResult {
 }
 
 export function transcriptSearchText(message: TranscriptSearchMessage): string {
-  if (message.eventType === "narration") return decodeNarrationMessage(message.message).narration
-  return message.message
+  const raw = typeof message?.message === "string" ? message.message : ""
+  if (message?.eventType === "narration") return decodeNarrationMessage(raw).narration
+  return raw
 }
 
 function normalizeQuery(query: string): string | null {
@@ -106,13 +107,14 @@ export function searchTranscript(input: {
   bookmarkedIds: readonly string[]
 }): TranscriptSearchResult {
   if (!normalizeQuery(input.query)) return { hits: [], truncated: false }
-  const scanned = input.messages.slice(-TRANSCRIPT_SCAN_CAP)
-  const windowTruncated = input.messages.length > scanned.length
-  const bookmarked = new Set(input.bookmarkedIds)
+  const messages = Array.isArray(input.messages) ? input.messages : []
+  const scanned = messages.slice(-TRANSCRIPT_SCAN_CAP)
+  const windowTruncated = messages.length > scanned.length
+  const bookmarked = new Set(Array.isArray(input.bookmarkedIds) ? input.bookmarkedIds : [])
   const found: TranscriptSearchHit[] = []
   const seen = new Set<string>()
   for (const message of scanned) {
-    if (!message.id || seen.has(message.id)) continue
+    if (!message || typeof message.id !== "string" || !message.id || seen.has(message.id)) continue
     if (!passesFilter(message, input.filter, input.currentPlayerId, bookmarked)) continue
     const snippet = transcriptSnippet(transcriptSearchText(message), input.query)
     if (!snippet) continue
