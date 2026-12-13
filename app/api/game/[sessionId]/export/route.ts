@@ -60,7 +60,7 @@ export async function GET(
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Content-Disposition": `attachment; filename="${storyBookFilename(session.name)}"`,
-      "Cache-Control": "no-store",
+      "Cache-Control": "private, no-store",
     },
   })
 }

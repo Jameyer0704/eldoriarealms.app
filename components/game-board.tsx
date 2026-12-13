@@ -144,6 +144,7 @@ export function GameBoard({
     pack: UpgradePackCard
   } | null>(null)
   const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
+  const turnSheetStorageFailed = useRef(false)
   const [isInitializing, setIsInitializing] = useState(true)
   const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
@@ -546,13 +547,14 @@ export function GameBoard({
       credits: quotaView.credits,
     })
     if (!shouldOfferTurnRefill(remaining)) return
+    if (turnSheetStorageFailed.current) return
     const bucket = remaining === 0 ? "0" : "low"
     const key = `eld-turn-sheet:${initialSession.id}:${bucket}`
     try {
       if (sessionStorage.getItem(key)) return
       sessionStorage.setItem(key, "1")
     } catch {
-      /* private mode still opens once */
+      turnSheetStorageFailed.current = true
     }
     setUpgradeOpen(true)
   }, [quotaView, initialSession.id])

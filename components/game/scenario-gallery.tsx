@@ -95,18 +95,10 @@ export function ScenarioGallery({
               key={scenario.id}
               aria-current={selected ? "true" : undefined}
               className={cn(
-                "min-w-0 overflow-hidden rounded-xl border p-4 space-y-2 cursor-pointer transition-colors",
+                "min-w-0 overflow-hidden rounded-xl border p-4 space-y-2 transition-colors",
                 selected ? "border-primary bg-primary/5" : "border-border/60 bg-muted/20",
               )}
               onClick={() => onSelect(scenario.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  onSelect(scenario.id)
-                }
-              }}
-              role="button"
-              tabIndex={0}
             >
               <h3 className="font-display text-base text-gilt">{scenario.title}</h3>
               <p className="text-sm text-muted-foreground">{scenario.tagline}</p>

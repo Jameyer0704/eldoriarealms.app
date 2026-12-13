@@ -1477,11 +1477,8 @@ export async function prepareGameStoryOpening(
     journal: previous.journal,
     player: {
       ...seedMemory.player,
-      pronouns: previous.player.pronouns ?? seedMemory.player.pronouns,
-      loveInterest: previous.player.loveInterest ?? seedMemory.player.loveInterest,
       difficulty: previous.player.difficulty ?? seedMemory.player.difficulty,
       rescuesUsed: previous.player.rescuesUsed ?? seedMemory.player.rescuesUsed,
-      ...(previous.player.craft ? { craft: previous.player.craft } : {}),
     },
     ...(previous.partyGate && previous.partyGate.kickedUserIds.length > 0 ? { partyGate: previous.partyGate } : {}),
     ...(scenario ? { starterScenarioId: scenario.id } : {}),
@@ -1830,7 +1827,7 @@ async function ensureGameStoryInitialized(
 
   const openingAction = `BEGIN THE ADVENTURE — opening chapter of a romantasy novel. I am ${playerIntro}.
 
-${sceneLine} Introduce at least one recurring NPC from the cast with a distinct voice.${loveHint} ${
+${sceneLine}${loveHint} ${
     mature
       ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
