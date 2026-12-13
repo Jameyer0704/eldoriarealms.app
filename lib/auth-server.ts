@@ -15,6 +15,11 @@ import { handleBillingEvent } from "@/lib/billing/processor"
 import { headers } from "next/headers"
 import { attributeNewUser } from "@/lib/affiliates/attribution"
 import { logger } from "@/lib/logger"
+import {
+  buildBetterAuthSocialProviders,
+  buildBetterAuthTrustedOrigins,
+  shouldRunAffiliateAttributionForNewUser,
+} from "@/lib/auth-providers"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
@@ -28,9 +33,23 @@ if (stripeClient && !process.env.STRIPE_WEBHOOK_SECRET) {
   )
 }
 
+const socialProviders = buildBetterAuthSocialProviders()
+const trustedOrigins = buildBetterAuthTrustedOrigins()
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  ...(Object.keys(socialProviders).length > 0 ? { socialProviders } : {}),
+  ...(trustedOrigins.length > 0 ? { trustedOrigins } : {}),
+  account: {
+    accountLinking: {
+      enabled: true,
+      // Existing password account must already have a verified email.
+      // Google and Apple are trusted to have verified the provider email.
+      trustedProviders: ["google", "apple"],
+      requireLocalEmailVerified: true,
+    },
+  },
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
@@ -46,7 +65,7 @@ export const auth = betterAuth({
       create: {
         after: async (created) => {
           try {
-            if (!created.email || created.email.endsWith("@anonymous.eldoria")) return
+            if (!shouldRunAffiliateAttributionForNewUser(created.email)) return
             const headerList = await headers()
             const forwarded = headerList.get("x-forwarded-for")
             const ip = forwarded?.split(",")[0]?.trim() || headerList.get("x-real-ip") || ""
