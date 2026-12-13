@@ -1,7 +1,6 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
+import { useEffect, useState } from "react"
 import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
@@ -13,8 +12,10 @@ import {
 type SocialSignInButtonsProps = {
   providers: SocialProviderAvailability
   returnPath: string
-  /** Sign-up surface: record legal acceptance on OAuth return via `/auth/continue?legal=1`. */
+  /** Sign-up surface: require explicit checkbox before OAuth; record via `/auth/continue?legal=1`. */
   recordLegalOnSuccess?: boolean
+  legalAccepted?: boolean
+  onRequireLegal?: () => void
 }
 
 function AppleIcon({ className }: { className?: string }) {
@@ -36,25 +37,44 @@ function GoogleIcon({ className }: { className?: string }) {
   )
 }
 
+const LEGAL_ALERT_GOOGLE =
+  "Please check the Terms & Privacy box above before continuing with Google."
+const LEGAL_ALERT_APPLE =
+  "Please check the Terms & Privacy box above before continuing with Apple."
+
 export function SocialSignInButtons({
   providers,
   returnPath,
   recordLegalOnSuccess = false,
+  legalAccepted = true,
+  onRequireLegal,
 }: SocialSignInButtonsProps) {
   const [busy, setBusy] = useState<"google" | "apple" | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [legalAlert, setLegalAlert] = useState<string | null>(null)
+
+  const disabledByLegal = recordLegalOnSuccess && !legalAccepted
+  const callbackURL = buildSocialAuthCallbackURL(returnPath, {
+    recordLegal: recordLegalOnSuccess && legalAccepted,
+  })
+
+  useEffect(() => {
+    if (legalAccepted) setLegalAlert(null)
+  }, [legalAccepted])
 
   const anyProvider = providers.google || providers.apple
   if (!anyProvider) return null
 
-  const callbackURL = buildSocialAuthCallbackURL(returnPath, {
-    recordLegal: recordLegalOnSuccess,
-  })
-
   const startSocial = async (provider: "google" | "apple") => {
     if (busy) return
+    if (disabledByLegal) {
+      setLegalAlert(provider === "google" ? LEGAL_ALERT_GOOGLE : LEGAL_ALERT_APPLE)
+      onRequireLegal?.()
+      return
+    }
     setBusy(provider)
     setError(null)
+    setLegalAlert(null)
     try {
       const result = await authClient.signIn.social({ provider, callbackURL })
       if (result.error) {
@@ -67,51 +87,64 @@ export function SocialSignInButtons({
     }
   }
 
+  const gatedClass = disabledByLegal ? "opacity-60 saturate-50" : ""
+
   return (
     <div className="space-y-3">
       {providers.apple && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full min-h-[48px] h-12 bg-[oklch(0.12_0.01_55)] border-border/80 text-foreground font-medium"
-          disabled={Boolean(busy)}
-          onClick={() => startSocial("apple")}
-        >
-          {busy === "apple" ? (
-            <Loader2 className="size-5 mr-2 animate-spin" aria-hidden />
-          ) : (
-            <AppleIcon className="size-5 mr-2" />
+        <div className="space-y-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            className={`w-full min-h-[48px] h-12 bg-[oklch(0.12_0.01_55)] border-border/80 text-foreground font-medium ${gatedClass}`}
+            disabled={Boolean(busy)}
+            aria-disabled={disabledByLegal || undefined}
+            onClick={() => void startSocial("apple")}
+          >
+            {busy === "apple" ? (
+              <Loader2 className="size-5 mr-2 animate-spin" aria-hidden />
+            ) : (
+              <AppleIcon className="size-5 mr-2" />
+            )}
+            Continue with Apple
+          </Button>
+          {disabledByLegal && recordLegalOnSuccess && (
+            <p className="text-xs text-muted-foreground text-center leading-snug">
+              Check the Terms &amp; Privacy box above to continue with Apple
+            </p>
           )}
-          Continue with Apple
-        </Button>
+        </div>
       )}
       {providers.google && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full min-h-[48px] h-12 bg-[oklch(0.98_0.01_55)] text-[oklch(0.2_0.02_55)] border-border/80 font-medium hover:bg-white"
-          disabled={Boolean(busy)}
-          onClick={() => startSocial("google")}
-        >
-          {busy === "google" ? (
-            <Loader2 className="size-5 mr-2 animate-spin text-[oklch(0.2_0.02_55)]" aria-hidden />
-          ) : (
-            <GoogleIcon className="size-5 mr-2" />
+        <div className="space-y-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            className={`w-full min-h-[48px] h-12 bg-[oklch(0.98_0.01_55)] text-[oklch(0.2_0.02_55)] border-border/80 font-medium hover:bg-white ${gatedClass}`}
+            disabled={Boolean(busy)}
+            aria-disabled={disabledByLegal || undefined}
+            onClick={() => void startSocial("google")}
+          >
+            {busy === "google" ? (
+              <Loader2 className="size-5 mr-2 animate-spin text-[oklch(0.2_0.02_55)]" aria-hidden />
+            ) : (
+              <GoogleIcon className="size-5 mr-2" />
+            )}
+            Continue with Google
+          </Button>
+          {disabledByLegal && recordLegalOnSuccess && (
+            <p className="text-xs text-muted-foreground text-center leading-snug">
+              Check the Terms &amp; Privacy box above to continue with Google
+            </p>
           )}
-          Continue with Google
-        </Button>
+        </div>
       )}
-      {recordLegalOnSuccess && (
-        <p className="text-sm text-muted-foreground leading-snug text-center px-1">
-          By continuing, you agree to the{" "}
-          <Link href="/terms" className="text-primary underline">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-primary underline">
-            Privacy Policy
-          </Link>
-          .
+      {legalAlert && (
+        <p
+          role="alert"
+          className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2"
+        >
+          {legalAlert}
         </p>
       )}
       {error && (
