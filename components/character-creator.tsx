@@ -418,6 +418,15 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   const [guidedStep, setGuidedStep] = useState<"archetype" | "studio">("archetype")
   const [studioMeta, setStudioMeta] = useState<CharacterMeta | null>(null)
   const [selectedArchetype, setSelectedArchetype] = useState<StoryArchetype | null>(null)
+
+  useEffect(() => {
+    const hint = sessionStorage.getItem("eldoria-archetype-hint")
+    if (!hint) return
+    sessionStorage.removeItem("eldoria-archetype-hint")
+    const match = STORY_ARCHETYPES.find((a) => a.id === hint)
+    if (match) setSelectedArchetype(match)
+  }, [])
+
   const [gender, setGender] = useState<CharacterGender>("woman")
   const pronounsTouched = useRef(false)
   const [pronouns, setPronouns] = useState<(typeof PRONOUN_OPTIONS)[number]>("she/her")

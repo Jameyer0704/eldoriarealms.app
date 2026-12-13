@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
+function read(rel: string): string {
+  return readFileSync(path.join(process.cwd(), rel), "utf8")
+}
+
+describe("turn upgrade sheet", () => {
+  it("shows three catalog plans, the pack, and the invite card", () => {
+    const src = read("components/billing/turn-upgrade-sheet.tsx")
+    expect(src).toMatch(/InviteFriendCard/)
+    expect(src).toMatch(/variant="account"/)
+    expect(src).toMatch(/basic/)
+    expect(src).toMatch(/medium/)
+    expect(src).toMatch(/max/)
+    expect(src).not.toMatch(/tierId === "advanced"|id: "advanced"/)
+    expect(src).toMatch(/\/api\/billing\/checkout-session/)
+    expect(src).toMatch(/kind: "plan"/)
+    expect(src).toMatch(/kind: "pack"/)
+    expect(src).toMatch(/\/signup/)
+    expect(src).toMatch(/\/pricing/)
+    expect(src).toMatch(/min-h-11/)
+    expect(src).toMatch(/safe-area-inset-bottom/)
+    expect(src).toMatch(/side="bottom"/)
+    expect(src).not.toMatch(/mature|nsfw|21\+/i)
+    expect(src).not.toMatch(/only \d+ left|expires in|hurry|countdown/i)
+  })
+
+  it("opens from the game board instead of the old modal mount", () => {
+    const board = read("components/game-board.tsx")
+    expect(board).toMatch(/TurnUpgradeSheet/)
+    expect(board).toMatch(/shouldOfferTurnRefill/)
+    expect(board).toMatch(/eld-turn-sheet:/)
+    expect(board).toMatch(/payer === "host"/)
+    expect(board).not.toMatch(/<InGameUpgradeModal/)
+  })
+})

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import type { GameSession } from "@/lib/types"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { GameLobby } from "@/components/game-lobby"
@@ -33,6 +33,8 @@ export function HomePageClient({ initialSessions, legalStatus, recap }: HomePage
   }
 
   return (
-    <GameLobby initialSessions={initialSessions} legalStatus={legalStatus} recap={recap} />
+    <Suspense fallback={null}>
+      <GameLobby initialSessions={initialSessions} legalStatus={legalStatus} recap={recap} />
+    </Suspense>
   )
 }

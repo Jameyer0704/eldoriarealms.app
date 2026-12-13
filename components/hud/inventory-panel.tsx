@@ -191,8 +191,9 @@ function InventoryItemRow({
           {/* Expand toggle — only if there's detail to show */}
           {hasRichDetail && (
             <button
+              type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="size-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
+              className="min-h-11 min-w-11 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
               aria-label={expanded ? "Collapse item details" : "Expand item details"}
             >
               {expanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
@@ -203,7 +204,7 @@ function InventoryItemRow({
               variant={item.is_equipped ? "default" : "outline"}
               size="sm"
               className={cn(
-                "h-5 px-1.5 text-[10px] leading-none",
+                "min-h-11 px-2 text-[10px] leading-none",
                 item.is_equipped
                   ? "bg-primary/80 hover:bg-primary text-primary-foreground"
                   : "border-border hover:border-primary/50",
@@ -214,12 +215,12 @@ function InventoryItemRow({
             </Button>
           )}
           {onUseItem && (item.item_type === "potion" || item.item_type === "consumable") && (
-            <Button variant="secondary" size="sm" className="h-5 px-1.5 text-[10px]" onClick={() => onUseItem(item.id)}>
+            <Button variant="secondary" size="sm" className="min-h-11 px-2 text-[10px]" onClick={() => onUseItem(item.id)}>
               Use
             </Button>
           )}
           {onDropItem && (
-            <Button variant="ghost" size="sm" className="h-5 px-1 text-[10px] text-destructive" onClick={() => onDropItem(item.id)}>
+            <Button variant="ghost" size="sm" className="min-h-11 px-2 text-[10px] text-destructive" onClick={() => onDropItem(item.id)}>
               Drop
             </Button>
           )}
