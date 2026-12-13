@@ -48,6 +48,7 @@ export interface MobileDrawerContentProps {
   bookmarkedIds?: readonly string[]
   onJumpToMessage?: (messageId: string) => void
   onPinnedFactsChange?: (facts: PinnedFact[]) => void
+  onPlayerNotesChange?: (notes: string | null) => void
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
 }
@@ -85,6 +86,7 @@ export function MobileDrawerContent({
   bookmarkedIds,
   onJumpToMessage,
   onPinnedFactsChange,
+  onPlayerNotesChange,
   timelineMessages,
   searchRequest,
 }: MobileDrawerContentProps) {
@@ -139,6 +141,8 @@ export function MobileDrawerContent({
             onJumpToMessage={onJumpToMessage}
             canEditPinnedFacts={isHost}
             onPinnedFactsChange={onPinnedFactsChange}
+            canEditPlayerNotes={isHost}
+            onPlayerNotesChange={onPlayerNotesChange}
             searchRequest={searchRequest}
           />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />

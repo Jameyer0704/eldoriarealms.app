@@ -4,12 +4,17 @@ import { getUserId } from "@/lib/auth"
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, players } from "@/lib/db/schema"
 import { checkRateLimit } from "@/lib/security/rate-limit"
-import { buildStoryBook, storyBookFilename } from "@/lib/game/story-export"
+import {
+  buildStoryBook,
+  formatStoryBookHtml,
+  storyBookFilename,
+  storyBookHtmlFilename,
+} from "@/lib/game/story-export"
 
 export const dynamic = "force-dynamic"
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> },
 ) {
   const { sessionId } = await params
@@ -45,7 +50,7 @@ export async function GET(
     .orderBy(asc(gameEvents.created_at))
     .limit(800)
 
-  const markdown = buildStoryBook({
+  const input = {
     title: session.name,
     memory: session.story_memory,
     events: events.map((e) => ({
@@ -53,14 +58,23 @@ export async function GET(
       message: e.message,
       created_at: e.created_at.toISOString(),
     })),
-  })
+  }
 
-  return new NextResponse(markdown, {
+  const wantHtml = request.nextUrl.searchParams.get("format") === "html"
+  const body = wantHtml ? formatStoryBookHtml(input) : buildStoryBook(input)
+  const filename = wantHtml ? storyBookHtmlFilename(session.name) : storyBookFilename(session.name)
+  const headers: Record<string, string> = {
+    "Content-Type": wantHtml ? "text/html; charset=utf-8" : "text/markdown; charset=utf-8",
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Cache-Control": "private, no-store",
+  }
+  if (wantHtml) {
+    headers["X-Content-Type-Options"] = "nosniff"
+    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+  }
+
+  return new NextResponse(body, {
     status: 200,
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${storyBookFilename(session.name)}"`,
-      "Cache-Control": "private, no-store",
-    },
+    headers,
   })
 }

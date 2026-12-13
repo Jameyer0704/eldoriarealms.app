@@ -98,6 +98,12 @@ export function CharacterSheet({
       >
         Download story book
       </a>
+      <a
+        href={`/api/game/${sessionId}/export?format=html`}
+        className="inline-flex min-h-[44px] w-full min-w-0 max-w-full items-center justify-center rounded-md border px-3 text-base break-words"
+      >
+        Download HTML Book
+      </a>
       <HeroCardShare data={heroCard} />
     </section>
   )

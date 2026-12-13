@@ -14,6 +14,7 @@ import { parseCustomWorld, type CustomWorldSeed } from "@/lib/game/custom-world"
 import { parsePacingNote } from "@/lib/game/pacing-note"
 import { parsePinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
 import { parseDmLength, type DmLength } from "@/lib/game/dm-length"
+import { parsePlayerNotes } from "@/lib/game/player-notes"
 
 export interface StoryMemoryThread {
   id: string
@@ -131,6 +132,8 @@ export interface StoryMemory {
   pinnedFacts?: PinnedFact[]
   /** Owner narration length preset. Absent means balanced in prompts. */
   dmLength?: DmLength
+  /** Owner scratchpad. Never sent to the narrator. Absent when empty. */
+  playerNotes?: string
 }
 
 export function createEmptyStoryMemory(input: {
@@ -341,6 +344,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const pacingNote = parsePacingNote((o as { pacingNote?: unknown }).pacingNote)
   const parsedPins = parsePinnedFacts((o as { pinnedFacts?: unknown }).pinnedFacts)
   const dmLength = parseDmLength((o as { dmLength?: unknown }).dmLength)
+  const playerNotes = parsePlayerNotes((o as { playerNotes?: unknown }).playerNotes)
   const resolvedWorld = parseCustomWorld((o as { customWorld?: unknown }).customWorld)
   const persistedWorld = resolvedWorld
     ? {
@@ -357,6 +361,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     pacingNote: _omitPacing,
     pinnedFacts: _omitPins,
     dmLength: _omitLength,
+    playerNotes: _omitNotes,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -366,6 +371,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     pacingNote?: unknown
     pinnedFacts?: unknown
     dmLength?: unknown
+    playerNotes?: unknown
   }
   return {
     ...empty,
@@ -395,6 +401,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(pacingNote ? { pacingNote } : {}),
     ...(parsedPins ? { pinnedFacts: parsedPins } : {}),
     ...(dmLength ? { dmLength } : {}),
+    ...(playerNotes ? { playerNotes } : {}),
   }
 }
 

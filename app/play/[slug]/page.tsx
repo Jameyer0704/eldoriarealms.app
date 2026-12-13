@@ -25,6 +25,7 @@ export default async function PlaySlugPage({ params }: { params: Promise<{ slug:
   const origin = siteOriginFromEnv()
   return (
     <PlayLanding
+      slug={page.slug}
       heading={page.heading}
       lede={page.lede}
       points={page.points}

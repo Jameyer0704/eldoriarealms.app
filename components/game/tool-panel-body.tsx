@@ -29,6 +29,7 @@ export interface ToolPanelBodyProps {
   travelDisabled?: boolean
   /** Inventory is offered as a panel on desktop but not in the mobile sheet. */
   includeInventory?: boolean
+  diceMessages?: unknown
 }
 
 /**
@@ -55,6 +56,7 @@ export function ToolPanelBody({
   onPrefillTravel,
   travelDisabled,
   includeInventory = false,
+  diceMessages,
 }: ToolPanelBodyProps) {
   return (
     <>
@@ -65,6 +67,7 @@ export function ToolPanelBody({
           onRoll={onRoll}
           onAutoRoll={pendingDiceRoll ? onAutoRoll : undefined}
           onPendingRollFinished={onPendingRollFinished}
+          diceMessages={diceMessages}
         />
       )}
       {content === "map" && (

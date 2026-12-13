@@ -1,6 +1,8 @@
 import Link from "next/link"
 import type { WorldRealm } from "@/lib/seo/world-realms"
 import { breadcrumbJsonLd, creativeWorkJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
+import { getRelatedContentForWorld } from "@/lib/seo/related-links"
+import { RelatedGuides } from "@/components/marketing/related-guides"
 
 export function RealmArticle({ realm, origin }: { realm: WorldRealm; origin: string }) {
   const path = `/world/${realm.slug}`
@@ -87,6 +89,7 @@ export function RealmArticle({ realm, origin }: { realm: WorldRealm; origin: str
           ))}
         </ul>
       </section>
+      <RelatedGuides content={getRelatedContentForWorld(realm.slug)} />
     </article>
   )
 }

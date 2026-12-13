@@ -351,6 +351,22 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps wave 21 related guides free of banned wording", () => {
+    const files = [
+      "lib/seo/related-links.ts",
+      "components/marketing/related-guides.tsx",
+      "components/marketing/realm-article.tsx",
+      "components/marketing/play-landing.tsx",
+      "app/play/[slug]/page.tsx",
+      "app/world/[slug]/page.tsx",
+    ]
+    const banned = /mature|adult|nsfw|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+  })
+
   it("keeps unrendered portrait age anchors", () => {
     const meta = { gender: "woman" } as CharacterMeta
     expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")

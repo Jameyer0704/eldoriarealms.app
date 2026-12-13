@@ -19,6 +19,7 @@ import { QuoteShareCard } from "@/components/growth/quote-share-card"
 import { TranscriptSearchPanel } from "@/components/game/transcript-search-panel"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 import { PinnedFactsPanel } from "@/components/hud/pinned-facts-panel"
+import { PlayerNotesPanel } from "@/components/hud/player-notes-panel"
 import type { PinnedFact } from "@/lib/game/pinned-facts"
 
 export function JournalPanel({
@@ -33,6 +34,8 @@ export function JournalPanel({
   onJumpToMessage,
   canEditPinnedFacts,
   onPinnedFactsChange,
+  canEditPlayerNotes,
+  onPlayerNotesChange,
   searchRequest,
 }: {
   memory: StoryMemory | null
@@ -46,6 +49,8 @@ export function JournalPanel({
   onJumpToMessage?: (messageId: string) => void
   canEditPinnedFacts?: boolean
   onPinnedFactsChange?: (facts: PinnedFact[]) => void
+  canEditPlayerNotes?: boolean
+  onPlayerNotesChange?: (notes: string | null) => void
   searchRequest?: number
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -172,6 +177,12 @@ export function JournalPanel({
         canEdit={Boolean(canEditPinnedFacts)}
         sessionId={sessionId}
         onChange={onPinnedFactsChange}
+      />
+      <PlayerNotesPanel
+        notes={memory?.playerNotes ?? ""}
+        sessionId={sessionId}
+        canEdit={Boolean(canEditPlayerNotes)}
+        onChange={onPlayerNotesChange}
       />
       <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
         <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
