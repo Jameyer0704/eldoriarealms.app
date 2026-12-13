@@ -49,6 +49,7 @@ interface NarrationPanelProps {
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   onChoiceSelect?: (choice: string) => void
   onStreamingReveal?: (visible: string) => void
+  highlightedMessageId?: string | null
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -112,6 +113,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     onBookmarksChange,
     onChoiceSelect,
     onStreamingReveal,
+    highlightedMessageId = null,
   }, ref) {
     const { prefs } = useReaderPreferences()
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
@@ -217,6 +219,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   readerFontSize={prefs.fontSize}
                   readerLineComfort={prefs.lineComfort}
                   onChoiceSelect={onChoiceSelect}
+                  highlighted={highlightedMessageId === event.id}
                 />
               </div>
             )
@@ -285,6 +288,7 @@ function EventMessage({
   readerFontSize,
   readerLineComfort,
   onChoiceSelect,
+  highlighted = false,
 }: {
   event: GameEvent
   isLatest: boolean
@@ -298,6 +302,7 @@ function EventMessage({
   readerFontSize: ReaderFontSize
   readerLineComfort: ReaderLineComfort
   onChoiceSelect?: (choice: string) => void
+  highlighted?: boolean
 }) {
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
   const heroLookLine =
@@ -328,12 +333,15 @@ function EventMessage({
 
   return (
     <div
+      data-message-id={event.id}
+      id={`story-message-${event.id}`}
       className={cn(
         "group rounded-xl transition-all duration-300",
         isLatest && "animate-in fade-in slide-in-from-bottom-2 duration-500",
         isNarration && "my-3",
         isAction && "my-2",
         isSystem && "my-1",
+        highlighted && "ring-2 ring-primary/60",
       )}
     >
       {/* Player action — compact inline style */}

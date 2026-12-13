@@ -13,17 +13,27 @@ import { toggleStoryBookmark } from "@/app/actions/bookmark-actions"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 import { quoteShareState } from "@/lib/game/quote-share"
 import { QuoteShareCard } from "@/components/growth/quote-share-card"
+import { TranscriptSearchPanel } from "@/components/game/transcript-search-panel"
+import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 
 export function JournalPanel({
   memory,
   recap,
   sessionId,
   onBookmarksChange,
+  transcriptMessages,
+  bookmarkedIds,
+  currentPlayerId,
+  onJumpToMessage,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
   sessionId?: string
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
+  transcriptMessages?: readonly TranscriptSearchMessage[]
+  bookmarkedIds?: readonly string[]
+  currentPlayerId?: string
+  onJumpToMessage?: (messageId: string) => void
 }) {
   const journal = buildAdventureJournal(memory)
   const saved = memory?.bookmarks ?? []
@@ -31,6 +41,7 @@ export function JournalPanel({
   const [shareOpen, setShareOpen] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [recapOpen, setRecapOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   function openShare(row: StoryBookmark) {
     setShareTarget(row)
@@ -61,15 +72,34 @@ export function JournalPanel({
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border space-y-2">
         <p className="text-sm font-medium">Journal</p>
-        <button
-          type="button"
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border text-base"
-          aria-expanded={recapOpen}
-          onClick={() => setRecapOpen((open) => !open)}
-        >
-          Recap
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-border text-base"
+            aria-expanded={recapOpen}
+            onClick={() => setRecapOpen((open) => !open)}
+          >
+            Recap
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-border text-base"
+            aria-expanded={searchOpen}
+            aria-label="Search story"
+            onClick={() => setSearchOpen((open) => !open)}
+          >
+            Search
+          </button>
+        </div>
         {recapOpen ? <ChapterRecapCard recap={recap} /> : null}
+        {searchOpen && transcriptMessages && onJumpToMessage && currentPlayerId ? (
+          <TranscriptSearchPanel
+            messages={transcriptMessages}
+            bookmarkedIds={bookmarkedIds ?? []}
+            currentPlayerId={currentPlayerId}
+            onJump={onJumpToMessage}
+          />
+        ) : null}
       </div>
       <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
         <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">

@@ -12,6 +12,9 @@ import { ArrowLeft, Check, Loader2 } from "lucide-react"
 import { BillingIntervalToggle } from "@/components/billing/billing-interval-toggle"
 import { SiteFooter } from "@/components/legal/site-footer"
 import { trackFunnel } from "@/lib/growth/funnel-client"
+import { PricingCompare } from "@/components/marketing/pricing-compare"
+import { PricingFaq } from "@/components/marketing/pricing-faq"
+import { pricingComparison, type PricingFaqItem } from "@/lib/pricing/faq"
 
 interface PlanView {
   id: string
@@ -51,19 +54,8 @@ interface PricingClientProps {
   freeTurns: number
   pack: PackView
   featuredPlanId: string
+  faqs: PricingFaqItem[]
 }
-
-const COMPARE_ROWS: { label: string; key: keyof PlanView["limits"] | "turns" }[] = [
-  { label: "AI story turns / month", key: "turns" },
-  { label: "Scene illustrations / month", key: "sceneImagesPerMonth" },
-  { label: "Portrait previews / month", key: "portraitsPerMonth" },
-  { label: "Saved adventures", key: "savedAdventures" },
-  { label: "Character slots", key: "characterSlots" },
-  { label: "Story memory (chars)", key: "storyMemoryChars" },
-  { label: "Turn rollover", key: "turnRolloverPercent" },
-  { label: "Priority DM speed", key: "priorityDm" },
-  { label: "Premium narrator voices", key: "premiumNarratorVoices" },
-]
 
 export function PricingClient({
   plans,
@@ -72,6 +64,7 @@ export function PricingClient({
   freeTurns,
   pack,
   featuredPlanId,
+  faqs,
 }: PricingClientProps) {
   const router = useRouter()
   const [interval, setInterval] = useState<BillingInterval>("month")
@@ -124,8 +117,8 @@ export function PricingClient({
   const ready = (plan: PlanView) => (interval === "year" ? plan.checkoutReadyYear : plan.checkoutReadyMonth)
 
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground">
-      <div className="relative z-10 max-w-6xl mx-auto px-4 py-8 space-y-10">
+    <div className="min-h-dvh overflow-x-hidden bg-arcane grain text-foreground">
+      <div className="relative z-10 mx-auto min-w-0 max-w-6xl space-y-10 px-4 py-8">
         <div className="flex items-center justify-between reveal reveal-1">
           <Button asChild variant="outline" size="sm" className="btn-rune border-0">
             <Link href="/">
@@ -265,33 +258,9 @@ export function PricingClient({
           })}
         </div>
 
-        <div className="panel-ornate p-4 sm:p-6 overflow-x-auto reveal reveal-4">
-          <h2 className="font-display text-lg text-gilt mb-4">Compare plans</h2>
-          <table className="w-full text-sm min-w-[640px]">
-            <thead>
-              <tr className="border-b border-border/60">
-                <th className="text-left py-2 pr-4 text-muted-foreground font-medium">Included</th>
-                {plans.map((p) => (
-                  <th key={p.id} className="text-center py-2 px-2 font-display text-gilt">
-                    {p.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE_ROWS.map((row) => (
-                <tr key={row.key} className="border-b border-border/40">
-                  <td className="py-2 pr-4 text-muted-foreground">{row.label}</td>
-                  {plans.map((p) => (
-                    <td key={p.id} className="text-center py-2 px-2">
-                      {formatCompareCell(p, row.key)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PricingCompare model={pricingComparison()} interval={interval} />
+
+        <PricingFaq items={faqs} />
 
         <div className="text-center text-xs text-muted-foreground/70 space-y-2">
           <p>Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.</p>
@@ -300,12 +269,4 @@ export function PricingClient({
       </div>
     </div>
   )
-}
-
-function formatCompareCell(plan: PlanView, key: (typeof COMPARE_ROWS)[number]["key"]): string {
-  if (key === "turns") return plan.aiTurnsPerMonth.toLocaleString()
-  const v = plan.limits[key]
-  if (typeof v === "boolean") return v ? "Yes" : "—"
-  if (key === "turnRolloverPercent") return v > 0 ? `${v}%` : "—"
-  return String(v)
 }

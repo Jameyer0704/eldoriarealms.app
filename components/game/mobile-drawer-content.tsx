@@ -15,6 +15,7 @@ import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 
 export interface MobileDrawerContentProps {
   storyMemory?: StoryMemory | null
@@ -41,6 +42,9 @@ export interface MobileDrawerContentProps {
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   heroCard: HeroCardData
   onSpeakCompanion: (prompt: string) => void
+  transcriptMessages?: readonly TranscriptSearchMessage[]
+  bookmarkedIds?: readonly string[]
+  onJumpToMessage?: (messageId: string) => void
 }
 
 /**
@@ -72,6 +76,9 @@ export function MobileDrawerContent({
   onBookmarksChange,
   heroCard,
   onSpeakCompanion,
+  transcriptMessages,
+  bookmarkedIds,
+  onJumpToMessage,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -117,6 +124,10 @@ export function MobileDrawerContent({
             recap={recap}
             sessionId={sessionId}
             onBookmarksChange={onBookmarksChange}
+            transcriptMessages={transcriptMessages}
+            bookmarkedIds={bookmarkedIds}
+            currentPlayerId={currentPlayer.id}
+            onJumpToMessage={onJumpToMessage}
           />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
           <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

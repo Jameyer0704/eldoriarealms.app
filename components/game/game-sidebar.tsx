@@ -15,6 +15,7 @@ import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -43,6 +44,9 @@ export interface GameSidebarProps {
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   heroCard: HeroCardData
   onSpeakCompanion: (prompt: string) => void
+  transcriptMessages?: readonly TranscriptSearchMessage[]
+  bookmarkedIds?: readonly string[]
+  onJumpToMessage?: (messageId: string) => void
 }
 
 const TOOL_BUTTONS = [
@@ -81,6 +85,9 @@ export function GameSidebar({
   onBookmarksChange,
   heroCard,
   onSpeakCompanion,
+  transcriptMessages,
+  bookmarkedIds,
+  onJumpToMessage,
 }: GameSidebarProps) {
   return (
     <aside
@@ -126,6 +133,10 @@ export function GameSidebar({
                 recap={recap}
                 sessionId={sessionId}
                 onBookmarksChange={onBookmarksChange}
+                transcriptMessages={transcriptMessages}
+                bookmarkedIds={bookmarkedIds}
+                currentPlayerId={currentPlayer.id}
+                onJumpToMessage={onJumpToMessage}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
