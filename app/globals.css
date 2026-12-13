@@ -844,3 +844,84 @@
   transform: scale(1.25);
   background: oklch(0.78 0.13 80 / 0.9);
 }
+
+.storybook-surface[data-storybook-face="serif"] {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+}
+.storybook-surface[data-storybook-face="sans"] {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.storybook-surface[data-storybook-size="comfortable"] {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+.storybook-surface[data-storybook-size="large"] {
+  font-size: 1.25rem;
+  line-height: 1.8;
+}
+
+@media print {
+  body:has(#storybook-print) * {
+    visibility: hidden;
+  }
+  body:has(#storybook-print) #storybook-print,
+  body:has(#storybook-print) #storybook-print * {
+    visibility: visible;
+  }
+  body:has(#storybook-print) [data-slot="sheet-overlay"] {
+    display: none !important;
+  }
+  body:has(#storybook-print) [data-slot="sheet-content"] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    animation: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  body:has(#storybook-print) #storybook-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    background: #fff !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    font-family: Georgia, "Iowan Old Style", Palatino, serif !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+  }
+  body:has(#storybook-print) #storybook-print h1,
+  body:has(#storybook-print) #storybook-print h2,
+  body:has(#storybook-print) #storybook-print p {
+    font-family: Georgia, "Iowan Old Style", Palatino, serif !important;
+    color: #111 !important;
+    background: transparent !important;
+  }
+  body:has(#storybook-print) #storybook-print h1 {
+    font-size: 22pt !important;
+  }
+  body:has(#storybook-print) #storybook-print h2 {
+    font-size: 16pt !important;
+  }
+  body:has(#storybook-print) .storybook-no-print {
+    display: none !important;
+  }
+  body:has(#storybook-print) #storybook-print .storybook-chapter {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body:has(#storybook-print) #storybook-print .storybook-action {
+    font-style: italic;
+  }
+  @page {
+    margin: 16mm;
+  }
+}

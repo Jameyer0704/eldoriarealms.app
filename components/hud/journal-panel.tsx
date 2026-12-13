@@ -39,6 +39,7 @@ export function JournalPanel({
   onPlayerNotesChange,
   canReact,
   searchRequest,
+  onOpenStorybook,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
@@ -55,6 +56,7 @@ export function JournalPanel({
   onPlayerNotesChange?: (notes: string | null) => void
   canReact?: boolean
   searchRequest?: number
+  onOpenStorybook?: () => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildAdventureJournal(memory)
@@ -162,6 +164,15 @@ export function JournalPanel({
           >
             Chapters
           </button>
+          {onOpenStorybook ? (
+            <button
+              type="button"
+              className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
+              onClick={onOpenStorybook}
+            >
+              Read as Book
+            </button>
+          ) : null}
         </div>
         {recapOpen ? <ChapterRecapCard recap={recap} /> : null}
         {chaptersOpen ? (

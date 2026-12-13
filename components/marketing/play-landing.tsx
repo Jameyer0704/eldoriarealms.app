@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { PublicShell } from "@/components/marketing/public-shell"
 import { serializeJsonLd } from "@/lib/seo/json-ld"
 import { getRelatedContentForPlay } from "@/lib/seo/related-links"
@@ -37,6 +38,14 @@ export function PlayLanding({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(block) }}
         />
       ))}
+      <nav aria-label="Breadcrumb" className="min-w-0">
+        <Link
+          href="/guides"
+          className="inline-flex min-h-11 items-center break-words text-primary hover:underline"
+        >
+          Guides
+        </Link>
+      </nav>
       <p className="text-base text-foreground/90 leading-relaxed">{lede}</p>
       <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground">
         {points.map((point) => (

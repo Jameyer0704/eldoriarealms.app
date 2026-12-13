@@ -52,6 +52,7 @@ export interface MobileDrawerContentProps {
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
   onOpenGuide?: () => void
+  onOpenStorybook?: () => void
 }
 
 /**
@@ -91,6 +92,7 @@ export function MobileDrawerContent({
   timelineMessages,
   searchRequest,
   onOpenGuide,
+  onOpenStorybook,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -130,6 +132,7 @@ export function MobileDrawerContent({
             onToggleEquip={onToggleEquip}
             onUseItem={onUseItem}
             onDropItem={onDropItem}
+            onOpenStorybook={onOpenStorybook}
           />
           <JournalPanel
             memory={storyMemory}
@@ -147,6 +150,7 @@ export function MobileDrawerContent({
             onPlayerNotesChange={onPlayerNotesChange}
             canReact={isHost}
             searchRequest={searchRequest}
+            onOpenStorybook={onOpenStorybook}
           />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
           <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

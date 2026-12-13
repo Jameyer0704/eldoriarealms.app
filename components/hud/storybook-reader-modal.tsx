@@ -1,0 +1,141 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { buildStorybook, type StorybookMessage } from "@/lib/game/storybook-reader"
+
+export function StorybookReaderModal({
+  open,
+  onOpenChange,
+  title,
+  messages,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  messages: readonly StorybookMessage[]
+}) {
+  const [face, setFace] = useState<"serif" | "sans">("serif")
+  const [size, setSize] = useState<"comfortable" | "large">("comfortable")
+  const [chaptersOpen, setChaptersOpen] = useState(false)
+  const book = useMemo(() => buildStorybook({ title, messages }), [title, messages])
+
+  function jump(number: number) {
+    document.getElementById(`storybook-chapter-${number}`)?.scrollIntoView({ block: "start" })
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="bottom"
+        className="flex h-[100dvh] max-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-y-auto overflow-x-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <SheetHeader className="storybook-no-print px-4">
+          <SheetTitle>Storybook</SheetTitle>
+        </SheetHeader>
+        <article
+          id="storybook-print"
+          className="storybook-surface min-w-0 max-w-full break-words bg-[#241c16] px-4 py-4 text-[#f6f0e6]"
+          data-storybook-face={face}
+          data-storybook-size={size}
+        >
+          <div className="storybook-no-print mb-4 flex min-w-0 flex-wrap gap-2">
+            <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Typeface">
+              {(["serif", "sans"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={face === id}
+                  className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-base"
+                  onClick={() => setFace(id)}
+                >
+                  {id === "serif" ? "Serif" : "Sans"}
+                </button>
+              ))}
+            </div>
+            <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Text size">
+              {(["comfortable", "large"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={size === id}
+                  className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-base"
+                  onClick={() => setSize(id)}
+                >
+                  {id === "comfortable" ? "Comfortable" : "Large"}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-base"
+              onClick={() => {
+                if (typeof window !== "undefined") window.print()
+              }}
+            >
+              Print / Save PDF
+            </button>
+          </div>
+          <h1 className="break-words text-2xl">{book.title}</h1>
+          <p className="mt-1 break-words">
+            {book.wordCount} words · {book.readingMinutes} min read
+          </p>
+          <div className="storybook-no-print mt-3">
+            <button
+              type="button"
+              className="inline-flex min-h-11 w-full items-center text-base"
+              aria-expanded={chaptersOpen}
+              onClick={() => setChaptersOpen((open) => !open)}
+            >
+              Chapters
+            </button>
+            {chaptersOpen ? (
+              <nav aria-label="Chapters" className="min-w-0">
+                {book.chapters.map((chapter) => (
+                  <button
+                    key={chapter.number}
+                    type="button"
+                    className="flex min-h-11 w-full items-center text-left text-base break-words"
+                    onClick={() => jump(chapter.number)}
+                  >
+                    {chapter.title}
+                  </button>
+                ))}
+              </nav>
+            ) : null}
+          </div>
+          {book.chapters.length === 0 ? (
+            <p className="mt-4">No story pages yet.</p>
+          ) : (
+            book.chapters.map((chapter) => (
+              <section
+                key={chapter.number}
+                id={`storybook-chapter-${chapter.number}`}
+                className="storybook-chapter mt-6 min-w-0"
+              >
+                <h2 className="break-words">{chapter.title}</h2>
+                {chapter.entries.map((entry) => (
+                  <p
+                    key={entry.id}
+                    className={
+                      entry.kind === "action" ? "storybook-action mt-3 break-words italic" : "mt-3 break-words"
+                    }
+                  >
+                    {entry.text}
+                  </p>
+                ))}
+              </section>
+            ))
+          )}
+          <button
+            type="button"
+            className="storybook-no-print mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border text-base"
+            onClick={() => onOpenChange(false)}
+          >
+            Close
+          </button>
+        </article>
+      </SheetContent>
+    </Sheet>
+  )
+}
