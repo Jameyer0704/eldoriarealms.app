@@ -1,5 +1,6 @@
 import { formatUsdFromCents } from "@/lib/affiliates/format"
 import type { MarginDashboard } from "@/lib/billing/margin-query"
+import type { DailySpendView } from "@/lib/billing/spend-breaker"
 
 function SummaryTile({ label, cents, sub }: { label: string; cents: number; sub?: string }) {
   return (
@@ -11,12 +12,46 @@ function SummaryTile({ label, cents, sub }: { label: string; cents: number; sub?
   )
 }
 
-export function MarginDashboardView({ data }: { data: MarginDashboard }) {
+export function MarginDashboardView({
+  data,
+  breaker,
+}: {
+  data: MarginDashboard
+  breaker: DailySpendView
+}) {
   const negatives = data.cohorts.filter((c) => c.negative)
   const totals = data.totals
 
   return (
     <div className="space-y-6 min-w-0">
+      <section className="panel-ornate p-4 min-w-0">
+        <h2 className="font-display text-sm text-gilt mb-3">Today&apos;s AI spend</h2>
+        {breaker.unavailable ? (
+          <p className="text-sm text-muted-foreground">Daily spend is unavailable right now.</p>
+        ) : (
+          <div className="space-y-2 text-sm">
+            <p>
+              All players: {formatUsdFromCents(breaker.globalCents)} of{" "}
+              {formatUsdFromCents(breaker.globalCapCents)}
+            </p>
+            <p>
+              Free and guest pool: {formatUsdFromCents(breaker.freeCents)} of{" "}
+              {formatUsdFromCents(breaker.freeCapCents)}
+            </p>
+            {breaker.globalTripped && (
+              <p role="status" className="text-destructive">
+                Global cap is on. New AI calls are paused.
+              </p>
+            )}
+            {breaker.freeTripped && !breaker.globalTripped && (
+              <p role="status" className="text-muted-foreground">
+                Free-tier cap is on. Subscribers still play.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
       {negatives.length > 0 && (
         <div
           role="status"

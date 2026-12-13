@@ -88,6 +88,23 @@ describe("launch copy", () => {
     "app/affiliate-terms/page.tsx",
     "app/affiliates/page.tsx",
     "components/affiliates/portal.tsx",
+    "app/world/page.tsx",
+    "app/world/[slug]/page.tsx",
+    "app/play/fantasy-romance/page.tsx",
+    "app/play/solo-rpg/page.tsx",
+    "components/marketing/public-shell.tsx",
+    "components/marketing/world-index.tsx",
+    "components/marketing/lore-article.tsx",
+    "components/marketing/play-landing.tsx",
+    "lib/world/lore-pages.ts",
+    "lib/world/eldoria-bible.ts",
+    "lib/world/npc-cast.ts",
+    "lib/seo/json-ld.ts",
+    "lib/billing/spend-breaker-math.ts",
+    "lib/email.ts",
+    "components/admin/funnel-card.tsx",
+    "components/pwa/ios-install-prompt.tsx",
+    "components/legal/site-footer.tsx",
   ]
 
   it("never mentions mature mode on the homepage, SEO files, or affiliate surfaces", () => {

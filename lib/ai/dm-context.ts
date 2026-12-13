@@ -1,6 +1,6 @@
 import { buildContentGuidelines, DEFAULT_MATURE_CRAFT, type MatureCraft } from "@/lib/ai/content-mode"
 import { buildNarrationStyleGuide } from "@/lib/ai/narration-style"
-import { formatWorldBibleForPrompt } from "@/lib/world/eldoria-bible"
+import { formatWorldBibleForPrompt, regionIdForLocation } from "@/lib/world/eldoria-bible"
 import { compactMemoryForPrompt, milestoneCueLines, type StoryMemory } from "@/lib/game/story-memory"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
 import { unconsumedRelationshipCues } from "@/lib/game/relationship-arcs"
@@ -86,7 +86,7 @@ When someone sees the hero, or the scene is intimate, mention one concrete detai
 ${buildContentGuidelines(mature)}
 ${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}
 
-${formatWorldBibleForPrompt(location.toLowerCase().includes("rivervale") ? "rivervale" : undefined)}
+${formatWorldBibleForPrompt(regionIdForLocation(location))}
 
 ${compactMemoryForPrompt(memory, memoryBudget)}
 

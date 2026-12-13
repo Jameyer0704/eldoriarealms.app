@@ -14,6 +14,7 @@ import { toast } from "sonner"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons"
 import type { SocialProviderAvailability } from "@/lib/auth-return-path"
+import { trackFunnel } from "@/lib/growth/funnel-client"
 
 interface AuthFormProps {
   mode: "login" | "signup"
@@ -65,6 +66,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
 
       if (isSignup) {
         await recordLegalAcceptance()
+        trackFunnel("signup")
       }
 
       // Move any guest-created games onto this account (best-effort).

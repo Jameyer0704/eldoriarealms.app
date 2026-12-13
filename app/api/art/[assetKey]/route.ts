@@ -15,6 +15,7 @@ import {
 } from "@/lib/art/generation-budget"
 import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { recordAiCall } from "@/lib/billing/quota"
+import { evaluateSpendBreaker } from "@/lib/billing/spend-breaker"
 import { dayStartUtc } from "@/lib/billing/quota-math"
 import { getAnonUserId, getAuthSession } from "@/lib/auth"
 import { rejectCrossOrigin } from "@/lib/security/origin"
@@ -94,6 +95,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ assetKey: strin
         { status: 429 },
       )
     }
+  }
+
+  const breaker = await evaluateSpendBreaker({
+    tier: "free",
+    exemptFromFreePool: warm,
+    inFlightFollowUp: false,
+  })
+  if (!breaker.allowed && breaker.code) {
+    return Response.json({ error: breaker.playerMessage, code: breaker.code }, { status: 429 })
   }
 
   const payload = await getArtImagePayload(key, () => prompt)

@@ -2,7 +2,7 @@ import "server-only"
 import { and, eq, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
 import { billingEvents, packPurchases, subscription, user } from "@/lib/db/schema"
-import { sendEmail, actionEmailHtml } from "@/lib/email"
+import { sendEmail, actionEmailHtml, sendLifecycleEmail } from "@/lib/email"
 import { logger } from "@/lib/logger"
 import {
   paymentIntentFromStripeObject,
@@ -145,6 +145,18 @@ async function onInvoicePaid(object: Record<string, unknown> | undefined): Promi
   })
   // Annual plans still open calendar-month quota windows in checkAiQuota (syncMonthlyQuotaAccess).
   // Do not grant a year's worth of turns here.
+
+  const customerEmail =
+    typeof object.customer_email === "string" && object.customer_email.trim()
+      ? object.customer_email.trim()
+      : null
+  if (customerEmail) {
+    try {
+      await sendLifecycleEmail("receipt", customerEmail)
+    } catch (err) {
+      logger.error("lifecycle_receipt_failed", { err: String(err) })
+    }
+  }
 }
 
 async function onSubscriptionChanged(
@@ -198,6 +210,30 @@ async function grantTurnPackFromCheckout(
       .where(eq(user.id, grant.userId))
     logger.info("turn_pack_granted", { userId: grant.userId, turns: grant.turns })
   })
+
+  const mode = typeof object.mode === "string" ? object.mode : undefined
+  if (mode === "subscription") return
+
+  const detailsEmail =
+    object.customer_details &&
+    typeof object.customer_details === "object" &&
+    typeof (object.customer_details as { email?: unknown }).email === "string"
+      ? (object.customer_details as { email: string }).email.trim()
+      : ""
+  const customerEmail =
+    typeof object.customer_email === "string" && object.customer_email.trim()
+      ? object.customer_email.trim()
+      : detailsEmail || null
+
+  if (!customerEmail) {
+    logger.warn("lifecycle_email_skipped", { reason: "pack_checkout_no_email" })
+    return
+  }
+  try {
+    await sendLifecycleEmail("receipt", customerEmail)
+  } catch (err) {
+    logger.error("lifecycle_receipt_failed", { err: String(err) })
+  }
 }
 
 async function clawbackTurnPack(

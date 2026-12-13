@@ -2,6 +2,8 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { getAuthSession } from "@/lib/auth"
 import { isAdmin, getAdminStats } from "@/lib/admin"
+import { loadFunnelStages } from "@/lib/growth/funnel-query"
+import { FunnelCard } from "@/components/admin/funnel-card"
 import { getPlan } from "@/lib/billing/plans"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Coins, Crown, Flame, Shield, Swords, Users } from "lucide-react"
@@ -39,7 +41,7 @@ export default async function AdminPage() {
   if (!session?.user) redirect("/login")
   if (!(await isAdmin())) redirect("/")
 
-  const stats = await getAdminStats()
+  const [stats, funnelStages] = await Promise.all([getAdminStats(), loadFunnelStages()])
   const subSummary =
     stats.activeSubscriptions.length > 0
       ? stats.activeSubscriptions
@@ -122,6 +124,8 @@ export default async function AdminPage() {
             delay={5}
           />
         </div>
+
+        <FunnelCard stages={funnelStages} />
 
         {/* AI cost report (this month) */}
         <section className="panel-ornate p-5 reveal reveal-5">

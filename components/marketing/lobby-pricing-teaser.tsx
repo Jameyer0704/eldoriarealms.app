@@ -1,6 +1,9 @@
+"use client"
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PLANS, FREE_DAILY_AI_TURNS, FEATURED_PLAN_ID } from "@/lib/billing/plans"
+import { trackFunnel } from "@/lib/growth/funnel-client"
 
 export function LobbyPricingTeaser() {
   const featured = PLANS.find((p) => p.id === FEATURED_PLAN_ID) ?? PLANS[1]
@@ -22,11 +25,15 @@ export function LobbyPricingTeaser() {
         ))}
       </div>
       <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-        <Button asChild className="btn-ember border-0 font-display">
-          <Link href={`/pricing#plan-${featured.id}`}>See {featured.name}</Link>
+        <Button asChild className="btn-ember border-0 font-display min-h-11">
+          <Link href={`/pricing#plan-${featured.id}`} onClick={() => trackFunnel("upgrade_click")}>
+            See {featured.name}
+          </Link>
         </Button>
-        <Button asChild variant="outline" className="btn-rune border-0">
-          <Link href="/pricing">Compare all plans</Link>
+        <Button asChild variant="outline" className="btn-rune border-0 min-h-11">
+          <Link href="/pricing" onClick={() => trackFunnel("upgrade_click")}>
+            Compare all plans
+          </Link>
         </Button>
       </div>
     </section>
