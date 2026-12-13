@@ -34,6 +34,7 @@ export interface GameHeaderProps {
   initialDmLength?: DmLength
   onDmLengthChange?: (length: DmLength) => void
   canEditDmLength?: boolean
+  onOpenGuide?: () => void
 }
 
 /**
@@ -65,6 +66,7 @@ export function GameHeader({
   initialDmLength,
   onDmLengthChange,
   canEditDmLength,
+  onOpenGuide,
 }: GameHeaderProps) {
   return (
     <header className="flex items-center gap-1 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-hidden safe-area-inset-x safe-area-top">
@@ -144,6 +146,16 @@ export function GameHeader({
             {turnsLabel}
           </button>
         )}
+        {onOpenGuide ? (
+          <button
+            type="button"
+            aria-label="Guide"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-base font-display text-muted-foreground hover:text-primary"
+            onClick={onOpenGuide}
+          >
+            ?
+          </button>
+        ) : null}
         {onMatureChange && (
           <GameSettingsPanel
             onMatureChange={onMatureChange}

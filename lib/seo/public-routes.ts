@@ -19,6 +19,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/ai-disclosure",
   "/affiliate-terms",
   "/world",
+  "/worlds",
   "/play/fantasy-romance",
   "/play/solo-rpg",
   "/play/gothic-romance",

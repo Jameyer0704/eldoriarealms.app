@@ -379,6 +379,21 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps the worlds directory and the how-to-play copy free of banned wording", () => {
+    const files = [
+      "app/worlds/page.tsx",
+      "app/worlds/worlds-directory-client.tsx",
+      "lib/seo/worlds-directory.ts",
+      "lib/game/quick-reference.ts",
+      "components/hud/quick-reference-modal.tsx",
+    ]
+    const banned = /mature|adult|nsfw|erotica|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+  })
+
   it("keeps unrendered portrait age anchors", () => {
     const meta = { gender: "woman" } as CharacterMeta
     expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")

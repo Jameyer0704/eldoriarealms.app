@@ -51,6 +51,7 @@ export interface MobileDrawerContentProps {
   onPlayerNotesChange?: (notes: string | null) => void
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
+  onOpenGuide?: () => void
 }
 
 /**
@@ -89,6 +90,7 @@ export function MobileDrawerContent({
   onPlayerNotesChange,
   timelineMessages,
   searchRequest,
+  onOpenGuide,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -204,6 +206,18 @@ export function MobileDrawerContent({
                 <span className="text-[11px]">Dice</span>
               </Button>
             </div>
+            {onOpenGuide ? (
+              <button
+                type="button"
+                className="min-h-11 w-full text-base rounded-md border border-border"
+                onClick={() => {
+                  setMobileDrawerOpen(false)
+                  onOpenGuide()
+                }}
+              >
+                Guide
+              </button>
+            ) : null}
           </div>
         </TabsContent>
       </div>
