@@ -9,6 +9,8 @@ import type { RelationshipJournalEntry } from "@/lib/game/relationship-arcs"
 import { parsePartyGate, type PartyGateState } from "@/lib/game/party-gate"
 import { sanitizeTurnSnapshot, type TurnSnapshot } from "@/lib/game/turn-snapshot"
 import { parseBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
+import { parseArchivedAt } from "@/lib/game/campaign-library"
+import { parseCustomWorld, type CustomWorldSeed } from "@/lib/game/custom-world"
 
 export interface StoryMemoryThread {
   id: string
@@ -116,6 +118,10 @@ export interface StoryMemory {
   partyGate?: PartyGateState
   lastTurn?: TurnSnapshot
   bookmarks?: StoryBookmark[]
+  /** ISO timestamp. Absent means the campaign is in the active library. */
+  archivedAt?: string
+  /** Player-built world seed. Absent when using STARTER_SCENARIOS or Hollow Crown default. */
+  customWorld?: CustomWorldSeed
 }
 
 export function createEmptyStoryMemory(input: {
@@ -316,9 +322,26 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const starterScenarioId =
     typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
   const parsedBookmarks = parseBookmarks((o as { bookmarks?: unknown }).bookmarks)
-  const { starterScenarioId: _omitStarter, bookmarks: _omitBookmarks, ...oRest } = o as StoryMemory & {
+  const archivedAt = parseArchivedAt((o as { archivedAt?: unknown }).archivedAt)
+  const resolvedWorld = parseCustomWorld((o as { customWorld?: unknown }).customWorld)
+  const persistedWorld = resolvedWorld
+    ? {
+        settingId: resolvedWorld.settingId,
+        companionId: resolvedWorld.companionId,
+        ...(resolvedWorld.premise ? { premise: resolvedWorld.premise } : {}),
+      }
+    : undefined
+  const {
+    starterScenarioId: _omitStarter,
+    bookmarks: _omitBookmarks,
+    archivedAt: _omitArchived,
+    customWorld: _omitCustom,
+    ...oRest
+  } = o as StoryMemory & {
     starterScenarioId?: string
     bookmarks?: unknown
+    archivedAt?: unknown
+    customWorld?: unknown
   }
   return {
     ...empty,
@@ -343,6 +366,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(partyGate.kickedUserIds.length > 0 ? { partyGate } : {}),
     ...(starterScenarioId ? { starterScenarioId } : {}),
     ...(parsedBookmarks ? { bookmarks: parsedBookmarks } : {}),
+    ...(archivedAt ? { archivedAt } : {}),
+    ...(persistedWorld ? { customWorld: persistedWorld } : {}),
   }
 }
 
@@ -402,6 +427,10 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
   const placesFacts = `Places: ${places}\n${facts ? `Facts:\n${facts}` : "Facts: (none)"}`
 
   const sceneLine = `Scene: ${memory.scene.where} (${memory.scene.timeOfDay}, tension ${memory.scene.tension}/5, ${memory.scene.beat}). Present: ${memory.scene.present.join(", ") || "unknown"}.`
+  const world = parseCustomWorld(memory.customWorld)
+  const worldBlock = world
+    ? `### World seed\n${world.settingLabel}. Companion: ${world.companionLabel}. ${world.premise ?? ""}`.trim()
+    : ""
 
   let npcCount = 12
   const build = (): string => {
@@ -423,7 +452,7 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
     return `## STORY MEMORY
 ### Character look
 ${look}
-### Companions & bonds
+${worldBlock ? `${worldBlock}\n` : ""}### Companions & bonds
 ${bondsBlock}
 ### Promises & secrets
 ${promisesSecrets}

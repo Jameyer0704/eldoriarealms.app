@@ -1,5 +1,46 @@
 import type { DiceRoll } from "@/lib/types"
 
+export interface D20BannerModel {
+  natural: number
+  modifier: number
+  total: number
+  dc: number | null
+  mode: "advantage" | "disadvantage" | "straight"
+  outcome: "success" | "fail" | "open"
+  aria: string
+}
+
+export function d20BannerModel(roll: DiceRoll): D20BannerModel | null {
+  if (!/^d20$/i.test(roll.dice) && !/^1d20$/i.test(roll.dice)) return null
+  const natural = roll.results?.length && Number.isFinite(roll.results[0])
+    ? roll.results[0]!
+    : roll.total
+  const modifier = roll.modifier ?? 0
+  const total = roll.total
+  const dc = roll.dc !== undefined && Number.isFinite(roll.dc) ? roll.dc : null
+  const mode =
+    roll.advantage && roll.disadvantage
+      ? "straight"
+      : roll.advantage
+        ? "advantage"
+        : roll.disadvantage
+          ? "disadvantage"
+          : "straight"
+  const outcome = roll.success === true ? "success" : roll.success === false ? "fail" : "open"
+
+  let aria = `Natural ${natural}`
+  aria += modifier >= 0 ? `, plus ${modifier}` : `, minus ${Math.abs(modifier)}`
+  aria += `, total ${total}`
+  if (dc !== null) aria += `, versus DC ${dc}`
+  if (mode === "advantage") aria += ", advantage"
+  if (mode === "disadvantage") aria += ", disadvantage"
+  if (outcome === "success") aria += ", success."
+  else if (outcome === "fail") aria += ", not enough."
+  else aria += "."
+
+  return { natural, modifier, total, dc, mode, outcome, aria }
+}
+
 function friendlySkill(purpose?: string): string {
   if (!purpose) return ""
   const cleaned = purpose

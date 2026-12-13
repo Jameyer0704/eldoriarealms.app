@@ -47,6 +47,10 @@ export function unlockSfx(): void {
   }
 }
 
+export function playDiceSfx(enabled: boolean): "played" | "muted" | "unavailable" {
+  return playSfx("dice", enabled)
+}
+
 export function playSfx(kind: SfxKind, enabled: boolean): "played" | "muted" | "unavailable" {
   if (!enabled) return "muted"
   if (!ctx || ctx.state === "closed") return "unavailable"

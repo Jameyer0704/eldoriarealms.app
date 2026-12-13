@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest"
+import {
+  clearArchivedAt,
+  formatLastPlayed,
+  parseArchivedAt,
+  sanitizeCampaignTitle,
+  stampArchivedAt,
+  toCampaignCard,
+} from "@/lib/game/campaign-library"
+
+describe("campaign library pure helpers", () => {
+  it("bounds titles to plain 2–80 character text", () => {
+    expect(sanitizeCampaignTitle("  Ash Court  ")).toBe("Ash Court")
+    expect(sanitizeCampaignTitle("A")).toBeNull()
+    expect(sanitizeCampaignTitle("   ")).toBeNull()
+    expect(sanitizeCampaignTitle("<b>Hi</b>")).toBe("bHi/b")
+    expect(sanitizeCampaignTitle("Line\nTwo")).toBe("Line Two")
+    expect(sanitizeCampaignTitle("x".repeat(81))?.length).toBe(80)
+    expect(sanitizeCampaignTitle(12)).toBeNull()
+    expect(sanitizeCampaignTitle("Ok")).toBe("Ok")
+  })
+
+  it("stamps and clears archivedAt without dropping other keys", () => {
+    const raw = { version: 1, npcs: [{ id: "a" }], bookmarks: [{ id: "e" }] }
+    const stamped = stampArchivedAt(raw, "2026-06-01T00:00:00.000Z")
+    expect(stamped).toMatchObject({ version: 1, archivedAt: "2026-06-01T00:00:00.000Z" })
+    expect(stamped?.bookmarks).toEqual([{ id: "e" }])
+    expect(clearArchivedAt(stamped)?.archivedAt).toBeUndefined()
+    expect(clearArchivedAt(stamped)?.bookmarks).toEqual([{ id: "e" }])
+    expect(stampArchivedAt(null, "2026-06-01T00:00:00.000Z")).toBeNull()
+    expect(stampArchivedAt(["nope"], "2026-06-01T00:00:00.000Z")).toBeNull()
+  })
+
+  it("keeps only real timestamps", () => {
+    expect(parseArchivedAt("2026-06-01T00:00:00.000Z")).toBe("2026-06-01T00:00:00.000Z")
+    expect(parseArchivedAt("not-a-date")).toBeUndefined()
+    expect(parseArchivedAt(1)).toBeUndefined()
+  })
+
+  it("labels last played from a fixed clock", () => {
+    const now = Date.parse("2026-06-01T12:00:00.000Z")
+    expect(formatLastPlayed(null, now)).toBe("Not started")
+    expect(formatLastPlayed("2026-06-01T11:59:30.000Z", now)).toBe("Just now")
+    expect(formatLastPlayed("2026-06-01T11:00:00.000Z", now)).toBe("1 hr ago")
+    expect(formatLastPlayed("2026-06-01T10:48:00.000Z", now)).toBe("1 hr ago")
+    expect(formatLastPlayed("2026-05-30T12:00:00.000Z", now)).toBe("May 30")
+  })
+
+  it("projects card fields for owners and portraits", () => {
+    const now = Date.parse("2026-06-01T12:00:00.000Z")
+    const card = toCampaignCard({
+      sessionId: "00000000-0000-0000-0000-000000000001",
+      name: " Test ",
+      status: "playing",
+      ownerUserId: "owner",
+      viewerUserId: "guest",
+      memory: {},
+      characterName: "Mira",
+      location: "Rivervale",
+      portraitUrl: "https://cdn.example/p.png",
+      portraitAssetKey: "archetype.knight",
+      scenarioLabel: "The Sunken Court",
+      turnCount: 3.9,
+      lastPlayedAt: new Date("2026-06-01T11:00:00.000Z"),
+      nowMs: now,
+    })
+    expect(card.isOwner).toBe(false)
+    expect(card.turnCount).toBe(3)
+    expect(card.portraitUrl).toBe("https://cdn.example/p.png")
+    expect(card.portraitAssetKey).toBeNull()
+    expect(card.lastPlayedLabel).toBe("1 hr ago")
+  })
+})

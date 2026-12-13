@@ -6,29 +6,20 @@ import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { CachedArtImage } from "@/components/art/cached-art-image"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { createGameWithEmptyPlayer, getMyGameSessions, joinGameSessionEmpty, leaveGameSession } from "@/app/actions/game-actions"
-import type { GameSession } from "@/lib/types"
+import { createGameWithEmptyPlayer, joinGameSessionEmpty } from "@/app/actions/game-actions"
+import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
+import { CUSTOM_SETTINGS, type CustomCompanionId, type CustomSettingId } from "@/lib/game/custom-world"
+import { CampaignLibrary } from "@/components/game/campaign-library"
+import { CustomWorldBuilder } from "@/components/game/custom-world-builder"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
 import { COACH_REPLAY_EVENT } from "@/lib/game/coach-marks"
 import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
-import { Users, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
+import { Users, Sparkles, LogIn, Plus, BookOpen } from "lucide-react"
 import { toast } from "sonner"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
 import { SiteFooter } from "@/components/legal/site-footer"
@@ -45,13 +36,13 @@ import { ScenarioGallery } from "@/components/game/scenario-gallery"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 
 interface GameLobbyProps {
-  initialSessions: GameSession[]
+  initialCampaigns: CampaignLibraryCard[]
   legalStatus: LegalAcceptanceStatus
   recap: LobbyRecap | null
   onShowTutorial?: () => void
 }
 
-export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProps) {
+export function GameLobby({ initialCampaigns, legalStatus, recap }: GameLobbyProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const gameSettings = useGameSettingsSafe()
@@ -68,7 +59,7 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
       /* ignore */
     }
   }, [])
-  const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
+  const [showCustomWorld, setShowCustomWorld] = useState(false)
   const [playerName, setPlayerName] = useState(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("eldoria_player_name") ?? ""
@@ -78,11 +69,8 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
   const [newGameName, setNewGameName] = useState("")
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [showMultiplayer, setShowMultiplayer] = useState(false)
   const [inviteCode, setInviteCode] = useState("")
-  const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null)
 
@@ -98,6 +86,44 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
   const persistPlayerName = () => {
     if (playerName.trim()) {
       localStorage.setItem("eldoria_player_name", playerName.trim())
+    }
+  }
+
+  const startCustomWorld = async (seed: {
+    settingId: CustomSettingId
+    companionId: CustomCompanionId
+    premise: string
+  }) => {
+    if (!playerName.trim()) {
+      document.getElementById("lobby-player-name")?.focus()
+      return
+    }
+    persistPlayerName()
+    setIsCreating(true)
+    try {
+      gameSettings.setDifficulty(difficulty)
+      const setting = CUSTOM_SETTINGS.find((s) => s.id === seed.settingId)
+      const session = await createGameWithEmptyPlayer(
+        setting?.label ?? "Custom World",
+        true,
+        false,
+        difficulty,
+        undefined,
+        {
+          settingId: seed.settingId,
+          companionId: seed.companionId,
+          premise: seed.premise,
+        },
+      )
+      router.push(`/game/${session.id}`)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ""
+      if (message === "FICTION_LIMIT") {
+        toast.error("That hook can't start a story. Try a different one.")
+      } else {
+        toast.error(message || "Couldn't start the adventure. Check that the database is running.")
+      }
+      setIsCreating(false)
     }
   }
 
@@ -161,58 +187,6 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
     }
   }
 
-  const handleResumeGame = (sessionId: string) => {
-    router.push(`/game/${sessionId}`)
-  }
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true)
-    try {
-      const dbSessions = await getMyGameSessions()
-      // DB records already match the GameSession shape.
-      setSessions(dbSessions)
-    } catch (error) {
-      console.error("Failed to refresh sessions:", error)
-    }
-    setIsRefreshing(false)
-  }
-
-  const copyInviteLink = (sessionId: string) => {
-    const link = `${window.location.origin}/join/${sessionId}`
-    navigator.clipboard.writeText(link)
-    setCopiedInvite(sessionId)
-    setTimeout(() => setCopiedInvite(null), 2000)
-  }
-
-  const handleLeaveGame = async (gameId: string) => {
-    setDeletingId(gameId)
-    try {
-      const result = await leaveGameSession(gameId)
-      setSessions(prev => prev.filter(s => s.id !== gameId))
-      // Multiplayer with others present preserves the party (host transfers);
-      // solo / last-member deletes the campaign outright.
-      toast.success(
-        "transferred" in result
-          ? "You left the party — your campaign continues for the others."
-          : "abandoned" in result
-            ? "You left the adventure."
-            : "Adventure deleted.",
-      )
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to remove game")
-    } finally {
-      setDeletingId(null)
-    }
-  }
-
-  // Resumable campaigns: everything except finished games. This includes
-  // multiplayer sessions still in the "waiting" lobby (badge "Lobby"), solo
-  // games in progress ("Active"), and saved-and-exited solo games ("Paused").
-  // Previously this excluded "waiting", so created-but-unstarted multiplayer
-  // campaigns silently vanished from the lobby.
-  const myActiveGames = sessions.filter(s => s.status !== "finished")
-  const myFinishedGames = sessions.filter(s => s.status === "finished")
-
   return (
     <div className="min-h-[100dvh] bg-arcane grain text-foreground overflow-x-hidden touch-manipulation">
       {/* Full-bleed hero — tuned for iPhone safe areas & subject focal point */}
@@ -250,109 +224,9 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
       <main className="relative z-10 -mt-7 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4 max-w-lg mx-auto">
         <IosInstallPrompt />
         {recap?.continueAdventure ? <ContinueAdventureCard view={recap.continueAdventure} /> : null}
-        {/* Resume Games */}
-        {myActiveGames.length > 0 && (
-          <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
-            <CardHeader className="py-3 px-4">
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide">
-                  <History className="size-4 text-primary" />
-                  Continue Your Tale
-                </CardTitle>
-                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="size-11 sm:size-9" aria-label="Refresh game list">
-                  <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="px-4 pb-3 pt-0 space-y-2">
-              {myActiveGames.map((game) => (
-                <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-primary/15 bg-[oklch(0.17_0.016_60/0.5)] hover:border-primary/35 transition-colors gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <Shield className="size-4 text-primary shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate">{game.name}</p>
-                      <Badge variant="outline" className="text-[10px] h-4 mt-0.5">
-                        {game.status === "waiting" ? "Lobby" : game.status === "paused" ? "Paused" : "Active"}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => copyInviteLink(game.id)} className="size-10 sm:size-9" aria-label="Copy invite link">
-                      {copiedInvite === game.id ? <Check className="size-3.5 text-green-500" /> : <Link2 className="size-3.5" />}
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-11 text-destructive hover:text-destructive hover:bg-destructive/10"
-                          disabled={deletingId === game.id}
-                          aria-label="Delete adventure"
-                        >
-                          {deletingId === game.id
-                            ? <RefreshCw className="size-3.5 animate-spin" />
-                            : <Trash2 className="size-3.5" />
-                          }
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete this adventure?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This permanently deletes the game and its history. This can&apos;t be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            onClick={() => handleLeaveGame(game.id)}
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                    {game.id !== recap?.continueAdventure?.sessionId ? (
-                      <Button
-                        size="sm"
-                        onClick={() => handleResumeGame(game.id)}
-                        className="min-h-10 h-10 px-4 text-xs btn-ember border-0"
-                      >
-                        Continue
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Completed campaigns (read-only history) */}
-        {myFinishedGames.length > 0 && (
-          <Card className="panel-ornate border-0 bg-transparent reveal reveal-4">
-            <CardHeader className="py-3 px-4">
-              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-wide text-muted-foreground">
-                <BookOpen className="size-4" />
-                Completed Tales
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-4 pb-3 pt-0 space-y-2">
-              {myFinishedGames.map((game) => (
-                <div key={game.id} className="flex items-center justify-between p-2.5 rounded-lg border border-border/40 bg-[oklch(0.15_0.012_60/0.4)] gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <History className="size-4 text-muted-foreground shrink-0" />
-                    <p className="text-sm truncate text-muted-foreground">{game.name}</p>
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => handleResumeGame(game.id)} className="h-7 px-3 text-xs shrink-0">
-                    View
-                  </Button>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
+        <div className="reveal reveal-4">
+          <CampaignLibrary initialCards={initialCampaigns} />
+        </div>
 
         {recap ? <StreakRecapCard recap={recap} /> : null}
 
@@ -380,6 +254,23 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
           disabled={isCreating}
           onClearSelection={() => setSelectedScenarioId(null)}
         />
+
+        <button
+          type="button"
+          className="min-h-11 w-full text-sm reveal reveal-5"
+          aria-expanded={showCustomWorld}
+          onClick={() => setShowCustomWorld((open) => !open)}
+        >
+          {showCustomWorld ? "Hide custom world" : "Build a custom world"}
+        </button>
+        {showCustomWorld ? (
+          <CustomWorldBuilder
+            disabled={isCreating}
+            onBegin={(seed) => {
+              void startCustomWorld(seed)
+            }}
+          />
+        ) : null}
 
         <Card className="story-glass-panel border-0 reveal reveal-5 shadow-none max-w-full">
           <CardContent className="p-5 space-y-4">

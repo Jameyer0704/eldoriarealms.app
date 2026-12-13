@@ -12,6 +12,9 @@ export type DmStreamRollPayload = {
   purpose?: string
   success?: boolean
   dc?: number
+  advantage?: boolean
+  disadvantage?: boolean
+  dropped?: number[]
 }
 
 export async function readDmStream(

@@ -1,0 +1,449 @@
+"use client"
+
+import Image from "next/image"
+import { useRouter } from "next/navigation"
+import { useCallback, useMemo, useState } from "react"
+import { leaveGameSession } from "@/app/actions/game-actions"
+import {
+  archiveCampaign,
+  listCampaignLibrary,
+  renameCampaign,
+  restoreCampaign,
+} from "@/app/actions/campaign-library-actions"
+import { CachedArtImage } from "@/components/art/cached-art-image"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
+import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
+import { Check, Link2, RefreshCw, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+
+function statusLabel(status: CampaignLibraryCard["status"]): string {
+  if (status === "waiting") return "Lobby"
+  if (status === "paused") return "Paused"
+  if (status === "finished") return "Completed"
+  return "Active"
+}
+
+function AdventureCard({
+  card,
+  pendingId,
+  renamingId,
+  draftTitle,
+  copiedInvite,
+  onResume,
+  onRenameStart,
+  onRenameSave,
+  onRenameCancel,
+  onDraftChange,
+  onArchive,
+  onRestore,
+  onDelete,
+  onCopyInvite,
+}: {
+  card: CampaignLibraryCard
+  pendingId: string | null
+  renamingId: string | null
+  draftTitle: string
+  copiedInvite: string | null
+  onResume: (card: CampaignLibraryCard) => void
+  onRenameStart: (card: CampaignLibraryCard) => void
+  onRenameSave: (sessionId: string) => void
+  onRenameCancel: () => void
+  onDraftChange: (value: string) => void
+  onArchive: (sessionId: string) => void
+  onRestore: (sessionId: string) => void
+  onDelete: (sessionId: string) => void
+  onCopyInvite: (sessionId: string) => void
+}) {
+  const initial = card.characterName?.trim().charAt(0).toUpperCase() || "?"
+  const alt = card.characterName?.trim() || "Hero"
+  const isRenaming = renamingId === card.sessionId
+
+  return (
+    <article className="min-w-0 overflow-hidden rounded-xl border border-primary/15 bg-[oklch(0.17_0.016_60/0.5)] p-3 space-y-2">
+      <div className="flex gap-3 min-w-0 items-start">
+        <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
+          {card.portraitUrl ? (
+            <Image
+              src={card.portraitUrl}
+              alt={alt}
+              fill
+              sizes="48px"
+              loading="lazy"
+              unoptimized
+              className="object-cover object-top"
+            />
+          ) : card.portraitAssetKey ? (
+            <CachedArtImage
+              assetKey={card.portraitAssetKey}
+              alt={alt}
+              fill
+              sizes="48px"
+              framing="face"
+              className="object-cover object-top"
+            />
+          ) : (
+            <div
+              className="flex size-full items-center justify-center bg-primary/15 text-sm font-medium text-primary"
+              aria-hidden
+            >
+              {initial}
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          {isRenaming ? (
+            <input
+              className="text-base min-h-12 w-full rounded-md border border-primary/30 bg-background px-2"
+              value={draftTitle}
+              maxLength={80}
+              aria-label="Adventure name"
+              onChange={(e) => onDraftChange(e.target.value)}
+            />
+          ) : (
+            <p className="truncate font-medium">{card.name}</p>
+          )}
+          <p className="text-xs text-muted-foreground truncate">
+            {card.location}
+            {card.scenarioLabel ? ` · ${card.scenarioLabel}` : ""}
+            {" · "}
+            {statusLabel(card.status)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {card.turnCount} turns · {card.lastPlayedLabel}
+          </p>
+        </div>
+        {!card.archivedAt ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 shrink-0"
+            aria-label="Copy invite link"
+            onClick={() => onCopyInvite(card.sessionId)}
+          >
+            {copiedInvite === card.sessionId ? (
+              <Check className="size-3.5 text-green-500" />
+            ) : (
+              <Link2 className="size-3.5" />
+            )}
+          </Button>
+        ) : null}
+      </div>
+
+      <Button
+        type="button"
+        className="min-h-12 w-full text-base"
+        disabled={pendingId === card.sessionId}
+        onClick={() => onResume(card)}
+      >
+        Resume
+      </Button>
+
+      <div className="flex flex-wrap gap-2 min-w-0">
+        {card.isOwner ? (
+          isRenaming ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => onRenameSave(card.sessionId)}
+                disabled={pendingId === card.sessionId}
+              >
+                Save
+              </Button>
+              <Button type="button" variant="ghost" className="min-h-11" onClick={onRenameCancel}>
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => onRenameStart(card)}
+              disabled={pendingId === card.sessionId}
+            >
+              Rename
+            </Button>
+          )
+        ) : null}
+
+        <a
+          className="inline-flex min-h-11 items-center rounded-md border border-primary/30 px-3 text-sm"
+          href={`/api/game/${card.sessionId}/export`}
+        >
+          Story book
+        </a>
+
+        {card.isOwner ? (
+          card.archivedAt ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={pendingId === card.sessionId}
+              onClick={() => onRestore(card.sessionId)}
+            >
+              Restore
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={pendingId === card.sessionId}
+              onClick={() => onArchive(card.sessionId)}
+            >
+              Archive
+            </Button>
+          )
+        ) : null}
+
+        {card.isOwner ? (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                className="min-h-11 text-destructive hover:text-destructive"
+                disabled={pendingId === card.sessionId}
+                aria-label="Delete adventure"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this adventure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This permanently deletes the game and its history. This can&apos;t be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => onDelete(card.sessionId)}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        ) : null}
+      </div>
+    </article>
+  )
+}
+
+export function CampaignLibrary({ initialCards }: { initialCards: CampaignLibraryCard[] }) {
+  const router = useRouter()
+  const [cards, setCards] = useState(initialCards)
+  const [showArchived, setShowArchived] = useState(false)
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [draftTitle, setDraftTitle] = useState("")
+  const [pendingId, setPendingId] = useState<string | null>(null)
+  const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+
+  const refresh = useCallback(async () => {
+    setIsRefreshing(true)
+    try {
+      setCards(await listCampaignLibrary())
+    } catch {
+      /* ignore */
+    }
+    setIsRefreshing(false)
+  }, [])
+
+  const active = useMemo(
+    () => cards.filter((c) => !c.archivedAt && c.status !== "finished"),
+    [cards],
+  )
+  const completed = useMemo(
+    () => cards.filter((c) => !c.archivedAt && c.status === "finished"),
+    [cards],
+  )
+  const archived = useMemo(() => cards.filter((c) => c.archivedAt), [cards])
+
+  const handleResume = async (card: CampaignLibraryCard) => {
+    setPendingId(card.sessionId)
+    try {
+      if (card.archivedAt) {
+        const result = await restoreCampaign(card.sessionId)
+        if (!result.ok) {
+          if (result.code === "FORBIDDEN") toast.error("Only the host can change this adventure.")
+          else if (result.code === "RATE") toast.error("Too many changes. Try again in a minute.")
+          return
+        }
+        toast.success("Restored")
+        await refresh()
+      }
+      router.push(`/game/${card.sessionId}`)
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  const handleRenameSave = async (sessionId: string) => {
+    setPendingId(sessionId)
+    try {
+      const result = await renameCampaign(sessionId, draftTitle)
+      if (!result.ok) {
+        if (result.code === "INVALID") toast.error("Use 2 to 80 characters.")
+        else if (result.code === "FORBIDDEN") toast.error("Only the host can change this adventure.")
+        else if (result.code === "RATE") toast.error("Too many changes. Try again in a minute.")
+        return
+      }
+      toast.success("Renamed")
+      setRenamingId(null)
+      await refresh()
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  const handleArchive = async (sessionId: string) => {
+    setPendingId(sessionId)
+    try {
+      const result = await archiveCampaign(sessionId)
+      if (!result.ok) {
+        if (result.code === "FORBIDDEN") toast.error("Only the host can change this adventure.")
+        else if (result.code === "RATE") toast.error("Too many changes. Try again in a minute.")
+        return
+      }
+      toast.success("Archived. Find it under Archived.")
+      await refresh()
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  const handleRestore = async (sessionId: string) => {
+    setPendingId(sessionId)
+    try {
+      const result = await restoreCampaign(sessionId)
+      if (!result.ok) {
+        if (result.code === "FORBIDDEN") toast.error("Only the host can change this adventure.")
+        else if (result.code === "RATE") toast.error("Too many changes. Try again in a minute.")
+        return
+      }
+      toast.success("Restored")
+      await refresh()
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  const handleDelete = async (sessionId: string) => {
+    setPendingId(sessionId)
+    try {
+      const result = await leaveGameSession(sessionId)
+      setCards((prev) => prev.filter((c) => c.sessionId !== sessionId))
+      toast.success(
+        "transferred" in result
+          ? "You left the party — your campaign continues for the others."
+          : "abandoned" in result
+            ? "You left the adventure."
+            : "Adventure deleted.",
+      )
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to remove game")
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  const copyInvite = (sessionId: string) => {
+    const link = `${window.location.origin}/join/${sessionId}`
+    void navigator.clipboard.writeText(link)
+    setCopiedInvite(sessionId)
+    setTimeout(() => setCopiedInvite(null), 2000)
+  }
+
+  const cardProps = {
+    pendingId,
+    renamingId,
+    draftTitle,
+    copiedInvite,
+    onResume: (c: CampaignLibraryCard) => void handleResume(c),
+    onRenameStart: (c: CampaignLibraryCard) => {
+      setRenamingId(c.sessionId)
+      setDraftTitle(c.name)
+    },
+    onRenameSave: (id: string) => void handleRenameSave(id),
+    onRenameCancel: () => setRenamingId(null),
+    onDraftChange: setDraftTitle,
+    onArchive: (id: string) => void handleArchive(id),
+    onRestore: (id: string) => void handleRestore(id),
+    onDelete: (id: string) => void handleDelete(id),
+    onCopyInvite: copyInvite,
+  }
+
+  return (
+    <div className="min-w-0 max-w-full overflow-x-hidden space-y-3">
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <h2 className="font-display text-sm tracking-wide">My Adventures</h2>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            className="min-h-11 rounded-full px-4 text-sm border border-border/60"
+            aria-pressed={showArchived}
+            onClick={() => setShowArchived((v) => !v)}
+          >
+            Archived
+          </button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            aria-label="Refresh game list"
+            disabled={isRefreshing}
+            onClick={() => void refresh()}
+          >
+            <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+          </Button>
+        </div>
+      </div>
+
+      {!showArchived && active.length === 0 && completed.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No adventures yet. Start one below.</p>
+      ) : null}
+
+      {showArchived && archived.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No archived adventures.</p>
+      ) : null}
+
+      <div className="space-y-2">
+        {showArchived
+          ? archived.map((card) => <AdventureCard key={card.sessionId} card={card} {...cardProps} />)
+          : (
+            <>
+              {active.map((card) => (
+                <AdventureCard key={card.sessionId} card={card} {...cardProps} />
+              ))}
+              {completed.length > 0 ? (
+                <p className="text-xs uppercase tracking-wide text-muted-foreground pt-2">Completed</p>
+              ) : null}
+              {completed.map((card) => (
+                <AdventureCard key={card.sessionId} card={card} {...cardProps} />
+              ))}
+            </>
+            )}
+      </div>
+    </div>
+  )
+}
