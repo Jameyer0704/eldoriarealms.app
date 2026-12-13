@@ -6,6 +6,8 @@ import { HeroPortrait } from "@/components/game/hero-portrait"
 import { Button } from "@/components/ui/button"
 import { MilestonesStrip } from "@/components/hud/milestones-strip"
 import type { MilestoneStatus } from "@/lib/game/milestones"
+import { HeroCardShare } from "@/components/game/hero-card-share"
+import type { HeroCardData } from "@/lib/game/hero-card"
 
 export function CharacterSheet({
   player,
@@ -13,6 +15,7 @@ export function CharacterSheet({
   effectiveArmorClass,
   sessionId,
   milestones,
+  heroCard,
   onAppearanceSaved,
   onToggleEquip,
   onUseItem,
@@ -23,6 +26,7 @@ export function CharacterSheet({
   effectiveArmorClass?: number
   sessionId: string
   milestones: MilestoneStatus[]
+  heroCard: HeroCardData
   onAppearanceSaved?: () => void
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
@@ -94,6 +98,7 @@ export function CharacterSheet({
       >
         Download story book
       </a>
+      <HeroCardShare data={heroCard} />
     </section>
   )
 }

@@ -126,6 +126,14 @@ import { ApproachPills } from "@/components/game/approach-pills"
 import { D20RollBanner } from "@/components/game/d20-roll-banner"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { replaceBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
+import { buildHeroCardData } from "@/lib/game/hero-card"
+import {
+  COMPOSER_DRAFT_DEBOUNCE_MS,
+  clearComposerDraft,
+  isTransportTurnFailure,
+  loadComposerDraft,
+  saveComposerDraft,
+} from "@/lib/game/composer-draft"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -162,7 +170,12 @@ export function GameBoard({
   } = useGameData(initialSession.id, initialPlayer)
 
   // Local / transient UI state (input, panels, transient roll/combat UI, etc.)
-  const [playerAction, setPlayerAction] = useState("")
+  const [playerAction, setPlayerAction] = useState(() => {
+    if (typeof window === "undefined") return ""
+    return loadComposerDraft(window.localStorage, initialSession.id) ?? ""
+  })
+  const [isOffline, setIsOffline] = useState(false)
+  const [failedAction, setFailedAction] = useState<string | null>(null)
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
   const [isSending, setIsSending] = useState(false)
@@ -255,6 +268,21 @@ export function GameBoard({
     [storyMemory, allPlayers, events, currentPlayer.id],
   )
 
+  const heroCard = useMemo(
+    () =>
+      buildHeroCardData({
+        characterName: currentPlayer.character_name,
+        race: currentPlayer.character_race,
+        className: currentPlayer.character_class,
+        level: currentPlayer.level,
+        sessionName: initialSession.name,
+        memory: storyMemory,
+        events,
+        streakDays: playStreak,
+      }),
+    [currentPlayer, initialSession.name, storyMemory, events, playStreak],
+  )
+
   useEffect(() => {
     // Events start empty and load during init. Seeding before that treats
     // trophies the player already earned as fresh unlocks.
@@ -283,6 +311,33 @@ export function GameBoard({
   const sendInFlightRef = useRef(false)
   const rollInFlightRef = useRef(false)
   const dmStreamAbortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    setPlayerAction(loadComposerDraft(window.localStorage, initialSession.id) ?? "")
+    setFailedAction(null)
+  }, [initialSession.id])
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const handle = window.setTimeout(() => {
+      if (sendInFlightRef.current || isSending) return
+      saveComposerDraft(window.localStorage, initialSession.id, playerAction)
+    }, COMPOSER_DRAFT_DEBOUNCE_MS)
+    return () => window.clearTimeout(handle)
+  }, [playerAction, isSending, initialSession.id])
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const sync = () => setIsOffline(navigator.onLine === false)
+    sync()
+    window.addEventListener("online", sync)
+    window.addEventListener("offline", sync)
+    return () => {
+      window.removeEventListener("online", sync)
+      window.removeEventListener("offline", sync)
+    }
+  }, [])
 
   // Keep the SSE callback pointed at the latest loadGameData closure.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
@@ -750,9 +805,14 @@ export function GameBoard({
       setStreamingNarration(null)
       setOptimisticAction(null)
       pendingTurnRef.current = null
+      if (typeof window !== "undefined" && (typeof restore === "string" || body.action)) {
+        clearComposerDraft(window.localStorage, initialSession.id)
+        setFailedAction(null)
+      }
       void refreshQuota()
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
+        if (restore) setPlayerAction(restore)
         return
       }
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
@@ -761,6 +821,8 @@ export function GameBoard({
       narrationBaseline.current = null
       setIsSending(false)
       applyTurnError(err, restore)
+      const message = err instanceof Error ? err.message : ""
+      if (restore && isTransportTurnFailure(message)) setFailedAction(restore)
     } finally {
       if (dmStreamAbortRef.current === abort) {
         dmStreamAbortRef.current = null
@@ -812,6 +874,14 @@ export function GameBoard({
     },
     [],
   )
+
+  const prefillCompanionPrompt = useCallback((prompt: string) => {
+    setPlayerAction(prompt)
+    setMobileDrawerOpen(false)
+    requestAnimationFrame(() => {
+      inputRef.current?.focus()
+    })
+  }, [])
 
   const handleSendAction = useCallback(
     async (actionText?: string) => {
@@ -1099,6 +1169,8 @@ export function GameBoard({
         isHost={initialSession.owner_user_id === currentPlayer.user_id}
         currentTurnPlayerId={currentTurnPlayerId}
         onBookmarksChange={handleBookmarksChange}
+        heroCard={heroCard}
+        onSpeakCompanion={prefillCompanionPrompt}
       />
 
       {/* ══════════════════════════════════════
@@ -1359,6 +1431,45 @@ export function GameBoard({
             Your move
           </p>
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
+            {(isOffline || failedAction) && (
+              <div
+                className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80 px-3 py-2 space-y-2"
+                role="status"
+              >
+                <p className="text-sm break-words text-muted-foreground">
+                  {isOffline
+                    ? "You're offline. This device still has your words."
+                    : "That turn didn't land. Your words are still here."}
+                </p>
+                {failedAction ? (
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      type="button"
+                      className="min-h-[44px] h-auto w-full text-base"
+                      disabled={isSending || isOffline}
+                      onClick={() => {
+                        if (sendInFlightRef.current || isSending || isOffline) return
+                        void handleSendAction(failedAction)
+                      }}
+                    >
+                      Retry Last Action
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-[44px] h-auto w-full text-base"
+                      disabled={isSending}
+                      onClick={() => {
+                        setPlayerAction(failedAction)
+                        inputRef.current?.focus()
+                      }}
+                    >
+                      Restore to Input
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            )}
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
@@ -1483,6 +1594,8 @@ export function GameBoard({
             isHost={initialSession.owner_user_id === currentPlayer.user_id}
             currentTurnPlayerId={currentTurnPlayerId}
             onBookmarksChange={handleBookmarksChange}
+            heroCard={heroCard}
+            onSpeakCompanion={prefillCompanionPrompt}
           />
         </DrawerContent>
       </Drawer>

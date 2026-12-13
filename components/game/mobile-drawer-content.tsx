@@ -9,6 +9,8 @@ import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
+import { CompanionCodex } from "@/components/game/companion-codex"
+import type { HeroCardData } from "@/lib/game/hero-card"
 import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
@@ -37,6 +39,8 @@ export interface MobileDrawerContentProps {
   isHost?: boolean
   currentTurnPlayerId?: string | null
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
+  heroCard: HeroCardData
+  onSpeakCompanion: (prompt: string) => void
 }
 
 /**
@@ -66,6 +70,8 @@ export function MobileDrawerContent({
   isHost = false,
   currentTurnPlayerId = null,
   onBookmarksChange,
+  heroCard,
+  onSpeakCompanion,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -100,6 +106,7 @@ export function MobileDrawerContent({
             effectiveArmorClass={effectiveAC}
             sessionId={sessionId}
             milestones={milestones}
+            heroCard={heroCard}
             onAppearanceSaved={onAppearanceSaved}
             onToggleEquip={onToggleEquip}
             onUseItem={onUseItem}
@@ -112,6 +119,7 @@ export function MobileDrawerContent({
             onBookmarksChange={onBookmarksChange}
           />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
+          <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">
           <InventoryPanel

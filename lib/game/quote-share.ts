@@ -1,6 +1,6 @@
 import type { BookmarkContentMode } from "@/lib/game/story-bookmarks"
 
-const EXPLICIT_SHARE =
+export const EXPLICIT_SHARE =
   /\b(orgasm|erection|penis|vagina|clitoris|blowjob|handjob|cumshot)\b|\b(cock|pussy|cunt)\b/i
 
 export const QUOTE_PRIVATE_NOTE =
