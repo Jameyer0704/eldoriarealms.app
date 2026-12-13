@@ -4,6 +4,14 @@ import { parseRollRequest } from "@/lib/game/roll-request"
 describe("parseRollRequest", () => {
   // ── Positive cases ──────────────────────────────────────────────────────
 
+  it("strips a trailing advantage marker", () => {
+    const result = parseRollRequest("🎲 ROLL: d20+5 for Attack Roll with advantage (DC 12)")
+    expect(result?.purpose).toBe("Attack Roll")
+    expect(result?.dc).toBe(12)
+    expect(result?.advantage).toBe(true)
+    expect(result?.disadvantage).toBeUndefined()
+  })
+
   it("parses canonical emoji form with DC in parens", () => {
     const result = parseRollRequest("🎲 ROLL: d20+5 for Attack Roll (DC 12)")
     expect(result).not.toBeNull()

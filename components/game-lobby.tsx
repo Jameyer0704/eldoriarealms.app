@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { CachedArtImage } from "@/components/art/cached-art-image"
@@ -34,6 +34,10 @@ import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import type { LobbyRecap } from "@/app/actions/retention-actions"
 import { StreakRecapCard } from "@/components/game/streak-recap-card"
+import { DifficultyPicker } from "@/components/game/difficulty-picker"
+import { useGameSettingsSafe } from "@/contexts/game-settings"
+import type { DifficultyMode } from "@/lib/game/difficulty"
+import { parseDifficultyMode } from "@/lib/game/difficulty"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
@@ -44,6 +48,20 @@ interface GameLobbyProps {
 
 export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProps) {
   const router = useRouter()
+  const gameSettings = useGameSettingsSafe()
+  const [difficulty, setDifficulty] = useState<DifficultyMode>(() => gameSettings.difficulty)
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("eldoria_settings")
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        setDifficulty(parseDifficultyMode(parsed.difficulty))
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [])
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
   const [playerName, setPlayerName] = useState(() => {
     if (typeof window !== "undefined") {
@@ -73,7 +91,8 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
     setIsCreating(true)
     try {
       // Creates session + empty player row; game page will show CharacterCreator
-      const session = await createGameWithEmptyPlayer("Solo Adventure", true)
+      gameSettings.setDifficulty(difficulty)
+      const session = await createGameWithEmptyPlayer("Solo Adventure", true, false, difficulty)
       router.push(`/game/${session.id}`)
     } catch (error) {
       const message = error instanceof Error ? error.message : ""
@@ -88,7 +107,8 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
     setIsCreating(true)
     try {
       // Creates session + empty player row; game page will show CharacterCreator
-      const session = await createGameWithEmptyPlayer(newGameName)
+      gameSettings.setDifficulty(difficulty)
+      const session = await createGameWithEmptyPlayer(newGameName, false, false, difficulty)
       router.push(`/game/${session.id}`)
     } catch (error) {
       const message = error instanceof Error ? error.message : ""
@@ -315,8 +335,15 @@ export function GameLobby({ initialSessions, legalStatus, recap }: GameLobbyProp
           />
         </div>
 
-        <Card className="story-glass-panel border-0 reveal reveal-5 shadow-none">
-          <CardContent className="p-5">
+        <Card className="story-glass-panel border-0 reveal reveal-5 shadow-none max-w-full">
+          <CardContent className="p-5 space-y-4">
+            <DifficultyPicker
+              value={difficulty}
+              onChange={(mode) => {
+                setDifficulty(mode)
+                gameSettings.setDifficulty(mode)
+              }}
+            />
             <Button
               className="touch-target w-full min-h-12 h-12 btn-ember border-0 font-display tracking-wide text-base"
               onClick={handleSinglePlayer}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 interface BossIntroProps {
@@ -21,14 +22,11 @@ export function BossIntro({ title, subtitle, active, onDone }: BossIntroProps) {
       return
     }
     setShow(true)
-    if (reduced) {
-      onDone?.()
-      return
-    }
+    if (reduced) return
     const t = window.setTimeout(() => {
       setShow(false)
       onDone?.()
-    }, 3200)
+    }, 1200)
     return () => window.clearTimeout(t)
   }, [active, reduced, onDone])
 
@@ -36,17 +34,26 @@ export function BossIntro({ title, subtitle, active, onDone }: BossIntroProps) {
 
   return (
     <div
+      role="status"
       className={cn(
-        "fixed inset-0 z-[60] flex items-center justify-center px-6 bg-[oklch(0.06_0.01_55/0.88)] backdrop-blur-sm",
+        "rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 mx-3 mt-2 shrink-0",
         !reduced && "motion-boss-intro",
       )}
-      role="alert"
     >
-      <div className="text-center max-w-md">
-        <p className="text-xs uppercase tracking-[0.25em] text-destructive/90 mb-2">Boss encounter</p>
-        <h2 className="font-display text-2xl sm:text-3xl text-gilt">{title}</h2>
-        {subtitle && <p className="mt-2 text-sm text-muted-foreground italic">{subtitle}</p>}
-      </div>
+      <p className="text-xs uppercase tracking-[0.25em] text-destructive/90 mb-1">Boss encounter</p>
+      <h2 className="font-display text-lg text-gilt">{title}</h2>
+      {subtitle && <p className="mt-1 text-sm text-muted-foreground italic">{subtitle}</p>}
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-3 min-h-11 w-full sm:w-auto"
+        onClick={() => {
+          setShow(false)
+          onDone?.()
+        }}
+      >
+        Continue
+      </Button>
     </div>
   )
 }

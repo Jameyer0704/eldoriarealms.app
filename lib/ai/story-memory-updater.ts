@@ -10,6 +10,7 @@ import {
   type StoryMemory,
 } from "@/lib/game/story-memory"
 import { logger } from "@/lib/logger"
+import { clampBond } from "@/lib/game/relationship-arcs"
 
 const memoryUpdateSchema = z.object({
   scene: z.object({
@@ -68,15 +69,72 @@ const memoryUpdateSchema = z.object({
     .max(6)
     .optional(),
   secrets: z.array(z.string()).max(6).optional(),
+  companions: z
+    .array(
+      z.object({
+        id: z.string(),
+        affection: z.number().min(0).max(10),
+        trust: z.number().min(0).max(10).optional(),
+        tension: z.number().min(0).max(5).optional(),
+        recruited: z.boolean().optional(),
+      }),
+    )
+    .max(6)
+    .optional(),
 })
 
-function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema>): StoryMemory {
+function mergeMemory(
+  base: StoryMemory,
+  patch: z.infer<typeof memoryUpdateSchema> & {
+    companions?: Array<{
+      id: string
+      affection: number
+      trust?: number
+      tension?: number
+      recruited?: boolean
+    }>
+  },
+): StoryMemory {
   const npcMap = new Map(base.npcs.map((n) => [n.id, n]))
   for (const delta of patch.npcs) {
     const prev = npcMap.get(delta.id)
     if (prev) {
-      npcMap.set(delta.id, { ...prev, ...delta })
+      npcMap.set(delta.id, {
+        ...prev,
+        affection: clampBond(prev.affection, delta.affection, 2, 1, 10, -3),
+        trust:
+          delta.trust !== undefined
+            ? clampBond(prev.trust ?? 0, delta.trust, 2, 1, 10)
+            : prev.trust,
+        tension:
+          delta.tension !== undefined
+            ? clampBond(prev.tension ?? 0, delta.tension, 2, 1, 5)
+            : prev.tension,
+        disposition: delta.disposition,
+        lastSeen: delta.lastSeen,
+        boundaries: delta.boundaries ?? prev.boundaries,
+      })
     }
+  }
+  let companions = base.companions
+  if (patch.companions && patch.companions.length > 0) {
+    companions = base.companions.map((c) => {
+      const delta = patch.companions!.find((d) => d.id === c.id)
+      if (!delta) return c
+      return {
+        ...c,
+        affection: clampBond(c.affection, delta.affection, 2, 1, 10),
+        trust:
+          delta.trust !== undefined
+            ? clampBond(c.trust ?? 0, delta.trust, 2, 1, 10)
+            : c.trust,
+        tension:
+          delta.tension !== undefined
+            ? clampBond(c.tension ?? 0, delta.tension, 2, 1, 5)
+            : c.tension,
+        recruited: delta.recruited === true ? true : c.recruited,
+      }
+    })
   }
   const secrets =
     patch.secrets && patch.secrets.length > 0
@@ -87,6 +145,7 @@ function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema
     scene: patch.scene,
     facts: [...base.facts, ...patch.facts].slice(-40),
     npcs: [...npcMap.values()],
+    companions,
     threads: patch.threads.length > 0 ? patch.threads : base.threads,
     quests: patch.quests && patch.quests.length > 0 ? patch.quests : base.quests,
     promises: patch.promises && patch.promises.length > 0 ? patch.promises : base.promises,

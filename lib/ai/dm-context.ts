@@ -2,6 +2,8 @@ import { buildContentGuidelines, DEFAULT_MATURE_CRAFT, type MatureCraft } from "
 import { buildNarrationStyleGuide } from "@/lib/ai/narration-style"
 import { formatWorldBibleForPrompt } from "@/lib/world/eldoria-bible"
 import { compactMemoryForPrompt, milestoneCueLines, type StoryMemory } from "@/lib/game/story-memory"
+import { parseDifficultyMode } from "@/lib/game/difficulty"
+import { unconsumedRelationshipCues } from "@/lib/game/relationship-arcs"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { romanceInterestsForPreference } from "@/lib/world/npc-cast"
 
@@ -57,6 +59,18 @@ export function buildDmSystemPrompt(input: DmContextInput): string {
   } = input
   const eligible = romanceInterestsForPreference(loveInterest).join(", ")
   const milestoneBlock = milestoneCueLines(memory).join("\n")
+  const arcLines = unconsumedRelationshipCues(memory, 2)
+  const arcBlock =
+    arcLines.length > 0
+      ? `## RELATIONSHIP ARCS\n${arcLines.join("\n")}\nThese beats are new. Play at most one of them this scene, then move on.\n`
+      : ""
+  const mode = parseDifficultyMode(memory.player.difficulty)
+  const difficultyLine =
+    mode === "story"
+      ? "Difficulty: story. If the hero would die, a companion pulls them clear. Do not narrate a permanent death."
+      : mode === "hard"
+        ? "Difficulty: hard. Hits land harder. If the hero falls, they wake with 1 HP and the victory is lost. Do not end the campaign."
+        : "Difficulty: standard. The first fall is a second wind. Do not end the campaign."
   const lookBlock =
     appearanceSummary?.trim() ?
       `## HOW THE HERO LOOKS
@@ -79,9 +93,9 @@ ${compactMemoryForPrompt(memory, memoryBudget)}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
 Romance-eligible names for this player: ${eligible}. Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.
-${milestoneBlock ? `${milestoneBlock}\n` : ""}
-## CURRENT GAME STATE
+${milestoneBlock ? `${milestoneBlock}\n` : ""}${arcBlock}## CURRENT GAME STATE
 Session: ${sessionName} | Location: ${location}
+${difficultyLine}
 Active hero: ${identityLine}
 ${lookBlock}${companionBlock}
 

@@ -35,6 +35,7 @@ import {
   resumeGameSession,
   setSessionContentMode,
   setMatureCraft,
+  setCampaignDifficulty,
 } from "@/app/actions/game-actions"
 import {
   dropInventoryItem,
@@ -53,6 +54,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
+import { CombatActionBar } from "@/components/hud/combat-action-bar"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import {
   contentModeErrorMessage,
@@ -171,6 +173,7 @@ export function GameBoard({
   const [bossIntroActive, setBossIntroActive] = useState(false)
   const lastBossIntroEventId = useRef<string | null>(null)
   const [levelUpReward, setLevelUpReward] = useState<LevelUpReward | null>(null)
+  const lastLevelUpEventId = useRef<string | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
   const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(true)
@@ -431,14 +434,21 @@ export function GameBoard({
 
   // Level up detection
   useEffect(() => {
-    const lastSystem = [...events].reverse().find((e) => e.event_type === "system")
-    if (lastSystem && lastSystem.message.includes("reached Level")) {
-      const levelMatch = lastSystem.message.match(/Level (\d+)/)
-      if (levelMatch) {
-        const newLevel = Number.parseInt(levelMatch[1])
-        setLevelUpReward(generateLevelUpReward(newLevel, currentPlayer.character_class || "Fighter"))
-      }
-    }
+    const candidate = [...events]
+      .reverse()
+      .find(
+        (e) =>
+          e.event_type === "level_up" ||
+          (e.event_type === "system" && e.message.includes("reached Level")),
+      )
+    if (!candidate || candidate.id === lastLevelUpEventId.current) return
+    const message = candidate.message
+    const level = Number(message.match(/Level (\d+)/)?.[1] ?? 0)
+    const hpGain = Number(message.match(/\(\+(\d+) HP\)/)?.[1] ?? 0)
+    if (level < 1) return
+  lastLevelUpEventId.current = candidate.id
+    const base = generateLevelUpReward(level, currentPlayer.character_class || "Fighter")
+    setLevelUpReward({ ...base, level, hp_gain: hpGain })
   }, [events, currentPlayer.character_class])
 
   // Dice roll detection. Reads `isWaitingForRoll` to decide whether to clear a
@@ -509,8 +519,7 @@ export function GameBoard({
     if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
     if (message === "CHARACTER_DEATH") {
-      setError("Your character has died. Returning to lobby...")
-      setTimeout(() => { window.location.href = "/" }, 3000)
+      setError("You fell. Your save is still here.")
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
@@ -846,23 +855,6 @@ export function GameBoard({
 
   return (
     <div className="flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
-      {/* ── Level Up Modal ── */}
-      {levelUpReward && (
-        <LevelUpModal
-          reward={levelUpReward}
-          characterName={currentPlayer.character_name || "Hero"}
-          characterClass={currentPlayer.character_class || "Adventurer"}
-          onClose={() => setLevelUpReward(null)}
-        />
-      )}
-
-      <BossIntro
-        title={bossIntro?.title ?? ""}
-        subtitle={bossIntro?.subtitle}
-        active={bossIntroActive && Boolean(bossIntro)}
-        onDone={() => setBossIntroActive(false)}
-      />
-
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -929,6 +921,9 @@ export function GameBoard({
           turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
           onTurnsPillClick={() => setUpgradeOpen(true)}
           onUpgrade={() => setUpgradeOpen(true)}
+          onDifficultyChange={(mode) => {
+            void setCampaignDifficulty(initialSession.id, mode)
+          }}
         />
 
         {!isInitializing && <FirstGameTutorialBanner />}
@@ -955,7 +950,7 @@ export function GameBoard({
             <Button
               size="sm"
               variant="destructive"
-              className="min-h-10 h-10 text-xs shrink-0 px-4"
+              className="min-h-11 h-11 text-xs shrink-0 px-4"
               onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
             >
               Roll dice
@@ -963,10 +958,37 @@ export function GameBoard({
           </div>
         )}
 
-        {/* ── Combat Panel ── */}
-        {inCombat && enemies.length > 0 && (
-          <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
-        )}
+        <div className="max-h-[min(45dvh,22rem)] overflow-y-auto overflow-x-hidden shrink min-h-0">
+          <BossIntro
+            title={bossIntro?.title ?? ""}
+            subtitle={bossIntro?.subtitle}
+            active={bossIntroActive && Boolean(bossIntro)}
+            onDone={() => setBossIntroActive(false)}
+          />
+
+          {inCombat && enemies.length > 0 && (
+            <CombatPanel enemies={enemies} isInCombat={inCombat} className="mx-3 mt-2 shrink-0" />
+          )}
+          {inCombat && enemies.length > 0 && (
+            <div className="mx-3 mt-2 shrink-0">
+              <CombatActionBar
+                onAction={(action) => void handleSendAction(action)}
+                disabled={isSending || isInitializing || isWaitingForRoll}
+              />
+            </div>
+          )}
+
+          {levelUpReward && (
+            <div className="mx-3 mt-2 mb-2 shrink-0">
+              <LevelUpModal
+                reward={levelUpReward}
+                characterName={currentPlayer.character_name || "Hero"}
+                characterClass={currentPlayer.character_class || "Adventurer"}
+                onClose={() => setLevelUpReward(null)}
+              />
+            </div>
+          )}
+        </div>
 
         {/* ── Error Display ── */}
         {error && (

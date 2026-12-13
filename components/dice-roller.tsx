@@ -97,7 +97,7 @@ export function DiceRoller({
             onClick={() => rollDice(diceName, config.sides)}
             disabled={rolling !== null}
             className={cn(
-              "relative rounded-lg text-white font-bold transition-all",
+              "relative rounded-lg text-white font-bold transition-all min-h-11 min-w-11",
               "bg-gradient-to-br shadow-lg border border-white/10",
               config.color,
               "hover:scale-105 hover:shadow-xl hover:brightness-110",

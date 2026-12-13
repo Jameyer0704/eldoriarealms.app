@@ -1,7 +1,10 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, inventory } from "@/lib/db/schema"
+import { gameSessions, players, inventory } from "@/lib/db/schema"
+import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
+import { createEmptyStoryMemory } from "@/lib/game/story-memory"
+import { parseDifficultyMode, scaleEnemyAc } from "@/lib/game/difficulty"
 import { getUserId } from "@/lib/auth"
 import { rollInitiative, rollAttack, WEAPON_DAMAGE } from "@/lib/game/combat"
 import { roll as rollDice } from "@/lib/game/dice"
@@ -115,7 +118,16 @@ export async function performCombatAction(input: CombatActionInput) {
     const enemyStats = input.targetEnemyName
       ? (lookupMonster(input.targetEnemyName) ?? defaultMonsterStats(input.targetEnemyName, player.level))
       : defaultMonsterStats("unknown", player.level)
-    const enemyAc = enemyStats.ac
+    const [session] = await db
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, input.session_id))
+      .limit(1)
+    const memory = storyMemoryFromDb(
+      session?.story_memory,
+      createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" }),
+    )
+    const enemyAc = scaleEnemyAc(parseDifficultyMode(memory.player.difficulty), enemyStats.ac)
 
     // Crypto RNG d20 (lib/game/dice), not Math.random.
     const d20 = rollDice({ expression: "1d20", rollType: "attack" }).total

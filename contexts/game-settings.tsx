@@ -1,26 +1,29 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react"
+import type { DifficultyMode } from "@/lib/game/difficulty"
+import { parseDifficultyMode } from "@/lib/game/difficulty"
 
 interface GameSettings {
   enableVoice: boolean
   enableImages: boolean
   matureMode: boolean
+  difficulty: DifficultyMode
 }
 
 interface GameSettingsContextValue extends GameSettings {
   setEnableVoice: (enabled: boolean) => void
   setEnableImages: (enabled: boolean) => void
   setMatureMode: (enabled: boolean) => void
+  setDifficulty: (mode: DifficultyMode) => void
   updateSettings: (settings: Partial<GameSettings>) => void
 }
 
 const defaultSettings: GameSettings = {
-  // Off until the player opts in. Voice and images are paid, and a default-on
-  // switch spends quota (or shows an error) on every narration.
   enableVoice: false,
   enableImages: false,
   matureMode: false,
+  difficulty: "standard",
 }
 
 const GameSettingsContext = createContext<GameSettingsContextValue | null>(null)
@@ -31,7 +34,6 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<GameSettings>(defaultSettings)
   const [isLoaded, setIsLoaded] = useState(false)
 
-  // Load settings from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(SETTINGS_KEY)
@@ -40,10 +42,8 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
         setSettings((prev) => ({
           enableVoice: parsed.enableVoice ?? prev.enableVoice,
           enableImages: parsed.enableImages ?? prev.enableImages,
-          // Mature mode is stored on the campaign (content_mode), not in this
-          // browser flag. Reading it here used to light the switch while the
-          // model stayed in standard mode.
           matureMode: prev.matureMode,
+          difficulty: parseDifficultyMode(parsed.difficulty),
         }))
       }
     } catch (e) {
@@ -52,7 +52,6 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
     setIsLoaded(true)
   }, [])
 
-  // Save settings to localStorage when they change
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
@@ -71,6 +70,10 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, matureMode: enabled }))
   }, [])
 
+  const setDifficulty = useCallback((mode: DifficultyMode) => {
+    setSettings((prev) => ({ ...prev, difficulty: mode }))
+  }, [])
+
   const updateSettings = useCallback((newSettings: Partial<GameSettings>) => {
     setSettings((prev) => ({ ...prev, ...newSettings }))
   }, [])
@@ -82,6 +85,7 @@ export function GameSettingsProvider({ children }: { children: ReactNode }) {
         setEnableVoice,
         setEnableImages,
         setMatureMode,
+        setDifficulty,
         updateSettings,
       }}
     >
@@ -98,17 +102,16 @@ export function useGameSettings() {
   return context
 }
 
-// Hook for components that might be outside the provider
 export function useGameSettingsSafe(): GameSettingsContextValue {
   const context = useContext(GameSettingsContext)
 
-  // Return defaults if outside provider
   if (!context) {
     return {
       ...defaultSettings,
       setEnableVoice: () => {},
       setEnableImages: () => {},
       setMatureMode: () => {},
+      setDifficulty: () => {},
       updateSettings: () => {},
     }
   }

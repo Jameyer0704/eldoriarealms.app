@@ -50,6 +50,13 @@ import {
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import {
+  parseDifficultyMode,
+  recoverFromDefeat,
+  scaleIncomingDamage,
+  scaleXpGain,
+  type DifficultyMode,
+} from "@/lib/game/difficulty"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { ELDORIA_CENTRAL_MYSTERY } from "@/lib/world/eldoria-bible"
 import {
@@ -211,7 +218,14 @@ export async function getGameEventsSince(session_id: string, cursor?: string | n
 
 async function addGameEvent(
   session_id: string,
-  event_type: "narration" | "combat" | "player_action" | "system" | "dice_roll",
+  event_type:
+    | "narration"
+    | "combat"
+    | "player_action"
+    | "system"
+    | "dice_roll"
+    | "loot"
+    | "level_up",
   message: string,
   playerId?: string,
   diceData?: unknown,
@@ -237,7 +251,8 @@ async function applyDeathSave(
   playerId: string,
   result: "success" | "failure",
   count: 1 | 2,
-): Promise<{ message: string; died: boolean } | null> {
+  recovery: { mode: DifficultyMode; rescuesUsed: number },
+): Promise<{ message: string; died: boolean; rescuesUsed?: number } | null> {
   return db.transaction(async (tx) => {
     const [dp] = await tx.select().from(players).where(eq(players.id, playerId)).for("update")
     if (!dp || !dp.is_dying) return null
@@ -258,16 +273,26 @@ async function applyDeathSave(
       return { message: `**${dp.character_name} stabilizes and clings to life with 1 HP!**`, died: false }
     }
     if (newFailures >= 3) {
+      const defeat = recoverFromDefeat({
+        mode: recovery.mode,
+        characterName: dp.character_name ?? "The hero",
+        maxHitPoints: dp.max_hit_points,
+        rescuesUsed: recovery.rescuesUsed,
+      })
       await tx.update(players)
         .set({
           is_dying: false,
-          hit_points: 0,
+          hit_points: defeat.hitPoints,
           death_save_successes: 0,
           death_save_failures: 0,
           updated_at: new Date(),
         })
         .where(eq(players.id, dp.id))
-      return { message: `**${dp.character_name} has perished. The adventure ends here...**`, died: true }
+      return {
+        message: defeat.message,
+        died: false,
+        rescuesUsed: defeat.rescuesUsed,
+      }
     }
     await tx.update(players)
       .set({
@@ -281,6 +306,28 @@ async function applyDeathSave(
       died: false,
     }
   })
+}
+
+async function persistPlayerRescuesUsed(session_id: string, rescuesUsed: number): Promise<void> {
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  if (!session) return
+  const fallback = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+  const base = storyMemoryFromDb(session.story_memory, fallback)
+  const next: StoryMemory = {
+    ...base,
+    player: { ...base.player, rescuesUsed },
+  }
+  await db
+    .update(gameSessions)
+    .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
+    .where(eq(gameSessions.id, session_id))
+}
+
+function campaignMemoryFromSession(session: {
+  story_memory: Record<string, unknown> | null
+}): StoryMemory {
+  const fallback = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+  return storyMemoryFromDb(session.story_memory, fallback)
 }
 
 interface DMCallResult {
@@ -875,10 +922,13 @@ async function processPlayerAction(
   // Re-fetch player to get current snapshot (in_dying etc may have changed)
   const [currentPlayer] = await db.select().from(players).where(eq(players.id, player.id))
   const livePlayer = currentPlayer ?? player
+  const campaignMemory = campaignMemoryFromSession(session)
+  const difficulty = parseDifficultyMode(campaignMemory.player.difficulty)
 
   // XP & leveling (Task E: pass class hit die)
   if (parsed.xpGained > 0) {
-    const newXp = livePlayer.experience_points + parsed.xpGained
+    const xpGain = scaleXpGain(difficulty, parsed.xpGained)
+    const newXp = livePlayer.experience_points + xpGain
     await db.update(players)
       .set({ experience_points: newXp, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
@@ -907,13 +957,18 @@ async function processPlayerAction(
           updated_at: new Date(),
         })
         .where(eq(players.id, livePlayer.id))
-      await addGameEvent(session_id, "system", `Level up: **${livePlayer.character_name} has reached Level ${newLevel}!**`)
+      await addGameEvent(
+        session_id,
+        "level_up",
+        `**${livePlayer.character_name} has reached Level ${newLevel}!** (+${hpIncrease} HP)`,
+      )
     }
   }
 
   // Task D: Damage — new death system (hp→0 sets is_dying instead of throwing immediately)
   if (parsed.damageTaken > 0) {
-    const newHp = Math.max(0, livePlayer.hit_points - parsed.damageTaken)
+    const scaledDamage = scaleIncomingDamage(difficulty, parsed.damageTaken)
+    const newHp = Math.max(0, livePlayer.hit_points - scaledDamage)
     if (newHp === 0 && !livePlayer.is_dying) {
       // Character falls — enter dying state
       await db.update(players)
@@ -942,11 +997,14 @@ async function processPlayerAction(
   // Transaction-wrapped: the counter read+write must be atomic, and only
   // applies while the character is actually dying.
   if (parsed.deathSave && !opts.suppressDeathSaveTags) {
-    const outcome = await applyDeathSave(livePlayer.id, parsed.deathSave.result, parsed.deathSave.count)
+    const outcome = await applyDeathSave(livePlayer.id, parsed.deathSave.result, parsed.deathSave.count, {
+      mode: difficulty,
+      rescuesUsed: campaignMemory.player.rescuesUsed ?? 0,
+    })
     if (outcome) {
       await addGameEvent(session_id, "system", outcome.message)
-      if (outcome.died) {
-        throw new Error("CHARACTER_DEATH")
+      if (outcome.rescuesUsed !== undefined) {
+        await persistPlayerRescuesUsed(session_id, outcome.rescuesUsed)
       }
     }
   }
@@ -1186,8 +1244,21 @@ async function processPlayerAction(
 
     await db.insert(inventory).values(itemRows)
 
+    const rarityRank: Record<string, number> = {
+      common: 0,
+      uncommon: 1,
+      rare: 2,
+      very_rare: 3,
+      legendary: 4,
+    }
+    let bestRarity = "common"
+    for (const row of itemRows) {
+      const r = (row.rarity ?? "common") as string
+      if ((rarityRank[r] ?? 0) > (rarityRank[bestRarity] ?? 0)) bestRarity = r
+    }
     const itemNames = parsed.itemsGained.map((i) => i.name).join(", ")
-    await addGameEvent(session_id, "system", `🎒 Obtained: ${itemNames}`, livePlayer.id)
+    const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
+    await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
   }
 
   // Context budget: fold older events into the rolling summary when enough
@@ -1248,8 +1319,20 @@ export async function prepareGameStoryOpening(
       loveInterest: openingMeta?.loveInterest ?? "anyone",
     }),
   )
+  const [existingMemoryRow] = await db
+    .select({ story_memory: gameSessions.story_memory })
+    .from(gameSessions)
+    .where(eq(gameSessions.id, session_id))
+    .limit(1)
+  const previous = storyMemoryFromDb(existingMemoryRow?.story_memory, seedMemory)
   const withHook: StoryMemory = {
     ...seedMemory,
+    journal: previous.journal,
+    player: {
+      ...seedMemory.player,
+      difficulty: previous.player.difficulty ?? seedMemory.player.difficulty,
+      rescuesUsed: previous.player.rescuesUsed ?? seedMemory.player.rescuesUsed,
+    },
     hook: {
       threat: ELDORIA_CENTRAL_MYSTERY.hook,
       patron: "Gran Hesk of the Tarnished Flagon — or whoever you choose to trust",
@@ -1395,6 +1478,8 @@ async function persistStoryMemoryAfterTurn(
         avoidPhrases: [...clichés, ...prev].filter((p, i, arr) => arr.indexOf(p) === i).slice(0, 12),
       }
     }
+    const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
+    updated = consumePresentedCues(base, updated)
     await db.update(gameSessions)
       .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
       .where(eq(gameSessions.id, session_id))
@@ -1758,10 +1843,21 @@ export async function resolvePendingRoll(
     throw new Error("ROLL_ALREADY_RESOLVED")
   }
 
-  const rollResult = rollDiceRoll({ expression: request.dice, rollType: "generic" })
-  const rawDie = rollResult.dice[0]?.value ?? rollResult.total
-  const total = rollResult.total + request.modifier
-  const results = rollResult.dice.map((d) => d.value)
+  const advantage = request.advantage === true && request.disadvantage !== true
+  const disadvantage = request.disadvantage === true && request.advantage !== true
+  const rollResult = rollDiceRoll({
+    expression: request.dice,
+    rollType: "generic",
+    advantage,
+    disadvantage,
+  })
+  const keptDice = rollResult.dice.filter((d) => !d.dropped)
+  const keptDie = rollResult.dice.find((d) => !d.dropped) ?? rollResult.dice[0]
+  const rawDie = keptDie?.value ?? rollResult.total
+  const isSingleKept = keptDice.length <= 1
+  const total = isSingleKept ? rawDie + request.modifier : rollResult.total + request.modifier
+  const results = keptDice.map((d) => d.value)
+  const dropped = rollResult.dice.filter((d) => d.dropped).map((d) => d.value)
   const dc = request.dc
   const success = dc !== undefined ? total >= dc : undefined
 
@@ -1773,6 +1869,9 @@ export async function resolvePendingRoll(
     purpose: request.purpose,
     success,
     dc,
+    ...(advantage ? { advantage: true } : {}),
+    ...(disadvantage ? { disadvantage: true } : {}),
+    ...(dropped.length > 0 ? { dropped } : {}),
   }
 
   const rollMessage = formatPlainDiceSummary(rollData)
@@ -1784,8 +1883,14 @@ export async function resolvePendingRoll(
   const [freshPlayer] = await db.select().from(players).where(eq(players.id, player.id))
   const isDeathSave = /death\s*sav/i.test(request.purpose) && (freshPlayer?.is_dying ?? false)
   if (isDeathSave) {
-    // Apply the death save authoritatively. Nat 20: back on your feet with
-    // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
+    const [sessionRow] = await db
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, session_id))
+      .limit(1)
+    const rollMemory = campaignMemoryFromSession(sessionRow ?? { story_memory: null })
+  // Apply the death save authoritatively. Nat 20: back on your feet with
+  // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
     let dmNote: string
     if (rawDie === 20 && request.sides === 20) {
       await db.update(players)
@@ -1802,12 +1907,14 @@ export async function resolvePendingRoll(
     } else {
       const result = rawDie === 1 ? "failure" : total >= (dc ?? 10) ? "success" : "failure"
       const count = rawDie === 1 ? 2 : 1
-      const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2)
+      const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2, {
+        mode: parseDifficultyMode(rollMemory.player.difficulty),
+        rescuesUsed: rollMemory.player.rescuesUsed ?? 0,
+      })
       if (outcome) {
         await addGameEvent(session_id, "system", outcome.message)
-        if (outcome.died) {
-          revalidatePath(`/game/${session_id}`)
-          throw new Error("CHARACTER_DEATH")
+        if (outcome.rescuesUsed !== undefined) {
+          await persistPlayerRescuesUsed(session_id, outcome.rescuesUsed)
         }
         dmNote = outcome.message.replace(/\*\*/g, "")
       } else {

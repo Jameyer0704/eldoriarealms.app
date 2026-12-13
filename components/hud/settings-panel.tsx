@@ -21,6 +21,8 @@ import { QuotaMeter } from "@/components/hud/quota-meter"
 import { MATURE_CONTROLS_COPY } from "@/lib/ai/mature-controls-copy"
 import type { HeatLevel, MatureCraft, TonePreset, ViolenceLevel } from "@/lib/ai/content-mode"
 import { DEFAULT_MATURE_CRAFT } from "@/lib/ai/content-mode"
+import { DifficultyPicker } from "@/components/game/difficulty-picker"
+import type { DifficultyMode } from "@/lib/game/difficulty"
 import { cn } from "@/lib/utils"
 
 interface GameSettingsPanelProps {
@@ -31,6 +33,7 @@ interface GameSettingsPanelProps {
   onCraftChange?: (craft: MatureCraft) => void
   onFadeToBlack?: () => void
   onUpgrade?: () => void
+  onDifficultyChange?: (mode: DifficultyMode) => void
 }
 
 export function GameSettingsPanel({
@@ -39,6 +42,7 @@ export function GameSettingsPanel({
   onCraftChange,
   onFadeToBlack,
   onUpgrade,
+  onDifficultyChange,
 }: GameSettingsPanelProps) {
   const settings = useGameSettings()
   const [rulesOpen, setRulesOpen] = useState(false)
@@ -145,6 +149,18 @@ export function GameSettingsPanel({
                 choices — including darker beats only when you steer there.
                 <span className="text-amber-500"> Requires a signed-in 18+ account.</span>
               </p>
+
+              <div className="space-y-2 pt-2">
+                <h4 className="text-sm font-medium">Challenge</h4>
+                <p className="text-xs text-muted-foreground">You can change this between scenes.</p>
+                <DifficultyPicker
+                  value={settings.difficulty}
+                  onChange={(mode) => {
+                    settings.setDifficulty(mode)
+                    onDifficultyChange?.(mode)
+                  }}
+                />
+              </div>
 
               {settings.matureMode && onCraftChange && (
                 <div className="ml-0 sm:ml-7 space-y-4 pt-2 border-t border-border/60">

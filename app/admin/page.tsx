@@ -62,6 +62,9 @@ export default async function AdminPage() {
             <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
               <Link href="/admin/affiliates">Affiliates</Link>
             </Button>
+            <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
+              <Link href="/admin/margins">Margins</Link>
+            </Button>
             <Shield className="size-4 text-primary" />
             <span className="eyebrow">Realm Administration</span>
           </div>

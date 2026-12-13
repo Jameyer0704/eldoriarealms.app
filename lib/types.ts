@@ -96,6 +96,9 @@ export interface DiceRoll {
   purpose?: string // Added purpose for context (e.g., "Initiative", "Stealth Check", "Attack Roll")
   success?: boolean // Whether the roll was successful
   dc?: number // Difficulty class if applicable
+  advantage?: boolean
+  disadvantage?: boolean
+  dropped?: number[]
 }
 
 export interface StoryProgress {

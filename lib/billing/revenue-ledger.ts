@@ -4,7 +4,11 @@ import { db } from "@/lib/db/index"
 import { billingRevenueLedger, subscription, user } from "@/lib/db/schema"
 import { logger } from "@/lib/logger"
 import { utcMonthRange } from "@/lib/billing/ai-cost-query"
-import { draftsFromStripeEvent, sumBalanceTransactionFees } from "@/lib/billing/revenue-ledger-math"
+import {
+  draftsFromStripeEvent,
+  foldRevenueRows,
+  sumBalanceTransactionFees,
+} from "@/lib/billing/revenue-ledger-math"
 import { getStripeClient } from "@/lib/billing/stripe-client"
 import { postgresErrorCode } from "@/lib/security/postgres-error"
 
@@ -245,44 +249,18 @@ export async function getUserMonthlyRevenueSummary(
       ),
     )
 
-  let grossExTaxCents = 0
-  let stripeFeeCents = 0
-  let refundCents = 0
-  let disputeOpened = 0
-  let disputeWon = 0
-  let disputeFeeCents = 0
-
-  for (const row of rows) {
-    switch (row.eventType) {
-      case "charge":
-        grossExTaxCents += row.grossCents - row.taxCents
-        stripeFeeCents += row.stripeFeeCents
-        break
-      case "refund":
-        refundCents += row.grossCents
-        break
-      case "dispute_opened":
-        disputeOpened += row.grossCents
-        disputeFeeCents += row.stripeFeeCents
-        break
-      case "dispute_won":
-        disputeWon += row.grossCents
-        break
-      case "dispute_lost":
-        disputeFeeCents += row.stripeFeeCents
-        break
-      default:
-        break
-    }
-  }
+  const folded = foldRevenueRows(
+    rows.map((row) => ({
+      eventType: row.eventType,
+      grossCents: row.grossCents,
+      taxCents: row.taxCents,
+      stripeFeeCents: row.stripeFeeCents,
+    })),
+  )
 
   return {
     yearMonth,
-    grossExTaxCents,
-    stripeFeeCents,
-    refundCents,
-    disputeCents: disputeOpened - disputeWon,
-    disputeFeeCents,
+    ...folded,
     currency: "usd",
   }
 }
