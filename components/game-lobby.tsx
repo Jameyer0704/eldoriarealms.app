@@ -35,6 +35,7 @@ import { parseDifficultyMode } from "@/lib/game/difficulty"
 import { ScenarioGallery } from "@/components/game/scenario-gallery"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { DailyChronicleCard } from "@/components/game/daily-chronicle-card"
+import { SampleTurnPreview } from "@/components/marketing/sample-turn-preview"
 import { chronicleSeed, type DailyChronicleView } from "@/lib/game/daily-chronicle"
 
 interface GameLobbyProps {
@@ -159,6 +160,13 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
     }
   }
 
+  const selectPreviewScenario = (id: string) => {
+    const scenario = starterScenarioById(id)
+    if (!scenario) return
+    setSelectedScenarioId(scenario.id)
+    document.getElementById("lobby-player-name")?.focus()
+  }
+
   const startSolo = async (scenarioId?: string) => {
     if (!playerName.trim()) {
       document.getElementById("lobby-player-name")?.focus()
@@ -278,6 +286,8 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle }: G
             autoComplete="name"
           />
         </div>
+
+        <SampleTurnPreview onSelectScenario={selectPreviewScenario} />
 
         <DailyChronicleCard
           view={chronicle}

@@ -9,14 +9,25 @@ import { WORLD_LOCATIONS } from "@/lib/types"
 import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 import { MapPin, X, Castle, Trees, Skull, Crown, Navigation } from "lucide-react"
 import Image from "next/image"
+import type { DiscoveredLocation } from "@/lib/game/world-map-log"
 
 interface WorldMapProps {
   currentLocation?: string
   onLocationSelect?: (locationId: string) => void
   onClose?: () => void
+  discovered?: DiscoveredLocation[]
+  onPrefillTravel?: (placeName: string) => void
+  travelDisabled?: boolean
 }
 
-export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMapProps) {
+export function WorldMap({
+  currentLocation,
+  onLocationSelect,
+  onClose,
+  discovered,
+  onPrefillTravel,
+  travelDisabled,
+}: WorldMapProps) {
   const [selectedLocation, setSelectedLocation] = useState<(typeof WORLD_LOCATIONS)[0] | null>(null)
   const [mapView, setMapView] = useState<"map" | "list">("map")
 
@@ -258,6 +269,50 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
             )}
           </div>
         )}
+
+        <div className="min-w-0 max-w-full overflow-x-hidden space-y-2 pt-1">
+          <p className="text-[10px] uppercase tracking-wide text-stone-500">Discovered Places</p>
+          {!discovered?.length ? (
+            <p className="text-xs text-stone-400">Places you visit will gather here.</p>
+          ) : (
+            <ul className="space-y-2">
+              {discovered.map((place) => {
+                const meta: string[] = []
+                if (place.visits > 0) meta.push(`Visited ${place.visits}`)
+                if (place.mentions > 0) meta.push(`Mentioned ${place.mentions}`)
+                return (
+                  <li
+                    key={place.name}
+                    className="rounded-lg border border-stone-700 bg-stone-800/40 p-3 min-w-0"
+                  >
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span className="font-medium text-stone-200 break-words min-w-0">{place.name}</span>
+                      {place.current ? (
+                        <Badge className="bg-emerald-500/20 text-emerald-300 text-[10px] shrink-0">Here</Badge>
+                      ) : null}
+                    </div>
+                    {meta.length > 0 ? (
+                      <p className="text-xs text-stone-500 mt-1">{meta.join(" · ")}</p>
+                    ) : null}
+                    {place.context ? (
+                      <p className="text-xs text-stone-400 mt-1 break-words">{place.context}</p>
+                    ) : null}
+                    {!place.current && onPrefillTravel ? (
+                      <button
+                        type="button"
+                        disabled={travelDisabled}
+                        className="mt-2 min-h-[44px] w-full min-w-0 whitespace-normal break-words text-base rounded-lg bg-amber-600/90 text-stone-50 px-3 py-2 hover:bg-amber-600 disabled:opacity-50"
+                        onClick={() => onPrefillTravel(place.name)}
+                      >
+                        Travel to {place.name}
+                      </button>
+                    ) : null}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
 
         {/* Legend */}
         <div className="flex flex-wrap gap-2 text-xs pt-2 border-t border-stone-800">

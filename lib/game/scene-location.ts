@@ -51,3 +51,23 @@ export function npcAssetKeyFromName(name: string): string | null {
   const def = npcDefinitionByName(name)
   return def ? `char.${def.id}.portrait` : null
 }
+
+const CATALOG_LOCATION_NAMES = [...WORLD_LOCATIONS.map((l) => l.name), ...ELDORIA_REGIONS.map((r) => r.name)].sort(
+  (a, b) => b.length - a.length,
+)
+
+export function locationNamesInText(text: string): string[] {
+  const raw = text.trim()
+  if (!raw) return []
+  const hay = raw.toLowerCase()
+  const found: string[] = []
+  const seen = new Set<string>()
+  for (const name of CATALOG_LOCATION_NAMES) {
+    if (!hay.includes(name.toLowerCase())) continue
+    const key = name.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    found.push(name)
+  }
+  return found
+}
