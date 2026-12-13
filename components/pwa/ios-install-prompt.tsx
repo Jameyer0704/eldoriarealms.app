@@ -37,7 +37,7 @@ export function IosInstallPrompt() {
     <section
       role="region"
       aria-label="Add Eldoria to your Home Screen"
-      className="panel-ornate p-4 space-y-2 reveal reveal-4"
+      className="panel-ornate p-4 space-y-2"
     >
       <h2 className="font-display text-sm text-gilt">Play Eldoria from your Home Screen</h2>
       <ol className="text-sm text-muted-foreground list-decimal pl-5 space-y-1">

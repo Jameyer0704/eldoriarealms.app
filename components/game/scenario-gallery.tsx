@@ -1,13 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import {
-  STARTER_SCENARIOS,
-  type ScenarioGenre,
-  type ScenarioTone,
-  type StarterScenario,
-} from "@/lib/game/starter-scenarios"
-import { npcDefinitionById } from "@/lib/world/npc-cast"
+import { STARTER_SCENARIOS, type ScenarioGenre } from "@/lib/game/starter-scenarios"
 import { cn } from "@/lib/utils"
 
 const GENRE_PILLS: { id: "all" | ScenarioGenre; label: string }[] = [
@@ -19,24 +13,6 @@ const GENRE_PILLS: { id: "all" | ScenarioGenre; label: string }[] = [
   { id: "mystery", label: "Mystery" },
   { id: "survival", label: "Survival" },
 ]
-
-const TONE_LABELS: Record<ScenarioTone, string> = {
-  "court-intrigue": "court intrigue",
-  caper: "caper",
-  "slow-burn": "slow burn",
-  campus: "campus",
-  cozy: "cozy",
-  frontier: "frontier",
-}
-
-const ARCHETYPE_LABELS: Record<StarterScenario["archetypeId"], string> = {
-  enchantress: "The Enchantress",
-  scholar: "The Scholar",
-  shadow: "The Shadow",
-  knight: "The Knight",
-  wanderer: "The Wanderer",
-  devoted: "The Devoted",
-}
 
 export function ScenarioGallery({
   selectedId,
@@ -86,33 +62,36 @@ export function ScenarioGallery({
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {visible.map((scenario) => {
-          const companion = npcDefinitionById(scenario.companionId)?.name ?? "a companion"
           const selected = selectedId === scenario.id
+          const genreLabel =
+            GENRE_PILLS.find((pill) => pill.id === scenario.genres[0])?.label ?? scenario.genres[0]
           return (
             <article
               key={scenario.id}
               aria-current={selected ? "true" : undefined}
               className={cn(
-                "min-w-0 overflow-hidden rounded-xl border p-4 space-y-2 transition-colors",
-                selected ? "border-primary bg-primary/5" : "border-border/60 bg-muted/20",
+                "flex min-w-0 cursor-pointer flex-col gap-2 overflow-hidden rounded-xl border p-3 transition-[border-color,box-shadow,background-color]",
+                selected
+                  ? "border-primary bg-primary/10 shadow-[inset_0_0_0_1px_oklch(0.78_0.13_80/0.35)]"
+                  : "border-primary/25 bg-[oklch(0.14_0.014_55/0.65)] hover:border-primary/45 hover:shadow-[0_8px_24px_-16px_oklch(0.78_0.13_80/0.35)]",
               )}
               onClick={() => onSelect(scenario.id)}
             >
-              <h3 className="font-display text-base text-gilt">{scenario.title}</h3>
-              <p className="text-sm text-muted-foreground">{scenario.tagline}</p>
-              <p className="text-xs text-muted-foreground">
-                {scenario.genres.join(" · ")} · {TONE_LABELS[scenario.tone]}
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-display text-base leading-tight text-gilt">{scenario.title}</h3>
+                <span className="shrink-0 rounded-full border border-primary/35 px-2 py-0.5 text-[11px] uppercase tracking-wide text-primary">
+                  {genreLabel}
+                </span>
+              </div>
+              <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
+                {scenario.tagline}
               </p>
-              <p className="text-xs truncate">{scenario.location}</p>
-              <p className="text-xs">With {companion}</p>
-              <p className="text-xs text-primary/90">
-                Suggested hero: {ARCHETYPE_LABELS[scenario.archetypeId]}
-              </p>
+              <p className="truncate text-xs text-muted-foreground">{scenario.location}</p>
               <button
                 type="button"
-                className="min-h-11 w-full rounded-md border border-primary/40 bg-primary/10 text-sm font-medium hover:bg-primary/15"
+                className="mt-auto min-h-11 w-full rounded-md border border-primary/40 bg-primary/10 text-sm font-medium transition-colors hover:bg-primary/15"
                 disabled={disabled}
                 onClick={(e) => {
                   e.stopPropagation()

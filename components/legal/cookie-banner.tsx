@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import {
   readCookiePrefsFromDocument,
   writeStoredCookiePrefs,
@@ -57,29 +56,36 @@ export function CookieBanner() {
     <>
       {!hideBar ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/30 bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-18px_oklch(0_0_0/0.85)]"
           role="region"
           aria-label="Cookie consent"
         >
-          <div className="max-w-lg mx-auto panel-ornate p-4 space-y-3 shadow-lg">
-            <p className="text-sm text-muted-foreground">
+          <div className="mx-auto flex max-h-[84px] max-w-5xl flex-col justify-center gap-1 px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <p className="min-w-0 truncate text-xs leading-tight text-foreground/90 sm:text-sm">
               Eldoria uses essential cookies to keep you signed in. Analytics stay off unless you allow them.
             </p>
-            <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
-              <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" onClick={onAccept}>
-                Accept analytics
-              </Button>
-              <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" onClick={onReject}>
-                Reject analytics
-              </Button>
-              <Button
+            <div className="flex shrink-0 flex-nowrap items-center gap-1.5">
+              <button
                 type="button"
-                variant="outline"
-                className="min-h-11 w-full sm:w-auto"
+                className="min-h-[44px] flex-1 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground sm:flex-none"
+                onClick={onAccept}
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                className="min-h-[44px] flex-1 rounded-md border border-primary/30 px-3 text-sm sm:flex-none"
+                onClick={onReject}
+              >
+                Decline
+              </button>
+              <button
+                type="button"
+                className="min-h-[44px] flex-1 rounded-md border border-primary/30 px-3 text-sm sm:flex-none"
                 onClick={() => setDialogOpen(true)}
               >
                 Manage
-              </Button>
+              </button>
             </div>
           </div>
         </div>

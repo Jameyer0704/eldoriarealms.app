@@ -34,7 +34,7 @@ export function ContentWarning() {
     <div
       role="note"
       aria-label="Content advisory"
-      className="rounded-lg border border-amber-500/30 bg-[oklch(0.18_0.03_75/0.55)] px-3.5 py-3 flex items-start gap-3 reveal"
+      className="rounded-lg border border-amber-500/30 bg-[oklch(0.18_0.03_75/0.55)] px-3.5 py-3 flex items-start gap-3"
     >
       <AlertTriangle className="size-4 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="flex-1 min-w-0 text-xs leading-relaxed text-foreground/80">
