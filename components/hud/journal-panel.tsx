@@ -2,7 +2,9 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
+import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { StoryMemory } from "@/lib/game/story-memory"
+import { ChapterRecapCard } from "@/components/game/chapter-recap-card"
 import { buildAdventureJournal } from "@/lib/game/adventure-journal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
@@ -14,10 +16,12 @@ import { QuoteShareCard } from "@/components/growth/quote-share-card"
 
 export function JournalPanel({
   memory,
+  recap,
   sessionId,
   onBookmarksChange,
 }: {
   memory: StoryMemory | null
+  recap: ChapterRecap
   sessionId?: string
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
 }) {
@@ -26,6 +30,7 @@ export function JournalPanel({
   const [shareTarget, setShareTarget] = useState<StoryBookmark | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
+  const [recapOpen, setRecapOpen] = useState(false)
 
   function openShare(row: StoryBookmark) {
     setShareTarget(row)
@@ -54,8 +59,17 @@ export function JournalPanel({
   return (
     <div className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80">
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
-      <div className="px-3 py-2 border-b border-border">
+      <div className="px-3 py-2 border-b border-border space-y-2">
         <p className="text-sm font-medium">Journal</p>
+        <button
+          type="button"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border text-base"
+          aria-expanded={recapOpen}
+          onClick={() => setRecapOpen((open) => !open)}
+        >
+          Recap
+        </button>
+        {recapOpen ? <ChapterRecapCard recap={recap} /> : null}
       </div>
       <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
         <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">

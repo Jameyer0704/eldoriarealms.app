@@ -34,4 +34,13 @@ describe("lore pages", () => {
     expect(focused).toMatch(/Current region focus/)
     expect(focused).not.toMatch(/Silkwood/)
   })
+
+  it("links a region to its deep chronicle and leaves Silkwood thin", () => {
+    const court = lorePageBySlug("llerivalen")
+    expect(court?.related.some((link) => link.href === "/world/sunken-court")).toBe(true)
+    const silk = lorePageBySlug("silkwood")
+    expect(silk?.related.some((link) => link.href.startsWith("/world/") && link.href !== "/world")).toBe(
+      false,
+    )
+  })
 })

@@ -10,11 +10,13 @@ import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import type { MilestoneStatus } from "@/lib/game/milestones"
+import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 
 export interface MobileDrawerContentProps {
   storyMemory?: StoryMemory | null
+  recap: ChapterRecap
   mobileDrawerTab: "character" | "inventory" | "party" | "tools"
   setMobileDrawerTab: (tab: "character" | "inventory" | "party" | "tools") => void
   currentPlayer: Player
@@ -44,6 +46,7 @@ export interface MobileDrawerContentProps {
 export function MobileDrawerContent({
   mobileDrawerTab,
   storyMemory = null,
+  recap,
   setMobileDrawerTab,
   currentPlayer,
   inventory,
@@ -102,7 +105,12 @@ export function MobileDrawerContent({
             onUseItem={onUseItem}
             onDropItem={onDropItem}
           />
-          <JournalPanel memory={storyMemory} sessionId={sessionId} onBookmarksChange={onBookmarksChange} />
+          <JournalPanel
+            memory={storyMemory}
+            recap={recap}
+            sessionId={sessionId}
+            onBookmarksChange={onBookmarksChange}
+          />
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">

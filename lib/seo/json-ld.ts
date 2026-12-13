@@ -1,3 +1,25 @@
+export function creativeWorkJsonLd(input: {
+  origin: string
+  path: string
+  name: string
+  description: string
+}) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "CreativeWork" as const,
+    name: input.name,
+    description: input.description,
+    url: `${origin}${input.path}`,
+    inLanguage: "en" as const,
+    isPartOf: {
+      "@type": "WebSite" as const,
+      name: "Eldoria",
+      url: origin,
+    },
+  }
+}
+
 export function breadcrumbJsonLd(input: { origin: string; slug: string; title: string }) {
   const origin = input.origin.replace(/\/$/, "")
   return {

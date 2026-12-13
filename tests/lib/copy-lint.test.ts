@@ -94,6 +94,8 @@ describe("launch copy", () => {
     "app/world/[slug]/page.tsx",
     "app/play/[slug]/page.tsx",
     "lib/seo/play-landings.ts",
+    "lib/seo/world-realms.ts",
+    "components/marketing/realm-article.tsx",
     "components/marketing/public-shell.tsx",
     "components/marketing/world-index.tsx",
     "lib/game/starter-scenarios.ts",
@@ -231,6 +233,24 @@ describe("launch copy", () => {
       "components/game/daily-chronicle-card.tsx",
     ]
     for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+  })
+
+  it("keeps realm chronicles free of mature wording", () => {
+    const files = ["lib/seo/world-realms.ts", "components/marketing/realm-article.tsx"]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+    expect(read("lib/seo/public-routes.ts")).toMatch(/worldRealmPaths/)
+    expect(read("app/sitemap.ts")).toMatch(/allPublicSitemapPaths/)
+    expect(read("components/marketing/world-index.tsx")).toMatch(/WORLD_REALMS/)
+  })
+
+  it("keeps the chapter recap free of mature wording", () => {
+    for (const rel of ["lib/game/chapter-recap.ts", "components/game/chapter-recap-card.tsx"]) {
       expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
       expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
     }

@@ -100,7 +100,13 @@ import {
   AgeVerificationModal,
 } from "@/components/game"
 import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
+import { ChapterRecapBanner } from "@/components/game/chapter-recap-card"
 import { SaveStoryBanner } from "@/components/game/save-story-banner"
+import {
+  buildChapterRecap,
+  chapterRecapTurnCount,
+  shouldShowChapterRecap,
+} from "@/lib/game/chapter-recap"
 import {
   countPlayerActions,
   shouldShowSaveStoryBanner,
@@ -236,6 +242,17 @@ export function GameBoard({
         }),
       ),
     [events, storyMemory, playStreak],
+  )
+
+  const chapterRecap = useMemo(
+    () =>
+      buildChapterRecap({
+        memory: storyMemory,
+        players: allPlayers,
+        events,
+        focusPlayerId: currentPlayer.id,
+      }),
+    [storyMemory, allPlayers, events, currentPlayer.id],
   )
 
   useEffect(() => {
@@ -1072,6 +1089,7 @@ export function GameBoard({
         onSelectPanel={handleSelectPanel}
         onToggleEquip={handleToggleEquip}
         storyMemory={storyMemory}
+        recap={chapterRecap}
         sessionId={initialSession.id}
         milestones={milestoneStatuses}
         bondDeltas={bondDeltas}
@@ -1141,6 +1159,16 @@ export function GameBoard({
             visible={shouldShowSaveStoryBanner({
               isGuest,
               playerActionCount: countPlayerActions(events),
+              dismissed: false,
+            })}
+          />
+        )}
+        {!isInitializing && (
+          <ChapterRecapBanner
+            sessionId={initialSession.id}
+            recap={chapterRecap}
+            visible={shouldShowChapterRecap({
+              turnCount: chapterRecapTurnCount(events),
               dismissed: false,
             })}
           />
@@ -1435,6 +1463,7 @@ export function GameBoard({
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
             storyMemory={storyMemory}
+            recap={chapterRecap}
             setMobileDrawerTab={setMobileDrawerTab}
             currentPlayer={currentPlayer}
             inventory={inventory}

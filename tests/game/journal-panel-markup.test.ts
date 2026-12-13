@@ -16,6 +16,8 @@ describe("journal panel markup", () => {
     expect(text).toMatch(/People/)
     expect(text).toMatch(/World/)
     expect(text).toMatch(/Saved/)
+    expect(text).toMatch(/Recap/)
+    expect(text).toMatch(/aria-expanded/)
     expect(text).not.toMatch(/formatGenderForPortrait|lookVibe|clearly 21\+|mature|nsfw/i)
   })
 

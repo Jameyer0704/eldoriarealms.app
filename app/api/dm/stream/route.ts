@@ -1,5 +1,6 @@
 import { resolvePendingRoll, sendPlayerAction, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
 import { rejectCrossOrigin } from "@/lib/security/origin"
+import { DM_STREAM_MAX_BYTES, parseDmStreamFields, readBoundedJson } from "@/lib/security/request-body"
 
 export const maxDuration = 60
 export const dynamic = "force-dynamic"
@@ -13,17 +14,17 @@ export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
-  let body: { sessionId?: string; action?: string; roll?: boolean; opening?: boolean; approach?: string }
-  try {
-    body = await req.json()
-  } catch {
-    return Response.json({ error: "Invalid request" }, { status: 400 })
+  // Oversized bodies return 413 Payload too large. Malformed JSON returns 400 Invalid request.
+  const parsed = await readBoundedJson(req, DM_STREAM_MAX_BYTES)
+  if (!parsed.ok) {
+    return Response.json({ error: parsed.error }, { status: parsed.status })
   }
-
+  const fields = parseDmStreamFields(parsed.value)
+  if (!fields.ok) {
+    return Response.json({ error: fields.error }, { status: fields.status })
+  }
+  const body = fields.body
   const sessionId = body.sessionId
-  if (!sessionId) {
-    return Response.json({ error: "Missing session" }, { status: 400 })
-  }
 
   const encoder = new TextEncoder()
   const stream = new ReadableStream({
@@ -99,7 +100,7 @@ export async function POST(req: Request) {
           await sendPlayerAction(sessionId, body.action ?? "", false, {
             onDelta,
             onNarrationReady,
-            approach: typeof body.approach === "string" ? body.approach : undefined,
+            approach: body.approach,
           })
         }
         onNarrationReady()

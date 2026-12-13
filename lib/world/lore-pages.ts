@@ -1,3 +1,4 @@
+import { worldRealmByRegionId } from "@/lib/seo/world-realms"
 import {
   ELDORIA_CENTRAL_MYSTERY,
   ELDORIA_FACTIONS,
@@ -51,6 +52,10 @@ function buildMysteryPage(): LorePage {
 }
 
 function buildRegionPage(region: (typeof ELDORIA_REGIONS)[number]): LorePage {
+  const realm = worldRealmByRegionId(region.id)
+  const related: LoreRelatedLink[] = realm
+    ? [{ href: `/world/${realm.slug}`, label: realm.title }]
+    : []
   return {
     slug: region.id,
     kind: "region",
@@ -58,7 +63,7 @@ function buildRegionPage(region: (typeof ELDORIA_REGIONS)[number]): LorePage {
     kicker: "Realm",
     summary: region.mood,
     body: [`${region.name} is one of Eldoria's realms. ${region.mood}`],
-    related: withPlayLinks([]),
+    related: withPlayLinks(related),
   }
 }
 

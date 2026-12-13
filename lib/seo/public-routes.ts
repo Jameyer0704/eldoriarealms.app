@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { worldRealmPaths } from "@/lib/seo/world-realms"
 import { lorePages } from "@/lib/world/lore-pages"
 
 export const SEO_DESCRIPTION =
@@ -33,7 +34,7 @@ export function siteOriginFromEnv(): string {
 
 export function allPublicSitemapPaths(): string[] {
   const lore = lorePages().map((page) => `/world/${page.slug}`)
-  return [...PUBLIC_SITEMAP_PATHS, ...lore]
+  return [...PUBLIC_SITEMAP_PATHS, ...lore, ...worldRealmPaths()]
 }
 
 export function publicPageMetadata(input: {
