@@ -349,7 +349,14 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
     return bTime - aTime
   })
 
-  return combined
+  return combined.map((session) =>
+    session.owner_user_id === userId
+      ? session
+      : {
+          ...session,
+          story_memory: omitPlayerNotesFromMemory(session.story_memory ?? null),
+        },
+  )
 }
 
 // Save & exit: pause a solo session so the player can safely return to the
