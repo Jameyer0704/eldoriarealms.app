@@ -148,4 +148,37 @@ describe("transcript search", () => {
     })
     expect(result).toEqual({ hits: [], truncated: false })
   })
+
+  it("filters reacted narration when a query is present", () => {
+    const messages = [
+      msg({ id: "n1", message: "The lantern held" }),
+      msg({ id: "n2", message: "The road held" }),
+    ]
+    const reacted = searchTranscript({
+      messages,
+      query: "held",
+      filter: "reacted",
+      currentPlayerId: "me",
+      bookmarkedIds: [],
+      reactedIds: ["n1"],
+    })
+    expect(reacted.hits.map((hit) => hit.messageId)).toEqual(["n1"])
+    const blank = searchTranscript({
+      messages,
+      query: "   ",
+      filter: "reacted",
+      currentPlayerId: "me",
+      bookmarkedIds: [],
+      reactedIds: ["n1"],
+    })
+    expect(blank).toEqual({ hits: [], truncated: false })
+    const missing = searchTranscript({
+      messages,
+      query: "held",
+      filter: "reacted",
+      currentPlayerId: "me",
+      bookmarkedIds: [],
+    })
+    expect(missing.hits).toEqual([])
+  })
 })

@@ -139,7 +139,19 @@ describe("launch copy", () => {
     "lib/game/custom-world.ts",
     "lib/game/approach.ts",
     "app/actions/campaign-library-actions.ts",
+    "app/faq/page.tsx",
+    "lib/seo/faq-data.ts",
   ]
+
+  it("keeps the public FAQ copy PG-13 and on the sitemap", () => {
+    const banned = /mature|adult|nsfw|18\+|21\+|erotica|spicy/i
+    for (const rel of ["app/faq/page.tsx", "lib/seo/faq-data.ts"]) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+    expect(read("app/sitemap.ts")).toContain("allPublicSitemapPaths")
+    expect(read("lib/seo/public-routes.ts")).toContain('"/faq"')
+  })
 
   it("keeps starter scenarios and the upgrade sheet free of mature wording", () => {
     const files = [

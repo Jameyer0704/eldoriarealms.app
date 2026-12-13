@@ -20,6 +20,23 @@ export function creativeWorkJsonLd(input: {
   }
 }
 
+export function breadcrumbListJsonLd(input: {
+  origin: string
+  crumbs: readonly { name: string; path: string }[]
+}) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: input.crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.path === "/" ? origin : `${origin}${crumb.path}`,
+    })),
+  }
+}
+
 export function breadcrumbJsonLd(input: { origin: string; slug: string; title: string }) {
   const origin = input.origin.replace(/\/$/, "")
   return {
