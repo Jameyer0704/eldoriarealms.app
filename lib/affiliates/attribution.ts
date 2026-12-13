@@ -15,6 +15,13 @@ import { attributionExpiresAt, evaluateReferralFraud } from "@/lib/affiliates/co
 import { deviceHashFromIpUa, hashAffiliateSignal } from "@/lib/affiliates/hash"
 import { affiliatePepper } from "@/lib/affiliates/pepper"
 
+function usableAttributionIp(ip: string | null | undefined): string | null {
+  if (!ip) return null
+  const v = ip.trim()
+  if (!v || v.toLowerCase() === "unknown") return null
+  return v
+}
+
 async function clearAttributionCookie() {
   const store = await cookies()
   store.set(AFFILIATE_COOKIE_NAME, "", {
@@ -71,9 +78,10 @@ export async function attributeNewUser(input: {
   const affiliateIpHashes = new Set(devices.map((d) => d.ipHash))
   const affiliateDeviceHashes = new Set(devices.map((d) => d.deviceHash))
   for (const s of sessions) {
-    if (s.ip) affiliateIpHashes.add(hashAffiliateSignal("ip", s.ip, pepper))
-    const ua = s.ua ?? ""
-    affiliateDeviceHashes.add(deviceHashFromIpUa(s.ip ?? "", ua, pepper))
+    const ip = usableAttributionIp(s.ip)
+    if (!ip) continue
+    affiliateIpHashes.add(hashAffiliateSignal("ip", ip, pepper))
+    affiliateDeviceHashes.add(deviceHashFromIpUa(ip, s.ua ?? "", pepper))
   }
 
   const hourAgo = new Date(input.now.getTime() - 60 * 60 * 1000)
@@ -82,8 +90,13 @@ export async function attributeNewUser(input: {
     .from(affiliateReferrals)
     .where(and(eq(affiliateReferrals.affiliateId, affiliate.id), gte(affiliateReferrals.attributedAt, hourAgo)))
 
-  const signupIpHash = hashAffiliateSignal("ip", input.ip, pepper)
-  const signupDeviceHash = deviceHashFromIpUa(input.ip, input.userAgent, pepper)
+  const usableIp = usableAttributionIp(input.ip)
+  const signupIpHash = usableIp
+    ? hashAffiliateSignal("ip", usableIp, pepper)
+    : hashAffiliateSignal("ip", `nomatch:${input.userId}`, pepper)
+  const signupDeviceHash = usableIp
+    ? deviceHashFromIpUa(usableIp, input.userAgent, pepper)
+    : hashAffiliateSignal("device", `nomatch:${input.userId}`, pepper)
 
   const fraud = evaluateReferralFraud({
     affiliateUserId: affiliate.userId,

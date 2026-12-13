@@ -182,7 +182,7 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
     { label: "Clicks", value: String(dash.clicks) },
     { label: "Signups", value: String(dash.signups) },
     { label: "Paid conversions", value: String(dash.paidConversions) },
-    { label: "Pending (hold)", value: formatUsdFromCents(dash.pendingCents) },
+    { label: "Pending (in 45-day hold)", value: formatUsdFromCents(dash.pendingCents) },
     { label: "Payable", value: formatUsdFromCents(dash.payableCents) },
     { label: "Lifetime paid", value: formatUsdFromCents(dash.lifetimePaidCents) },
   ]

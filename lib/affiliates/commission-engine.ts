@@ -276,35 +276,46 @@ export function computeAffiliateMonthStatement(input: {
   }
 }
 
-export function computeWithdrawableBalanceCents(input: {
-  lines: BalanceLine[]
-  commissionRateBps: number
-  reservedOrPaidCents: number
-}): number {
+/** Per referred user, payable share before affiliate-level payout reservations. */
+export function perUserUnreservedWithdrawableCents(
+  lines: BalanceLine[],
+  commissionRateBps: number,
+): Map<string, number> {
   const byUser = new Map<string, BalanceLine[]>()
-  for (const line of input.lines) {
+  for (const line of lines) {
     const list = byUser.get(line.referredUserId) ?? []
     list.push(line)
     byUser.set(line.referredUserId, list)
   }
 
-  let total = 0
-  for (const userLines of byUser.values()) {
+  const out = new Map<string, number>()
+  for (const [userId, userLines] of byUser) {
     let economic = 0
     for (const l of userLines) economic += l.commissionCents
 
     const latestLine = userLines.reduce((best, l) => (l.yearMonth >= best.yearMonth ? l : best))
     const latestCarry = latestLine.carryForwardOutCents
     if (latestCarry < 0) {
-      economic += Math.floor((latestCarry * input.commissionRateBps) / 10000)
+      economic += Math.floor((latestCarry * commissionRateBps) / 10000)
     }
 
     let pending = 0
     for (const l of userLines) {
       if (l.statementStatus === "pending") pending += l.commissionCents
     }
-    total += Math.max(0, economic - pending)
+    out.set(userId, Math.max(0, economic - pending))
   }
+  return out
+}
 
+export function computeWithdrawableBalanceCents(input: {
+  lines: BalanceLine[]
+  commissionRateBps: number
+  reservedOrPaidCents: number
+}): number {
+  let total = 0
+  for (const amount of perUserUnreservedWithdrawableCents(input.lines, input.commissionRateBps).values()) {
+    total += amount
+  }
   return total - input.reservedOrPaidCents
 }

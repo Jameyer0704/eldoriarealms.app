@@ -16,7 +16,9 @@ import {
   promoteStatementStatus,
   type ReferralStatus,
   type ReferredUserMonthInput,
+  type StatementLineDraft,
 } from "@/lib/affiliates/commission-engine"
+import { refreshStatementPaidStatus } from "@/lib/affiliates/payouts"
 
 const YEAR_MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -73,9 +75,10 @@ async function previousCarryOut(
   return rows[0]?.carry ?? 0
 }
 
-async function openClawbackCents(
+async function clawbackOnThisMonth(
   affiliateId: string,
   userId: string,
+  yearMonth: string,
 ): Promise<number> {
   const rows = await db
     .select({ claw: affiliateStatementLines.clawbackProfitCents })
@@ -87,12 +90,10 @@ async function openClawbackCents(
     .where(
       and(
         eq(affiliateMonthlyStatements.affiliateId, affiliateId),
+        eq(affiliateMonthlyStatements.yearMonth, yearMonth),
         eq(affiliateStatementLines.referredUserId, userId),
-        isNull(affiliateStatementLines.payoutId),
-        inArray(affiliateMonthlyStatements.status, ["pending", "payable"]),
       ),
     )
-    .orderBy(asc(affiliateMonthlyStatements.yearMonth))
     .limit(1)
   return rows[0]?.claw ?? 0
 }
@@ -119,7 +120,7 @@ async function recomputeAffiliateMonth(
     ])
     const hasEverPaid = await userHasEverPaidBefore(ref.referredUserId, end)
     const carryIn = await previousCarryOut(affiliate.id, ref.referredUserId, yearMonth)
-    const claw = await openClawbackCents(affiliate.id, ref.referredUserId)
+    const claw = await clawbackOnThisMonth(affiliate.id, ref.referredUserId, yearMonth)
     users.push({
       referredUserId: ref.referredUserId,
       status: ref.status as ReferralStatus,
@@ -157,30 +158,37 @@ async function recomputeAffiliateMonth(
       .from(affiliateStatementLines)
       .where(eq(affiliateStatementLines.statementId, existing.id))
 
-    let anyClaw = false
+    let anyShortfall = false
+    const followUps = new Set<string>()
     for (const stored of storedLines) {
       const fresh = draft.lines.find((l) => l.referredUserId === stored.referredUserId)
       if (!fresh) continue
       const delta = clawbackProfitCents(stored.netProfitCents, fresh.netProfitCents)
       if (delta < 0) {
+        anyShortfall = true
         const assigned = await assignClawbackToOpenLine(affiliate.id, stored.referredUserId, delta)
-        if (assigned) {
+        if (assigned.changed) {
           clawbacks += 1
-          anyClaw = true
+          if (assigned.yearMonth && assigned.yearMonth !== yearMonth) followUps.add(assigned.yearMonth)
         }
       }
     }
-    if (anyClaw && existing.status === "paid") {
+    if (anyShortfall && existing.status === "paid") {
       await db
         .update(affiliateMonthlyStatements)
         .set({ status: "clawed_back" })
         .where(eq(affiliateMonthlyStatements.id, existing.id))
     }
-    return { promoted: false, clawbacks }
+    for (const ym of followUps) {
+      const nested = await recomputeAffiliateMonth(affiliate, ym, now)
+      if (nested.promoted) promoted = true
+      clawbacks += nested.clawbacks
+    }
+    return { promoted, clawbacks }
   }
 
+  let statementId = existing?.id
   await db.transaction(async (tx) => {
-    let statementId = existing?.id
     const priorStatus = existing?.status ?? "pending"
     const nextStatus = promoteStatementStatus(
       (priorStatus as "pending" | "payable") ?? "pending",
@@ -189,27 +197,7 @@ async function recomputeAffiliateMonth(
     )
     if (existing && priorStatus === "pending" && nextStatus === "payable") promoted = true
 
-    if (statementId) {
-      await tx
-        .update(affiliateMonthlyStatements)
-        .set({
-          activeReferredUsers: draft.activeReferredUsers,
-          grossExTaxCents: draft.grossExTaxCents,
-          stripeFeeCents: draft.stripeFeeCents,
-          refundCents: draft.refundCents,
-          disputeCents: draft.disputeCents,
-          disputeFeeCents: draft.disputeFeeCents,
-          aiCostCents: draft.aiCostCents,
-          netProfitCents: draft.netProfitCents,
-          carryForwardInCents: draft.carryForwardInCents,
-          carryForwardOutCents: draft.carryForwardOutCents,
-          commissionCents: draft.commissionCents,
-          status: nextStatus,
-          eligibleForPayoutAt: draft.eligibleForPayoutAt,
-          computedAt: now,
-        })
-        .where(eq(affiliateMonthlyStatements.id, statementId))
-    } else {
+    if (!statementId) {
       statementId = crypto.randomUUID()
       await tx.insert(affiliateMonthlyStatements).values({
         id: statementId,
@@ -253,8 +241,39 @@ async function recomputeAffiliateMonth(
         and(eq(affiliateStatementLines.statementId, statementId!), isNull(affiliateStatementLines.payoutId)),
       )
 
+    const persisted: StatementLineDraft[] = []
+    const lockedRows = await tx
+      .select()
+      .from(affiliateStatementLines)
+      .where(
+        and(
+          eq(affiliateStatementLines.statementId, statementId!),
+          sql`${affiliateStatementLines.payoutId} IS NOT NULL`,
+        ),
+      )
+    for (const row of lockedRows) {
+      persisted.push({
+        referredUserId: row.referredUserId,
+        inclusion: row.inclusion as StatementLineDraft["inclusion"],
+        grossExTaxCents: row.grossExTaxCents,
+        stripeFeeCents: row.stripeFeeCents,
+        refundCents: row.refundCents,
+        disputeCents: row.disputeCents,
+        disputeFeeCents: row.disputeFeeCents,
+        aiCostCents: row.aiCostCents,
+        aiCostAppliedCents: row.aiCostAppliedCents,
+        freeTierCapApplied: row.freeTierCapApplied,
+        netProfitCents: row.netProfitCents,
+        carryForwardInCents: row.carryForwardInCents,
+        carryForwardOutCents: row.carryForwardOutCents,
+        clawbackProfitCents: row.clawbackProfitCents,
+        commissionCents: row.commissionCents,
+      })
+    }
+
     for (const line of draft.lines) {
       if (lockedByPayout.has(line.referredUserId)) continue
+      persisted.push(line)
       await tx.insert(affiliateStatementLines).values({
         statementId: statementId!,
         referredUserId: line.referredUserId,
@@ -274,7 +293,30 @@ async function recomputeAffiliateMonth(
         inclusion: line.inclusion,
       })
     }
+
+    const sum = (pick: (l: StatementLineDraft) => number) => persisted.reduce((acc, l) => acc + pick(l), 0)
+    await tx
+      .update(affiliateMonthlyStatements)
+      .set({
+        activeReferredUsers: persisted.filter((l) => l.inclusion !== "excluded").length,
+        grossExTaxCents: sum((l) => l.grossExTaxCents),
+        stripeFeeCents: sum((l) => l.stripeFeeCents),
+        refundCents: sum((l) => l.refundCents),
+        disputeCents: sum((l) => l.disputeCents),
+        disputeFeeCents: sum((l) => l.disputeFeeCents),
+        aiCostCents: sum((l) => l.aiCostAppliedCents),
+        netProfitCents: sum((l) => l.netProfitCents),
+        carryForwardInCents: sum((l) => l.carryForwardInCents),
+        carryForwardOutCents: sum((l) => l.carryForwardOutCents),
+        commissionCents: sum((l) => l.commissionCents),
+        status: nextStatus,
+        eligibleForPayoutAt: draft.eligibleForPayoutAt,
+        computedAt: now,
+      })
+      .where(eq(affiliateMonthlyStatements.id, statementId!))
   })
+
+  if (statementId) await refreshStatementPaidStatus(statementId)
 
   return { promoted, clawbacks }
 }
@@ -283,9 +325,13 @@ async function assignClawbackToOpenLine(
   affiliateId: string,
   userId: string,
   delta: number,
-): Promise<boolean> {
+): Promise<{ changed: boolean; yearMonth: string | null }> {
   const rows = await db
-    .select({ lineId: affiliateStatementLines.id, claw: affiliateStatementLines.clawbackProfitCents })
+    .select({
+      lineId: affiliateStatementLines.id,
+      claw: affiliateStatementLines.clawbackProfitCents,
+      yearMonth: affiliateMonthlyStatements.yearMonth,
+    })
     .from(affiliateStatementLines)
     .innerJoin(
       affiliateMonthlyStatements,
@@ -303,13 +349,13 @@ async function assignClawbackToOpenLine(
     .limit(1)
 
   const target = rows[0]
-  if (!target) return false
-  if (target.claw === delta) return false
+  if (!target) return { changed: false, yearMonth: null }
+  if (target.claw === delta) return { changed: false, yearMonth: target.yearMonth }
   await db
     .update(affiliateStatementLines)
     .set({ clawbackProfitCents: delta })
     .where(eq(affiliateStatementLines.id, target.lineId))
-  return true
+  return { changed: true, yearMonth: target.yearMonth }
 }
 
 export async function recomputeAffiliateMonths(input: {
@@ -324,8 +370,9 @@ export async function recomputeAffiliateMonths(input: {
 
   let promoted = 0
   let clawbacks = 0
+  const yearMonths = [...input.yearMonths].sort()
   for (const aff of affiliateRows) {
-    for (const ym of input.yearMonths) {
+    for (const ym of yearMonths) {
       const result = await recomputeAffiliateMonth(aff, ym, now)
       if (result.promoted) promoted += 1
       clawbacks += result.clawbacks

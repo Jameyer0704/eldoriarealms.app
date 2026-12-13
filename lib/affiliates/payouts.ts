@@ -11,6 +11,7 @@ import {
 } from "@/lib/db/schema"
 import {
   computeWithdrawableBalanceCents,
+  perUserUnreservedWithdrawableCents,
   type BalanceLine,
   type StatementStatus,
 } from "@/lib/affiliates/commission-engine"
@@ -107,6 +108,11 @@ export async function requestAffiliatePayout(
     }
   }
 
+  const lineRows = await balanceLinesForAffiliate(affiliate.id)
+  const positiveUsers = [...perUserUnreservedWithdrawableCents(lineRows, affiliate.commissionRateBps).entries()]
+    .filter(([, cents]) => cents > 0)
+    .map(([userId]) => userId)
+
   const payoutId = crypto.randomUUID()
   await db.transaction(async (tx) => {
     await tx.insert(affiliatePayouts).values({
@@ -118,21 +124,25 @@ export async function requestAffiliatePayout(
       status: "pending_approval",
     })
 
-    const payableLines = await tx
-      .select({ lineId: affiliateStatementLines.id })
-      .from(affiliateStatementLines)
-      .innerJoin(
-        affiliateMonthlyStatements,
-        eq(affiliateStatementLines.statementId, affiliateMonthlyStatements.id),
-      )
-      .where(
-        and(
-          eq(affiliateMonthlyStatements.affiliateId, affiliate.id),
-          eq(affiliateMonthlyStatements.status, "payable"),
-          sql`${affiliateStatementLines.payoutId} IS NULL`,
-          sql`${affiliateStatementLines.commissionCents} > 0`,
-        ),
-      )
+    const payableLines =
+      positiveUsers.length === 0
+        ? []
+        : await tx
+            .select({ lineId: affiliateStatementLines.id })
+            .from(affiliateStatementLines)
+            .innerJoin(
+              affiliateMonthlyStatements,
+              eq(affiliateStatementLines.statementId, affiliateMonthlyStatements.id),
+            )
+            .where(
+              and(
+                eq(affiliateMonthlyStatements.affiliateId, affiliate.id),
+                eq(affiliateMonthlyStatements.status, "payable"),
+                sql`${affiliateStatementLines.payoutId} IS NULL`,
+                sql`${affiliateStatementLines.commissionCents} > 0`,
+                inArray(affiliateStatementLines.referredUserId, positiveUsers),
+              ),
+            )
 
     for (const row of payableLines) {
       await tx
@@ -233,6 +243,34 @@ export async function decideAffiliatePayout(input: {
   return { ok: false, error: "invalid_transition", status: 409 }
 }
 
+export async function refreshStatementPaidStatus(statementId: string): Promise<void> {
+  const positive = await db
+    .select({
+      payoutStatus: affiliatePayouts.status,
+    })
+    .from(affiliateStatementLines)
+    .leftJoin(affiliatePayouts, eq(affiliateStatementLines.payoutId, affiliatePayouts.id))
+    .where(
+      and(
+        eq(affiliateStatementLines.statementId, statementId),
+        sql`${affiliateStatementLines.commissionCents} > 0`,
+      ),
+    )
+
+  if (positive.length === 0) return
+  if (!positive.every((row) => row.payoutStatus === "paid")) return
+
+  await db
+    .update(affiliateMonthlyStatements)
+    .set({ status: "paid" })
+    .where(
+      and(
+        eq(affiliateMonthlyStatements.id, statementId),
+        inArray(affiliateMonthlyStatements.status, ["pending", "payable"]),
+      ),
+    )
+}
+
 async function markStatementsPaidForPayout(payoutId: string): Promise<void> {
   const statementIds = await db
     .selectDistinct({ statementId: affiliateStatementLines.statementId })
@@ -240,23 +278,7 @@ async function markStatementsPaidForPayout(payoutId: string): Promise<void> {
     .where(eq(affiliateStatementLines.payoutId, payoutId))
 
   for (const { statementId } of statementIds) {
-    const unpaidPositive = await db
-      .select({ id: affiliateStatementLines.id })
-      .from(affiliateStatementLines)
-      .where(
-        and(
-          eq(affiliateStatementLines.statementId, statementId),
-          sql`${affiliateStatementLines.commissionCents} > 0`,
-          sql`${affiliateStatementLines.payoutId} IS NULL`,
-        ),
-      )
-      .limit(1)
-    if (unpaidPositive.length === 0) {
-      await db
-        .update(affiliateMonthlyStatements)
-        .set({ status: "paid" })
-        .where(eq(affiliateMonthlyStatements.id, statementId))
-    }
+    await refreshStatementPaidStatus(statementId)
   }
 }
 
@@ -280,6 +302,11 @@ export async function updateAffiliateAdmin(input: {
 
   switch (input.action) {
     case "approve":
+      if (affiliate.status !== "pending" && affiliate.status !== "paused") {
+        return { ok: false, error: "invalid_transition", status: 409 }
+      }
+      patch.status = "active"
+      break
     case "activate":
       patch.status = "active"
       break
@@ -295,14 +322,44 @@ export async function updateAffiliateAdmin(input: {
           and(eq(affiliateReferrals.affiliateId, affiliate.id), eq(affiliateReferrals.status, "active")),
         )
       break
-    case "make_director":
+    case "make_director": {
+      if (input.termMonths !== undefined && input.termMonths !== null) {
+        if (!Number.isInteger(input.termMonths) || input.termMonths < 1) {
+          return { ok: false, error: "invalid_term", status: 422 }
+        }
+      }
+      if (input.commissionRateBps !== undefined) {
+        if (
+          !Number.isInteger(input.commissionRateBps) ||
+          input.commissionRateBps < 0 ||
+          input.commissionRateBps > 10000
+        ) {
+          return { ok: false, error: "invalid_rate", status: 422 }
+        }
+      }
+      if (input.parentAffiliateId) {
+        if (input.parentAffiliateId === affiliate.id) {
+          return { ok: false, error: "invalid_parent", status: 422 }
+        }
+        const [parent] = await db
+          .select({ id: affiliates.id, tier: affiliates.tier })
+          .from(affiliates)
+          .where(eq(affiliates.id, input.parentAffiliateId))
+          .limit(1)
+        if (!parent || parent.tier !== "director") {
+          return { ok: false, error: "invalid_parent", status: 422 }
+        }
+      }
       patch.tier = "director"
       if (input.termMonths !== undefined) patch.termMonths = input.termMonths
       if (input.commissionRateBps !== undefined) patch.commissionRateBps = input.commissionRateBps
       if (input.parentAffiliateId !== undefined) patch.parentAffiliateId = input.parentAffiliateId
       break
+    }
     case "clear_fraud": {
       if (!input.referralId) return { ok: false, error: "referral_required", status: 422 }
+      if (input.w9Status) patch.w9Status = input.w9Status
+      await db.update(affiliates).set(patch).where(eq(affiliates.id, affiliate.id))
       await db
         .update(affiliateReferrals)
         .set({ status: "active", fraudReason: null })

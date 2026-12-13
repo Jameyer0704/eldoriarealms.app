@@ -234,6 +234,19 @@ function DirectorRow({
             <option value="not_required">Not required</option>
           </select>
         </label>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 sm:col-span-2"
+          onClick={() =>
+            void onAction(affiliate.id, {
+              action: affiliate.status === "paused" ? "pause" : "activate",
+              w9Status: w9,
+            })
+          }
+        >
+          Save W-9
+        </Button>
       </div>
     </AdminCard>
   )
