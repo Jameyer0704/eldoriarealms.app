@@ -34,13 +34,19 @@ import {
   pauseGameSession,
   resumeGameSession,
   setSessionContentMode,
+  setMatureCraft,
 } from "@/app/actions/game-actions"
 import {
   dropInventoryItem,
   setItemEquipped,
   useInventoryItem as consumeInventoryItem,
 } from "@/app/actions/inventory-actions"
-import { parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import {
+  diffBonds,
+  parseStoryMemory,
+  type AffectionDelta,
+  type StoryMemory,
+} from "@/lib/game/story-memory"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -48,7 +54,12 @@ import { Skeleton } from "@/components/ui/skeleton"
 // HUD Components
 import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
-import { contentModeErrorMessage, STORY_INIT_FAILED } from "@/lib/ai/content-mode"
+import {
+  contentModeErrorMessage,
+  DEFAULT_MATURE_CRAFT,
+  STORY_INIT_FAILED,
+  type MatureCraft,
+} from "@/lib/ai/content-mode"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -167,6 +178,9 @@ export function GameBoard({
   const [storyMemory, setStoryMemory] = useState<StoryMemory | null>(() =>
     parseStoryMemory(initialSession.story_memory) ?? null,
   )
+  const [bondDeltas, setBondDeltas] = useState<AffectionDelta[]>([])
+  const bondSnapshotReady = useRef(false)
+  const prevStoryMemoryRef = useRef<StoryMemory | null>(null)
   const router = useRouter()
   useIosVisualViewport()
 
@@ -654,6 +668,25 @@ export function GameBoard({
     void refreshStoryMemory()
   }, [events, refreshStoryMemory])
 
+  useEffect(() => {
+    if (!storyMemory) return
+    if (!bondSnapshotReady.current) {
+      bondSnapshotReady.current = true
+      prevStoryMemoryRef.current = storyMemory
+      return
+    }
+    const prev = prevStoryMemoryRef.current
+    if (prev) {
+      const deltas = diffBonds(prev, storyMemory)
+      const positive = deltas.filter((d) => d.next > d.previous)
+      setBondDeltas(positive)
+      for (const d of positive.slice(0, 2)) {
+        toast.message(`${d.name}: affection ${d.previous} → ${d.next}`)
+      }
+    }
+    prevStoryMemoryRef.current = storyMemory
+  }, [storyMemory])
+
   const handleToggleEquip = useCallback(async (itemId: string, equipped: boolean) => {
     try {
       await setItemEquipped(initialSession.id, itemId, equipped)
@@ -718,12 +751,32 @@ export function GameBoard({
     [initialSession.content_mode, initialSession.id, setNsfwMode],
   )
 
-  // Toggle the mature-mode flag. Turning it on always asks for a 21+ confirmation;
+  // Toggle the mature-mode flag. Turning it on always asks for an 18+ confirmation;
   // the server still refuses unless the account's date of birth says so.
   const confirmAgeVerification = useCallback(() => {
     setShowAgeVerification(false)
     void persistMature(true)
   }, [persistMature])
+
+  const matureCraft = storyMemory?.player.craft ?? DEFAULT_MATURE_CRAFT
+
+  const persistCraft = useCallback(
+    async (craft: MatureCraft): Promise<boolean> => {
+      const result = await setMatureCraft(initialSession.id, craft)
+      if (!result.ok) {
+        toast.error(contentModeErrorMessage(result.code) ?? "Couldn't update that setting.")
+        return false
+      }
+      setStoryMemory((prev) => {
+        const base = prev ?? parseStoryMemory(null)
+        if (!base) return prev
+        return { ...base, player: { ...base.player, craft } }
+      })
+      void refreshStoryMemory()
+      return true
+    },
+    [initialSession.id, refreshStoryMemory],
+  )
 
   // Toggle a desktop tool panel (clicking the active panel closes it).
   const handleSelectPanel = useCallback((panel: RightPanel) => {
@@ -833,6 +886,9 @@ export function GameBoard({
         onSelectPanel={handleSelectPanel}
         onToggleEquip={handleToggleEquip}
         storyMemory={storyMemory}
+        sessionId={initialSession.id}
+        bondDeltas={bondDeltas}
+        onAppearanceSaved={() => void loadGameData()}
         onUseItem={handleUseItem}
         onDropItem={handleDropItem}
       />
@@ -849,9 +905,20 @@ export function GameBoard({
           leftSidebarOpen={leftSidebarOpen}
           isExiting={isExiting}
           onOpenSidebar={() => setLeftSidebarOpen(true)}
-          onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+          onOpenMobileDrawer={() => {
+            setMobileDrawerTab("character")
+            setMobileDrawerOpen(true)
+          }}
           onSaveAndExit={handleSaveAndExit}
           onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
+          matureCraft={matureCraft}
+          onCraftChange={(craft) => void persistCraft(craft)}
+          onFadeToBlack={() => {
+            void (async () => {
+              const ok = await persistCraft({ ...matureCraft, fadeToBlack: true })
+              if (ok) toast.message("Fading this scene to black.")
+            })()
+          }}
           turnsLabel={
             quotaView && quotaView.limit !== null
               ? `${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
@@ -961,6 +1028,7 @@ export function GameBoard({
                   enableVoice={gameSettings.enableVoice}
                   enableImages={gameSettings.enableImages}
                   characterLook={characterLook}
+                  currentPlayer={currentPlayer}
                   sceneLocation={currentLocation}
                   onChoiceSelect={(choice) => void handleSendAction(choice)}
                   onStreamingReveal={handleStreamingReveal}
@@ -1107,6 +1175,9 @@ export function GameBoard({
             setRightPanelContent={setRightPanelContent}
             setMobileDrawerOpen={setMobileDrawerOpen}
             effectiveAC={effectiveAC}
+            sessionId={initialSession.id}
+            bondDeltas={bondDeltas}
+            onAppearanceSaved={() => void loadGameData()}
             onToggleEquip={handleToggleEquip}
           />
         </DrawerContent>

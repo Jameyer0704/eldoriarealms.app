@@ -1,6 +1,8 @@
 "use client"
 
-import type { GameEvent, DiceRoll } from "@/lib/types"
+import type { GameEvent, DiceRoll, Player } from "@/lib/types"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
+import { formatAppearanceSummary } from "@/lib/game/appearance"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -32,6 +34,7 @@ interface NarrationPanelProps {
   enableVoice?: boolean
   enableImages?: boolean
   characterLook?: string
+  currentPlayer?: Player | null
   sceneLocation?: string | null
   onChoiceSelect?: (choice: string) => void
   onStreamingReveal?: (visible: string) => void
@@ -91,6 +94,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     enableVoice = false,
     enableImages = false,
     characterLook,
+    currentPlayer,
     sceneLocation,
     onChoiceSelect,
     onStreamingReveal,
@@ -190,6 +194,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   isLatest={index === events.length - 1}
                   enableImages={enableImages}
                   characterLook={characterLook}
+                  currentPlayer={currentPlayer}
                   sceneLocation={sceneLocation}
                   onChoiceSelect={onChoiceSelect}
                 />
@@ -248,6 +253,7 @@ function EventMessage({
   isLatest,
   enableImages = false,
   characterLook,
+  currentPlayer,
   sceneLocation,
   onChoiceSelect,
 }: {
@@ -255,9 +261,13 @@ function EventMessage({
   isLatest: boolean
   enableImages?: boolean
   characterLook?: string
+  currentPlayer?: Player | null
   sceneLocation?: string | null
   onChoiceSelect?: (choice: string) => void
 }) {
+  const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
+  const heroLookLine =
+    heroMeta ? formatAppearanceSummary(heroMeta).slice(0, 120) : characterLook ?? null
   const { narration: displayMessage, choices } = useMemo(
     () => decodeNarrationMessage(event.message),
     [event.message],
@@ -366,6 +376,16 @@ function EventMessage({
             <SceneHeaderArt
               regionSlug={regionSlugFromLocation(sceneLocation)}
               locationLabel={sceneLocation}
+              hero={
+                currentPlayer
+                  ? {
+                      name: currentPlayer.character_name ?? "Hero",
+                      portraitUrl: heroMeta?.portraitUrl,
+                      archetypeId: heroMeta?.archetypeId,
+                      lookLine: heroLookLine,
+                    }
+                  : undefined
+              }
             />
           )}
           {/* Header */}

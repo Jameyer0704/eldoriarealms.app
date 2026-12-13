@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { consecutiveTurnsTooSimilar, narrationLinesRepeated } from "@/lib/game/repetition"
+import {
+  bannedClicheHits,
+  consecutiveTurnsTooSimilar,
+  narrationLinesRepeated,
+} from "@/lib/game/repetition"
 
 describe("anti-repetition", () => {
   it("flags near-duplicate openers on consecutive turns", () => {
@@ -14,6 +18,14 @@ describe("anti-repetition", () => {
     const prev = "Snow crowns the Frosthold wall while wolves circle distant tents."
     const cur = "Rivervale market bustles under paper lanterns; a bard argues with a fishmonger."
     expect(consecutiveTurnsTooSimilar(prev, cur)).toBe(false)
+  })
+
+  it("flags a banned romance cliché and ignores a plain orb of light", () => {
+    expect(bannedClicheHits("Her breath hitched as the air crackled.")).toEqual([
+      "breath hitched",
+      "the air crackled",
+    ])
+    expect(bannedClicheHits("An orb of light sits on the altar.")).toEqual([])
   })
 
   it("detects duplicated paragraph lines", () => {

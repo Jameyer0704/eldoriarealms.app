@@ -1,7 +1,7 @@
-import { buildContentGuidelines } from "@/lib/ai/content-mode"
+import { buildContentGuidelines, DEFAULT_MATURE_CRAFT, type MatureCraft } from "@/lib/ai/content-mode"
 import { buildNarrationStyleGuide } from "@/lib/ai/narration-style"
 import { formatWorldBibleForPrompt } from "@/lib/world/eldoria-bible"
-import { compactMemoryForPrompt, type StoryMemory } from "@/lib/game/story-memory"
+import { compactMemoryForPrompt, milestoneCueLines, type StoryMemory } from "@/lib/game/story-memory"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { romanceInterestsForPreference } from "@/lib/world/npc-cast"
 
@@ -26,6 +26,10 @@ export interface DmContextInput {
   mechanics: DmMechanicsBlock
   /** Story picks, romance, and other per-player prompt blocks from main. */
   extraGuidance?: string
+  appearanceSummary?: string
+  companionCue?: string
+  memoryBudget?: number
+  craft?: MatureCraft
 }
 
 export interface ChatTurn {
@@ -46,24 +50,40 @@ export function buildDmSystemPrompt(input: DmContextInput): string {
     identityLine,
     mechanics,
     extraGuidance,
+    appearanceSummary,
+    companionCue,
+    memoryBudget,
+    craft,
   } = input
   const eligible = romanceInterestsForPreference(loveInterest).join(", ")
+  const milestoneBlock = milestoneCueLines(memory).join("\n")
+  const lookBlock =
+    appearanceSummary?.trim() ?
+      `## HOW THE HERO LOOKS
+${appearanceSummary.trim()}
+When someone sees the hero, or the scene is intimate, mention one concrete detail from that line (hair, eyes, ears, horns, wings, markings, or clothing). Do not repeat the full description every turn.
+`
+    : ""
+  const companionBlock = companionCue?.trim() ? `Primary companion: ${companionCue.trim()}\n` : ""
+  const styleCraft = mature ? (craft ?? memory.player.craft ?? DEFAULT_MATURE_CRAFT) : DEFAULT_MATURE_CRAFT
+
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
 ${buildContentGuidelines(mature)}
-${buildNarrationStyleGuide(mature, loveInterest)}
+${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}
 
 ${formatWorldBibleForPrompt(location.toLowerCase().includes("rivervale") ? "rivervale" : undefined)}
 
-${compactMemoryForPrompt(memory)}
+${compactMemoryForPrompt(memory, memoryBudget)}
 
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
 Romance-eligible names for this player: ${eligible}. Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.
-
+${milestoneBlock ? `${milestoneBlock}\n` : ""}
 ## CURRENT GAME STATE
 Session: ${sessionName} | Location: ${location}
 Active hero: ${identityLine}
+${lookBlock}${companionBlock}
 
 ## THE PARTY
 ${partyInfo}
@@ -83,8 +103,9 @@ End every non-roll response with:
 [CHOICES]
 1. Short tap-friendly action (max 9 words)
 2. Second option
-3. Optional third
-Provide 2–3 numbered choices. Never include [CHOICES] on a roll-only response.
+3. Third option
+4. Optional fourth
+Provide 3–4 numbered choices. Each must be a different lane: one bold, one romantic, one cunning, one tactical. Max 9 words each. Never include [CHOICES] on a roll-only response.
 
 ### COMBAT & TAGS (unchanged — emit tags exactly)
 [XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]

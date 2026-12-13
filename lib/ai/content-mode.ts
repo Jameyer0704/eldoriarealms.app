@@ -8,6 +8,47 @@
 
 export const MATURE_MIN_AGE = 18
 
+export type HeatLevel = "slow-burn" | "steamy" | "explicit"
+export type ViolenceLevel = "low" | "visceral" | "dark"
+export type TonePreset = "romantasy" | "dark-romance" | "epic-adventure"
+
+export interface MatureCraft {
+  heat: HeatLevel
+  violence: ViolenceLevel
+  tone: TonePreset
+  fadeToBlack: boolean
+}
+
+export const DEFAULT_MATURE_CRAFT: MatureCraft = {
+  heat: "steamy",
+  violence: "visceral",
+  tone: "romantasy",
+  fadeToBlack: false,
+}
+
+const HEAT_LEVELS: HeatLevel[] = ["slow-burn", "steamy", "explicit"]
+const VIOLENCE_LEVELS: ViolenceLevel[] = ["low", "visceral", "dark"]
+const TONE_PRESETS: TonePreset[] = ["romantasy", "dark-romance", "epic-adventure"]
+
+export function parseMatureCraft(raw: unknown): MatureCraft | null {
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+  if (
+    !HEAT_LEVELS.includes(o.heat as HeatLevel) ||
+    !VIOLENCE_LEVELS.includes(o.violence as ViolenceLevel) ||
+    !TONE_PRESETS.includes(o.tone as TonePreset) ||
+    typeof o.fadeToBlack !== "boolean"
+  ) {
+    return null
+  }
+  return {
+    heat: o.heat as HeatLevel,
+    violence: o.violence as ViolenceLevel,
+    tone: o.tone as TonePreset,
+    fadeToBlack: o.fadeToBlack,
+  }
+}
+
 export const AI_NOT_CONFIGURED = "AI_NOT_CONFIGURED"
 export const STORY_INIT_FAILED = "STORY_INIT_FAILED"
 export const MATURE_SIGN_IN_REQUIRED = "MATURE_SIGN_IN_REQUIRED"

@@ -6,6 +6,7 @@ import { Menu, DoorOpen, Loader2, Flame } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { HeroPortrait } from "@/components/game/hero-portrait"
+import type { MatureCraft } from "@/lib/ai/content-mode"
 
 export interface GameHeaderProps {
   sessionName: string
@@ -17,6 +18,9 @@ export interface GameHeaderProps {
   onOpenMobileDrawer: () => void
   onSaveAndExit: () => void
   onMatureChange?: (enabled: boolean) => void
+  matureCraft?: MatureCraft
+  onCraftChange?: (craft: MatureCraft) => void
+  onFadeToBlack?: () => void
   turnsLabel?: string | null
   turnsExhausted?: boolean
   onTurnsPillClick?: () => void
@@ -37,6 +41,9 @@ export function GameHeader({
   onOpenMobileDrawer,
   onSaveAndExit,
   onMatureChange,
+  matureCraft,
+  onCraftChange,
+  onFadeToBlack,
   turnsLabel,
   turnsExhausted,
   onTurnsPillClick,
@@ -68,6 +75,14 @@ export function GameHeader({
           <Menu className="size-5" />
         </Button>
 
+        <button
+          type="button"
+          onClick={onOpenMobileDrawer}
+          className="flex sm:hidden min-h-11 min-w-11 items-center justify-center shrink-0 rounded-full"
+          aria-label="Open character"
+        >
+          <HeroPortrait player={currentPlayer} size={36} />
+        </button>
         <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block" />
         <h1 className="font-display text-xs sm:text-sm font-semibold text-primary tracking-wider truncate max-w-[7rem] sm:max-w-none">
           {sessionName || "Eldoria"}
@@ -105,7 +120,12 @@ export function GameHeader({
           </button>
         )}
         {onMatureChange && (
-          <GameSettingsPanel onMatureChange={onMatureChange} />
+          <GameSettingsPanel
+            onMatureChange={onMatureChange}
+            craft={matureCraft}
+            onCraftChange={onCraftChange}
+            onFadeToBlack={onFadeToBlack}
+          />
         )}
         <Button
           variant="ghost"

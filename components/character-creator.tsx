@@ -44,7 +44,13 @@ import {
 } from "@/lib/game/spell-picks"
 import { SpellPickCard } from "@/components/spell-pick-card"
 import { DndTerm } from "@/components/dnd-term"
-import { CharacterPortraitPreview } from "@/components/character-portrait-preview"
+import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
+import { AppearanceStudio } from "@/components/character/appearance-studio"
+import {
+  presetAppearance,
+  presetLegacyLook,
+  lineageToCharacterRace,
+} from "@/lib/game/appearance"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
@@ -387,9 +393,30 @@ const STARTING_EQUIPMENT: Record<string, string[]> = {
 
 type CreatorMode = "guided" | "manual"
 
+function metaFromArchetype(archetype: StoryArchetype): CharacterMeta {
+  const legacy = presetLegacyLook(archetype.id)
+  const appearance = presetAppearance(archetype.id)
+  return {
+    gender: "woman",
+    pronouns: "she/her",
+    hair: legacy.hair,
+    eyes: legacy.eyes,
+    skinTone: legacy.skinTone,
+    palette: legacy.palette,
+    style: legacy.style,
+    archetypeTitle: archetype.title,
+    archetypeId: archetype.id,
+    loveInterest: "anyone",
+    storyBackground: ARCHETYPE_DEFAULT_BACKGROUND[archetype.id] ?? "everyfolk",
+    storyHeart: "balanced",
+    appearance,
+  }
+}
+
 export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProps) {
   const [mode, setMode] = useState<CreatorMode>("guided")
-  const [guidedStep, setGuidedStep] = useState<"archetype" | "personalize">("archetype")
+  const [guidedStep, setGuidedStep] = useState<"archetype" | "studio">("archetype")
+  const [studioMeta, setStudioMeta] = useState<CharacterMeta | null>(null)
   const [selectedArchetype, setSelectedArchetype] = useState<StoryArchetype | null>(null)
   const [gender, setGender] = useState<CharacterGender>("woman")
   const pronounsTouched = useRef(false)
@@ -456,21 +483,29 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     }
   }, [])
 
-  const portraitLook = useMemo(
-    () => ({
-      gender,
+  const portraitLook = useMemo((): PortraitLook => {
+    const meta = studioMeta ?? (selectedArchetype ? metaFromArchetype(selectedArchetype) : null)
+    const app = meta?.appearance
+    const preset = selectedArchetype?.preset
+    return {
+      gender: meta?.gender ?? gender,
       name: characterName.trim() || undefined,
-      archetypeTitle: selectedArchetype?.title,
-      characterClass: selectedArchetype?.preset.character_class,
-      characterRace: selectedArchetype?.preset.character_race,
-      hair,
-      eyes,
-      skinTone,
-      style,
-      palette,
-    }),
-    [gender, characterName, selectedArchetype, hair, eyes, skinTone, style, palette],
-  )
+      archetypeTitle: meta?.archetypeTitle ?? selectedArchetype?.title,
+      characterClass: preset?.character_class,
+      characterRace: app?.lineage ? lineageToCharacterRace(app.lineage) : preset?.character_race,
+      hair: meta?.hair ?? hair,
+      eyes: meta?.eyes ?? eyes,
+      skinTone: meta?.skinTone ?? skinTone,
+      style: meta?.style ?? style,
+      palette: meta?.palette ?? palette,
+      hairLength: app?.hairLength,
+      hairStyle: app?.hairStyle,
+      eyeShape: app?.eyeShape,
+      lineage: app?.lineage,
+      features: app?.features,
+      attire: app?.attire,
+    }
+  }, [studioMeta, selectedArchetype, gender, characterName, hair, eyes, skinTone, style, palette])
 
   // Apply a Quick-Start preset directly — no wizard steps needed
   const submitArchetype = async (archetype: StoryArchetype, name: string, meta: CharacterMeta) => {
@@ -603,210 +638,120 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   // Guided creation (default): archetype → name / look → play
   // -------------------------------------------------------------------------
   if (mode === "guided") {
-    const finishPersonalize = () => {
-      if (!selectedArchetype || !characterName.trim()) return
-      void submitArchetype(selectedArchetype, characterName, {
-        gender,
-        pronouns,
-        hair,
-        eyes,
-        skinTone,
-        palette,
-        style,
-        archetypeTitle: selectedArchetype.title,
-        archetypeId: selectedArchetype.id,
-        portraitUrl: portraitUrl ?? undefined,
-        loveInterest,
-        storyBackground,
-        storyHeart,
-      })
+    if (guidedStep === "studio" && selectedArchetype && studioMeta) {
+      return (
+        <AppearanceStudio
+          meta={studioMeta}
+          onChange={setStudioMeta}
+          intent="create"
+          submitting={isCreating}
+          heroName={characterName}
+          onHeroNameChange={setCharacterName}
+          onBack={() => {
+            setGuidedStep("archetype")
+            setStudioMeta(null)
+          }}
+          onSubmit={(meta) => {
+            if (!characterName.trim()) return
+            void submitArchetype(selectedArchetype, characterName, {
+              ...meta,
+              portraitUrl: portraitUrl ?? meta.portraitUrl,
+              storyBackground: meta.storyBackground ?? storyBackground,
+              storyHeart: meta.storyHeart ?? storyHeart,
+            })
+          }}
+          portraitSlot={
+            <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
+          }
+        />
+      )
     }
 
     return (
       <TooltipProvider delayDuration={200}>
-        <div className="min-h-dvh bg-gradient-to-b from-background to-muted/20 py-5 sm:py-8 overflow-x-hidden">
+        <div className="h-[var(--app-height,100dvh)] overflow-hidden bg-gradient-to-b from-background to-muted/20">
+          <div className="h-full overflow-y-auto py-5 sm:py-8">
           <div className="px-4 mx-auto max-w-lg w-full pb-8 space-y-5">
             <header className="text-center mb-1 safe-area-top px-1">
-              <div className="story-creator-step mb-4" aria-hidden>
-                <span className="story-creator-step-dot" data-active={guidedStep === "archetype" ? "true" : "false"} />
-                <span className="story-creator-step-dot" data-active={guidedStep === "personalize" ? "true" : "false"} />
-              </div>
               <Sparkles className="w-7 h-7 text-primary mx-auto mb-2" />
               <h1 className="text-2xl font-display font-semibold text-primary tracking-wide">
-                {guidedStep === "archetype" ? "Choose your story" : "Shape your hero"}
+                Choose your story
               </h1>
               <p className="text-[15px] text-muted-foreground mt-2 font-sans italic leading-relaxed">
-                {guidedStep === "archetype"
-                  ? "No rulebooks—pick the archetype that feels like you."
-                  : "The realm will describe you this way in art and narration."}
+                No rulebooks—pick the archetype that feels like you.
               </p>
             </header>
 
-            {guidedStep === "archetype" ? (
-              <div className="grid gap-3">
-                {STORY_ARCHETYPES.map((archetype) => (
-                  <button
-                    key={archetype.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedArchetype(archetype)
-                      setStoryBackground(ARCHETYPE_DEFAULT_BACKGROUND[archetype.id] ?? "everyfolk")
-                      setStoryHeart("balanced")
-                      setGuidedStep("personalize")
-                    }}
-                    className="touch-target motion-card-flip min-h-[3.25rem] p-4 rounded-2xl border border-primary/25 active:border-primary/50 active:bg-primary/[0.08] md:hover:border-primary/45 md:hover:bg-primary/[0.06] text-left flex gap-3 items-start active:scale-[0.99] transition-all touch-manipulation"
-                  >
-                    <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
-                      <CachedArtImage
-                        assetKey={`archetype.${archetype.id}`}
-                        alt={archetype.title}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                    <span className="text-3xl leading-none absolute opacity-0 pointer-events-none" aria-hidden>
-                      {archetype.emoji}
-                    </span>
-                    <span>
-                      <span className="font-display text-base text-primary block">{archetype.title}</span>
-                      <span className="text-[15px] text-muted-foreground font-sans italic">{archetype.tagline}</span>
-                    </span>
-                  </button>
-                ))}
-                <details className="pt-2">
-                  <summary className="text-sm text-muted-foreground cursor-pointer text-center list-none">
-                    Advanced: choose class, stats, and spells yourself
-                  </summary>
-                  <div className="pt-3 text-center">
-                    <Button type="button" variant="outline" size="sm" className="min-h-10" onClick={() => setMode("manual")}>
-                      Open advanced builder
-                    </Button>
-                  </div>
-                </details>
-              </div>
-            ) : (
-              <Card className="border-primary/20 overflow-hidden">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-lg font-display text-primary">
-                    {selectedArchetype?.emoji} {selectedArchetype?.title}
-                  </CardTitle>
-                  <CardDescription className="font-sans italic">{selectedArchetype?.tagline}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
-
-                  <div className="space-y-2">
-                    <Label htmlFor="hero-name">Your name in the story</Label>
-                    <Input
-                      id="hero-name"
-                      value={characterName}
-                      onChange={(e) => setCharacterName(e.target.value)}
-                      placeholder="Your character's name"
-                      className="min-h-12 h-12 text-base"
-                      autoComplete="name"
+            <div className="grid gap-3">
+              {STORY_ARCHETYPES.map((archetype) => (
+                <div
+                  key={archetype.id}
+                  className="touch-target motion-card-flip p-4 rounded-2xl border border-primary/25 bg-card/40 flex gap-3 items-start"
+                >
+                  <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
+                    <CachedArtImage
+                      assetKey={`archetype.${archetype.id}`}
+                      alt={archetype.title}
+                      fill
+                      className="object-cover"
                     />
                   </div>
-
-                  <CreatorGenderGroup value={gender} onChange={pickGender} />
-
-                  <CreatorChipGroup
-                    label="Pronouns"
-                    hint="Filled from gender—you can change anytime"
-                    options={PRONOUN_OPTIONS}
-                    value={pronouns}
-                    onChange={(value) => {
-                      pronounsTouched.current = true
-                      setPronouns(value)
-                    }}
-                  />
-
-                  <CreatorChipGroup
-                    label="Love interest vibe (optional)"
-                    hint="Romance & mature mode respect this—it is never required"
-                    options={LOVE_INTEREST_OPTIONS.map((o) => o.label)}
-                    value={LOVE_INTEREST_OPTIONS.find((o) => o.id === loveInterest)?.label ?? "Anyone"}
-                    onChange={(label) => {
-                      const found = LOVE_INTEREST_OPTIONS.find((o) => o.label === label)
-                      if (found) setLoveInterest(found.id)
-                    }}
-                  />
-
-                  <CreatorSwatchGroup label="Skin tone" options={SKIN_OPTIONS} colors={SKIN_COLORS} value={skinTone} onChange={setSkinTone} />
-                  <CreatorChipGroup label="Hair" options={HAIR_OPTIONS} value={hair} onChange={setHair} />
-                  <CreatorChipGroup label="Eyes" options={EYE_OPTIONS} value={eyes} onChange={setEyes} />
-                  <CreatorSwatchGroup label="Color palette" options={PALETTE_OPTIONS} colors={PALETTE_COLORS} value={palette} onChange={setPalette} />
-                  <CreatorChipGroup label="Outfit style" options={STYLE_OPTIONS} value={style} onChange={setStyle} />
-
-                  <StoryPickSection
-                    title="Your past"
-                    subtitle="A real bonus in play and a hook for the narrator"
-                  >
-                    {STORY_BACKGROUNDS.map((pick) => (
-                      <StoryEffectCard
-                        key={pick.id}
-                        label={pick.label}
-                        effect={pick.effect}
-                        selected={storyBackground === pick.id}
-                        onSelect={() => setStoryBackground(pick.id)}
-                      />
-                    ))}
-                  </StoryPickSection>
-
-                  <StoryPickSection title="Your heart" subtitle="How the world reacts—and which choices we suggest">
-                    {STORY_HEARTS.map((pick) => (
-                      <StoryEffectCard
-                        key={pick.id}
-                        label={pick.label}
-                        effect={pick.effect}
-                        selected={storyHeart === pick.id}
-                        onSelect={() => setStoryHeart(pick.id)}
-                      />
-                    ))}
-                  </StoryPickSection>
-
-                  <p className="text-xs text-muted-foreground leading-relaxed flex gap-1.5 items-start">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button type="button" className="shrink-0 mt-0.5 text-primary" aria-label="About story moments">
-                          <Info className="size-3.5" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-[240px] text-xs leading-relaxed">
-                        When the story asks for a dice moment, tap the prompt—we roll for you and explain what happened in plain language.
-                      </TooltipContent>
-                    </Tooltip>
-                    Strength, spells, and other rules are handled quietly in the background—you only need your name and look.
-                  </p>
-
-                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-11 flex-1"
-                      onClick={() => setGuidedStep("archetype")}
-                      disabled={isCreating}
-                    >
-                      Back
-                    </Button>
-                    <Button
-                      type="button"
-                      className="min-h-11 flex-1 font-display"
-                      disabled={isCreating || !characterName.trim()}
-                      onClick={finishPersonalize}
-                    >
-                      {isCreating ? (
-                        <>
-                          <Loader2 className="size-4 mr-2 animate-spin" />
-                          Opening the first chapter…
-                        </>
-                      ) : (
-                        "Begin the story"
-                      )}
-                    </Button>
+                  <div className="flex-1 min-w-0">
+                    <span className="font-display text-base text-primary block">{archetype.title}</span>
+                    <span className="text-[15px] text-muted-foreground font-sans italic">{archetype.tagline}</span>
+                    <div className="flex gap-2 mt-3">
+                      <Button
+                        type="button"
+                        className="min-h-11 flex-1 font-display"
+                        disabled={isCreating}
+                        onClick={() => {
+                          const meta = metaFromArchetype(archetype)
+                          void submitArchetype(archetype, archetype.preset.label, meta)
+                        }}
+                      >
+                        Play
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11 flex-1"
+                        disabled={isCreating}
+                        onClick={() => {
+                          setSelectedArchetype(archetype)
+                          setStoryBackground(ARCHETYPE_DEFAULT_BACKGROUND[archetype.id] ?? "everyfolk")
+                          setStoryHeart("balanced")
+                          const meta = metaFromArchetype(archetype)
+                          setStudioMeta(meta)
+                          setCharacterName(archetype.preset.label)
+                          setGender(meta.gender)
+                          setPronouns(meta.pronouns as (typeof PRONOUN_OPTIONS)[number])
+                          setHair(meta.hair as (typeof HAIR_OPTIONS)[number])
+                          setEyes(meta.eyes as (typeof EYE_OPTIONS)[number])
+                          setSkinTone((meta.skinTone ?? "Warm beige") as (typeof SKIN_OPTIONS)[number])
+                          setPalette((meta.palette ?? "Rose gold") as (typeof PALETTE_OPTIONS)[number])
+                          setStyle(meta.style as (typeof STYLE_OPTIONS)[number])
+                          setLoveInterest(meta.loveInterest ?? "anyone")
+                          setGuidedStep("studio")
+                        }}
+                      >
+                        Customize
+                      </Button>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                </div>
+              ))}
+              <details className="pt-2">
+                <summary className="text-sm text-muted-foreground cursor-pointer text-center list-none">
+                  Advanced: choose class, stats, and spells yourself
+                </summary>
+                <div className="pt-3 text-center">
+                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setMode("manual")}>
+                    Open advanced builder
+                  </Button>
+                </div>
+              </details>
+            </div>
+          </div>
           </div>
         </div>
       </TooltipProvider>

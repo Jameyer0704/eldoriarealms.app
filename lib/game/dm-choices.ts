@@ -8,16 +8,49 @@ export function splitChoicesFromDmText(text: string): { narration: string; choic
     return { narration: text.trim(), choices: [] }
   }
   const narration = text.slice(0, match.index).trim()
-  const choices = parseChoiceLines(match[1])
+  const parsed = parseChoiceLines(match[1])
+  const choices = parsed.length > 0 ? ensureDistinctChoices(parsed) : parsed
   return { narration, choices }
 }
 
+export const CHOICE_LANE_FALLBACKS = [
+  "Take the bold risk now",
+  "Show what you feel",
+  "Find the clever angle",
+  "Hold, then strike",
+] as const
+
 function parseChoiceLines(block: string): string[] {
-  return block
-    .split("\n")
-    .map((line) => line.replace(/^\s*\d+[\.)]\s*/, "").replace(/^\s*[-•]\s*/, "").trim())
-    .filter((line) => line.length > 0 && !line.startsWith("["))
-    .slice(0, 4)
+  return ensureDistinctChoices(
+    block
+      .split("\n")
+      .map((line) => line.replace(/^\s*\d+[\.)]\s*/, "").replace(/^\s*[-•]\s*/, "").trim())
+      .filter((line) => line.length > 0 && !line.startsWith("[")),
+  )
+}
+
+export function ensureDistinctChoices(choices: string[]): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of choices) {
+    const c = raw.trim()
+    if (!c) continue
+    const key = c.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(c)
+    if (out.length >= 4) break
+  }
+  if (out.length === 0) return [...CHOICE_LANE_FALLBACKS]
+  let i = 0
+  while (out.length < 3 && i < CHOICE_LANE_FALLBACKS.length) {
+    const fb = CHOICE_LANE_FALLBACKS[i++]!
+    if (!seen.has(fb.toLowerCase())) {
+      seen.add(fb.toLowerCase())
+      out.push(fb)
+    }
+  }
+  return out.slice(0, 4)
 }
 
 /** Persist choices alongside narration without a schema migration. */

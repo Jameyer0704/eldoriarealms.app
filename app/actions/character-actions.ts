@@ -21,6 +21,7 @@ import {
 } from "@/lib/game/content"
 import type { CanonicalArmor } from "@/lib/game/content"
 import { type CharacterMeta, encodeCharacterMeta } from "@/lib/game/character-meta"
+import { lineageToCharacterRace, parseAppearance } from "@/lib/game/appearance"
 import { getStoryBackground, getStoryHeart } from "@/lib/game/story-picks"
 
 interface CreateCharacterData {
@@ -58,7 +59,10 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
   // 1. Racial ASI — apply BEFORE computing modifiers / HP / AC
   // ------------------------------------------------------------------
   const classKey = data.character_class.toLowerCase()
-  const raceKey = data.character_race.toLowerCase().replace(/[\s-]/g, "_")
+  const appearanceLineage = data.character_meta?.appearance?.lineage
+  const resolvedRace =
+    appearanceLineage ? lineageToCharacterRace(appearanceLineage) : data.character_race
+  const raceKey = resolvedRace.toLowerCase().replace(/[\s-]/g, "_")
   const metaBg = data.character_meta?.storyBackground
     ? getStoryBackground(data.character_meta.storyBackground).dbBackground
     : data.background
@@ -221,7 +225,7 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
     .set({
       character_name: data.character_name,
       character_class: data.character_class,
-      character_race: data.character_race,
+      character_race: resolvedRace,
       background: metaBg ?? data.background ?? "Folk Hero",
       alignment: metaHeart ?? data.alignment ?? "Balanced",
       // Post-ASI ability scores
@@ -277,4 +281,42 @@ export async function getSessionPlayers(session_id: string): Promise<Player[]> {
   }
 
   return sessionPlayers as Player[]
+}
+
+export interface UpdateCharacterAppearanceInput {
+  session_id: string
+  meta: CharacterMeta
+}
+
+export async function updateCharacterAppearance(
+  input: UpdateCharacterAppearanceInput,
+): Promise<{ ok: true } | { ok: false; code: "NOT_FOUND" | "INVALID_META" }> {
+  const userId = await getUserId()
+  const [existingPlayer] = await db
+    .select()
+    .from(players)
+    .where(and(eq(players.session_id, input.session_id), eq(players.user_id, userId)))
+  if (!existingPlayer) return { ok: false, code: "NOT_FOUND" }
+
+  const { meta } = input
+  if (!meta.pronouns || !meta.hair || !meta.eyes || !meta.style) {
+    return { ok: false, code: "INVALID_META" }
+  }
+
+  const appearance = meta.appearance ? parseAppearance(meta.appearance) : undefined
+  const nextMeta: CharacterMeta = { ...meta }
+  if (appearance) nextMeta.appearance = appearance
+  else delete nextMeta.appearance
+
+  const patch: Record<string, unknown> = {
+    conditions: encodeCharacterMeta(existingPlayer.conditions ?? [], nextMeta),
+    updated_at: new Date(),
+  }
+  if (appearance?.lineage) {
+    patch.character_race = lineageToCharacterRace(appearance.lineage)
+  }
+
+  await db.update(players).set(patch).where(eq(players.id, existingPlayer.id))
+  revalidatePath(`/game/${input.session_id}`)
+  return { ok: true }
 }

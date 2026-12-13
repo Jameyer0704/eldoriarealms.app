@@ -27,6 +27,9 @@ const memoryUpdateSchema = z.object({
         affection: z.number().min(-3).max(10),
         disposition: z.string(),
         lastSeen: z.string(),
+        trust: z.number().min(0).max(10).optional(),
+        tension: z.number().min(0).max(5).optional(),
+        boundaries: z.string().max(80).optional(),
       }),
     )
     .max(12),
@@ -53,6 +56,18 @@ const memoryUpdateSchema = z.object({
     )
     .max(10)
     .optional(),
+  promises: z
+    .array(
+      z.object({
+        id: z.string(),
+        who: z.string(),
+        text: z.string(),
+        status: z.enum(["open", "kept", "broken"]),
+      }),
+    )
+    .max(6)
+    .optional(),
+  secrets: z.array(z.string()).max(6).optional(),
 })
 
 function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema>): StoryMemory {
@@ -63,6 +78,10 @@ function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema
       npcMap.set(delta.id, { ...prev, ...delta })
     }
   }
+  const secrets =
+    patch.secrets && patch.secrets.length > 0
+      ? [...(base.secrets ?? []), ...patch.secrets].filter((s, i, arr) => arr.indexOf(s) === i).slice(-12)
+      : base.secrets
   return {
     ...base,
     scene: patch.scene,
@@ -70,6 +89,8 @@ function mergeMemory(base: StoryMemory, patch: z.infer<typeof memoryUpdateSchema
     npcs: [...npcMap.values()],
     threads: patch.threads.length > 0 ? patch.threads : base.threads,
     quests: patch.quests && patch.quests.length > 0 ? patch.quests : base.quests,
+    promises: patch.promises && patch.promises.length > 0 ? patch.promises : base.promises,
+    secrets,
   }
 }
 

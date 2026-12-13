@@ -23,6 +23,10 @@ import { Settings, Volume2, Image as ImageIcon, AlertTriangle, BookOpen, HelpCir
 import { useGameSettings } from "@/contexts/game-settings"
 import { RulesReferenceDialog } from "@/components/hud/rules-reference"
 import { QuotaMeter } from "@/components/hud/quota-meter"
+import { MATURE_CONTROLS_COPY } from "@/lib/ai/mature-controls-copy"
+import type { HeatLevel, MatureCraft, TonePreset, ViolenceLevel } from "@/lib/ai/content-mode"
+import { DEFAULT_MATURE_CRAFT } from "@/lib/ai/content-mode"
+import { cn } from "@/lib/utils"
 
 // ---------------------------------------------------------------------------
 // How to Play tutorial content (compact, in-game version)
@@ -159,9 +163,18 @@ interface GameSettingsPanelProps {
   onShowTutorial?: () => void
   /** When set, the mature switch asks the game board to confirm and save it. */
   onMatureChange?: (enabled: boolean) => void
+  craft?: MatureCraft
+  onCraftChange?: (craft: MatureCraft) => void
+  onFadeToBlack?: () => void
 }
 
-export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettingsPanelProps) {
+export function GameSettingsPanel({
+  onShowTutorial,
+  onMatureChange,
+  craft = DEFAULT_MATURE_CRAFT,
+  onCraftChange,
+  onFadeToBlack,
+}: GameSettingsPanelProps) {
   const settings = useGameSettings()
   const [rulesOpen, setRulesOpen] = useState(false)
   const [tutorialOpen, setTutorialOpen] = useState(false)
@@ -188,7 +201,7 @@ export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettin
             <span className="sr-only">Game Settings</span>
           </Button>
         </SheetTrigger>
-        <SheetContent>
+        <SheetContent className="max-h-[var(--app-height,100dvh)] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
           <SheetHeader>
             <SheetTitle className="font-display">Game Settings</SheetTitle>
             <SheetDescription>
@@ -273,6 +286,68 @@ export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettin
                 choices — including darker beats only when you steer there.
                 <span className="text-amber-500"> Requires a signed-in 18+ account.</span>
               </p>
+
+              {settings.matureMode && onCraftChange && (
+                <div className="ml-0 sm:ml-7 space-y-4 pt-2 border-t border-border/60">
+                  <div>
+                    <h4 className="text-sm font-medium">{MATURE_CONTROLS_COPY.sectionTitle}</h4>
+                    <p className="text-xs text-muted-foreground mt-1">{MATURE_CONTROLS_COPY.blurb}</p>
+                  </div>
+
+                  <CraftChipRow
+                    label={MATURE_CONTROLS_COPY.heatLabel}
+                    value={craft.heat}
+                    options={(
+                      Object.entries(MATURE_CONTROLS_COPY.heat) as [HeatLevel, string][]
+                    ).map(([id, label]) => ({ id, label }))}
+                    onChange={(heat) => onCraftChange({ ...craft, heat })}
+                  />
+                  <CraftChipRow
+                    label={MATURE_CONTROLS_COPY.violenceLabel}
+                    value={craft.violence}
+                    options={(
+                      Object.entries(MATURE_CONTROLS_COPY.violence) as [ViolenceLevel, string][]
+                    ).map(([id, label]) => ({ id, label }))}
+                    onChange={(violence) => onCraftChange({ ...craft, violence })}
+                  />
+                  <CraftChipRow
+                    label={MATURE_CONTROLS_COPY.toneLabel}
+                    value={craft.tone}
+                    options={(
+                      Object.entries(MATURE_CONTROLS_COPY.tone) as [TonePreset, string][]
+                    ).map(([id, label]) => ({ id, label }))}
+                    onChange={(tone) => onCraftChange({ ...craft, tone })}
+                  />
+
+                  {onFadeToBlack && (
+                    <div className="space-y-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full min-h-11 text-base"
+                        onClick={onFadeToBlack}
+                      >
+                        {MATURE_CONTROLS_COPY.fade}
+                      </Button>
+                      <p className="text-xs text-muted-foreground">{MATURE_CONTROLS_COPY.fadeHint}</p>
+                    </div>
+                  )}
+
+                  {onMatureChange && (
+                    <div className="space-y-1">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="w-full min-h-11 text-base"
+                        onClick={() => onMatureChange(false)}
+                      >
+                        {MATURE_CONTROLS_COPY.pg13}
+                      </Button>
+                      <p className="text-xs text-muted-foreground">{MATURE_CONTROLS_COPY.pg13Hint}</p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <Separator />
@@ -319,5 +394,41 @@ export function GameSettingsPanel({ onShowTutorial, onMatureChange }: GameSettin
         </SheetContent>
       </Sheet>
     </>
+  )
+}
+
+function CraftChipRow<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: T
+  options: { id: T; label: string }[]
+  onChange: (id: T) => void
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <div className="flex flex-col gap-2">
+        {options.map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            aria-pressed={value === opt.id}
+            onClick={() => onChange(opt.id)}
+            className={cn(
+              "min-h-11 flex-1 text-base rounded-lg border px-3 transition-colors",
+              value === opt.id
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border hover:border-primary/35",
+            )}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

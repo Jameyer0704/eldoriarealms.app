@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { iosKeyboardOffsetPx } from "@/lib/client/ios-keyboard"
 
 /** Keeps CSS vars in sync with iOS Safari visualViewport (keyboard, dynamic toolbar). */
 export function useIosVisualViewport(): void {
@@ -12,7 +13,7 @@ export function useIosVisualViewport(): void {
         document.documentElement.style.removeProperty("--app-height")
         return
       }
-      const keyboard = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      const keyboard = iosKeyboardOffsetPx(window.innerHeight, vv.height, vv.offsetTop)
       document.documentElement.style.setProperty("--ios-keyboard-offset", `${keyboard}px`)
       document.documentElement.style.setProperty("--app-height", `${vv.height}px`)
     }

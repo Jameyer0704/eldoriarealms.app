@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 import { CharacterPanel, InventoryPanel, PartyPanel } from "@/components/hud"
 import { QuestLogPanel } from "@/components/hud/quest-log-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
-import type { StoryMemory } from "@/lib/game/story-memory"
+import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 
 export interface MobileDrawerContentProps {
   storyMemory?: StoryMemory | null
@@ -22,6 +22,9 @@ export interface MobileDrawerContentProps {
   setRightPanelContent: (val: "dice" | "map" | "spellbook" | "inventory" | null) => void
   setMobileDrawerOpen: (val: boolean) => void
   effectiveAC: number
+  sessionId: string
+  bondDeltas?: AffectionDelta[]
+  onAppearanceSaved?: () => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
 }
 
@@ -41,6 +44,9 @@ export function MobileDrawerContent({
   setRightPanelContent,
   setMobileDrawerOpen,
   effectiveAC,
+  sessionId,
+  bondDeltas,
+  onAppearanceSaved,
   onToggleEquip,
 }: MobileDrawerContentProps) {
   return (
@@ -70,9 +76,14 @@ export function MobileDrawerContent({
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <TabsContent value="character" className="m-0 p-3 space-y-3">
-          <CharacterPanel player={currentPlayer} effectiveArmorClass={effectiveAC} />
+          <CharacterPanel
+            player={currentPlayer}
+            effectiveArmorClass={effectiveAC}
+            sessionId={sessionId}
+            onAppearanceSaved={onAppearanceSaved}
+          />
           <QuestLogPanel memory={storyMemory} />
-          <CompanionsPanel memory={storyMemory} />
+          <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3">
           <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
