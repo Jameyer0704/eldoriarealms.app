@@ -25,6 +25,9 @@ export default function CookiesPage() {
         <br />
         <strong>eldoria_onboarding_complete</strong> in localStorage — remembers tutorial completion.
         <br />
+        <strong>eld_ref</strong> — first-party, HttpOnly, 60 days, remembers the affiliate link that was clicked. Not an
+        advertising cookie.
+        <br />
         <strong>Sentry error events</strong> — diagnostic reports for crashes (not Session Replay unless you opt into
         analytics).
       </p>

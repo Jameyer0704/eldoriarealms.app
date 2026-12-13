@@ -52,14 +52,19 @@ export default async function AccountPage() {
               Back to Lobby
             </Link>
           </Button>
-          {isAdmin && (
-            <Button asChild variant="outline" size="sm" className="btn-rune border-0">
-              <Link href="/admin">
-                <Shield className="size-3.5 mr-1.5" />
-                Admin Dashboard
-              </Link>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
+              <Link href="/affiliates">Affiliate program</Link>
             </Button>
-          )}
+            {isAdmin && (
+              <Button asChild variant="outline" size="sm" className="btn-rune border-0">
+                <Link href="/admin">
+                  <Shield className="size-3.5 mr-1.5" />
+                  Admin Dashboard
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="text-center reveal reveal-2">

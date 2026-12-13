@@ -12,6 +12,9 @@ import { checkoutPlanId } from "@/lib/billing/plan-ids"
 import { stripePriceId } from "@/lib/billing/stripe-prices"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { handleBillingEvent } from "@/lib/billing/processor"
+import { headers } from "next/headers"
+import { attributeNewUser } from "@/lib/affiliates/attribution"
+import { logger } from "@/lib/logger"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
@@ -38,6 +41,29 @@ export const auth = betterAuth({
       subscription: schema.subscription,
     },
   }),
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (created) => {
+          try {
+            if (!created.email || created.email.endsWith("@anonymous.eldoria")) return
+            const headerList = await headers()
+            const forwarded = headerList.get("x-forwarded-for")
+            const ip = forwarded?.split(",")[0]?.trim() || headerList.get("x-real-ip") || ""
+            await attributeNewUser({
+              userId: created.id,
+              email: created.email,
+              ip,
+              userAgent: headerList.get("user-agent") ?? "",
+              now: new Date(),
+            })
+          } catch (err) {
+            logger.error("affiliate_attribution_failed", { err: String(err) })
+          }
+        },
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,

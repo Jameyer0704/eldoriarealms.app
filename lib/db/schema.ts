@@ -299,6 +299,145 @@ export const gameEngineOutputs = pgTable('game_engine_outputs', {
   created_at: timestamp('created_at').notNull().defaultNow(),
 })
 
+export const affiliates = pgTable('affiliates', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text('user_id')
+    .notNull()
+    .unique()
+    .references(() => user.id, { onDelete: 'restrict' }),
+  code: text('code').notNull().unique(),
+  tier: text('tier').notNull().default('standard'),
+  status: text('status').notNull().default('pending'),
+  commissionRateBps: integer('commission_rate_bps').notNull().default(2500),
+  termMonths: integer('term_months'),
+  parentAffiliateId: text('parent_affiliate_id').references((): AnyPgColumn => affiliates.id, {
+    onDelete: 'set null',
+  }),
+  payoutMethod: text('payout_method'),
+  payoutHandle: text('payout_handle'),
+  w9Status: text('w9_status').notNull().default('missing'),
+  stripeConnectAccountId: text('stripe_connect_account_id'),
+  termsAcceptedAt: timestamp('terms_accepted_at'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export const affiliateClicks = pgTable('affiliate_clicks', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'cascade' }),
+  code: text('code').notNull(),
+  campaign: text('campaign'),
+  landingPath: text('landing_path').notNull().default('/'),
+  ipHash: text('ip_hash').notNull(),
+  uaHash: text('ua_hash').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const affiliateReferrals = pgTable('affiliate_referrals', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'restrict' }),
+  referredUserId: text('referred_user_id')
+    .notNull()
+    .unique()
+    .references(() => user.id, { onDelete: 'restrict' }),
+  code: text('code').notNull(),
+  campaign: text('campaign'),
+  clickId: text('click_id'),
+  firstClickAt: timestamp('first_click_at').notNull(),
+  attributedAt: timestamp('attributed_at').notNull().defaultNow(),
+  attributionExpiresAt: timestamp('attribution_expires_at'),
+  status: text('status').notNull().default('active'),
+  fraudReason: text('fraud_reason'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const affiliateMonthlyStatements = pgTable('affiliate_monthly_statements', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'restrict' }),
+  yearMonth: text('year_month').notNull(),
+  activeReferredUsers: integer('active_referred_users').notNull().default(0),
+  grossExTaxCents: integer('gross_ex_tax_cents').notNull().default(0),
+  stripeFeeCents: integer('stripe_fee_cents').notNull().default(0),
+  refundCents: integer('refund_cents').notNull().default(0),
+  disputeCents: integer('dispute_cents').notNull().default(0),
+  disputeFeeCents: integer('dispute_fee_cents').notNull().default(0),
+  aiCostCents: integer('ai_cost_cents').notNull().default(0),
+  netProfitCents: integer('net_profit_cents').notNull().default(0),
+  carryForwardInCents: integer('carry_forward_in_cents').notNull().default(0),
+  carryForwardOutCents: integer('carry_forward_out_cents').notNull().default(0),
+  commissionCents: integer('commission_cents').notNull().default(0),
+  status: text('status').notNull().default('pending'),
+  eligibleForPayoutAt: timestamp('eligible_for_payout_at').notNull(),
+  computedAt: timestamp('computed_at').notNull().defaultNow(),
+})
+
+export const affiliatePayouts = pgTable('affiliate_payouts', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'restrict' }),
+  amountCents: integer('amount_cents').notNull(),
+  method: text('method').notNull(),
+  payoutHandle: text('payout_handle').notNull(),
+  referenceNote: text('reference_note'),
+  status: text('status').notNull().default('pending_approval'),
+  requestedAt: timestamp('requested_at').notNull().defaultNow(),
+  approvedByUserId: text('approved_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+  approvedAt: timestamp('approved_at'),
+  paidAt: timestamp('paid_at'),
+})
+
+export const affiliateStatementLines = pgTable('affiliate_statement_lines', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  statementId: text('statement_id')
+    .notNull()
+    .references(() => affiliateMonthlyStatements.id, { onDelete: 'cascade' }),
+  referredUserId: text('referred_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'restrict' }),
+  grossExTaxCents: integer('gross_ex_tax_cents').notNull().default(0),
+  stripeFeeCents: integer('stripe_fee_cents').notNull().default(0),
+  refundCents: integer('refund_cents').notNull().default(0),
+  disputeCents: integer('dispute_cents').notNull().default(0),
+  disputeFeeCents: integer('dispute_fee_cents').notNull().default(0),
+  aiCostCents: integer('ai_cost_cents').notNull().default(0),
+  aiCostAppliedCents: integer('ai_cost_applied_cents').notNull().default(0),
+  freeTierCapApplied: boolean('free_tier_cap_applied').notNull().default(false),
+  netProfitCents: integer('net_profit_cents').notNull().default(0),
+  carryForwardInCents: integer('carry_forward_in_cents').notNull().default(0),
+  carryForwardOutCents: integer('carry_forward_out_cents').notNull().default(0),
+  clawbackProfitCents: integer('clawback_profit_cents').notNull().default(0),
+  commissionCents: integer('commission_cents').notNull().default(0),
+  inclusion: text('inclusion').notNull().default('full'),
+  payoutId: text('payout_id').references(() => affiliatePayouts.id, { onDelete: 'set null' }),
+})
+
+export const affiliateKnownDevices = pgTable('affiliate_known_devices', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'cascade' }),
+  ipHash: text('ip_hash').notNull(),
+  uaHash: text('ua_hash').notNull(),
+  deviceHash: text('device_hash').notNull(),
+  lastSeenAt: timestamp('last_seen_at').notNull().defaultNow(),
+})
+
+export const affiliateAuditLog = pgTable('affiliate_audit_log', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  affiliateId: text('affiliate_id').references(() => affiliates.id, { onDelete: 'set null' }),
+  actorUserId: text('actor_user_id').references(() => user.id, { onDelete: 'set null' }),
+  action: text('action').notNull(),
+  detail: text('detail').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
 // Inventory: Items carried by players
 export const inventory = pgTable('inventory', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),

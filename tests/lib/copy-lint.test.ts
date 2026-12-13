@@ -44,6 +44,11 @@ const USER_FACING_AGE_COPY = [
   "components/legal/cookie-banner.tsx",
   "components/legal/cookie-preferences-dialog.tsx",
   "components/legal/terms-reaccept-dialog.tsx",
+  "app/affiliate-terms/page.tsx",
+  "app/affiliates/page.tsx",
+  "components/affiliates/portal.tsx",
+  "components/affiliates/statement-cards.tsx",
+  "app/r/[code]/route.ts",
   "README.md",
 ]
 
