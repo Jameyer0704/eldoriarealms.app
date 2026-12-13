@@ -58,7 +58,10 @@ export default async function AdminPage() {
               Account
             </Link>
           </Button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+            <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
+              <Link href="/admin/affiliates">Affiliates</Link>
+            </Button>
             <Shield className="size-4 text-primary" />
             <span className="eyebrow">Realm Administration</span>
           </div>
