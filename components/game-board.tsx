@@ -745,6 +745,7 @@ export function GameBoard({
       toast.success(
         enabled
           ? "Mature mode is on. The next narration follows it."
+          // Switching to PG-13 keeps story_memory; only content_mode changes.
           : "Mature mode is off. The story stays as it was.",
       )
     },

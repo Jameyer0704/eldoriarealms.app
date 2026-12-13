@@ -49,9 +49,9 @@ export function GameHeader({
   onTurnsPillClick,
 }: GameHeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 safe-area-inset-x safe-area-top">
+    <header className="flex items-center gap-1 px-3 py-2.5 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-hidden safe-area-inset-x safe-area-top">
       {/* Left: sidebar toggle or mobile menu */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 min-w-0 flex-1">
         {/* Desktop sidebar toggle */}
         {!leftSidebarOpen && (
           <Button
@@ -84,7 +84,7 @@ export function GameHeader({
           <HeroPortrait player={currentPlayer} size={36} />
         </button>
         <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block" />
-        <h1 className="font-display text-xs sm:text-sm font-semibold text-primary tracking-wider truncate max-w-[7rem] sm:max-w-none">
+        <h1 className="font-display text-xs sm:text-sm font-semibold text-primary tracking-wider truncate min-w-0">
           {sessionName || "Eldoria"}
         </h1>
       </div>

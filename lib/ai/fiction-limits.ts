@@ -13,7 +13,9 @@ const SEXUAL_CUE =
 
 export function fictionLimitViolation(text: string): FictionLimitHit | null {
   if (!text.trim()) return null
-  if (REAL_PERSON.test(text)) return "real-person"
+  // Safety lines such as "not a real person" are instructions, not a request.
+  const withoutNegation = text.replace(/\b(?:not|no|never)\s+(?:a\s+)?real\s+(?:person|people)\b/gi, "")
+  if (REAL_PERSON.test(withoutNegation)) return "real-person"
   const minor = MINOR_CUE.test(text) || MINOR_AGE.test(text) || MINOR_AGE_ALT.test(text)
   if (minor && SEXUAL_CUE.test(text)) return "minor-sexual"
   return null

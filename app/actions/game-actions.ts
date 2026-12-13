@@ -11,6 +11,7 @@ import {
   type MatureCraft,
 } from "@/lib/ai/content-mode"
 import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
 import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
@@ -175,9 +176,10 @@ export async function setMatureCraft(
     .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId)))
     .limit(1)
 
+  const hostMeta = hostPlayer ? characterMetaFromConditions(hostPlayer.conditions ?? undefined) : null
   const fallback = createEmptyStoryMemory({
-    pronouns: "she/her",
-    loveInterest: "anyone",
+    pronouns: hostMeta?.pronouns ?? "she/her",
+    loveInterest: hostMeta?.loveInterest ?? "anyone",
   })
   const base: StoryMemory = storyMemoryFromDb(session.story_memory, fallback)
   const next: StoryMemory = {
@@ -186,9 +188,6 @@ export async function setMatureCraft(
       ...base.player,
       craft: parsed,
     },
-  }
-  if (hostPlayer && !session.story_memory) {
-    next.player.pronouns = base.player.pronouns
   }
 
   await db

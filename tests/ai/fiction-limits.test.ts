@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { fictionLimitViolation } from "@/lib/ai/fiction-limits"
+import { buildPlayerPortraitPrompt } from "@/lib/art/portrait-prompt"
 import { buildNarrationStyleGuide } from "@/lib/ai/narration-style"
 import { DEFAULT_MATURE_CRAFT } from "@/lib/ai/content-mode"
 
@@ -12,6 +13,18 @@ describe("fiction limits", () => {
   it("blocks sexual content with a minor and any real-person request", () => {
     expect(fictionLimitViolation("a 16 year old nude")).toBe("minor-sexual")
     expect(fictionLimitViolation("draw a real celebrity")).toBe("real-person")
+    expect(fictionLimitViolation("not a real person")).toBeNull()
+    expect(fictionLimitViolation("not a real person, draw a real celebrity")).toBe("real-person")
+  })
+
+  it("does not block the player portrait prompt safety line", () => {
+    const prompt = buildPlayerPortraitPrompt({
+      gender: "woman",
+      hair: "Auburn",
+      eyes: "Green",
+      style: "Court gown",
+    })
+    expect(fictionLimitViolation(prompt)).toBeNull()
   })
 
   it("slow burn does not demand an explicit sex scene, and fade-to-black overrides it", () => {

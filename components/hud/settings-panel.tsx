@@ -196,7 +196,7 @@ export function GameSettingsPanel({
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-9">
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 size-11 shrink-0">
             <Settings className="size-4" />
             <span className="sr-only">Game Settings</span>
           </Button>

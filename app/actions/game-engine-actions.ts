@@ -724,6 +724,14 @@ async function processPlayerAction(
     }
   }
 
+  // Reject disallowed fiction before quota, audit, or the model call.
+  if (!isDiceResult && fictionLimitViolation(a)) {
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
+    await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
+    revalidatePath(`/game/${session_id}`, "page")
+    return
+  }
+
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
@@ -767,12 +775,6 @@ async function processPlayerAction(
 
   if (!isDiceResult) {
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
-  }
-
-  if (!isDiceResult && fictionLimitViolation(a)) {
-    await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
-    revalidatePath(`/game/${session_id}`, "page")
-    return
   }
 
   let dmResult: DMCallResult

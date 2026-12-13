@@ -44,34 +44,35 @@ export function SceneHeaderArt({
       <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.09_0.01_55/0.92)] via-[oklch(0.09_0.01_55/0.25)] to-[oklch(0.09_0.01_55/0.35)]" />
       <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_50%_100%,transparent_40%,oklch(0.04_0.01_55/0.55)_100%)]" />
 
-      {hero && (
-        <div className="absolute left-3 bottom-3 flex items-end gap-2 max-w-[70%]">
-          <div className="relative size-9 rounded-full overflow-hidden border border-primary/40 shrink-0 bg-muted/50">
-            {hero.portraitUrl ? (
-              <Image
-                src={hero.portraitUrl}
-                alt={hero.name}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            ) : archetypeKey ? (
-              <CachedArtImage assetKey={archetypeKey} alt={hero.name} fill className="object-cover" />
+      <div className="absolute bottom-0 inset-x-0 px-3 pb-2.5 pt-8 flex flex-col gap-1 min-w-0">
+        {hero && (
+          <div className="flex items-center gap-2 max-w-full min-w-0">
+            <div className="relative size-9 rounded-full overflow-hidden border border-primary/40 shrink-0 bg-muted/50">
+              {hero.portraitUrl ? (
+                <Image
+                  src={hero.portraitUrl}
+                  alt={hero.name}
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              ) : archetypeKey ? (
+                <CachedArtImage assetKey={archetypeKey} alt={hero.name} fill className="object-cover" />
+              ) : null}
+            </div>
+            {hero.lookLine ? (
+              <p className="text-xs line-clamp-1 text-foreground/90 min-w-0">{hero.lookLine}</p>
             ) : null}
           </div>
-          {hero.lookLine ? (
-            <p className="text-xs line-clamp-1 text-foreground/90 pb-0.5">{hero.lookLine}</p>
-          ) : null}
+        )}
+        <div className="min-w-0">
+          <p className="font-display text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[oklch(0.87_0.12_88/0.75)]">
+            Now playing
+          </p>
+          <h3 className="font-display text-lg sm:text-xl text-foreground drop-shadow-[0_2px_16px_oklch(0.05_0.01_55/0.9)] line-clamp-1">
+            {locationLabel}
+          </h3>
         </div>
-      )}
-
-      <div className="absolute bottom-0 inset-x-0 px-4 pb-3 pt-8">
-        <p className="font-display text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[oklch(0.87_0.12_88/0.75)]">
-          Now playing
-        </p>
-        <h3 className="font-display text-lg sm:text-xl text-foreground drop-shadow-[0_2px_16px_oklch(0.05_0.01_55/0.9)]">
-          {locationLabel}
-        </h3>
       </div>
     </div>
   )
