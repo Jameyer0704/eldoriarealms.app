@@ -1,4 +1,6 @@
+import { readPlayStreakDays } from "@/app/actions/milestone-actions"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
+import { isGuest } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 import { Suspense } from "react"
@@ -26,25 +28,32 @@ function LoadingFallback() {
 }
 
 async function GameContent({ sessionId }: { sessionId: string }) {
-  // Get game session (auth happens inside getGameSession)
-  const session = await getGameSession(sessionId)
+  const [session, player, guest, playStreak] = await Promise.all([
+    getGameSession(sessionId),
+    getMyPlayer(sessionId),
+    isGuest(),
+    readPlayStreakDays(),
+  ])
+
   if (!session) {
     redirect("/")
   }
 
-  // Get current player
-  const player = await getMyPlayer(sessionId)
   if (!player) {
-    // User doesn't have a character in this game - redirect to join
     redirect(`/join/${sessionId}`)
   }
 
-  // Get all players
   const players = await getSessionPlayers(sessionId)
 
-  // The Drizzle records already match the snake_case GameSession/Player shapes
-  // that GameRoom expects, so they can be passed straight through.
-  return <GameRoom session={session} currentPlayer={player} allPlayers={players} />
+  return (
+    <GameRoom
+      session={session}
+      currentPlayer={player}
+      allPlayers={players}
+      isGuest={guest}
+      playStreak={playStreak}
+    />
+  )
 }
 
 export default async function GamePage({ params }: GamePageProps) {

@@ -19,6 +19,10 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/world",
   "/play/fantasy-romance",
   "/play/solo-rpg",
+  "/play/gothic-romance",
+  "/play/cozy-fantasy",
+  "/play/dark-fantasy",
+  "/play/coop-rpg",
 ] as const
 
 export const ROBOTS_DISALLOW = ["/api/", "/admin/", "/game/", "/account/", "/dev/", "/join/", "/invite/"] as const

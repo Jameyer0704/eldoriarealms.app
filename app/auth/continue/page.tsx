@@ -1,45 +1,68 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import Link from "next/link"
+import { Suspense, useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { claimGuestGames, recordLegalAcceptance } from "@/app/actions/auth-actions"
 import { sanitizeAuthReturnPath } from "@/lib/auth-return-path"
 import { toast } from "sonner"
 
+const CLAIM_ERROR = "We saved your login, but the guest story is not attached yet. Try again."
+
 function AuthContinueInner() {
   const searchParams = useSearchParams()
   const [message, setMessage] = useState("Finishing sign-in…")
+  const [phase, setPhase] = useState<"working" | "failed" | "done">("working")
+  const runContinue = useCallback(async () => {
+    setPhase("working")
+    setMessage("Finishing sign-in…")
+    const next = sanitizeAuthReturnPath(searchParams.get("next"))
+    const recordLegal = searchParams.get("legal") === "1"
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      const next = sanitizeAuthReturnPath(searchParams.get("next"))
-      const recordLegal = searchParams.get("legal") === "1"
-
-      try {
-        if (recordLegal) {
+    try {
+      if (recordLegal) {
+        try {
           await recordLegalAcceptance()
+        } catch {
+          /* best-effort */
         }
-        const { claimed } = await claimGuestGames()
-        if (!cancelled && claimed > 0) {
-          toast.success(
-            `Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} now belong to your account.`,
-          )
-        }
-      } catch {
-        /* session or guest claim is best-effort */
       }
-
-      if (!cancelled) {
-        setMessage("Entering the realm…")
-        window.location.assign(next)
+      const { claimed } = await claimGuestGames()
+      if (claimed > 0) {
+        toast.success(
+          `Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} now belong to your account.`,
+        )
       }
-    })()
-    return () => {
-      cancelled = true
+      setMessage("Entering the realm…")
+      setPhase("done")
+      window.location.assign(next)
+    } catch {
+      setPhase("failed")
     }
   }, [searchParams])
+
+  useEffect(() => {
+    void runContinue()
+  }, [runContinue])
+
+  if (phase === "failed") {
+    return (
+      <div className="min-h-dvh overflow-x-hidden bg-arcane flex flex-col items-center justify-center gap-4 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
+        <p className="text-base text-muted-foreground max-w-sm">{CLAIM_ERROR}</p>
+        <button
+          type="button"
+          className="min-h-12 w-full max-w-sm rounded-md btn-ember border-0 font-display text-base"
+          onClick={() => void runContinue()}
+        >
+          Try again
+        </button>
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">
+          Go to the lobby
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-dvh bg-arcane flex flex-col items-center justify-center gap-4 text-muted-foreground">

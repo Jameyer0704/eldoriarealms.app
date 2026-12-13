@@ -13,7 +13,11 @@ import { SiteFooter } from "@/components/legal/site-footer"
 import { toast } from "sonner"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons"
-import type { SocialProviderAvailability } from "@/lib/auth-return-path"
+import {
+  authSwitchHref,
+  guestContinueHref,
+  type SocialProviderAvailability,
+} from "@/lib/auth-return-path"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 
 interface AuthFormProps {
@@ -38,14 +42,31 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [agreedToLegal, setAgreedToLegal] = useState(false)
+  const [claimFailed, setClaimFailed] = useState(false)
 
   const isSignup = mode === "signup"
+
+  const retryClaim = async () => {
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      await claimGuestGames()
+      setClaimFailed(false)
+      window.location.assign(returnPath)
+    } catch {
+      setClaimFailed(true)
+      setError("We saved your login, but the guest story is not attached yet. Try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (isSubmitting) return
     setIsSubmitting(true)
     setError(null)
+    setClaimFailed(false)
     try {
       const identifier = resolveIdentifier(email)
       const result = isSignup
@@ -69,14 +90,15 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         trackFunnel("signup")
       }
 
-      // Move any guest-created games onto this account (best-effort).
       try {
         const { claimed } = await claimGuestGames()
         if (claimed > 0) {
           toast.success(`Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} now belong to your account.`)
         }
       } catch {
-        /* account itself is fine */
+        setClaimFailed(true)
+        setError("We saved your login, but the guest story is not attached yet. Try again.")
+        return
       }
 
       // Hard navigation to the lobby: a soft router.push + refresh can race the
@@ -221,19 +243,42 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               </p>
             )}
 
-            <Button
-              type="submit"
-              className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
-              disabled={isSubmitting || (isSignup && !agreedToLegal)}
-            >
-              {isSubmitting ? (
-                <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
-              ) : isSignup ? (
-                "Create Account"
-              ) : (
-                "Enter the Realm"
-              )}
-            </Button>
+            {claimFailed ? (
+              <div className="space-y-2">
+                <Button
+                  type="button"
+                  className="w-full min-h-12 text-base btn-ember border-0 font-display tracking-wide"
+                  disabled={isSubmitting}
+                  onClick={() => void retryClaim()}
+                >
+                  {isSubmitting ? (
+                    <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
+                  ) : (
+                    "Try again"
+                  )}
+                </Button>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-11 w-full items-center justify-center text-sm text-muted-foreground hover:text-primary"
+                >
+                  Go to the lobby
+                </Link>
+              </div>
+            ) : (
+              <Button
+                type="submit"
+                className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
+                disabled={isSubmitting || (isSignup && !agreedToLegal)}
+              >
+                {isSubmitting ? (
+                  <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
+                ) : isSignup ? (
+                  "Create Account"
+                ) : (
+                  "Enter the Realm"
+                )}
+              </Button>
+            )}
           </form>
 
           <div className="divider-ornate my-5 opacity-50" />
@@ -246,13 +291,25 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
             )}
             <p className="text-sm text-muted-foreground">
               {isSignup ? (
-                <>Already sworn in? <Link href="/login" className="text-primary hover:underline">Log in</Link></>
+                <>
+                  Already sworn in?{" "}
+                  <Link href={authSwitchHref("login", returnPath)} className="text-primary hover:underline">
+                    Log in
+                  </Link>
+                </>
               ) : (
-                <>New to Eldoria? <Link href="/signup" className="text-primary hover:underline">Create an account</Link></>
+                <>
+                  New to Eldoria?{" "}
+                  <Link href={authSwitchHref("signup", returnPath)} className="text-primary hover:underline">
+                    Create an account
+                  </Link>
+                </>
               )}
             </p>
             <p className="text-xs text-muted-foreground/70">
-              <Link href="/" className="hover:text-primary transition-colors">← Continue as guest</Link>
+              <Link href={guestContinueHref(returnPath)} className="hover:text-primary transition-colors">
+                ← Continue as guest
+              </Link>
             </p>
           </div>
         </div>

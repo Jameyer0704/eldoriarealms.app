@@ -12,6 +12,7 @@ import { isAtLeastAge, MATURE_MIN_AGE } from "@/lib/ai/content-mode"
 import { getUserLegalAcceptanceStatus } from "@/lib/legal/acceptance"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { SiteFooter } from "@/components/legal/site-footer"
+import { loadAccountMilestones } from "@/app/actions/milestone-actions"
 import { AccountClient } from "./account-client"
 
 export const dynamic = "force-dynamic"
@@ -22,7 +23,7 @@ export default async function AccountPage() {
   if (!session?.user) redirect("/login")
 
   const userId = session.user.id
-  const [tier, quota, sub, [userRow]] = await Promise.all([
+  const [tier, quota, sub, [userRow], milestones] = await Promise.all([
     getUserTier(userId),
     checkAiQuota(userId),
     getActiveSubscription(userId),
@@ -30,6 +31,7 @@ export default async function AccountPage() {
       .select({ role: user.role, dateOfBirth: user.dateOfBirth, emailVerified: user.emailVerified })
       .from(user)
       .where(eq(user.id, userId)),
+    loadAccountMilestones(),
   ])
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
@@ -78,6 +80,7 @@ export default async function AccountPage() {
         <div className="divider-ornate w-32 mx-auto reveal reveal-2" />
 
         <AccountClient
+          milestones={milestones}
           plan={plan ? { id: plan.id, name: plan.name, priceUsd: plan.priceUsd } : null}
           quota={{
             used: Number.isFinite(quota.limit) ? Math.min(quota.used, quota.limit) : quota.used,

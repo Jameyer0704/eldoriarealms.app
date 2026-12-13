@@ -9,6 +9,7 @@ import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
+import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 
@@ -25,6 +26,7 @@ export interface MobileDrawerContentProps {
   setMobileDrawerOpen: (val: boolean) => void
   effectiveAC: number
   sessionId: string
+  milestones: MilestoneStatus[]
   bondDeltas?: AffectionDelta[]
   onAppearanceSaved?: () => void
   onToggleEquip: (itemId: string, equipped: boolean) => void
@@ -52,6 +54,7 @@ export function MobileDrawerContent({
   setMobileDrawerOpen,
   effectiveAC,
   sessionId,
+  milestones,
   bondDeltas,
   onAppearanceSaved,
   onToggleEquip,
@@ -93,6 +96,7 @@ export function MobileDrawerContent({
             inventory={inventory}
             effectiveArmorClass={effectiveAC}
             sessionId={sessionId}
+            milestones={milestones}
             onAppearanceSaved={onAppearanceSaved}
             onToggleEquip={onToggleEquip}
             onUseItem={onUseItem}

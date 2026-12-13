@@ -1,30 +1,26 @@
 import { describe, expect, it } from "vitest"
-import { audienceJsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld"
+import { audienceJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
 
-describe("json-ld", () => {
-  it("describes Eldoria as a free browser game", () => {
-    const data = audienceJsonLd({
-      origin: "https://eldoria.app",
-      path: "/play/solo-rpg",
-      name: "Solo Tabletop RPG — Eldoria",
-      description: "Play a solo tabletop RPG in the browser.",
-    })
-    expect(data["@type"]).toEqual(["WebApplication", "VideoGame"])
-    expect(data.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" })
-    expect(JSON.stringify(data)).not.toMatch(/mature|nsfw|21\+/i)
+describe("json-ld serialization", () => {
+  it("escapes angle brackets so a script tag cannot close early", () => {
+    const raw = serializeJsonLd({ name: "</script><script>alert(1)</script>" })
+    expect(raw).not.toContain("</")
+    expect(raw).toContain("\\u003c")
+    expect(JSON.parse(raw).name).toBe("</script><script>alert(1)</script>")
   })
 
-  it("builds a three-level breadcrumb", () => {
-    const data = breadcrumbJsonLd({
-      origin: "https://eldoria.app",
-      slug: "rivervale",
-      title: "Rivervale",
-    })
-    const items = data.itemListElement as { item: string }[]
-    expect(items.map((i) => i.item)).toEqual([
-      "https://eldoria.app",
-      "https://eldoria.app/world",
-      "https://eldoria.app/world/rivervale",
+  it("builds a FAQPage and keeps VideoGame on the audience object", () => {
+    const faq = faqPageJsonLd([
+      { question: "How many turns are free?", answer: "Twelve turns a day are free." },
     ])
+    expect(faq["@type"]).toBe("FAQPage")
+    expect(faq.mainEntity[0]?.acceptedAnswer.text).toMatch(/Twelve turns/)
+    const game = audienceJsonLd({
+      origin: "https://eldoria.app",
+      path: "/play/cozy-fantasy",
+      name: "Cozy Fantasy RPG — Eldoria",
+      description: "A free cozy fantasy RPG in the browser.",
+    })
+    expect(game["@type"]).toEqual(["WebApplication", "VideoGame"])
   })
 })

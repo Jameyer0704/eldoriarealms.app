@@ -5,10 +5,16 @@ export function PublicShell({
   title,
   kicker,
   children,
+  playHref = "/",
+  playLabel = "Play free",
+  playClassName = "min-h-11",
 }: {
   title: string
   kicker: string
   children: React.ReactNode
+  playHref?: string
+  playLabel?: string
+  playClassName?: string
 }) {
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground overflow-x-hidden">
@@ -26,10 +32,10 @@ export function PublicShell({
         </header>
         {children}
         <Link
-          href="/"
-          className="inline-flex items-center justify-center min-h-11 px-4 btn-ember border-0 font-display w-full sm:w-auto text-center"
+          href={playHref}
+          className={`inline-flex items-center justify-center px-4 btn-ember border-0 font-display w-full sm:w-auto text-center text-base ${playClassName}`}
         >
-          Play free
+          {playLabel}
         </Link>
         <SiteFooter />
       </div>

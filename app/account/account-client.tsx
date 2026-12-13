@@ -24,8 +24,11 @@ import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { toast } from "sonner"
 import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Sparkles, UserRound } from "lucide-react"
 import { InviteFriendCard } from "@/components/growth/invite-friend-card"
+import { MilestonesStrip } from "@/components/hud/milestones-strip"
+import type { MilestoneStatus } from "@/lib/game/milestones"
 
 interface AccountClientProps {
+  milestones: MilestoneStatus[]
   plan: { id: string; name: string; priceUsd: number } | null
   quota: { used: number; limit: number | null; credits: number; window: "day" | "month" }
   renewsAt: string | null
@@ -46,6 +49,7 @@ interface DeviceSession {
 }
 
 export function AccountClient({
+  milestones,
   plan,
   quota,
   renewsAt,
@@ -231,6 +235,10 @@ export function AccountClient({
         onResolved={() => setLegalResolved(true)}
       />
     <div className="space-y-4">
+      <section className="panel-ornate p-5 min-w-0 overflow-x-hidden reveal reveal-3">
+        <MilestonesStrip milestones={milestones} />
+      </section>
+
       {/* Manage subscription */}
       <section className="panel-ornate p-5 reveal reveal-3">
         <div className="flex items-center gap-2 mb-3">
