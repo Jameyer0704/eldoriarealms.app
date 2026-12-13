@@ -17,6 +17,20 @@ export function ChapterTimeline({
       {timeline.chapters.map((chapter) => (
         <section key={chapter.number} className="min-w-0 max-w-full">
           <h3 className="text-sm font-medium break-words">{chapter.title}</h3>
+          {chapter.reactions.length > 0 ? (
+            <div className="mt-1 flex min-w-0 max-w-full flex-wrap gap-2 overflow-x-hidden">
+              {chapter.reactions.map((badge) => (
+                <button
+                  key={badge.messageId}
+                  type="button"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-primary/25 bg-primary/10 px-3 text-base text-primary"
+                  onClick={() => onJumpToMessage?.(badge.messageId)}
+                >
+                  {badge.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <ul className="mt-1 max-h-72 space-y-1 overflow-y-auto overflow-x-hidden overscroll-contain">
             {chapter.milestones.map((milestone) => {
               const canJump = Boolean(milestone.messageId && onJumpToMessage)

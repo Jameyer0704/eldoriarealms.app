@@ -14,6 +14,8 @@ export interface CampaignLibraryCard {
   turnCount: number
   lastPlayedAt: string | null
   lastPlayedLabel: string
+  party: "solo" | "coop"
+  createdAt: string
 }
 
 export function sanitizeCampaignTitle(raw: unknown): string | null {
@@ -79,6 +81,8 @@ export function toCampaignCard(input: {
   scenarioLabel: string | null
   turnCount: number
   lastPlayedAt: Date | null
+  maxPlayers?: number
+  createdAt?: Date | string | null
   nowMs: number
 }): CampaignLibraryCard {
   const archivedAt = parseArchivedAt(
@@ -92,6 +96,15 @@ export function toCampaignCard(input: {
       ? input.lastPlayedAt.toISOString()
       : null
   const portraitUrl = input.portraitUrl?.trim() ? input.portraitUrl.trim() : null
+  const maxPlayers = input.maxPlayers ?? 1
+  const party: CampaignLibraryCard["party"] = maxPlayers <= 1 ? "solo" : "coop"
+  let createdAt = ""
+  if (input.createdAt instanceof Date && !Number.isNaN(input.createdAt.getTime())) {
+    createdAt = input.createdAt.toISOString()
+  } else if (typeof input.createdAt === "string") {
+    const ms = Date.parse(input.createdAt)
+    if (!Number.isNaN(ms)) createdAt = new Date(ms).toISOString()
+  }
   return {
     sessionId: input.sessionId,
     name: input.name.trim() || "Adventure",
@@ -106,5 +119,7 @@ export function toCampaignCard(input: {
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
     lastPlayedLabel: formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
+    party,
+    createdAt,
   }
 }

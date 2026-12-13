@@ -128,6 +128,7 @@ import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { replaceBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 import { applyFreshPinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
 import { applyFreshPlayerNotes } from "@/lib/game/player-notes"
+import { applyFreshTurnReactions, type TurnReactions } from "@/lib/game/turn-reactions"
 import { applyFreshDmLength, type DmLength } from "@/lib/game/dm-length"
 import { buildHeroCardData } from "@/lib/game/hero-card"
 import {
@@ -658,6 +659,10 @@ export function GameBoard({
   const handlePlayerNotesChange = useCallback((playerNotes: string | null) => {
     setStoryMemory((prev) => (prev ? applyFreshPlayerNotes(prev, playerNotes) : prev))
   }, [])
+  const handleTurnReactionsChange = useCallback((turnReactions: TurnReactions | undefined) => {
+    setStoryMemory((prev) => (prev ? applyFreshTurnReactions(prev, turnReactions ?? null) : prev))
+  }, [])
+  const canReact = initialSession.owner_user_id === currentPlayer.user_id
   useEffect(() => {
     if (!stickToEndRef.current) return
     scrollStoryLogToEnd(scrollRef.current)
@@ -1584,6 +1589,9 @@ export function GameBoard({
                     }}
                     onStreamingReveal={handleStreamingReveal}
                     highlightedMessageId={transcriptJump?.id ?? null}
+                    canReact={canReact}
+                    turnReactions={storyMemory?.turnReactions}
+                    onTurnReactionsChange={handleTurnReactionsChange}
                   />
                   <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
                 </>

@@ -230,6 +230,7 @@ Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+
     pinnedFacts: _hiddenPins,
     dmLength: _hiddenLength,
     playerNotes: _hiddenNotes,
+    turnReactions: _hiddenReactions,
     ...promptMemory
   } = memoryForPrompt as StoryMemory & {
     lastTurn?: unknown
@@ -240,6 +241,7 @@ Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+
     pinnedFacts?: unknown
     dmLength?: unknown
     playerNotes?: unknown
+    turnReactions?: unknown
   }
 
   const prompt = `CURRENT MEMORY:

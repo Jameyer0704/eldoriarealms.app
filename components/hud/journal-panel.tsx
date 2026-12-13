@@ -21,6 +21,7 @@ import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 import { PinnedFactsPanel } from "@/components/hud/pinned-facts-panel"
 import { PlayerNotesPanel } from "@/components/hud/player-notes-panel"
 import type { PinnedFact } from "@/lib/game/pinned-facts"
+import { reactionIds } from "@/lib/game/turn-reactions"
 
 export function JournalPanel({
   memory,
@@ -36,6 +37,7 @@ export function JournalPanel({
   onPinnedFactsChange,
   canEditPlayerNotes,
   onPlayerNotesChange,
+  canReact,
   searchRequest,
 }: {
   memory: StoryMemory | null
@@ -51,6 +53,7 @@ export function JournalPanel({
   onPinnedFactsChange?: (facts: PinnedFact[]) => void
   canEditPlayerNotes?: boolean
   onPlayerNotesChange?: (notes: string | null) => void
+  canReact?: boolean
   searchRequest?: number
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -59,6 +62,7 @@ export function JournalPanel({
     messages: timelineMessages ?? [],
     storyMemory: memory,
     bookmarks: memory?.bookmarks ?? [],
+    reactions: canReact ? memory?.turnReactions : undefined,
   })
   const saved = memory?.bookmarks ?? []
   const [shareTarget, setShareTarget] = useState<StoryBookmark | null>(null)
@@ -167,6 +171,8 @@ export function JournalPanel({
           <TranscriptSearchPanel
             messages={transcriptMessages}
             bookmarkedIds={bookmarkedIds ?? []}
+            reactedIds={canReact ? reactionIds(memory?.turnReactions) : []}
+            showReactedFilter={Boolean(canReact)}
             currentPlayerId={currentPlayerId}
             onJump={onJumpToMessage}
           />

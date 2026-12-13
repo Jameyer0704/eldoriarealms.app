@@ -19,6 +19,7 @@ describe("formatStoryBookHtml", () => {
     const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
     memory.facts = [ATTACK]
     memory.playerNotes = "SECRET-NOTE-ZEPHYR"
+    memory.turnReactions = { "11111111-1111-4111-8111-111111111111": "favorite" }
     const html = formatStoryBookHtml({
       title: ATTACK,
       memory,
@@ -49,6 +50,8 @@ describe("formatStoryBookHtml", () => {
     expect(html).not.toMatch(/javascript:/i)
     expect(html).not.toMatch(/\son\w+=/i)
     expect(html).not.toContain("SECRET-NOTE-ZEPHYR")
+    expect(html).not.toContain("11111111-1111-4111-8111-111111111111")
+    expect(html).not.toContain("turnReactions")
     expect(html).not.toContain("d20=19")
     expect(html).toContain("&lt;script&gt;")
     expect(storyBookHtmlFilename("The Sunken Court!")).toBe("eldoria-the-sunken-court.html")

@@ -12,6 +12,7 @@ export const TRANSCRIPT_FILTERS = [
   { id: "actions", label: "My Actions" },
   { id: "dice", label: "Dice Rolls" },
   { id: "bookmarked", label: "Bookmarked" },
+  { id: "reacted", label: "Reacted" },
 ] as const
 
 export type TranscriptFilter = (typeof TRANSCRIPT_FILTERS)[number]["id"]
@@ -91,12 +92,15 @@ function passesFilter(
   filter: TranscriptFilter,
   currentPlayerId: string,
   bookmarked: ReadonlySet<string>,
+  reacted: ReadonlySet<string>,
 ): boolean {
   if (filter === "all") return true
   if (filter === "narration") return message.eventType === "narration"
   if (filter === "actions") return message.eventType === "player_action" && message.playerId === currentPlayerId
   if (filter === "dice") return message.eventType === "dice_roll"
-  return bookmarked.has(message.id)
+  if (filter === "bookmarked") return bookmarked.has(message.id)
+  if (filter === "reacted") return reacted.has(message.id)
+  return false
 }
 
 export function searchTranscript(input: {
@@ -105,17 +109,19 @@ export function searchTranscript(input: {
   filter: TranscriptFilter
   currentPlayerId: string
   bookmarkedIds: readonly string[]
+  reactedIds?: readonly string[]
 }): TranscriptSearchResult {
   if (!normalizeQuery(input.query)) return { hits: [], truncated: false }
   const messages = Array.isArray(input.messages) ? input.messages : []
   const scanned = messages.slice(-TRANSCRIPT_SCAN_CAP)
   const windowTruncated = messages.length > scanned.length
   const bookmarked = new Set(Array.isArray(input.bookmarkedIds) ? input.bookmarkedIds : [])
+  const reacted = new Set(Array.isArray(input.reactedIds) ? input.reactedIds : [])
   const found: TranscriptSearchHit[] = []
   const seen = new Set<string>()
   for (const message of scanned) {
     if (!message || typeof message.id !== "string" || !message.id || seen.has(message.id)) continue
-    if (!passesFilter(message, input.filter, input.currentPlayerId, bookmarked)) continue
+    if (!passesFilter(message, input.filter, input.currentPlayerId, bookmarked, reacted)) continue
     const snippet = transcriptSnippet(transcriptSearchText(message), input.query)
     if (!snippet) continue
     seen.add(message.id)

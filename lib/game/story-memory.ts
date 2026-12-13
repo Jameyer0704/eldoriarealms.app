@@ -15,6 +15,7 @@ import { parsePacingNote } from "@/lib/game/pacing-note"
 import { parsePinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
 import { parseDmLength, type DmLength } from "@/lib/game/dm-length"
 import { parsePlayerNotes } from "@/lib/game/player-notes"
+import { parseTurnReactions, type TurnReactions } from "@/lib/game/turn-reactions"
 
 export interface StoryMemoryThread {
   id: string
@@ -134,6 +135,8 @@ export interface StoryMemory {
   dmLength?: DmLength
   /** Owner scratchpad. Never sent to the narrator. Absent when empty. */
   playerNotes?: string
+  /** Owner marks on narration event ids. Absent when none are set. Omitted for seated players. */
+  turnReactions?: TurnReactions
 }
 
 export function createEmptyStoryMemory(input: {
@@ -345,6 +348,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const parsedPins = parsePinnedFacts((o as { pinnedFacts?: unknown }).pinnedFacts)
   const dmLength = parseDmLength((o as { dmLength?: unknown }).dmLength)
   const playerNotes = parsePlayerNotes((o as { playerNotes?: unknown }).playerNotes)
+  const turnReactions = parseTurnReactions((o as { turnReactions?: unknown }).turnReactions)
   const resolvedWorld = parseCustomWorld((o as { customWorld?: unknown }).customWorld)
   const persistedWorld = resolvedWorld
     ? {
@@ -362,6 +366,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     pinnedFacts: _omitPins,
     dmLength: _omitLength,
     playerNotes: _omitNotes,
+    turnReactions: _omitReactions,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -372,6 +377,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     pinnedFacts?: unknown
     dmLength?: unknown
     playerNotes?: unknown
+    turnReactions?: unknown
   }
   return {
     ...empty,
@@ -402,6 +408,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(parsedPins ? { pinnedFacts: parsedPins } : {}),
     ...(dmLength ? { dmLength } : {}),
     ...(playerNotes ? { playerNotes } : {}),
+    ...(turnReactions ? { turnReactions } : {}),
   }
 }
 

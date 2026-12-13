@@ -127,6 +127,61 @@ describe("buildChapterTimeline", () => {
     expect(timeline.chapters.at(-1)?.title).toBe("Chapter 9")
   })
 
+  const EVENT_A = "11111111-1111-4111-8111-111111111111"
+
+  it("adds reaction badges without evicting milestones", () => {
+    const messages: ChapterTimelineMessage[] = [
+      action(1),
+      dice("d20", 20),
+      { id: EVENT_A, eventType: "narration", message: "A hush fell" },
+    ]
+    const without = buildChapterTimeline({ messages, storyMemory: null, bookmarks: [] })
+    const withReaction = buildChapterTimeline({
+      messages,
+      storyMemory: null,
+      bookmarks: [],
+      reactions: { [EVENT_A]: "chills" },
+    })
+    expect(withReaction.chapters[0]?.milestones.length).toBe(without.chapters[0]?.milestones.length)
+    expect(withReaction.chapters[0]?.reactions).toEqual([{ messageId: EVENT_A, label: "Chills" }])
+    const bookmarked = buildChapterTimeline({
+      messages,
+      storyMemory: null,
+      bookmarks: [bookmark(EVENT_A, "A hush fell")],
+      reactions: { [EVENT_A]: "chills" },
+    })
+    expect(bookmarked.chapters[0]?.milestones.some((row) => row.kind === "bookmark" && row.messageId === EVENT_A)).toBe(
+      true,
+    )
+    expect(bookmarked.chapters[0]?.reactions).toEqual([{ messageId: EVENT_A, label: "Chills" }])
+  })
+
+  it("caps reaction badges per chapter and shows reaction-only chapters", () => {
+    const messages: ChapterTimelineMessage[] = [
+      action(1),
+      ...Array.from({ length: 5 }, (_, i) => ({
+        id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+        eventType: "narration" as const,
+        message: `beat ${i}`,
+      })),
+    ]
+    const reactions: Record<string, "favorite"> = {}
+    for (let i = 0; i < 5; i++) {
+      reactions[`00000000-0000-4000-8000-${String(i).padStart(12, "0")}`] = "favorite"
+    }
+    const timeline = buildChapterTimeline({ messages, storyMemory: null, bookmarks: [], reactions })
+    expect(timeline.chapters[0]?.reactions).toHaveLength(4)
+    const lone = buildChapterTimeline({
+      messages: [{ id: EVENT_A, eventType: "narration", message: "Only a mark" }],
+      storyMemory: null,
+      bookmarks: [],
+      reactions: { [EVENT_A]: "favorite" },
+    })
+    expect(lone.chapters).toHaveLength(1)
+    expect(lone.chapters[0]?.milestones).toHaveLength(0)
+    expect(lone.chapters[0]?.reactions).toHaveLength(1)
+  })
+
   it("does not throw when bookmarks and memory are malformed", () => {
     expect(() =>
       buildChapterTimeline({
