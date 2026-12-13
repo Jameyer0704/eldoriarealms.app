@@ -42,17 +42,36 @@ export function buildBetterAuthSocialProviders(): NonNullable<BetterAuthOptions[
   return providers
 }
 
-/** Extra trusted origins beyond Better Auth's baseURL default. */
+function pushOrigin(origins: Set<string>, raw: string | undefined) {
+  if (!raw) return
+  try {
+    const url = new URL(raw)
+    if (url.protocol !== "https:" && url.protocol !== "http:") return
+    origins.add(url.origin)
+  } catch {
+    /* ignore malformed env */
+  }
+}
+
+function pushHttpsHost(origins: Set<string>, host: string | undefined) {
+  if (!host) return
+  const trimmed = host.trim().replace(/\/+$/, "")
+  if (!/^[a-z0-9.-]+(?::\d+)?$/i.test(trimmed)) return
+  pushOrigin(origins, `https://${trimmed}`)
+}
+
+/**
+ * Extra trusted origins beyond Better Auth's baseURL default.
+ * Includes this Vercel deployment's hosts (preview + production aliases) and,
+ * when Apple is configured, `https://appleid.apple.com` (form_post Origin).
+ */
 export function buildBetterAuthTrustedOrigins(): string[] {
   const origins = new Set<string>()
   for (const key of ["BETTER_AUTH_URL", "NEXT_PUBLIC_APP_URL"] as const) {
-    const raw = envTrim(key)
-    if (!raw) continue
-    try {
-      origins.add(new URL(raw).origin)
-    } catch {
-      /* ignore malformed env */
-    }
+    pushOrigin(origins, envTrim(key))
+  }
+  for (const key of ["VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"] as const) {
+    pushHttpsHost(origins, envTrim(key))
   }
   if (getSocialProviderAvailability().apple) {
     origins.add("https://appleid.apple.com")

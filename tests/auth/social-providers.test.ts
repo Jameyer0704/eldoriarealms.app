@@ -20,6 +20,9 @@ const ENV_KEYS = [
   "APPLE_APP_BUNDLE_IDENTIFIER",
   "NEXT_PUBLIC_APP_URL",
   "BETTER_AUTH_URL",
+  "VERCEL_URL",
+  "VERCEL_BRANCH_URL",
+  "VERCEL_PROJECT_PRODUCTION_URL",
 ] as const
 
 describe("social provider env detection", () => {
@@ -63,6 +66,15 @@ describe("social provider env detection", () => {
     expect(origins).toContain("https://appleid.apple.com")
     expect(origins).toContain("https://v0-dungeons-and-dragons-game-silk.vercel.app")
   })
+
+  it("trusts this Vercel deployment's preview and production hosts", () => {
+    process.env.VERCEL_URL = "eldoria-git-preview.vercel.app"
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "v0-dungeons-and-dragons-game-silk.vercel.app"
+    const origins = buildBetterAuthTrustedOrigins()
+    expect(origins).toContain("https://eldoria-git-preview.vercel.app")
+    expect(origins).toContain("https://v0-dungeons-and-dragons-game-silk.vercel.app")
+    expect(origins).not.toContain("https://appleid.apple.com")
+  })
 })
 
 describe("sanitizeAuthReturnPath", () => {
@@ -70,7 +82,15 @@ describe("sanitizeAuthReturnPath", () => {
     expect(sanitizeAuthReturnPath("/pricing")).toBe("/pricing")
     expect(sanitizeAuthReturnPath("https://evil.test")).toBe("/")
     expect(sanitizeAuthReturnPath("//evil.test")).toBe("/")
-    expect(sanitizeAuthReturnPath("/path?next=%2F")).toBe("/path?next=%2F")
+    expect(sanitizeAuthReturnPath("/\\evil.test")).toBe("/")
+    expect(sanitizeAuthReturnPath("/\\\\evil.test")).toBe("/")
+    expect(sanitizeAuthReturnPath("/\t/evil.test")).toBe("/")
+    expect(sanitizeAuthReturnPath("/%09/evil.test")).toBe("/")
+    expect(sanitizeAuthReturnPath("/%5Cevil.test")).toBe("/")
+    expect(sanitizeAuthReturnPath("/%2F%2Fevil.test")).toBe("/")
+    expect(sanitizeAuthReturnPath("/path?next=%2F")).toBe("/path?next=/")
+    expect(sanitizeAuthReturnPath("/auth/continue")).toBe("/")
+    expect(sanitizeAuthReturnPath("/auth/continue?next=/pricing")).toBe("/")
   })
 
   it("reads next and redirect query params", () => {
@@ -104,8 +124,9 @@ describe("auth UI copy lint", () => {
       "components/auth/social-sign-in-buttons.tsx",
       "app/login/page.tsx",
       "app/signup/page.tsx",
+      "app/auth/continue/page.tsx",
     ]
-    const banned = /mature mode|nsfw|21\+|21 years/i
+    const banned = /mature mode|nsfw|18\+|21\+|21 years/i
     for (const rel of rels) {
       const text = fs.readFileSync(path.join(root, rel), "utf8")
       expect(text, rel).not.toMatch(banned)

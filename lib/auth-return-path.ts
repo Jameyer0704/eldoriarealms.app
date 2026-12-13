@@ -8,16 +8,44 @@ export type SocialProviderAvailability = {
   apple: boolean
 }
 
+const RETURN_BASE = "https://auth-return.invalid"
+
+/**
+ * Same-origin relative path only.
+ * Rejects protocol-relative URLs (`//evil`), backslash tricks (`/\evil`,
+ * `/\\evil`), control characters the URL parser strips (`/\t/evil` → `//evil`),
+ * encoded forms of those, and `/auth/continue` (that page navigates itself).
+ */
 export function sanitizeAuthReturnPath(
   raw: string | null | undefined,
   fallback = "/",
 ): string {
   if (raw == null) return fallback
   const value = raw.trim()
-  if (!value.startsWith("/") || value.startsWith("//")) return fallback
-  if (value.includes("\\") || value.includes("://")) return fallback
-  if (/[\0\r\n]/.test(value)) return fallback
-  return value
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback
+
+  let decoded = value
+  try {
+    decoded = decodeURIComponent(value)
+  } catch {
+    return fallback
+  }
+  if (!decoded.startsWith("/") || decoded.startsWith("//") || decoded.startsWith("/\\")) return fallback
+  if (decoded.includes("\\") || decoded.includes("://")) return fallback
+  if (/[\u0000-\u001F\u007F]/.test(decoded)) return fallback
+
+  let url: URL
+  try {
+    url = new URL(decoded, RETURN_BASE)
+  } catch {
+    return fallback
+  }
+  if (url.origin !== RETURN_BASE || url.username || url.password) return fallback
+
+  const path = url.pathname
+  if (path === "/auth/continue" || path.startsWith("/auth/continue/")) return fallback
+
+  return `${url.pathname}${url.search}${url.hash}`
 }
 
 export function resolveAuthReturnFromSearchParams(input: {

@@ -44,7 +44,10 @@ export const auth = betterAuth({
   account: {
     accountLinking: {
       enabled: true,
+      // Existing password account must already have a verified email.
+      // Google and Apple are trusted to have verified the provider email.
       trustedProviders: ["google", "apple"],
+      requireLocalEmailVerified: true,
     },
   },
   database: drizzleAdapter(db, {
