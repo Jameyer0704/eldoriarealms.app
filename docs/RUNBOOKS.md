@@ -41,6 +41,30 @@ failed webhook deliveries.
    are safe — `billing_events` (migration 017) dedups by event id.
 5. Check Sentry / `vercel logs` for `billing_event_*` or `dunning_*` entries.
 
+## Google and Apple social sign-in
+
+Optional OAuth providers are enabled only when **both** client id and secret env
+vars are set (whitespace-only values count as unset).
+
+| Provider | Env vars | OAuth redirect URI (production) |
+|----------|----------|----------------------------------|
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/callback/google` |
+| Apple | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, optional `APPLE_APP_BUNDLE_IDENTIFIER` | `https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/callback/apple` |
+
+1. Register those callback URLs in the Google Cloud Console and Apple Developer
+   “Sign in with Apple” service configuration. Local dev uses
+   `http://localhost:3000/api/auth/callback/{google,apple}` with matching
+   `BETTER_AUTH_URL`.
+2. Set the vars in Vercel (Production + Preview as needed) and redeploy. Until
+   they are present, login/signup hide the corresponding buttons; email/password
+   auth is unchanged.
+3. Apple’s `form_post` flow posts from `https://appleid.apple.com` — the app adds
+   that origin to Better Auth `trustedOrigins` automatically when Apple creds are
+   configured. Keep `BETTER_AUTH_URL` (and `NEXT_PUBLIC_APP_URL` if used) aligned
+   with the deployed site URL.
+4. Account linking is enabled for Google and Apple so a player with the same
+   verified email as an existing password account signs in without duplicates.
+
 ## Rotating the Stripe / xAI / auth keys
 
 1. Generate the new key in the provider dashboard.

@@ -12,9 +12,13 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { SiteFooter } from "@/components/legal/site-footer"
 import { toast } from "sonner"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons"
+import type { SocialProviderAvailability } from "@/lib/auth-return-path"
 
 interface AuthFormProps {
   mode: "login" | "signup"
+  providers: SocialProviderAvailability
+  returnPath?: string
 }
 
 // Username sign-in support: identifiers without "@" map to internal emails.
@@ -25,7 +29,7 @@ function resolveIdentifier(raw: string): string {
   return `${v.toLowerCase()}@users.eldoria.app`
 }
 
-export function AuthForm({ mode }: AuthFormProps) {
+export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -77,7 +81,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       // freshly-set session cookie and re-render the lobby as a guest. A full
       // load guarantees the server sees the new session and shows the account's
       // campaigns.
-      window.location.assign("/")
+      window.location.assign(returnPath)
     } finally {
       setIsSubmitting(false)
     }
@@ -119,6 +123,21 @@ export function AuthForm({ mode }: AuthFormProps) {
                 : "The realm has missed you."}
             </p>
           </div>
+
+          {(providers.google || providers.apple) && (
+            <>
+              <SocialSignInButtons
+                providers={providers}
+                returnPath={returnPath}
+                recordLegalOnSuccess={isSignup}
+                legalAccepted={agreedToLegal}
+              />
+              <p className="relative text-center text-xs text-muted-foreground my-4">
+                <span className="bg-[oklch(0.11_0.012_55)] px-2 relative z-10">or continue with email</span>
+                <span className="absolute inset-x-0 top-1/2 h-px bg-border/60" aria-hidden />
+              </p>
+            </>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
