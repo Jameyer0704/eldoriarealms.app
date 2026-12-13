@@ -17,6 +17,7 @@ import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 import type { PinnedFact } from "@/lib/game/pinned-facts"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
+import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -49,6 +50,8 @@ export interface GameSidebarProps {
   bookmarkedIds?: readonly string[]
   onJumpToMessage?: (messageId: string) => void
   onPinnedFactsChange?: (facts: PinnedFact[]) => void
+  timelineMessages?: readonly ChapterTimelineMessage[]
+  searchRequest?: number
 }
 
 const TOOL_BUTTONS = [
@@ -91,6 +94,8 @@ export function GameSidebar({
   bookmarkedIds,
   onJumpToMessage,
   onPinnedFactsChange,
+  timelineMessages,
+  searchRequest,
 }: GameSidebarProps) {
   return (
     <aside
@@ -137,11 +142,13 @@ export function GameSidebar({
                 sessionId={sessionId}
                 onBookmarksChange={onBookmarksChange}
                 transcriptMessages={transcriptMessages}
+                timelineMessages={timelineMessages}
                 bookmarkedIds={bookmarkedIds}
                 currentPlayerId={currentPlayer.id}
                 onJumpToMessage={onJumpToMessage}
                 canEditPinnedFacts={isHost}
                 onPinnedFactsChange={onPinnedFactsChange}
+                searchRequest={searchRequest}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

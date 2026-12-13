@@ -33,13 +33,13 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
 
   if (!dbSession) {
     return (
-      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center p-4">
+      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="text-center space-y-4 max-w-sm min-w-0">
           <h1 className="text-xl font-bold">Game Not Found</h1>
           <p className="text-sm text-muted-foreground">
             This game session doesn&apos;t exist or has been deleted.
           </p>
-          <Link href="/" className="inline-flex items-center min-h-11 text-sm text-primary underline">
+          <Link href="/" className="inline-flex items-center min-h-[44px] text-base text-primary underline">
             Return to lobby
           </Link>
         </div>
@@ -83,11 +83,11 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
 
   if (gate === "full") {
     return (
-      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 py-6">
+      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="text-center space-y-4 max-w-sm min-w-0 w-full">
           <h1 className="text-xl font-bold">Game full</h1>
           <p className="text-sm text-muted-foreground">This table has no open seats.</p>
-          <Link href="/" className="inline-flex items-center min-h-11 text-sm text-primary underline">
+          <Link href="/" className="inline-flex items-center min-h-[44px] text-base text-primary underline">
             Return to lobby
           </Link>
         </div>

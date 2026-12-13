@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { Sparkles, User, Swords, Dice6, Info, Star, Coins, Volume2, VolumeX, Loader2 } from "lucide-react"
-import { forwardRef, useState, useCallback, useMemo, useEffect } from "react"
+import { forwardRef, useState, useCallback, useMemo, useEffect, useRef } from "react"
+import { computeReadingProgress } from "@/lib/game/reading-progress"
+import { ReadingProgressBar } from "@/components/game/reading-progress-bar"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { useTypingReveal } from "@/hooks/useTypingReveal"
@@ -119,7 +121,27 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     const { prefs } = useReaderPreferences()
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
     const [, setLastSpokenEventId] = useState<string | null>(null)
-    
+    const scrollRootRef = useRef<HTMLDivElement | null>(null)
+    const [progress, setProgress] = useState(0)
+
+    function setScrollRoot(node: HTMLDivElement | null) {
+      scrollRootRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    }
+
+    useEffect(() => {
+      const root = scrollRootRef.current
+      const viewport = root?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? root
+      if (!viewport) return
+      const update = () => {
+        setProgress(computeReadingProgress(viewport.scrollTop, viewport.scrollHeight, viewport.clientHeight))
+      }
+      update()
+      viewport.addEventListener("scroll", update, { passive: true })
+      return () => viewport.removeEventListener("scroll", update)
+    }, [events.length, streamingText])
+
     // Auto-speak latest narration event
     const latestNarration = events.filter((e) => e.event_type === "narration").at(-1)
     const { visible: revealedStream, skip: skipStreamingReveal } = useTypingReveal(
@@ -150,7 +172,12 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     }, [latestNarration, tts])
     
     return (
-      <ScrollArea className={cn("game-story-scroll h-full overflow-x-hidden", className)} ref={ref}>
+      <div className="relative h-full min-h-0 min-w-0 max-w-full overflow-hidden">
+        <ReadingProgressBar value={progress} />
+        <ScrollArea
+          ref={setScrollRoot}
+          className={cn("game-story-scroll h-full overflow-x-hidden", className)}
+        >
         <div className="px-3 sm:px-4 py-3 space-y-1 max-w-3xl mx-auto w-full">
           {/* Voice control header */}
           {enableVoice && latestNarration && (
@@ -272,6 +299,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
           <div className="h-2" />
         </div>
       </ScrollArea>
+      </div>
     )
   },
 )

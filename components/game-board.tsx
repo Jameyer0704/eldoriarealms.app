@@ -140,6 +140,8 @@ import {
   TRANSCRIPT_HIGHLIGHT_MS,
   type TranscriptSearchMessage,
 } from "@/lib/game/transcript-search"
+import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
+import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 import { buildQuickGlance } from "@/lib/game/quick-glance"
 import { QuickGlanceStrip } from "@/components/game/quick-glance-strip"
 import { buildDiscoveredLocations, travelPrefill } from "@/lib/game/world-map-log"
@@ -221,6 +223,7 @@ export function GameBoard({
   const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
+  const [storySearchRequest, setStorySearchRequest] = useState(0)
 
   // Game / interaction state
   const [inCombat, setInCombat] = useState(false)
@@ -579,6 +582,42 @@ export function GameBoard({
       setPinnedToEnd(true)
     }
   }, [isSending])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const shortcut = matchGameShortcut({
+        key: event.key,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        isComposing: event.isComposing,
+        repeat: event.repeat,
+        composerFocused: document.activeElement === inputRef.current,
+        submitInFlight: isSendingRef.current || sendInFlightRef.current,
+        drawerOpen: mobileDrawerOpen,
+      })
+      if (!shortcut) return
+      if (shortcut.id === "search") {
+        event.preventDefault()
+        const desktop = window.matchMedia("(min-width: 768px)").matches
+        if (desktop) setLeftSidebarOpen(true)
+        else {
+          setMobileDrawerTab("character")
+          setMobileDrawerOpen(true)
+        }
+        setStorySearchRequest((current) => current + 1)
+        return
+      }
+      if (shortcut.id === "dismiss" && mobileDrawerOpen) {
+        event.preventDefault()
+        setMobileDrawerOpen(false)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [mobileDrawerOpen])
+
   const jumpToLatest = useCallback(() => {
     stickToEndRef.current = true
     setPinnedToEnd(true)
@@ -1249,6 +1288,12 @@ export function GameBoard({
     message: event.message,
     playerId: event.player_id,
   }))
+  const timelineMessages: ChapterTimelineMessage[] = displayEvents.map((event) => ({
+    id: event.id,
+    eventType: event.event_type,
+    message: event.message,
+    diceData: event.dice_data,
+  }))
   const bookmarkedIds = storyMemory?.bookmarks?.map((row) => row.eventId) ?? []
 
   const quickGlance = buildQuickGlance({
@@ -1312,9 +1357,11 @@ export function GameBoard({
         heroCard={heroCard}
         onSpeakCompanion={prefillCompanionPrompt}
         transcriptMessages={transcriptMessages}
+        timelineMessages={timelineMessages}
         bookmarkedIds={bookmarkedIds}
         onJumpToMessage={jumpToTranscriptMessage}
         onPinnedFactsChange={handlePinnedFactsChange}
+        searchRequest={storySearchRequest}
       />
 
       {/* ══════════════════════════════════════
@@ -1472,9 +1519,15 @@ export function GameBoard({
         <div className="flex-1 min-h-0 px-3 pt-2 pb-0 min-w-0">
           <Card className="h-full flex flex-col border-0 md:border bg-transparent md:bg-card/40 shadow-none md:shadow-sm overflow-hidden rounded-xl md:rounded-2xl">
             <CardHeader className="py-2.5 px-3 sm:px-4 border-b border-border/40 md:border-border/70 shrink-0">
-              <CardTitle className="flex items-center gap-2 text-sm font-display tracking-[0.12em] uppercase text-primary/90">
+              <CardTitle className="flex w-full items-center gap-2 text-sm font-display tracking-[0.12em] uppercase text-primary/90">
                 <Sparkles className="size-4 text-primary shrink-0" />
                 Story
+                <span
+                  className="ml-auto hidden md:inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  ⌘K Search
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0 relative">
@@ -1647,9 +1700,26 @@ export function GameBoard({
               value={playerAction}
               onChange={(e) => setPlayerAction(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (e.nativeEvent.isComposing) return
+                const shortcut = matchGameShortcut({
+                  key: e.key,
+                  metaKey: e.metaKey,
+                  ctrlKey: e.ctrlKey,
+                  altKey: e.altKey,
+                  shiftKey: e.shiftKey,
+                  isComposing: e.nativeEvent.isComposing,
+                  repeat: e.repeat,
+                  composerFocused: true,
+                  submitInFlight: isSending || sendInFlightRef.current,
+                })
+                if (shortcut?.id === "submit") {
                   e.preventDefault()
-                  handleSendAction()
+                  void handleSendAction()
+                  return
+                }
+                if (e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+                  e.preventDefault()
+                  void handleSendAction()
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll || muted}
@@ -1769,9 +1839,11 @@ export function GameBoard({
             heroCard={heroCard}
             onSpeakCompanion={prefillCompanionPrompt}
             transcriptMessages={transcriptMessages}
+            timelineMessages={timelineMessages}
             bookmarkedIds={bookmarkedIds}
             onJumpToMessage={jumpToTranscriptMessage}
             onPinnedFactsChange={handlePinnedFactsChange}
+            searchRequest={storySearchRequest}
           />
         </DrawerContent>
       </Drawer>

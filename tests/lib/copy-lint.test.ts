@@ -314,6 +314,16 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps the co-op invite card free of banned wording", () => {
+    const files = ["lib/seo/join-og.ts", "app/join/[sessionId]/opengraph-image.tsx"]
+    const banned = /mature|adult|nsfw|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+    expect(read("app/join/[sessionId]/opengraph-image.tsx")).not.toMatch(/from "@\/lib\/db"|story_memory|content_mode/)
+  })
+
   it("keeps wave 19 OG cards free of banned wording", () => {
     const files = [
       "lib/seo/og-card-data.ts",

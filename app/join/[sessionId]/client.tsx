@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { joinGameSessionEmpty } from "@/app/actions/game-actions"
 import { contentModeErrorMessage } from "@/lib/ai/content-mode"
 import { JOIN_AGE_GATE_MESSAGE, JOIN_KICKED_MESSAGE } from "@/lib/game/party-gate"
@@ -16,6 +15,8 @@ export interface JoinPreview {
   name: string
   gate: "open" | "age" | "kicked" | "full" | "missing"
 }
+
+const joinButtonClass = "w-full min-h-[44px] h-auto text-base whitespace-normal"
 
 export function JoinGameClient({ preview }: { preview: JoinPreview }) {
   const router = useRouter()
@@ -51,7 +52,7 @@ export function JoinGameClient({ preview }: { preview: JoinPreview }) {
   }
 
   return (
-    <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 py-6">
+    <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <Card className="w-full max-w-sm min-w-0">
         <CardHeader className="text-center pb-4">
           <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
@@ -74,42 +75,51 @@ export function JoinGameClient({ preview }: { preview: JoinPreview }) {
                 You&apos;ve been invited to{" "}
                 <span className="font-medium text-foreground">{preview.name}</span>
               </CardDescription>
+              <p className="text-sm text-center text-muted-foreground break-words">
+                Host covers turns — free to join
+              </p>
             </>
           )}
         </CardHeader>
         <CardContent className="space-y-4">
           {preview.gate === "age" ? (
             <div className="space-y-2">
-              <Button asChild className="w-full min-h-11">
+              <Button asChild className={joinButtonClass}>
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button asChild variant="outline" className="w-full min-h-11">
+              <Button asChild variant="outline" className={joinButtonClass}>
                 <Link href="/account">Account</Link>
               </Button>
             </div>
           ) : preview.gate === "kicked" ? (
-            <Button asChild variant="outline" className="w-full min-h-11">
+            <Button asChild variant="outline" className={joinButtonClass}>
               <Link href="/">Return to lobby</Link>
             </Button>
           ) : (
             <>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Your name</label>
-                <Input
-                  placeholder="Enter your adventurer name..."
+                <input
+                  type="text"
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && playerName.trim() && void handleJoin()}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && playerName.trim() && !isJoining) void handleJoin()
+                  }}
                   disabled={isJoining}
-                  className="h-11 text-base"
+                  placeholder="Enter your adventurer name..."
+                  autoComplete="nickname"
+                  enterKeyHint="done"
+                  aria-label="Your name"
                   autoFocus
+                  className="min-h-[44px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-base"
                 />
               </div>
 
               {error && <p className="text-sm text-destructive">{error}</p>}
 
               <Button
-                className="w-full min-h-11"
+                className={joinButtonClass}
                 onClick={() => void handleJoin()}
                 disabled={isJoining || !playerName.trim()}
               >
