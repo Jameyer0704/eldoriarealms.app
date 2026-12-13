@@ -90,8 +90,8 @@ describe("launch copy", () => {
     "components/affiliates/portal.tsx",
     "app/world/page.tsx",
     "app/world/[slug]/page.tsx",
-    "app/play/fantasy-romance/page.tsx",
-    "app/play/solo-rpg/page.tsx",
+    "app/play/[slug]/page.tsx",
+    "lib/seo/play-landings.ts",
     "components/marketing/public-shell.tsx",
     "components/marketing/world-index.tsx",
     "lib/game/starter-scenarios.ts",
@@ -189,6 +189,38 @@ describe("launch copy", () => {
     expect(read("components/growth/quote-share-card.tsx")).toMatch(/QUOTE_PRIVATE_NOTE/)
     expect(read("components/hud/reading-comfort.tsx")).toMatch(/Sound effects/)
     expect(read("app/sitemap.ts")).not.toMatch(/quote-share|bookmark/)
+  })
+
+  it("keeps the guest save-story prompt free of mature wording", () => {
+    for (const rel of [
+      "components/game/save-story-banner.tsx",
+      "lib/game/save-story.ts",
+      "app/auth/continue/page.tsx",
+    ]) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+  })
+
+  it("keeps milestone and play SEO surfaces free of mature wording", () => {
+    const files = [
+      "components/hud/milestones-strip.tsx",
+      "lib/game/milestones.ts",
+      "app/play/[slug]/page.tsx",
+      "lib/seo/play-landings.ts",
+      "lib/seo/json-ld.ts",
+      "components/marketing/play-landing.tsx",
+      "components/marketing/public-shell.tsx",
+      "lib/seo/public-routes.ts",
+      "app/sitemap.ts",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+    const routes = read("lib/seo/public-routes.ts")
+    expect(routes).toMatch(/gothic-romance/)
+    expect(routes).toMatch(/coop-rpg/)
   })
 
   it("keeps unrendered portrait age anchors", () => {

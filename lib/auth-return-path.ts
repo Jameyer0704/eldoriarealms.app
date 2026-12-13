@@ -65,3 +65,16 @@ export function buildSocialAuthCallbackURL(
   if (opts?.recordLegal) params.set("legal", "1")
   return `/auth/continue?${params.toString()}`
 }
+
+export function authSwitchHref(mode: "login" | "signup", returnPath: string): string {
+  const base = mode === "login" ? "/login" : "/signup"
+  const next = sanitizeAuthReturnPath(returnPath)
+  if (next === "/") return base
+  return `${base}?next=${encodeURIComponent(next)}`
+}
+
+export function guestContinueHref(returnPath: string): string {
+  const next = sanitizeAuthReturnPath(returnPath)
+  if (next.startsWith("/game/")) return next
+  return "/"
+}

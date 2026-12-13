@@ -9,6 +9,7 @@ import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
+import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { AffectionDelta, StoryMemory } from "@/lib/game/story-memory"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 
@@ -28,6 +29,7 @@ export interface GameSidebarProps {
   onToggleEquip: (itemId: string, equipped: boolean) => void
   storyMemory: StoryMemory | null
   sessionId: string
+  milestones: MilestoneStatus[]
   bondDeltas?: AffectionDelta[]
   onAppearanceSaved?: () => void
   onUseItem?: (itemId: string) => void
@@ -62,6 +64,7 @@ export function GameSidebar({
   onToggleEquip,
   storyMemory,
   sessionId,
+  milestones,
   bondDeltas,
   onAppearanceSaved,
   onUseItem,
@@ -102,6 +105,7 @@ export function GameSidebar({
                 inventory={inventory}
                 effectiveArmorClass={effectiveAC}
                 sessionId={sessionId}
+                milestones={milestones}
                 onAppearanceSaved={onAppearanceSaved}
                 onToggleEquip={onToggleEquip}
                 onUseItem={onUseItem}

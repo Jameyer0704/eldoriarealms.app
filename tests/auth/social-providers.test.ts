@@ -2,7 +2,9 @@ import { describe, expect, it, beforeEach, afterEach } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
 import {
+  authSwitchHref,
   buildSocialAuthCallbackURL,
+  guestContinueHref,
   resolveAuthReturnFromSearchParams,
   sanitizeAuthReturnPath,
 } from "@/lib/auth-return-path"
@@ -103,6 +105,18 @@ describe("sanitizeAuthReturnPath", () => {
     expect(buildSocialAuthCallbackURL("/")).toBe("/auth/continue?next=%2F")
     expect(buildSocialAuthCallbackURL("/pricing", { recordLegal: true })).toBe(
       "/auth/continue?next=%2Fpricing&legal=1",
+    )
+  })
+})
+
+describe("auth switch hrefs", () => {
+  it("encodes a safe next and drops the continue loop", () => {
+    expect(authSwitchHref("signup", "/game/00000000-0000-4000-8000-000000000001")).toBe(
+      "/signup?next=%2Fgame%2F00000000-0000-4000-8000-000000000001",
+    )
+    expect(authSwitchHref("login", "//evil.test")).toBe("/login")
+    expect(guestContinueHref("/game/00000000-0000-4000-8000-000000000001?x=1")).toBe(
+      "/game/00000000-0000-4000-8000-000000000001?x=1",
     )
   })
 })

@@ -1,28 +1,54 @@
 import { PublicShell } from "@/components/marketing/public-shell"
+import { serializeJsonLd } from "@/lib/seo/json-ld"
 
 export function PlayLanding({
   heading,
   lede,
   points,
+  faqs,
   jsonLd,
+  playHref,
+  playLabel,
 }: {
   heading: string
   lede: string
-  points: string[]
-  jsonLd: Record<string, unknown>
+  points: readonly string[]
+  faqs: readonly { question: string; answer: string }[]
+  jsonLd: readonly Record<string, unknown>[]
+  playHref: string
+  playLabel: string
 }) {
   return (
-    <PublicShell title={heading} kicker="Play free in the browser">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <PublicShell
+      title={heading}
+      kicker="Play free in the browser"
+      playHref={playHref}
+      playLabel={playLabel}
+      playClassName="min-h-12"
+    >
+      {jsonLd.map((block, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(block) }}
+        />
+      ))}
       <p className="text-base text-foreground/90 leading-relaxed">{lede}</p>
       <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground">
         {points.map((point) => (
           <li key={point}>{point}</li>
         ))}
       </ul>
+      <div className="min-w-0 divide-y divide-border/60">
+        {faqs.map((faq) => (
+          <details key={faq.question} className="min-w-0">
+            <summary className="flex min-h-11 cursor-pointer items-center text-base">
+              {faq.question}
+            </summary>
+            <p className="pb-3 text-base text-muted-foreground">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
     </PublicShell>
   )
 }

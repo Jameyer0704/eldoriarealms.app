@@ -4,12 +4,15 @@ import type { Player, InventoryItem } from "@/lib/types"
 import { CharacterPanel } from "@/components/hud/character-panel"
 import { HeroPortrait } from "@/components/game/hero-portrait"
 import { Button } from "@/components/ui/button"
+import { MilestonesStrip } from "@/components/hud/milestones-strip"
+import type { MilestoneStatus } from "@/lib/game/milestones"
 
 export function CharacterSheet({
   player,
   inventory,
   effectiveArmorClass,
   sessionId,
+  milestones,
   onAppearanceSaved,
   onToggleEquip,
   onUseItem,
@@ -19,6 +22,7 @@ export function CharacterSheet({
   inventory: InventoryItem[]
   effectiveArmorClass?: number
   sessionId: string
+  milestones: MilestoneStatus[]
   onAppearanceSaved?: () => void
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
@@ -42,6 +46,8 @@ export function CharacterSheet({
           </p>
         </div>
       </div>
+
+      <MilestonesStrip milestones={milestones} />
 
       <CharacterPanel
         player={player}

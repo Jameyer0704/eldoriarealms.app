@@ -10,9 +10,17 @@ interface GameRoomProps {
   session: GameSession
   currentPlayer: Player
   allPlayers: Player[]
+  isGuest?: boolean
+  playStreak?: number
 }
 
-export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) {
+export function GameRoom({
+  session,
+  currentPlayer,
+  allPlayers,
+  isGuest = false,
+  playStreak = 0,
+}: GameRoomProps) {
   const [characterCreated, setCharacterCreated] = useState(!!currentPlayer.character_name)
 
   // Show character creator if player hasn't created character yet
@@ -33,5 +41,13 @@ export function GameRoom({ session, currentPlayer, allPlayers }: GameRoomProps) 
   }
 
   // Show game board when playing
-  return <GameBoard session={session} currentPlayer={currentPlayer} allPlayers={allPlayers} />
+  return (
+    <GameBoard
+      session={session}
+      currentPlayer={currentPlayer}
+      allPlayers={allPlayers}
+      isGuest={isGuest}
+      playStreak={playStreak}
+    />
+  )
 }

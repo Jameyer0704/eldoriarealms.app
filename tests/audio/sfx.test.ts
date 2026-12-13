@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
-import { playDiceSfx, playSfx, sfxRecipe, type SfxKind } from "@/lib/audio/sfx"
+import { playDiceSfx, playMilestoneSfx, playSfx, sfxRecipe, type SfxKind } from "@/lib/audio/sfx"
 
-const KINDS: SfxKind[] = ["dice", "level_up", "bookmark"]
+const KINDS: SfxKind[] = ["dice", "level_up", "bookmark", "milestone"]
 
 describe("sfx recipes", () => {
   it("keeps every chime short and quiet", () => {
@@ -25,6 +25,7 @@ describe("sfx recipes", () => {
 
   it("no-ops when sound is off or there is no window", () => {
     expect(playDiceSfx(false)).toBe("muted")
+    expect(playMilestoneSfx(false)).toBe("muted")
     expect(playSfx("dice", false)).toBe("muted")
     expect(playSfx("bookmark", true)).toBe("unavailable")
   })

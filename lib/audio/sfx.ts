@@ -1,4 +1,4 @@
-export type SfxKind = "dice" | "level_up" | "bookmark"
+export type SfxKind = "dice" | "level_up" | "bookmark" | "milestone"
 
 export interface ToneStep {
   freq: number
@@ -21,6 +21,10 @@ const RECIPES: Record<SfxKind, readonly ToneStep[]> = {
   bookmark: [
     { freq: 698.46, start: 0, dur: 0.06, type: "sine", gain: 0.03 },
     { freq: 880, start: 0.05, dur: 0.1, type: "sine", gain: 0.025 },
+  ],
+  milestone: [
+    { freq: 587.33, start: 0, dur: 0.07, type: "sine", gain: 0.035 },
+    { freq: 880, start: 0.08, dur: 0.12, type: "triangle", gain: 0.03 },
   ],
 }
 
@@ -49,6 +53,10 @@ export function unlockSfx(): void {
 
 export function playDiceSfx(enabled: boolean): "played" | "muted" | "unavailable" {
   return playSfx("dice", enabled)
+}
+
+export function playMilestoneSfx(enabled: boolean): "played" | "muted" | "unavailable" {
+  return playSfx("milestone", enabled)
 }
 
 export function playSfx(kind: SfxKind, enabled: boolean): "played" | "muted" | "unavailable" {

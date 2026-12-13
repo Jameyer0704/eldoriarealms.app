@@ -100,10 +100,20 @@ import {
   AgeVerificationModal,
 } from "@/components/game"
 import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
+import { SaveStoryBanner } from "@/components/game/save-story-banner"
+import {
+  countPlayerActions,
+  shouldShowSaveStoryBanner,
+} from "@/lib/game/save-story"
+import {
+  evaluateMilestones,
+  milestoneInputFromSession,
+  newlyUnlocked,
+} from "@/lib/game/milestones"
 import { RewindLastTurnButton } from "@/components/game/rewind-last-turn"
 import { BossIntro } from "@/components/motion/boss-intro"
 import { JumpToLatestPill } from "@/components/game/jump-to-latest"
-import { playDiceSfx, playSfx, unlockSfx } from "@/lib/audio/sfx"
+import { playDiceSfx, playMilestoneSfx, playSfx, unlockSfx } from "@/lib/audio/sfx"
 import { d20BannerModel } from "@/lib/game/dice-summary"
 import type { ApproachId } from "@/lib/game/approach"
 import { ApproachPills } from "@/components/game/approach-pills"
@@ -117,12 +127,16 @@ interface GameBoardProps {
   session: GameSession
   currentPlayer: Player
   allPlayers: Player[]
+  isGuest?: boolean
+  playStreak?: number
 }
 
 export function GameBoard({
   session: initialSession,
   currentPlayer: initialPlayer,
   allPlayers: _initialPlayers,
+  isGuest = false,
+  playStreak = 0,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
 
@@ -210,6 +224,40 @@ export function GameBoard({
   const { prefs } = useReaderPreferences()
   const [pinnedToEnd, setPinnedToEnd] = useState(true)
   const seenSfxIds = useRef<Set<string> | null>(null)
+  const seenMilestoneIds = useRef<Set<string> | null>(null)
+
+  const milestoneStatuses = useMemo(
+    () =>
+      evaluateMilestones(
+        milestoneInputFromSession({
+          events,
+          memory: storyMemory,
+          streakDays: playStreak,
+        }),
+      ),
+    [events, storyMemory, playStreak],
+  )
+
+  useEffect(() => {
+    // Events start empty and load during init. Seeding before that treats
+    // trophies the player already earned as fresh unlocks.
+    if (isInitializing) return
+    if (seenMilestoneIds.current === null) {
+      seenMilestoneIds.current = new Set(
+        milestoneStatuses.filter((row) => row.unlocked).map((row) => row.id),
+      )
+      return
+    }
+    const previous = milestoneStatuses.map((row) =>
+      seenMilestoneIds.current?.has(row.id) ? row : { ...row, unlocked: false },
+    )
+    for (const row of newlyUnlocked(previous, milestoneStatuses)) {
+      seenMilestoneIds.current.add(row.id)
+      toast.success(`Trophy unlocked: ${row.title}`)
+      unlockSfx()
+      playMilestoneSfx(prefs.sfxEnabled)
+    }
+  }, [isInitializing, milestoneStatuses, prefs.sfxEnabled])
 
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -1025,6 +1073,7 @@ export function GameBoard({
         onToggleEquip={handleToggleEquip}
         storyMemory={storyMemory}
         sessionId={initialSession.id}
+        milestones={milestoneStatuses}
         bondDeltas={bondDeltas}
         onAppearanceSaved={() => void loadGameData()}
         onUseItem={handleUseItem}
@@ -1077,6 +1126,16 @@ export function GameBoard({
         />
 
         {!isInitializing && <FirstGameTutorialBanner />}
+        {!isInitializing && (
+          <SaveStoryBanner
+            sessionId={initialSession.id}
+            visible={shouldShowSaveStoryBanner({
+              isGuest,
+              playerActionCount: countPlayerActions(events),
+              dismissed: false,
+            })}
+          />
+        )}
 
         {/* ── Roll Required Banner ── */}
         {isWaitingForRoll && pendingDiceRoll && (
@@ -1377,6 +1436,7 @@ export function GameBoard({
             setMobileDrawerOpen={setMobileDrawerOpen}
             effectiveAC={effectiveAC}
             sessionId={initialSession.id}
+            milestones={milestoneStatuses}
             bondDeltas={bondDeltas}
             onAppearanceSaved={() => void loadGameData()}
             onToggleEquip={handleToggleEquip}

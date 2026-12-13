@@ -32,21 +32,25 @@ export async function claimGuestGames(): Promise<{ claimed: number }> {
 
   const accountId = session.user.id
 
-  const owned = await db
-    .update(gameSessions)
-    .set({ owner_user_id: accountId })
-    .where(eq(gameSessions.owner_user_id, anonId))
-    .returning({ id: gameSessions.id })
+  const owned = await db.transaction(async (tx) => {
+    const ownedSessions = await tx
+      .update(gameSessions)
+      .set({ owner_user_id: accountId })
+      .where(eq(gameSessions.owner_user_id, anonId))
+      .returning({ id: gameSessions.id })
 
-  await db
-    .update(players)
-    .set({ user_id: accountId })
-    .where(eq(players.user_id, anonId))
+    await tx
+      .update(players)
+      .set({ user_id: accountId })
+      .where(eq(players.user_id, anonId))
 
-  await db
-    .update(aiAuditLog)
-    .set({ user_id: accountId })
-    .where(eq(aiAuditLog.user_id, anonId))
+    await tx
+      .update(aiAuditLog)
+      .set({ user_id: accountId })
+      .where(eq(aiAuditLog.user_id, anonId))
+
+    return ownedSessions
+  })
 
   await clearAnonCookies()
 

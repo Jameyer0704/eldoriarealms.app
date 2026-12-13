@@ -10,6 +10,7 @@ describe("character sheet markup", () => {
   it("uses the portrait component, 44px gear actions, and a story download", () => {
     const src = read("components/hud/character-sheet.tsx")
     expect(src).toMatch(/HeroPortrait/)
+    expect(src).toMatch(/MilestonesStrip/)
     expect(src).toMatch(/CharacterPanel/)
     expect(src).toMatch(/Download story book/)
     expect(src).toMatch(/\/api\/game\/\$\{sessionId\}\/export/)

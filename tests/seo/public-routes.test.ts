@@ -25,6 +25,10 @@ describe("public seo routes", () => {
       "/world",
       "/play/fantasy-romance",
       "/play/solo-rpg",
+      "/play/gothic-romance",
+      "/play/cozy-fantasy",
+      "/play/dark-fantasy",
+      "/play/coop-rpg",
     ])
     expect(PUBLIC_SITEMAP_PATHS.join(" ")).not.toMatch(
       /\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\/|\/invite/,
@@ -55,6 +59,10 @@ describe("public seo routes", () => {
     expect(paths).toContain("/world/kael_rivervale")
     expect(paths).toContain("/play/fantasy-romance")
     expect(paths).toContain("/play/solo-rpg")
+    expect(paths).toContain("/play/gothic-romance")
+    expect(paths).toContain("/play/cozy-fantasy")
+    expect(paths).toContain("/play/dark-fantasy")
+    expect(paths).toContain("/play/coop-rpg")
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths.join(" ")).not.toMatch(
       /\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\/|\/invite/,
