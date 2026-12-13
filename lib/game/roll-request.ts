@@ -23,6 +23,8 @@ export interface RollRequest {
   purpose: string
   /** Difficulty Class, undefined when not specified */
   dc?: number
+  advantage?: boolean
+  disadvantage?: boolean
 }
 
 /**
@@ -84,7 +86,24 @@ export function parseRollRequest(text: string): RollRequest | null {
     }
   }
 
-  const purpose = rawPurpose
+  let purpose = rawPurpose
+  let advantage: boolean | undefined
+  let disadvantage: boolean | undefined
 
-  return { dice, sides, count, modifier, purpose, dc }
+  const advRe = /\s*(?:\(advantage\)|with advantage)\s*$/i
+  const disRe = /\s*(?:\(disadvantage\)|with disadvantage)\s*$/i
+  if (advRe.test(purpose)) {
+    advantage = true
+    purpose = purpose.replace(advRe, "").trim()
+  }
+  if (disRe.test(purpose)) {
+    disadvantage = true
+    purpose = purpose.replace(disRe, "").trim()
+  }
+  if (/advantage/i.test(purpose) && /disadvantage/i.test(purpose)) {
+    advantage = true
+    disadvantage = true
+  }
+
+  return { dice, sides, count, modifier, purpose, dc, advantage, disadvantage }
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { AlertCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { DiceRoll } from "@/lib/types"
+import { formatDiceBreakdown } from "@/lib/game/dice-summary"
 
 function dieSides(expression: string): number {
   const m = expression.match(/d(\d+)/i)
@@ -125,6 +126,7 @@ export function AnimatedPendingRoll({ pending, onRoll, onFinished }: AnimatedPen
           </div>
           {showCrit && <p className="text-sm font-semibold text-amber-300">Natural 20!</p>}
           {showFumble && <p className="text-sm font-semibold text-red-300">Natural 1</p>}
+          <p className="text-sm text-center text-muted-foreground">{formatDiceBreakdown(result)}</p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3">

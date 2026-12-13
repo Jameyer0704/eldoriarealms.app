@@ -279,4 +279,10 @@ export function draftsFromStripeEvent(input: {
   return []
 }
 
+export {
+  foldRevenueRows,
+  type FoldedRevenue,
+  type RevenueLedgerRow,
+} from "@/lib/billing/margin-cohorts"
+
 export { estimateStripeFeeCents }

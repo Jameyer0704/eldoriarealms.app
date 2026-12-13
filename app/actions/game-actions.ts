@@ -11,6 +11,7 @@ import {
   type MatureCraft,
 } from "@/lib/ai/content-mode"
 import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { parseDifficultyMode, type DifficultyMode } from "@/lib/game/difficulty"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
 import { eq, and, desc, sql, inArray } from "drizzle-orm"
@@ -30,6 +31,7 @@ const createGameWithEmptyPlayerSchema = z.object({
   sessionName: z.string().min(1).max(100),
   isSinglePlayer: z.boolean().default(false),
   matureMode: z.boolean().default(false),
+  difficulty: z.enum(["story", "standard", "hard"]).optional(),
 })
 
 const joinSessionSchema = z.object({
@@ -90,14 +92,18 @@ export async function createGameSession(
 export async function createGameWithEmptyPlayer(
   sessionName: string,
   isSinglePlayer = false,
-  matureMode = false
+  matureMode = false,
+  difficulty?: DifficultyMode,
 ): Promise<GameSession> {
-  const input = createGameWithEmptyPlayerSchema.parse({ sessionName, isSinglePlayer, matureMode })
+  const input = createGameWithEmptyPlayerSchema.parse({ sessionName, isSinglePlayer, matureMode, difficulty })
   const userId = await getUserId()
   if (input.matureMode) await assertMatureAllowed()
   await assertCanCreateAdventure(userId)
 
   const sessionId = randomUUID()
+  const mode = parseDifficultyMode(input.difficulty)
+  const seedMemory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+  seedMemory.player.difficulty = mode
 
   // Session + empty player are one atomic unit: a half-created game (session
   // without the owner's player row) renders as a broken /join redirect.
@@ -110,6 +116,7 @@ export async function createGameWithEmptyPlayer(
       status: input.isSinglePlayer ? "playing" : "waiting",
       max_players: input.isSinglePlayer ? 1 : 4,
       content_mode: input.matureMode ? "mature" : "standard",
+      story_memory: seedMemory as unknown as Record<string, unknown>,
     }).returning()
 
     // 2. Insert an empty player row (character fields left null) so that:
@@ -187,6 +194,48 @@ export async function setMatureCraft(
     player: {
       ...base.player,
       craft: parsed,
+    },
+  }
+
+  await db
+    .update(gameSessions)
+    .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
+    .where(eq(gameSessions.id, sessionId))
+
+  revalidatePath(`/game/${sessionId}`)
+  return { ok: true }
+}
+
+export async function setCampaignDifficulty(
+  sessionId: string,
+  mode: DifficultyMode,
+): Promise<{ ok: true } | { ok: false; code: string }> {
+  if (mode !== "story" && mode !== "standard" && mode !== "hard") {
+    return { ok: false, code: "INVALID_DIFFICULTY" }
+  }
+
+  const userId = await getUserId()
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
+  if (!session) return { ok: false, code: "NOT_FOUND" }
+  if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
+
+  const [hostPlayer] = await db
+    .select()
+    .from(players)
+    .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId)))
+    .limit(1)
+
+  const hostMeta = hostPlayer ? characterMetaFromConditions(hostPlayer.conditions ?? undefined) : null
+  const fallback = createEmptyStoryMemory({
+    pronouns: hostMeta?.pronouns ?? "she/her",
+    loveInterest: hostMeta?.loveInterest ?? "anyone",
+  })
+  const base: StoryMemory = storyMemoryFromDb(session.story_memory, fallback)
+  const next: StoryMemory = {
+    ...base,
+    player: {
+      ...base.player,
+      difficulty: mode,
     },
   }
 

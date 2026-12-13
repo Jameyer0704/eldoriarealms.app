@@ -83,6 +83,7 @@ describe("launch copy", () => {
     "components/game/streak-recap-card.tsx",
     "components/game/share-keepsake-button.tsx",
     "components/game/in-game-upgrade-modal.tsx",
+    "components/game/difficulty-picker.tsx",
     "app/pricing/page.tsx",
     "app/affiliate-terms/page.tsx",
     "app/affiliates/page.tsx",

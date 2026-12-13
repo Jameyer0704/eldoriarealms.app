@@ -168,6 +168,15 @@ export const COMPANION_ARCHETYPE_LABELS: Record<CompanionArchetypeId, string> = 
   "warm-smith": "Warm smith",
 }
 
+export const COMPANION_ARCHETYPE_VOICES: Record<CompanionArchetypeId, string> = {
+  "court-rival": "polished, amused, never first to yield",
+  "gentle-knight": "quiet, formal, warm under the armor",
+  "wild-ranger": "spare, outdoor, a joke at the wrong moment",
+  "veiled-spy": "soft, exact, answers with a question",
+  "starlit-mage": "dreamy, precise about names",
+  "warm-smith": "rough warmth, teasing, hands always busy",
+}
+
 export const SKIN_SWATCHES = [
   { id: "Porcelain", label: "Porcelain", hex: "#f3e0d0" },
   { id: "Warm beige", label: "Warm beige", hex: "#d4a574" },

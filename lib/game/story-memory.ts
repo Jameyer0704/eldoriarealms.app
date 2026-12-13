@@ -2,7 +2,10 @@ import { initialNpcStates, npcDefinitionById } from "@/lib/world/npc-cast"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { parseMatureCraft, type MatureCraft } from "@/lib/ai/content-mode"
 import type { CustomCompanion } from "@/lib/game/appearance"
-import { COMPANION_ARCHETYPE_LABELS } from "@/lib/game/appearance"
+import { COMPANION_ARCHETYPE_LABELS, COMPANION_ARCHETYPE_VOICES } from "@/lib/game/appearance"
+import type { DifficultyMode } from "@/lib/game/difficulty"
+import { parseDifficultyMode } from "@/lib/game/difficulty"
+import type { RelationshipJournalEntry } from "@/lib/game/relationship-arcs"
 
 export interface StoryMemoryThread {
   id: string
@@ -37,6 +40,8 @@ export interface StoryMemoryCompanion {
   tension?: number
   boundaries?: string
   primary?: boolean
+  voice?: string
+  traits?: string[]
 }
 
 export interface StoryMemoryNpc {
@@ -56,6 +61,7 @@ export interface StoryMemoryNpc {
   tension?: number
   boundaries?: string
   primary?: boolean
+  traits?: string[]
 }
 
 export interface StoryPromise {
@@ -94,10 +100,13 @@ export interface StoryMemory {
   secrets?: string[]
   lookVibe?: string
   avoidPhrases?: string[]
+  journal?: RelationshipJournalEntry[]
   player: {
     pronouns: string
     loveInterest: LoveInterestPreference
     craft?: MatureCraft
+    difficulty?: DifficultyMode
+    rescuesUsed?: number
   }
 }
 
@@ -138,6 +147,10 @@ export function createEmptyStoryMemory(input: {
         recruited: false,
         affection: 0,
         romanceable: false,
+        voice: "low growl, loyal, few words",
+        traits: ["pack-loyal", "scent-first", "hates fire"],
+        trust: 0,
+        tension: 0,
       },
       {
         id: "companion_squire",
@@ -146,6 +159,10 @@ export function createEmptyStoryMemory(input: {
         recruited: false,
         affection: 1,
         romanceable: true,
+        voice: "bright, earnest, rushes the last word",
+        traits: ["brave", "hero-worship", "keeps a dented tin whistle"],
+        trust: 1,
+        tension: 0,
       },
     ],
     npcs: initialNpcStates(),
@@ -182,6 +199,15 @@ export function createEmptyStoryMemory(input: {
     const arch = input.companion.archetype
       ? COMPANION_ARCHETYPE_LABELS[input.companion.archetype]
       : "Companion"
+    const archId = input.companion.archetype
+    const voice =
+      archId && COMPANION_ARCHETYPE_VOICES[archId]
+        ? COMPANION_ARCHETYPE_VOICES[archId]
+        : "steady, close, a voice only you know"
+    const traitBits = [
+      arch,
+      input.companion.vibe ? input.companion.vibe : "",
+    ].filter(Boolean)
     memory.companions = [
       ...memory.companions,
       {
@@ -195,11 +221,62 @@ export function createEmptyStoryMemory(input: {
         boundaries: "",
         romanceable: true,
         primary: true,
+        voice,
+        traits: traitBits.slice(0, 4),
       },
     ]
   }
 
   return memory
+}
+
+const JOURNAL_KINDS = new Set(["loyalty", "jealousy", "rivalry", "confession"])
+
+function sanitizeTraits(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  return raw
+    .filter((t) => typeof t === "string")
+    .map((t) => t.slice(0, 40))
+    .slice(0, 4)
+}
+
+function sanitizeCompanionRow(c: StoryMemoryCompanion): StoryMemoryCompanion {
+  return {
+    ...c,
+    voice: typeof c.voice === "string" ? c.voice.slice(0, 80) : c.voice,
+    traits: sanitizeTraits(c.traits),
+  }
+}
+
+function sanitizeNpcRow(n: StoryMemoryNpc): StoryMemoryNpc {
+  return {
+    ...n,
+    traits: sanitizeTraits(n.traits),
+  }
+}
+
+function parseJournal(raw: unknown): RelationshipJournalEntry[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: RelationshipJournalEntry[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue
+    const e = item as RelationshipJournalEntry
+    if (typeof e.id !== "string" || typeof e.subjectId !== "string") continue
+    if (typeof e.subjectName !== "string" || typeof e.title !== "string") continue
+    if (typeof e.memory !== "string" || typeof e.cue !== "string") continue
+    if (!JOURNAL_KINDS.has(e.kind)) continue
+    out.push({
+      id: e.id,
+      subjectId: e.subjectId,
+      subjectName: e.subjectName,
+      kind: e.kind,
+      title: e.title,
+      memory: e.memory,
+      cue: e.cue,
+      consumed: Boolean(e.consumed),
+    })
+  }
+  return out.length > 0 ? out.slice(-24) : undefined
 }
 
 export function parseStoryMemory(raw: unknown): StoryMemory | null {
@@ -211,11 +288,27 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     loveInterest: o.player?.loveInterest ?? "anyone",
   })
   const playerCraft = parseMatureCraft(o.player?.craft)
+  const rawPlayer = o.player as StoryMemory["player"] | undefined
+  const difficulty =
+    rawPlayer && "difficulty" in rawPlayer
+      ? parseDifficultyMode(rawPlayer.difficulty)
+      : undefined
+  let rescuesUsed: number | undefined
+  if (rawPlayer && typeof rawPlayer.rescuesUsed === "number" && Number.isInteger(rawPlayer.rescuesUsed)) {
+    rescuesUsed = Math.min(99, Math.max(0, rawPlayer.rescuesUsed))
+  }
+  const companions = Array.isArray(o.companions)
+    ? o.companions.map((c) => sanitizeCompanionRow(c))
+    : empty.companions
+  const npcs = Array.isArray(o.npcs) ? o.npcs.map((n) => sanitizeNpcRow(n)) : empty.npcs
+  const journal = parseJournal(o.journal)
   return {
     ...empty,
     ...o,
     quests: Array.isArray(o.quests) && o.quests.length > 0 ? o.quests : empty.quests,
-    companions: Array.isArray(o.companions) ? o.companions : empty.companions,
+    companions,
+    npcs,
+    ...(journal ? { journal } : {}),
     recentOpeners: Array.isArray(o.recentOpeners) ? o.recentOpeners : [],
     promises: Array.isArray(o.promises) ? o.promises.slice(0, 12) : empty.promises,
     secrets: Array.isArray(o.secrets) ? o.secrets.slice(0, 12) : empty.secrets,
@@ -225,15 +318,27 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
       pronouns: o.player?.pronouns ?? empty.player.pronouns,
       loveInterest: o.player?.loveInterest ?? empty.player.loveInterest,
       ...(playerCraft ? { craft: playerCraft } : {}),
+      ...(difficulty !== undefined ? { difficulty } : {}),
+      ...(rescuesUsed !== undefined ? { rescuesUsed } : {}),
     },
   }
 }
 
-function bondLine(name: string, affection: number, trust?: number, tension?: number, boundaries?: string): string {
+function bondLine(
+  name: string,
+  affection: number,
+  trust?: number,
+  tension?: number,
+  boundaries?: string,
+  voice?: string,
+  traits?: string[],
+): string {
   let line = `${name} — affection ${affection}`
   if (typeof trust === "number") line += `, trust ${trust}`
   if (typeof tension === "number") line += `, tension ${tension}`
   if (boundaries) line += `, boundaries ${boundaries}`
+  if (voice?.trim()) line += `, voice "${voice.trim()}"`
+  if (traits?.length) line += `, traits ${traits.join(", ")}`
   return line
 }
 
@@ -242,10 +347,12 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
 
   const bondCompanions = memory.companions
     .filter((c) => c.recruited || c.primary)
-    .map((c) => `- ${bondLine(c.name, c.affection, c.trust, c.tension, c.boundaries)}`)
+    .map((c) =>
+      `- ${bondLine(c.name, c.affection, c.trust, c.tension, c.boundaries, c.voice, c.traits)}`,
+    )
   const bondNpcs = memory.npcs
     .filter((n) => n.primary || n.affection >= 2)
-    .map((n) => `- ${bondLine(n.name, n.affection, n.trust, n.tension, n.boundaries)}`)
+    .map((n) => `- ${bondLine(n.name, n.affection, n.trust, n.tension, n.boundaries, n.voice, n.traits)}`)
   const bondsBlock = [...bondCompanions, ...bondNpcs].join("\n") || "(none yet)"
 
   const openPromises = (memory.promises ?? []).filter((p) => p.status === "open").slice(0, 6)

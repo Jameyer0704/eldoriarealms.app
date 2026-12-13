@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { compactMemoryForPrompt, createEmptyStoryMemory, parseStoryMemory } from "@/lib/game/story-memory"
+import { syncRelationshipJournal } from "@/lib/game/relationship-arcs"
 
 describe("structured story memory", () => {
   it("parses a version-1 memory that has no new fields", () => {
@@ -31,5 +32,19 @@ describe("structured story memory", () => {
       companion: { source: "custom", name: "Rowan", archetype: "gentle-knight", vibe: "tender" },
     })
     expect(memory.companions.some((c) => c.name === "Rowan" && c.primary && c.romanceable)).toBe(true)
+  })
+
+  it("round-trips journal and difficulty through parseStoryMemory", () => {
+    let memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    memory.player.difficulty = "hard"
+    memory.player.rescuesUsed = 1
+    memory.companions = memory.companions.map((c) =>
+      c.id === "companion_wolf" ? { ...c, recruited: true, trust: 6 } : c,
+    )
+    memory = syncRelationshipJournal(memory)
+    const parsed = parseStoryMemory(JSON.parse(JSON.stringify(memory)))
+    expect(parsed?.player.difficulty).toBe("hard")
+    expect(parsed?.player.rescuesUsed).toBe(1)
+    expect(parsed?.journal?.some((e) => e.id.includes("loyalty"))).toBe(true)
   })
 })

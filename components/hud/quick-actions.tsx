@@ -123,7 +123,7 @@ export function QuickActions({
                 onClick={() => onAction(action.action)}
                 disabled={isLoading}
                 className={cn(
-                  "shrink-0 h-9 text-xs gap-1.5 px-3 min-w-[80px]",
+                  "shrink-0 min-h-11 h-11 text-xs gap-1.5 px-3 min-w-[80px]",
                   variant === "outline" && "bg-muted/40 hover:bg-muted/70 border-border",
                   variant === "destructive" && "font-semibold",
                 )}

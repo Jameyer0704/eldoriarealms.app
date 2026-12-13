@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { buildDmChatHistory, buildDmSystemPrompt } from "@/lib/ai/dm-context"
 import { createEmptyStoryMemory } from "@/lib/game/story-memory"
+import { syncRelationshipJournal } from "@/lib/game/relationship-arcs"
 
 describe("buildDmChatHistory", () => {
   it("maps player actions to user and narration to assistant, skipping duplicate current action", () => {
@@ -71,5 +72,34 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toContain("golden hair")
     expect(prompt).toContain("Kael Thornmantle")
     expect(prompt).not.toContain('"lineage"')
+  })
+
+  it("includes a confession cue without leaking NPC secrets", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    memory.npcs = memory.npcs.map((n) =>
+      n.id === "lyra_silvergale" ? { ...n, affection: 8, trust: 5, tension: 0 } : n,
+    )
+    const withJournal = syncRelationshipJournal(memory)
+    const prompt = buildDmSystemPrompt({
+      mature: false,
+      loveInterest: "anyone",
+      memory: withJournal,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "Rivervale",
+      identityLine: "Lyra",
+      mechanics: {
+        skillBlock: "  Stealth: +2",
+        classFeatures: "  - Sneak Attack",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(prompt).toContain("CONFESSION Lyra Moonwhisper")
+    expect(prompt).toContain("Do not force it")
+    expect(prompt).not.toContain("erased records")
   })
 })
