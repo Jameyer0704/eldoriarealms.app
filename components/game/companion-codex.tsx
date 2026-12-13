@@ -28,9 +28,9 @@ export function CompanionCodex({
         {entries.length === 0 ? (
           <p className="text-xs text-muted-foreground">Companions you meet will be remembered here.</p>
         ) : (
-          entries.map((entry) => (
+          entries.map((entry, index) => (
             <div
-              key={entry.id}
+              key={`${entry.id}:${index}`}
               className="min-w-0 rounded-md border border-border/60 px-2.5 py-2 space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">

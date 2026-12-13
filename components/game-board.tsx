@@ -308,24 +308,57 @@ export function GameBoard({
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const returnFocusToComposer = useRef(false)
+  const playerActionRef = useRef(playerAction)
+  const draftSessionRef = useRef(initialSession.id)
+  const isSendingRef = useRef(false)
+  const skipComposerSaveRef = useRef(true)
+  if (draftSessionRef.current === initialSession.id) {
+    playerActionRef.current = playerAction
+  }
+  isSendingRef.current = isSending
   const sendInFlightRef = useRef(false)
   const rollInFlightRef = useRef(false)
   const dmStreamAbortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     if (typeof window === "undefined") return
-    setPlayerAction(loadComposerDraft(window.localStorage, initialSession.id) ?? "")
+    const nextId = initialSession.id
+    const previousId = draftSessionRef.current
+    if (previousId !== nextId && !sendInFlightRef.current && !isSendingRef.current) {
+      saveComposerDraft(window.localStorage, previousId, playerActionRef.current)
+    }
+    draftSessionRef.current = nextId
+    skipComposerSaveRef.current = true
+    const loaded = loadComposerDraft(window.localStorage, nextId) ?? ""
+    playerActionRef.current = loaded
+    setPlayerAction(loaded)
     setFailedAction(null)
   }, [initialSession.id])
 
   useEffect(() => {
     if (typeof window === "undefined") return
+    if (skipComposerSaveRef.current) {
+      skipComposerSaveRef.current = false
+      return
+    }
+    const sessionId = initialSession.id
+    const text = playerAction
     const handle = window.setTimeout(() => {
-      if (sendInFlightRef.current || isSending) return
-      saveComposerDraft(window.localStorage, initialSession.id, playerAction)
+      if (sendInFlightRef.current || isSendingRef.current) return
+      if (draftSessionRef.current !== sessionId) return
+      saveComposerDraft(window.localStorage, sessionId, text)
     }, COMPOSER_DRAFT_DEBOUNCE_MS)
     return () => window.clearTimeout(handle)
   }, [playerAction, isSending, initialSession.id])
+
+  useEffect(() => {
+    return () => {
+      if (typeof window === "undefined") return
+      if (sendInFlightRef.current || isSendingRef.current) return
+      saveComposerDraft(window.localStorage, draftSessionRef.current, playerActionRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -876,8 +909,10 @@ export function GameBoard({
   )
 
   const prefillCompanionPrompt = useCallback((prompt: string) => {
+    returnFocusToComposer.current = true
     setPlayerAction(prompt)
     setMobileDrawerOpen(false)
+    inputRef.current?.focus()
     requestAnimationFrame(() => {
       inputRef.current?.focus()
     })
@@ -1569,7 +1604,15 @@ export function GameBoard({
           MOBILE BOTTOM DRAWER (character/tools)
          ══════════════════════════════════════ */}
       <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
-        <DrawerContent className="h-[75dvh] flex flex-col">
+        <DrawerContent
+          className="h-[75dvh] flex flex-col"
+          onCloseAutoFocus={(event) => {
+            if (!returnFocusToComposer.current) return
+            event.preventDefault()
+            returnFocusToComposer.current = false
+            inputRef.current?.focus()
+          }}
+        >
           <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}

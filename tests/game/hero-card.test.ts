@@ -128,8 +128,44 @@ describe("heroCardSvg", () => {
     expect(svg).toContain("The tale is just beginning.")
     expect(svg).not.toMatch(/<img|foreignObject|lookVibe|formatGender|formatAppearance/i)
     expect(svg).not.toMatch(/mature|nsfw|21\+|18\+|adult/i)
-    const escaped = heroCardSvg({ ...data, heroName: `Tom & <Jen>` })
+    const escaped = heroCardSvg({ ...data, heroName: `Tom & <Jen>`, campaignTitle: `A "B"`, realmTitle: `C & "D"` })
     expect(escaped).toContain("Tom &amp; &lt;Jen&gt;")
+    expect(escaped).toContain("A &quot;B&quot;")
+    expect(escaped).toContain("C &amp; &quot;D&quot;")
     expect(escaped).not.toContain("<Jen>")
+    expect(escaped).not.toContain(`"B"`)
+  })
+
+  it("does not throw when companions or events are missing", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    const broken = { ...memory, companions: undefined } as unknown as typeof memory
+    expect(() =>
+      buildHeroCardData({
+        characterName: null,
+        race: null,
+        className: null,
+        level: 1,
+        sessionName: `Tom & "Jen"`,
+        memory: broken,
+        events: undefined as unknown as [],
+        streakDays: 0,
+      }),
+    ).not.toThrow()
+    const data = buildHeroCardData({
+      characterName: null,
+      race: null,
+      className: null,
+      level: 1,
+      sessionName: `Tom & "Jen"`,
+      memory: broken,
+      events: undefined as unknown as [],
+      streakDays: 0,
+    })
+    expect(data.companionCount).toBe(0)
+    expect(data.campaignTitle).toBe(`Tom & "Jen"`)
+    expect(publicCardLine(undefined as unknown as string)).toBeNull()
+    const svg = heroCardSvg(data)
+    expect(svg).toContain("Tom &amp; &quot;Jen&quot;")
+    expect(svg).not.toContain(`"Jen"`)
   })
 })

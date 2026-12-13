@@ -70,6 +70,12 @@ function prune(storage: Storage, keepSessionId: string | null): DraftIndexEntry[
     if (entry.sessionId === keepSessionId) continue
     storage.removeItem(`${COMPOSER_DRAFT_PREFIX}${entry.sessionId}`)
   }
+  const live = new Set(entries.map((entry) => entry.sessionId))
+  for (const old of readIndex(storage)) {
+    if (!live.has(old.sessionId) && old.sessionId !== keepSessionId) {
+      storage.removeItem(`${COMPOSER_DRAFT_PREFIX}${old.sessionId}`)
+    }
+  }
   return entries
 }
 

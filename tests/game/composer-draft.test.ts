@@ -63,6 +63,21 @@ describe("composer draft", () => {
     expect(loadComposerDraft(null, A)).toBeNull()
   })
 
+  it("removes an expired draft without waiting for a quota error", () => {
+    const storage = new MemoryStorage()
+    const old = "33333333-3333-4333-8333-333333333333"
+    storage.setItem(`${COMPOSER_DRAFT_PREFIX}${old}`, "stale")
+    storage.setItem(
+      COMPOSER_DRAFT_INDEX_KEY,
+      JSON.stringify([{ sessionId: old, updatedAt: Date.now() - 31 * 24 * 60 * 60 * 1000 }]),
+    )
+    saveComposerDraft(storage, A, "kept")
+    expect(loadComposerDraft(storage, A)).toBe("kept")
+    expect(storage.getItem(`${COMPOSER_DRAFT_PREFIX}${old}`)).toBeNull()
+    const index = JSON.parse(storage.getItem(COMPOSER_DRAFT_INDEX_KEY) ?? "[]") as { sessionId: string }[]
+    expect(index.map((entry) => entry.sessionId)).toEqual([A])
+  })
+
   it("drops stale index entries and retries once when the quota is full", () => {
     const storage = new MemoryStorage()
     const old = "33333333-3333-4333-8333-333333333333"

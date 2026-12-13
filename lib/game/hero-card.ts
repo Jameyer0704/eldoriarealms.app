@@ -59,6 +59,7 @@ function shareBannedWords(): string[] {
 const ART_LEAK = ["lookvibe", "formatgender", "formatappearance", "__char_meta"]
 
 export function publicCardLine(raw: string, max = 120): string | null {
+  if (typeof raw !== "string") return null
   const stripped = raw.replace(/\[CHOICES\][\s\S]*$/i, "").replace(/__choices__[\s\S]*$/i, "")
   const collapsed = stripped
     .replace(/[\u0000-\u001F\u007F]/g, " ")
@@ -72,6 +73,17 @@ export function publicCardLine(raw: string, max = 120): string | null {
   if (ART_LEAK.some((word) => lower.includes(word))) return null
   if (collapsed.length <= max) return collapsed
   return `${collapsed.slice(0, max - 1).trim()}…`
+}
+
+function shareMemory(memory: StoryMemory | null): StoryMemory | null {
+  if (!memory || typeof memory !== "object") return null
+  if (Array.isArray(memory.companions) && memory.companions.every((row) => !!row && typeof row === "object")) {
+    return memory
+  }
+  const companions = Array.isArray(memory.companions)
+    ? memory.companions.filter((row): row is StoryMemory["companions"][number] => !!row && typeof row === "object")
+    : []
+  return { ...memory, companions }
 }
 
 function finiteInt(value: number, min: number, max: number, fallback: number): number {
@@ -97,24 +109,26 @@ function realmTitle(memory: StoryMemory | null): string {
 }
 
 export function buildHeroCardData(input: HeroCardInput): HeroCardData {
+  const memory = shareMemory(input.memory)
+  const events = Array.isArray(input.events) ? input.events : []
   const statuses = evaluateMilestones(
     milestoneInputFromSession({
-      events: input.events,
-      memory: input.memory,
+      events,
+      memory,
       streakDays: input.streakDays,
     }),
   )
   const byId = new Map(statuses.map((row) => [row.id, row]))
   const badge = HERO_BADGE_RANK.map((id) => byId.get(id)).find((row) => row?.unlocked)
-  const companionCount = input.memory?.companions.filter((companion) => companion.recruited).length ?? 0
+  const companionCount = memory?.companions.filter((companion) => companion?.recruited).length ?? 0
   return {
     heroName: publicCardLine(input.characterName ?? "", 42) ?? "Adventurer",
     race: publicCardLine(input.race ?? "", 24),
     className: publicCardLine(input.className ?? "", 24),
     level: finiteInt(input.level, 1, 20, 1),
     campaignTitle: publicCardLine(input.sessionName ?? "", 80) ?? "Adventure",
-    realmTitle: realmTitle(input.memory),
-    turnsPlayed: countPlayerActions(input.events),
+    realmTitle: realmTitle(memory),
+    turnsPlayed: countPlayerActions(events),
     companionCount: finiteInt(companionCount, 0, 99, 0),
     badgeTitle: badge?.title ?? null,
     footerUrl: HERO_CARD_PUBLIC_URL,

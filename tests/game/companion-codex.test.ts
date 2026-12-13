@@ -51,6 +51,25 @@ describe("companion codex", () => {
     expect(row?.moments.join("\n")).not.toMatch(/mature/)
   })
 
+  it("does not throw when memory fields are missing or the wrong shape", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    const broken = {
+      ...memory,
+      facts: null,
+      companions: [null, { id: 4 }, { id: "scout", name: "Lark", role: 3, recruited: true, affection: "high" }],
+      promises: [{ who: null, text: null, status: "open" }, "nope"],
+      scene: { where: null, present: "Lark" },
+      journal: [null, { memory: 1 }],
+      npcs: null,
+    } as unknown as ReturnType<typeof createEmptyStoryMemory>
+    expect(() => buildCompanionCodex(broken)).not.toThrow()
+    const rows = buildCompanionCodex(broken)
+    expect(rows.map((row) => row.name)).toEqual(["Lark"])
+    expect(rows[0]?.role).toBe("Companion")
+    expect(rows[0]?.speakPrompt).toBe("I turn to Lark and ask...")
+    expect(rows[0]?.moments).toEqual([])
+  })
+
   it("puts recruited companions first and caps the list at 6", () => {
     const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
     memory.companions = [

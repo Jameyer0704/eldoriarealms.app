@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -43,11 +43,16 @@ function downloadPng(blob: Blob) {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+}
+
+function isAbortError(err: unknown): boolean {
+  return !!err && typeof err === "object" && "name" in err && err.name === "AbortError"
 }
 
 export function HeroCardShare({ data }: { data: HeroCardData }) {
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
 
   return (
     <Button
@@ -56,7 +61,8 @@ export function HeroCardShare({ data }: { data: HeroCardData }) {
       className="min-h-[44px] h-auto w-full min-w-0 text-base"
       disabled={busy}
       onClick={() => {
-        if (busy) return
+        if (busyRef.current) return
+        busyRef.current = true
         setBusy(true)
         void (async () => {
           try {
@@ -76,7 +82,7 @@ export function HeroCardShare({ data }: { data: HeroCardData }) {
                 })
                 return
               } catch (err) {
-                if (err instanceof Error && err.name === "AbortError") return
+                if (isAbortError(err)) return
               }
             }
             downloadPng(blob)
@@ -84,6 +90,7 @@ export function HeroCardShare({ data }: { data: HeroCardData }) {
           } catch {
             toast.message("Couldn't build the card")
           } finally {
+            busyRef.current = false
             setBusy(false)
           }
         })()
