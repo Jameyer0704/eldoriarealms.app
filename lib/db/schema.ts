@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, json, jsonb, varchar, type AnyPgColumn } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, bigint, json, jsonb, varchar, type AnyPgColumn } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -19,6 +19,9 @@ export const user = pgTable('user', {
   dateOfBirth: timestamp('dateOfBirth'),
   // Banked one-time turn-pack units (migration 018). Spent after the included allowance.
   turnCredits: integer('turnCredits').notNull().default(0),
+  termsAcceptedAt: timestamp('termsAcceptedAt'),
+  termsVersion: text('termsVersion'),
+  privacyVersion: text('privacyVersion'),
 })
 
 export const session = pgTable('session', {
@@ -204,6 +207,10 @@ export const aiAuditLog = pgTable('ai_audit_log', {
   // Token telemetry (migration 015), filled in after the model call returns.
   prompt_tokens: integer('prompt_tokens'),
   completion_tokens: integer('completion_tokens'),
+  provider: varchar('provider', { length: 32 }).notNull().default('unknown'),
+  call_type: varchar('call_type', { length: 32 }).notNull().default('other'),
+  estimated_cost_microcents: bigint('estimated_cost_microcents', { mode: 'number' }).notNull().default(0),
+  status: varchar('status', { length: 16 }).notNull().default('ok'),
   created_at: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -235,6 +242,24 @@ export const billingEvents = pgTable('billing_events', {
   type: text('type').notNull(),
   processor: text('processor').notNull().default('stripe'),
   processed_at: timestamp('processed_at').notNull().defaultNow(),
+})
+
+export const billingRevenueLedger = pgTable('billing_revenue_ledger', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  stripeEventId: text('stripe_event_id').notNull().unique(),
+  stripeObjectId: text('stripe_object_id').notNull(),
+  userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+  eventType: text('event_type').notNull(),
+  grossCents: integer('gross_cents').notNull(),
+  taxCents: integer('tax_cents').notNull().default(0),
+  stripeFeeCents: integer('stripe_fee_cents').notNull().default(0),
+  netCents: integer('net_cents').notNull(),
+  currency: text('currency').notNull().default('usd'),
+  stripeInvoiceId: text('stripe_invoice_id'),
+  stripePaymentIntentId: text('stripe_payment_intent_id'),
+  feeEstimated: boolean('fee_estimated').notNull().default(false),
+  occurredAt: timestamp('occurred_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
 /** Scene captures per hero (migration 020). */

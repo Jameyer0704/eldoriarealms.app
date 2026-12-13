@@ -1,9 +1,10 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, gameSessions, gameEvents, aiAuditLog, gameEngineOutputs, inventory } from "@/lib/db/schema"
+import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { getUserId, requireAuth, isGuest, isAdultAccount } from "@/lib/auth"
-import { checkAiQuota, recordAiCall, spendCredits } from "@/lib/billing/quota"
+import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
+import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
@@ -285,6 +286,7 @@ async function applyDeathSave(
 interface DMCallResult {
   text: string
   modelName: string
+  provider: "xai" | "openrouter"
   promptTokens?: number
   completionTokens?: number
 }
@@ -501,6 +503,7 @@ async function callDungeonMasterAI(
       return {
         text,
         modelName: route.modelName,
+        provider: route.provider,
         promptTokens: usage?.inputTokens,
         completionTokens: usage?.outputTokens,
       }
@@ -763,15 +766,18 @@ async function processPlayerAction(
   // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
   // checkAiQuota counts only kind='turn', avoiding a double charge — while
   // still capturing token telemetry/cost for the follow-up call.
-  const [auditRow] = await db.insert(aiAuditLog).values({
-    session_id,
-    player_id: player.id,
-    user_id: userId,
-    action_hash: createHash("sha256").update(a).digest("hex"),
-    content_mode: effectiveNsfw ? "mature" : "standard",
-    model_name: getTextModelId(),
-    kind: isDiceResult ? "turn_followup" : "turn",
-  }).returning({ id: aiAuditLog.id })
+  const auditKind = isDiceResult ? "turn_followup" : "turn"
+  const auditId = await recordAiCall({
+    userId,
+    kind: auditKind,
+    sessionId: session_id,
+    playerId: player.id,
+    actionHash: createHash("sha256").update(a).digest("hex"),
+    contentMode: effectiveNsfw ? "mature" : "standard",
+    modelName: getTextModelId(),
+    provider: "unknown",
+    callType: "dm_turn",
+  })
 
   if (!isDiceResult) {
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
@@ -783,6 +789,13 @@ async function processPlayerAction(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const unconfigured = message === AI_NOT_CONFIGURED
+    if (auditId) {
+      await updateAiCallCost(auditId, {
+        kind: auditKind,
+        status: "error",
+        estimatedCostMicrocents: 0,
+      })
+    }
     // AI is unavailable — record a system message so the player sees feedback,
     // preserve the player_action event already written, then signal retry.
     logger.error("send_player_action_dm_unavailable", {
@@ -806,15 +819,22 @@ async function processPlayerAction(
     rawNarration = FICTION_SKIP_NARRATION
   }
 
-  // Token telemetry + the model actually used.
-  if (auditRow) {
-    await db.update(aiAuditLog)
-      .set({
-        model_name: dmResult.modelName,
-        prompt_tokens: dmResult.promptTokens ?? null,
-        completion_tokens: dmResult.completionTokens ?? null,
-      })
-      .where(eq(aiAuditLog.id, auditRow.id))
+  if (auditId) {
+    await updateAiCallCost(auditId, {
+      kind: auditKind,
+      modelName: dmResult.modelName,
+      provider: dmResult.provider,
+      promptTokens: dmResult.promptTokens ?? null,
+      completionTokens: dmResult.completionTokens ?? null,
+      status: "ok",
+      callType: "dm_turn",
+      estimatedCostMicrocents: estimateAiCallCostMicrocents({
+        model: dmResult.modelName,
+        callType: "dm_turn",
+        inputTokens: dmResult.promptTokens,
+        outputTokens: dmResult.completionTokens,
+      }),
+    })
   }
 
   // Parse structured tags before persisting anything
@@ -1360,12 +1380,13 @@ async function persistStoryMemoryAfterTurn(
     if (!base.lookVibe && meta) {
       base = { ...base, lookVibe: formatAppearanceSummary(meta).slice(0, 320) }
     }
-    let updated = await updateStoryMemoryFromTurn({
+    const memoryResult = await updateStoryMemoryFromTurn({
       memory: base,
       playerAction,
       dmNarration,
       mature,
     })
+    let updated = memoryResult.memory
     const clichés = bannedClicheHits(dmNarration)
     if (clichés.length > 0) {
       const prev = updated.avoidPhrases ?? []
@@ -1377,6 +1398,23 @@ async function persistStoryMemoryAfterTurn(
     await db.update(gameSessions)
       .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
       .where(eq(gameSessions.id, session_id))
+
+    const ownerId = session.owner_user_id
+    const contentMode = mature ? "mature" : "standard"
+    for (const attempt of memoryResult.attempts) {
+      await recordAiCall({
+        userId: ownerId,
+        kind: "memory",
+        callType: "memory_update",
+        provider: attempt.provider,
+        modelName: attempt.modelName,
+        sessionId: session_id,
+        promptTokens: attempt.inputTokens,
+        completionTokens: attempt.outputTokens,
+        status: attempt.status,
+        contentMode,
+      })
+    }
   } catch (err) {
     logger.warn("story_memory_persist_failed", { sessionId: session_id, err: String(err) })
   }
@@ -1572,39 +1610,68 @@ Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollo
         return
       }
     }
-    await recordAiCall({
+    const openingAuditId = await recordAiCall({
       userId: openingUserId,
       kind: "turn",
       sessionId: session_id,
       playerId: firstPlayer.id,
       contentMode: mature ? "mature" : "standard",
       modelName: getTextModelId(),
+      provider: "unknown",
+      callType: "dm_turn",
     })
-  }
-  try {
-    if (!canCallAi) throw new Error(AI_NOT_CONFIGURED)
-    const dmResult = await callDungeonMasterAI(
-      session_id,
-      firstPlayer.id,
-      openingAction,
-      mature,
-      openingTier,
-      streamOpts?.onDelta,
-    )
-    narration = dmResult.text
-  } catch (err) {
-    // AI unavailable at startup — use a static opening so the game is never empty
-    aiUnconfigured = err instanceof Error && err.message === AI_NOT_CONFIGURED
-    logger.error("story_init_dm_unavailable", {
-      sessionId: session_id,
-      playerId: firstPlayer.id,
-      err: String(err),
-    })
+    try {
+      if (!canCallAi) throw new Error(AI_NOT_CONFIGURED)
+      const dmResult = await callDungeonMasterAI(
+        session_id,
+        firstPlayer.id,
+        openingAction,
+        mature,
+        openingTier,
+        streamOpts?.onDelta,
+      )
+      narration = dmResult.text
+      if (openingAuditId) {
+        await updateAiCallCost(openingAuditId, {
+          kind: "turn",
+          modelName: dmResult.modelName,
+          provider: dmResult.provider,
+          promptTokens: dmResult.promptTokens ?? null,
+          completionTokens: dmResult.completionTokens ?? null,
+          status: "ok",
+          callType: "dm_turn",
+          estimatedCostMicrocents: estimateAiCallCostMicrocents({
+            model: dmResult.modelName,
+            callType: "dm_turn",
+            inputTokens: dmResult.promptTokens,
+            outputTokens: dmResult.completionTokens,
+          }),
+        })
+      }
+    } catch (err) {
+      // AI unavailable at startup — use a static opening so the game is never empty
+      aiUnconfigured = err instanceof Error && err.message === AI_NOT_CONFIGURED
+      if (openingAuditId) {
+        await updateAiCallCost(openingAuditId, {
+          kind: "turn",
+          status: "error",
+          estimatedCostMicrocents: 0,
+        })
+      }
+      logger.error("story_init_dm_unavailable", {
+        sessionId: session_id,
+        playerId: firstPlayer.id,
+        err: String(err),
+      })
+      narration = FALLBACK_OPENING
+    }
+  } else {
     narration = FALLBACK_OPENING
+    aiUnconfigured = true
   }
 
-    // Strip any mechanical tags from the opening narration before display
-    const parsed = parseDMResponse(narration)
+  // Strip any mechanical tags from the opening narration before display
+  const parsed = parseDMResponse(narration)
     let openingChoices = splitChoicesFromDmText(parsed.narration)
     if (isBlankDmCompletion(openingChoices.narration)) {
       openingChoices = splitChoicesFromDmText(FALLBACK_OPENING)

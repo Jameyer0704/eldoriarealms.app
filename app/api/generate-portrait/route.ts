@@ -5,6 +5,7 @@ import { getUserId } from "@/lib/auth"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { getUserTier, recordAiCall } from "@/lib/billing/quota"
+import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
@@ -65,9 +66,31 @@ export async function POST(req: Request) {
 
     const imageUrl = await getOrCreateGeneratedArt(key, () => prompt)
     if (imageUrl) {
-      await recordAiCall({ userId, kind: "portrait", modelName: "openrouter-image" })
+      await recordAiCall({
+        userId,
+        kind: "portrait",
+        callType: "portrait",
+        provider: "openrouter",
+        modelName: "google/gemini-2.5-flash-image",
+        status: "ok",
+        estimatedCostMicrocents: estimateAiCallCostMicrocents({
+          model: "google/gemini-2.5-flash-image",
+          callType: "portrait",
+          units: 1,
+        }),
+      })
       return Response.json({ imageUrl, cached: false, fallback: null })
     }
+
+    await recordAiCall({
+      userId,
+      kind: "other",
+      callType: "portrait",
+      provider: "openrouter",
+      modelName: "google/gemini-2.5-flash-image",
+      status: "error",
+      estimatedCostMicrocents: 0,
+    })
 
     logger.warn("portrait_openrouter_failed", { key: key.slice(0, 32) })
     return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" })

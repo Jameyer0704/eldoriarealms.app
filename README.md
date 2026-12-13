@@ -39,7 +39,7 @@ message instead of crashing. Copy `.env.example` to `.env.local`.
 PG-13 narration uses xAI. Standard mode sends xAI's `nsfw: decline` guideline,
 so the story stays free of sex and gore. Fantasy combat is still allowed.
 
-Mature mode (21+, off by default) uses OpenRouter when `OPENROUTER_API_KEY` is
+Mature mode (18+, off by default) uses OpenRouter when `OPENROUTER_API_KEY` is
 set. The default model is Venice Uncensored
 (`cognitivecomputations/dolphin-mistral-24b-venice-edition`, about $0.20 / $0.90
 per million tokens). If that call fails before any tokens, the turn retries

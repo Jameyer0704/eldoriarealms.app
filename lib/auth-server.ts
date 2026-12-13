@@ -3,8 +3,9 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { nextCookies } from "better-auth/next-js"
 import { stripe } from "@better-auth/stripe"
-import Stripe from "stripe"
 import { db } from "@/lib/db/index"
+import { getStripeClient } from "@/lib/billing/stripe-client"
+import type Stripe from "stripe"
 import * as schema from "@/lib/db/schema"
 import { PLANS } from "@/lib/billing/plans"
 import { checkoutPlanId } from "@/lib/billing/plan-ids"
@@ -14,8 +15,7 @@ import { handleBillingEvent } from "@/lib/billing/processor"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY
-const stripeClient = stripeSecretKey ? new Stripe(stripeSecretKey) : null
+const stripeClient = getStripeClient()
 
 // Fail fast: with Stripe configured but no webhook secret, signature checking
 // would be silently disabled and forged webhooks could grant subscriptions.

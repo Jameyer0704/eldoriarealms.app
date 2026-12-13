@@ -10,6 +10,7 @@ import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
 import { toast } from "sonner"
 import { ArrowLeft, Check, Loader2 } from "lucide-react"
 import { BillingIntervalToggle } from "@/components/billing/billing-interval-toggle"
+import { SiteFooter } from "@/components/legal/site-footer"
 
 interface PlanView {
   id: string
@@ -148,8 +149,7 @@ export function PricingClient({
             <BillingIntervalToggle value={interval} onChange={setInterval} />
           </div>
           <p className="text-xs text-muted-foreground/80 max-w-lg mx-auto">
-            Mature Mode stays free for attested 21+ accounts and is never sold here. Plans are for turns, art, voice,
-            and library space.
+            Plans are for turns, art, voice, and library space.
           </p>
         </div>
 
@@ -290,22 +290,10 @@ export function PricingClient({
           </table>
         </div>
 
-        <div className="text-center text-xs text-muted-foreground/70 pb-6 space-y-2">
+        <div className="text-center text-xs text-muted-foreground/70 space-y-2">
           <p>Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.</p>
-          <nav className="flex flex-wrap justify-center gap-3">
-            <Link href="/terms" className="hover:text-primary transition-colors">
-              Terms
-            </Link>
-            <span aria-hidden>·</span>
-            <Link href="/privacy" className="hover:text-primary transition-colors">
-              Privacy
-            </Link>
-            <span aria-hidden>·</span>
-            <Link href="/refunds" className="hover:text-primary transition-colors">
-              Refunds
-            </Link>
-          </nav>
         </div>
+        <SiteFooter />
       </div>
     </div>
   )

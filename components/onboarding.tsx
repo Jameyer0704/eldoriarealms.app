@@ -179,7 +179,7 @@ Complete quests to earn gold, XP, and legendary items. Your choices have consequ
 **Voice Narration** — Listen to the story with text-to-speech
 **Dynamic World** — NPCs remember you, quests adapt to choices
 
-You can enable "Mature Mode" in settings for an explicit romance. It is off unless you turn it on, asks you to confirm you are 21 or older, and keeps every character a consenting adult.`,
+You can enable "Mature Mode" in settings for an explicit romance. It is off unless you turn it on, asks you to confirm you are 18 or older, and keeps every character a consenting adult.`,
   },
 ]
 
@@ -542,7 +542,7 @@ export function Onboarding({ onComplete, onSkip }: OnboardingProps) {
               </div>
               {matureMode && (
                 <p className="text-xs text-amber-500">
-                  Mature mode is explicit romance. Every character is a consenting adult aged 21 or older.
+                  Mature mode is explicit romance. Every character is a consenting adult aged 18 or older.
                 </p>
               )}
             </div>

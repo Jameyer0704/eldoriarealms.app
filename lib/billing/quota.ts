@@ -12,6 +12,13 @@ import {
   quotaWindowStart,
   type QuotaKind,
 } from "./quota-math"
+import {
+  estimateAiCallCostMicrocents,
+  type AiCallStatus,
+  type AiCallType,
+  type AiProvider,
+} from "./ai-cost-rates"
+import { postgresErrorCode } from "@/lib/security/postgres-error"
 
 export interface QuotaStatus {
   allowed: boolean
@@ -184,10 +191,11 @@ export async function clawbackCredits(userId: string, amount: number): Promise<n
   return amount
 }
 
-/** Record a metered AI call (every paid AI surface must be counted). */
-export async function recordAiCall(entry: {
+export interface RecordAiCallInput {
   userId: string
-  kind: QuotaKind | "turn_followup" | "portrait"
+  kind: QuotaKind | "turn_followup" | "portrait" | "memory" | "other"
+  callType?: AiCallType
+  provider?: AiProvider
   sessionId?: string | null
   playerId?: string | null
   modelName?: string
@@ -195,21 +203,181 @@ export async function recordAiCall(entry: {
   actionHash?: string
   promptTokens?: number
   completionTokens?: number
-}): Promise<void> {
-  try {
-    await db.insert(aiAuditLog).values({
-      session_id: entry.sessionId ?? null,
-      player_id: entry.playerId ?? null,
-      user_id: entry.userId,
-      action_hash: entry.actionHash ?? null,
-      content_mode: entry.contentMode ?? null,
-      model_name: entry.modelName ?? null,
-      kind: entry.kind,
-      prompt_tokens: entry.promptTokens ?? null,
-      completion_tokens: entry.completionTokens ?? null,
+  estimatedCostMicrocents?: number
+  status?: AiCallStatus
+}
+
+function defaultCallType(kind: RecordAiCallInput["kind"]): AiCallType {
+  switch (kind) {
+    case "turn":
+    case "turn_followup":
+      return "dm_turn"
+    case "image":
+      return "scene_art"
+    case "portrait":
+      return "portrait"
+    case "tts":
+      return "tts"
+    case "memory":
+      return "memory_update"
+    default:
+      return "other"
+  }
+}
+
+function imageUnits(kind: RecordAiCallInput["kind"]): number {
+  if (kind === "image" || kind === "portrait") return 1
+  return 0
+}
+
+function legacyAuditValues(
+  entry: RecordAiCallInput,
+  userId: string | null,
+): typeof aiAuditLog.$inferInsert {
+  return {
+    session_id: entry.sessionId ?? null,
+    player_id: entry.playerId ?? null,
+    user_id: userId,
+    action_hash: entry.actionHash ?? "metered",
+    content_mode: entry.contentMode ?? null,
+    model_name: entry.modelName ?? null,
+    kind: entry.kind,
+    prompt_tokens: entry.promptTokens ?? null,
+    completion_tokens: entry.completionTokens ?? null,
+  }
+}
+
+function fullAuditValues(
+  entry: RecordAiCallInput,
+  userId: string | null,
+): typeof aiAuditLog.$inferInsert {
+  const callType = entry.callType ?? defaultCallType(entry.kind)
+  const model = entry.modelName ?? "unknown"
+  const cost =
+    entry.estimatedCostMicrocents ??
+    estimateAiCallCostMicrocents({
+      model,
+      callType,
+      inputTokens: entry.promptTokens,
+      outputTokens: entry.completionTokens,
+      units: imageUnits(entry.kind),
     })
+  return {
+    ...legacyAuditValues(entry, userId),
+    provider: entry.provider ?? "unknown",
+    call_type: callType,
+    estimated_cost_microcents: cost,
+    status: entry.status ?? "ok",
+  }
+}
+
+async function insertAuditRow(
+  values: typeof aiAuditLog.$inferInsert,
+): Promise<string | null> {
+  const inserted = await db.insert(aiAuditLog).values(values).returning({ id: aiAuditLog.id })
+  return inserted[0]?.id ?? null
+}
+
+/** Record a metered AI call (every paid AI surface must be counted). Never throws. */
+export async function recordAiCall(entry: RecordAiCallInput): Promise<string | null> {
+  const tryInsert = async (userId: string | null, full: boolean) => {
+    const values = full ? fullAuditValues(entry, userId) : legacyAuditValues(entry, userId)
+    return insertAuditRow(values)
+  }
+
+  try {
+    const id = await tryInsert(entry.userId, true)
+    if (id) return id
+    return null
   } catch (err) {
-    // Metering must never take down the serving path; log loudly instead.
+    const code = postgresErrorCode(err)
+    if (code === "42703") {
+      try {
+        return await tryInsert(entry.userId, false)
+      } catch (legacyErr) {
+        logger.error("ai_call_metering_failed", { kind: entry.kind, err: String(legacyErr) })
+        return null
+      }
+    }
+    if (code === "23503") {
+      logger.warn("ai_call_metering_user_missing", { kind: entry.kind, userId: entry.userId })
+      try {
+        const id = await tryInsert(null, true)
+        if (id) return id
+      } catch (retryErr) {
+        const retryCode = postgresErrorCode(retryErr)
+        if (retryCode === "42703") {
+          try {
+            return await tryInsert(null, false)
+          } catch (legacyErr) {
+            logger.error("ai_call_metering_failed", { kind: entry.kind, err: String(legacyErr) })
+            return null
+          }
+        }
+        logger.error("ai_call_metering_failed", { kind: entry.kind, err: String(retryErr) })
+        return null
+      }
+    }
     logger.error("ai_call_metering_failed", { kind: entry.kind, err: String(err) })
+    return null
+  }
+}
+
+export async function updateAiCallCost(
+  id: string,
+  patch: {
+    modelName?: string
+    provider?: AiProvider
+    promptTokens?: number | null
+    completionTokens?: number | null
+    estimatedCostMicrocents?: number
+    status?: AiCallStatus
+    callType?: AiCallType
+    kind?: RecordAiCallInput["kind"]
+  },
+): Promise<void> {
+  const model = patch.modelName ?? "unknown"
+  const callType =
+    patch.callType ?? (patch.kind ? defaultCallType(patch.kind) : "dm_turn")
+  const cost =
+    patch.estimatedCostMicrocents ??
+    estimateAiCallCostMicrocents({
+      model,
+      callType,
+      inputTokens: patch.promptTokens ?? undefined,
+      outputTokens: patch.completionTokens ?? undefined,
+      units: patch.kind ? imageUnits(patch.kind) : 0,
+    })
+
+  const fullSet = {
+    model_name: patch.modelName,
+    provider: patch.provider,
+    prompt_tokens: patch.promptTokens ?? null,
+    completion_tokens: patch.completionTokens ?? null,
+    estimated_cost_microcents: cost,
+    status: patch.status,
+    call_type: patch.callType,
+  }
+
+  try {
+    await db.update(aiAuditLog).set(fullSet).where(eq(aiAuditLog.id, id))
+  } catch (err) {
+    if (postgresErrorCode(err) === "42703") {
+      try {
+        await db
+          .update(aiAuditLog)
+          .set({
+            model_name: patch.modelName,
+            prompt_tokens: patch.promptTokens ?? null,
+            completion_tokens: patch.completionTokens ?? null,
+          })
+          .where(eq(aiAuditLog.id, id))
+        return
+      } catch (legacyErr) {
+        logger.error("ai_call_cost_update_failed", { id, err: String(legacyErr) })
+        return
+      }
+    }
+    logger.error("ai_call_cost_update_failed", { id, err: String(err) })
   }
 }

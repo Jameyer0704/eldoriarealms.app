@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest"
+import fs from "node:fs"
+import path from "node:path"
+import { formatGenderForPortrait, buildRomancePreferenceGuidance } from "@/lib/game/character-meta"
+import type { CharacterMeta } from "@/lib/game/character-meta"
+
+const root = process.cwd()
+
+function read(rel: string): string {
+  return fs.readFileSync(path.join(root, rel), "utf8")
+}
+
+function walk(rel: string): string[] {
+  const abs = path.join(root, rel)
+  if (!fs.existsSync(abs)) return []
+  const stat = fs.statSync(abs)
+  if (stat.isFile()) return [rel]
+  return fs.readdirSync(abs).flatMap((name) => walk(path.join(rel, name)))
+}
+
+const PRICING_SURFACES = [
+  ...walk("app/pricing"),
+  ...walk("components/billing"),
+  ...walk("components/marketing"),
+  "components/game/in-game-upgrade-modal.tsx",
+  "lib/billing/catalog.json",
+].filter((rel) => /\.(tsx|ts|json)$/.test(rel))
+
+const USER_FACING_AGE_COPY = [
+  "app/terms/page.tsx",
+  "app/privacy/page.tsx",
+  "app/refunds/page.tsx",
+  "app/content-policy/page.tsx",
+  "app/cookies/page.tsx",
+  "app/acceptable-use/page.tsx",
+  "app/dmca/page.tsx",
+  "app/ai-disclosure/page.tsx",
+  "app/account/account-client.tsx",
+  "app/account/page.tsx",
+  "components/onboarding.tsx",
+  "components/auth/auth-form.tsx",
+  "components/legal/legal-shell.tsx",
+  "components/legal/site-footer.tsx",
+  "components/legal/cookie-banner.tsx",
+  "components/legal/cookie-preferences-dialog.tsx",
+  "components/legal/terms-reaccept-dialog.tsx",
+  "README.md",
+]
+
+describe("launch copy", () => {
+  it("never mentions mature mode or nsfw on pricing or billing surfaces", () => {
+    for (const rel of PRICING_SURFACES) {
+      expect(read(rel), rel).not.toMatch(/mature|nsfw/i)
+    }
+  })
+
+  it("never says 21+ in user-facing legal, account, or onboarding copy", () => {
+    const banned = /21\+|21 years|21 or older/
+    for (const rel of USER_FACING_AGE_COPY) {
+      if (!fs.existsSync(path.join(root, rel))) continue
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+  })
+
+  it("keeps unrendered portrait age anchors", () => {
+    const meta = { gender: "woman" } as CharacterMeta
+    expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")
+    expect(formatGenderForPortrait({ ...meta, gender: "man" })).toContain("clearly 21+")
+    expect(formatGenderForPortrait({ ...meta, gender: "nonbinary" })).toContain("clearly 21+")
+    const guidance = buildRomancePreferenceGuidance({ loveInterest: "women" } as CharacterMeta, true)
+    expect(guidance).not.toMatch(/21\+/)
+    expect(guidance).toMatch(/18\+/)
+  })
+})

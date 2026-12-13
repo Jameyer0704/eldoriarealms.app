@@ -25,13 +25,17 @@ import { ContentWarning } from "@/components/content-warning"
 import { Users, Sparkles, History, RefreshCw, LogIn, Plus, Shield, Link2, Check, BookOpen, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
+import { SiteFooter } from "@/components/legal/site-footer"
+import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
+import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 
 interface GameLobbyProps {
   initialSessions: GameSession[]
+  legalStatus: LegalAcceptanceStatus
   onShowTutorial?: () => void
 }
 
-export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
+export function GameLobby({ initialSessions, legalStatus, onShowTutorial }: GameLobbyProps) {
   const router = useRouter()
   const [sessions, setSessions] = useState<GameSession[]>(initialSessions)
   const [playerName, setPlayerName] = useState(() => {
@@ -48,6 +52,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
   const [inviteCode, setInviteCode] = useState("")
   const [copiedInvite, setCopiedInvite] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
 
   const persistPlayerName = () => {
     if (playerName.trim()) {
@@ -402,8 +407,7 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
           <LobbyPricingTeaser />
         </div>
 
-        {/* Footer */}
-        <div className="text-center pt-4 pb-6 space-y-2">
+        <div className="text-center pt-4 space-y-2">
           <div className="divider-ornate w-24 mx-auto opacity-60" />
           <p className="text-xs text-muted-foreground">
             Play free as a guest — a handful of AI turns each day — or{" "}
@@ -411,7 +415,13 @@ export function GameLobby({ initialSessions, onShowTutorial }: GameLobbyProps) {
             {" "}to keep your legend. <a href="/pricing" className="text-primary hover:underline">Upgrade</a>
           </p>
         </div>
+        <SiteFooter />
       </main>
+
+      <TermsReacceptDialog
+        open={legalStatus === "required" && !legalResolved}
+        onResolved={() => setLegalResolved(true)}
+      />
     </div>
   )
 }

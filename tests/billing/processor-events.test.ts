@@ -35,6 +35,12 @@ vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
+const recordRevenueLedgerEntries = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+
+vi.mock("@/lib/billing/revenue-ledger", () => ({
+  recordRevenueLedgerEntries,
+}))
+
 import { handleBillingEvent } from "@/lib/billing/processor"
 
 describe("handleBillingEvent", () => {
@@ -57,6 +63,12 @@ describe("handleBillingEvent", () => {
         },
       ),
     ).resolves.toBeUndefined()
+    expect(recordRevenueLedgerEntries).toHaveBeenCalledWith(
+      { id: "evt_invoice_1", type: "invoice.paid" },
+      expect.objectContaining({
+        billing_reason: "subscription_cycle",
+      }),
+    )
   })
 
   it("dedupes identical event ids", async () => {

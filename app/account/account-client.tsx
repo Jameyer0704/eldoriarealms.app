@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { authClient } from "@/lib/auth-client"
 import { setDateOfBirth } from "@/app/actions/auth-actions"
+import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
+import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { toast } from "sonner"
 import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Sparkles, UserRound } from "lucide-react"
 
@@ -31,6 +33,7 @@ interface AccountClientProps {
   emailVerified: boolean
   dobSet: boolean
   adult: boolean
+  legalStatus: LegalAcceptanceStatus
 }
 
 interface DeviceSession {
@@ -50,6 +53,7 @@ export function AccountClient({
   emailVerified,
   dobSet,
   adult,
+  legalStatus,
 }: AccountClientProps) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
@@ -61,6 +65,7 @@ export function AccountClient({
   const [dob, setDob] = useState("")
   const [deleteConfirm, setDeleteConfirm] = useState("")
   const [devices, setDevices] = useState<DeviceSession[] | null>(null)
+  const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
 
   const pct =
     quota.limit && quota.limit > 0 ? Math.min(100, Math.round((quota.used / quota.limit) * 100)) : 0
@@ -178,6 +183,30 @@ export function AccountClient({
     }
   }
 
+  const handleDownloadData = async () => {
+    setBusy("export")
+    try {
+      const res = await fetch("/api/account/export")
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string }
+        toast.error(body.error ?? "Could not export data.")
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = "eldoria-data.json"
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      toast.success("Download started.")
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const handleDeleteAccount = async () => {
     setBusy("delete")
     try {
@@ -195,6 +224,11 @@ export function AccountClient({
   }
 
   return (
+    <>
+      <TermsReacceptDialog
+        open={legalStatus === "required" && !legalResolved}
+        onResolved={() => setLegalResolved(true)}
+      />
     <div className="space-y-4">
       {/* Manage subscription */}
       <section className="panel-ornate p-5 reveal reveal-3">
@@ -412,7 +446,7 @@ export function AccountClient({
         ) : (
           <form onSubmit={handleSetDob} className="space-y-3 pt-1">
             <p className="text-xs text-muted-foreground">
-              Mature content requires an attested date of birth showing you are 21 or older. This can only be set once.
+              Mature content requires an attested date of birth showing you are 18 or older. This can only be set once.
             </p>
             <div className="flex gap-2 items-end">
               <div className="space-y-1.5 flex-1">
@@ -493,12 +527,22 @@ export function AccountClient({
           Deleting your account permanently removes your games, characters, and inventory. Active
           subscriptions should be cancelled first.
         </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 border-primary/30"
+            disabled={busy !== null}
+            onClick={handleDownloadData}
+          >
+            {busy === "export" ? <Loader2 className="size-3.5 animate-spin mr-1.5" /> : null}
+            Download my data
+          </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
               variant="outline"
-              size="sm"
-              className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive bg-transparent"
+              className="min-h-11 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive bg-transparent"
               disabled={busy !== null}
             >
               Delete account
@@ -535,6 +579,7 @@ export function AccountClient({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        </div>
       </section>
 
       {/* Sign out */}
@@ -550,5 +595,6 @@ export function AccountClient({
         </Button>
       </div>
     </div>
+    </>
   )
 }

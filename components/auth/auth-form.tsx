@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
-import { claimGuestGames } from "@/app/actions/auth-actions"
+import { claimGuestGames, recordLegalAcceptance } from "@/app/actions/auth-actions"
+import { Checkbox } from "@/components/ui/checkbox"
+import { SiteFooter } from "@/components/legal/site-footer"
 import { toast } from "sonner"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 
@@ -30,6 +32,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [agreedToLegal, setAgreedToLegal] = useState(false)
 
   const isSignup = mode === "signup"
 
@@ -54,6 +57,10 @@ export function AuthForm({ mode }: AuthFormProps) {
             (isSignup ? "Could not create your account." : "Those credentials don't match our records."),
         )
         return
+      }
+
+      if (isSignup) {
+        await recordLegalAcceptance()
       }
 
       // Move any guest-created games onto this account (best-effort).
@@ -165,6 +172,28 @@ export function AuthForm({ mode }: AuthFormProps) {
               </div>
             </div>
 
+            {isSignup && (
+              <div className="flex items-start gap-3 min-h-11">
+                <Checkbox
+                  id="legal-terms"
+                  checked={agreedToLegal}
+                  onCheckedChange={(v) => setAgreedToLegal(v === true)}
+                  className="mt-1"
+                />
+                <label htmlFor="legal-terms" className="text-sm text-muted-foreground leading-snug cursor-pointer">
+                  I agree to the{" "}
+                  <Link href="/terms" className="text-primary underline">
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" className="text-primary underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </label>
+              </div>
+            )}
+
             {error && (
               <p role="alert" className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2 animate-shake">
                 {error}
@@ -174,7 +203,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             <Button
               type="submit"
               className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (isSignup && !agreedToLegal)}
             >
               {isSubmitting ? (
                 <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
@@ -206,6 +235,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             </p>
           </div>
         </div>
+        <SiteFooter />
       </div>
     </div>
   )

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
 import { toast } from "sonner"
 import { Loader2 } from "lucide-react"
+import { SiteFooter } from "@/components/legal/site-footer"
 
 function ResetPasswordForm() {
   const router = useRouter()
@@ -110,10 +111,11 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground flex items-center justify-center px-4">
+    <div className="min-h-dvh bg-arcane grain text-foreground flex flex-col items-center justify-center px-4">
       <Suspense fallback={null}>
         <ResetPasswordForm />
       </Suspense>
+      <SiteFooter />
     </div>
   )
 }

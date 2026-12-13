@@ -9,6 +9,7 @@ import {
   turnPackGrantFromCheckout,
   type CheckoutSnapshot,
 } from "@/lib/billing/pack"
+import { recordRevenueLedgerEntries } from "@/lib/billing/revenue-ledger"
 
 /**
  * Processor-agnostic billing seam.
@@ -120,6 +121,11 @@ async function dispatchBillingEvent(
     default:
       break
   }
+
+  await recordRevenueLedgerEntries(
+    { id: event.id, type: event.type },
+    details.object,
+  )
 }
 
 async function onInvoicePaid(object: Record<string, unknown> | undefined): Promise<void> {

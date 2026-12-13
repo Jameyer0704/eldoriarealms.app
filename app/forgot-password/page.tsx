@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
 import { Loader2, MailCheck } from "lucide-react"
+import { SiteFooter } from "@/components/legal/site-footer"
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("")
@@ -95,6 +96,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
       </div>
+      <SiteFooter />
     </div>
   )
 }

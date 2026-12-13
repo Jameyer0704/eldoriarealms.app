@@ -14,6 +14,8 @@ import {
 import { logger } from "@/lib/logger"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth-server"
+import { LEGAL_VERSIONS } from "@/lib/legal/versions"
+import { postgresErrorCode } from "@/lib/security/postgres-error"
 
 /**
  * Move games created as an anonymous guest onto the signed-in account.
@@ -118,7 +120,7 @@ async function getAuthSessionForAdultGate(): Promise<{
   }
 }
 
-/** Whether the current account may enable mature mode (21+ attestation). */
+/** Whether the current account may enable mature mode (18+ attestation). */
 export async function getAdultStatus(): Promise<AdultGateStatus> {
   try {
     const sessionLookup = await getAuthSessionForAdultGate()
@@ -140,5 +142,30 @@ export async function getAdultStatus(): Promise<AdultGateStatus> {
       kind: "error",
       message: "We could not verify your account. Try again.",
     }
+  }
+}
+
+export async function recordLegalAcceptance(): Promise<{ ok: true } | { ok: false }> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) return { ok: false }
+
+  try {
+    await db
+      .update(user)
+      .set({
+        termsAcceptedAt: new Date(),
+        termsVersion: LEGAL_VERSIONS.terms,
+        privacyVersion: LEGAL_VERSIONS.privacy,
+        updatedAt: new Date(),
+      })
+      .where(eq(user.id, session.user.id))
+    return { ok: true }
+  } catch (err) {
+    if (postgresErrorCode(err) === "42703") {
+      logger.info("legal_acceptance_column_missing")
+      return { ok: true }
+    }
+    logger.error("legal_acceptance_failed", { err: String(err) })
+    return { ok: false }
   }
 }
