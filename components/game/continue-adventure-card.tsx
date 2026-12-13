@@ -20,6 +20,8 @@ export function ContinueAdventureCard({ view }: { view: ContinueAdventureView })
               src={view.portraitUrl}
               alt={view.characterName}
               fill
+              sizes="48px"
+              loading="lazy"
               unoptimized
               className="object-cover object-top"
             />
@@ -28,6 +30,7 @@ export function ContinueAdventureCard({ view }: { view: ContinueAdventureView })
               assetKey={view.portraitAssetKey}
               alt={view.characterName}
               fill
+              sizes="48px"
               framing="face"
               className="object-cover object-top"
             />

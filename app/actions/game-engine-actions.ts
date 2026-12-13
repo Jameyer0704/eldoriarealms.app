@@ -108,6 +108,7 @@ import {
 import { fictionLimitViolation, FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-limits"
 import { bannedClicheHits } from "@/lib/game/repetition"
 import { nestTurnSnapshot, memoryWithoutTurnSnapshot } from "@/lib/game/turn-snapshot"
+import { replaceBookmarks } from "@/lib/game/story-bookmarks"
 import type { PlayerSheetSnapshot } from "@/lib/game/turn-snapshot"
 import {
   backgroundSkillBonuses,
@@ -398,12 +399,20 @@ async function captureTurnSnapshot(session_id: string, playerId: string): Promis
     inventoryIds,
   }
 
-  const next = nestTurnSnapshot(memory, {
-    capturedAt: new Date().toISOString(),
-    priorEventId: latestEvent?.id ?? null,
-    memory,
-    player: sheet,
-  })
+  const [freshRow] = await db
+    .select({ story_memory: gameSessions.story_memory })
+    .from(gameSessions)
+    .where(eq(gameSessions.id, session_id))
+    .limit(1)
+  const next = replaceBookmarks(
+    nestTurnSnapshot(memory, {
+      capturedAt: new Date().toISOString(),
+      priorEventId: latestEvent?.id ?? null,
+      memory,
+      player: sheet,
+    }),
+    storyMemoryFromDb(freshRow?.story_memory, fallback).bookmarks,
+  )
 
   await db
     .update(gameSessions)
@@ -1642,6 +1651,12 @@ async function persistStoryMemoryAfterTurn(
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
     updated = consumePresentedCues(base, updated)
+    const [freshRow] = await db
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, session_id))
+      .limit(1)
+    updated = replaceBookmarks(updated, storyMemoryFromDb(freshRow?.story_memory, fallback).bookmarks)
     await db
       .update(gameSessions)
       .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })

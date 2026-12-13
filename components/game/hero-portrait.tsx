@@ -41,6 +41,7 @@ export function HeroPortrait({
           src={meta.portraitUrl}
           alt={player.character_name ?? "Hero"}
           fill
+          sizes={`${size}px`}
           className="object-cover object-top"
           unoptimized
         />
@@ -58,6 +59,7 @@ export function HeroPortrait({
           assetKey={assetKey}
           alt={player.character_name ?? "Hero"}
           fill
+          sizes={`${size}px`}
           framing="face"
           className="object-cover object-top"
         />

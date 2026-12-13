@@ -48,6 +48,7 @@ export function CachedArtImage({
     objectPosition ?? (framing === "face" ? "50% 18%" : undefined)
   const framingClass = framing === "face" ? "object-cover object-top" : undefined
 
+  // Non-LCP art uses loading="lazy"; hero scene header passes priority instead.
   const wrapperClass = fill ? "absolute inset-0" : "relative"
   const wrapperStyle =
     !fill && width && height ? { width, height } : !fill ? undefined : undefined
@@ -74,7 +75,7 @@ export function CachedArtImage({
         width={!fill ? width : undefined}
         height={!fill ? height : undefined}
         sizes={sizes}
-        priority={priority}
+        {...(priority ? { priority: true } : { loading: "lazy" as const })}
         unoptimized
         onLoad={() => setLoaded(true)}
         onError={() => {

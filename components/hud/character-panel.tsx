@@ -377,7 +377,11 @@ export function CharacterPanel({
               <span className="font-medium">Vitality</span>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button type="button" className="text-muted-foreground hover:text-primary" aria-label="What is Vitality?">
+                  <button
+                    type="button"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center text-muted-foreground hover:text-primary"
+                    aria-label="What is Vitality?"
+                  >
                     <Info className="size-3.5" />
                   </button>
                 </TooltipTrigger>

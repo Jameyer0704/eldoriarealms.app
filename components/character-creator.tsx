@@ -702,6 +702,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
                       assetKey={`archetype.${archetype.id}`}
                       alt={archetype.title}
                       fill
+                      sizes="56px"
                       className="object-cover"
                     />
                   </div>

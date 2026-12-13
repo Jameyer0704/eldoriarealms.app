@@ -101,8 +101,10 @@ export function SceneImage({
     <div className={cn("rounded-xl overflow-hidden border border-border", className)}>
       {/* Header */}
       <button
+        type="button"
         onClick={() => setCollapsed(!collapsed)}
-        className="w-full flex items-center justify-between px-3 py-2 bg-muted/50 hover:bg-muted/70 transition-colors text-left"
+        aria-expanded={!collapsed}
+        className="w-full flex min-h-11 items-center justify-between px-3 py-2 bg-muted/50 hover:bg-muted/70 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
           {isGenerating ? (
@@ -123,8 +125,8 @@ export function SceneImage({
                 e.stopPropagation()
                 generateImage()
               }}
-              className="size-6 p-0 hover:text-primary"
-              title="Regenerate"
+              className="min-h-11 min-w-11 hover:text-primary"
+              aria-label="Regenerate scene art"
             >
               <RefreshCw className="size-3" />
             </Button>
@@ -158,6 +160,7 @@ export function SceneImage({
                 src={imageUrl}
                 alt="Scene illustration"
                 fill
+                loading="lazy"
                 sizes="(max-width: 375px) 100vw, 480px"
                 className="object-cover"
                 unoptimized

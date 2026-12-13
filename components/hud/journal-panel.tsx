@@ -1,28 +1,75 @@
 "use client"
 
+import { useState } from "react"
+import { toast } from "sonner"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { buildAdventureJournal } from "@/lib/game/adventure-journal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { toggleStoryBookmark } from "@/app/actions/bookmark-actions"
+import type { StoryBookmark } from "@/lib/game/story-bookmarks"
+import { quoteShareState } from "@/lib/game/quote-share"
+import { QuoteShareCard } from "@/components/growth/quote-share-card"
 
-export function JournalPanel({ memory }: { memory: StoryMemory | null }) {
+export function JournalPanel({
+  memory,
+  sessionId,
+  onBookmarksChange,
+}: {
+  memory: StoryMemory | null
+  sessionId?: string
+  onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
+}) {
   const journal = buildAdventureJournal(memory)
+  const saved = memory?.bookmarks ?? []
+  const [shareTarget, setShareTarget] = useState<StoryBookmark | null>(null)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+
+  function openShare(row: StoryBookmark) {
+    setShareTarget(row)
+    setShareOpen(true)
+  }
+
+  async function removeBookmark(row: StoryBookmark) {
+    if (!sessionId || !onBookmarksChange) return
+    setPendingId(row.eventId)
+    try {
+      const result = await toggleStoryBookmark(sessionId, row.eventId)
+      if (!result.ok) {
+        if (result.code === "FORBIDDEN") toast.message("Only people in this adventure can save a page.")
+        else toast.message("Could not remove that page.")
+        return
+      }
+      onBookmarksChange(result.bookmarks)
+      toast.success("Removed")
+    } catch {
+      toast.message("Could not remove that page.")
+    } finally {
+      setPendingId(null)
+    }
+  }
 
   return (
     <div className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80">
+      <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border">
         <p className="text-sm font-medium">Journal</p>
       </div>
       <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
-        <TabsList className="grid w-full grid-cols-3 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
-          <TabsTrigger value="quests" className="min-h-11 min-w-0 px-2 text-sm">
+        <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
+          <TabsTrigger value="quests" className="min-h-11 min-w-0 px-1 text-xs">
             Quests
           </TabsTrigger>
-          <TabsTrigger value="people" className="min-h-11 min-w-0 px-2 text-sm">
+          <TabsTrigger value="people" className="min-h-11 min-w-0 px-1 text-xs">
             People
           </TabsTrigger>
-          <TabsTrigger value="world" className="min-h-11 min-w-0 px-2 text-sm">
+          <TabsTrigger value="world" className="min-h-11 min-w-0 px-1 text-xs">
             World
+          </TabsTrigger>
+          <TabsTrigger value="saved" className="min-h-11 min-w-0 px-1 text-xs">
+            Saved
           </TabsTrigger>
         </TabsList>
         <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
@@ -101,6 +148,49 @@ export function JournalPanel({ memory }: { memory: StoryMemory | null }) {
                 )}
               </div>
             </>
+          )}
+        </TabsContent>
+        <TabsContent value="saved" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
+          {saved.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Tap the bookmark on a story page to keep it here.</p>
+          ) : (
+            saved.map((row) => {
+              const canAct = Boolean(sessionId && onBookmarksChange)
+              const visibility = quoteShareState({ contentMode: row.contentMode, excerpt: row.excerpt })
+              const savedLabel = !Number.isNaN(Date.parse(row.savedAt))
+                ? new Date(row.savedAt).toLocaleDateString([], { month: "short", day: "numeric" })
+                : null
+              return (
+                <div key={row.eventId} className="rounded-lg border border-border/60 px-2.5 py-2 space-y-2">
+                  <p className="text-sm break-words">{row.excerpt}</p>
+                  {row.scene ? (
+                    <p className="text-xs text-muted-foreground break-words">{row.scene}</p>
+                  ) : null}
+                  {savedLabel ? <p className="text-xs text-muted-foreground">{savedLabel}</p> : null}
+                  {canAct ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11 w-full text-base"
+                        onClick={() => openShare(row)}
+                      >
+                        {visibility === "private" ? "View" : "Share"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="min-h-11 w-full text-base"
+                        disabled={pendingId === row.eventId}
+                        onClick={() => void removeBookmark(row)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })
           )}
         </TabsContent>
       </Tabs>

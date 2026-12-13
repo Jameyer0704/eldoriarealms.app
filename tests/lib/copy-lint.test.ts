@@ -116,6 +116,12 @@ describe("launch copy", () => {
     "app/invite/[code]/route.ts",
     "lib/growth/player-referral-math.ts",
     "app/cookies/page.tsx",
+    "components/growth/quote-share-card.tsx",
+    "components/hud/reading-comfort.tsx",
+    "components/game/jump-to-latest.tsx",
+    "hooks/useReaderPreferences.ts",
+    "lib/audio/sfx.ts",
+    "lib/game/reader-preferences.ts",
   ]
 
   it("keeps starter scenarios and the upgrade sheet free of mature wording", () => {
@@ -138,6 +144,25 @@ describe("launch copy", () => {
       if (!fs.existsSync(path.join(root, rel))) continue
       expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
     }
+  })
+
+  it("keeps quote cards and reader controls free of mature wording", () => {
+    const files = [
+      "components/growth/quote-share-card.tsx",
+      "components/hud/reading-comfort.tsx",
+      "components/game/jump-to-latest.tsx",
+      "components/hud/story-bookmark-button.tsx",
+      "hooks/useReaderPreferences.ts",
+      "lib/audio/sfx.ts",
+      "lib/game/reader-preferences.ts",
+    ]
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(/mature|nsfw|21\+/i)
+    }
+    expect(read("components/growth/quote-share-card.tsx")).toMatch(/QUOTE_PRIVATE_NOTE/)
+    expect(read("components/hud/reading-comfort.tsx")).toMatch(/Sound effects/)
+    expect(read("app/sitemap.ts")).not.toMatch(/quote-share|bookmark/)
   })
 
   it("keeps unrendered portrait age anchors", () => {

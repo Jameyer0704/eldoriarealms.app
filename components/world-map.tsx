@@ -110,7 +110,7 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
               variant="ghost"
               size="sm"
               onClick={() => setMapView("map")}
-              className={`rounded-none h-7 px-2 ${mapView === "map" ? "bg-stone-700" : ""}`}
+              className={`rounded-none min-h-11 px-2 ${mapView === "map" ? "bg-stone-700" : ""}`}
               aria-pressed={mapView === "map"}
             >
               Map
@@ -119,14 +119,14 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
               variant="ghost"
               size="sm"
               onClick={() => setMapView("list")}
-              className={`rounded-none h-7 px-2 ${mapView === "list" ? "bg-stone-700" : ""}`}
+              className={`rounded-none min-h-11 px-2 ${mapView === "list" ? "bg-stone-700" : ""}`}
               aria-pressed={mapView === "list"}
             >
               List
             </Button>
           </div>
           {onClose && (
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-7 w-7 p-0" aria-label="Close world map">
+            <Button variant="ghost" size="sm" onClick={onClose} className="min-h-11 min-w-11" aria-label="Close world map">
               <X className="w-4 h-4" />
             </Button>
           )}
@@ -139,7 +139,7 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
             <button
               key={region.id}
               type="button"
-              className="shrink-0 rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-8"
+              className="shrink-0 rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-11"
               onClick={() => onLocationSelect?.(region.name)}
               title={region.mood}
             >
@@ -153,7 +153,14 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
           <>
             {/* Map Image with Location Markers */}
             <div className="relative w-full aspect-[3/2] rounded-lg overflow-hidden border border-stone-700">
-              <Image src="/images/world-map.png" alt="World Map of Eldoria" fill className="object-cover" />
+              <Image
+                src="/images/world-map.png"
+                alt="World Map of Eldoria"
+                fill
+                loading="lazy"
+                sizes="(max-width: 768px) 100vw, 720px"
+                className="object-cover"
+              />
 
               {/* Location markers */}
               {WORLD_LOCATIONS.map((location) => {
@@ -164,18 +171,24 @@ export function WorldMap({ currentLocation, onLocationSelect, onClose }: WorldMa
                 return (
                   <button
                     key={location.id}
+                    type="button"
                     onClick={() => setSelectedLocation(location)}
-                    className={`absolute w-4 h-4 rounded-full transform -translate-x-1/2 -translate-y-1/2 
-                      transition-all cursor-pointer ${getLocationColor(location.type)}
-                      ${isCurrent ? "ring-2 ring-white ring-offset-1 ring-offset-stone-900 scale-150 z-20" : ""}
-                      ${selectedLocation?.id === location.id ? "ring-2 ring-amber-400 scale-125 z-10" : ""}
-                      hover:scale-150 hover:z-10 shadow-lg`}
+                    className={`absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center transition-all cursor-pointer
+                      ${isCurrent ? "z-20" : ""}
+                      ${selectedLocation?.id === location.id ? "z-10" : ""}
+                      hover:z-10`}
                     style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                     title={location.name}
                     aria-label={`${location.name}${isCurrent ? " (current location)" : ""}`}
                   >
+                    <span
+                      className={`size-4 rounded-full ${getLocationColor(location.type)}
+                      ${isCurrent ? "ring-2 ring-white ring-offset-1 ring-offset-stone-900 scale-150" : ""}
+                      ${selectedLocation?.id === location.id ? "ring-2 ring-amber-400 scale-125" : ""}
+                      hover:scale-150 shadow-lg`}
+                    />
                     {isCurrent && (
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-ping" />
+                      <span className="absolute -top-1 -right-1 size-2 rounded-full bg-white animate-ping" />
                     )}
                   </button>
                 )

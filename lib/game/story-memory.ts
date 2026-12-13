@@ -8,6 +8,7 @@ import { parseDifficultyMode } from "@/lib/game/difficulty"
 import type { RelationshipJournalEntry } from "@/lib/game/relationship-arcs"
 import { parsePartyGate, type PartyGateState } from "@/lib/game/party-gate"
 import { sanitizeTurnSnapshot, type TurnSnapshot } from "@/lib/game/turn-snapshot"
+import { parseBookmarks, type StoryBookmark } from "@/lib/game/story-bookmarks"
 
 export interface StoryMemoryThread {
   id: string
@@ -114,6 +115,7 @@ export interface StoryMemory {
   }
   partyGate?: PartyGateState
   lastTurn?: TurnSnapshot
+  bookmarks?: StoryBookmark[]
 }
 
 export function createEmptyStoryMemory(input: {
@@ -313,7 +315,11 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const starterRaw = (o as { starterScenarioId?: unknown }).starterScenarioId
   const starterScenarioId =
     typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
-  const { starterScenarioId: _omitStarter, ...oRest } = o as StoryMemory & { starterScenarioId?: string }
+  const parsedBookmarks = parseBookmarks((o as { bookmarks?: unknown }).bookmarks)
+  const { starterScenarioId: _omitStarter, bookmarks: _omitBookmarks, ...oRest } = o as StoryMemory & {
+    starterScenarioId?: string
+    bookmarks?: unknown
+  }
   return {
     ...empty,
     ...oRest,
@@ -336,6 +342,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     },
     ...(partyGate.kickedUserIds.length > 0 ? { partyGate } : {}),
     ...(starterScenarioId ? { starterScenarioId } : {}),
+    ...(parsedBookmarks ? { bookmarks: parsedBookmarks } : {}),
   }
 }
 

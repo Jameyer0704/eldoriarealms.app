@@ -194,6 +194,7 @@ function InventoryItemRow({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               className="min-h-11 min-w-11 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
+              aria-expanded={expanded}
               aria-label={expanded ? "Collapse item details" : "Expand item details"}
             >
               {expanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}

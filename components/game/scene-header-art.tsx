@@ -34,6 +34,7 @@ export function SceneHeaderArt({
           assetKey={sceneArtKeyFromLocation(locationLabel)}
           alt={`${locationLabel} — Eldoria`}
           fill
+          priority
           sizes="(max-width: 768px) 100vw, 560px"
           framing="face"
           objectPosition="50% 18%"
@@ -54,6 +55,7 @@ export function SceneHeaderArt({
                   src={hero.portraitUrl}
                   alt={hero.name}
                   fill
+                  sizes="36px"
                   className="object-cover object-top"
                   unoptimized
                 />
@@ -62,6 +64,7 @@ export function SceneHeaderArt({
                   assetKey={archetypeKey}
                   alt={hero.name}
                   fill
+                  sizes="36px"
                   framing="face"
                   className="object-cover object-top"
                 />
