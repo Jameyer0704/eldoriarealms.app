@@ -134,6 +134,12 @@ import {
   loadComposerDraft,
   saveComposerDraft,
 } from "@/lib/game/composer-draft"
+import {
+  TRANSCRIPT_HIGHLIGHT_MS,
+  type TranscriptSearchMessage,
+} from "@/lib/game/transcript-search"
+import { buildQuickGlance } from "@/lib/game/quick-glance"
+import { QuickGlanceStrip } from "@/components/game/quick-glance-strip"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -209,6 +215,7 @@ export function GameBoard({
 
   // Mobile drawer state
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
+  const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
 
   // Game / interaction state
@@ -918,6 +925,29 @@ export function GameBoard({
     })
   }, [])
 
+  const jumpToTranscriptMessage = useCallback((messageId: string) => {
+    returnFocusToComposer.current = false
+    setMobileDrawerOpen(false)
+    setTranscriptJump((current) => ({ id: messageId, token: (current?.token ?? 0) + 1 }))
+  }, [])
+
+  useEffect(() => {
+    if (!transcriptJump) return
+    const id = transcriptJump.id
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const frame = window.requestAnimationFrame(() => {
+      const node = document.querySelector(`[data-message-id="${CSS.escape(id)}"]`)
+      node?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })
+    })
+    const timer = window.setTimeout(() => {
+      setTranscriptJump((current) => (current?.id === id ? null : current))
+    }, TRANSCRIPT_HIGHLIGHT_MS)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [transcriptJump])
+
   const handleSendAction = useCallback(
     async (actionText?: string) => {
       if (muted) {
@@ -1152,6 +1182,20 @@ export function GameBoard({
       ]
     : events
 
+  const transcriptMessages: TranscriptSearchMessage[] = displayEvents.map((event) => ({
+    id: event.id,
+    eventType: event.event_type,
+    message: event.message,
+    playerId: event.player_id,
+  }))
+  const bookmarkedIds = storyMemory?.bookmarks?.map((row) => row.eventId) ?? []
+
+  const quickGlance = buildQuickGlance({
+    memory: storyMemory,
+    items: inventory,
+    spells: playerSpells,
+  })
+
   // Multiplayer presence: whose turn is it (only meaningful with >1 seat).
   const turnPlayer = currentTurnPlayerId
     ? allPlayers.find((p) => p.id === currentTurnPlayerId)
@@ -1206,6 +1250,9 @@ export function GameBoard({
         onBookmarksChange={handleBookmarksChange}
         heroCard={heroCard}
         onSpeakCompanion={prefillCompanionPrompt}
+        transcriptMessages={transcriptMessages}
+        bookmarkedIds={bookmarkedIds}
+        onJumpToMessage={jumpToTranscriptMessage}
       />
 
       {/* ══════════════════════════════════════
@@ -1411,6 +1458,7 @@ export function GameBoard({
                       void handleSendAction(choice)
                     }}
                     onStreamingReveal={handleStreamingReveal}
+                    highlightedMessageId={transcriptJump?.id ?? null}
                   />
                   <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
                 </>
@@ -1505,6 +1553,11 @@ export function GameBoard({
                 ) : null}
               </div>
             )}
+            <QuickGlanceStrip
+              model={quickGlance}
+              disabled={isSending || isInitializing || muted || isWaitingForRoll}
+              onPrefill={prefillCompanionPrompt}
+            />
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
@@ -1639,6 +1692,9 @@ export function GameBoard({
             onBookmarksChange={handleBookmarksChange}
             heroCard={heroCard}
             onSpeakCompanion={prefillCompanionPrompt}
+            transcriptMessages={transcriptMessages}
+            bookmarkedIds={bookmarkedIds}
+            onJumpToMessage={jumpToTranscriptMessage}
           />
         </DrawerContent>
       </Drawer>
