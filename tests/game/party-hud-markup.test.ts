@@ -18,7 +18,7 @@ describe("party hud mobile markup", () => {
   for (const rel of touchTargets) {
     it(`${rel} uses 44px targets and avoids horizontal scroll`, () => {
       const text = read(rel)
-      expect(text).toMatch(/min-h-11/)
+      expect(text).toMatch(/min-h-11|min-h-\[44px\]/)
       expect(text).toMatch(/overflow-x-hidden/)
     })
   }

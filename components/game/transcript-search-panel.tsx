@@ -48,6 +48,7 @@ export function TranscriptSearchPanel({
       <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-hidden">
         <input
           type="text"
+          data-story-search="true"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="min-h-[44px] w-full min-w-0 rounded-md border border-border bg-background px-3 text-base"

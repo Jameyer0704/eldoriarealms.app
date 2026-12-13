@@ -1,11 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { ChapterRecapCard } from "@/components/game/chapter-recap-card"
 import { buildAdventureJournal } from "@/lib/game/adventure-journal"
+import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
+import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
+import { ChapterTimeline } from "@/components/hud/chapter-timeline"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -24,30 +27,76 @@ export function JournalPanel({
   sessionId,
   onBookmarksChange,
   transcriptMessages,
+  timelineMessages,
   bookmarkedIds,
   currentPlayerId,
   onJumpToMessage,
   canEditPinnedFacts,
   onPinnedFactsChange,
+  searchRequest,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
   sessionId?: string
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   transcriptMessages?: readonly TranscriptSearchMessage[]
+  timelineMessages?: readonly ChapterTimelineMessage[]
   bookmarkedIds?: readonly string[]
   currentPlayerId?: string
   onJumpToMessage?: (messageId: string) => void
   canEditPinnedFacts?: boolean
   onPinnedFactsChange?: (facts: PinnedFact[]) => void
+  searchRequest?: number
 }) {
+  const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildAdventureJournal(memory)
+  const timeline = buildChapterTimeline({
+    messages: timelineMessages ?? [],
+    storyMemory: memory,
+    bookmarks: memory?.bookmarks ?? [],
+  })
   const saved = memory?.bookmarks ?? []
   const [shareTarget, setShareTarget] = useState<StoryBookmark | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [recapOpen, setRecapOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [chaptersOpen, setChaptersOpen] = useState(false)
+
+  useEffect(() => {
+    if (!searchRequest) return
+    setSearchOpen(true)
+  }, [searchRequest])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    const frame = window.requestAnimationFrame(() => {
+      rootRef.current?.querySelector<HTMLInputElement>("[data-story-search='true']")?.focus()
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [searchOpen])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      const shortcut = matchGameShortcut({
+        key: event.key,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        isComposing: event.isComposing,
+        repeat: event.repeat,
+        searchOpen: true,
+      })
+      if (shortcut?.id !== "dismiss") return
+      event.preventDefault()
+      event.stopPropagation()
+      setSearchOpen(false)
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => window.removeEventListener("keydown", onKey, true)
+  }, [searchOpen])
 
   function openShare(row: StoryBookmark) {
     setShareTarget(row)
@@ -74,14 +123,14 @@ export function JournalPanel({
   }
 
   return (
-    <div className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80">
+    <div ref={rootRef} className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80">
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border space-y-2">
         <p className="text-sm font-medium">Journal</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-border text-base"
+            className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
             aria-expanded={recapOpen}
             onClick={() => setRecapOpen((open) => !open)}
           >
@@ -89,15 +138,26 @@ export function JournalPanel({
           </button>
           <button
             type="button"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-border text-base"
+            className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
             aria-expanded={searchOpen}
             aria-label="Search story"
             onClick={() => setSearchOpen((open) => !open)}
           >
             Search
           </button>
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
+            aria-expanded={chaptersOpen}
+            onClick={() => setChaptersOpen((open) => !open)}
+          >
+            Chapters
+          </button>
         </div>
         {recapOpen ? <ChapterRecapCard recap={recap} /> : null}
+        {chaptersOpen ? (
+          <ChapterTimeline timeline={timeline} onJumpToMessage={onJumpToMessage} />
+        ) : null}
         {searchOpen && transcriptMessages && onJumpToMessage && currentPlayerId ? (
           <TranscriptSearchPanel
             messages={transcriptMessages}
