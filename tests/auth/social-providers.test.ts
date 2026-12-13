@@ -130,6 +130,46 @@ describe("affiliate attribution on user create", () => {
   })
 })
 
+describe("signup legal checkbox + social OAuth", () => {
+  const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8")
+
+  it("places the Terms checkbox above SocialSignInButtons on signup", () => {
+    const form = read("components/auth/auth-form.tsx")
+    const legalIdx = form.indexOf('id="legal-terms"')
+    const socialIdx = form.indexOf("<SocialSignInButtons")
+    expect(legalIdx).toBeGreaterThan(-1)
+    expect(socialIdx).toBeGreaterThan(-1)
+    expect(legalIdx).toBeLessThan(socialIdx)
+    expect(form).toMatch(/legalTermsRow\(true\)/)
+    expect(form).toMatch(/recordLegalOnSuccess=\{isSignup\}/)
+  })
+
+  it("blocks OAuth until legal is accepted without HTML-disabled social buttons", () => {
+    const social = read("components/auth/social-sign-in-buttons.tsx")
+    expect(social).toMatch(/disabledByLegal/)
+    const usesHtmlDisabledForLegal = social
+      .split("\n")
+      .some((line) => /^\s*disabled=\{/.test(line) && line.includes("disabledByLegal"))
+    expect(usesHtmlDisabledForLegal).toBe(false)
+    expect(social).toMatch(/aria-disabled=\{disabledByLegal/)
+    expect(social).toMatch(/if \(disabledByLegal\)/)
+    expect(social).toMatch(/onRequireLegal\?\.\(\)/)
+    expect(social).toMatch(/Please check the Terms & Privacy box above before continuing with Google/)
+    expect(social).toMatch(/Check the Terms &amp; Privacy box above to continue with Google/)
+    expect(social).toMatch(/recordLegal:\s*recordLegalOnSuccess && legalAccepted/)
+    expect(buildSocialAuthCallbackURL("/pricing", { recordLegal: true })).toBe(
+      "/auth/continue?next=%2Fpricing&legal=1",
+    )
+  })
+
+  it("keeps login free of signup-only legal gating", () => {
+    expect(read("app/login/page.tsx")).toMatch(/mode="login"/)
+    const form = read("components/auth/auth-form.tsx")
+    expect(form).toMatch(/recordLegalOnSuccess=\{isSignup\}/)
+    expect(form).toMatch(/onRequireLegal=\{isSignup \? focusLegalTerms : undefined\}/)
+  })
+})
+
 describe("auth UI copy lint", () => {
   it("keeps mature-age wording off login/signup surfaces", () => {
     const root = process.cwd()

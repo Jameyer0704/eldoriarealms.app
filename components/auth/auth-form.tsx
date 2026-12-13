@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,7 @@ import {
   type SocialProviderAvailability,
 } from "@/lib/auth-return-path"
 import { trackFunnel } from "@/lib/growth/funnel-client"
+import { cn } from "@/lib/utils"
 
 interface AuthFormProps {
   mode: "login" | "signup"
@@ -45,6 +46,44 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   const [claimFailed, setClaimFailed] = useState(false)
 
   const isSignup = mode === "signup"
+  const hasSocial = providers.google || providers.apple
+
+  const focusLegalTerms = useCallback(() => {
+    const el = document.getElementById("legal-terms")
+    el?.scrollIntoView({ behavior: "smooth", block: "center" })
+    if (el instanceof HTMLElement) el.focus()
+  }, [])
+
+  const legalTermsRow = (highlightWhenUnchecked: boolean) => (
+    <div
+      className={cn(
+        "flex items-start gap-3 min-h-11 rounded-md transition-colors",
+        highlightWhenUnchecked && !agreedToLegal
+          ? "border border-primary/50 bg-primary/10 ring-1 ring-primary/25 p-3"
+          : highlightWhenUnchecked
+            ? "border border-border/40 p-3"
+            : "p-0",
+      )}
+    >
+      <Checkbox
+        id="legal-terms"
+        checked={agreedToLegal}
+        onCheckedChange={(v) => setAgreedToLegal(v === true)}
+        className="mt-1"
+      />
+      <label htmlFor="legal-terms" className="text-sm text-muted-foreground leading-snug cursor-pointer">
+        I agree to the{" "}
+        <Link href="/terms" className="text-primary underline">
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="text-primary underline">
+          Privacy Policy
+        </Link>
+        .
+      </label>
+    </div>
+  )
 
   const retryClaim = async () => {
     setIsSubmitting(true)
@@ -148,13 +187,15 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
             </p>
           </div>
 
-          {(providers.google || providers.apple) && (
+          {hasSocial && (
             <>
+              {isSignup && <div className="mb-3">{legalTermsRow(true)}</div>}
               <SocialSignInButtons
                 providers={providers}
                 returnPath={returnPath}
                 recordLegalOnSuccess={isSignup}
                 legalAccepted={agreedToLegal}
+                onRequireLegal={isSignup ? focusLegalTerms : undefined}
               />
               <p className="relative text-center text-xs text-muted-foreground my-4">
                 <span className="bg-[oklch(0.11_0.012_55)] px-2 relative z-10">or continue with email</span>
@@ -173,7 +214,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Thalia the Bold"
                   autoComplete="name"
-                  className="h-11 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                  className="h-11 text-base bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
                 />
               </div>
             )}
@@ -187,7 +228,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isSignup ? "you@example.com" : "you@example.com"}
                 autoComplete={isSignup ? "email" : "username"}
-                className="h-11 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                className="h-11 text-base bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
               />
             </div>
             <div className="space-y-1.5">
@@ -202,7 +243,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isSignup ? "At least 8 characters" : "Your password"}
                   autoComplete={isSignup ? "new-password" : "current-password"}
-                  className="h-11 pr-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                  className="h-11 text-base pr-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
                 />
                 <button
                   type="button"
@@ -215,27 +256,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               </div>
             </div>
 
-            {isSignup && (
-              <div className="flex items-start gap-3 min-h-11">
-                <Checkbox
-                  id="legal-terms"
-                  checked={agreedToLegal}
-                  onCheckedChange={(v) => setAgreedToLegal(v === true)}
-                  className="mt-1"
-                />
-                <label htmlFor="legal-terms" className="text-sm text-muted-foreground leading-snug cursor-pointer">
-                  I agree to the{" "}
-                  <Link href="/terms" className="text-primary underline">
-                    Terms of Service
-                  </Link>{" "}
-                  and{" "}
-                  <Link href="/privacy" className="text-primary underline">
-                    Privacy Policy
-                  </Link>
-                  .
-                </label>
-              </div>
-            )}
+            {isSignup && !hasSocial && legalTermsRow(false)}
 
             {error && (
               <p role="alert" className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2 animate-shake">
