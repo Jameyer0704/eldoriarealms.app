@@ -56,5 +56,6 @@ describe("release 2 and 3 caps", () => {
       expect(formatPlaceForPrompt(place).length).toBeLessThanOrEqual(500)
     }
     expect(resolvePlace(undefined).id).toBe("rivervale.lantern-bridge")
+    expect(Math.ceil(prompt.length / 4)).toBeLessThanOrEqual(8350)
   })
 })

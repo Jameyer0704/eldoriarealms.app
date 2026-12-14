@@ -31,7 +31,9 @@ export function WorldMap({
   travelDisabled,
 }: WorldMapProps) {
   const [selectedLocation, setSelectedLocation] = useState<(typeof WORLD_LOCATIONS)[0] | null>(null)
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
   const [mapView, setMapView] = useState<"map" | "list">("map")
+  const selectedPlace = PLACES.find((place) => place.id === selectedPlaceId) ?? null
 
   const getLocationIcon = (type: string) => {
     switch (type) {
@@ -220,13 +222,16 @@ export function WorldMap({
                     type="button"
                     onClick={() => {
                       setSelectedLocation(null)
-                      onLocationSelect?.(place.name)
+                      setSelectedPlaceId(place.id)
                     }}
+                    aria-pressed={selectedPlaceId === place.id}
                     className={cn(
                       "w-full min-h-11 rounded-lg border text-left px-3 py-2 transition-all",
                       isCurrent
                         ? "border-emerald-500/60 bg-emerald-500/10"
-                        : "border-stone-700 bg-stone-800/50 hover:border-stone-600",
+                        : selectedPlaceId === place.id
+                          ? "border-amber-500 bg-amber-500/10"
+                          : "border-stone-700 bg-stone-800/50 hover:border-stone-600",
                     )}
                   >
                     <span className="font-medium text-stone-200 text-base block">{place.name}</span>
@@ -240,7 +245,10 @@ export function WorldMap({
                 return (
                   <button
                     key={location.id}
-                    onClick={() => setSelectedLocation(location)}
+                    onClick={() => {
+                      setSelectedPlaceId(null)
+                      setSelectedLocation(location)
+                    }}
                     className={`w-full p-3 rounded-lg border text-left transition-all
                       ${
                         selectedLocation?.id === location.id
@@ -266,6 +274,23 @@ export function WorldMap({
             </div>
           </ScrollArea>
         )}
+
+        {selectedPlace && !selectedLocation ? (
+          <div className="p-3 rounded-lg border border-stone-700 bg-stone-800/50">
+            <p className="font-semibold text-stone-200 text-base break-words">{selectedPlace.name}</p>
+            <p className="text-stone-400 mt-1 break-words">{selectedPlace.mood}</p>
+            {onLocationSelect && currentLocation?.toLowerCase() !== selectedPlace.name.toLowerCase() ? (
+              <button
+                type="button"
+                disabled={travelDisabled}
+                onClick={() => onLocationSelect(selectedPlace.name)}
+                className="mt-3 min-h-11 w-full rounded-lg bg-amber-600 px-3 text-base text-white disabled:opacity-50"
+              >
+                Travel to {selectedPlace.name}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Location Details */}
         {selectedLocation && (

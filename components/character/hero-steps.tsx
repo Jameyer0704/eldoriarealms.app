@@ -119,23 +119,34 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   submitting,
   onAdvanced,
   onBegin,
+  initialStep = 1,
+  initialName = "",
+  startRandomized = false,
 }: {
   archetypes: readonly T[]
   submitting: boolean
   onAdvanced: () => void
   onBegin: (archetype: T, name: string, meta: CharacterMeta) => void
   portraitSlot?: React.ReactNode
+  initialStep?: number
+  initialName?: string
+  startRandomized?: boolean
 }) {
-  const firstId = archetypes[0]?.id ?? "enchantress"
-  const [step, setStep] = useState(1)
+  const seeded = startRandomized ? randomHeroSelection(() => 0.42) : null
+  const firstId = seeded?.presetId ?? archetypes[0]?.id ?? "enchantress"
+  const opening = seeded?.selection ?? selectionForPreset(firstId)
+  const openingLook = seeded ? randomAppearance(() => 0.42) : presetAppearance(firstId)
+  const openingLegacy = presetLegacyLook(firstId)
+  const [step, setStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
   const [archetypeId, setArchetypeId] = useState(firstId)
-  const [selection, setSelection] = useState<HeroSelection>(() => selectionForPreset(firstId))
-  const [appearance, setAppearance] = useState<CharacterAppearance>(() => presetAppearance(firstId))
+  const [selection, setSelection] = useState<HeroSelection>(opening)
+  const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
+  const [appearance, setAppearance] = useState<CharacterAppearance>(openingLook)
   const [gender, setGender] = useState<CharacterGender>("woman")
   const [pronouns, setPronouns] = useState("she/her")
   const [pronounsTouched, setPronounsTouched] = useState(false)
-  const [name, setName] = useState("")
-  const [legacy] = useState(() => presetLegacyLook(firstId))
+  const [name, setName] = useState(initialName)
+  const [legacy] = useState(openingLegacy)
   const [hair, setHair] = useState(legacy.hair)
   const [eyes, setEyes] = useState(legacy.eyes)
   const [skinTone, setSkinTone] = useState(legacy.skinTone)
@@ -149,20 +160,19 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
     [archetypes, archetypeId],
   )
 
-  const applyPreset = useCallback(
-    (id: string) => {
-      setArchetypeId(id)
-      setSelection(selectionForPreset(id))
-      const look = presetAppearance(id)
-      setAppearance(look)
-      const leg = presetLegacyLook(id)
-      setHair(leg.hair)
-      setEyes(leg.eyes)
-      setSkinTone(leg.skinTone)
-      setPalette(leg.palette)
-    },
-    [],
-  )
+  const applyPreset = useCallback((id: string) => {
+    const next = selectionForPreset(id)
+    setArchetypeId(id)
+    setSelection(next)
+    setTraits([...next.traitIds])
+    const look = presetAppearance(id)
+    setAppearance(look)
+    const leg = presetLegacyLook(id)
+    setHair(leg.hair)
+    setEyes(leg.eyes)
+    setSkinTone(leg.skinTone)
+    setPalette(leg.palette)
+  }, [])
 
   const draftMeta = useCallback((): CharacterMeta => {
     return {
@@ -205,21 +215,20 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
     const result = randomHeroSelection()
     applyPreset(result.presetId)
     setSelection(result.selection)
+    setTraits([...result.selection.traitIds])
     setAppearance(randomAppearance())
   }
 
   const toggleTrait = (id: (typeof TRAITS)[number]["id"]) => {
-    setSelection((prev) => {
-      const current = [...prev.traitIds]
-      if (current.includes(id)) {
-        const next = current.filter((t) => t !== id)
-        if (next.length < 2) return prev
-        return { ...prev, traitIds: [next[0]!, next[1]!] as HeroSelection["traitIds"] }
+    setTraits((current) => {
+      let next: (typeof TRAITS)[number]["id"][]
+      if (current.includes(id)) next = current.filter((trait) => trait !== id)
+      else if (current.length >= 2) next = [current[1]!, id]
+      else next = [...current, id]
+      if (next.length === 2 && next[0] !== next[1]) {
+        setSelection((prev) => ({ ...prev, traitIds: [next[0]!, next[1]!] }))
       }
-      if (current.length < 2) {
-        return { ...prev, traitIds: [...current, id] as HeroSelection["traitIds"] }
-      }
-      return { ...prev, traitIds: [current[1]!, id] as HeroSelection["traitIds"] }
+      return next
     })
   }
 
@@ -639,10 +648,10 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   <button
                     key={row.id}
                     type="button"
-                    aria-pressed={selection.traitIds.includes(row.id)}
+                    aria-pressed={traits.includes(row.id)}
                     className={cn(
                       "min-h-11 w-full rounded-2xl border px-3 py-2 text-left text-base mb-2",
-                      selection.traitIds.includes(row.id) ? "border-primary bg-primary/10" : "border-border",
+                      traits.includes(row.id) ? "border-primary bg-primary/10" : "border-border",
                     )}
                     onClick={() => toggleTrait(row.id)}
                   >
@@ -656,16 +665,18 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               <button
                 type="button"
                 className="min-h-11 text-base text-muted-foreground"
-                onClick={() =>
+                onClick={() => {
+                  const nextTraits = pickTwoTraits()
+                  setTraits([...nextTraits])
                   setSelection((s) => ({
                     ...s,
                     voiceId: pickOne(VOICES).id,
-                    traitIds: pickTwoTraits(),
+                    traitIds: nextTraits,
                     fearId: pickOne(FEARS).id,
                     desireId: pickOne(DESIRES).id,
                     backstoryId: pickOne(BACKSTORIES).id,
                   }))
-                }
+                }}
               >
                 Shuffle this step
               </button>
@@ -717,14 +728,16 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               <button
                 type="button"
                 className="min-h-11 text-base text-muted-foreground"
-                onClick={() =>
+                onClick={() => {
+                  const loves = ["anyone", "women", "men"] as const
+                  setLove(loves[Math.floor(Math.random() * loves.length)]!)
                   setSelection((s) => ({
                     ...s,
                     kitId: pickOne(KITS).id,
                     dynamicId: pickOne(DYNAMICS).id,
                     paceId: pickOne(PACE_OPTIONS).id,
                   }))
-                }
+                }}
               >
                 Shuffle this step
               </button>
@@ -753,7 +766,12 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
             <span className="min-h-11 w-12" />
           )}
           <PrimaryAction
-            disabled={submitting || (step === 2 && nameBlocked) || (step === 6 && submitting)}
+            disabled={
+              submitting ||
+              (step === 2 && nameBlocked) ||
+              (step === 4 && traits.length !== 2) ||
+              (step === 6 && submitting)
+            }
             onClick={() => {
               if (step < 6) setStep(step + 1)
               else begin()

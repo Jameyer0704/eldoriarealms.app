@@ -20,5 +20,8 @@ describe("hero steps", () => {
     const creator = read("components/character-creator.tsx")
     expect(creator).toMatch(/<HeroSteps/)
     expect(creator).toMatch(/hero: selectionForPreset/)
+    const preview = read("app/dev/hero-preview/page.tsx")
+    expect(preview).toMatch(/NODE_ENV === "production"/)
+    expect(preview).toMatch(/notFound\(\)/)
   })
 })
