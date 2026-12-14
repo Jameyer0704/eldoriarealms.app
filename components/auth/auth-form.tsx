@@ -133,6 +133,10 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         }
         return
       }
+      if (typeof window !== "undefined") {
+        window.sessionStorage.removeItem(SIGNUP_AGE_BLOCKED_SESSION_KEY)
+      }
+      setAgeBlocked(false)
       setSignupStep("account")
     } finally {
       setIsSubmitting(false)
