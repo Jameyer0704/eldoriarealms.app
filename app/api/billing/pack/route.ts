@@ -100,14 +100,21 @@ export async function POST(req: Request) {
   }
 
   try {
-    await logCheckoutConsent({
-      userId: session.user.id,
-      offerKey: "turn_pack",
-      priceLabel: priceId,
-      ctx: consent.ctx,
-    })
-
-    const checkout = await createStripeCheckoutSession(stripe, params)
+    const checkout = await createStripeCheckoutSession(stripe, params, req)
+    try {
+      await logCheckoutConsent({
+        req,
+        userId: session.user.id,
+        offerKey: "turn_pack",
+        priceLabel: priceId,
+        ctx: consent.ctx,
+        stripeSessionId: checkout.id,
+      })
+    } catch (logErr) {
+      logger.error("checkout_consent_log_failed", {
+        err: logErr instanceof Error ? logErr.message : String(logErr),
+      })
+    }
     if (!checkout.url) {
       return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
     }

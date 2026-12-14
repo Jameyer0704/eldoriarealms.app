@@ -66,14 +66,9 @@ export async function POST(req: Request) {
       const priceId = turnPackPriceId()
       if (!priceId) return NextResponse.json({ error: "Turn pack unavailable" }, { status: 503 })
 
-      await logCheckoutConsent({
-        userId: session.user.id,
-        offerKey: "turn_pack",
-        priceLabel: priceId,
-        ctx: consent.ctx,
-      })
-
-      const checkout = await createStripeCheckoutSession(stripe, {
+      const checkout = await createStripeCheckoutSession(
+        stripe,
+        {
         mode: "payment",
         ui_mode: "embedded",
         redirect_on_completion: "if_required",
@@ -88,7 +83,23 @@ export async function POST(req: Request) {
         ...(row?.stripeCustomerId
           ? { customer: row.stripeCustomerId }
           : { customer_email: row?.email ?? session.user.email, customer_creation: "always" }),
-      })
+        },
+        req,
+      )
+      try {
+        await logCheckoutConsent({
+          req,
+          userId: session.user.id,
+          offerKey: "turn_pack",
+          priceLabel: priceId,
+          ctx: consent.ctx,
+          stripeSessionId: checkout.id,
+        })
+      } catch (err) {
+        logger.error("checkout_consent_log_failed", {
+          err: err instanceof Error ? err.message : String(err),
+        })
+      }
       if (!checkout.client_secret) {
         return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
       }
@@ -105,14 +116,9 @@ export async function POST(req: Request) {
     }
     const planName = checkoutPlanId(body.tierId, body.interval)
 
-    await logCheckoutConsent({
-      userId: session.user.id,
-      offerKey: planName,
-      priceLabel: priceId,
-      ctx: consent.ctx,
-    })
-
-    const checkout = await createStripeCheckoutSession(stripe, {
+    const checkout = await createStripeCheckoutSession(
+      stripe,
+      {
       mode: "subscription",
       ui_mode: "embedded",
       redirect_on_completion: "if_required",
@@ -126,7 +132,23 @@ export async function POST(req: Request) {
       ...(row?.stripeCustomerId
         ? { customer: row.stripeCustomerId }
         : { customer_email: row?.email ?? session.user.email }),
-    })
+      },
+      req,
+    )
+    try {
+      await logCheckoutConsent({
+        req,
+        userId: session.user.id,
+        offerKey: planName,
+        priceLabel: priceId,
+        ctx: consent.ctx,
+        stripeSessionId: checkout.id,
+      })
+    } catch (err) {
+      logger.error("checkout_consent_log_failed", {
+        err: err instanceof Error ? err.message : String(err),
+      })
+    }
     if (!checkout.client_secret) {
       return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
     }

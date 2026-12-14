@@ -8,7 +8,7 @@ import { getStripeClient } from "@/lib/billing/stripe-client"
 import type Stripe from "stripe"
 import * as schema from "@/lib/db/schema"
 import { subscriptionPriceBindings } from "@/lib/billing/stripe-price-catalog"
-import { stripeConsentCollectionParams } from "@/lib/billing/checkout-consent"
+import { resolveAppBaseUrl, stripeCheckoutConsentExtras } from "@/lib/billing/checkout-consent"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { handleBillingEvent } from "@/lib/billing/processor"
 import { headers } from "next/headers"
@@ -170,9 +170,13 @@ export const auth = betterAuth({
               // Only plans with a Price id for THIS key. A missing id used to
               // fall back to a live-mode price, which test mode rejects.
               plans: subscriptionPriceBindings(),
-              getCheckoutSessionParams: () => ({
-                params: stripeConsentCollectionParams(),
-              }),
+              getCheckoutSessionParams: (_data, req) => {
+                const base =
+                  req != null
+                    ? resolveAppBaseUrl(req)
+                    : (process.env.BETTER_AUTH_URL?.replace(/\/$/, "") ?? "https://eldoria.app")
+                return { params: stripeCheckoutConsentExtras(base) }
+              },
             },
             // Subscription create/update/cancel are synced by the plugin.
             // Throwing here lets Stripe retry when our side (packs, dunning)

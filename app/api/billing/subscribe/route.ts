@@ -21,6 +21,14 @@ type Body = {
   termsVersion?: string
 }
 
+function stripeSessionIdFromUpgradeResult(result: unknown): string | null {
+  if (!result || typeof result !== "object") return null
+  if ("id" in result && typeof (result as { id: unknown }).id === "string") {
+    return (result as { id: string }).id
+  }
+  return null
+}
+
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
@@ -55,19 +63,6 @@ export async function POST(req: Request) {
     : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/pricing`
 
   const priceId = stripePriceIdForCheckoutPlan(plan)
-  try {
-    await logCheckoutConsent({
-      userId: session.user.id,
-      offerKey: plan,
-      priceLabel: priceId || plan,
-      ctx: consent.ctx,
-    })
-  } catch (err) {
-    logger.error("checkout_consent_log_failed", {
-      err: err instanceof Error ? err.message : String(err),
-    })
-    return NextResponse.json({ error: "Could not record consent" }, { status: 503 })
-  }
 
   try {
     const result = await auth.api.upgradeSubscription({
@@ -79,6 +74,23 @@ export async function POST(req: Request) {
       },
       headers: req.headers,
     })
+
+    const stripeSessionId = stripeSessionIdFromUpgradeResult(result)
+    try {
+      await logCheckoutConsent({
+        req,
+        userId: session.user.id,
+        offerKey: plan,
+        priceLabel: priceId || plan,
+        ctx: consent.ctx,
+        stripeSessionId,
+      })
+    } catch (logErr) {
+      logger.error("checkout_consent_log_failed", {
+        err: logErr instanceof Error ? logErr.message : String(logErr),
+      })
+    }
+
     if (result && typeof result === "object" && "url" in result && typeof result.url === "string") {
       return NextResponse.json({ url: result.url })
     }

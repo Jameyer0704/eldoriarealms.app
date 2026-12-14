@@ -1,10 +1,11 @@
 import "server-only"
 import type Stripe from "stripe"
-import { randomUUID } from "node:crypto"
+import { createHash, randomUUID } from "node:crypto"
 import { db } from "@/lib/db/index"
 import { checkoutConsentLog } from "@/lib/db/schema"
 import { CHECKOUT_TERMS_VERSION } from "@/lib/legal/checkout-terms"
 import { countryFromRequest, requiresWithdrawalWaiver } from "@/lib/geo/vercel-country"
+import { clientIp } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
 
 export type CheckoutConsentInput = {
@@ -15,6 +16,47 @@ export type CheckoutConsentInput = {
 export type CheckoutConsentContext = {
   country: string | null
   withdrawalWaiver: boolean
+}
+
+function consentIpSalt(): string {
+  const salt = process.env.CONSENT_IP_SALT?.trim() || process.env.BETTER_AUTH_SECRET?.trim()
+  if (!salt) {
+    throw new Error("CONSENT_IP_SALT or BETTER_AUTH_SECRET must be set to hash checkout consent IPs")
+  }
+  return salt
+}
+
+export function hashConsentIp(req: Request): string {
+  const ip = clientIp(req)
+  return createHash("sha256").update(`${ip}:${consentIpSalt()}`, "utf8").digest("hex")
+}
+
+export function resolveAppBaseUrl(req: Request): string {
+  const fromEnv = process.env.BETTER_AUTH_URL?.trim()
+  if (fromEnv) return fromEnv.replace(/\/$/, "")
+  return new URL(req.url).origin.replace(/\/$/, "")
+}
+
+export function stripeCheckoutConsentExtras(
+  baseUrl: string,
+): Pick<Stripe.Checkout.SessionCreateParams, "consent_collection" | "custom_text"> {
+  const termsUrl = `${baseUrl.replace(/\/$/, "")}/terms`
+  return {
+    consent_collection: { terms_of_service: "required" },
+    custom_text: {
+      terms_of_service_acceptance: {
+        message: `I agree to the [Eldoria Terms of Service](${termsUrl}). All sales are final.`,
+      },
+    },
+  }
+}
+
+export function stripeConsentCollectionParams(): Pick<
+  Stripe.Checkout.SessionCreateParams,
+  "consent_collection" | "custom_text"
+> {
+  const fallback = process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app"
+  return stripeCheckoutConsentExtras(fallback)
 }
 
 export function validateCheckoutConsent(
@@ -37,13 +79,6 @@ export function validateCheckoutConsent(
   }
 }
 
-export function stripeConsentCollectionParams(): Pick<
-  Stripe.Checkout.SessionCreateParams,
-  "consent_collection"
-> {
-  return { consent_collection: { terms_of_service: "required" } }
-}
-
 function isMissingStripeTermsUrlError(err: unknown): boolean {
   if (!(err instanceof Error)) return false
   const msg = err.message.toLowerCase()
@@ -58,10 +93,12 @@ function isMissingStripeTermsUrlError(err: unknown): boolean {
 export async function createStripeCheckoutSession(
   stripe: Stripe,
   params: Stripe.Checkout.SessionCreateParams,
+  req: Request,
 ): Promise<Stripe.Checkout.Session> {
+  const extras = stripeCheckoutConsentExtras(resolveAppBaseUrl(req))
   const withConsent: Stripe.Checkout.SessionCreateParams = {
     ...params,
-    ...stripeConsentCollectionParams(),
+    ...extras,
   }
   try {
     return await stripe.checkout.sessions.create(withConsent)
@@ -75,10 +112,12 @@ export async function createStripeCheckoutSession(
 }
 
 export async function logCheckoutConsent(args: {
-  userId: string
+  req: Request
+  userId: string | null
   offerKey: string
   priceLabel: string
   ctx: CheckoutConsentContext
+  stripeSessionId?: string | null
 }): Promise<void> {
   await db.insert(checkoutConsentLog).values({
     id: randomUUID(),
@@ -88,6 +127,8 @@ export async function logCheckoutConsent(args: {
     priceLabel: args.priceLabel,
     countryCode: args.ctx.country,
     withdrawalWaiver: args.ctx.withdrawalWaiver,
-    consentedAt: new Date(),
+    stripeSessionId: args.stripeSessionId ?? null,
+    ipHash: hashConsentIp(args.req),
+    acceptedAt: new Date(),
   })
 }

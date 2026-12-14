@@ -18,6 +18,12 @@ export default function TermsPage() {
         Welcome to Eldoria (&ldquo;the Service&rdquo;), an AI-powered tabletop role-playing experience. By creating an
         account, signing up, or playing as a guest, you agree to these Terms.
       </p>
+      <p className="text-xs text-muted-foreground">
+        Placeholder operator line — master Terms text from counsel will replace this block.
+      </p>
+      <p>
+        Eldoria is operated by Jaden Meyer, a sole proprietor doing business as ValidatedHire.
+      </p>
 
       <h2>1. Eligibility</h2>
       <p>
