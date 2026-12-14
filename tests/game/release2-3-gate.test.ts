@@ -58,4 +58,64 @@ describe("release 2 and 3 caps", () => {
     expect(resolvePlace(undefined).id).toBe("rivervale.lantern-bridge")
     expect(Math.ceil(prompt.length / 4)).toBeLessThanOrEqual(8350)
   })
+
+  it("keeps narration input within 8670 tokens when library memory is cited", () => {
+    const look = presetLegacyLook("enchantress")
+    const card = formatPromptHeroCard("Maris", {
+      gender: "woman",
+      pronouns: "she/her",
+      hair: look.hair,
+      eyes: look.eyes,
+      style: look.style,
+      archetypeTitle: "The Enchantress",
+      loveInterest: "anyone",
+      appearance: presetAppearance("enchantress"),
+      hero: selectionForPreset("enchantress"),
+    })
+    const memory = createEmptyStoryMemory({
+      pronouns: "she/her",
+      loveInterest: "anyone",
+      lookVibe: card,
+      pacingNote: "Slow-burn tension",
+    })
+    memory.heldItemIds = ["lantern_bullseye", "potion_of_healing", "healers_kit"]
+    memory.knownPowerIds = ["rivervale_bridge_light", "rivervale_ferry_silence"]
+    memory.activeQuestId = "rivervale_lantern_debt"
+    memory.npcs = [
+      ...memory.npcs,
+      {
+        id: "kael_rivervale",
+        name: "Kael Thorn",
+        role: "Scout",
+        voice: "dry",
+        want: "truth",
+        secret: "hidden",
+        gender: "man",
+        romanceable: true,
+        affection: 2,
+        disposition: "wary",
+        lastSeen: "bridge",
+      },
+    ]
+    memory.scene.present = ["Kael Thorn"]
+    const prompt = buildDmSystemPrompt({
+      mature: false,
+      loveInterest: "anyone",
+      memory,
+      storySummary: "",
+      partyInfo: "- Maris",
+      sessionName: "The Sunken Court",
+      location: "The Wolf Yard",
+      identityLine: "Maris (she/her, woman) The Enchantress",
+      mechanics: {
+        skillBlock: "  Persuasion: +4",
+        classFeatures: "  - Spellcasting",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(Math.ceil(prompt.length / 4)).toBeLessThanOrEqual(8670)
+  })
 })

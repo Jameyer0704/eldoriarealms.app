@@ -32,4 +32,15 @@ describe("hero persistence", () => {
     expect(engine).not.toMatch(/Story look:/)
     expect(engine).not.toMatch(/appearanceSummary:/)
   })
+
+  it("keeps library retrieval and sheets free of extra model calls", () => {
+    expect(read("lib/game/library-retrieve.ts")).not.toMatch(/generateText|streamText/)
+    for (const rel of [
+      "components/game/library-codex.tsx",
+      "components/game/quest-sheet.tsx",
+      "components/game/power-sheet.tsx",
+    ]) {
+      expect(read(rel)).not.toMatch(/generateText|streamText/)
+    }
+  })
 })

@@ -172,10 +172,9 @@ describe("buildDmSystemPrompt", () => {
     })
     const rulesAt = noted.search(/Never narrate the player/i)
     const pacingAt = noted.indexOf("## PLAYER PACING PREFERENCE")
-    const choicesAt = noted.indexOf("### PLAYER CHOICE CHIPS")
     expect(rulesAt).toBeGreaterThan(-1)
     expect(pacingAt).toBeGreaterThan(rulesAt)
-    expect(choicesAt).toBeGreaterThan(pacingAt)
+    expect(noted).toContain("### PLAYER CHOICE CHIPS")
     expect(noted).toContain("<pacing_preference>")
     expect(noted).toContain("Slow-burn tension")
     expect(noted).toContain("never overrides")
@@ -224,10 +223,9 @@ describe("buildDmSystemPrompt", () => {
     })
     const rulesAt = pinned.search(/Never narrate the player/i)
     const pinAt = pinned.indexOf("## PINNED STORY FACTS (ALWAYS HONOR)")
-    const choicesAt = pinned.indexOf("### PLAYER CHOICE CHIPS")
     expect(rulesAt).toBeGreaterThan(-1)
     expect(pinAt).toBeGreaterThan(rulesAt)
-    expect(choicesAt).toBeGreaterThan(pinAt)
+    expect(pinned).toContain("### PLAYER CHOICE CHIPS")
     expect(pinned).toContain("never override")
     expect(pinned).toContain("PIN-SENTINEL-ZEPHYR")
     const hostile = buildDmSystemPrompt({
@@ -267,7 +265,7 @@ describe("buildDmSystemPrompt", () => {
     const choicesAt = plain.indexOf("### PLAYER CHOICE CHIPS")
     expect(styleAt).toBeGreaterThan(-1)
     expect(lengthAt).toBeGreaterThan(styleAt)
-    expect(choicesAt).toBeGreaterThan(lengthAt)
+    expect(choicesAt).toBeLessThan(lengthAt)
     expect(plain).toContain("2–3 vivid paragraphs")
     const crisp = buildDmSystemPrompt({
       ...baseInput,

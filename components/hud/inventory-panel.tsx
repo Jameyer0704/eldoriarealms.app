@@ -13,6 +13,8 @@ interface InventoryPanelProps {
   items: InventoryItem[]
   gold?: number
   className?: string
+  /** Item row ids that should play the arrive motion once */
+  arriveItemIds?: readonly string[]
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
   onDropItem?: (itemId: string) => void
@@ -44,10 +46,12 @@ export function InventoryPanel({
   items,
   gold = 0,
   className,
+  arriveItemIds,
   onToggleEquip,
   onUseItem,
   onDropItem,
 }: InventoryPanelProps) {
+  const arriveSet = new Set(arriveItemIds ?? [])
   const equippedItems = items.filter(item => item.is_equipped)
   const unequippedItems = items.filter(item => !item.is_equipped)
 
@@ -88,6 +92,7 @@ export function InventoryPanel({
                       <InventoryItemRow
                         key={item.id}
                         item={item}
+                        arrive={arriveSet.has(item.id)}
                         onToggleEquip={onToggleEquip}
                         onUseItem={onUseItem}
                         onDropItem={onDropItem}
@@ -108,6 +113,7 @@ export function InventoryPanel({
                       <InventoryItemRow
                         key={item.id}
                         item={item}
+                        arrive={arriveSet.has(item.id)}
                         onToggleEquip={onToggleEquip}
                         onUseItem={onUseItem}
                         onDropItem={onDropItem}
@@ -126,11 +132,13 @@ export function InventoryPanel({
 
 function InventoryItemRow({
   item,
+  arrive = false,
   onToggleEquip,
   onUseItem,
   onDropItem,
 }: {
   item: InventoryItem
+  arrive?: boolean
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
   onDropItem?: (itemId: string) => void
@@ -151,24 +159,28 @@ function InventoryItemRow({
 
   return (
     <div className={cn(
-      "rounded-md text-xs transition-colors",
+      "rounded-md text-xs min-h-11",
       "bg-muted/30 hover:bg-muted/50",
+      arrive && "library-arrive",
       item.is_equipped && "border border-primary/30 bg-primary/5",
     item.rarity === "legendary" && "motion-rarity-legendary",
     item.rarity === "epic" && "motion-rarity-epic",
     item.rarity === "rare" && "motion-rarity-rare",
     )}>
       {/* Main row */}
-      <div className="flex items-center justify-between p-2">
+      <div className="flex items-center justify-between p-2 min-h-11">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Icon className={cn("w-3.5 h-3.5 shrink-0", iconColor)} />
           <div className="min-w-0 flex-1">
-            <div className="font-medium text-foreground truncate">
+            <div className="text-base font-medium text-foreground break-words">
               {item.item_name}
               {item.is_equipped && (
                 <span className="ml-1.5 text-[10px] text-primary">(E)</span>
               )}
             </div>
+            {item.description ? (
+              <p className="text-sm text-muted-foreground break-words">{item.description}</p>
+            ) : null}
           </div>
         </div>
 

@@ -211,6 +211,14 @@ export function resolveNarrationRoute(mature: boolean, opts?: { preferFast?: boo
   }
 }
 
+/** Memory update — Llama on OpenRouter when configured, else utility route. */
+export function resolveMemoryRoute(): NarrationRoute {
+  if (hasOpenRouter()) {
+    return openRouterRoute(DEFAULT_SUMMARY_FALLBACK_MODEL)
+  }
+  return resolveUtilityRoute()
+}
+
 /** Story summaries. Cheap OpenRouter model when xAI is being skipped. */
 export function resolveUtilityRoute(): NarrationRoute {
   if (shouldSkipXai()) {

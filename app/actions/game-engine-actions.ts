@@ -80,6 +80,8 @@ import {
   isStoryInitLockMessage,
 } from "@/lib/game/story-init-lock"
 import { logDmTtft } from "@/lib/ai/ttft"
+import { cachedTokensFromUsage } from "@/lib/ai/usage-cache"
+import { grantLibraryItem } from "@/app/actions/inventory-actions"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
   applyStarterScenario,
@@ -457,6 +459,7 @@ interface DMCallResult {
   provider: "xai" | "openrouter"
   promptTokens?: number
   completionTokens?: number
+  cachedTokens?: number
 }
 
 async function callDungeonMasterAI(
@@ -695,6 +698,7 @@ async function callDungeonMasterAI(
         provider: route.provider,
         promptTokens: usage?.inputTokens,
         completionTokens: usage?.outputTokens,
+        cachedTokens: cachedTokensFromUsage(usage),
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
@@ -1738,6 +1742,7 @@ async function persistStoryMemoryAfterTurn(
       ...(heroFields.pacingNote ? { pacingNote: heroFields.pacingNote } : {}),
     })
     let base = storyMemoryFromDb(session.story_memory, fallback)
+    const heldBefore = [...(base.heldItemIds ?? [])]
     const seen = base.lastTurn?.capturedAt ?? null
     if (!base.lookVibe && heroFields.lookVibe) {
       base = { ...base, lookVibe: heroFields.lookVibe }
@@ -1791,6 +1796,17 @@ async function persistStoryMemoryAfterTurn(
           sqlOp`coalesce(${gameSessions.story_memory}->'lastTurn'->>'capturedAt', '') = ${seen ?? ""}`,
         ),
       )
+
+    const heldAfter = updated.heldItemIds ?? []
+    const beforeSet = new Set(heldBefore)
+    for (const itemId of heldAfter) {
+      if (beforeSet.has(itemId)) continue
+      try {
+        await grantLibraryItem(session_id, itemId)
+      } catch (grantErr) {
+        logger.warn("library_grant_inventory_failed", { sessionId: session_id, itemId, err: String(grantErr) })
+      }
+    }
 
     const ownerId = session.owner_user_id
     const contentMode = mature ? "mature" : "standard"

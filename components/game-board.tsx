@@ -1882,6 +1882,7 @@ export function GameBoard({
             onBookmarksChange={handleBookmarksChange}
             heroCard={heroCard}
             onSpeakCompanion={prefillCompanionPrompt}
+            onComposeAction={prefillCompanionPrompt}
             transcriptMessages={transcriptMessages}
             timelineMessages={timelineMessages}
             bookmarkedIds={bookmarkedIds}

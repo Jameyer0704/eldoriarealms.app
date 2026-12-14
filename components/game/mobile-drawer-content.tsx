@@ -10,6 +10,9 @@ import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import { CompanionCodex } from "@/components/game/companion-codex"
+import { LibraryCodex } from "@/components/game/library-codex"
+import { QuestSheet } from "@/components/game/quest-sheet"
+import { PowerSheet } from "@/components/game/power-sheet"
 import type { HeroCardData } from "@/lib/game/hero-card"
 import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
@@ -53,6 +56,7 @@ export interface MobileDrawerContentProps {
   searchRequest?: number
   onOpenGuide?: () => void
   onOpenStorybook?: () => void
+  onComposeAction?: (text: string) => void
 }
 
 /**
@@ -93,6 +97,7 @@ export function MobileDrawerContent({
   searchRequest,
   onOpenGuide,
   onOpenStorybook,
+  onComposeAction,
 }: MobileDrawerContentProps) {
   return (
     <Tabs
@@ -164,7 +169,7 @@ export function MobileDrawerContent({
             onDropItem={onDropItem}
           />
         </TabsContent>
-        <TabsContent value="party" className="m-0 p-3">
+        <TabsContent value="party" className="m-0 p-3 space-y-3 overflow-x-hidden">
           {allPlayers.length > 1 && (
             <PartyPanel
               players={allPlayers}
@@ -174,6 +179,7 @@ export function MobileDrawerContent({
               currentTurnPlayerId={currentTurnPlayerId}
             />
           )}
+          <LibraryCodex memory={storyMemory} />
         </TabsContent>
         <TabsContent value="tools" className="m-0">
           <div className="p-3 space-y-3">
@@ -222,6 +228,8 @@ export function MobileDrawerContent({
                 Guide
               </button>
             ) : null}
+            <QuestSheet memory={storyMemory} />
+            <PowerSheet memory={storyMemory} onComposeUse={onComposeAction} />
           </div>
         </TabsContent>
       </div>
