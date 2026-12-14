@@ -116,7 +116,7 @@ describe("auth switch hrefs", () => {
     )
     expect(authSwitchHref("login", "//evil.test")).toBe("/login")
     expect(guestContinueHref("/game/00000000-0000-4000-8000-000000000001?x=1")).toBe(
-      "/game/00000000-0000-4000-8000-000000000001?x=1",
+      "/signup?next=%2Fgame%2F00000000-0000-4000-8000-000000000001%3Fx%3D1",
     )
   })
 })

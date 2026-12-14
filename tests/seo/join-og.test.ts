@@ -44,7 +44,7 @@ describe("join og card", () => {
 
   it("keeps the join screen tappable and the server gate in place", () => {
     const client = read("app/join/[sessionId]/client.tsx")
-    expect(client).toMatch(/min-h-\[44px\]/)
+    expect(client).toMatch(/min-h-11/)
     expect(client).toMatch(/text-base/)
     expect(client).toMatch(/Host covers turns — free to join/)
     expect(client).toMatch(/overflow-x-hidden/)

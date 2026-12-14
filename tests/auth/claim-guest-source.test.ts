@@ -27,7 +27,7 @@ describe("claim guest games source", () => {
     const cont = read("app/auth/continue/page.tsx")
     expect(form).toMatch(/We saved your login, but the guest story is not attached yet/)
     expect(form).toMatch(/authSwitchHref/)
-    expect(form).toMatch(/guestContinueHref/)
+    expect(form).not.toMatch(/guestContinueHref/)
     expect(cont).toMatch(/We saved your login, but the guest story is not attached yet/)
     expect(cont).toMatch(/Try again/)
     expect(cont).toMatch(/Go to the lobby/)

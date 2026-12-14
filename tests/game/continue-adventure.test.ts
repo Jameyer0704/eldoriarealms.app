@@ -29,6 +29,7 @@ describe("buildContinueAdventureView", () => {
       questTitle: "Uncover the Hollow Crown",
       turnCount: 4,
       streak: 2,
+      returnLine: null,
     })
   })
 
