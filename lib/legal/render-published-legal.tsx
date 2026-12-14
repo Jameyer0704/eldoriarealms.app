@@ -3,43 +3,18 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   ELDORIA_LEGAL_EFFECTIVE,
-  ELDORIA_SITE_LABEL,
-  ELDORIA_SUPPORT_EMAIL,
   ELDORIA_TERMS_VERSION,
 } from "./eldoria-meta"
 
 const SOURCE_DIR = join(process.cwd(), "lib/legal/source")
 
-function applyLegalSubstitutions(raw: string): string {
+function preparePublishedMarkdown(raw: string): string {
   return (
     raw
-      .replace(/\[PLACEHOLDER: support email\. The addresses now in the repo pages are not ours and must be replaced\]/g, ELDORIA_SUPPORT_EMAIL)
-      .replace(/\[PLACEHOLDER: support email[^\]]*\]/g, ELDORIA_SUPPORT_EMAIL)
-      .replace(/\[PLACEHOLDER: date\]/g, ELDORIA_LEGAL_EFFECTIVE)
-      .replace(/v0-dungeons-and-dragons-game-silk\.vercel\.app \[CONFIRM: final domain\]/g, ELDORIA_SITE_LABEL)
-      .replace(/\[CONFIRM: final domain\]/g, "")
-      .replace(
-        /\[PLACEHOLDER: legal entity name[^\]]*\]/g,
-        "Jaden Meyer, a sole proprietor doing business as ValidatedHire",
-      )
-      .replace(/\[PLACEHOLDER: governing law state\]/g, "Georgia")
-      .replace(/\[PLACEHOLDER: cancel path\]/g, "/account")
-      .replace(/\[PLACEHOLDER: 5\]/g, "[PLACEHOLDER: 5]")
-      .replace(/\(10 months billed\) \[CONFIRM\]/g, "(10 months billed)")
-      .replace(
-        /If we cancel a purchase for that reason, we refund the unused part of the paid period(\. Nothing in this section limits section 6\.)?/g,
-        "We may flag purchases for review when billing details indicate a non-US location; completed purchases are not automatically refunded solely for that reason.",
-      )
-      .replace(
-        /\*\*Payment disputes \(chargebacks\)\.\*\*[\s\S]*?(?=\n\*\*Checkout agreement\*\*|\n## |\n\*\*Account sign-up\*\*|$)/m,
-        `**Payment disputes (chargebacks).** Please contact us first at ${ELDORIA_SUPPORT_EMAIL}. Asking your bank to review a charge is your right. We will not suspend your account or penalize you for filing a dispute.\n\n`,
-      )
-      // Remove draft banner lines and publisher notes
       .split("\n")
       .filter(
         (line) =>
           !line.startsWith("> **Draft, not reviewed") &&
-          !line.startsWith("> **Placeholder operator") &&
           !line.includes("Publisher notes (delete before publishing)") &&
           !line.startsWith("**Implementation note") &&
           line !== "---" &&
@@ -76,7 +51,7 @@ function inlineFormat(text: string): React.ReactNode[] {
 }
 
 export function renderPublishedLegalMarkdown(filename: "terms-eldoria.md" | "refund-eldoria.md") {
-  const raw = applyLegalSubstitutions(readFileSync(join(SOURCE_DIR, filename), "utf8"))
+  const raw = preparePublishedMarkdown(readFileSync(join(SOURCE_DIR, filename), "utf8"))
   const lines = raw.split("\n")
   const nodes: React.ReactNode[] = []
   let i = 0
@@ -97,14 +72,16 @@ export function renderPublishedLegalMarkdown(filename: "terms-eldoria.md" | "ref
       continue
     }
     if (line.startsWith("## ")) {
-      nodes.push(
-        <h2 key={key++}>{line.slice(3)}</h2>,
-      )
+      nodes.push(<h2 key={key++}>{line.slice(3)}</h2>)
       i += 1
       continue
     }
     if (line.startsWith("### ")) {
-      nodes.push(<h3 key={key++} className="font-display text-sm text-foreground mt-4">{line.slice(4)}</h3>)
+      nodes.push(
+        <h3 key={key++} className="font-display text-sm text-foreground mt-4">
+          {line.slice(4)}
+        </h3>,
+      )
       i += 1
       continue
     }
@@ -126,4 +103,10 @@ export function renderPublishedLegalMarkdown(filename: "terms-eldoria.md" | "ref
     i += 1
   }
   return nodes
+}
+
+export function publishedLegalMarkdownPlaintext(
+  filename: "terms-eldoria.md" | "refund-eldoria.md",
+): string {
+  return preparePublishedMarkdown(readFileSync(join(SOURCE_DIR, filename), "utf8"))
 }

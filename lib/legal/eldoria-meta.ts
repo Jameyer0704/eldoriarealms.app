@@ -1,7 +1,7 @@
 /** Published Eldoria legal identifiers (terms-eldoria.md / refund-eldoria.md). */
 export const ELDORIA_PRODUCT_NAME = "Eldoria: Living Realms"
-export const ELDORIA_TERMS_VERSION = "2026-12-14-v0.1"
-export const ELDORIA_REFUND_VERSION = "2026-12-14-v0.1"
+export const ELDORIA_TERMS_VERSION = "2026-12-14-v0.2"
+export const ELDORIA_REFUND_VERSION = "2026-12-14-v0.2"
 export const ELDORIA_LEGAL_EFFECTIVE = "December 14, 2026"
 export const ELDORIA_SUPPORT_EMAIL = "support@validatedhire.com"
 export const ELDORIA_CANCEL_PATH = "/account"

@@ -1,4 +1,7 @@
 import { ELDORIA_CANCEL_PATH, ELDORIA_PRODUCT_NAME, ELDORIA_TERMS_VERSION } from "./eldoria-meta"
+import { CHECKOUT_US_RESIDENT_CHECKBOX_TEXT } from "./eldoria-published-copy"
+
+export { CHECKOUT_US_RESIDENT_CHECKBOX_TEXT }
 
 const CANCEL_DISPLAY = `Account page (${ELDORIA_CANCEL_PATH})`
 
@@ -9,9 +12,6 @@ export function checkoutTermsCheckboxText(subscription: boolean): string {
     : ""
   return `${base}${renewal}`
 }
-
-export const CHECKOUT_US_RESIDENT_CHECKBOX_TEXT =
-  "I confirm that I am located in the United States and that my billing address and payment method are in the United States."
 
 export function stripeTermsAcceptanceMessage(subscription: boolean): string {
   return `${checkoutTermsCheckboxText(subscription)} ${CHECKOUT_US_RESIDENT_CHECKBOX_TEXT}`
