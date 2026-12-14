@@ -5,13 +5,21 @@ import { useState } from "react"
 import type { GuideDirectoryCard, GuideDirectoryFilter } from "@/lib/seo/guides-directory"
 import { filterGuideDirectory } from "@/lib/seo/guides-directory"
 import { cn } from "@/lib/utils"
+import { signupRedirect } from "@/lib/auth-return-path"
+import { QuietLink } from "@/components/ui/quiet-link"
+
+function resolvePlayHref(card: GuideDirectoryCard, signedIn: boolean): string {
+  return signedIn ? card.playHref : signupRedirect(card.playHref)
+}
 
 export function GuidesDirectoryClient({
   cards,
   filters,
+  signedIn,
 }: {
   cards: readonly GuideDirectoryCard[]
   filters: readonly GuideDirectoryFilter[]
+  signedIn: boolean
 }) {
   const [active, setActive] = useState("all")
   const visible = filterGuideDirectory(cards, active)
@@ -50,34 +58,17 @@ export function GuidesDirectoryClient({
                 >
                   Read guide
                 </Link>
-                <Link
-                  href={card.playHref}
-                  className="inline-flex min-h-11 max-w-full items-center break-words text-primary hover:underline"
-                >
-                  {card.playLabel}
-                </Link>
+                <QuietLink href={resolvePlayHref(card, signedIn)}>{card.playLabel}</QuietLink>
               </div>
             </article>
           ))
         )}
       </div>
 
-      <div className="flex min-w-0 flex-wrap gap-4 pt-2">
-        <Link
-          href="/worlds"
-          className="inline-flex min-h-11 items-center break-words text-primary hover:underline"
-        >
-          Worlds
-        </Link>
-        <Link href="/faq" className="inline-flex min-h-11 items-center break-words text-primary hover:underline">
-          FAQ
-        </Link>
-        <Link
-          href="/pricing"
-          className="inline-flex min-h-11 items-center break-words text-primary hover:underline"
-        >
-          Pricing
-        </Link>
+      <div className="flex min-w-0 flex-wrap gap-2 pt-2">
+        <QuietLink href="/worlds">Worlds</QuietLink>
+        <QuietLink href="/faq">FAQ</QuietLink>
+        <QuietLink href="/pricing">Pricing</QuietLink>
       </div>
     </div>
   )

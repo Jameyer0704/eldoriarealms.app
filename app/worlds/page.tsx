@@ -8,8 +8,9 @@ import {
 import { publicPageMetadata, siteOriginFromEnv } from "@/lib/seo/public-routes"
 import { worldDirectoryCards, worldDirectoryFilters } from "@/lib/seo/worlds-directory"
 import { WorldsDirectoryClient } from "@/app/worlds/worlds-directory-client"
+import { getAuthSession } from "@/lib/auth"
 
-export const dynamic = "force-static"
+export const dynamic = "force-dynamic"
 
 const WORLDS_DESCRIPTION = "Read an Eldoria realm chronicle or start that story in the browser."
 
@@ -19,7 +20,7 @@ export const metadata = publicPageMetadata({
   description: WORLDS_DESCRIPTION,
 })
 
-export default function WorldsPage() {
+export default async function WorldsPage() {
   const origin = siteOriginFromEnv()
   const cards = worldDirectoryCards()
   const filters = worldDirectoryFilters(cards)
@@ -32,6 +33,13 @@ export default function WorldsPage() {
     worldsItemListJsonLd({ origin, cards }),
     worldsBreadcrumbJsonLd({ origin }),
   ]
+  let signedIn = false
+  try {
+    const authSession = await getAuthSession()
+    signedIn = Boolean(authSession?.user?.id)
+  } catch {
+    signedIn = false
+  }
   return (
     <PublicShell title="Realms" kicker="Places to begin">
       {graph.map((node) => (
@@ -41,7 +49,7 @@ export default function WorldsPage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(node) }}
         />
       ))}
-      <WorldsDirectoryClient cards={cards} filters={filters} />
+      <WorldsDirectoryClient cards={cards} filters={filters} signedIn={signedIn} />
     </PublicShell>
   )
 }

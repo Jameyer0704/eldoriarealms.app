@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation"
+import { authSwitchHref } from "@/lib/auth-return-path"
 import Link from "next/link"
 import { eq, sql } from "drizzle-orm"
 import { getAuthSession } from "@/lib/auth"
@@ -21,7 +22,7 @@ export const metadata = { title: "Account — Eldoria" }
 
 export default async function AccountPage() {
   const session = await getAuthSession()
-  if (!session?.user) redirect("/login")
+  if (!session?.user) redirect(authSwitchHref("login", "/account"))
 
   const userId = session.user.id
   const [tier, quota, sub, [userRow], milestones] = await Promise.all([
@@ -65,6 +66,12 @@ export default async function AccountPage() {
     ),
     unlockedMilestones: milestones.filter((row) => row.unlocked).length,
   })
+  const continueCampaign = [...ownedRows]
+    .filter((row) => row.status !== "finished")
+    .sort((a, b) => b.updated_at.getTime() - a.updated_at.getTime())[0]
+  const talePrimaryHref = continueCampaign ? `/game/${continueCampaign.id}` : "/"
+  const talePrimaryLabel = continueCampaign ? "Continue your tale" : "Begin a tale"
+
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
   const adult = !!userRow?.dateOfBirth && isAtLeastAge(userRow.dateOfBirth, MATURE_MIN_AGE)
@@ -112,6 +119,8 @@ export default async function AccountPage() {
         <div className="divider-ornate w-32 mx-auto reveal reveal-2" />
 
         <AccountClient
+          talePrimaryHref={talePrimaryHref}
+          talePrimaryLabel={talePrimaryLabel}
           stats={adventurerStats}
           milestones={milestones}
           plan={plan ? { id: plan.id, name: plan.name, priceUsd: plan.priceUsd } : null}

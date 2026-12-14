@@ -8,8 +8,9 @@ import {
 } from "@/lib/seo/json-ld"
 import { publicPageMetadata, siteOriginFromEnv } from "@/lib/seo/public-routes"
 import { guideDirectoryCards, guideDirectoryFilters } from "@/lib/seo/guides-directory"
+import { getAuthSession } from "@/lib/auth"
 
-export const dynamic = "force-static"
+export const dynamic = "force-dynamic"
 
 const GUIDES_DESCRIPTION = "Choose a free Eldoria playstyle and start that story in the browser."
 
@@ -19,7 +20,7 @@ export const metadata = publicPageMetadata({
   description: GUIDES_DESCRIPTION,
 })
 
-export default function GuidesPage() {
+export default async function GuidesPage() {
   const origin = siteOriginFromEnv()
   const cards = guideDirectoryCards()
   const filters = guideDirectoryFilters(cards)
@@ -32,6 +33,13 @@ export default function GuidesPage() {
     guidesItemListJsonLd({ origin, cards }),
     guidesBreadcrumbJsonLd({ origin }),
   ]
+  let signedIn = false
+  try {
+    const authSession = await getAuthSession()
+    signedIn = Boolean(authSession?.user?.id)
+  } catch {
+    signedIn = false
+  }
   return (
     <PublicShell title="Guides" kicker="Ways to play">
       {graph.map((node) => (
@@ -41,7 +49,7 @@ export default function GuidesPage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(node) }}
         />
       ))}
-      <GuidesDirectoryClient cards={cards} filters={filters} />
+      <GuidesDirectoryClient cards={cards} filters={filters} signedIn={signedIn} />
     </PublicShell>
   )
 }

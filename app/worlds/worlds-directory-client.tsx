@@ -5,13 +5,22 @@ import { useState } from "react"
 import type { WorldDirectoryCard, WorldDirectoryFilter } from "@/lib/seo/worlds-directory"
 import { filterWorldDirectory } from "@/lib/seo/worlds-directory"
 import { cn } from "@/lib/utils"
+import { signupRedirect } from "@/lib/auth-return-path"
+import { PrimaryAction } from "@/components/ui/primary-action"
+import { QuietLink } from "@/components/ui/quiet-link"
+
+function resolvePlayHref(card: WorldDirectoryCard, signedIn: boolean): string {
+  return signedIn ? card.playHref : signupRedirect(card.playHref)
+}
 
 export function WorldsDirectoryClient({
   cards,
   filters,
+  signedIn,
 }: {
   cards: readonly WorldDirectoryCard[]
   filters: readonly WorldDirectoryFilter[]
+  signedIn: boolean
 }) {
   const [active, setActive] = useState("all")
   const visible = filterWorldDirectory(cards, active)
@@ -39,37 +48,28 @@ export function WorldsDirectoryClient({
         {visible.length === 0 ? (
           <p className="text-base text-muted-foreground break-words">No realms in this row.</p>
         ) : (
-          visible.map((card) => (
+          visible.map((card, index) => (
             <article key={card.slug} className="min-w-0 max-w-full overflow-x-hidden space-y-1">
               <h2 className="font-display text-lg text-gilt break-words">{card.title}</h2>
               <p className="text-xs text-muted-foreground break-words">{card.kicker}</p>
               <p className="text-base text-muted-foreground break-words">{card.summary}</p>
-              <div className="flex min-w-0 max-w-full flex-col">
-                <Link
-                  href={card.chronicleHref}
-                  className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline break-words"
-                >
-                  Read chronicle
-                </Link>
-                <Link
-                  href={card.playHref}
-                  className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline break-words"
-                >
-                  {card.playLabel}
-                </Link>
+              <div className="flex min-w-0 max-w-full flex-col gap-1">
+                {index === 0 && active === "all" ? (
+                  <PrimaryAction href={resolvePlayHref(card, signedIn)}>Play this tale</PrimaryAction>
+                ) : null}
+                <QuietLink href={card.chronicleHref}>Read chronicle</QuietLink>
+                {index === 0 && active === "all" ? null : (
+                  <QuietLink href={resolvePlayHref(card, signedIn)}>{card.playLabel}</QuietLink>
+                )}
               </div>
             </article>
           ))
         )}
       </div>
 
-      <div className="flex flex-wrap gap-4 min-w-0 pt-2">
-        <Link href="/faq" className="inline-flex min-h-11 items-center text-primary hover:underline break-words">
-          Questions
-        </Link>
-        <Link href="/pricing" className="inline-flex min-h-11 items-center text-primary hover:underline break-words">
-          Pricing
-        </Link>
+      <div className="flex min-w-0 flex-wrap gap-2 pt-2">
+        <QuietLink href="/faq">Questions</QuietLink>
+        <QuietLink href="/pricing">Pricing</QuietLink>
       </div>
     </div>
   )

@@ -15,6 +15,9 @@ import { trackFunnel } from "@/lib/growth/funnel-client"
 import { PricingCompare } from "@/components/marketing/pricing-compare"
 import { PricingFaq } from "@/components/marketing/pricing-faq"
 import { pricingComparison, type PricingFaqItem } from "@/lib/pricing/faq"
+import { PrimaryAction } from "@/components/ui/primary-action"
+import { QuietLink } from "@/components/ui/quiet-link"
+import { signupRedirect } from "@/lib/auth-return-path"
 
 interface PlanView {
   id: string
@@ -73,7 +76,7 @@ export function PricingClient({
   const handleSubscribe = async (planId: string) => {
     trackFunnel("upgrade_click")
     if (!isSignedIn) {
-      router.push(`/signup?next=${encodeURIComponent("/pricing")}`)
+      router.push(signupRedirect("/pricing"))
       return
     }
     const checkoutPlan = checkoutPlanId(planId as "basic", interval)
@@ -94,7 +97,7 @@ export function PricingClient({
   const handlePack = async () => {
     trackFunnel("upgrade_click")
     if (!isSignedIn) {
-      router.push(`/signup?next=${encodeURIComponent("/pricing")}`)
+      router.push(signupRedirect("/pricing"))
       return
     }
     setBusyPlan("pack")
@@ -115,6 +118,100 @@ export function PricingClient({
 
   const displayPrice = (plan: PlanView) => (interval === "year" ? plan.annualPriceUsd : plan.priceUsd)
   const ready = (plan: PlanView) => (interval === "year" ? plan.checkoutReadyYear : plan.checkoutReadyMonth)
+
+  const featuredPlan = plans.find((plan) => plan.id === featuredPlanId) ?? plans[0]
+  const otherPlans = plans.filter((plan) => plan.id !== featuredPlan?.id)
+
+  const planSubscribeLabel = (plan: PlanView) => {
+    const isCurrent = plan.id === currentTier
+    if (isCurrent) return "Your Plan"
+    if (!ready(plan)) return "Unavailable"
+    if (busyPlan === checkoutPlanId(plan.id as "basic", interval)) return "Opening checkout..."
+    return isSignedIn ? "Subscribe" : "Sign Up to Subscribe"
+  }
+
+  const renderPlanCard = (plan: PlanView, opts: { featured?: boolean; index?: number }) => {
+    const isCurrent = plan.id === currentTier
+    const isFeatured = Boolean(opts.featured)
+    const checkoutBusy = busyPlan === checkoutPlanId(plan.id as "basic", interval)
+    const disabled = isCurrent || !ready(plan) || busyPlan !== null
+    const subscribeButton = isFeatured ? (
+      <PrimaryAction
+        disabled={disabled}
+        onClick={() => {
+          if (!isSignedIn) {
+            router.push(signupRedirect("/pricing"))
+            return
+          }
+          void handleSubscribe(plan.id)
+        }}
+      >
+        {checkoutBusy ? (
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin" />
+            Opening checkout...
+          </span>
+        ) : (
+          planSubscribeLabel(plan)
+        )}
+      </PrimaryAction>
+    ) : (
+      <Button
+        className="w-full min-h-11 text-base font-display tracking-wide border-0 btn-rune"
+        variant="outline"
+        disabled={disabled}
+        onClick={() => void handleSubscribe(plan.id)}
+      >
+        {checkoutBusy ? (
+          <>
+            <Loader2 className="size-4 mr-2 animate-spin" />
+            Opening checkout...
+          </>
+        ) : (
+          planSubscribeLabel(plan)
+        )}
+      </Button>
+    )
+
+    return (
+      <div
+        key={plan.id}
+        id={`plan-${plan.id}`}
+        className={`panel-ornate panel-ornate--hover flex flex-col p-6 ${
+          opts.index != null ? `reveal reveal-${Math.min(opts.index + 3, 6)}` : ""
+        } ${isFeatured ? "shadow-[0_0_50px_-12px_oklch(0.78_0.13_80/0.35)]" : ""}`}
+      >
+        <div className="flex items-center justify-between mb-1">
+          <h2 className={`font-display text-lg tracking-wide ${isFeatured ? "text-gilt" : ""}`}>{plan.name}</h2>
+          {isCurrent ? (
+            <Badge className="bg-primary/15 text-primary border border-primary/40">Current</Badge>
+          ) : isFeatured ? (
+            <Badge className="bg-primary text-primary-foreground">Most popular</Badge>
+          ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground italic mb-4">{plan.blurb}</p>
+        <p className="mb-1">
+          <span className="font-display text-4xl font-bold">${displayPrice(plan)}</span>
+          <span className="text-sm text-muted-foreground">{interval === "year" ? " /year" : " /month"}</span>
+        </p>
+        {interval === "year" && (
+          <p className="text-[11px] text-amber-200/90 mb-2">
+            ~${(displayPrice(plan) / 12).toFixed(0)}/mo · 2 months free vs monthly
+          </p>
+        )}
+        <p className="text-xs text-primary mb-5">{plan.aiTurnsPerMonth.toLocaleString()} AI turns / month</p>
+        <ul className="space-y-2 mb-6 flex-1">
+          {plan.perks.map((perk) => (
+            <li key={perk} className="flex items-start gap-2 text-sm text-foreground/85">
+              <Check className="size-3.5 text-primary shrink-0 mt-1" />
+              {perk}
+            </li>
+          ))}
+        </ul>
+        {subscribeButton}
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-arcane grain text-foreground">
@@ -183,88 +280,26 @@ export function PricingClient({
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
-          {plans.map((plan, i) => {
-            const isCurrent = plan.id === currentTier
-            const isFeatured = plan.id === featuredPlanId
-            return (
-              <div
-                key={plan.id}
-                id={`plan-${plan.id}`}
-                className={`panel-ornate panel-ornate--hover flex flex-col p-6 reveal reveal-${Math.min(i + 3, 6)} ${
-                  isFeatured
-                    ? "lg:-mt-3 lg:mb-3 shadow-[0_0_50px_-12px_oklch(0.78_0.13_80/0.35)]"
-                    : ""
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <h2 className={`font-display text-lg tracking-wide ${isFeatured ? "text-gilt" : ""}`}>
-                    {plan.name}
-                  </h2>
-                  {isCurrent ? (
-                    <Badge className="bg-primary/15 text-primary border border-primary/40">Current</Badge>
-                  ) : isFeatured ? (
-                    <Badge className="bg-primary text-primary-foreground">Most popular</Badge>
-                  ) : null}
-                </div>
-                <p className="text-xs text-muted-foreground italic mb-4">{plan.blurb}</p>
-                <p className="mb-1">
-                  <span className="font-display text-4xl font-bold">${displayPrice(plan)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {interval === "year" ? " /year" : " /month"}
-                  </span>
-                </p>
-                {interval === "year" && (
-                  <p className="text-[11px] text-amber-200/90 mb-2">
-                    ~${(displayPrice(plan) / 12).toFixed(0)}/mo · 2 months free vs monthly
-                  </p>
-                )}
-                <p className="text-xs text-primary mb-5">
-                  {plan.aiTurnsPerMonth.toLocaleString()} AI turns / month
-                </p>
-                <ul className="space-y-2 mb-6 flex-1">
-                  {plan.perks.map((perk) => (
-                    <li key={perk} className="flex items-start gap-2 text-sm text-foreground/85">
-                      <Check className="size-3.5 text-primary shrink-0 mt-1" />
-                      {perk}
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  className={`w-full h-11 font-display tracking-wide border-0 ${
-                    isCurrent ? "btn-rune" : isFeatured ? "btn-ember" : "btn-rune"
-                  }`}
-                  variant={isCurrent || !isFeatured ? "outline" : "default"}
-                  disabled={isCurrent || !ready(plan) || busyPlan !== null}
-                  onClick={() => handleSubscribe(plan.id)}
-                >
-                  {isCurrent ? (
-                    "Your Plan"
-                  ) : !ready(plan) ? (
-                    "Unavailable"
-                  ) : busyPlan === checkoutPlanId(plan.id as "basic", interval) ? (
-                    <>
-                      <Loader2 className="size-4 mr-2 animate-spin" />
-                      Opening checkout...
-                    </>
-                  ) : isSignedIn ? (
-                    "Subscribe"
-                  ) : (
-                    "Sign Up to Subscribe"
-                  )}
-                </Button>
-              </div>
-            )
-          })}
-        </div>
+        {featuredPlan ? (
+          <div className="max-w-md mx-auto">{renderPlanCard(featuredPlan, { featured: true, index: 0 })}</div>
+        ) : null}
+
+        {otherPlans.length > 0 ? (
+          <details className="min-w-0">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+              Other plans
+            </summary>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+              {otherPlans.map((plan, i) => renderPlanCard(plan, { index: i + 1 }))}
+            </div>
+          </details>
+        ) : null}
 
         <PricingCompare model={pricingComparison()} interval={interval} />
 
         <PricingFaq items={faqs} />
 
-        <Link href="/faq" className="inline-flex min-h-[44px] items-center text-base text-primary">
-          Help and players guide
-        </Link>
+        <QuietLink href="/faq">Help and players guide</QuietLink>
 
         <div className="text-center text-xs text-muted-foreground/70 space-y-2">
           <p>Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.</p>
