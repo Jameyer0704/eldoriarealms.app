@@ -1,10 +1,15 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
 export const alt = "Eldoria — a free fantasy RPG you play in the browser"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const bytes = await readFile(join(process.cwd(), "public/images/hero-desktop-16x9.jpg"))
+  const src = `data:image/jpeg;base64,${bytes.toString("base64")}`
+
   return new ImageResponse(
     (
       <div
@@ -12,16 +17,29 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          background: "#0d0d14",
-          padding: "72px",
+          position: "relative",
+          background: "#1a1216",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 8, color: "#e4c27a" }}>LIVING REALMS</div>
-        <div style={{ fontSize: 84, color: "#f4efe4", marginTop: 16 }}>ELDORIA</div>
-        <div style={{ fontSize: 32, color: "#f4efe4", marginTop: 24, maxWidth: 860 }}>
-          A free fantasy story where you are the hero. Make a choice. Roll the dice.
+        <img src={src} width={1200} height={630} alt="" style={{ objectFit: "cover" }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 280,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+            padding: "64px",
+            background: "linear-gradient(transparent, #1a1216)",
+          }}
+        >
+          <div style={{ fontSize: 72, color: "#f6f1ea" }}>Eldoria</div>
+          <div style={{ fontSize: 28, color: "#f6f1ea", marginTop: 8 }}>
+            A story that remembers the way you choose.
+          </div>
         </div>
       </div>
     ),

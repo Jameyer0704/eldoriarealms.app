@@ -41,10 +41,10 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [agreedToLegal, setAgreedToLegal] = useState(false)
+  const [legalMessage, setLegalMessage] = useState<string | null>(null)
   const [claimFailed, setClaimFailed] = useState(false)
 
   const isSignup = mode === "signup"
-  const hasSocial = providers.google || providers.apple
 
   const focusLegalTerms = useCallback(() => {
     const el = document.getElementById("legal-terms")
@@ -57,7 +57,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
       className={cn(
         "flex items-start gap-3 min-h-11 rounded-md transition-colors",
         highlightWhenUnchecked && !agreedToLegal
-          ? "border border-primary/50 bg-primary/10 ring-1 ring-primary/25 p-3"
+          ? "border-2 border-primary bg-primary/15 p-3"
           : highlightWhenUnchecked
             ? "border border-border/40 p-3"
             : "p-0",
@@ -66,7 +66,10 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
       <Checkbox
         id="legal-terms"
         checked={agreedToLegal}
-        onCheckedChange={(v) => setAgreedToLegal(v === true)}
+        onCheckedChange={(v) => {
+          setAgreedToLegal(v === true)
+          if (v === true) setLegalMessage(null)
+        }}
         className="mt-1"
       />
       <label htmlFor="legal-terms" className="text-base text-muted-foreground leading-snug cursor-pointer">
@@ -101,8 +104,14 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (isSubmitting) return
+    if (isSignup && !agreedToLegal) {
+      setLegalMessage("Agree to the Terms of Service and Privacy Policy to create your account.")
+      focusLegalTerms()
+      return
+    }
     setIsSubmitting(true)
     setError(null)
+    setLegalMessage(null)
     setClaimFailed(false)
     try {
       const identifier = resolveIdentifier(email)
@@ -219,7 +228,20 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               </div>
             </div>
 
-            {isSignup && !hasSocial && legalTermsRow(false)}
+            {isSignup ? legalTermsRow(true) : null}
+            {legalMessage ? (
+              <p id="legal-terms-message" role="alert" className="text-base text-destructive">
+                {legalMessage}
+              </p>
+            ) : null}
+
+            <SocialSignInButtons
+              providers={providers}
+              returnPath={returnPath}
+              recordLegalOnSuccess={isSignup}
+              legalAccepted={agreedToLegal}
+              onRequireLegal={isSignup ? focusLegalTerms : undefined}
+            />
 
             {error && (
               <p role="alert" className="text-base text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2">
@@ -251,8 +273,8 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
             ) : (
               <Button
                 type="submit"
-                className="w-full min-h-11 text-base"
-                disabled={isSubmitting || (isSignup && !agreedToLegal)}
+                className="w-full min-h-11 bg-primary text-base text-primary-foreground"
+                disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
@@ -264,20 +286,6 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               </Button>
             )}
           </form>
-
-          {hasSocial && (
-            <div className="mt-6 space-y-3">
-              <p className="text-base text-muted-foreground">Or continue with</p>
-              {isSignup && legalTermsRow(true)}
-              <SocialSignInButtons
-                providers={providers}
-                returnPath={returnPath}
-                recordLegalOnSuccess={isSignup}
-                legalAccepted={agreedToLegal}
-                onRequireLegal={isSignup ? focusLegalTerms : undefined}
-              />
-            </div>
-          )}
 
           <div className="mt-6 space-y-2">
             {!isSignup && (

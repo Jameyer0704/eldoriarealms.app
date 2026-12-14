@@ -5,7 +5,8 @@ import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { CachedArtImage } from "@/components/art/cached-art-image"
+import { getImageProps } from "next/image"
+import { HomeExpanse } from "@/components/marketing/home-expanse"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -254,64 +255,95 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle, sig
     }
   }
 
+  const heroAlt = "A woman in a violet cloak faces a moonlit floating castle."
+  const heroCommon = { alt: heroAlt, sizes: "100vw" }
+  const {
+    props: { srcSet: heroDesktop },
+  } = getImageProps({
+    ...heroCommon,
+    width: 1280,
+    height: 720,
+    quality: 80,
+    src: "/images/hero-desktop-16x9.jpg",
+  })
+  const {
+    props: { srcSet: heroMobile, ...heroImg },
+  } = getImageProps({
+    ...heroCommon,
+    width: 720,
+    height: 1280,
+    quality: 75,
+    priority: true,
+    src: "/images/hero-mobile-9x16.jpg",
+  })
+
   return (
     <div className="min-h-[100dvh] bg-background text-foreground overflow-x-hidden touch-manipulation">
-      <div className="flex items-center justify-between gap-3 safe-area-inset-x bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <h1 className="font-display text-base text-foreground">Eldoria</h1>
-        <div className="flex items-center gap-1">
+      <header className="relative h-[85dvh] min-h-[32rem] w-full overflow-hidden bg-background md:h-[min(78dvh,56.25vw)]">
+        <picture>
+          <source media="(min-width: 768px)" srcSet={heroDesktop} />
+          <img
+            {...heroImg}
+            alt={heroAlt}
+            sizes="100vw"
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
+          />
+        </picture>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/80 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-background from-10% via-background/75 to-transparent" />
+        <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-end gap-1 safe-area-inset-x px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
           <nav className="hidden md:flex items-center" aria-label="Explore">
             <Link
               href="/worlds"
-              className="inline-flex min-h-11 items-center px-3 text-base text-foreground/80 hover:text-foreground"
+              className="inline-flex min-h-11 items-center px-3 text-base text-foreground"
             >
               Worlds
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex min-h-11 items-center px-3 text-base text-foreground/80 hover:text-foreground"
+              className="inline-flex min-h-11 items-center px-3 text-base text-foreground"
             >
               Pricing
             </Link>
           </nav>
           <AccountMenu />
         </div>
-      </div>
-      <header className="relative h-[26dvh] min-h-[156px] max-h-[200px] md:h-[30dvh] md:min-h-[200px] md:max-h-[260px] w-full overflow-hidden bg-background">
-        <CachedArtImage
-          assetKey="landing.hero"
-          version="2"
-          alt="Eldoria — fantasy realm"
-          fill
-          priority
-          sizes="100vw"
-          objectPosition="66% 42%"
-          className="object-cover"
-          fallbackSrc="/images/hero-banner.png"
-        />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
-      </header>
-
-      <main className="relative z-10 mt-0 w-full min-w-0 max-w-5xl mx-auto px-4 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))] space-y-6 overflow-x-hidden">
-        <section
-          aria-labelledby="start-adventure-heading"
-          className="mx-auto w-full max-w-xl min-w-0 space-y-4 py-2"
-        >
-          <h2 id="start-adventure-heading" className="font-display text-2xl text-foreground">
-            Your tale
-          </h2>
+        <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-xl space-y-4 px-5 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))]">
+          <h1 className="font-display text-5xl text-foreground md:text-6xl">Eldoria</h1>
+          <p className="max-w-md text-lg text-foreground/90">
+            A story that remembers the way you choose.
+          </p>
           {!hasContinue && !signedIn ? (
-            <>
-              <PrimaryAction href={signupRedirect("/")}>Create your free account</PrimaryAction>
-              <p className="text-base text-muted-foreground">
-                {FREE_DAILY_AI_TURNS} free turns daily. A free account keeps your tale.
-              </p>
-            </>
+            <PrimaryAction href={signupRedirect("/")}>Create your free account</PrimaryAction>
           ) : null}
           {!hasContinue && signedIn ? (
             <PrimaryAction type="button" onClick={() => setTaleSheetOpen(true)}>
               Begin a tale
             </PrimaryAction>
           ) : null}
+          <p className="text-base text-foreground/80">
+            {FREE_DAILY_AI_TURNS} free turns daily. A free account keeps your tale.
+          </p>
+        </div>
+      </header>
+
+      <main className="relative z-10 mx-auto w-full min-w-0 max-w-5xl overflow-x-hidden px-4 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))]">
+        <HomeExpanse
+          playHref={(scenarioId) =>
+            signedIn ? `/?scenario=${scenarioId}` : signupRedirect(`/?scenario=${scenarioId}`)
+          }
+        />
+        <section
+          aria-labelledby="start-adventure-heading"
+          className="mx-auto w-full max-w-xl min-w-0 space-y-4 py-6"
+        >
+          <h2 id="start-adventure-heading" className="font-display text-3xl text-foreground">
+            Start a tale
+          </h2>
+          <p className="text-base text-muted-foreground">
+            Name your hero, then pick a realm, a chronicle, or a world of your own.
+          </p>
           <DisclosureSheet
             trigger="Choose a tale"
             title="Choose a tale"
@@ -459,9 +491,19 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle, sig
           {hasAdventures ? <CampaignLibrary initialCards={initialCampaigns} /> : null}
         </div>
 
-        <div className="mx-auto flex w-full max-w-xl flex-wrap gap-4">
-          <QuietLink href="/worlds">Worlds</QuietLink>
-          <QuietLink href="/pricing">Pricing</QuietLink>
+        <div className="mx-auto w-full max-w-xl space-y-4 py-12">
+          {!hasContinue && !signedIn ? (
+            <PrimaryAction href={signupRedirect("/")}>Create your free account</PrimaryAction>
+          ) : null}
+          {!hasContinue && signedIn ? (
+            <PrimaryAction type="button" onClick={() => setTaleSheetOpen(true)}>
+              Begin a tale
+            </PrimaryAction>
+          ) : null}
+          <div className="flex flex-wrap gap-4">
+            <QuietLink href="/worlds">Worlds</QuietLink>
+            <QuietLink href="/pricing">Pricing</QuietLink>
+          </div>
         </div>
         <SiteFooter />
       </main>

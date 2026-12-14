@@ -76,6 +76,7 @@ describe("launch copy", () => {
     "lib/seo/public-routes.ts",
     "components/home-page-client.tsx",
     "components/game-lobby.tsx",
+    "components/marketing/home-expanse.tsx",
     "lib/game/daily-chronicle.ts",
     "components/game/daily-chronicle-card.tsx",
     "components/content-warning.tsx",

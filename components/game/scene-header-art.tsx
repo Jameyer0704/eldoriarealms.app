@@ -39,7 +39,7 @@ export function SceneHeaderArt({
           framing="face"
           objectPosition="50% 18%"
           className="object-cover object-top"
-          fallbackSrc="/api/art/location.rivervale"
+          fallbackSrc="/images/hero-desktop-16x9.jpg"
         />
       </ArtKenBurns>
       <AmbientParticles variant={particleVariantForRegion(regionSlug)} density={12} />
@@ -47,36 +47,38 @@ export function SceneHeaderArt({
       <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_50%_100%,transparent_40%,oklch(0.04_0.01_55/0.55)_100%)]" />
 
       <div className="absolute bottom-0 inset-x-0 px-3 pb-2.5 pt-8 flex flex-col gap-1 min-w-0">
-        {hero && (
+        {hero && (hero.portraitUrl || archetypeKey || hero.lookLine) ? (
           <div className="flex items-center gap-2 max-w-full min-w-0">
-            <div className="relative size-9 rounded-full overflow-hidden border border-primary/40 shrink-0 bg-muted/50">
-              {hero.portraitUrl ? (
-                <Image
-                  src={hero.portraitUrl}
-                  alt={hero.name}
-                  fill
-                  sizes="36px"
-                  className="object-cover object-top"
-                  unoptimized
-                />
-              ) : archetypeKey ? (
-                <CachedArtImage
-                  assetKey={archetypeKey}
-                  alt={hero.name}
-                  fill
-                  sizes="36px"
-                  framing="face"
-                  className="object-cover object-top"
-                />
-              ) : null}
-            </div>
+            {hero.portraitUrl || archetypeKey ? (
+              <div className="relative size-9 rounded-full overflow-hidden border border-primary/40 shrink-0 bg-muted/50">
+                {hero.portraitUrl ? (
+                  <Image
+                    src={hero.portraitUrl}
+                    alt={hero.name}
+                    fill
+                    sizes="36px"
+                    className="object-cover object-top"
+                    unoptimized
+                  />
+                ) : archetypeKey ? (
+                  <CachedArtImage
+                    assetKey={archetypeKey}
+                    alt={hero.name}
+                    fill
+                    sizes="36px"
+                    framing="face"
+                    className="object-cover object-top"
+                  />
+                ) : null}
+              </div>
+            ) : null}
             {hero.lookLine ? (
               <p className="text-xs line-clamp-1 text-foreground/90 min-w-0">{hero.lookLine}</p>
             ) : null}
           </div>
-        )}
+        ) : null}
         <div className="min-w-0">
-          <p className="font-display text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[oklch(0.87_0.12_88/0.75)]">
+          <p className="font-display text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-primary">
             Now playing
           </p>
           <h3 className="font-display text-lg sm:text-xl text-foreground drop-shadow-[0_2px_16px_oklch(0.05_0.01_55/0.9)] line-clamp-1">
