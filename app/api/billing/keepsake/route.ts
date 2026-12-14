@@ -12,7 +12,9 @@ import { keepsakeCheckoutPriceId } from "@/lib/billing/stripe-prices"
 import {
   createStripeCheckoutSession,
   logCheckoutConsent,
+  stripeSubmitMessage,
   validateCheckoutConsent,
+  type CheckoutConsentInput,
 } from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
@@ -29,10 +31,8 @@ const PACK_IDS = new Set<KeepsakePackId>([
   "keepsake_bundle",
 ])
 
-type Body = {
+type Body = CheckoutConsentInput & {
   packId?: string
-  consent?: boolean
-  termsVersion?: string
 }
 
 export async function POST(req: Request) {
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
 
-  const consent = validateCheckoutConsent(body, req)
+  const consent = validateCheckoutConsent(body, req, false)
   if (!consent.ok) {
     return NextResponse.json({ error: consent.error }, { status: 400 })
   }
@@ -105,7 +105,13 @@ export async function POST(req: Request) {
   }
 
   try {
-    const checkout = await createStripeCheckoutSession(stripe, params, req)
+    const checkout = await createStripeCheckoutSession(stripe, params, req, {
+      subscription: false,
+      submitMessage: stripeSubmitMessage({
+        amountLabel: `$${pack.priceUsd}`,
+        interval: "once",
+      }),
+    })
     try {
       await logCheckoutConsent({
         req,

@@ -3,12 +3,14 @@ import Stripe from "stripe"
 import { eq } from "drizzle-orm"
 import { getAuthSession } from "@/lib/auth"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
-import { TURN_PACK, type TierId } from "@/lib/billing/plans"
+import { TURN_PACK, getPlan, type TierId } from "@/lib/billing/plans"
 import { turnPackPriceId, stripePriceId } from "@/lib/billing/stripe-prices"
 import {
   createStripeCheckoutSession,
   logCheckoutConsent,
+  stripeSubmitMessage,
   validateCheckoutConsent,
+  type CheckoutConsentInput,
 } from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
@@ -18,14 +20,9 @@ import { usPurchaseBlockedResponse, usPurchaseGeoBlocked } from "@/lib/billing/u
 
 export const dynamic = "force-dynamic"
 
-type ConsentFields = {
-  consent?: boolean
-  termsVersion?: string
-}
-
 type Body =
-  | ({ kind: "pack"; returnUrl: string } & ConsentFields)
-  | ({ kind: "plan"; tierId: TierId; interval: BillingInterval; returnUrl: string } & ConsentFields)
+  | ({ kind: "pack"; returnUrl: string } & CheckoutConsentInput)
+  | ({ kind: "plan"; tierId: TierId; interval: BillingInterval; returnUrl: string } & CheckoutConsentInput)
 
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
@@ -50,7 +47,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
 
-  const consent = validateCheckoutConsent(body, req)
+  const subscriptionFlow = body.kind === "plan"
+  const consent = validateCheckoutConsent(body, req, subscriptionFlow)
   if (!consent.ok) {
     return NextResponse.json({ error: consent.error }, { status: 400 })
   }
@@ -68,25 +66,31 @@ export async function POST(req: Request) {
       const priceId = turnPackPriceId()
       if (!priceId) return NextResponse.json({ error: "Turn pack unavailable" }, { status: 503 })
 
+      const submitMessage = stripeSubmitMessage({
+        amountLabel: `$${TURN_PACK.priceUsd}`,
+        interval: "once",
+      })
+
       const checkout = await createStripeCheckoutSession(
         stripe,
         {
-        mode: "payment",
-        ui_mode: "embedded",
-        redirect_on_completion: "if_required",
-        return_url: returnUrl,
-        line_items: [{ price: priceId, quantity: 1 }],
-        client_reference_id: session.user.id,
-        metadata: {
-          kind: "turn_pack",
-          userId: session.user.id,
-          turns: String(TURN_PACK.turns),
-        },
-        ...(row?.stripeCustomerId
-          ? { customer: row.stripeCustomerId }
-          : { customer_email: row?.email ?? session.user.email, customer_creation: "always" }),
+          mode: "payment",
+          ui_mode: "embedded",
+          redirect_on_completion: "if_required",
+          return_url: returnUrl,
+          line_items: [{ price: priceId, quantity: 1 }],
+          client_reference_id: session.user.id,
+          metadata: {
+            kind: "turn_pack",
+            userId: session.user.id,
+            turns: String(TURN_PACK.turns),
+          },
+          ...(row?.stripeCustomerId
+            ? { customer: row.stripeCustomerId }
+            : { customer_email: row?.email ?? session.user.email, customer_creation: "always" }),
         },
         req,
+        { subscription: false, submitMessage },
       )
       try {
         await logCheckoutConsent({
@@ -117,25 +121,32 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "That plan is not available yet" }, { status: 503 })
     }
     const planName = checkoutPlanId(body.tierId, body.interval)
+    const plan = getPlan(body.tierId)
+    const priceUsd = body.interval === "year" ? plan?.annualPriceUsd : plan?.priceUsd
+    const submitMessage = stripeSubmitMessage({
+      amountLabel: priceUsd != null ? `$${priceUsd}` : "See price",
+      interval: body.interval === "year" ? "year" : "month",
+    })
 
     const checkout = await createStripeCheckoutSession(
       stripe,
       {
-      mode: "subscription",
-      ui_mode: "embedded",
-      redirect_on_completion: "if_required",
-      return_url: returnUrl,
-      line_items: [{ price: priceId, quantity: 1 }],
-      client_reference_id: session.user.id,
-      subscription_data: {
+        mode: "subscription",
+        ui_mode: "embedded",
+        redirect_on_completion: "if_required",
+        return_url: returnUrl,
+        line_items: [{ price: priceId, quantity: 1 }],
+        client_reference_id: session.user.id,
+        subscription_data: {
+          metadata: { app: "eldoria", checkoutPlan: planName },
+        },
         metadata: { app: "eldoria", checkoutPlan: planName },
-      },
-      metadata: { app: "eldoria", checkoutPlan: planName },
-      ...(row?.stripeCustomerId
-        ? { customer: row.stripeCustomerId }
-        : { customer_email: row?.email ?? session.user.email }),
+        ...(row?.stripeCustomerId
+          ? { customer: row.stripeCustomerId }
+          : { customer_email: row?.email ?? session.user.email }),
       },
       req,
+      { subscription: true, submitMessage },
     )
     try {
       await logCheckoutConsent({

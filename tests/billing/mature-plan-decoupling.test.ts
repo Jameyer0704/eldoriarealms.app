@@ -28,7 +28,7 @@ describe("mature mode is not a paid tier feature", () => {
       "app/api/billing/subscribe/route.ts",
       "app/api/billing/pack/route.ts",
       "app/api/billing/keepsake/route.ts",
-      "components/billing/checkout-sales-consent.tsx",
+      "components/billing/checkout-dual-consent.tsx",
       "components/billing/billing-interval-toggle.tsx",
       "components/marketing/pricing-compare.tsx",
       "components/marketing/pricing-faq.tsx",

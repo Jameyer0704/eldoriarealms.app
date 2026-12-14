@@ -18,7 +18,7 @@ import type { BillingInterval } from "@/lib/billing/plan-ids"
 import type { TierId } from "@/lib/billing/plans"
 import { cn } from "@/lib/utils"
 import { trackFunnel } from "@/lib/growth/funnel-client"
-import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
+import { CheckoutDualConsent } from "@/components/billing/checkout-dual-consent"
 import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
 import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { toast } from "sonner"
@@ -74,13 +74,19 @@ export function InGameUpgradeModal({
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
-  const [salesConsent, setSalesConsent] = useState(false)
+  const [packTermsChecked, setPackTermsChecked] = useState(false)
+  const [packUsChecked, setPackUsChecked] = useState(false)
+  const [planTermsChecked, setPlanTermsChecked] = useState(false)
+  const [planUsChecked, setPlanUsChecked] = useState(false)
 
   const resetCheckout = useCallback(() => {
     setClientSecret(null)
     setBusy(null)
     setPolling(false)
-    setSalesConsent(false)
+    setPackTermsChecked(false)
+    setPackUsChecked(false)
+    setPlanTermsChecked(false)
+    setPlanUsChecked(false)
   }, [])
 
   useEffect(() => {
@@ -107,18 +113,35 @@ export function InGameUpgradeModal({
   }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
-    if (!salesConsent) {
-      toast.error("Check the Terms agreement box before checkout.")
+    const subscription = kind !== "pack"
+    if (subscription) {
+      if (!planTermsChecked || !planUsChecked) {
+        toast.error("Check both subscription agreement boxes before checkout.")
+        return
+      }
+    } else if (!packTermsChecked || !packUsChecked) {
+      toast.error("Check both purchase agreement boxes before checkout.")
       return
     }
     trackFunnel("upgrade_click")
     const key = kind === "pack" ? "pack" : `${kind.tierId}-${interval}`
     setBusy(key)
     try {
+      const pageUrl = typeof window !== "undefined" ? window.location.href : returnUrl
       const body =
         kind === "pack"
-          ? { kind: "pack" as const, returnUrl, ...checkoutConsentPayload(true) }
-          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl, ...checkoutConsentPayload(true) }
+          ? {
+              kind: "pack" as const,
+              returnUrl,
+              ...checkoutConsentPayload(false, packTermsChecked, packUsChecked, pageUrl),
+            }
+          : {
+              kind: "plan" as const,
+              tierId: kind.tierId,
+              interval,
+              returnUrl,
+              ...checkoutConsentPayload(true, planTermsChecked, planUsChecked, pageUrl),
+            }
       const res = await fetch("/api/billing/checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -173,16 +196,21 @@ export function InGameUpgradeModal({
           </div>
         ) : (
           <div className="space-y-4">
-            {usPurchasesAllowed ? (
-              <CheckoutSalesConsent checked={salesConsent} onCheckedChange={setSalesConsent} />
-            ) : (
-              <UsPurchaseBlockedNotice />
-            )}
+            {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
             <div className="flex justify-center">
               <BillingIntervalToggle value={interval} onChange={setInterval} />
             </div>
 
             <div className="panel-ornate p-4 space-y-2">
+              {usPurchasesAllowed ? (
+                <CheckoutDualConsent
+                  subscription={false}
+                  termsChecked={packTermsChecked}
+                  usChecked={packUsChecked}
+                  onTermsCheckedChange={setPackTermsChecked}
+                  onUsCheckedChange={setPackUsChecked}
+                />
+              ) : null}
               <OfferRow
                 title={pack.name}
                 subtitle={pack.blurb}
@@ -190,11 +218,23 @@ export function InGameUpgradeModal({
                 suffix="once"
                 cta={`Add ${pack.turns} turns`}
                 usPurchasesAllowed={usPurchasesAllowed}
-                disabled={!pack.checkoutReady || busy !== null || !salesConsent}
+                disabled={
+                  !pack.checkoutReady || busy !== null || !packTermsChecked || !packUsChecked
+                }
                 loading={busy === "pack"}
                 onClick={() => void startCheckout("pack")}
               />
             </div>
+
+            {usPurchasesAllowed ? (
+              <CheckoutDualConsent
+                subscription
+                termsChecked={planTermsChecked}
+                usChecked={planUsChecked}
+                onTermsCheckedChange={setPlanTermsChecked}
+                onUsCheckedChange={setPlanUsChecked}
+              />
+            ) : null}
 
             <div className="grid gap-3">
               {plans.map((plan) => {
@@ -211,7 +251,7 @@ export function InGameUpgradeModal({
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}
                     cta="Choose plan"
                     usPurchasesAllowed={usPurchasesAllowed}
-                    disabled={!ready || busy !== null || !salesConsent}
+                    disabled={!ready || busy !== null || !planTermsChecked || !planUsChecked}
                     loading={busy === `${plan.id}-${interval}`}
                     onClick={() => void startCheckout({ tierId: plan.id })}
                     className={plan.featured ? "ring-1 ring-primary/40" : undefined}
@@ -231,9 +271,9 @@ function OfferRow({
   subtitle,
   price,
   suffix,
-  meta,
-  badge,
   cta,
+  badge,
+  meta,
   disabled,
   loading,
   onClick,
@@ -244,45 +284,40 @@ function OfferRow({
   subtitle: string
   price: string
   suffix: string
-  meta?: string
-  badge?: string
   cta: string
-  disabled: boolean
-  loading: boolean
+  badge?: string
+  meta?: string
+  disabled?: boolean
+  loading?: boolean
   onClick: () => void
   className?: string
   usPurchasesAllowed: boolean
 }) {
+  if (!usPurchasesAllowed) {
+    return <UsPurchaseBlockedNotice className="w-full" />
+  }
   return (
-    <div className={cn("rounded-lg border border-border/70 bg-card/50 p-3 flex gap-3", className)}>
-      <div className="flex-1 min-w-0 space-y-1">
-        <div className="flex items-center gap-2">
-          <p className="font-display text-sm text-gilt">{title}</p>
-          {badge && (
-            <Badge className="text-[10px] bg-primary/15 text-primary border-primary/30">{badge}</Badge>
-          )}
+    <div className={cn("rounded-xl border border-border/60 bg-background/40 p-4 space-y-2", className)}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-display text-lg leading-tight">{title}</p>
+          <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2">{subtitle}</p>
-        {meta && <p className="text-[11px] text-primary/90">{meta}</p>}
+        {badge ? <Badge variant="secondary">{badge}</Badge> : null}
       </div>
-      <div className="flex flex-col items-end justify-between shrink-0 gap-2">
-        <p className="text-sm font-semibold tabular-nums">
-          {price}
-          <span className="text-muted-foreground font-normal text-xs"> {suffix}</span>
-        </p>
-        {usPurchasesAllowed ? (
-          <Button
-            size="sm"
-            className="btn-ember border-0 min-h-11 h-11 text-xs"
-            disabled={disabled}
-            onClick={onClick}
-          >
-            {loading ? <Loader2 className="size-3.5 animate-spin" /> : cta}
-          </Button>
-        ) : (
-          <UsPurchaseBlockedNotice className="max-w-[10.5rem] text-xs leading-snug px-2" />
-        )}
-      </div>
+      <p>
+        <span className="font-display text-2xl">{price}</span>
+        <span className="text-sm text-muted-foreground"> {suffix}</span>
+      </p>
+      {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
+      <Button
+        type="button"
+        className="min-h-11 w-full"
+        disabled={disabled || loading}
+        onClick={onClick}
+      >
+        {loading ? <Loader2 className="size-4 animate-spin" /> : cta}
+      </Button>
     </div>
   )
 }

@@ -13,36 +13,77 @@ import {
   usPurchaseGeoBlocked,
 } from "@/lib/billing/us-purchase"
 import { CHECKOUT_TERMS_VERSION } from "@/lib/legal/checkout-terms"
+import {
+  CHECKOUT_US_RESIDENT_CHECKBOX_TEXT,
+  checkoutTermsCheckboxText,
+} from "@/lib/legal/checkout-consent-copy"
+
+function validConsentInput(subscription: boolean) {
+  return {
+    consentTerms: true as const,
+    consentUsResident: true as const,
+    termsVersion: CHECKOUT_TERMS_VERSION,
+    termsCheckboxText: checkoutTermsCheckboxText(subscription),
+    usCheckboxText: CHECKOUT_US_RESIDENT_CHECKBOX_TEXT,
+    pageUrl: "https://eldoria.test/pricing",
+  }
+}
 
 describe("checkout consent validation", () => {
   it("rejects missing or false consent", () => {
     const req = new Request("https://eldoria.test/api/billing/pack", {
       headers: { "x-vercel-ip-country": "US" },
     })
-    expect(validateCheckoutConsent({}, req).ok).toBe(false)
-    expect(validateCheckoutConsent({ consent: false, termsVersion: CHECKOUT_TERMS_VERSION }, req).ok).toBe(
-      false,
-    )
+    expect(validateCheckoutConsent({}, req, false).ok).toBe(false)
+    expect(
+      validateCheckoutConsent(
+        { ...validConsentInput(false), consentTerms: false },
+        req,
+        false,
+      ).ok,
+    ).toBe(false)
+    expect(
+      validateCheckoutConsent(
+        { ...validConsentInput(false), consentUsResident: false },
+        req,
+        false,
+      ).ok,
+    ).toBe(false)
   })
 
   it("rejects stale terms version", () => {
     const req = new Request("https://eldoria.test/api/billing/pack")
-    const result = validateCheckoutConsent({ consent: true, termsVersion: "2020-01-01" }, req)
+    const result = validateCheckoutConsent(
+      { ...validConsentInput(false), termsVersion: "2020-01-01" },
+      req,
+      false,
+    )
     expect(result.ok).toBe(false)
   })
 
-  it("accepts valid consent and records geo country", () => {
+  it("accepts valid dual consent and records geo country", () => {
     const req = new Request("https://eldoria.test/api/billing/pack", {
       headers: { "x-vercel-ip-country": "DE" },
     })
-    const result = validateCheckoutConsent(
-      { consent: true, termsVersion: CHECKOUT_TERMS_VERSION },
-      req,
-    )
+    const result = validateCheckoutConsent(validConsentInput(false), req, false)
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.ctx.country).toBe("DE")
+      expect(result.ctx.ipCountry).toBe("DE")
     }
+  })
+
+  it("requires subscription checkbox text when subscription is true", () => {
+    const req = new Request("https://eldoria.test/api/billing/subscribe")
+    const onceText = checkoutTermsCheckboxText(false)
+    const result = validateCheckoutConsent(
+      {
+        ...validConsentInput(true),
+        termsCheckboxText: onceText,
+      },
+      req,
+      true,
+    )
+    expect(result.ok).toBe(false)
   })
 })
 
@@ -100,13 +141,20 @@ describe("consent IP hash", () => {
 })
 
 describe("stripe checkout custom terms text", () => {
-  it("links Eldoria /terms and requires billing address", () => {
-    const extras = stripeCheckoutConsentExtras("https://play.eldoria.test")
+  it("includes published terms copy and requires billing address", () => {
+    const extras = stripeCheckoutConsentExtras("https://play.eldoria.test", {
+      subscription: true,
+      submitMessage: "$22 every month. Renews until you cancel. Cancel any time in Account.",
+    })
     expect(extras.billing_address_collection).toBe("required")
     const tos = extras.custom_text?.terms_of_service_acceptance
-    expect(tos && typeof tos === "object" && "message" in tos ? tos.message : "").toContain(
-      "https://play.eldoria.test/terms",
-    )
+    const tosMsg = tos && typeof tos === "object" && "message" in tos ? tos.message : ""
+    expect(tosMsg).toContain("Terms of Service")
+    expect(tosMsg).toContain(CHECKOUT_TERMS_VERSION)
+    const submit = extras.custom_text?.submit
+    const submitMsg =
+      submit && typeof submit === "object" && "message" in submit ? submit.message : ""
+    expect(submitMsg).toMatch(/Renews until you cancel/)
   })
 })
 
@@ -145,9 +193,12 @@ describe("checkout consent migration 023", () => {
   it("defines audit columns, nullable user, RLS, flagged_non_us", () => {
     const sql = readFileSync("scripts/023_checkout_consent_log.sql", "utf8")
     expect(sql).toMatch(/accepted_at/)
+    expect(sql).toMatch(/terms_text_hash/)
     expect(sql).toMatch(/stripe_session_id/)
     expect(sql).toMatch(/ip_hash/)
     expect(sql).toMatch(/flagged_non_us/)
+    expect(sql).toMatch(/terms_checkbox_text/)
+    expect(sql).toMatch(/us_checkbox_text/)
     expect(sql).toMatch(/ON DELETE SET NULL/)
     expect(sql).toMatch(/ENABLE ROW LEVEL SECURITY/)
     expect(sql).not.toMatch(/withdrawal_waiver/)
@@ -188,7 +239,9 @@ describe("STRIPE_PRICE_*_V2 env names", () => {
 describe("createStripeCheckoutSession graceful terms URL", () => {
   it("retries without consent_collection when Stripe rejects missing business terms URL", async () => {
     process.env.BETTER_AUTH_SECRET = process.env.BETTER_AUTH_SECRET ?? "test-pepper"
-    const { createStripeCheckoutSession } = await import("@/lib/billing/checkout-consent")
+    const { createStripeCheckoutSession, stripeSubmitMessage } = await import(
+      "@/lib/billing/checkout-consent"
+    )
     const create = vi
       .fn()
       .mockRejectedValueOnce(new Error("You must provide a Terms of Service URL in business settings"))
@@ -202,6 +255,10 @@ describe("createStripeCheckoutSession graceful terms URL", () => {
         line_items: [{ price: "price_x", quantity: 1 }],
       },
       req,
+      {
+        subscription: false,
+        submitMessage: stripeSubmitMessage({ amountLabel: "$6", interval: "once" }),
+      },
     )
     expect(session.id).toBe("cs_ok")
     expect(create).toHaveBeenCalledTimes(2)

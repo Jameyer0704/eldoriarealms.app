@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
+import { CheckoutDualConsent } from "@/components/billing/checkout-dual-consent"
 import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
 import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
@@ -94,13 +94,25 @@ export function PricingClient({
   const router = useRouter()
   const [interval, setInterval] = useState<BillingInterval>("month")
   const [busyPlan, setBusyPlan] = useState<string | null>(null)
-  const [salesConsent, setSalesConsent] = useState(false)
+  const [subTermsChecked, setSubTermsChecked] = useState(false)
+  const [subUsChecked, setSubUsChecked] = useState(false)
+  const [onceTermsChecked, setOnceTermsChecked] = useState(false)
+  const [onceUsChecked, setOnceUsChecked] = useState(false)
 
-  const ensureSalesConsent = () => {
-    if (salesConsent) return true
-    toast.error("Check the Terms agreement box before checkout.")
+  const ensureSubConsent = () => {
+    if (subTermsChecked && subUsChecked) return true
+    toast.error("Check both subscription agreement boxes before checkout.")
     return false
   }
+
+  const ensureOnceConsent = () => {
+    if (onceTermsChecked && onceUsChecked) return true
+    toast.error("Check both purchase agreement boxes before checkout.")
+    return false
+  }
+
+  const consentPageUrl = () =>
+    typeof window !== "undefined" ? window.location.href : "/pricing"
 
   const handleSubscribe = async (planId: string) => {
     trackFunnel("upgrade_click")
@@ -108,7 +120,7 @@ export function PricingClient({
       router.push(signupRedirect("/pricing"))
       return
     }
-    if (!ensureSalesConsent()) return
+    if (!ensureSubConsent()) return
     const checkoutPlan = checkoutPlanId(planId as "basic", interval)
     setBusyPlan(checkoutPlan)
     try {
@@ -121,7 +133,7 @@ export function PricingClient({
           annual: interval === "year",
           successUrl: `${origin}/account?upgraded=1`,
           cancelUrl: `${origin}/pricing`,
-          ...checkoutConsentPayload(true),
+          ...checkoutConsentPayload(true, subTermsChecked, subUsChecked, consentPageUrl()),
         }),
       })
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
@@ -141,13 +153,16 @@ export function PricingClient({
       router.push(signupRedirect("/pricing"))
       return
     }
-    if (!ensureSalesConsent()) return
+    if (!ensureOnceConsent()) return
     setBusyPlan(`keepsake:${packId}`)
     try {
       const res = await fetch("/api/billing/keepsake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId, ...checkoutConsentPayload(true) }),
+        body: JSON.stringify({
+          packId,
+          ...checkoutConsentPayload(false, onceTermsChecked, onceUsChecked, consentPageUrl()),
+        }),
       })
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
       if (!res.ok || !data.url) {
@@ -168,13 +183,15 @@ export function PricingClient({
       router.push(signupRedirect("/pricing"))
       return
     }
-    if (!ensureSalesConsent()) return
+    if (!ensureOnceConsent()) return
     setBusyPlan("pack")
     try {
       const res = await fetch("/api/billing/pack", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(checkoutConsentPayload(true)),
+        body: JSON.stringify(
+          checkoutConsentPayload(false, onceTermsChecked, onceUsChecked, consentPageUrl()),
+        ),
       })
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
       if (!res.ok || !data.url) {
@@ -208,7 +225,12 @@ export function PricingClient({
     const isFeatured = Boolean(opts.featured)
     const checkoutBusy = busyPlan === checkoutPlanId(plan.id as "basic", interval)
     const disabled =
-      !usPurchasesAllowed || isCurrent || !ready(plan) || busyPlan !== null || !salesConsent
+      !usPurchasesAllowed ||
+      isCurrent ||
+      !ready(plan) ||
+      busyPlan !== null ||
+      !subTermsChecked ||
+      !subUsChecked
     const subscribeButton = !usPurchasesAllowed ? (
       <UsPurchaseBlockedNotice className="w-full" />
     ) : isFeatured ? (
@@ -304,11 +326,17 @@ export function PricingClient({
           <BillingIntervalToggle value={interval} onChange={setInterval} />
         </header>
 
+        {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
+
         {usPurchasesAllowed ? (
-          <CheckoutSalesConsent checked={salesConsent} onCheckedChange={setSalesConsent} />
-        ) : (
-          <UsPurchaseBlockedNotice />
-        )}
+          <CheckoutDualConsent
+            subscription
+            termsChecked={subTermsChecked}
+            usChecked={subUsChecked}
+            onTermsCheckedChange={setSubTermsChecked}
+            onUsCheckedChange={setSubUsChecked}
+          />
+        ) : null}
 
         {featuredPlan ? renderPlanCard(featuredPlan, { featured: true, index: 0 }) : null}
 
@@ -322,13 +350,22 @@ export function PricingClient({
               <span className="font-display text-3xl">${formatUsd(pack.priceUsd)}</span>
               <span className="text-base text-muted-foreground"> once</span>
             </p>
+            {usPurchasesAllowed ? (
+              <CheckoutDualConsent
+                subscription={false}
+                termsChecked={onceTermsChecked}
+                usChecked={onceUsChecked}
+                onTermsCheckedChange={setOnceTermsChecked}
+                onUsCheckedChange={setOnceUsChecked}
+              />
+            ) : null}
             {!usPurchasesAllowed ? (
               <UsPurchaseBlockedNotice className="w-full" />
             ) : (
               <Button
                 variant="outline"
                 className="min-h-11 w-full text-base"
-                disabled={!pack.checkoutReady || busyPlan !== null || !salesConsent}
+                disabled={!pack.checkoutReady || busyPlan !== null || !onceTermsChecked || !onceUsChecked}
                 onClick={handlePack}
               >
                 {busyPlan === "pack" ? (
@@ -373,7 +410,12 @@ export function PricingClient({
                       <Button
                         variant="outline"
                         className="min-h-11 w-full text-base"
-                        disabled={!item.checkoutReady || busyPlan !== null || !salesConsent}
+                        disabled={
+                          !item.checkoutReady ||
+                          busyPlan !== null ||
+                          !onceTermsChecked ||
+                          !onceUsChecked
+                        }
                         onClick={() => handleKeepsake(item.id)}
                       >
                         {busy ? (

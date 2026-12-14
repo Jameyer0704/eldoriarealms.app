@@ -110,6 +110,7 @@ async function dispatchBillingEvent(
       await grantTurnPackFromCheckout(details.object)
       await grantKeepsakeFromCheckout(details.object)
       await flagNonUsCheckoutBillingCountry(details.object)
+      await sendSubscriptionPurchaseConfirmation(details.object)
       break
     case "invoice.paid":
       await onInvoicePaid(details.object)
@@ -133,6 +134,30 @@ async function dispatchBillingEvent(
     { id: event.id, type: event.type },
     details.object,
   )
+}
+
+async function sendSubscriptionPurchaseConfirmation(
+  object: Record<string, unknown> | undefined,
+): Promise<void> {
+  if (!object || object.mode !== "subscription") return
+  const details = object.customer_details
+  const fromDetails =
+    details &&
+    typeof details === "object" &&
+    typeof (details as { email?: unknown }).email === "string"
+      ? ((details as { email: string }).email.trim() || null)
+      : null
+  const customerEmail =
+    fromDetails ??
+    (typeof object.customer_email === "string" && object.customer_email.trim()
+      ? object.customer_email.trim()
+      : null)
+  if (!customerEmail) return
+  try {
+    await sendLifecycleEmail("subscription_purchase", customerEmail)
+  } catch (err) {
+    logger.error("lifecycle_subscription_purchase_failed", { err: String(err) })
+  }
 }
 
 async function onInvoicePaid(object: Record<string, unknown> | undefined): Promise<void> {

@@ -4,12 +4,18 @@ CREATE TABLE IF NOT EXISTS checkout_consent_log (
   id text PRIMARY KEY,
   user_id text REFERENCES "user"(id) ON DELETE SET NULL,
   terms_version text NOT NULL,
+  terms_text_hash text NOT NULL,
   accepted_at timestamp NOT NULL DEFAULT now(),
   offer_key text NOT NULL,
   price_label text NOT NULL,
-  country_code text,
+  ip_country text,
+  billing_country text,
   stripe_session_id text,
   ip_hash text NOT NULL,
+  user_agent text,
+  page_url text,
+  terms_checkbox_text text NOT NULL,
+  us_checkbox_text text NOT NULL,
   flagged_non_us boolean
 );
 

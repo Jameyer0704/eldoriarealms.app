@@ -8,18 +8,17 @@ import { stripePriceIdForCheckoutPlan } from "@/lib/billing/stripe-prices"
 import {
   logCheckoutConsent,
   validateCheckoutConsent,
+  type CheckoutConsentInput,
 } from "@/lib/billing/checkout-consent"
 import { usPurchaseBlockedResponse, usPurchaseGeoBlocked } from "@/lib/billing/us-purchase"
 
 export const dynamic = "force-dynamic"
 
-type Body = {
+type Body = CheckoutConsentInput & {
   plan?: string
   annual?: boolean
   successUrl?: string
   cancelUrl?: string
-  consent?: boolean
-  termsVersion?: string
 }
 
 function stripeSessionIdFromUpgradeResult(result: unknown): string | null {
@@ -47,7 +46,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
 
-  const consent = validateCheckoutConsent(body, req)
+  const consent = validateCheckoutConsent(body, req, true)
   if (!consent.ok) {
     return NextResponse.json({ error: consent.error }, { status: 400 })
   }

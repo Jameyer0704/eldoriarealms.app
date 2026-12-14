@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 import type { UpgradePackCard, UpgradePlanCard } from "@/components/game/in-game-upgrade-modal"
-import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
+import { CheckoutDualConsent } from "@/components/billing/checkout-dual-consent"
 import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
 import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { toast } from "sonner"
@@ -59,7 +59,10 @@ export function TurnUpgradeSheet({
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
   const [needsAccount, setNeedsAccount] = useState(false)
-  const [salesConsent, setSalesConsent] = useState(false)
+  const [packTermsChecked, setPackTermsChecked] = useState(false)
+  const [packUsChecked, setPackUsChecked] = useState(false)
+  const [planTermsChecked, setPlanTermsChecked] = useState(false)
+  const [planUsChecked, setPlanUsChecked] = useState(false)
 
   const sheetPlans = plans.filter((plan) => (SHEET_PLAN_IDS as readonly string[]).includes(plan.id))
 
@@ -68,7 +71,10 @@ export function TurnUpgradeSheet({
     setBusy(null)
     setPolling(false)
     setNeedsAccount(false)
-    setSalesConsent(false)
+    setPackTermsChecked(false)
+    setPackUsChecked(false)
+    setPlanTermsChecked(false)
+    setPlanUsChecked(false)
   }, [])
 
   useEffect(() => {
@@ -95,8 +101,14 @@ export function TurnUpgradeSheet({
   }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
-    if (!salesConsent) {
-      toast.error("Check the Terms agreement box before checkout.")
+    const subscription = kind !== "pack"
+    if (subscription) {
+      if (!planTermsChecked || !planUsChecked) {
+        toast.error("Check both subscription agreement boxes before checkout.")
+        return
+      }
+    } else if (!packTermsChecked || !packUsChecked) {
+      toast.error("Check both purchase agreement boxes before checkout.")
       return
     }
     trackFunnel("upgrade_click")
@@ -106,8 +118,32 @@ export function TurnUpgradeSheet({
     try {
       const body =
         kind === "pack"
-          ? { kind: "pack" as const, returnUrl, ...checkoutConsentPayload(true) }
-          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl, ...checkoutConsentPayload(true) }
+          ? {
+              kind: "pack" as const,
+              returnUrl,
+              ...checkoutConsentPayload(
+                false,
+                packTermsChecked,
+                packUsChecked,
+                typeof globalThis.window !== "undefined"
+                  ? globalThis.window.location.href
+                  : returnUrl,
+              ),
+            }
+          : {
+              kind: "plan" as const,
+              tierId: kind.tierId,
+              interval,
+              returnUrl,
+              ...checkoutConsentPayload(
+                true,
+                planTermsChecked,
+                planUsChecked,
+                typeof globalThis.window !== "undefined"
+                  ? globalThis.window.location.href
+                  : returnUrl,
+              ),
+            }
       const res = await fetch("/api/billing/checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -186,14 +222,19 @@ export function TurnUpgradeSheet({
           </div>
         ) : (
           <div className="space-y-4 mt-4">
-            {usPurchasesAllowed ? (
-              <CheckoutSalesConsent checked={salesConsent} onCheckedChange={setSalesConsent} />
-            ) : (
-              <UsPurchaseBlockedNotice />
-            )}
+            {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
             <InviteFriendCard variant="account" />
 
             <div className="panel-ornate p-4 space-y-2">
+              {usPurchasesAllowed ? (
+                <CheckoutDualConsent
+                  subscription={false}
+                  termsChecked={packTermsChecked}
+                  usChecked={packUsChecked}
+                  onTermsCheckedChange={setPackTermsChecked}
+                  onUsCheckedChange={setPackUsChecked}
+                />
+              ) : null}
               <OfferRow
                 title={pack.name}
                 subtitle={pack.blurb}
@@ -201,7 +242,9 @@ export function TurnUpgradeSheet({
                 suffix="once"
                 cta={`Add ${pack.turns} turns`}
                 usPurchasesAllowed={usPurchasesAllowed}
-                disabled={!pack.checkoutReady || busy !== null || !salesConsent}
+                disabled={
+                  !pack.checkoutReady || busy !== null || !packTermsChecked || !packUsChecked
+                }
                 loading={busy === "pack"}
                 onClick={() => void startCheckout("pack")}
               />
@@ -210,6 +253,16 @@ export function TurnUpgradeSheet({
             <div className="flex justify-center">
               <BillingIntervalToggle value={interval} onChange={setInterval} />
             </div>
+
+            {usPurchasesAllowed ? (
+              <CheckoutDualConsent
+                subscription
+                termsChecked={planTermsChecked}
+                usChecked={planUsChecked}
+                onTermsCheckedChange={setPlanTermsChecked}
+                onUsCheckedChange={setPlanUsChecked}
+              />
+            ) : null}
 
             <div className="grid gap-3">
               {sheetPlans.map((plan) => {
@@ -226,7 +279,9 @@ export function TurnUpgradeSheet({
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}
                     cta="Choose plan"
                     usPurchasesAllowed={usPurchasesAllowed}
-                    disabled={!ready || busy !== null || !salesConsent}
+                    disabled={
+                      !ready || busy !== null || !planTermsChecked || !planUsChecked
+                    }
                     loading={busy === `${plan.id}-${interval}`}
                     onClick={() => void startCheckout({ tierId: plan.id })}
                     className={plan.featured ? "ring-1 ring-primary/40" : undefined}

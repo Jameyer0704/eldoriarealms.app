@@ -106,7 +106,10 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Children</h2>
-      <p>The Service is not directed at children under 13.</p>
+      <p>
+        Eldoria is for players 13 and older. We block sign-ups from anyone under 13 and do not knowingly collect
+        personal information from children under 13.
+      </p>
 
       <h2>International transfers</h2>
       <p>Processors may store and process data in the United States.</p>
@@ -114,7 +117,7 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <p>
         Access your data with <strong>Download my data</strong> on Account. Delete your account on Account. Email{" "}
-        privacy@eldoria.app for other requests; we aim to respond within 30 days.
+        support@validatedhire.com for other requests; we aim to respond within 30 days.
       </p>
 
       <h2>CCPA / CPRA</h2>
@@ -124,7 +127,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Contact</h2>
-      <p>privacy@eldoria.app</p>
+      <p>support@validatedhire.com</p>
     </LegalShell>
   )
 }

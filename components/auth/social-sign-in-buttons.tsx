@@ -15,6 +15,7 @@ type SocialSignInButtonsProps = {
   /** Sign-up surface: require explicit checkbox before OAuth; record via `/auth/continue?legal=1`. */
   recordLegalOnSuccess?: boolean
   legalAccepted?: boolean
+  signupAgeOk?: boolean
   onRequireLegal?: () => void
 }
 
@@ -47,13 +48,14 @@ export function SocialSignInButtons({
   returnPath,
   recordLegalOnSuccess = false,
   legalAccepted = true,
+  signupAgeOk = true,
   onRequireLegal,
 }: SocialSignInButtonsProps) {
   const [busy, setBusy] = useState<"google" | "apple" | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [legalAlert, setLegalAlert] = useState<string | null>(null)
 
-  const disabledByLegal = recordLegalOnSuccess && !legalAccepted
+  const disabledByLegal = recordLegalOnSuccess && (!legalAccepted || !signupAgeOk)
   const callbackURL = buildSocialAuthCallbackURL(returnPath, {
     recordLegal: recordLegalOnSuccess && legalAccepted,
   })

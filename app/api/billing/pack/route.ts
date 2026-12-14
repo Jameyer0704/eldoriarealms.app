@@ -7,7 +7,9 @@ import { turnPackPriceId } from "@/lib/billing/stripe-prices"
 import {
   createStripeCheckoutSession,
   logCheckoutConsent,
+  stripeSubmitMessage,
   validateCheckoutConsent,
+  type CheckoutConsentInput,
 } from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
@@ -26,10 +28,7 @@ function integrationLabel(flow: string): string {
   return `eldoria_${flow}_${suffix}`
 }
 
-type Body = {
-  consent?: boolean
-  termsVersion?: string
-}
+type Body = CheckoutConsentInput
 
 /**
  * One-time turn pack. Subscriptions go through Better Auth; this is a
@@ -54,7 +53,7 @@ export async function POST(req: Request) {
     body = {}
   }
 
-  const consent = validateCheckoutConsent(body, req)
+  const consent = validateCheckoutConsent(body, req, false)
   if (!consent.ok) {
     return NextResponse.json({ error: consent.error }, { status: 400 })
   }
@@ -102,7 +101,13 @@ export async function POST(req: Request) {
   }
 
   try {
-    const checkout = await createStripeCheckoutSession(stripe, params, req)
+    const checkout = await createStripeCheckoutSession(stripe, params, req, {
+      subscription: false,
+      submitMessage: stripeSubmitMessage({
+        amountLabel: `$${turnPack.priceUsd}`,
+        interval: "once",
+      }),
+    })
     try {
       await logCheckoutConsent({
         req,

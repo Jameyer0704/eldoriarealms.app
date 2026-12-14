@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,6 +18,11 @@ import {
 } from "@/lib/auth-return-path"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { cn } from "@/lib/utils"
+import { attestSignupAge } from "@/app/actions/signup-age-actions"
+import {
+  SIGNUP_AGE_BLOCKED_SESSION_KEY,
+  UNDER13_SIGNUP_MESSAGE,
+} from "@/lib/auth/signup-age"
 
 interface AuthFormProps {
   mode: "login" | "signup"
@@ -43,8 +48,18 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   const [agreedToLegal, setAgreedToLegal] = useState(false)
   const [legalMessage, setLegalMessage] = useState<string | null>(null)
   const [claimFailed, setClaimFailed] = useState(false)
+  const [signupStep, setSignupStep] = useState<"age" | "account">("age")
+  const [dateOfBirth, setDateOfBirth] = useState("")
+  const [ageBlocked, setAgeBlocked] = useState(false)
 
   const isSignup = mode === "signup"
+
+  useEffect(() => {
+    if (!isSignup || typeof window === "undefined") return
+    if (window.sessionStorage.getItem(SIGNUP_AGE_BLOCKED_SESSION_KEY) === "1") {
+      setAgeBlocked(true)
+    }
+  }, [isSignup])
 
   const focusLegalTerms = useCallback(() => {
     const el = document.getElementById("legal-terms")
@@ -96,6 +111,29 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
     } catch {
       setClaimFailed(true)
       setError("We saved your login, but the guest story is not attached yet. Try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const continueFromAge = async () => {
+    if (isSubmitting) return
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      const result = await attestSignupAge(dateOfBirth)
+      if (!result.ok) {
+        if (result.message === UNDER13_SIGNUP_MESSAGE) {
+          if (typeof window !== "undefined") {
+            window.sessionStorage.setItem(SIGNUP_AGE_BLOCKED_SESSION_KEY, "1")
+          }
+          setAgeBlocked(true)
+        } else {
+          setError(result.message)
+        }
+        return
+      }
+      setSignupStep("account")
     } finally {
       setIsSubmitting(false)
     }
@@ -167,15 +205,64 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         <div className="w-full min-w-0">
           <div className="mb-6 min-w-0">
             <h1 className="font-display text-3xl break-words">
-              {isSignup ? "Create your account" : "Log in"}
+              {isSignup && ageBlocked
+                ? "Age requirement"
+                : isSignup && signupStep === "age"
+                  ? "Date of birth"
+                  : isSignup
+                    ? "Create your account"
+                    : "Log in"}
             </h1>
             <p className="mt-2 text-base text-muted-foreground break-words">
-              {isSignup
-                ? "Your tales stay with this account."
-                : "Pick up the tale where you left it."}
+              {isSignup && ageBlocked
+                ? UNDER13_SIGNUP_MESSAGE
+                : isSignup && signupStep === "age"
+                  ? "We use this only to confirm you can create an account."
+                  : isSignup
+                    ? "Your tales stay with this account."
+                    : "Pick up the tale where you left it."}
             </p>
           </div>
 
+          {isSignup && ageBlocked ? (
+            <div className="space-y-4">
+              <p className="text-base text-foreground">{UNDER13_SIGNUP_MESSAGE}</p>
+              <Button asChild variant="outline" className="min-h-11 w-full text-base">
+                <Link href="/">Back to Eldoria</Link>
+              </Button>
+            </div>
+          ) : isSignup && signupStep === "age" ? (
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void continueFromAge()
+              }}
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="dob" className="text-base">
+                  Date of birth
+                </Label>
+                <Input
+                  id="dob"
+                  type="date"
+                  required
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  className="h-11 text-base"
+                  autoComplete="bday"
+                />
+              </div>
+              {error ? (
+                <p role="alert" className="text-base text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              <Button type="submit" className="min-h-11 w-full text-base" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : "Continue"}
+              </Button>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
               <div className="space-y-1.5">
@@ -240,6 +327,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               returnPath={returnPath}
               recordLegalOnSuccess={isSignup}
               legalAccepted={agreedToLegal}
+              signupAgeOk={!isSignup || signupStep === "account"}
               onRequireLegal={isSignup ? focusLegalTerms : undefined}
             />
 
@@ -286,6 +374,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               </Button>
             )}
           </form>
+          )}
 
           <div className="mt-6 space-y-2">
             {!isSignup && (
