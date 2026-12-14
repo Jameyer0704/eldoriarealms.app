@@ -10,10 +10,12 @@
 // This module must stay importable from client components: no server-only imports.
 
 import catalog from "./catalog.json"
+import catalogV2 from "./catalog-v2.json"
 import { annualListPriceUsd, priceMeetsMargin, worstCaseMonthlyAiUsd } from "./cost"
 import type { TierLimitProfile } from "./tier-limits"
 import { tierIdFromSubscriptionPlan } from "./plan-ids"
 import { tierLimitsForCatalog } from "./tier-limits"
+import { isCatalogV2ForTier, readEnvPriceId } from "./stripe-price-catalog"
 
 export type TierId = "basic" | "medium" | "advanced" | "max"
 export type Tier = TierId | "free"
@@ -69,31 +71,78 @@ export const FREE_TIER_AI_TURNS = FREE_DAILY_AI_TURNS
 export const FEATURED_PLAN_ID: TierId =
   (catalog.plans.find((p) => p.featured)?.id as TierId | undefined) ?? "medium"
 
-export const PLANS: Plan[] = catalog.plans.map((plan) => {
-  const id = plan.id as TierId
-  const env = PLAN_ENV[id]
-  const priceUsd = envNumber(env.usd, plan.priceUsd)
-  const limits = tierLimitsForCatalog(id)
-  const aiTurnsPerMonth = envInt(env.turns, plan.aiTurnsPerMonth)
+type CatalogPlanRow = (typeof catalog.plans)[number]
+
+function limitsFromRow(plan: CatalogPlanRow): TierLimitProfile {
   return {
-    id,
+    aiTurnsPerMonth: plan.aiTurnsPerMonth,
+    sceneImagesPerMonth: plan.sceneImagesPerMonth,
+    portraitsPerMonth: plan.portraitsPerMonth,
+    savedAdventures: plan.savedAdventures,
+    characterSlots: plan.characterSlots,
+    storyMemoryChars: plan.storyMemoryChars,
+    turnRolloverPercent: plan.turnRolloverPercent,
+    priorityDm: plan.priorityDm,
+    premiumNarratorVoices: plan.premiumNarratorVoices,
+    exclusiveArchetypes: plan.exclusiveArchetypes,
+    portraitStyleCount: plan.portraitStyleCount,
+  }
+}
+
+function catalogRowForTier(tier: TierId): CatalogPlanRow | undefined {
+  if (isCatalogV2ForTier(tier, "month")) {
+    return catalogV2.plans.find((p) => p.id === tier) as CatalogPlanRow | undefined
+  }
+  return catalog.plans.find((p) => p.id === tier)
+}
+
+function buildEffectivePlan(tier: TierId): Plan | undefined {
+  const plan = catalogRowForTier(tier)
+  if (!plan) return undefined
+  const env = PLAN_ENV[tier]
+  const priceUsd = envNumber(env.usd, plan.priceUsd)
+  const aiTurnsPerMonth = envInt(env.turns, plan.aiTurnsPerMonth)
+  const useV2Annual = isCatalogV2ForTier(tier, "year") || isCatalogV2ForTier(tier, "month")
+  const annualFromRow =
+    useV2Annual && "annualPriceUsd" in plan && typeof (plan as { annualPriceUsd?: number }).annualPriceUsd === "number"
+      ? (plan as { annualPriceUsd: number }).annualPriceUsd
+      : null
+  const limits = isCatalogV2ForTier(tier, "month") ? limitsFromRow(plan) : tierLimitsForCatalog(tier)
+  return {
+    id: tier,
     name: plan.name,
     priceUsd,
-    annualPriceUsd: annualListPriceUsd(priceUsd),
+    annualPriceUsd: annualFromRow ?? annualListPriceUsd(priceUsd),
     featured: !!plan.featured,
     aiTurnsPerMonth,
     blurb: plan.blurb,
     perks: plan.perks,
     limits: { ...limits, aiTurnsPerMonth },
   }
-})
-
-export const TURN_PACK: TurnPack = {
-  name: catalog.turnPack.name,
-  turns: envInt("TURN_PACK_TURNS", catalog.turnPack.turns),
-  priceUsd: envNumber("TURN_PACK_USD", catalog.turnPack.priceUsd),
-  blurb: catalog.turnPack.blurb,
 }
+
+export function listEffectivePlans(): Plan[] {
+  return (["basic", "medium", "advanced", "max"] as TierId[])
+    .map((id) => buildEffectivePlan(id))
+    .filter((p): p is Plan => p != null)
+}
+
+/** @deprecated Prefer listEffectivePlans() — reflects legacy catalog at module load when no V2 env is set in this process. */
+export const PLANS: Plan[] = listEffectivePlans()
+
+export function getEffectiveTurnPack(): TurnPack {
+  const pack = readEnvPriceId("STRIPE_PRICE_TORCHLIGHT_V2")
+    ? catalogV2.turnPack
+    : catalog.turnPack
+  return {
+    name: pack.name,
+    turns: envInt("TURN_PACK_TURNS", pack.turns),
+    priceUsd: envNumber("TURN_PACK_USD", pack.priceUsd),
+    blurb: pack.blurb,
+  }
+}
+
+export const TURN_PACK: TurnPack = getEffectiveTurnPack()
 
 for (const plan of PLANS) {
   const worst = {
@@ -119,13 +168,12 @@ if (
 
 export function getPlan(id: string): Plan | undefined {
   const tier = tierIdFromSubscriptionPlan(id) ?? (id as TierId)
-  return PLANS.find((p) => p.id === tier)
+  return buildEffectivePlan(tier)
 }
 
 // --- Tier-gated features ------------------------------------------------------
 
 export type TierFeature =
-  | "mature"
   | "images"
   | "tts"
   | "premium_narrator"
@@ -135,7 +183,6 @@ export type TierFeature =
 const TIER_RANK: Record<Tier, number> = { free: 0, basic: 1, medium: 2, advanced: 3, max: 4 }
 
 const FEATURE_MIN_TIER: Record<TierFeature, Tier> = {
-  mature: "free",
   images: "medium",
   tts: "advanced",
   premium_narrator: "advanced",

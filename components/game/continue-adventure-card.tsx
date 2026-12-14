@@ -6,13 +6,20 @@ import { CachedArtImage } from "@/components/art/cached-art-image"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { ContinueAdventureView } from "@/lib/game/continue-adventure"
+import { signupRedirect } from "@/lib/auth-return-path"
 
-export function ContinueAdventureCard({ view }: { view: ContinueAdventureView }) {
+export function ContinueAdventureCard({
+  view,
+  signedIn,
+}: {
+  view: ContinueAdventureView
+  signedIn: boolean
+}) {
   const router = useRouter()
   const initial = view.characterName.trim().charAt(0).toUpperCase() || "?"
 
   return (
-    <div className="min-w-0 max-w-full overflow-x-hidden rounded-xl border border-primary/25 p-4 space-y-3">
+    <div className="min-w-0 max-w-full overflow-x-hidden rounded-2xl border border-border p-4 space-y-3">
       <div className="flex gap-3 min-w-0 items-center">
         <div className="relative size-12 overflow-hidden rounded-full shrink-0">
           {view.portraitUrl ? (
@@ -44,7 +51,7 @@ export function ContinueAdventureCard({ view }: { view: ContinueAdventureView })
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="truncate font-medium">{view.characterName}</p>
+          <p className="truncate font-medium font-display">{view.characterName}</p>
           <p className="truncate text-xs text-muted-foreground">{view.sessionName}</p>
           <p className="truncate text-sm">
             {view.location}
@@ -60,12 +67,17 @@ export function ContinueAdventureCard({ view }: { view: ContinueAdventureView })
           </p>
         </div>
       </div>
+      {view.returnLine ? (
+        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">{view.returnLine}</p>
+      ) : null}
       <Button
         type="button"
         className="min-h-12 w-full text-base"
-        onClick={() => router.push(`/game/${view.sessionId}`)}
+        onClick={() =>
+          router.push(signedIn ? `/game/${view.sessionId}` : signupRedirect(`/game/${view.sessionId}`))
+        }
       >
-        Continue adventure
+        Continue this tale
       </Button>
     </div>
   )

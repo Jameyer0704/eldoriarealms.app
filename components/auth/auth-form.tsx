@@ -15,7 +15,6 @@ import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons"
 import {
   authSwitchHref,
-  guestContinueHref,
   type SocialProviderAvailability,
 } from "@/lib/auth-return-path"
 import { trackFunnel } from "@/lib/growth/funnel-client"
@@ -326,11 +325,6 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                   </Link>
                 </>
               )}
-            </p>
-            <p className="text-xs text-muted-foreground/70">
-              <Link href={guestContinueHref(returnPath)} className="hover:text-primary transition-colors">
-                ← Continue as guest
-              </Link>
             </p>
           </div>
         </div>

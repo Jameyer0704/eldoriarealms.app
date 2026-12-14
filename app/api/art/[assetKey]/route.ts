@@ -17,7 +17,7 @@ import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { recordAiCall } from "@/lib/billing/quota"
 import { evaluateSpendBreaker } from "@/lib/billing/spend-breaker"
 import { dayStartUtc } from "@/lib/billing/quota-math"
-import { getAnonUserId, getAuthSession } from "@/lib/auth"
+import { getAuthSession } from "@/lib/auth"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { db } from "@/lib/db/index"
 import { aiAuditLog } from "@/lib/db/schema"
@@ -86,9 +86,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ assetKey: strin
 
   let userId: string | null = null
   if (!warm) {
-    userId = (await getAuthSession())?.user?.id ?? (await getAnonUserId())
+    const authSession = await getAuthSession()
+    if (!authSession?.user?.id) {
+      return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+    }
+    userId = authSession.user.id
     const used = await countLibraryArtToday(userId)
-    const cap = userId ? LIBRARY_ART_DAILY_CAP : ANON_LIBRARY_ART_DAILY_CAP
+    const cap = LIBRARY_ART_DAILY_CAP
     if (!libraryArtGenerationAllowed({ used, cap })) {
       return Response.json(
         { error: "Art generation limit reached", code: "ART_BUDGET" },

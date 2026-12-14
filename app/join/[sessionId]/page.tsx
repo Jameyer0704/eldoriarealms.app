@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { db } from "@/lib/db/index"
 import { gameSessions, players } from "@/lib/db/schema"
-import { getUserId, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { getAuthSession, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { signupRedirect } from "@/lib/auth-return-path"
 import { eq, and } from "drizzle-orm"
 import { redirect } from "next/navigation"
 import Link from "next/link"
@@ -27,7 +28,11 @@ export async function generateMetadata({ params }: JoinPageProps): Promise<Metad
 export default async function JoinGamePage({ params }: JoinPageProps) {
   const { sessionId } = await params
 
-  const userId = await getUserId()
+  const authSession = await getAuthSession()
+  if (!authSession?.user?.id) {
+    redirect(signupRedirect(`/join/${sessionId}`))
+  }
+  const userId = authSession.user.id
 
   const [dbSession] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
 

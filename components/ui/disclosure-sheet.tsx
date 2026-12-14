@@ -1,0 +1,47 @@
+"use client"
+
+import type React from "react"
+import { useState } from "react"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+
+export function DisclosureSheet({
+  trigger,
+  title,
+  children,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+}: {
+  trigger: React.ReactNode
+  title: string
+  children: React.ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = controlledOpen ?? internalOpen
+  const setOpen = controlledOnOpenChange ?? setInternalOpen
+
+  return (
+    <>
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        onClick={() => setOpen(true)}
+      >
+        {trigger}
+      </button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="bottom"
+          className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
+          style={{ transitionDuration: "var(--dur-court)", transitionTimingFunction: "var(--ease-court)" }}
+        >
+          <SheetHeader>
+            <SheetTitle>{title}</SheetTitle>
+          </SheetHeader>
+          <div className="min-w-0 max-w-full overflow-x-hidden break-words px-1 pb-6">{children}</div>
+        </SheetContent>
+      </Sheet>
+    </>
+  )
+}

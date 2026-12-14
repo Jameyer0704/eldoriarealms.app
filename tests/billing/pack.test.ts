@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { quotaDecision, quotaWindowStart, dayStartUtc } from "@/lib/billing/quota-math"
-import { paymentIntentFromStripeObject, turnPackGrantFromCheckout } from "@/lib/billing/pack"
+import {
+  keepsakeGrantFromCheckout,
+  paymentIntentFromStripeObject,
+  turnPackGrantFromCheckout,
+} from "@/lib/billing/pack"
+import { keepsakeProductsForMarker } from "@/lib/billing/cosmetics"
 
 describe("quotaDecision", () => {
   it("spends included allowance before banked turns", () => {
@@ -63,5 +68,39 @@ describe("turn pack grant", () => {
     expect(paymentIntentFromStripeObject({ payment_intent: "pi_9" })).toBe("pi_9")
     expect(paymentIntentFromStripeObject({ payment_intent: { id: "pi_8" } })).toBe("pi_8")
     expect(paymentIntentFromStripeObject({})).toBeNull()
+  })
+})
+
+describe("keepsake pack grant", () => {
+  const paid = {
+    id: "cs_ks_1",
+    mode: "payment" as const,
+    payment_status: "paid" as const,
+    metadata: {
+      kind: "keepsake_pack",
+      userId: "user_1",
+      product: "journal_themes",
+      markerTurns: "910002",
+    },
+    payment_intent: "pi_ks",
+  }
+
+  it("grants cosmetic markers from paid checkout metadata", () => {
+    const grant = keepsakeGrantFromCheckout(paid)
+    expect(grant?.markerTurns).toBe(910_002)
+    expect(keepsakeProductsForMarker(grant!.markerTurns)).toEqual(["journal_themes"])
+  })
+
+  it("expands bundle marker to all cosmetic products", () => {
+    expect(keepsakeProductsForMarker(910_100)).toEqual([
+      "portrait_styles",
+      "journal_themes",
+      "hero_outfits",
+    ])
+  })
+
+  it("ignores unpaid or wrong-kind sessions", () => {
+    expect(keepsakeGrantFromCheckout({ ...paid, payment_status: "unpaid" })).toBeNull()
+    expect(keepsakeGrantFromCheckout({ ...paid, metadata: { kind: "turn_pack" } })).toBeNull()
   })
 })

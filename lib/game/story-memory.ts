@@ -137,6 +137,7 @@ export interface StoryMemory {
   playerNotes?: string
   /** Owner marks on narration event ids. Absent when none are set. Omitted for seated players. */
   turnReactions?: TurnReactions
+  lastChoice?: { stake: "risk" | "heart" | "wit"; text: string }
 }
 
 export function createEmptyStoryMemory(input: {
@@ -349,6 +350,25 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const dmLength = parseDmLength((o as { dmLength?: unknown }).dmLength)
   const playerNotes = parsePlayerNotes((o as { playerNotes?: unknown }).playerNotes)
   const turnReactions = parseTurnReactions((o as { turnReactions?: unknown }).turnReactions)
+  const lastChoiceRaw = (o as { lastChoice?: unknown }).lastChoice
+  let lastChoice: StoryMemory["lastChoice"]
+  if (
+    lastChoiceRaw &&
+    typeof lastChoiceRaw === "object" &&
+    "stake" in lastChoiceRaw &&
+    "text" in lastChoiceRaw
+  ) {
+    const stake = (lastChoiceRaw as { stake: unknown }).stake
+    const text = (lastChoiceRaw as { text: unknown }).text
+    if (
+      (stake === "risk" || stake === "heart" || stake === "wit") &&
+      typeof text === "string" &&
+      text.trim().length > 0 &&
+      text.length < 200
+    ) {
+      lastChoice = { stake, text: text.trim() }
+    }
+  }
   const resolvedWorld = parseCustomWorld((o as { customWorld?: unknown }).customWorld)
   const persistedWorld = resolvedWorld
     ? {
@@ -409,6 +429,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(dmLength ? { dmLength } : {}),
     ...(playerNotes ? { playerNotes } : {}),
     ...(turnReactions ? { turnReactions } : {}),
+    ...(lastChoice ? { lastChoice } : {}),
   }
 }
 

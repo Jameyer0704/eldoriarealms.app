@@ -1,0 +1,133 @@
+{
+  "freeDailyTurns": 12,
+  "turnPack": {
+    "name": "Torchlight pack",
+    "turns": 35,
+    "priceUsd": 6,
+    "blurb": "Banked turns for the chapter you cannot put down — they wait until your daily or monthly allowance is spent."
+  },
+  "plans": [
+    {
+      "id": "basic",
+      "name": "Adventurer",
+      "featured": false,
+      "priceUsd": 9.99,
+      "annualPriceUsd": 99.9,
+      "aiTurnsPerMonth": 200,
+      "sceneImagesPerMonth": 0,
+      "portraitsPerMonth": 0,
+      "savedAdventures": 3,
+      "characterSlots": 2,
+      "storyMemoryChars": 700,
+      "turnRolloverPercent": 0,
+      "priorityDm": false,
+      "premiumNarratorVoices": false,
+      "exclusiveArchetypes": false,
+      "portraitStyleCount": 1,
+      "blurb": "For moonlit chapters whenever the heart stirs",
+      "perks": [
+        "200 AI story turns each month",
+        "3 saved adventures and 2 character slots",
+        "Standard story memory for your campaign"
+      ]
+    },
+    {
+      "id": "medium",
+      "name": "Hero",
+      "featured": true,
+      "priceUsd": 19.99,
+      "annualPriceUsd": 199.9,
+      "aiTurnsPerMonth": 450,
+      "sceneImagesPerMonth": 28,
+      "portraitsPerMonth": 4,
+      "savedAdventures": 8,
+      "characterSlots": 4,
+      "storyMemoryChars": 1400,
+      "turnRolloverPercent": 0,
+      "priorityDm": false,
+      "premiumNarratorVoices": false,
+      "exclusiveArchetypes": true,
+      "portraitStyleCount": 3,
+      "blurb": "Illustrate the moments that matter",
+      "perks": [
+        "450 AI turns and 28 scene illustrations each month",
+        "4 portrait previews and exclusive archetypes",
+        "8 saved adventures and deeper story memory"
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Legend",
+      "featured": false,
+      "priceUsd": 34.99,
+      "annualPriceUsd": 349.9,
+      "aiTurnsPerMonth": 720,
+      "sceneImagesPerMonth": 55,
+      "portraitsPerMonth": 10,
+      "savedAdventures": 16,
+      "characterSlots": 6,
+      "storyMemoryChars": 2200,
+      "turnRolloverPercent": 10,
+      "priorityDm": false,
+      "premiumNarratorVoices": true,
+      "exclusiveArchetypes": true,
+      "portraitStyleCount": 6,
+      "blurb": "Let the court hear your story aloud",
+      "perks": [
+        "720 AI turns, 55 scenes, and premium narrator voices",
+        "16 adventures with 10% unused turn rollover",
+        "6 character slots and richer story memory"
+      ]
+    },
+    {
+      "id": "max",
+      "name": "Sovereign",
+      "featured": false,
+      "priceUsd": 120,
+      "annualPriceUsd": 1200,
+      "aiTurnsPerMonth": 1100,
+      "sceneImagesPerMonth": 90,
+      "portraitsPerMonth": 20,
+      "savedAdventures": 32,
+      "characterSlots": 10,
+      "storyMemoryChars": 4000,
+      "turnRolloverPercent": 25,
+      "priorityDm": true,
+      "premiumNarratorVoices": true,
+      "exclusiveArchetypes": true,
+      "portraitStyleCount": 12,
+      "blurb": "The realm bends to your rhythm",
+      "perks": [
+        "1,100 AI turns, 90 scenes, priority narration speed",
+        "25% turn rollover and 32 saved adventures",
+        "All portrait styles and every archetype"
+      ]
+    }
+  ],
+  "keepsakePacks": [
+    {
+      "id": "portrait_styles",
+      "name": "Portrait Styles",
+      "priceUsd": 2.99,
+      "blurb": "Extra portrait looks for your hero card."
+    },
+    {
+      "id": "journal_themes",
+      "name": "Journal Themes",
+      "priceUsd": 3.99,
+      "blurb": "Alternate colors for your adventure journal."
+    },
+    {
+      "id": "hero_outfits",
+      "name": "Hero Outfits",
+      "priceUsd": 4.99,
+      "blurb": "Cosmetic outfit accents for your hero."
+    },
+    {
+      "id": "keepsake_bundle",
+      "name": "Keepsake Bundle",
+      "priceUsd": 6.99,
+      "blurb": "Portrait styles, journal themes, and hero outfits together."
+    }
+  ]
+}

@@ -18,8 +18,15 @@ export const metadata = publicPageMetadata({
 
 export default async function Home() {
   let campaigns: CampaignLibraryCard[] = []
+  let authSession = null
+  try {
+    authSession = await getAuthSession()
+  } catch {
+    authSession = null
+  }
+  const signedIn = Boolean(authSession?.user?.id)
 
-  if (process.env.DATABASE_URL && process.env.SKIP_DATABASE !== "1") {
+  if (signedIn && process.env.DATABASE_URL && process.env.SKIP_DATABASE !== "1") {
     try {
       campaigns = await listCampaignLibrary()
     } catch (error) {
@@ -29,7 +36,6 @@ export default async function Home() {
 
   let legalStatus: LegalAcceptanceStatus = "unavailable"
   try {
-    const authSession = await getAuthSession()
     if (authSession?.user?.id) {
       legalStatus = await getUserLegalAcceptanceStatus(authSession.user.id)
     }
@@ -55,6 +61,7 @@ export default async function Home() {
       legalStatus={legalStatus}
       recap={recap}
       chronicle={chronicle}
+      signedIn={signedIn}
     />
   )
 }

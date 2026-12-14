@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
-import { getUserId, requireAuth, getAuthSession, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { requireSignedInAccount, requireAuth, getAuthSession, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { assertCanJoinSession } from "@/app/actions/party-actions"
 import { canEnableMature } from "@/lib/game/party-gate"
 import { assertCanCreateAdventure } from "@/lib/billing/entitlements"
@@ -79,7 +79,7 @@ export async function createGameSession(
   matureMode = false
 ): Promise<GameSession> {
   const input = createSessionSchema.parse({ sessionName, isSinglePlayer, matureMode })
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   if (input.matureMode) await assertMatureAllowed()
   await assertCanCreateAdventure(userId)
 
@@ -117,7 +117,7 @@ export async function createGameWithEmptyPlayer(
     scenarioId,
     customWorld: customWorldRaw,
   })
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   if (input.matureMode) await assertMatureAllowed()
   await assertCanCreateAdventure(userId)
 
@@ -186,7 +186,7 @@ export async function setSessionContentMode(
   sessionId: string,
   mature: boolean,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
@@ -234,7 +234,7 @@ export async function setMatureCraft(
   sessionId: string,
   craft: MatureCraft,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
@@ -279,7 +279,7 @@ export async function setCampaignDifficulty(
     return { ok: false, code: "INVALID_DIFFICULTY" }
   }
 
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
@@ -317,7 +317,7 @@ export async function setCampaignDifficulty(
 // Returns all sessions (owned + joined, deduped) sorted by updated_at desc,
 // falling back to created_at when updated_at is null.
 export async function getMyGameSessions(): Promise<GameSession[]> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   // Get sessions user owns
   const ownedSessions = await db.select().from(gameSessions)
@@ -367,7 +367,7 @@ export async function getMyGameSessions(): Promise<GameSession[]> {
 // Multiplayer sessions keep running for the rest of the party.
 export async function pauseGameSession(session_id: string): Promise<void> {
   const id = z.string().uuid().parse(session_id)
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, id))
   if (!session) throw new Error("Game session not found")
@@ -383,7 +383,7 @@ export async function pauseGameSession(session_id: string): Promise<void> {
 // Resume a paused session for any member (owner or joined player).
 export async function resumeGameSession(session_id: string): Promise<void> {
   const id = z.string().uuid().parse(session_id)
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, id))
   if (!session || session.status !== "paused") return
@@ -413,7 +413,7 @@ export async function leaveGameSession(
   session_id: string
 ): Promise<{ deleted: true } | { transferred: true; newOwnerUserId: string } | { abandoned: true }> {
   const sessionIdParsed = z.string().uuid().parse(session_id)
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   // Load the session
   const [session] = await db.select().from(gameSessions)
@@ -489,7 +489,7 @@ export async function leaveGameSession(
 // invite link; open join-by-uuid is rejected.
 export async function setSessionInviteOnly(session_id: string, inviteOnly: boolean): Promise<void> {
   const id = z.string().uuid().parse(session_id)
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   const updated = await db.update(gameSessions)
     .set({ invite_only: inviteOnly, updated_at: new Date() })
@@ -504,7 +504,7 @@ export async function setSessionInviteOnly(session_id: string, inviteOnly: boole
 
 // Get a single game session
 export async function getGameSession(session_id: string): Promise<GameSession | null> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, session_id))
@@ -531,7 +531,7 @@ export async function getGameSession(session_id: string): Promise<GameSession | 
 }
 
 export async function getSessionStoryMemory(session_id: string) {
-  await getUserId()
+  await requireSignedInAccount()
   const session = await getGameSession(session_id)
   if (!session) return null
   return session.story_memory
@@ -539,7 +539,7 @@ export async function getSessionStoryMemory(session_id: string) {
 
 // Create an invite link for a session
 export async function createSessionInvite(session_id: string, maxUses?: number): Promise<string> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   // Verify user owns the session
   const [session] = await db.select().from(gameSessions)
@@ -576,7 +576,7 @@ export async function joinGameSessionWithInvite(
   character_race: string,
   stats?: { str: number; dex: number; con: number; int: number; wis: number; cha: number }
 ): Promise<Player> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   // Find the invite
   const [invite] = await db.select().from(sessionInvites)
@@ -680,7 +680,7 @@ export async function joinGameSession(
     character_race,
     stats 
   })
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   // Verify session exists
   const [session] = await db.select().from(gameSessions)
@@ -772,7 +772,7 @@ export async function joinGameSession(
 // Used by the /join/[id] invite flow.
 export async function joinGameSessionEmpty(session_id: string): Promise<Player> {
   const sessionIdParsed = z.string().uuid().parse(session_id)
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   // Verify session exists
   const [session] = await db.select().from(gameSessions)
@@ -845,7 +845,7 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
 
 // Get players in a session
 export async function getSessionPlayers(session_id: string): Promise<Player[]> {
-  await getUserId()
+  await requireSignedInAccount()
   
   // Verify user has access
   await getGameSession(session_id) // This will throw if no access
@@ -859,7 +859,7 @@ export async function getSessionPlayers(session_id: string): Promise<Player[]> {
 
 // Get current user's player in a session
 export async function getMyPlayer(session_id: string): Promise<Player | null> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   const [player] = await db.select().from(players)
     .where(and(
@@ -872,7 +872,7 @@ export async function getMyPlayer(session_id: string): Promise<Player | null> {
 
 // Start the game (owner only)
 export async function startGame(session_id: string): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   // Verify ownership
   const [session] = await db.select().from(gameSessions)
@@ -919,7 +919,7 @@ export async function startGame(session_id: string): Promise<void> {
 
 // Advance to next turn
 export async function advanceTurn(session_id: string): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   // Get session
   const [session] = await db.select().from(gameSessions)
@@ -971,7 +971,7 @@ export async function advanceTurn(session_id: string): Promise<void> {
 
 // Check if it's the user's turn
 export async function isMyTurn(session_id: string): Promise<boolean> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, session_id))
@@ -1007,7 +1007,7 @@ export async function getCurrentTurnPlayer(session_id: string): Promise<Player |
 
 // Update player connection status
 export async function updatePlayerConnection(session_id: string, _isConnected: boolean): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   await db.update(players)
     .set({
@@ -1023,7 +1023,7 @@ export async function updatePlayerConnection(session_id: string, _isConnected: b
 
 // Save and leave the game - mark player as disconnected
 export async function saveAndLeaveGame(session_id: string): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   // Verify player is in this session
   const [player] = await db.select().from(players)
@@ -1051,7 +1051,7 @@ export async function saveAndLeaveGame(session_id: string): Promise<void> {
 
 // Mark player as ready/not ready
 export async function updatePlayerReady(session_id: string, isReady: boolean): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   const [player] = await db.select().from(players)
     .where(and(
@@ -1077,7 +1077,7 @@ export async function updatePlayerReady(session_id: string, isReady: boolean): P
 
 // Pause the game (owner only)
 export async function pauseGame(session_id: string): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   const [session] = await db.select().from(gameSessions)
     .where(and(
@@ -1108,7 +1108,7 @@ export async function pauseGame(session_id: string): Promise<void> {
 
 // Resume the game (owner only)
 export async function resumeGame(session_id: string): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   
   const [session] = await db.select().from(gameSessions)
     .where(and(
@@ -1139,7 +1139,7 @@ export async function resumeGame(session_id: string): Promise<void> {
 
 // Get game events
 export async function getGameEvents(session_id: string, limit = 50): Promise<typeof gameEvents.$inferSelect[]> {
-  await getUserId()
+  await requireSignedInAccount()
   
   // Verify access
   await getGameSession(session_id)

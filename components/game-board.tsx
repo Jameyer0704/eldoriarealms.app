@@ -99,7 +99,6 @@ import {
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
-import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
 import { ChapterRecapBanner } from "@/components/game/chapter-recap-card"
 import { SaveStoryBanner } from "@/components/game/save-story-banner"
 import {
@@ -1445,7 +1444,6 @@ export function GameBoard({
         />
         <AmbienceHost />
 
-        {!isInitializing && <FirstGameTutorialBanner />}
         {!isInitializing && (
           <SaveStoryBanner
             sessionId={initialSession.id}

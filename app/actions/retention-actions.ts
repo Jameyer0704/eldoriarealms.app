@@ -4,6 +4,7 @@ import { db } from "@/lib/db/index"
 import { aiAuditLog, gameEvents, gameSessions, players } from "@/lib/db/schema"
 import { getAnonUserId, getAuthSession } from "@/lib/auth"
 import { keepsakeQuote } from "@/lib/game/keepsake-card"
+import { quoteShareState } from "@/lib/game/quote-share"
 import { consecutiveUtcStreak, utcDayKey } from "@/lib/game/play-streak"
 import { buildContinueAdventureView, type ContinueAdventureView } from "@/lib/game/continue-adventure"
 import { buildAdventureJournal } from "@/lib/game/adventure-journal"
@@ -46,6 +47,7 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
       let allowed = false
       let sessionStatus = "playing"
       let storyMemoryRaw: Record<string, unknown> | null = null
+      let contentMode: "standard" | "mature" = "standard"
 
       const [owned] = await db
         .select({
@@ -53,6 +55,7 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
           name: gameSessions.name,
           status: gameSessions.status,
           story_memory: gameSessions.story_memory,
+          content_mode: gameSessions.content_mode,
         })
         .from(gameSessions)
         .where(and(eq(gameSessions.id, sessionId), eq(gameSessions.owner_user_id, userId)))
@@ -62,6 +65,7 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
         chapterTitle = owned.name
         sessionStatus = owned.status
         storyMemoryRaw = owned.story_memory
+        contentMode = owned.content_mode === "mature" ? "mature" : "standard"
       } else {
         const [member] = await db
           .select({ id: players.id })
@@ -75,6 +79,7 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
               name: gameSessions.name,
               status: gameSessions.status,
               story_memory: gameSessions.story_memory,
+              content_mode: gameSessions.content_mode,
             })
             .from(gameSessions)
             .where(eq(gameSessions.id, sessionId))
@@ -82,6 +87,7 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
           chapterTitle = session?.name ?? null
           sessionStatus = session?.status ?? "playing"
           storyMemoryRaw = session?.story_memory ?? null
+          contentMode = session?.content_mode === "mature" ? "mature" : "standard"
         }
       }
 
@@ -105,7 +111,12 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
           .limit(1)
         if (narration?.message) {
           const trimmed = keepsakeQuote(narration.message)
-          quote = trimmed || null
+          if (
+            trimmed &&
+            quoteShareState({ contentMode: "standard", excerpt: trimmed }) === "public"
+          ) {
+            quote = trimmed
+          }
         }
 
         if (player) {
@@ -121,6 +132,7 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
             memory != null
               ? (buildAdventureJournal(memory).quests.find((q) => q.status === "active")?.title ?? null)
               : null
+          const openPromise = memory?.promises?.find((p) => p.status === "open")
 
           continueAdventure = buildContinueAdventureView({
             session: {
@@ -135,6 +147,8 @@ export async function loadLobbyRecap(sessionId: string | null): Promise<LobbyRec
             questTitle,
             turnCount: turnRow?.n ?? 0,
             streak: count,
+            returnLine: openPromise?.text ?? null,
+            contentMode,
           })
         }
       }

@@ -50,12 +50,21 @@ interface PackView {
   checkoutReady: boolean
 }
 
+interface KeepsakeView {
+  id: string
+  name: string
+  priceUsd: number
+  blurb: string
+  checkoutReady: boolean
+}
+
 interface PricingClientProps {
   plans: PlanView[]
   currentTier: string
   isSignedIn: boolean
   freeTurns: number
   pack: PackView
+  keepsakes: KeepsakeView[]
   featuredPlanId: string
   faqs: PricingFaqItem[]
 }
@@ -66,6 +75,7 @@ export function PricingClient({
   isSignedIn,
   freeTurns,
   pack,
+  keepsakes,
   featuredPlanId,
   faqs,
 }: PricingClientProps) {
@@ -89,6 +99,32 @@ export function PricingClient({
         cancelUrl: `${origin}/pricing`,
       })
       if (error) toast.error(error.message ?? "Could not start checkout")
+    } finally {
+      setBusyPlan(null)
+    }
+  }
+
+  const handleKeepsake = async (packId: string) => {
+    trackFunnel("upgrade_click")
+    if (!isSignedIn) {
+      router.push(signupRedirect("/pricing"))
+      return
+    }
+    setBusyPlan(`keepsake:${packId}`)
+    try {
+      const res = await fetch("/api/billing/keepsake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ packId }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (!res.ok || !data.url) {
+        toast.error(data.error ?? "Could not start checkout")
+        return
+      }
+      window.location.href = data.url
+    } catch {
+      toast.error("Could not start checkout")
     } finally {
       setBusyPlan(null)
     }
@@ -279,6 +315,53 @@ export function PricingClient({
             </Button>
           </div>
         </div>
+
+        {keepsakes.length > 0 ? (
+          <section id="keepsakes" className="space-y-4 reveal reveal-4">
+            <div className="text-center space-y-2">
+              <h2 className="font-display text-xl tracking-wide text-gilt">Keepsake packs</h2>
+              <p className="text-sm text-muted-foreground max-w-lg mx-auto">
+                Cosmetic-only accents for portraits, journals, and hero cards. No extra story turns.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {keepsakes.map((item) => {
+                const busy = busyPlan === `keepsake:${item.id}`
+                return (
+                  <div key={item.id} className="panel-ornate p-5 flex flex-col gap-3 h-full">
+                    <div>
+                      <h3 className="font-display text-base tracking-wide">{item.name}</h3>
+                      <p className="text-sm text-muted-foreground mt-1">{item.blurb}</p>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between gap-3">
+                      <p>
+                        <span className="font-display text-2xl font-bold">${item.priceUsd}</span>
+                        <span className="text-sm text-muted-foreground"> once</span>
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="btn-rune border-0 font-display tracking-wide h-11 min-w-[7.5rem]"
+                        disabled={!item.checkoutReady || busyPlan !== null}
+                        onClick={() => handleKeepsake(item.id)}
+                      >
+                        {busy ? (
+                          <>
+                            <Loader2 className="size-4 mr-2 animate-spin" />
+                            Opening...
+                          </>
+                        ) : isSignedIn ? (
+                          "Buy"
+                        ) : (
+                          "Sign up"
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        ) : null}
 
         {featuredPlan ? (
           <div className="max-w-md mx-auto">{renderPlanCard(featuredPlan, { featured: true, index: 0 })}</div>

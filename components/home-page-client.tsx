@@ -12,9 +12,16 @@ interface HomePageClientProps {
   legalStatus: LegalAcceptanceStatus
   recap: LobbyRecap | null
   chronicle: DailyChronicleView
+  signedIn: boolean
 }
 
-export function HomePageClient({ initialCampaigns, legalStatus, recap, chronicle }: HomePageClientProps) {
+export function HomePageClient({
+  initialCampaigns,
+  legalStatus,
+  recap,
+  chronicle,
+  signedIn,
+}: HomePageClientProps) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -39,6 +46,7 @@ export function HomePageClient({ initialCampaigns, legalStatus, recap, chronicle
         legalStatus={legalStatus}
         recap={recap}
         chronicle={chronicle}
+        signedIn={signedIn}
       />
     </Suspense>
   )

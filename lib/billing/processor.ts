@@ -5,10 +5,13 @@ import { billingEvents, packPurchases, subscription, user } from "@/lib/db/schem
 import { sendEmail, actionEmailHtml, sendLifecycleEmail } from "@/lib/email"
 import { logger } from "@/lib/logger"
 import {
+  keepsakeGrantFromCheckout,
   paymentIntentFromStripeObject,
   turnPackGrantFromCheckout,
   type CheckoutSnapshot,
 } from "@/lib/billing/pack"
+import { applyCosmeticsGrantToUser } from "@/lib/billing/apply-cosmetics-grant"
+import { isKeepsakeTurnMarker, keepsakeProductsForMarker } from "@/lib/billing/cosmetics"
 import { recordRevenueLedgerEntries } from "@/lib/billing/revenue-ledger"
 
 /**
@@ -103,6 +106,7 @@ async function dispatchBillingEvent(
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
       await grantTurnPackFromCheckout(details.object)
+      await grantKeepsakeFromCheckout(details.object)
       break
     case "invoice.paid":
       await onInvoicePaid(details.object)
@@ -176,6 +180,39 @@ async function onSubscriptionChanged(
     type: event.type,
     status,
     priceId: plan,
+  })
+}
+
+async function grantKeepsakeFromCheckout(
+  object: Record<string, unknown> | undefined,
+): Promise<void> {
+  if (!object) return
+  const grant = keepsakeGrantFromCheckout(object as CheckoutSnapshot)
+  if (!grant) return
+
+  const products = keepsakeProductsForMarker(grant.markerTurns)
+  if (products.length === 0) {
+    logger.warn("keepsake_unknown_marker", { marker: grant.markerTurns, product: grant.product })
+    return
+  }
+
+  await db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(packPurchases)
+      .values({
+        userId: grant.userId,
+        stripeCheckoutSessionId: grant.checkoutSessionId,
+        stripePaymentIntentId: grant.paymentIntentId,
+        turns: grant.markerTurns,
+      })
+      .onConflictDoNothing()
+      .returning({ id: packPurchases.id })
+    if (inserted.length === 0) {
+      logger.info("keepsake_already_granted", { session: grant.checkoutSessionId })
+      return
+    }
+    await applyCosmeticsGrantToUser(grant.userId, products, tx)
+    logger.info("keepsake_granted", { userId: grant.userId, products })
   })
 }
 
@@ -265,16 +302,19 @@ async function clawbackTurnPack(
       })
       return
     }
-    await tx
-      .update(user)
-      .set({ turnCredits: sql`greatest(${user.turnCredits} - ${purchase.turns}, 0)` })
-      .where(eq(user.id, purchase.userId))
+    if (!isKeepsakeTurnMarker(purchase.turns)) {
+      await tx
+        .update(user)
+        .set({ turnCredits: sql`greatest(${user.turnCredits} - ${purchase.turns}, 0)` })
+        .where(eq(user.id, purchase.userId))
+    }
     await tx.update(packPurchases).set({ refunded: true }).where(eq(packPurchases.id, purchase.id))
     logger.error("turn_pack_clawed_back", {
       id: event.id,
       type: event.type,
       userId: purchase.userId,
       turns: purchase.turns,
+      keepsake: isKeepsakeTurnMarker(purchase.turns),
     })
   })
 }
