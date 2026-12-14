@@ -1007,19 +1007,21 @@ async function processPlayerAction(
   let actionForDm = a
   if (!isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a)) {
     const staked = parseStakedChoice(a, 0)
-    actionForDm = staked.text
-    const memory = campaignMemoryFromSession(session)
-    const withStake: StoryMemory = {
-      ...memory,
-      lastChoice: { stake: staked.stake, text: staked.text },
+    if (staked.text) {
+      actionForDm = staked.text
+      const memory = campaignMemoryFromSession(session)
+      const withStake: StoryMemory = {
+        ...memory,
+        lastChoice: { stake: staked.stake, text: staked.text },
+      }
+      await db
+        .update(gameSessions)
+        .set({
+          story_memory: withStake as unknown as Record<string, unknown>,
+          updated_at: new Date(),
+        })
+        .where(eq(gameSessions.id, session_id))
     }
-    await db
-      .update(gameSessions)
-      .set({
-        story_memory: withStake as unknown as Record<string, unknown>,
-        updated_at: new Date(),
-      })
-      .where(eq(gameSessions.id, session_id))
   }
 
   // Record the action in audit log (token usage + actual model filled in

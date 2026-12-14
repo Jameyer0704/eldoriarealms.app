@@ -59,6 +59,7 @@ function AdventureCard({
   showPin,
   pinned,
   onTogglePin,
+  primary = false,
 }: {
   card: CampaignLibraryCard
   pendingId: string | null
@@ -77,6 +78,7 @@ function AdventureCard({
   showPin?: boolean
   pinned?: boolean
   onTogglePin?: (sessionId: string) => void
+  primary?: boolean
 }) {
   const initial = card.characterName?.trim().charAt(0).toUpperCase() || "?"
   const alt = card.characterName?.trim() || "Hero"
@@ -167,11 +169,12 @@ function AdventureCard({
 
       <Button
         type="button"
-        className="min-h-12 w-full text-base"
+        variant={primary ? "default" : "outline"}
+        className="min-h-11 w-full text-base"
         disabled={pendingId === card.sessionId}
         onClick={() => onResume(card)}
       >
-        Resume
+        {primary ? "Continue" : "Resume"}
       </Button>
 
       <div className="flex flex-wrap gap-2 min-w-0">
@@ -556,12 +559,13 @@ export function CampaignLibrary({
             ))
           : (
             <>
-              {active.map((card) => (
+              {active.map((card, index) => (
                 <AdventureCard
                   key={card.sessionId}
                   card={card}
                   {...cardProps}
                   pinned={pinSet.has(card.sessionId)}
+                  primary={variant === "library" && index === 0}
                 />
               ))}
               {completed.length > 0 ? (

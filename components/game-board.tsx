@@ -78,7 +78,7 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
-import { decodeNarrationMessage } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, visibleBondLine } from "@/lib/game/dm-choices"
 import { toast } from "sonner"
 import { getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
 import {
@@ -1608,6 +1608,7 @@ export function GameBoard({
                     allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
                     campaignTitle={initialSession.name || ""}
                     worldName={heroCard.realmTitle}
+                    bondLine={visibleBondLine(storyMemory)}
                   />
                   <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
                 </>

@@ -232,7 +232,7 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
         {kpis.map((k) => (
           <div key={k.label} className="panel-ornate p-4">
             <p className="eyebrow text-muted-foreground">{k.label}</p>

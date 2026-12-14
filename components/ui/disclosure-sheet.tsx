@@ -25,7 +25,7 @@ export function DisclosureSheet({
     <>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        className="inline-flex min-h-11 items-center rounded-md text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         onClick={() => setOpen(true)}
       >
         {trigger}
@@ -33,7 +33,7 @@ export function DisclosureSheet({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
-          className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
           style={{ transitionDuration: "var(--dur-court)", transitionTimingFunction: "var(--ease-court)" }}
         >
           <SheetHeader>

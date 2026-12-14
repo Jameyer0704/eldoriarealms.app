@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { authSwitchHref } from "@/lib/auth-return-path"
+import { PageFrame } from "@/components/ui/page-frame"
 import { headers } from "next/headers"
 import { getAuthSession } from "@/lib/auth"
 import { getAffiliateByUserId, loadAffiliateDashboard } from "@/lib/affiliates/queries"
@@ -13,7 +15,7 @@ export const metadata = { title: "Affiliate program — Eldoria" }
 
 export default async function AffiliatesPage() {
   const session = await getAuthSession()
-  if (!session?.user) redirect("/login")
+  if (!session?.user) redirect(authSwitchHref("login", "/affiliates"))
 
   const affiliate = await getAffiliateByUserId(session.user.id)
   const origin = await siteOrigin()
@@ -68,11 +70,11 @@ export default async function AffiliatesPage() {
 
 function AffiliateShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground">
-      <div className="relative z-10 max-w-3xl mx-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-8">
+    <PageFrame>
+      <div className="mx-auto min-w-0 max-w-3xl space-y-8 overflow-x-hidden">
         {children}
         <SiteFooter />
       </div>
-    </div>
+    </PageFrame>
   )
 }

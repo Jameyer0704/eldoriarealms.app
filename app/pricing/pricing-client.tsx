@@ -2,13 +2,12 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { authClient } from "@/lib/auth-client"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
 import { toast } from "sonner"
-import { ArrowLeft, Check, Loader2 } from "lucide-react"
+import { Check, Loader2 } from "lucide-react"
 import { BillingIntervalToggle } from "@/components/billing/billing-interval-toggle"
 import { SiteFooter } from "@/components/legal/site-footer"
 import { trackFunnel } from "@/lib/growth/funnel-client"
@@ -17,7 +16,16 @@ import { PricingFaq } from "@/components/marketing/pricing-faq"
 import { pricingComparison, type PricingFaqItem } from "@/lib/pricing/faq"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { QuietLink } from "@/components/ui/quiet-link"
+import { PageFrame } from "@/components/ui/page-frame"
 import { signupRedirect } from "@/lib/auth-return-path"
+
+function formatUsd(amount: number): string {
+  const digits = Number.isInteger(amount) ? 0 : 2
+  return amount.toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: 2,
+  })
+}
 
 interface PlanView {
   id: string
@@ -213,32 +221,30 @@ export function PricingClient({
       <div
         key={plan.id}
         id={`plan-${plan.id}`}
-        className={`panel-ornate panel-ornate--hover flex flex-col p-6 ${
-          opts.index != null ? `reveal reveal-${Math.min(opts.index + 3, 6)}` : ""
-        } ${isFeatured ? "shadow-[0_0_50px_-12px_oklch(0.78_0.13_80/0.35)]" : ""}`}
+        className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-6"
       >
-        <div className="flex items-center justify-between mb-1">
-          <h2 className={`font-display text-lg tracking-wide ${isFeatured ? "text-gilt" : ""}`}>{plan.name}</h2>
+        <div className="flex items-center justify-between mb-1 gap-3">
+          <h2 className="font-display text-lg break-words">{plan.name}</h2>
           {isCurrent ? (
             <Badge className="bg-primary/15 text-primary border border-primary/40">Current</Badge>
           ) : isFeatured ? (
             <Badge className="bg-primary text-primary-foreground">Most popular</Badge>
           ) : null}
         </div>
-        <p className="text-xs text-muted-foreground italic mb-4">{plan.blurb}</p>
+        <p className="text-base text-muted-foreground mb-4 break-words">{plan.blurb}</p>
         <p className="mb-1">
-          <span className="font-display text-4xl font-bold">${displayPrice(plan)}</span>
-          <span className="text-sm text-muted-foreground">{interval === "year" ? " /year" : " /month"}</span>
+          <span className="font-display text-4xl font-bold">${formatUsd(displayPrice(plan))}</span>
+          <span className="text-base text-muted-foreground">{interval === "year" ? " /year" : " /month"}</span>
         </p>
         {interval === "year" && (
-          <p className="text-[11px] text-amber-200/90 mb-2">
-            ~${(displayPrice(plan) / 12).toFixed(0)}/mo · 2 months free vs monthly
+          <p className="text-base text-muted-foreground mb-2">
+            About ${formatUsd(displayPrice(plan) / 12)} a month, two months free.
           </p>
         )}
-        <p className="text-xs text-primary mb-5">{plan.aiTurnsPerMonth.toLocaleString()} AI turns / month</p>
+        <p className="text-base text-muted-foreground mb-5">{plan.aiTurnsPerMonth.toLocaleString()} AI turns / month</p>
         <ul className="space-y-2 mb-6 flex-1">
           {plan.perks.map((perk) => (
-            <li key={perk} className="flex items-start gap-2 text-sm text-foreground/85">
+            <li key={perk} className="flex items-start gap-2 text-base text-foreground">
               <Check className="size-3.5 text-primary shrink-0 mt-1" />
               {perk}
             </li>
@@ -250,53 +256,37 @@ export function PricingClient({
   }
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-arcane grain text-foreground">
-      <div className="relative z-10 mx-auto min-w-0 max-w-6xl space-y-10 px-4 py-8">
-        <div className="flex items-center justify-between reveal reveal-1">
-          <Button asChild variant="outline" size="sm" className="btn-rune border-0">
-            <Link href="/">
-              <ArrowLeft className="size-3.5 mr-1.5" />
-              Back to Lobby
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="btn-rune border-0">
-            <Link href="/account">Manage Subscription</Link>
-          </Button>
+    <PageFrame width="page">
+      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden">
+        <div className="flex min-w-0 flex-wrap gap-4">
+          <QuietLink href="/">Lobby</QuietLink>
+          <QuietLink href="/account">Account</QuietLink>
         </div>
 
-        <div className="text-center space-y-4">
-          <span className="eyebrow block reveal reveal-1">Eldoria · Living Realms</span>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold text-gilt tracking-wide reveal reveal-2">
-            Court the Muse on your terms
-          </h1>
-          <div className="divider-ornate w-40 mx-auto reveal reveal-2" />
-          <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto italic reveal reveal-3">
-            Play free with {freeTurns} gentle turns each day. Paid plans refill every calendar month — yearly billing
-            saves about two months and does not dump a year of turns at once.
+        <header className="min-w-0 space-y-3">
+          <h1 className="font-display text-3xl break-words">Plans</h1>
+          <p className="text-base text-muted-foreground break-words">
+            Play free with {freeTurns} gentle turns each day. Paid plans refill every calendar month. Yearly billing
+            saves about two months and does not add a year of turns at once.
           </p>
-          <div className="flex justify-center reveal reveal-3">
-            <BillingIntervalToggle value={interval} onChange={setInterval} />
-          </div>
-          <p className="text-xs text-muted-foreground/80 max-w-lg mx-auto">
-            Plans are for turns, art, voice, and library space.
-          </p>
-        </div>
+          <BillingIntervalToggle value={interval} onChange={setInterval} />
+        </header>
 
-        <div
-          id="torchlight"
-          className="panel-ornate p-6 flex flex-col sm:flex-row sm:items-center gap-4 reveal reveal-3"
-        >
-          <div className="flex-1">
-            <h2 className="font-display text-lg tracking-wide text-gilt">{pack.name}</h2>
-            <p className="text-sm text-muted-foreground mt-1">{pack.blurb}</p>
-          </div>
-          <div className="flex items-center gap-4">
+        {featuredPlan ? renderPlanCard(featuredPlan, { featured: true, index: 0 }) : null}
+
+        <details id="torchlight" className="min-w-0">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+            {pack.name}
+          </summary>
+          <div className="mt-3 space-y-3 rounded-2xl border border-border bg-card p-4">
+            <p className="text-base text-muted-foreground break-words">{pack.blurb}</p>
             <p>
-              <span className="font-display text-3xl font-bold">${pack.priceUsd}</span>
-              <span className="text-sm text-muted-foreground"> once</span>
+              <span className="font-display text-3xl">${formatUsd(pack.priceUsd)}</span>
+              <span className="text-base text-muted-foreground"> once</span>
             </p>
             <Button
-              className="btn-ember border-0 font-display tracking-wide h-11"
+              variant="outline"
+              className="min-h-11 w-full text-base"
               disabled={!pack.checkoutReady || busyPlan !== null}
               onClick={handlePack}
             >
@@ -314,57 +304,49 @@ export function PricingClient({
               )}
             </Button>
           </div>
-        </div>
+        </details>
 
         {keepsakes.length > 0 ? (
-          <section id="keepsakes" className="space-y-4 reveal reveal-4">
-            <div className="text-center space-y-2">
-              <h2 className="font-display text-xl tracking-wide text-gilt">Keepsake packs</h2>
-              <p className="text-sm text-muted-foreground max-w-lg mx-auto">
-                Cosmetic-only accents for portraits, journals, and hero cards. No extra story turns.
+          <details id="keepsakes" className="min-w-0">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+              Keepsake packs
+            </summary>
+            <div className="mt-3 space-y-3">
+              <p className="text-base text-muted-foreground break-words">
+                Cosmetic accents for portraits, journals, and hero cards. No extra story turns.
               </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
               {keepsakes.map((item) => {
                 const busy = busyPlan === `keepsake:${item.id}`
                 return (
-                  <div key={item.id} className="panel-ornate p-5 flex flex-col gap-3 h-full">
-                    <div>
-                      <h3 className="font-display text-base tracking-wide">{item.name}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">{item.blurb}</p>
-                    </div>
-                    <div className="mt-auto flex items-center justify-between gap-3">
-                      <p>
-                        <span className="font-display text-2xl font-bold">${item.priceUsd}</span>
-                        <span className="text-sm text-muted-foreground"> once</span>
-                      </p>
-                      <Button
-                        variant="outline"
-                        className="btn-rune border-0 font-display tracking-wide h-11 min-w-[7.5rem]"
-                        disabled={!item.checkoutReady || busyPlan !== null}
-                        onClick={() => handleKeepsake(item.id)}
-                      >
-                        {busy ? (
-                          <>
-                            <Loader2 className="size-4 mr-2 animate-spin" />
-                            Opening...
-                          </>
-                        ) : isSignedIn ? (
-                          "Buy"
-                        ) : (
-                          "Sign up"
-                        )}
-                      </Button>
-                    </div>
+                  <div key={item.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
+                    <h3 className="font-display text-lg break-words">{item.name}</h3>
+                    <p className="text-base text-muted-foreground break-words">{item.blurb}</p>
+                    <p>
+                      <span className="font-display text-2xl">${formatUsd(item.priceUsd)}</span>
+                      <span className="text-base text-muted-foreground"> once</span>
+                    </p>
+                    <Button
+                      variant="outline"
+                      className="min-h-11 w-full text-base"
+                      disabled={!item.checkoutReady || busyPlan !== null}
+                      onClick={() => handleKeepsake(item.id)}
+                    >
+                      {busy ? (
+                        <>
+                          <Loader2 className="size-4 mr-2 animate-spin" />
+                          Opening...
+                        </>
+                      ) : isSignedIn ? (
+                        "Buy"
+                      ) : (
+                        "Sign up"
+                      )}
+                    </Button>
                   </div>
                 )
               })}
             </div>
-          </section>
-        ) : null}
-
-        {featuredPlan ? (
-          <div className="max-w-md mx-auto">{renderPlanCard(featuredPlan, { featured: true, index: 0 })}</div>
+          </details>
         ) : null}
 
         {otherPlans.length > 0 ? (
@@ -372,23 +354,24 @@ export function PricingClient({
             <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
               Other plans
             </summary>
-            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+            <div className="mt-4 space-y-4">
               {otherPlans.map((plan, i) => renderPlanCard(plan, { index: i + 1 }))}
+              <PricingCompare model={pricingComparison()} interval={interval} />
             </div>
           </details>
-        ) : null}
-
-        <PricingCompare model={pricingComparison()} interval={interval} />
+        ) : (
+          <PricingCompare model={pricingComparison()} interval={interval} />
+        )}
 
         <PricingFaq items={faqs} />
 
         <QuietLink href="/faq">Help and players guide</QuietLink>
 
-        <div className="text-center text-xs text-muted-foreground/70 space-y-2">
-          <p>Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.</p>
-        </div>
+        <p className="text-base text-muted-foreground break-words">
+          Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.
+        </p>
         <SiteFooter />
       </div>
-    </div>
+    </PageFrame>
   )
 }

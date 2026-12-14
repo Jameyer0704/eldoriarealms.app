@@ -255,8 +255,28 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle, sig
   }
 
   return (
-    <div className="min-h-[100dvh] bg-arcane grain text-foreground overflow-x-hidden touch-manipulation">
-      <header className="relative h-[26dvh] min-h-[156px] max-h-[200px] md:h-[30dvh] md:min-h-[200px] md:max-h-[260px] w-full overflow-hidden bg-[oklch(0.11_0.012_55)]">
+    <div className="min-h-[100dvh] bg-background text-foreground overflow-x-hidden touch-manipulation">
+      <div className="flex items-center justify-between gap-3 safe-area-inset-x bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <h1 className="font-display text-base text-foreground">Eldoria</h1>
+        <div className="flex items-center gap-1">
+          <nav className="hidden md:flex items-center" aria-label="Explore">
+            <Link
+              href="/worlds"
+              className="inline-flex min-h-11 items-center px-3 text-base text-foreground/80 hover:text-foreground"
+            >
+              Worlds
+            </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex min-h-11 items-center px-3 text-base text-foreground/80 hover:text-foreground"
+            >
+              Pricing
+            </Link>
+          </nav>
+          <AccountMenu />
+        </div>
+      </div>
+      <header className="relative h-[26dvh] min-h-[156px] max-h-[200px] md:h-[30dvh] md:min-h-[200px] md:max-h-[260px] w-full overflow-hidden bg-background">
         <CachedArtImage
           assetKey="landing.hero"
           version="2"
@@ -264,39 +284,11 @@ export function GameLobby({ initialCampaigns, legalStatus, recap, chronicle, sig
           fill
           priority
           sizes="100vw"
-          objectPosition="66% 50%"
+          objectPosition="66% 42%"
           className="object-cover"
           fallbackSrc="/images/hero-banner.png"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.62)] via-transparent to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-background from-[8%] via-background/75 to-transparent" />
-
-        <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-3 safe-area-inset-x safe-area-top px-4 py-2">
-          <h1 className="font-display text-sm tracking-[0.32em] text-gilt">ELDORIA</h1>
-          <div className="flex items-center gap-1">
-            <nav className="hidden md:flex items-center" aria-label="Explore">
-              <Link
-                href="/worlds"
-                className="inline-flex min-h-11 items-center px-3 text-sm text-foreground/80 hover:text-foreground"
-              >
-                Worlds
-              </Link>
-              <Link
-                href="/pricing"
-                className="inline-flex min-h-11 items-center px-3 text-sm text-foreground/80 hover:text-foreground"
-              >
-                Pricing
-              </Link>
-            </nav>
-            <AccountMenu />
-          </div>
-        </div>
-
-        <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center px-5 pb-5 text-center pointer-events-none">
-          <p className="max-w-xl text-base text-foreground/95 italic font-sans leading-snug text-balance drop-shadow-[0_2px_14px_oklch(0.05_0.02_55/0.85)]">
-            A living romance-and-fantasy novel where you are the hero. Every choice turns the page.
-          </p>
-        </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
       </header>
 
       <main className="relative z-10 mt-0 w-full min-w-0 max-w-5xl mx-auto px-4 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))] space-y-6 overflow-x-hidden">

@@ -387,6 +387,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     dmLength: _omitLength,
     playerNotes: _omitNotes,
     turnReactions: _omitReactions,
+    lastChoice: _omitLastChoice,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -398,6 +399,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     dmLength?: unknown
     playerNotes?: unknown
     turnReactions?: unknown
+    lastChoice?: unknown
   }
   return {
     ...empty,

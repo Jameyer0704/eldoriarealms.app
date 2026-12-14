@@ -13,6 +13,7 @@ import {
 import { applyCosmeticsGrantToUser } from "@/lib/billing/apply-cosmetics-grant"
 import { isKeepsakeTurnMarker, keepsakeProductsForMarker } from "@/lib/billing/cosmetics"
 import { recordRevenueLedgerEntries } from "@/lib/billing/revenue-ledger"
+import { tierIdFromStripePriceId } from "@/lib/billing/stripe-price-catalog"
 
 /**
  * Processor-agnostic billing seam.
@@ -354,8 +355,8 @@ export function isActiveStatus(status: string): boolean {
 export const stripeProcessor: BillingProcessor = {
   name: "stripe",
   resolvePlanId(externalId: string): string | null {
-    // Better Auth stores our internal plan id ("basic"/"medium"/…) in
-    // subscription.plan, so the external id is already our tier id.
+    const fromPrice = tierIdFromStripePriceId(externalId)
+    if (fromPrice) return fromPrice
     return externalId || null
   },
 }

@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -70,7 +69,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         onCheckedChange={(v) => setAgreedToLegal(v === true)}
         className="mt-1"
       />
-      <label htmlFor="legal-terms" className="text-sm text-muted-foreground leading-snug cursor-pointer">
+      <label htmlFor="legal-terms" className="text-base text-muted-foreground leading-snug cursor-pointer">
         I agree to the{" "}
         <Link href="/terms" className="text-primary underline">
           Terms of Service
@@ -150,88 +149,53 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-arcane grain text-foreground relative overflow-hidden">
-      {/* Backdrop art */}
-      <div className="absolute inset-0 opacity-25">
-        <Image
-          src="/images/hero-banner.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-          aria-hidden
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[oklch(0.09_0.01_55/0.7)] via-[oklch(0.09_0.01_55/0.85)] to-[oklch(0.09_0.01_55)]" />
-      </div>
-
-      <div className="relative z-10 min-h-dvh flex flex-col items-center justify-center px-4 py-10">
-        {/* Wordmark */}
-        <Link href="/" className="mb-8 text-center group reveal reveal-1">
-          <span className="eyebrow block mb-1">Living Realms</span>
-          <span className="font-display text-3xl font-bold tracking-widest text-gilt group-hover:brightness-110 transition">
-            ELDORIA
-          </span>
+    <div className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground">
+      <div className="mx-auto flex min-h-[100dvh] w-full min-w-0 max-w-xl flex-col px-4 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+        <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-display text-lg text-foreground">
+          Eldoria
         </Link>
 
-        <div className="w-full max-w-sm panel-ornate corners p-7 reveal reveal-2">
-          <div className="text-center mb-6">
-            <h1 className="font-display text-xl tracking-wide">
-              {isSignup ? "Begin Your Legend" : "Welcome Back, Adventurer"}
+        <div className="w-full min-w-0">
+          <div className="mb-6 min-w-0">
+            <h1 className="font-display text-3xl break-words">
+              {isSignup ? "Create your account" : "Log in"}
             </h1>
-            <p className="text-sm text-muted-foreground italic mt-1">
+            <p className="mt-2 text-base text-muted-foreground break-words">
               {isSignup
-                ? "Your campaigns, characters, and victories — kept safe."
-                : "The realm has missed you."}
+                ? "Your tales stay with this account."
+                : "Pick up the tale where you left it."}
             </p>
           </div>
-
-          {hasSocial && (
-            <>
-              {isSignup && <div className="mb-3">{legalTermsRow(true)}</div>}
-              <SocialSignInButtons
-                providers={providers}
-                returnPath={returnPath}
-                recordLegalOnSuccess={isSignup}
-                legalAccepted={agreedToLegal}
-                onRequireLegal={isSignup ? focusLegalTerms : undefined}
-              />
-              <p className="relative text-center text-xs text-muted-foreground my-4">
-                <span className="bg-[oklch(0.11_0.012_55)] px-2 relative z-10">or continue with email</span>
-                <span className="absolute inset-x-0 top-1/2 h-px bg-border/60" aria-hidden />
-              </p>
-            </>
-          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
               <div className="space-y-1.5">
-                <Label htmlFor="name" className="eyebrow">Display name</Label>
+                <Label htmlFor="name" className="text-base">Display name</Label>
                 <Input
                   id="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Thalia the Bold"
                   autoComplete="name"
-                  className="h-11 text-base bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                  className="h-11 text-base"
                 />
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="eyebrow">{isSignup ? "Email" : "Email or username"}</Label>
+              <Label htmlFor="email" className="text-base">{isSignup ? "Email" : "Email or username"}</Label>
               <Input
                 id="email"
                 type={isSignup ? "email" : "text"}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={isSignup ? "you@example.com" : "you@example.com"}
+                placeholder="you@example.com"
                 autoComplete={isSignup ? "email" : "username"}
-                className="h-11 text-base bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                className="h-11 text-base"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="eyebrow">Password</Label>
+              <Label htmlFor="password" className="text-base">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -242,12 +206,12 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isSignup ? "At least 8 characters" : "Your password"}
                   autoComplete={isSignup ? "new-password" : "current-password"}
-                  className="h-11 text-base pr-10 bg-[oklch(0.13_0.012_55/0.8)] border-primary/20 focus-visible:border-primary/50"
+                  className="h-11 text-base pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                  className="absolute right-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -258,7 +222,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
             {isSignup && !hasSocial && legalTermsRow(false)}
 
             {error && (
-              <p role="alert" className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2 animate-shake">
+              <p role="alert" className="text-base text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2">
                 {error}
               </p>
             )}
@@ -267,7 +231,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
               <div className="space-y-2">
                 <Button
                   type="button"
-                  className="w-full min-h-12 text-base btn-ember border-0 font-display tracking-wide"
+                  className="w-full min-h-11 text-base"
                   disabled={isSubmitting}
                   onClick={() => void retryClaim()}
                 >
@@ -279,7 +243,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
                 </Button>
                 <Link
                   href="/"
-                  className="inline-flex min-h-11 w-full items-center justify-center text-sm text-muted-foreground hover:text-primary"
+                  className="inline-flex min-h-11 w-full items-center justify-center text-base text-muted-foreground hover:text-foreground"
                 >
                   Go to the lobby
                 </Link>
@@ -287,40 +251,52 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
             ) : (
               <Button
                 type="submit"
-                className="w-full h-12 btn-ember border-0 font-display tracking-wide text-base"
+                className="w-full min-h-11 text-base"
                 disabled={isSubmitting || (isSignup && !agreedToLegal)}
               >
                 {isSubmitting ? (
                   <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
                 ) : isSignup ? (
-                  "Create Account"
+                  "Create account"
                 ) : (
-                  "Enter the Realm"
+                  "Log in"
                 )}
               </Button>
             )}
           </form>
 
-          <div className="divider-ornate my-5 opacity-50" />
+          {hasSocial && (
+            <div className="mt-6 space-y-3">
+              <p className="text-base text-muted-foreground">Or continue with</p>
+              {isSignup && legalTermsRow(true)}
+              <SocialSignInButtons
+                providers={providers}
+                returnPath={returnPath}
+                recordLegalOnSuccess={isSignup}
+                legalAccepted={agreedToLegal}
+                onRequireLegal={isSignup ? focusLegalTerms : undefined}
+              />
+            </div>
+          )}
 
-          <div className="space-y-2 text-center">
+          <div className="mt-6 space-y-2">
             {!isSignup && (
-              <p className="text-sm text-muted-foreground">
-                <Link href="/forgot-password" className="text-primary hover:underline">Forgot your password?</Link>
+              <p className="text-base text-muted-foreground">
+                <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-foreground underline-offset-4 hover:underline">Forgot your password?</Link>
               </p>
             )}
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               {isSignup ? (
                 <>
-                  Already sworn in?{" "}
-                  <Link href={authSwitchHref("login", returnPath)} className="text-primary hover:underline">
+                  Already have an account?{" "}
+                  <Link href={authSwitchHref("login", returnPath)} className="text-foreground underline-offset-4 hover:underline">
                     Log in
                   </Link>
                 </>
               ) : (
                 <>
-                  New to Eldoria?{" "}
-                  <Link href={authSwitchHref("signup", returnPath)} className="text-primary hover:underline">
+                  New here?{" "}
+                  <Link href={authSwitchHref("signup", returnPath)} className="text-foreground underline-offset-4 hover:underline">
                     Create an account
                   </Link>
                 </>

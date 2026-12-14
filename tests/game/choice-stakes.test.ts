@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { bondWord, parseStakedChoice, publicReturnLine } from "@/lib/game/dm-choices"
+import { readFileSync } from "node:fs"
+import { bondWord, parseStakedChoice, publicReturnLine, visibleBondLine } from "@/lib/game/dm-choices"
 import { quoteShareState } from "@/lib/game/quote-share"
 
 describe("choice stakes", () => {
@@ -27,5 +28,26 @@ describe("choice stakes", () => {
     const explicit = ["cock", "tail"].join(" ")
     expect(quoteShareState({ contentMode: "standard", excerpt: explicit })).toBe("private")
     expect(publicReturnLine(explicit, "standard")).toBeNull()
+  })
+
+  it("names the closest recruited companion, then a known face", () => {
+    expect(
+      visibleBondLine({
+        companions: [
+          { name: "Mira", affection: 4, recruited: true },
+          { name: "Soren", affection: 6, recruited: true },
+        ],
+      }),
+    ).toBe("Soren · Devoted")
+    expect(visibleBondLine({ companions: [], npcs: [{ name: "Warden", affection: 1 }] })).toBeNull()
+    expect(visibleBondLine({ npcs: [{ name: "Warden", affection: 2 }] })).toBe("Warden · Warm")
+    expect(visibleBondLine(null)).toBeNull()
+  })
+
+  it("places the bond line above the choice cards", () => {
+    const panel = readFileSync("components/hud/narration-panel.tsx", "utf8")
+    expect(panel.indexOf("bondLine ?")).toBeGreaterThan(-1)
+    expect(panel.indexOf("bondLine ?")).toBeLessThan(panel.indexOf("<StoryChoiceCards"))
+    expect(readFileSync("components/game-board.tsx", "utf8")).toMatch(/bondLine=\{visibleBondLine\(storyMemory\)\}/)
   })
 })

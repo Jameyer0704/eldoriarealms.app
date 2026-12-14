@@ -7,6 +7,7 @@ import { filterGuideDirectory } from "@/lib/seo/guides-directory"
 import { cn } from "@/lib/utils"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { QuietLink } from "@/components/ui/quiet-link"
+import { PrimaryAction } from "@/components/ui/primary-action"
 
 function resolvePlayHref(card: GuideDirectoryCard, signedIn: boolean): string {
   return signedIn ? card.playHref : signupRedirect(card.playHref)
@@ -47,18 +48,22 @@ export function GuidesDirectoryClient({
         {visible.length === 0 ? (
           <p className="break-words text-base text-muted-foreground">No guides in this row.</p>
         ) : (
-          visible.map((card) => (
+          visible.map((card, index) => (
             <article key={card.slug} className="min-w-0 max-w-full space-y-1 overflow-x-hidden">
-              <h2 className="break-words font-display text-lg text-gilt">{card.title}</h2>
+              <h2 className="break-words font-display text-lg">{card.title}</h2>
               <p className="break-words text-base text-muted-foreground">{card.summary}</p>
               <div className="flex min-w-0 max-w-full flex-col">
+                {index === 0 ? (
+                  <PrimaryAction href={resolvePlayHref(card, signedIn)}>Play this tale</PrimaryAction>
+                ) : (
+                  <QuietLink href={resolvePlayHref(card, signedIn)}>{card.playLabel}</QuietLink>
+                )}
                 <Link
                   href={card.guideHref}
-                  className="inline-flex min-h-11 max-w-full items-center break-words text-primary hover:underline"
+                  className="inline-flex min-h-11 max-w-full items-center break-words text-muted-foreground hover:text-foreground hover:underline"
                 >
                   Read guide
                 </Link>
-                <QuietLink href={resolvePlayHref(card, signedIn)}>{card.playLabel}</QuietLink>
               </div>
             </article>
           ))

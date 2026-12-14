@@ -26,6 +26,24 @@ export function bondWord(affection: number): "Strangers" | "Warm" | "Close" | "D
   return "Strangers"
 }
 
+type BondSubject = { name: string; affection: number; recruited?: boolean; primary?: boolean }
+
+/** One quiet bond, or nothing. Recruited or primary companions win; otherwise an NPC at affection 2+. */
+export function visibleBondLine(
+  memory: { companions?: BondSubject[]; npcs?: BondSubject[] } | null | undefined,
+): string | null {
+  const named = (rows: BondSubject[] | undefined) =>
+    (rows ?? []).filter((row) => row.name.trim().length > 0)
+  const companions = named(memory?.companions).filter((row) => row.recruited || row.primary)
+  const pool =
+    companions.length > 0
+      ? companions
+      : named(memory?.npcs).filter((row) => row.affection >= 2)
+  if (pool.length === 0) return null
+  const best = pool.reduce((top, row) => (row.affection > top.affection ? row : top))
+  return `${best.name.trim()} · ${bondWord(best.affection)}`
+}
+
 export function publicReturnLine(
   text: string | null | undefined,
   contentMode: "standard" | "mature",

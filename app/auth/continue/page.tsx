@@ -48,7 +48,7 @@ function AuthContinueInner() {
 
   if (phase === "failed") {
     return (
-      <div className="min-h-dvh overflow-x-hidden bg-arcane flex flex-col items-center justify-center gap-4 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
+      <div className="min-h-[100dvh] overflow-x-hidden bg-background flex flex-col items-center justify-center gap-4 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
         <p className="text-base text-muted-foreground max-w-sm">{CLAIM_ERROR}</p>
         <button
           type="button"
@@ -65,7 +65,7 @@ function AuthContinueInner() {
   }
 
   return (
-    <div className="min-h-dvh bg-arcane flex flex-col items-center justify-center gap-4 text-muted-foreground">
+    <div className="min-h-[100dvh] bg-background flex flex-col items-center justify-center gap-4 text-muted-foreground">
       <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
       <p className="text-sm">{message}</p>
     </div>
@@ -76,7 +76,7 @@ export default function AuthContinuePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-dvh bg-arcane flex items-center justify-center text-muted-foreground text-sm">
+        <div className="min-h-[100dvh] bg-background flex items-center justify-center text-muted-foreground text-base">
           Finishing sign-in…
         </div>
       }

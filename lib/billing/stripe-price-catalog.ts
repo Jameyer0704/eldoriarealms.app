@@ -82,6 +82,36 @@ export function listConfiguredKeepsakePacks(): KeepsakePackId[] {
   )
 }
 
+/**
+ * Every live Stripe price the webhook plugin must recognize.
+ * The effective id is first for each plan name so checkout charges the V2
+ * price when that env var is set, and the legacy id stays registered so an
+ * existing subscription still maps to the same plan.
+ */
+export function subscriptionPriceBindings(): { name: string; priceId: string }[] {
+  const tiers: TierId[] = ["basic", "medium", "advanced", "max"]
+  const intervals: BillingInterval[] = ["month", "year"]
+  const out: { name: string; priceId: string }[] = []
+  const seen = new Set<string>()
+  for (const tier of tiers) {
+    for (const interval of intervals) {
+      const name = interval === "year" ? `${tier}_annual` : tier
+      const ids = [
+        effectiveStripePriceId(tier, interval),
+        stripePriceIdV2(tier, interval),
+        stripePriceIdLegacy(tier, interval),
+      ]
+      for (const priceId of ids) {
+        const key = `${name}:${priceId}`
+        if (!priceId || seen.has(key)) continue
+        seen.add(key)
+        out.push({ name, priceId })
+      }
+    }
+  }
+  return out
+}
+
 /** Map any configured Stripe price id (legacy or V2) to a subscription tier. */
 export function tierIdFromStripePriceId(priceId: string): TierId | null {
   if (!priceId) return null

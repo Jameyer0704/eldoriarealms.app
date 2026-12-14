@@ -89,34 +89,28 @@ function limitsFromRow(plan: CatalogPlanRow): TierLimitProfile {
   }
 }
 
-function catalogRowForTier(tier: TierId): CatalogPlanRow | undefined {
-  if (isCatalogV2ForTier(tier, "month")) {
-    return catalogV2.plans.find((p) => p.id === tier) as CatalogPlanRow | undefined
-  }
-  return catalog.plans.find((p) => p.id === tier)
-}
-
 function buildEffectivePlan(tier: TierId): Plan | undefined {
-  const plan = catalogRowForTier(tier)
-  if (!plan) return undefined
+  const legacy = catalog.plans.find((p) => p.id === tier)
+  const v2 = catalogV2.plans.find((p) => p.id === tier)
+  if (!legacy) return undefined
   const env = PLAN_ENV[tier]
-  const priceUsd = envNumber(env.usd, plan.priceUsd)
-  const aiTurnsPerMonth = envInt(env.turns, plan.aiTurnsPerMonth)
-  const useV2Annual = isCatalogV2ForTier(tier, "year") || isCatalogV2ForTier(tier, "month")
-  const annualFromRow =
-    useV2Annual && "annualPriceUsd" in plan && typeof (plan as { annualPriceUsd?: number }).annualPriceUsd === "number"
-      ? (plan as { annualPriceUsd: number }).annualPriceUsd
-      : null
-  const limits = isCatalogV2ForTier(tier, "month") ? limitsFromRow(plan) : tierLimitsForCatalog(tier)
+  const monthlyV2 = Boolean(v2) && isCatalogV2ForTier(tier, "month")
+  const annualV2 = Boolean(v2) && isCatalogV2ForTier(tier, "year")
+  const legacyMonthly = envNumber(env.usd, legacy.priceUsd)
+  const source = monthlyV2 && v2 ? v2 : legacy
+  const priceUsd = monthlyV2 && v2 ? v2.priceUsd : legacyMonthly
+  const aiTurnsPerMonth = monthlyV2 && v2 ? v2.aiTurnsPerMonth : envInt(env.turns, legacy.aiTurnsPerMonth)
+  const annualPriceUsd = annualV2 && v2 ? v2.annualPriceUsd : annualListPriceUsd(legacyMonthly)
+  const limits = monthlyV2 ? limitsFromRow(source as CatalogPlanRow) : tierLimitsForCatalog(tier)
   return {
     id: tier,
-    name: plan.name,
+    name: source.name,
     priceUsd,
-    annualPriceUsd: annualFromRow ?? annualListPriceUsd(priceUsd),
-    featured: !!plan.featured,
+    annualPriceUsd,
+    featured: !!source.featured,
     aiTurnsPerMonth,
-    blurb: plan.blurb,
-    perks: plan.perks,
+    blurb: source.blurb,
+    perks: [...source.perks],
     limits: { ...limits, aiTurnsPerMonth },
   }
 }
@@ -131,9 +125,16 @@ export function listEffectivePlans(): Plan[] {
 export const PLANS: Plan[] = listEffectivePlans()
 
 export function getEffectiveTurnPack(): TurnPack {
-  const pack = readEnvPriceId("STRIPE_PRICE_TORCHLIGHT_V2")
-    ? catalogV2.turnPack
-    : catalog.turnPack
+  const v2 = readEnvPriceId("STRIPE_PRICE_TORCHLIGHT_V2").length > 0
+  const pack = v2 ? catalogV2.turnPack : catalog.turnPack
+  if (v2) {
+    return {
+      name: pack.name,
+      turns: pack.turns,
+      priceUsd: pack.priceUsd,
+      blurb: pack.blurb,
+    }
+  }
   return {
     name: pack.name,
     turns: envInt("TURN_PACK_TURNS", pack.turns),

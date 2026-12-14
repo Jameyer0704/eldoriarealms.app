@@ -62,6 +62,7 @@ interface NarrationPanelProps {
   allowStoryShare?: boolean
   campaignTitle?: string
   worldName?: string
+  bondLine?: string | null
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Sparkles; bgColor: string; borderColor: string; label: string }> = {
@@ -132,6 +133,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     allowStoryShare = false,
     campaignTitle = "",
     worldName = "",
+    bondLine = null,
   }, ref) {
     const { prefs } = useReaderPreferences()
     const tts = useTTS({ enabled: enableVoice, speed: 0.95 })
@@ -269,6 +271,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   allowStoryShare={allowStoryShare}
                   campaignTitle={campaignTitle}
                   worldName={worldName}
+                  bondLine={bondLine}
                   narrationTurnNumber={events
                     .slice(0, index + 1)
                     .filter((row) => row.event_type === "narration").length}
@@ -348,6 +351,7 @@ function EventMessage({
   allowStoryShare = false,
   campaignTitle = "",
   worldName = "",
+  bondLine = null,
   narrationTurnNumber = 0,
 }: {
   event: GameEvent
@@ -369,6 +373,7 @@ function EventMessage({
   allowStoryShare?: boolean
   campaignTitle?: string
   worldName?: string
+  bondLine?: string | null
   narrationTurnNumber?: number
 }) {
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
@@ -596,7 +601,12 @@ function EventMessage({
           )}
 
           {isLatest && choices.length > 0 && onChoiceSelect && (
-            <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
+            <>
+              {bondLine ? (
+                <p className="mt-4 text-base text-muted-foreground">{bondLine}</p>
+              ) : null}
+              <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
+            </>
           )}
 
           {isLatest && isNarration && sessionId && keepsakeQuote(event.message) && (
