@@ -14,29 +14,18 @@ export const metadata = publicPageMetadata({
 export default function RefundsPage() {
   return (
     <LegalShell title="Refund & Cancellation Policy" effective={LEGAL_EFFECTIVE_DATE}>
+      <h2>All sales final</h2>
+      <p>
+        Subscription fees, Torchlight turn packs, and Keepsake purchases are <strong>non-refundable</strong>. By
+        completing checkout you agree that digital access and compute are delivered immediately and that you will not
+        receive a refund except where applicable law requires otherwise.
+      </p>
+
       <h2>Cancellation</h2>
       <p>
-        You may cancel your subscription at any time from your <a href="/account">Account</a> page. Cancellation stops
-        future renewals; you keep your plan&apos;s allowance until the end of the period you already paid for.
-      </p>
-
-      <h2>Refunds</h2>
-      <p>
-        Subscription fees are generally non-refundable once a billing period has begun because AI compute is consumed as
-        you play. We will issue a refund or credit when you were charged due to our billing error, a sustained outage
-        blocked meaningful play, or an unintended renewal where you used little allowance in the new period.
-      </p>
-
-      <h2>How to request</h2>
-      <p>
-        Email billing@eldoria.app from your account email within 14 days of the charge with the date and reason. We
-        respond within 5 business days.
-      </p>
-
-      <h2>Turn packs</h2>
-      <p>
-        Turn packs add banked turns after your included allowance. If we refund a pack, unused turns from that pack are
-        removed.
+        You may cancel your subscription at any time from your <a href="/account">Account</a> page. Cancellation is
+        instant and self-serve through Stripe&apos;s billing portal. Cancellation stops future renewals; you keep your
+        plan&apos;s allowance until the end of the period you already paid for.
       </p>
 
       <h2>Failed payments</h2>
@@ -47,12 +36,12 @@ export default function RefundsPage() {
 
       <h2>Disputes and chargebacks</h2>
       <p>
-        Contact billing@eldoria.app before filing a chargeback. A lost dispute or refund reverses turns granted from that
-        pack. Our revenue ledger records refunds and disputes for accounting.
+        Contact billing@eldoria.app before filing a chargeback. A lost dispute may result in removal of turns or access
+        tied to the disputed charge. Our revenue ledger records refunds and disputes for accounting.
       </p>
 
       <p className="text-muted-foreground">
-        Plans pay for turns, scene images, and on-device voice playback — not for optional content modes.
+        Plans pay for AI story turns, scene images, and on-device voice playback.
       </p>
     </LegalShell>
   )

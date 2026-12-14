@@ -33,12 +33,13 @@ export default function TermsPage() {
 
       <h2>3. Subscriptions and billing</h2>
       <p>
-        Paid subscriptions include Adventurer at $22 per month, Hero at $45, Legend at $72, and Sovereign at $120 per
-        month. Annual billing charges 10 months of the monthly price for a year of access. The Torchlight turn pack is
-        $6 once. Signed-in players receive 12 free AI turns per UTC day on the free tier. Plans renew until cancelled from
-        your Account page. See our <a href="/refunds">Refund Policy</a>. Mature Mode is not a paid feature and is not
-        sold. It is free, off by default, and limited to accounts with a date of birth showing the player is 18 or
-        older.
+        Paid subscriptions include Adventurer, Hero, Legend, and Sovereign monthly and annual plans, plus optional
+        Torchlight turn packs and Keepsake cosmetic packs shown on our pricing page. Signed-in players receive free AI
+        turns each UTC day on the free tier. Subscriptions renew until you cancel instantly and self-serve from your{" "}
+        <a href="/account">Account</a> page (Stripe&apos;s billing portal).{" "}
+        <strong>All sales are final.</strong> We do not offer refunds on subscriptions, turn packs, or Keepsake purchases
+        except where applicable law requires otherwise. See our <a href="/refunds">Refund &amp; Cancellation Policy</a>{" "}
+        for cancellation and chargeback details.
       </p>
 
       <h2>4. Acceptable use and content</h2>

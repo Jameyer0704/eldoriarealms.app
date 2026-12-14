@@ -244,6 +244,19 @@ export const billingEvents = pgTable('billing_events', {
   processed_at: timestamp('processed_at').notNull().defaultNow(),
 })
 
+export const checkoutConsentLog = pgTable('checkout_consent_log', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  termsVersion: text('terms_version').notNull(),
+  consentedAt: timestamp('consented_at').notNull().defaultNow(),
+  offerKey: text('offer_key').notNull(),
+  priceLabel: text('price_label').notNull(),
+  countryCode: text('country_code'),
+  withdrawalWaiver: boolean('withdrawal_waiver').notNull().default(false),
+})
+
 export const billingRevenueLedger = pgTable('billing_revenue_ledger', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   stripeEventId: text('stripe_event_id').notNull().unique(),

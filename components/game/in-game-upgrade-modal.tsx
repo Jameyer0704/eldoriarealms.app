@@ -18,6 +18,10 @@ import type { BillingInterval } from "@/lib/billing/plan-ids"
 import type { TierId } from "@/lib/billing/plans"
 import { cn } from "@/lib/utils"
 import { trackFunnel } from "@/lib/growth/funnel-client"
+import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
+import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
+import { useCheckoutGeo } from "@/lib/billing/use-checkout-geo"
+import { toast } from "sonner"
 
 export interface UpgradePlanCard {
   id: TierId
@@ -68,11 +72,14 @@ export function InGameUpgradeModal({
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
+  const [salesConsent, setSalesConsent] = useState(false)
+  const showWithdrawalWaiver = useCheckoutGeo()
 
   const resetCheckout = useCallback(() => {
     setClientSecret(null)
     setBusy(null)
     setPolling(false)
+    setSalesConsent(false)
   }, [])
 
   useEffect(() => {
@@ -99,14 +106,18 @@ export function InGameUpgradeModal({
   }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
+    if (!salesConsent) {
+      toast.error("Check the Terms agreement box before checkout.")
+      return
+    }
     trackFunnel("upgrade_click")
     const key = kind === "pack" ? "pack" : `${kind.tierId}-${interval}`
     setBusy(key)
     try {
       const body =
         kind === "pack"
-          ? { kind: "pack" as const, returnUrl }
-          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl }
+          ? { kind: "pack" as const, returnUrl, ...checkoutConsentPayload(true) }
+          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl, ...checkoutConsentPayload(true) }
       const res = await fetch("/api/billing/checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -161,6 +172,11 @@ export function InGameUpgradeModal({
           </div>
         ) : (
           <div className="space-y-4">
+            <CheckoutSalesConsent
+              checked={salesConsent}
+              onCheckedChange={setSalesConsent}
+              showWithdrawalWaiver={showWithdrawalWaiver}
+            />
             <div className="flex justify-center">
               <BillingIntervalToggle value={interval} onChange={setInterval} />
             </div>
@@ -172,7 +188,7 @@ export function InGameUpgradeModal({
                 price={`$${pack.priceUsd}`}
                 suffix="once"
                 cta={`Add ${pack.turns} turns`}
-                disabled={!pack.checkoutReady || busy !== null}
+                disabled={!pack.checkoutReady || busy !== null || !salesConsent}
                 loading={busy === "pack"}
                 onClick={() => void startCheckout("pack")}
               />
@@ -192,7 +208,7 @@ export function InGameUpgradeModal({
                     badge={plan.featured ? "Most popular" : undefined}
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}
                     cta="Choose plan"
-                    disabled={!ready || busy !== null}
+                    disabled={!ready || busy !== null || !salesConsent}
                     loading={busy === `${plan.id}-${interval}`}
                     onClick={() => void startCheckout({ tierId: plan.id })}
                     className={plan.featured ? "ring-1 ring-primary/40" : undefined}

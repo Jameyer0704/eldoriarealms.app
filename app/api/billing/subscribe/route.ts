@@ -1,0 +1,92 @@
+import { NextResponse } from "next/server"
+import { getAuthSession } from "@/lib/auth"
+import { auth } from "@/lib/auth-server"
+import { rejectCrossOrigin } from "@/lib/security/origin"
+import { logger } from "@/lib/logger"
+import { isCheckoutPlanReady } from "@/lib/billing/stripe-prices"
+import { stripePriceIdForCheckoutPlan } from "@/lib/billing/stripe-prices"
+import {
+  logCheckoutConsent,
+  validateCheckoutConsent,
+} from "@/lib/billing/checkout-consent"
+
+export const dynamic = "force-dynamic"
+
+type Body = {
+  plan?: string
+  annual?: boolean
+  successUrl?: string
+  cancelUrl?: string
+  consent?: boolean
+  termsVersion?: string
+}
+
+export async function POST(req: Request) {
+  const crossOrigin = rejectCrossOrigin(req)
+  if (crossOrigin) return crossOrigin
+
+  const session = await getAuthSession()
+  if (!session?.user) {
+    return NextResponse.json({ error: "Sign in to continue" }, { status: 401 })
+  }
+
+  let body: Body
+  try {
+    body = (await req.json()) as Body
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+
+  const consent = validateCheckoutConsent(body, req)
+  if (!consent.ok) {
+    return NextResponse.json({ error: consent.error }, { status: 400 })
+  }
+
+  const plan = body.plan?.trim()
+  if (!plan || !isCheckoutPlanReady(plan)) {
+    return NextResponse.json({ error: "That plan is not available yet" }, { status: 400 })
+  }
+
+  const successUrl = body.successUrl?.startsWith("http")
+    ? body.successUrl
+    : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/account?upgraded=1`
+  const cancelUrl = body.cancelUrl?.startsWith("http")
+    ? body.cancelUrl
+    : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/pricing`
+
+  const priceId = stripePriceIdForCheckoutPlan(plan)
+  try {
+    await logCheckoutConsent({
+      userId: session.user.id,
+      offerKey: plan,
+      priceLabel: priceId || plan,
+      ctx: consent.ctx,
+    })
+  } catch (err) {
+    logger.error("checkout_consent_log_failed", {
+      err: err instanceof Error ? err.message : String(err),
+    })
+    return NextResponse.json({ error: "Could not record consent" }, { status: 503 })
+  }
+
+  try {
+    const result = await auth.api.upgradeSubscription({
+      body: {
+        plan,
+        annual: body.annual,
+        successUrl,
+        cancelUrl,
+      },
+      headers: req.headers,
+    })
+    if (result && typeof result === "object" && "url" in result && typeof result.url === "string") {
+      return NextResponse.json({ url: result.url })
+    }
+    return NextResponse.json(result ?? {})
+  } catch (err) {
+    logger.error("subscribe_checkout_failed", {
+      err: err instanceof Error ? err.message : String(err),
+    })
+    return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
+  }
+}

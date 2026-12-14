@@ -4,6 +4,11 @@ import { eq } from "drizzle-orm"
 import { getAuthSession } from "@/lib/auth"
 import { getEffectiveTurnPack } from "@/lib/billing/plans"
 import { turnPackPriceId } from "@/lib/billing/stripe-prices"
+import {
+  createStripeCheckoutSession,
+  logCheckoutConsent,
+  validateCheckoutConsent,
+} from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { rejectCrossOrigin } from "@/lib/security/origin"
@@ -20,6 +25,11 @@ function integrationLabel(flow: string): string {
   return `eldoria_${flow}_${suffix}`
 }
 
+type Body = {
+  consent?: boolean
+  termsVersion?: string
+}
+
 /**
  * One-time turn pack. Subscriptions go through Better Auth; this is a
  * Checkout Session in payment mode. Fulfillment happens in the webhook, not
@@ -32,6 +42,19 @@ export async function POST(req: Request) {
   const session = await getAuthSession()
   if (!session?.user) {
     return NextResponse.json({ error: "Sign in to buy a turn pack" }, { status: 401 })
+  }
+
+  let body: Body = {}
+  try {
+    const raw = await req.json()
+    if (raw && typeof raw === "object") body = raw as Body
+  } catch {
+    body = {}
+  }
+
+  const consent = validateCheckoutConsent(body, req)
+  if (!consent.ok) {
+    return NextResponse.json({ error: consent.error }, { status: 400 })
   }
 
   const turnPack = getEffectiveTurnPack()
@@ -62,8 +85,6 @@ export async function POST(req: Request) {
     },
   }
 
-  // Tag the session when this SDK's API version accepts the field. Older
-  // versions reject unknown parameters, which would break checkout.
   const withLabel = params as Stripe.Checkout.SessionCreateParams & {
     integration_identifier?: string
   }
@@ -79,7 +100,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    const checkout = await stripe.checkout.sessions.create(params)
+    await logCheckoutConsent({
+      userId: session.user.id,
+      offerKey: "turn_pack",
+      priceLabel: priceId,
+      ctx: consent.ctx,
+    })
+
+    const checkout = await createStripeCheckoutSession(stripe, params)
     if (!checkout.url) {
       return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
     }
@@ -93,7 +121,6 @@ export async function POST(req: Request) {
 }
 
 function stripeSupportsIntegrationIdentifier(): boolean {
-  // Stripe API 2026-03-25.dahlia and later. The installed SDK pins its version.
   const version = Stripe.API_VERSION ?? ""
   return version >= "2026-03-25"
 }

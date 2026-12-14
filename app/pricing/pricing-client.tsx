@@ -4,7 +4,9 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { authClient } from "@/lib/auth-client"
+import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
+import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
+import { useCheckoutGeo } from "@/lib/billing/use-checkout-geo"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
 import { toast } from "sonner"
 import { Check, Loader2 } from "lucide-react"
@@ -90,6 +92,14 @@ export function PricingClient({
   const router = useRouter()
   const [interval, setInterval] = useState<BillingInterval>("month")
   const [busyPlan, setBusyPlan] = useState<string | null>(null)
+  const [salesConsent, setSalesConsent] = useState(false)
+  const showWithdrawalWaiver = useCheckoutGeo()
+
+  const ensureSalesConsent = () => {
+    if (salesConsent) return true
+    toast.error("Check the Terms agreement box before checkout.")
+    return false
+  }
 
   const handleSubscribe = async (planId: string) => {
     trackFunnel("upgrade_click")
@@ -97,16 +107,28 @@ export function PricingClient({
       router.push(signupRedirect("/pricing"))
       return
     }
+    if (!ensureSalesConsent()) return
     const checkoutPlan = checkoutPlanId(planId as "basic", interval)
     setBusyPlan(checkoutPlan)
     try {
       const origin = window.location.origin
-      const { error } = await authClient.subscription.upgrade({
-        plan: checkoutPlan,
-        successUrl: `${origin}/account?upgraded=1`,
-        cancelUrl: `${origin}/pricing`,
+      const res = await fetch("/api/billing/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: checkoutPlan,
+          annual: interval === "year",
+          successUrl: `${origin}/account?upgraded=1`,
+          cancelUrl: `${origin}/pricing`,
+          ...checkoutConsentPayload(true),
+        }),
       })
-      if (error) toast.error(error.message ?? "Could not start checkout")
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (!res.ok || !data.url) {
+        toast.error(data.error ?? "Could not start checkout")
+        return
+      }
+      window.location.href = data.url
     } finally {
       setBusyPlan(null)
     }
@@ -118,12 +140,13 @@ export function PricingClient({
       router.push(signupRedirect("/pricing"))
       return
     }
+    if (!ensureSalesConsent()) return
     setBusyPlan(`keepsake:${packId}`)
     try {
       const res = await fetch("/api/billing/keepsake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId }),
+        body: JSON.stringify({ packId, ...checkoutConsentPayload(true) }),
       })
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
       if (!res.ok || !data.url) {
@@ -144,9 +167,14 @@ export function PricingClient({
       router.push(signupRedirect("/pricing"))
       return
     }
+    if (!ensureSalesConsent()) return
     setBusyPlan("pack")
     try {
-      const res = await fetch("/api/billing/pack", { method: "POST" })
+      const res = await fetch("/api/billing/pack", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(checkoutConsentPayload(true)),
+      })
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
       if (!res.ok || !data.url) {
         toast.error(data.error ?? "Could not start checkout")
@@ -178,7 +206,7 @@ export function PricingClient({
     const isCurrent = plan.id === currentTier
     const isFeatured = Boolean(opts.featured)
     const checkoutBusy = busyPlan === checkoutPlanId(plan.id as "basic", interval)
-    const disabled = isCurrent || !ready(plan) || busyPlan !== null
+    const disabled = isCurrent || !ready(plan) || busyPlan !== null || !salesConsent
     const subscribeButton = isFeatured ? (
       <PrimaryAction
         disabled={disabled}
@@ -272,6 +300,12 @@ export function PricingClient({
           <BillingIntervalToggle value={interval} onChange={setInterval} />
         </header>
 
+        <CheckoutSalesConsent
+          checked={salesConsent}
+          onCheckedChange={setSalesConsent}
+          showWithdrawalWaiver={showWithdrawalWaiver}
+        />
+
         {featuredPlan ? renderPlanCard(featuredPlan, { featured: true, index: 0 }) : null}
 
         <details id="torchlight" className="min-w-0">
@@ -287,7 +321,7 @@ export function PricingClient({
             <Button
               variant="outline"
               className="min-h-11 w-full text-base"
-              disabled={!pack.checkoutReady || busyPlan !== null}
+              disabled={!pack.checkoutReady || busyPlan !== null || !salesConsent}
               onClick={handlePack}
             >
               {busyPlan === "pack" ? (
@@ -328,7 +362,7 @@ export function PricingClient({
                     <Button
                       variant="outline"
                       className="min-h-11 w-full text-base"
-                      disabled={!item.checkoutReady || busyPlan !== null}
+                      disabled={!item.checkoutReady || busyPlan !== null || !salesConsent}
                       onClick={() => handleKeepsake(item.id)}
                     >
                       {busy ? (
@@ -368,7 +402,8 @@ export function PricingClient({
         <QuietLink href="/faq">Help and players guide</QuietLink>
 
         <p className="text-base text-muted-foreground break-words">
-          Secure payments by Stripe. Cancel anytime; you keep access through the period you paid for.
+          Secure payments by Stripe. All sales are final and non-refundable. Cancel your subscription anytime from Account;
+          you keep access through the period you already paid for.
         </p>
         <SiteFooter />
       </div>

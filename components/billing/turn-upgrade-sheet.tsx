@@ -21,6 +21,10 @@ import { cn } from "@/lib/utils"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 import type { UpgradePackCard, UpgradePlanCard } from "@/components/game/in-game-upgrade-modal"
+import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
+import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
+import { useCheckoutGeo } from "@/lib/billing/use-checkout-geo"
+import { toast } from "sonner"
 
 const SHEET_PLAN_IDS = ["basic", "medium", "max"] as const
 
@@ -53,6 +57,8 @@ export function TurnUpgradeSheet({
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
   const [needsAccount, setNeedsAccount] = useState(false)
+  const [salesConsent, setSalesConsent] = useState(false)
+  const showWithdrawalWaiver = useCheckoutGeo()
 
   const sheetPlans = plans.filter((plan) => (SHEET_PLAN_IDS as readonly string[]).includes(plan.id))
 
@@ -61,6 +67,7 @@ export function TurnUpgradeSheet({
     setBusy(null)
     setPolling(false)
     setNeedsAccount(false)
+    setSalesConsent(false)
   }, [])
 
   useEffect(() => {
@@ -87,6 +94,10 @@ export function TurnUpgradeSheet({
   }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
+    if (!salesConsent) {
+      toast.error("Check the Terms agreement box before checkout.")
+      return
+    }
     trackFunnel("upgrade_click")
     const key = kind === "pack" ? "pack" : `${kind.tierId}-${interval}`
     setBusy(key)
@@ -94,8 +105,8 @@ export function TurnUpgradeSheet({
     try {
       const body =
         kind === "pack"
-          ? { kind: "pack" as const, returnUrl }
-          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl }
+          ? { kind: "pack" as const, returnUrl, ...checkoutConsentPayload(true) }
+          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl, ...checkoutConsentPayload(true) }
       const res = await fetch("/api/billing/checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -174,6 +185,11 @@ export function TurnUpgradeSheet({
           </div>
         ) : (
           <div className="space-y-4 mt-4">
+            <CheckoutSalesConsent
+              checked={salesConsent}
+              onCheckedChange={setSalesConsent}
+              showWithdrawalWaiver={showWithdrawalWaiver}
+            />
             <InviteFriendCard variant="account" />
 
             <div className="panel-ornate p-4 space-y-2">
@@ -183,7 +199,7 @@ export function TurnUpgradeSheet({
                 price={`$${pack.priceUsd}`}
                 suffix="once"
                 cta={`Add ${pack.turns} turns`}
-                disabled={!pack.checkoutReady || busy !== null}
+                disabled={!pack.checkoutReady || busy !== null || !salesConsent}
                 loading={busy === "pack"}
                 onClick={() => void startCheckout("pack")}
               />
@@ -207,7 +223,7 @@ export function TurnUpgradeSheet({
                     badge={plan.featured ? "Most popular" : undefined}
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}
                     cta="Choose plan"
-                    disabled={!ready || busy !== null}
+                    disabled={!ready || busy !== null || !salesConsent}
                     loading={busy === `${plan.id}-${interval}`}
                     onClick={() => void startCheckout({ tierId: plan.id })}
                     className={plan.featured ? "ring-1 ring-primary/40" : undefined}

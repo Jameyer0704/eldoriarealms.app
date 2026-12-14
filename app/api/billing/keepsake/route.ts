@@ -9,6 +9,11 @@ import {
   type KeepsakePackId,
 } from "@/lib/billing/cosmetics"
 import { keepsakeCheckoutPriceId } from "@/lib/billing/stripe-prices"
+import {
+  createStripeCheckoutSession,
+  logCheckoutConsent,
+  validateCheckoutConsent,
+} from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { rejectCrossOrigin } from "@/lib/security/origin"
@@ -23,6 +28,12 @@ const PACK_IDS = new Set<KeepsakePackId>([
   "keepsake_bundle",
 ])
 
+type Body = {
+  packId?: string
+  consent?: boolean
+  termsVersion?: string
+}
+
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
@@ -32,11 +43,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Sign in to buy a keepsake pack" }, { status: 401 })
   }
 
-  let body: { packId?: string }
+  let body: Body
   try {
-    body = (await req.json()) as { packId?: string }
+    body = (await req.json()) as Body
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+
+  const consent = validateCheckoutConsent(body, req)
+  if (!consent.ok) {
+    return NextResponse.json({ error: consent.error }, { status: 400 })
   }
 
   const packId = body.packId as KeepsakePackId | undefined
@@ -87,7 +103,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    const checkout = await stripe.checkout.sessions.create(params)
+    await logCheckoutConsent({
+      userId: session.user.id,
+      offerKey: `keepsake:${packId}`,
+      priceLabel: priceId,
+      ctx: consent.ctx,
+    })
+
+    const checkout = await createStripeCheckoutSession(stripe, params)
     if (!checkout.url) {
       return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
     }

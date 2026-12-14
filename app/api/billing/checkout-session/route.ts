@@ -5,6 +5,11 @@ import { getAuthSession } from "@/lib/auth"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
 import { TURN_PACK, type TierId } from "@/lib/billing/plans"
 import { turnPackPriceId, stripePriceId } from "@/lib/billing/stripe-prices"
+import {
+  createStripeCheckoutSession,
+  logCheckoutConsent,
+  validateCheckoutConsent,
+} from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { rejectCrossOrigin } from "@/lib/security/origin"
@@ -12,9 +17,14 @@ import { logger } from "@/lib/logger"
 
 export const dynamic = "force-dynamic"
 
+type ConsentFields = {
+  consent?: boolean
+  termsVersion?: string
+}
+
 type Body =
-  | { kind: "pack"; returnUrl: string }
-  | { kind: "plan"; tierId: TierId; interval: BillingInterval; returnUrl: string }
+  | ({ kind: "pack"; returnUrl: string } & ConsentFields)
+  | ({ kind: "plan"; tierId: TierId; interval: BillingInterval; returnUrl: string } & ConsentFields)
 
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
@@ -38,6 +48,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
 
+  const consent = validateCheckoutConsent(body, req)
+  if (!consent.ok) {
+    return NextResponse.json({ error: consent.error }, { status: 400 })
+  }
+
   const [row] = await db
     .select({ stripeCustomerId: user.stripeCustomerId, email: user.email })
     .from(user)
@@ -50,7 +65,15 @@ export async function POST(req: Request) {
     if (body.kind === "pack") {
       const priceId = turnPackPriceId()
       if (!priceId) return NextResponse.json({ error: "Turn pack unavailable" }, { status: 503 })
-      const checkout = await stripe.checkout.sessions.create({
+
+      await logCheckoutConsent({
+        userId: session.user.id,
+        offerKey: "turn_pack",
+        priceLabel: priceId,
+        ctx: consent.ctx,
+      })
+
+      const checkout = await createStripeCheckoutSession(stripe, {
         mode: "payment",
         ui_mode: "embedded",
         redirect_on_completion: "if_required",
@@ -81,7 +104,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "That plan is not available yet" }, { status: 503 })
     }
     const planName = checkoutPlanId(body.tierId, body.interval)
-    const checkout = await stripe.checkout.sessions.create({
+
+    await logCheckoutConsent({
+      userId: session.user.id,
+      offerKey: planName,
+      priceLabel: priceId,
+      ctx: consent.ctx,
+    })
+
+    const checkout = await createStripeCheckoutSession(stripe, {
       mode: "subscription",
       ui_mode: "embedded",
       redirect_on_completion: "if_required",
