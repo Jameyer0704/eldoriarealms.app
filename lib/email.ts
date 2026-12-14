@@ -79,7 +79,12 @@ function lifecycleShell(title: string, body: string, url: string, cta: string, o
 </div>`
 }
 
-export type LifecycleKind = "welcome" | "activation" | "receipt" | "winback"
+export type LifecycleKind =
+  | "welcome"
+  | "activation"
+  | "receipt"
+  | "subscription_purchase"
+  | "winback"
 
 export function lifecycleEmailHtml(
   kind: LifecycleKind,
@@ -120,6 +125,19 @@ export function lifecycleEmailHtml(
           base,
         ),
       }
+    case "subscription_purchase": {
+      const refunds = `${base}/refunds`
+      return {
+        subject: "Your Eldoria subscription",
+        html: lifecycleShell(
+          "Your Eldoria subscription",
+          `Your subscription is active. It renews automatically at the price and interval shown at checkout until you cancel. Cancel any time on your Account page. All sales are final except where the law requires a refund — see our Refund Policy (${refunds}). Questions? Email support@validatedhire.com.`,
+          `${base}/account`,
+          "Manage account",
+          base,
+        ),
+      }
+    }
     case "winback":
       return {
         subject: "Rivervale still has your name",

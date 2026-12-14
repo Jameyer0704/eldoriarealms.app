@@ -408,6 +408,25 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps the library catalog and drawer sheets free of banned substrings", () => {
+    const files = [
+      "lib/content/items.ts",
+      "lib/content/npcs.ts",
+      "lib/content/quests.ts",
+      "lib/content/powers.ts",
+      "lib/game/library-retrieve.ts",
+      "components/hud/inventory-panel.tsx",
+      "components/game/library-codex.tsx",
+      "components/game/quest-sheet.tsx",
+      "components/game/power-sheet.tsx",
+    ]
+    const banned = /mature|adult|nsfw|erotica|18\+|21\+/i
+    for (const rel of files) {
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+  })
+
   it("keeps release 2 and 3 hero and place surfaces free of banned public substrings", () => {
     const files = [
       "lib/content/hero.ts",

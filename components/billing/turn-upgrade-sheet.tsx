@@ -21,6 +21,10 @@ import { cn } from "@/lib/utils"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 import type { UpgradePackCard, UpgradePlanCard } from "@/components/game/in-game-upgrade-modal"
+import { CheckoutDualConsent } from "@/components/billing/checkout-dual-consent"
+import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
+import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
+import { toast } from "sonner"
 
 const SHEET_PLAN_IDS = ["basic", "medium", "max"] as const
 
@@ -35,6 +39,7 @@ export function TurnUpgradeSheet({
   remaining,
   window,
   onFulfillment,
+  usPurchasesAllowed,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -46,6 +51,7 @@ export function TurnUpgradeSheet({
   remaining: number | null
   window: "day" | "month"
   onFulfillment: () => void
+  usPurchasesAllowed: boolean
 }) {
   const [interval, setInterval] = useState<BillingInterval>("month")
   const [stripe, setStripe] = useState<Stripe | null>(null)
@@ -53,6 +59,10 @@ export function TurnUpgradeSheet({
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
   const [needsAccount, setNeedsAccount] = useState(false)
+  const [packTermsChecked, setPackTermsChecked] = useState(false)
+  const [packUsChecked, setPackUsChecked] = useState(false)
+  const [planTermsChecked, setPlanTermsChecked] = useState(false)
+  const [planUsChecked, setPlanUsChecked] = useState(false)
 
   const sheetPlans = plans.filter((plan) => (SHEET_PLAN_IDS as readonly string[]).includes(plan.id))
 
@@ -61,6 +71,10 @@ export function TurnUpgradeSheet({
     setBusy(null)
     setPolling(false)
     setNeedsAccount(false)
+    setPackTermsChecked(false)
+    setPackUsChecked(false)
+    setPlanTermsChecked(false)
+    setPlanUsChecked(false)
   }, [])
 
   useEffect(() => {
@@ -87,6 +101,16 @@ export function TurnUpgradeSheet({
   }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
+    const subscription = kind !== "pack"
+    if (subscription) {
+      if (!planTermsChecked || !planUsChecked) {
+        toast.error("Check both subscription agreement boxes before checkout.")
+        return
+      }
+    } else if (!packTermsChecked || !packUsChecked) {
+      toast.error("Check both purchase agreement boxes before checkout.")
+      return
+    }
     trackFunnel("upgrade_click")
     const key = kind === "pack" ? "pack" : `${kind.tierId}-${interval}`
     setBusy(key)
@@ -94,8 +118,32 @@ export function TurnUpgradeSheet({
     try {
       const body =
         kind === "pack"
-          ? { kind: "pack" as const, returnUrl }
-          : { kind: "plan" as const, tierId: kind.tierId, interval, returnUrl }
+          ? {
+              kind: "pack" as const,
+              returnUrl,
+              ...checkoutConsentPayload(
+                false,
+                packTermsChecked,
+                packUsChecked,
+                typeof globalThis.window !== "undefined"
+                  ? globalThis.window.location.href
+                  : returnUrl,
+              ),
+            }
+          : {
+              kind: "plan" as const,
+              tierId: kind.tierId,
+              interval,
+              returnUrl,
+              ...checkoutConsentPayload(
+                true,
+                planTermsChecked,
+                planUsChecked,
+                typeof globalThis.window !== "undefined"
+                  ? globalThis.window.location.href
+                  : returnUrl,
+              ),
+            }
       const res = await fetch("/api/billing/checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -174,16 +222,29 @@ export function TurnUpgradeSheet({
           </div>
         ) : (
           <div className="space-y-4 mt-4">
+            {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
             <InviteFriendCard variant="account" />
 
             <div className="panel-ornate p-4 space-y-2">
+              {usPurchasesAllowed ? (
+                <CheckoutDualConsent
+                  subscription={false}
+                  termsChecked={packTermsChecked}
+                  usChecked={packUsChecked}
+                  onTermsCheckedChange={setPackTermsChecked}
+                  onUsCheckedChange={setPackUsChecked}
+                />
+              ) : null}
               <OfferRow
                 title={pack.name}
                 subtitle={pack.blurb}
                 price={`$${pack.priceUsd}`}
                 suffix="once"
                 cta={`Add ${pack.turns} turns`}
-                disabled={!pack.checkoutReady || busy !== null}
+                usPurchasesAllowed={usPurchasesAllowed}
+                disabled={
+                  !pack.checkoutReady || busy !== null || !packTermsChecked || !packUsChecked
+                }
                 loading={busy === "pack"}
                 onClick={() => void startCheckout("pack")}
               />
@@ -192,6 +253,16 @@ export function TurnUpgradeSheet({
             <div className="flex justify-center">
               <BillingIntervalToggle value={interval} onChange={setInterval} />
             </div>
+
+            {usPurchasesAllowed ? (
+              <CheckoutDualConsent
+                subscription
+                termsChecked={planTermsChecked}
+                usChecked={planUsChecked}
+                onTermsCheckedChange={setPlanTermsChecked}
+                onUsCheckedChange={setPlanUsChecked}
+              />
+            ) : null}
 
             <div className="grid gap-3">
               {sheetPlans.map((plan) => {
@@ -207,7 +278,10 @@ export function TurnUpgradeSheet({
                     badge={plan.featured ? "Most popular" : undefined}
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}
                     cta="Choose plan"
-                    disabled={!ready || busy !== null}
+                    usPurchasesAllowed={usPurchasesAllowed}
+                    disabled={
+                      !ready || busy !== null || !planTermsChecked || !planUsChecked
+                    }
                     loading={busy === `${plan.id}-${interval}`}
                     onClick={() => void startCheckout({ tierId: plan.id })}
                     className={plan.featured ? "ring-1 ring-primary/40" : undefined}
@@ -247,6 +321,7 @@ function OfferRow({
   loading,
   onClick,
   className,
+  usPurchasesAllowed,
 }: {
   title: string
   subtitle: string
@@ -259,6 +334,7 @@ function OfferRow({
   loading: boolean
   onClick: () => void
   className?: string
+  usPurchasesAllowed: boolean
 }) {
   return (
     <div className={cn("rounded-lg border border-border/70 bg-card/50 p-3 flex gap-3 min-w-0", className)}>
@@ -279,14 +355,18 @@ function OfferRow({
           {price}
           <span className="text-muted-foreground font-normal text-xs"> {suffix}</span>
         </p>
-        <Button
-          size="sm"
-          className="btn-ember border-0 min-h-11 h-11 text-xs"
-          disabled={disabled}
-          onClick={onClick}
-        >
-          {loading ? <Loader2 className="size-3.5 animate-spin" /> : cta}
-        </Button>
+        {usPurchasesAllowed ? (
+          <Button
+            size="sm"
+            className="btn-ember border-0 min-h-11 h-11 text-xs"
+            disabled={disabled}
+            onClick={onClick}
+          >
+            {loading ? <Loader2 className="size-3.5 animate-spin" /> : cta}
+          </Button>
+        ) : (
+          <UsPurchaseBlockedNotice className="max-w-[10.5rem] text-xs leading-snug px-2" />
+        )}
       </div>
     </div>
   )

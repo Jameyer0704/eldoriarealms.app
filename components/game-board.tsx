@@ -159,6 +159,7 @@ interface GameBoardProps {
   allPlayers: Player[]
   isGuest?: boolean
   playStreak?: number
+  usPurchasesAllowed?: boolean
 }
 
 export function GameBoard({
@@ -167,6 +168,7 @@ export function GameBoard({
   allPlayers: _initialPlayers,
   isGuest = false,
   playStreak = 0,
+  usPurchasesAllowed = true,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
 
@@ -1882,6 +1884,7 @@ export function GameBoard({
             onBookmarksChange={handleBookmarksChange}
             heroCard={heroCard}
             onSpeakCompanion={prefillCompanionPrompt}
+            onComposeAction={prefillCompanionPrompt}
             transcriptMessages={transcriptMessages}
             timelineMessages={timelineMessages}
             bookmarkedIds={bookmarkedIds}
@@ -1973,6 +1976,7 @@ export function GameBoard({
             const pending = pendingTurnRef.current
             if (pending) void streamTurn(pending.body, pending.restore)
           }}
+          usPurchasesAllowed={usPurchasesAllowed}
         />
       )}
     </div>

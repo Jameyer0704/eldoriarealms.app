@@ -39,7 +39,7 @@ export default function AcceptableUsePage() {
       <p>We may suspend or terminate accounts that violate this policy.</p>
 
       <h2>Contact</h2>
-      <p>support@eldoria.app</p>
+      <p>support@validatedhire.com</p>
     </LegalShell>
   )
 }

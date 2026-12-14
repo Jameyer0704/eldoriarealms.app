@@ -244,6 +244,25 @@ export const billingEvents = pgTable('billing_events', {
   processed_at: timestamp('processed_at').notNull().defaultNow(),
 })
 
+export const checkoutConsentLog = pgTable('checkout_consent_log', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+  termsVersion: text('terms_version').notNull(),
+  termsTextHash: text('terms_text_hash').notNull(),
+  acceptedAt: timestamp('accepted_at').notNull().defaultNow(),
+  offerKey: text('offer_key').notNull(),
+  priceLabel: text('price_label').notNull(),
+  ipCountry: text('ip_country'),
+  billingCountry: text('billing_country'),
+  stripeSessionId: text('stripe_session_id'),
+  ipHash: text('ip_hash').notNull(),
+  userAgent: text('user_agent'),
+  pageUrl: text('page_url'),
+  termsCheckboxText: text('terms_checkbox_text').notNull(),
+  usCheckboxText: text('us_checkbox_text').notNull(),
+  flaggedNonUs: boolean('flagged_non_us'),
+})
+
 export const billingRevenueLedger = pgTable('billing_revenue_ledger', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   stripeEventId: text('stripe_event_id').notNull().unique(),

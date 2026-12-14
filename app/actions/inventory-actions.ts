@@ -5,6 +5,7 @@ import { players, inventory } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import type { InventoryItem } from "@/lib/types"
 import { eq, and, asc } from "drizzle-orm"
+import { lookupItem } from "@/lib/content/items"
 
 /** Resolve the player row for the current user in the given session.
  *  Throws if no match — every action calls this before touching inventory. */
@@ -85,6 +86,18 @@ export async function addInventoryItem(
     .returning()
 
   return toInventoryItem(inserted)
+}
+
+/** Insert one catalog-shaped inventory row for a library item grant. */
+export async function grantLibraryItem(session_id: string, catalogItemId: string): Promise<InventoryItem | null> {
+  const catalog = lookupItem(catalogItemId)
+  if (!catalog) return null
+  return addInventoryItem(session_id, {
+    item_name: catalog.name,
+    item_type: catalog.itemType,
+    description: catalog.sensory,
+    quantity: 1,
+  })
 }
 
 /** Toggle equip state of an item.  Enforces ownership — the item's player_id

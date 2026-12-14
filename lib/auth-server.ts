@@ -8,6 +8,11 @@ import { getStripeClient } from "@/lib/billing/stripe-client"
 import type Stripe from "stripe"
 import * as schema from "@/lib/db/schema"
 import { subscriptionPriceBindings } from "@/lib/billing/stripe-price-catalog"
+import {
+  resolveAppBaseUrl,
+  stripeCheckoutConsentExtras,
+  stripeSubmitMessage,
+} from "@/lib/billing/checkout-consent"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { handleBillingEvent } from "@/lib/billing/processor"
 import { headers } from "next/headers"
@@ -18,6 +23,12 @@ import {
   buildBetterAuthTrustedOrigins,
   shouldRunAffiliateAttributionForNewUser,
 } from "@/lib/auth-providers"
+import {
+  clearSignupAgeAttestation,
+  readSignupAgeAttestation,
+  requireSignupAgeAttestationForCreate,
+} from "@/lib/auth/signup-age-attestation"
+import { eq } from "drizzle-orm"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
@@ -61,7 +72,22 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        before: async (userData) => {
+          await requireSignupAgeAttestationForCreate(userData.email)
+        },
         after: async (created) => {
+          try {
+            const dob = await readSignupAgeAttestation()
+            if (dob) {
+              await db
+                .update(schema.user)
+                .set({ dateOfBirth: dob, updatedAt: new Date() })
+                .where(eq(schema.user.id, created.id))
+              await clearSignupAgeAttestation()
+            }
+          } catch (err) {
+            logger.error("signup_age_persist_failed", { err: String(err) })
+          }
           try {
             if (shouldRunAffiliateAttributionForNewUser(created.email)) {
               const headerList = await headers()
@@ -169,6 +195,21 @@ export const auth = betterAuth({
               // Only plans with a Price id for THIS key. A missing id used to
               // fall back to a live-mode price, which test mode rejects.
               plans: subscriptionPriceBindings(),
+              getCheckoutSessionParams: (_data, req) => {
+                const base =
+                  req != null
+                    ? resolveAppBaseUrl(req)
+                    : (process.env.BETTER_AUTH_URL?.replace(/\/$/, "") ?? "https://eldoria.app")
+                return {
+                  params: stripeCheckoutConsentExtras(base, {
+                    subscription: true,
+                    submitMessage: stripeSubmitMessage({
+                      amountLabel: "See checkout",
+                      interval: "month",
+                    }),
+                  }),
+                }
+              },
             },
             // Subscription create/update/cancel are synced by the plugin.
             // Throwing here lets Stripe retry when our side (packs, dunning)

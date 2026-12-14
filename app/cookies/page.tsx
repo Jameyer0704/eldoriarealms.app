@@ -56,7 +56,7 @@ export default function CookiesPage() {
       </p>
 
       <h2>Contact</h2>
-      <p>privacy@eldoria.app</p>
+      <p>support@validatedhire.com</p>
     </LegalShell>
   )
 }

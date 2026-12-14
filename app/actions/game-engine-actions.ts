@@ -80,6 +80,9 @@ import {
   isStoryInitLockMessage,
 } from "@/lib/game/story-init-lock"
 import { logDmTtft } from "@/lib/ai/ttft"
+import { cachedTokensFromUsage } from "@/lib/ai/usage-cache"
+import { grantLibraryItem } from "@/app/actions/inventory-actions"
+import { ITEM_BY_NAME } from "@/lib/content/items"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
   applyStarterScenario,
@@ -457,6 +460,7 @@ interface DMCallResult {
   provider: "xai" | "openrouter"
   promptTokens?: number
   completionTokens?: number
+  cachedTokens?: number
 }
 
 async function callDungeonMasterAI(
@@ -695,6 +699,7 @@ async function callDungeonMasterAI(
         provider: route.provider,
         promptTokens: usage?.inputTokens,
         completionTokens: usage?.outputTokens,
+        cachedTokens: cachedTokensFromUsage(usage),
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
@@ -1147,7 +1152,13 @@ async function processPlayerAction(
     } catch (err) {
       logger.warn("player_referral_grant_failed", { err: String(err) })
     }
-    void persistStoryMemoryAfterTurn(session_id, a, recovered.narration, effectiveNsfw)
+    void persistStoryMemoryAfterTurn(
+      session_id,
+      a,
+      recovered.narration,
+      effectiveNsfw,
+      catalogIdsFromItemTags(rawNarration),
+    )
   }
 
   // ── Apply parsed state changes ──────────────────────────────────────────
@@ -1374,8 +1385,8 @@ async function processPlayerAction(
       .where(eq(players.id, livePlayer.id))
   }
 
-  // Task A: Persist items with canonical enrichment
-  if (parsed.itemsGained.length > 0) {
+  // Catalog items only. Non-dice grants go through the memory update so the bag and held ids stay one path.
+  if (isDiceResult && parsed.itemsGained.length > 0) {
     const itemRows = parsed.itemsGained.map((item) => {
       const normalizedType = item.type.toLowerCase().trim()
       const canonical = lookupCanonicalItem(item.name)
@@ -1457,25 +1468,29 @@ async function processPlayerAction(
         }
       }
 
-      // Fallback when item not in catalog — log so AI-invented items surface
-      logger.warn("item_not_in_catalog", { itemName: item.name, type: normalizedType })
+      const library = ITEM_BY_NAME[item.name.trim().toLowerCase()]
+      if (!library) {
+        logger.warn("item_not_in_catalog", { itemName: item.name, type: normalizedType })
+        return null
+      }
       return {
         player_id: livePlayer.id,
-        item_name: item.name,
-        item_type: normalizedType,
-        description: null as string | null,
+        item_name: library.name,
+        item_type: library.itemType,
+        description: library.sensory,
         quantity: 1,
-        damage: normalizedType === "weapon" ? "1d6" : (null as string | null),
+        damage: null as string | null,
         damage_type: null as string | null,
-        armor_bonus: normalizedType === "armor" ? 1 : 0,
+        armor_bonus: 0,
         is_equipped: false,
-        value_gp: item.value,
+        value_gp: 0,
         weight_lb: 0,
         rarity: "common" as const,
         properties: {} as Record<string, unknown>,
       }
-    })
+    }).filter((row): row is NonNullable<typeof row> => row !== null)
 
+    if (itemRows.length > 0) {
     await db.insert(inventory).values(itemRows)
 
     const rarityRank: Record<string, number> = {
@@ -1490,9 +1505,24 @@ async function processPlayerAction(
       const r = (row.rarity ?? "common") as string
       if ((rarityRank[r] ?? 0) > (rarityRank[bestRarity] ?? 0)) bestRarity = r
     }
-    const itemNames = parsed.itemsGained.map((i) => i.name).join(", ")
+    const itemNames = itemRows.map((i) => i.item_name).join(", ")
     const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
     await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
+    const tagged = catalogIdsFromItemTags(rawNarration)
+    if (tagged.length > 0) {
+      const held = [...(campaignMemory.heldItemIds ?? [])]
+      for (const id of tagged) {
+        if (!held.includes(id)) held.push(id)
+      }
+      await db
+        .update(gameSessions)
+        .set({
+          story_memory: { ...campaignMemory, heldItemIds: held.slice(-24) } as unknown as Record<string, unknown>,
+          updated_at: new Date(),
+        })
+        .where(eq(gameSessions.id, session_id))
+    }
+    }
   }
 
   // Context budget: fold older events into the rolling summary when enough
@@ -1716,11 +1746,23 @@ async function waitForOpeningNarration(
   throw new Error(STORY_INIT_FAILED)
 }
 
+function catalogIdsFromItemTags(text: string): string[] {
+  const re = /\[\s*ITEM_GAINED\s*:\s*([^,\]]+)/gi
+  const ids: string[] = []
+  let match: RegExpExecArray | null
+  while ((match = re.exec(text))) {
+    const hit = ITEM_BY_NAME[match[1].trim().toLowerCase()]
+    if (hit && !ids.includes(hit.id)) ids.push(hit.id)
+  }
+  return ids
+}
+
 async function persistStoryMemoryAfterTurn(
   session_id: string,
   playerAction: string,
   dmNarration: string,
   mature: boolean,
+  taggedItemIds: string[] = [],
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
@@ -1738,6 +1780,14 @@ async function persistStoryMemoryAfterTurn(
       ...(heroFields.pacingNote ? { pacingNote: heroFields.pacingNote } : {}),
     })
     let base = storyMemoryFromDb(session.story_memory, fallback)
+    const heldBefore = [...(base.heldItemIds ?? [])]
+    if (taggedItemIds.length > 0) {
+      const held = [...heldBefore]
+      for (const id of taggedItemIds) {
+        if (!held.includes(id)) held.push(id)
+      }
+      base = { ...base, heldItemIds: held.slice(-24) }
+    }
     const seen = base.lastTurn?.capturedAt ?? null
     if (!base.lookVibe && heroFields.lookVibe) {
       base = { ...base, lookVibe: heroFields.lookVibe }
@@ -1791,6 +1841,17 @@ async function persistStoryMemoryAfterTurn(
           sqlOp`coalesce(${gameSessions.story_memory}->'lastTurn'->>'capturedAt', '') = ${seen ?? ""}`,
         ),
       )
+
+    const heldAfter = updated.heldItemIds ?? []
+    const beforeSet = new Set(heldBefore)
+    for (const itemId of heldAfter) {
+      if (beforeSet.has(itemId)) continue
+      try {
+        await grantLibraryItem(session_id, itemId)
+      } catch (grantErr) {
+        logger.warn("library_grant_inventory_failed", { sessionId: session_id, itemId, err: String(grantErr) })
+      }
+    }
 
     const ownerId = session.owner_user_id
     const contentMode = mature ? "mature" : "standard"

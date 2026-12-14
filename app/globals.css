@@ -876,6 +876,40 @@
   }
 }
 
+.library-arrive {
+  animation: library-arrive var(--dur-court) var(--ease-court);
+}
+.bond-swap {
+  animation: bond-swap var(--dur-court) var(--ease-court);
+}
+.quest-done {
+  animation: quest-done var(--dur-court) var(--ease-court);
+}
+@keyframes library-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bond-swap {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes quest-done {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .story-prose {
   font-family: var(--font-fraunces), Georgia, serif;
   font-size: 1.125rem;

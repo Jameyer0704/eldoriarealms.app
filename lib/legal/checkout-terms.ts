@@ -1,0 +1,1 @@
+export { CHECKOUT_TERMS_VERSION } from "./eldoria-meta"

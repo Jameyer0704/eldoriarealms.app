@@ -119,7 +119,7 @@ export function pricingFaqs(): PricingFaqItem[] {
     {
       id: "cancel",
       question: "Can I cancel anytime?",
-      answer: `Yes. Open Account and choose Cancel Subscription. Eldoria sends you to Stripe's billing portal to confirm. You keep the plan through the period you already paid for, then play continues with ${FREE_DAILY_AI_TURNS} free turns each UTC day.`,
+      answer: `Yes. Open Account and choose Cancel Subscription for instant, self-serve cancellation in Stripe's billing portal. You keep the plan through the period you already paid for; paid amounts are not refunded. After that, play continues with ${FREE_DAILY_AI_TURNS} free turns each UTC day.`,
     },
     {
       id: "coop",

@@ -9,10 +9,18 @@ import {
   type KeepsakePackId,
 } from "@/lib/billing/cosmetics"
 import { keepsakeCheckoutPriceId } from "@/lib/billing/stripe-prices"
+import {
+  createStripeCheckoutSession,
+  logCheckoutConsent,
+  stripeSubmitMessage,
+  validateCheckoutConsent,
+  type CheckoutConsentInput,
+} from "@/lib/billing/checkout-consent"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { logger } from "@/lib/logger"
+import { usPurchaseBlockedResponse, usPurchaseGeoBlocked } from "@/lib/billing/us-purchase"
 
 export const dynamic = "force-dynamic"
 
@@ -23,20 +31,30 @@ const PACK_IDS = new Set<KeepsakePackId>([
   "keepsake_bundle",
 ])
 
+type Body = CheckoutConsentInput & {
+  packId?: string
+}
+
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
+  if (usPurchaseGeoBlocked(req)) return usPurchaseBlockedResponse()
 
   const session = await getAuthSession()
   if (!session?.user) {
     return NextResponse.json({ error: "Sign in to buy a keepsake pack" }, { status: 401 })
   }
 
-  let body: { packId?: string }
+  let body: Body
   try {
-    body = (await req.json()) as { packId?: string }
+    body = (await req.json()) as Body
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+
+  const consent = validateCheckoutConsent(body, req, false)
+  if (!consent.ok) {
+    return NextResponse.json({ error: consent.error }, { status: 400 })
   }
 
   const packId = body.packId as KeepsakePackId | undefined
@@ -87,7 +105,27 @@ export async function POST(req: Request) {
   }
 
   try {
-    const checkout = await stripe.checkout.sessions.create(params)
+    const checkout = await createStripeCheckoutSession(stripe, params, req, {
+      subscription: false,
+      submitMessage: stripeSubmitMessage({
+        amountLabel: `$${pack.priceUsd}`,
+        interval: "once",
+      }),
+    })
+    try {
+      await logCheckoutConsent({
+        req,
+        userId: session.user.id,
+        offerKey: `keepsake:${packId}`,
+        priceLabel: priceId,
+        ctx: consent.ctx,
+        stripeSessionId: checkout.id,
+      })
+    } catch (logErr) {
+      logger.error("checkout_consent_log_failed", {
+        err: logErr instanceof Error ? logErr.message : String(logErr),
+      })
+    }
     if (!checkout.url) {
       return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
     }

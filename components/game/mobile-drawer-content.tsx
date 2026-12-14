@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef, useState } from "react"
 import type { Player, InventoryItem } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
@@ -10,6 +11,9 @@ import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import { CompanionCodex } from "@/components/game/companion-codex"
+import { LibraryCodex } from "@/components/game/library-codex"
+import { QuestSheet } from "@/components/game/quest-sheet"
+import { PowerSheet } from "@/components/game/power-sheet"
 import type { HeroCardData } from "@/lib/game/hero-card"
 import type { MilestoneStatus } from "@/lib/game/milestones"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
@@ -53,6 +57,7 @@ export interface MobileDrawerContentProps {
   searchRequest?: number
   onOpenGuide?: () => void
   onOpenStorybook?: () => void
+  onComposeAction?: (text: string) => void
 }
 
 /**
@@ -93,7 +98,18 @@ export function MobileDrawerContent({
   searchRequest,
   onOpenGuide,
   onOpenStorybook,
+  onComposeAction,
 }: MobileDrawerContentProps) {
+  const seenIds = useRef<Set<string> | null>(null)
+  const [arriveItemIds, setArriveItemIds] = useState<readonly string[]>([])
+  useEffect(() => {
+    const ids = new Set(inventory.map((item) => item.id))
+    if (seenIds.current) {
+      const fresh = [...ids].filter((id) => !seenIds.current?.has(id))
+      if (fresh.length > 0) setArriveItemIds(fresh)
+    }
+    seenIds.current = ids
+  }, [inventory])
   return (
     <Tabs
       value={mobileDrawerTab}
@@ -109,7 +125,7 @@ export function MobileDrawerContent({
           <Package className="size-4 shrink-0" />
           <span>Items</span>
         </TabsTrigger>
-        <TabsTrigger value="party" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card" disabled={allPlayers.length <= 1}>
+        <TabsTrigger value="party" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
           <Users className="size-4 shrink-0" />
           <span>Party</span>
         </TabsTrigger>
@@ -119,7 +135,7 @@ export function MobileDrawerContent({
         </TabsTrigger>
       </TabsList>
 
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
         <TabsContent value="character" className="m-0 p-3 space-y-3">
           <CharacterSheet
             player={currentPlayer}
@@ -159,12 +175,13 @@ export function MobileDrawerContent({
           <InventoryPanel
             items={inventory}
             gold={currentPlayer.gold}
+            arriveItemIds={arriveItemIds}
             onToggleEquip={onToggleEquip}
             onUseItem={onUseItem}
             onDropItem={onDropItem}
           />
         </TabsContent>
-        <TabsContent value="party" className="m-0 p-3">
+        <TabsContent value="party" className="m-0 p-3 space-y-3 overflow-x-hidden">
           {allPlayers.length > 1 && (
             <PartyPanel
               players={allPlayers}
@@ -174,6 +191,7 @@ export function MobileDrawerContent({
               currentTurnPlayerId={currentTurnPlayerId}
             />
           )}
+          <LibraryCodex memory={storyMemory} />
         </TabsContent>
         <TabsContent value="tools" className="m-0">
           <div className="p-3 space-y-3">
@@ -222,6 +240,12 @@ export function MobileDrawerContent({
                 Guide
               </button>
             ) : null}
+            <div id="library-quests">
+              <QuestSheet memory={storyMemory} />
+            </div>
+            <div id="library-powers">
+              <PowerSheet memory={storyMemory} onComposeUse={onComposeAction} />
+            </div>
           </div>
         </TabsContent>
       </div>

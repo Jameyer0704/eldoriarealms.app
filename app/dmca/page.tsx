@@ -21,7 +21,7 @@ export default function DmcaPage() {
       </p>
 
       <h2>Designated agent</h2>
-      <p>dmca@eldoria.app</p>
+      <p>support@validatedhire.com</p>
 
       <h2>Notice requirements</h2>
       <p>Your notice should include:</p>

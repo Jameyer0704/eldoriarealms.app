@@ -28,7 +28,7 @@ function StatusView({ status }: { status: "pending" | "paused" | "banned" }) {
     status === "pending"
       ? "Application received. An admin will review it."
       : status === "paused"
-        ? "Your affiliate account is paused. Contact privacy@eldoria.app if you have questions."
+        ? "Your affiliate account is paused. Contact support@validatedhire.com if you have questions."
         : "Your affiliate account is not active."
 
   return (

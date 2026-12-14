@@ -16,6 +16,8 @@ describe("turn upgrade sheet", () => {
     expect(src).toMatch(/max/)
     expect(src).not.toMatch(/tierId === "advanced"|id: "advanced"/)
     expect(src).toMatch(/\/api\/billing\/checkout-session/)
+    expect(src).toMatch(/CheckoutDualConsent/)
+    expect(src).toMatch(/usPurchasesAllowed/)
     expect(src).toMatch(/kind: "plan"/)
     expect(src).toMatch(/kind: "pack"/)
     expect(src).toMatch(/\/signup/)

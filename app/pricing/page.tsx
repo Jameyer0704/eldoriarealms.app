@@ -1,4 +1,6 @@
+import { headers } from "next/headers"
 import { getAuthSession } from "@/lib/auth"
+import { usPurchasesAllowedFromHeaders } from "@/lib/billing/us-purchase"
 import { getUserTier } from "@/lib/billing/quota"
 import {
   FEATURED_PLAN_ID,
@@ -18,6 +20,8 @@ export const dynamic = "force-dynamic"
 export const metadata = publicPageMetadata({ title: "Pricing — Eldoria", path: "/pricing" })
 
 export default async function PricingPage() {
+  const headerList = await headers()
+  const usPurchasesAllowed = usPurchasesAllowedFromHeaders(headerList)
   const session = await getAuthSession()
   const currentTier = session?.user ? await getUserTier(session.user.id) : "free"
 
@@ -75,6 +79,7 @@ export default async function PricingPage() {
           checkoutReady: turnPackPriceId().length > 0,
         }}
         keepsakes={keepsakes}
+        usPurchasesAllowed={usPurchasesAllowed}
       />
     </>
   )

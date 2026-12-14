@@ -9,6 +9,7 @@ import { romanceInterestsForPreference } from "@/lib/world/npc-cast"
 import { parsePacingNote, pacingPromptBlock } from "@/lib/game/pacing-note"
 import { formatPinnedFactsForDm, parsePinnedFacts } from "@/lib/game/pinned-facts"
 import { dmLengthPromptBlock } from "@/lib/game/dm-length"
+import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 
 export interface DmMechanicsBlock {
   skillBlock: string
@@ -42,8 +43,54 @@ export interface ChatTurn {
   content: string
 }
 
-/** Build cache-friendly system prefix: rules + world + style + mechanics. */
-export function buildDmSystemPrompt(input: DmContextInput): string {
+const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
+End every non-roll response with exactly 3 choices under [CHOICES], one per line, each starting with risk:, heart:, or wit: (lowercase, colon, then a space). Max 9 words after the prefix. Provide exactly one risk, one heart, and one wit option. Never include [CHOICES] on a roll-only response.`
+
+const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
+[XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]
+Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.`
+
+/** Byte-stable per mature flag: rules, style, choice and tag contracts only. */
+export function buildDmStablePrefix(mature: boolean): string {
+  return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
+
+${buildContentGuidelines(mature)}
+${buildNarrationStyleGuide(mature, "story-first", DEFAULT_MATURE_CRAFT)}
+
+${CHOICE_CONTRACT}
+
+${COMBAT_TAG_CONTRACT}`
+}
+
+function presentNpcIdsFromMemory(memory: StoryMemory): string[] {
+  const present = memory.scene.present ?? []
+  const ids: string[] = []
+  for (const token of present) {
+    const byId = memory.npcs.find((n) => n.id === token)
+    if (byId) {
+      ids.push(byId.id)
+      continue
+    }
+    const byName = memory.npcs.find((n) => n.name === token)
+    if (byName) ids.push(byName.id)
+  }
+  return ids
+}
+
+function libraryBlockForMemory(memory: StoryMemory): string {
+  const rows = selectLibraryRows({
+    heldItemIds: memory.heldItemIds ?? [],
+    knownPowerIds: memory.knownPowerIds ?? [],
+    activeQuestId: memory.activeQuestId ?? null,
+    doneObjectiveIds: memory.doneObjectiveIds ?? [],
+    presentNpcIds: presentNpcIdsFromMemory(memory),
+  })
+  const block = formatLibraryForPrompt(rows)
+  return block ? `${block}\n` : ""
+}
+
+/** Session state, memory, party, library, and per-turn guidance. */
+export function buildDmVolatileTail(input: DmContextInput): string {
   const {
     mature,
     loveInterest,
@@ -81,19 +128,24 @@ export function buildDmSystemPrompt(input: DmContextInput): string {
   const lastStakeBlock = memory.lastChoice
     ? `The player's last stake was ${memory.lastChoice.stake}. The first sentence of this narration must show the consequence of "${memory.lastChoice.text}", then move on. Do not name the stake word.\n`
     : ""
+  const styleVolatile =
+    mature && styleCraft !== DEFAULT_MATURE_CRAFT
+      ? `${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}\n`
+      : ""
+  const libraryBlock = libraryBlockForMemory(memory)
 
-  return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
-
-${buildContentGuidelines(mature)}
-${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}
-${lengthBlock}
+  return `${styleVolatile}${lengthBlock}
 ${formatWorldBibleForPrompt(location)}
 
-${compactMemoryForPrompt(memory, memoryBudget)}
+${libraryBlock}${compactMemoryForPrompt(memory, memoryBudget)}
 ${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
-Romance-eligible names for this player: ${eligible}. Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.
+Romance-eligible names for this player: ${eligible}. ${
+    loveInterest === "story-first"
+      ? "Romance stays optional."
+      : "Prioritize organic chemistry with those names when the player leans in. Never force a pairing."
+  } Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.
 ${milestoneBlock ? `${milestoneBlock}\n` : ""}${arcBlock}## CURRENT GAME STATE
 Session: ${sessionName} | Location: ${location}
 ${difficultyLine}
@@ -113,14 +165,7 @@ ${mechanics.classFeatures}
 
 ${extraGuidance ?? ""}
 ${pacingBlock}
-${lastStakeBlock}### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
-End every non-roll response with exactly 3 choices under [CHOICES], one per line, each starting with risk:, heart:, or wit: (lowercase, colon, then a space). Max 9 words after the prefix. Provide exactly one risk, one heart, and one wit option. Never include [CHOICES] on a roll-only response.
-
-### COMBAT & TAGS (unchanged — emit tags exactly)
-[XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]
-Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.
-
-### STORY RULES
+${lastStakeBlock}### STORY RULES
 - Reference at least one established fact or NPC disposition when relevant.
 - Vary opening sentences and imagery every turn — never repeat the prior beat's first line or stock phrases listed in STORY MEMORY.
 - Give each NPC a distinct voice (word choice, rhythm); do not merge personalities.
@@ -128,6 +173,10 @@ Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.
 - Update quest objectives in your prose when the player completes a step; the memory updater will persist quests.
 - Update scene tension via [LOCATION] and prose; end on a decision cliffhanger.
 ${mechanics.playerDying ? "- Player is DYING: request death save with 🎲 ROLL line only." : ""}`
+}
+
+export function buildDmSystemPrompt(input: DmContextInput): string {
+  return `${buildDmStablePrefix(input.mature)}\n\n${buildDmVolatileTail(input)}`
 }
 
 const EVENT_TYPES_AS_ROLE: Record<string, "user" | "assistant"> = {
@@ -154,7 +203,7 @@ export function buildDmChatHistory(
     if (!role) continue
     const text = e.message.replace(/\s+/g, " ").trim()
     if (!text) continue
-  if (role === "user" && text === currentAction.trim()) continue
+    if (role === "user" && text === currentAction.trim()) continue
     turns.push({ role, content: text.slice(0, 1200) })
   }
   return turns.slice(-limit)

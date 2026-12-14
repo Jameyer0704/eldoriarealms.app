@@ -16,6 +16,9 @@ import { parsePinnedFacts, type PinnedFact } from "@/lib/game/pinned-facts"
 import { parseDmLength, type DmLength } from "@/lib/game/dm-length"
 import { parsePlayerNotes } from "@/lib/game/player-notes"
 import { parseTurnReactions, type TurnReactions } from "@/lib/game/turn-reactions"
+import { lookupItem } from "@/lib/content/items"
+import { lookupPower } from "@/lib/content/powers"
+import { lookupQuest, QUESTS } from "@/lib/content/quests"
 
 export interface StoryMemoryThread {
   id: string
@@ -138,6 +141,10 @@ export interface StoryMemory {
   /** Owner marks on narration event ids. Absent when none are set. Omitted for seated players. */
   turnReactions?: TurnReactions
   lastChoice?: { stake: "risk" | "heart" | "wit"; text: string }
+  heldItemIds?: string[]
+  knownPowerIds?: string[]
+  activeQuestId?: string
+  doneObjectiveIds?: string[]
 }
 
 export function createEmptyStoryMemory(input: {
@@ -291,6 +298,30 @@ function sanitizeNpcRow(n: StoryMemoryNpc): StoryMemoryNpc | null {
   }
 }
 
+const LIBRARY_ID = /^[a-z0-9_]+$/
+
+function parseLibraryIdList(
+  raw: unknown,
+  cap: number,
+  valid: (id: string) => boolean,
+): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: string[] = []
+  for (const entry of raw) {
+    if (typeof entry !== "string" || !LIBRARY_ID.test(entry)) continue
+    if (!valid(entry)) continue
+    if (out.includes(entry)) continue
+    out.push(entry)
+    if (out.length >= cap) break
+  }
+  return out.length > 0 ? out : undefined
+}
+
+function parseActiveQuestId(raw: unknown): string | undefined {
+  if (typeof raw !== "string" || !LIBRARY_ID.test(raw)) return undefined
+  return lookupQuest(raw) ? raw : undefined
+}
+
 function parseJournal(raw: unknown): RelationshipJournalEntry[] | undefined {
   if (!Array.isArray(raw)) return undefined
   const out: RelationshipJournalEntry[] = []
@@ -381,6 +412,19 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
         ...(resolvedWorld.premise ? { premise: resolvedWorld.premise } : {}),
       }
     : undefined
+  const heldItemIds = parseLibraryIdList((o as { heldItemIds?: unknown }).heldItemIds, 24, (id) =>
+    Boolean(lookupItem(id)),
+  )
+  const knownPowerIds = parseLibraryIdList((o as { knownPowerIds?: unknown }).knownPowerIds, 12, (id) =>
+    Boolean(lookupPower(id)),
+  )
+  const activeQuestId = parseActiveQuestId((o as { activeQuestId?: unknown }).activeQuestId)
+  const doneObjectiveIds = parseLibraryIdList(
+    (o as { doneObjectiveIds?: unknown }).doneObjectiveIds,
+    24,
+    (id) => QUESTS.some((q) => q.objectives.some((obj) => obj.id === id)),
+  )
+
   const {
     starterScenarioId: _omitStarter,
     bookmarks: _omitBookmarks,
@@ -392,6 +436,10 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     playerNotes: _omitNotes,
     turnReactions: _omitReactions,
     lastChoice: _omitLastChoice,
+    heldItemIds: _omitHeld,
+    knownPowerIds: _omitPowers,
+    activeQuestId: _omitQuest,
+    doneObjectiveIds: _omitDone,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -404,6 +452,10 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     playerNotes?: unknown
     turnReactions?: unknown
     lastChoice?: unknown
+    heldItemIds?: unknown
+    knownPowerIds?: unknown
+    activeQuestId?: unknown
+    doneObjectiveIds?: unknown
   }
   return {
     ...empty,
@@ -436,7 +488,19 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(playerNotes ? { playerNotes } : {}),
     ...(turnReactions ? { turnReactions } : {}),
     ...(lastChoice ? { lastChoice } : {}),
+    ...(heldItemIds ? { heldItemIds } : {}),
+    ...(knownPowerIds ? { knownPowerIds } : {}),
+    ...(activeQuestId ? { activeQuestId } : {}),
+    ...(doneObjectiveIds ? { doneObjectiveIds } : {}),
   }
+}
+
+/** Bond word for codex UI — affection number stays out of the label. */
+export function bondWordForAffection(affection: number): "Strangers" | "Warm" | "Close" | "Devoted" {
+  if (affection >= 8) return "Devoted"
+  if (affection >= 5) return "Close"
+  if (affection >= 2) return "Warm"
+  return "Strangers"
 }
 
 function bondLine(

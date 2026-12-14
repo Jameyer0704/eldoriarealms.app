@@ -1,6 +1,8 @@
 import { generateText } from "ai"
 import { z } from "zod"
-import { resolveUtilityRoute, textProviderOptions } from "@/lib/ai/provider"
+import { resolveMemoryRoute, textProviderOptions } from "@/lib/ai/provider"
+import { libraryRow } from "@/lib/game/library-retrieve"
+import { lookupQuest } from "@/lib/content/quests"
 import { loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
 import { buildContentGuidelines } from "@/lib/ai/content-mode"
 import {
@@ -13,7 +15,7 @@ import { logger } from "@/lib/logger"
 import { clampBond } from "@/lib/game/relationship-arcs"
 import { memoryWithoutTurnSnapshot } from "@/lib/game/turn-snapshot"
 
-const memoryUpdateSchema = z.object({
+export const memoryUpdateSchema = z.object({
   scene: z.object({
     where: z.string(),
     present: z.array(z.string()),
@@ -82,20 +84,36 @@ const memoryUpdateSchema = z.object({
     )
     .max(6)
     .optional(),
+  grants: z
+    .array(
+      z.object({
+        kind: z.enum(["item", "power"]),
+        id: z.string(),
+      }),
+    )
+    .max(2)
+    .optional(),
+  questMarks: z
+    .array(
+      z.object({
+        questId: z.string(),
+        objectiveId: z.string(),
+        done: z.boolean(),
+      }),
+    )
+    .max(3)
+    .optional(),
 })
 
-function mergeMemory(
-  base: StoryMemory,
-  patch: z.infer<typeof memoryUpdateSchema> & {
-    companions?: Array<{
-      id: string
-      affection: number
-      trust?: number
-      tension?: number
-      recruited?: boolean
-    }>
-  },
-): StoryMemory {
+type MemoryUpdate = z.infer<typeof memoryUpdateSchema>
+
+function appendUniqueIds(list: string[] | undefined, id: string, cap: number): string[] {
+  const base = list ?? []
+  if (base.includes(id)) return base
+  return [...base, id].slice(-cap)
+}
+
+export function mergeMemory(base: StoryMemory, patch: MemoryUpdate): StoryMemory {
   const npcMap = new Map(base.npcs.map((n) => [n.id, n]))
   for (const delta of patch.npcs) {
     const prev = npcMap.get(delta.id)
@@ -141,6 +159,35 @@ function mergeMemory(
     patch.secrets && patch.secrets.length > 0
       ? [...(base.secrets ?? []), ...patch.secrets].filter((s, i, arr) => arr.indexOf(s) === i).slice(-12)
       : base.secrets
+
+  let heldItemIds = base.heldItemIds
+  let knownPowerIds = base.knownPowerIds
+  let activeQuestId = base.activeQuestId
+  let doneObjectiveIds = base.doneObjectiveIds
+
+  if (patch.grants?.length) {
+    for (const grant of patch.grants) {
+      if (!libraryRow(grant.kind, grant.id)) continue
+      if (grant.kind === "item") {
+        heldItemIds = appendUniqueIds(heldItemIds, grant.id, 24)
+      } else {
+        knownPowerIds = appendUniqueIds(knownPowerIds, grant.id, 12)
+      }
+    }
+  }
+
+  if (patch.questMarks?.length) {
+    for (const mark of patch.questMarks) {
+      if (!lookupQuest(mark.questId)) continue
+      const quest = lookupQuest(mark.questId)!
+      if (!quest.objectives.some((o) => o.id === mark.objectiveId)) continue
+      if (mark.done) {
+        doneObjectiveIds = appendUniqueIds(doneObjectiveIds, mark.objectiveId, 24)
+        activeQuestId = mark.questId
+      }
+    }
+  }
+
   return {
     ...base,
     scene: patch.scene,
@@ -151,6 +198,10 @@ function mergeMemory(
     quests: patch.quests && patch.quests.length > 0 ? patch.quests : base.quests,
     promises: patch.promises && patch.promises.length > 0 ? patch.promises : base.promises,
     secrets,
+    ...(heldItemIds?.length ? { heldItemIds } : {}),
+    ...(knownPowerIds?.length ? { knownPowerIds } : {}),
+    ...(activeQuestId ? { activeQuestId } : {}),
+    ...(doneObjectiveIds?.length ? { doneObjectiveIds } : {}),
   }
 }
 
@@ -168,7 +219,7 @@ export interface StoryMemoryUpdateResult {
 }
 
 async function runMemoryModel(
-  utility: ReturnType<typeof resolveUtilityRoute>,
+  utility: ReturnType<typeof resolveMemoryRoute>,
   system: string,
   prompt: string,
 ): Promise<{ text: string; attempt: MemoryModelAttempt }> {
@@ -253,18 +304,18 @@ ${input.playerAction.slice(0, 800)}
 DM NARRATION:
 ${input.dmNarration.slice(0, 2000)}
 
-Update scene, facts, npc affection/disposition, and quest threads. JSON only:
+Update scene, facts, npc affection/disposition, and quest threads. Optional library grants: grants (item|power ids from catalog), questMarks (objective done). JSON only:
 {"scene":{...},"facts":["new fact"],"npcs":[{"id":"...","affection":0,"disposition":"...","lastSeen":"..."}],"threads":[...]}`
 
   try {
     await loadXaiFailover()
-    let utility = resolveUtilityRoute()
+    let utility = resolveMemoryRoute()
     let run = await runMemoryModel(utility, system, prompt)
     attempts.push(run.attempt)
 
     if (run.attempt.status === "error" && utility.provider === "xai") {
       await markXaiCreditsExhausted()
-      utility = resolveUtilityRoute()
+      utility = resolveMemoryRoute()
       run = await runMemoryModel(utility, system, prompt)
       attempts.push(run.attempt)
     }
