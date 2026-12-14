@@ -252,9 +252,9 @@ export const checkoutConsentLog = pgTable('checkout_consent_log', {
   offerKey: text('offer_key').notNull(),
   priceLabel: text('price_label').notNull(),
   countryCode: text('country_code'),
-  withdrawalWaiver: boolean('withdrawal_waiver').notNull().default(false),
   stripeSessionId: text('stripe_session_id'),
   ipHash: text('ip_hash').notNull(),
+  flaggedNonUs: boolean('flagged_non_us'),
 })
 
 export const billingRevenueLedger = pgTable('billing_revenue_ledger', {

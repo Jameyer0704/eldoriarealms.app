@@ -4,7 +4,7 @@ import { createHash, randomUUID } from "node:crypto"
 import { db } from "@/lib/db/index"
 import { checkoutConsentLog } from "@/lib/db/schema"
 import { CHECKOUT_TERMS_VERSION } from "@/lib/legal/checkout-terms"
-import { countryFromRequest, requiresWithdrawalWaiver } from "@/lib/geo/vercel-country"
+import { countryFromRequest } from "@/lib/geo/vercel-country"
 import { clientIp } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
 
@@ -15,7 +15,6 @@ export type CheckoutConsentInput = {
 
 export type CheckoutConsentContext = {
   country: string | null
-  withdrawalWaiver: boolean
 }
 
 function consentIpSalt(): string {
@@ -39,9 +38,13 @@ export function resolveAppBaseUrl(req: Request): string {
 
 export function stripeCheckoutConsentExtras(
   baseUrl: string,
-): Pick<Stripe.Checkout.SessionCreateParams, "consent_collection" | "custom_text"> {
+): Pick<
+  Stripe.Checkout.SessionCreateParams,
+  "consent_collection" | "custom_text" | "billing_address_collection"
+> {
   const termsUrl = `${baseUrl.replace(/\/$/, "")}/terms`
   return {
+    billing_address_collection: "required",
     consent_collection: { terms_of_service: "required" },
     custom_text: {
       terms_of_service_acceptance: {
@@ -53,7 +56,7 @@ export function stripeCheckoutConsentExtras(
 
 export function stripeConsentCollectionParams(): Pick<
   Stripe.Checkout.SessionCreateParams,
-  "consent_collection" | "custom_text"
+  "consent_collection" | "custom_text" | "billing_address_collection"
 > {
   const fallback = process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app"
   return stripeCheckoutConsentExtras(fallback)
@@ -69,13 +72,9 @@ export function validateCheckoutConsent(
   if (input.termsVersion !== CHECKOUT_TERMS_VERSION) {
     return { ok: false, error: "Terms have been updated. Refresh and try again." }
   }
-  const country = countryFromRequest(req)
   return {
     ok: true,
-    ctx: {
-      country,
-      withdrawalWaiver: requiresWithdrawalWaiver(country),
-    },
+    ctx: { country: countryFromRequest(req) },
   }
 }
 
@@ -99,6 +98,7 @@ export async function createStripeCheckoutSession(
   const withConsent: Stripe.Checkout.SessionCreateParams = {
     ...params,
     ...extras,
+    billing_address_collection: params.billing_address_collection ?? extras.billing_address_collection,
   }
   try {
     return await stripe.checkout.sessions.create(withConsent)
@@ -107,7 +107,10 @@ export async function createStripeCheckoutSession(
     logger.warn("stripe_checkout_terms_url_missing", {
       err: err instanceof Error ? err.message : String(err),
     })
-    return stripe.checkout.sessions.create(params)
+    return stripe.checkout.sessions.create({
+      ...params,
+      billing_address_collection: params.billing_address_collection ?? "required",
+    })
   }
 }
 
@@ -126,7 +129,6 @@ export async function logCheckoutConsent(args: {
     offerKey: args.offerKey,
     priceLabel: args.priceLabel,
     countryCode: args.ctx.country,
-    withdrawalWaiver: args.ctx.withdrawalWaiver,
     stripeSessionId: args.stripeSessionId ?? null,
     ipHash: hashConsentIp(args.req),
     acceptedAt: new Date(),

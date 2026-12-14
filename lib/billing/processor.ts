@@ -14,6 +14,7 @@ import { applyCosmeticsGrantToUser } from "@/lib/billing/apply-cosmetics-grant"
 import { isKeepsakeTurnMarker, keepsakeProductsForMarker } from "@/lib/billing/cosmetics"
 import { recordRevenueLedgerEntries } from "@/lib/billing/revenue-ledger"
 import { tierIdFromStripePriceId } from "@/lib/billing/stripe-price-catalog"
+import { flagNonUsCheckoutBillingCountry } from "@/lib/billing/checkout-billing-country"
 
 /**
  * Processor-agnostic billing seam.
@@ -108,6 +109,7 @@ async function dispatchBillingEvent(
     case "checkout.session.async_payment_succeeded":
       await grantTurnPackFromCheckout(details.object)
       await grantKeepsakeFromCheckout(details.object)
+      await flagNonUsCheckoutBillingCountry(details.object)
       break
     case "invoice.paid":
       await onInvoicePaid(details.object)

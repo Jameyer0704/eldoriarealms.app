@@ -14,6 +14,7 @@ import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { logger } from "@/lib/logger"
+import { usPurchaseBlockedResponse, usPurchaseGeoBlocked } from "@/lib/billing/us-purchase"
 
 export const dynamic = "force-dynamic"
 
@@ -29,6 +30,7 @@ type Body =
 export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
+  if (usPurchaseGeoBlocked(req)) return usPurchaseBlockedResponse()
 
   const session = await getAuthSession()
   if (!session?.user) {

@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
 import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
-import { useCheckoutGeo } from "@/lib/billing/use-checkout-geo"
+import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { toast } from "sonner"
 
 export interface UpgradePlanCard {
@@ -54,6 +54,7 @@ interface InGameUpgradeModalProps {
   baselineCredits: number
   onFulfillment: () => void
   exhaustedCopy?: string
+  usPurchasesAllowed?: boolean
 }
 
 export function InGameUpgradeModal({
@@ -66,6 +67,7 @@ export function InGameUpgradeModal({
   baselineCredits,
   onFulfillment,
   exhaustedCopy,
+  usPurchasesAllowed = true,
 }: InGameUpgradeModalProps) {
   const [interval, setInterval] = useState<BillingInterval>("month")
   const [stripe, setStripe] = useState<Stripe | null>(null)
@@ -73,7 +75,6 @@ export function InGameUpgradeModal({
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
   const [salesConsent, setSalesConsent] = useState(false)
-  const showWithdrawalWaiver = useCheckoutGeo()
 
   const resetCheckout = useCallback(() => {
     setClientSecret(null)
@@ -172,11 +173,11 @@ export function InGameUpgradeModal({
           </div>
         ) : (
           <div className="space-y-4">
-            <CheckoutSalesConsent
-              checked={salesConsent}
-              onCheckedChange={setSalesConsent}
-              showWithdrawalWaiver={showWithdrawalWaiver}
-            />
+            {usPurchasesAllowed ? (
+              <CheckoutSalesConsent checked={salesConsent} onCheckedChange={setSalesConsent} />
+            ) : (
+              <UsPurchaseBlockedNotice />
+            )}
             <div className="flex justify-center">
               <BillingIntervalToggle value={interval} onChange={setInterval} />
             </div>
@@ -188,6 +189,7 @@ export function InGameUpgradeModal({
                 price={`$${pack.priceUsd}`}
                 suffix="once"
                 cta={`Add ${pack.turns} turns`}
+                usPurchasesAllowed={usPurchasesAllowed}
                 disabled={!pack.checkoutReady || busy !== null || !salesConsent}
                 loading={busy === "pack"}
                 onClick={() => void startCheckout("pack")}
@@ -208,6 +210,7 @@ export function InGameUpgradeModal({
                     badge={plan.featured ? "Most popular" : undefined}
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}
                     cta="Choose plan"
+                    usPurchasesAllowed={usPurchasesAllowed}
                     disabled={!ready || busy !== null || !salesConsent}
                     loading={busy === `${plan.id}-${interval}`}
                     onClick={() => void startCheckout({ tierId: plan.id })}
@@ -235,6 +238,7 @@ function OfferRow({
   loading,
   onClick,
   className,
+  usPurchasesAllowed,
 }: {
   title: string
   subtitle: string
@@ -247,6 +251,7 @@ function OfferRow({
   loading: boolean
   onClick: () => void
   className?: string
+  usPurchasesAllowed: boolean
 }) {
   return (
     <div className={cn("rounded-lg border border-border/70 bg-card/50 p-3 flex gap-3", className)}>
@@ -265,14 +270,18 @@ function OfferRow({
           {price}
           <span className="text-muted-foreground font-normal text-xs"> {suffix}</span>
         </p>
-        <Button
-          size="sm"
-          className="btn-ember border-0 min-h-11 h-11 text-xs"
-          disabled={disabled}
-          onClick={onClick}
-        >
-          {loading ? <Loader2 className="size-3.5 animate-spin" /> : cta}
-        </Button>
+        {usPurchasesAllowed ? (
+          <Button
+            size="sm"
+            className="btn-ember border-0 min-h-11 h-11 text-xs"
+            disabled={disabled}
+            onClick={onClick}
+          >
+            {loading ? <Loader2 className="size-3.5 animate-spin" /> : cta}
+          </Button>
+        ) : (
+          <UsPurchaseBlockedNotice className="max-w-[10.5rem] text-xs leading-snug px-2" />
+        )}
       </div>
     </div>
   )

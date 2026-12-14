@@ -12,6 +12,7 @@ interface GameRoomProps {
   allPlayers: Player[]
   isGuest?: boolean
   playStreak?: number
+  usPurchasesAllowed?: boolean
 }
 
 export function GameRoom({
@@ -20,6 +21,7 @@ export function GameRoom({
   allPlayers,
   isGuest = false,
   playStreak = 0,
+  usPurchasesAllowed = true,
 }: GameRoomProps) {
   const [characterCreated, setCharacterCreated] = useState(!!currentPlayer.character_name)
 
@@ -48,6 +50,7 @@ export function GameRoom({
       allPlayers={allPlayers}
       isGuest={isGuest}
       playStreak={playStreak}
+      usPurchasesAllowed={usPurchasesAllowed}
     />
   )
 }

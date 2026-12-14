@@ -19,16 +19,18 @@ export default function TermsPage() {
         account, signing up, or playing as a guest, you agree to these Terms.
       </p>
       <p className="text-xs text-muted-foreground">
-        Placeholder operator line — master Terms text from counsel will replace this block.
+        Placeholder — master Terms text (terms-eldoria.md) from counsel will replace this page.
       </p>
       <p>
         Eldoria is operated by Jaden Meyer, a sole proprietor doing business as ValidatedHire.
       </p>
 
-      <h2>1. Eligibility</h2>
+      <h2>1. Eligibility and where you may play</h2>
       <p>
         You must be at least 13 years old to use the Service, and at least 18 years old to enable Mature Mode. Mature
-        content requires an attested date of birth on your account.
+        content requires an attested date of birth on your account. Free play (including guest play and daily free turns)
+        is available worldwide. <strong>Paid purchases</strong> — subscriptions, Torchlight turn packs, and Keepsake
+        packs — are offered only to people in the United States who can complete checkout with a US billing address.
       </p>
 
       <h2>2. Accounts and guest play</h2>
@@ -39,9 +41,8 @@ export default function TermsPage() {
 
       <h2>3. Subscriptions and billing</h2>
       <p>
-        Paid subscriptions include Adventurer, Hero, Legend, and Sovereign monthly and annual plans, plus optional
-        Torchlight turn packs and Keepsake cosmetic packs shown on our pricing page. Signed-in players receive free AI
-        turns each UTC day on the free tier. Subscriptions renew until you cancel instantly and self-serve from your{" "}
+        Paid plans and packs are shown on our pricing page. Signed-in players receive free AI turns each UTC day on the
+        free tier. Subscriptions renew until you cancel instantly and self-serve from your{" "}
         <a href="/account">Account</a> page (Stripe&apos;s billing portal).{" "}
         <strong>All sales are final.</strong> We do not offer refunds on subscriptions, turn packs, or Keepsake purchases
         except where applicable law requires otherwise. See our <a href="/refunds">Refund &amp; Cancellation Policy</a>{" "}
@@ -81,7 +82,9 @@ export default function TermsPage() {
 
       <h2>9. Governing law</h2>
       <p>
-        These Terms are governed by the laws that apply where the operator of Eldoria is established.
+        These Terms are governed by the laws of the State of Georgia, United States, without regard to conflict-of-law
+        rules. You agree that courts in Georgia have exclusive jurisdiction over disputes relating to these Terms or paid
+        purchases, except where applicable law requires otherwise.
       </p>
 
       <h2>10. Changes</h2>

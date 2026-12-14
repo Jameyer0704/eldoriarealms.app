@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CheckoutSalesConsent } from "@/components/billing/checkout-sales-consent"
 import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
-import { useCheckoutGeo } from "@/lib/billing/use-checkout-geo"
+import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
 import { toast } from "sonner"
 import { Check, Loader2 } from "lucide-react"
@@ -77,6 +77,7 @@ interface PricingClientProps {
   keepsakes: KeepsakeView[]
   featuredPlanId: string
   faqs: PricingFaqItem[]
+  usPurchasesAllowed: boolean
 }
 
 export function PricingClient({
@@ -88,12 +89,12 @@ export function PricingClient({
   keepsakes,
   featuredPlanId,
   faqs,
+  usPurchasesAllowed,
 }: PricingClientProps) {
   const router = useRouter()
   const [interval, setInterval] = useState<BillingInterval>("month")
   const [busyPlan, setBusyPlan] = useState<string | null>(null)
   const [salesConsent, setSalesConsent] = useState(false)
-  const showWithdrawalWaiver = useCheckoutGeo()
 
   const ensureSalesConsent = () => {
     if (salesConsent) return true
@@ -206,8 +207,11 @@ export function PricingClient({
     const isCurrent = plan.id === currentTier
     const isFeatured = Boolean(opts.featured)
     const checkoutBusy = busyPlan === checkoutPlanId(plan.id as "basic", interval)
-    const disabled = isCurrent || !ready(plan) || busyPlan !== null || !salesConsent
-    const subscribeButton = isFeatured ? (
+    const disabled =
+      !usPurchasesAllowed || isCurrent || !ready(plan) || busyPlan !== null || !salesConsent
+    const subscribeButton = !usPurchasesAllowed ? (
+      <UsPurchaseBlockedNotice className="w-full" />
+    ) : isFeatured ? (
       <PrimaryAction
         disabled={disabled}
         onClick={() => {
@@ -300,11 +304,11 @@ export function PricingClient({
           <BillingIntervalToggle value={interval} onChange={setInterval} />
         </header>
 
-        <CheckoutSalesConsent
-          checked={salesConsent}
-          onCheckedChange={setSalesConsent}
-          showWithdrawalWaiver={showWithdrawalWaiver}
-        />
+        {usPurchasesAllowed ? (
+          <CheckoutSalesConsent checked={salesConsent} onCheckedChange={setSalesConsent} />
+        ) : (
+          <UsPurchaseBlockedNotice />
+        )}
 
         {featuredPlan ? renderPlanCard(featuredPlan, { featured: true, index: 0 }) : null}
 
@@ -318,25 +322,29 @@ export function PricingClient({
               <span className="font-display text-3xl">${formatUsd(pack.priceUsd)}</span>
               <span className="text-base text-muted-foreground"> once</span>
             </p>
-            <Button
-              variant="outline"
-              className="min-h-11 w-full text-base"
-              disabled={!pack.checkoutReady || busyPlan !== null || !salesConsent}
-              onClick={handlePack}
-            >
-              {busyPlan === "pack" ? (
-                <>
-                  <Loader2 className="size-4 mr-2 animate-spin" />
-                  Opening checkout...
-                </>
-              ) : !pack.checkoutReady ? (
-                "Unavailable"
-              ) : isSignedIn ? (
-                `Add ${pack.turns} turns`
-              ) : (
-                "Sign up to buy"
-              )}
-            </Button>
+            {!usPurchasesAllowed ? (
+              <UsPurchaseBlockedNotice className="w-full" />
+            ) : (
+              <Button
+                variant="outline"
+                className="min-h-11 w-full text-base"
+                disabled={!pack.checkoutReady || busyPlan !== null || !salesConsent}
+                onClick={handlePack}
+              >
+                {busyPlan === "pack" ? (
+                  <>
+                    <Loader2 className="size-4 mr-2 animate-spin" />
+                    Opening checkout...
+                  </>
+                ) : !pack.checkoutReady ? (
+                  "Unavailable"
+                ) : isSignedIn ? (
+                  `Add ${pack.turns} turns`
+                ) : (
+                  "Sign up to buy"
+                )}
+              </Button>
+            )}
           </div>
         </details>
 
@@ -359,23 +367,27 @@ export function PricingClient({
                       <span className="font-display text-2xl">${formatUsd(item.priceUsd)}</span>
                       <span className="text-base text-muted-foreground"> once</span>
                     </p>
-                    <Button
-                      variant="outline"
-                      className="min-h-11 w-full text-base"
-                      disabled={!item.checkoutReady || busyPlan !== null || !salesConsent}
-                      onClick={() => handleKeepsake(item.id)}
-                    >
-                      {busy ? (
-                        <>
-                          <Loader2 className="size-4 mr-2 animate-spin" />
-                          Opening...
-                        </>
-                      ) : isSignedIn ? (
-                        "Buy"
-                      ) : (
-                        "Sign up"
-                      )}
-                    </Button>
+                    {!usPurchasesAllowed ? (
+                      <UsPurchaseBlockedNotice className="w-full" />
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="min-h-11 w-full text-base"
+                        disabled={!item.checkoutReady || busyPlan !== null || !salesConsent}
+                        onClick={() => handleKeepsake(item.id)}
+                      >
+                        {busy ? (
+                          <>
+                            <Loader2 className="size-4 mr-2 animate-spin" />
+                            Opening...
+                          </>
+                        ) : isSignedIn ? (
+                          "Buy"
+                        ) : (
+                          "Sign up"
+                        )}
+                      </Button>
+                    )}
                   </div>
                 )
               })}

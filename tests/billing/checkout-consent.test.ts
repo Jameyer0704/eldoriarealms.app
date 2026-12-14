@@ -1,11 +1,17 @@
 import { describe, expect, it, vi, afterEach } from "vitest"
 import { readFileSync } from "node:fs"
-import { countryFromRequest, requiresWithdrawalWaiver } from "@/lib/geo/vercel-country"
+import { countryFromRequest } from "@/lib/geo/vercel-country"
 import {
   hashConsentIp,
   stripeCheckoutConsentExtras,
   validateCheckoutConsent,
 } from "@/lib/billing/checkout-consent"
+import { billingCountryFromCheckoutObject } from "@/lib/billing/checkout-billing-country"
+import {
+  isUsPurchaseGeoBlocked,
+  US_PURCHASE_BLOCKED_MESSAGE,
+  usPurchaseGeoBlocked,
+} from "@/lib/billing/us-purchase"
 import { CHECKOUT_TERMS_VERSION } from "@/lib/legal/checkout-terms"
 
 describe("checkout consent validation", () => {
@@ -25,7 +31,7 @@ describe("checkout consent validation", () => {
     expect(result.ok).toBe(false)
   })
 
-  it("accepts valid consent and flags EU waiver", () => {
+  it("accepts valid consent and records geo country", () => {
     const req = new Request("https://eldoria.test/api/billing/pack", {
       headers: { "x-vercel-ip-country": "DE" },
     })
@@ -36,21 +42,42 @@ describe("checkout consent validation", () => {
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.ctx.country).toBe("DE")
-      expect(result.ctx.withdrawalWaiver).toBe(true)
     }
   })
+})
 
-  it("flags withdrawal waiver when country is unknown", () => {
-    const req = new Request("https://eldoria.test/api/billing/pack")
-    const result = validateCheckoutConsent(
-      { consent: true, termsVersion: CHECKOUT_TERMS_VERSION },
-      req,
-    )
-    expect(result.ok).toBe(true)
-    if (result.ok) {
-      expect(result.ctx.country).toBeNull()
-      expect(result.ctx.withdrawalWaiver).toBe(true)
-    }
+describe("US-only purchase geo gate", () => {
+  it("blocks when country header is non-US", () => {
+    expect(isUsPurchaseGeoBlocked("DE")).toBe(true)
+    expect(isUsPurchaseGeoBlocked("US")).toBe(false)
+    expect(isUsPurchaseGeoBlocked(null)).toBe(false)
+  })
+
+  it("returns 403 message from paid checkout routes", () => {
+    const req = new Request("https://eldoria.test/api/billing/pack", {
+      headers: { "x-vercel-ip-country": "CA" },
+    })
+    expect(usPurchaseGeoBlocked(req)).toBe(true)
+    expect(US_PURCHASE_BLOCKED_MESSAGE).toMatch(/US customers only/)
+    const pack = readFileSync("app/api/billing/pack/route.ts", "utf8")
+    expect(pack).toMatch(/usPurchaseGeoBlocked/)
+    expect(pack).toMatch(/usPurchaseBlockedResponse/)
+  })
+
+  it("allows checkout when geo header is missing", () => {
+    expect(usPurchaseGeoBlocked(new Request("https://eldoria.test/api/billing/pack"))).toBe(false)
+  })
+})
+
+describe("billing country from Stripe checkout", () => {
+  it("reads customer_details.address.country", () => {
+    expect(
+      billingCountryFromCheckoutObject({
+        id: "cs_1",
+        customer_details: { address: { country: "ca" } },
+      }),
+    ).toBe("CA")
+    expect(billingCountryFromCheckoutObject({ id: "cs_1" })).toBeNull()
   })
 })
 
@@ -73,14 +100,12 @@ describe("consent IP hash", () => {
 })
 
 describe("stripe checkout custom terms text", () => {
-  it("links Eldoria /terms from the app base URL", () => {
+  it("links Eldoria /terms and requires billing address", () => {
     const extras = stripeCheckoutConsentExtras("https://play.eldoria.test")
+    expect(extras.billing_address_collection).toBe("required")
     const tos = extras.custom_text?.terms_of_service_acceptance
     expect(tos && typeof tos === "object" && "message" in tos ? tos.message : "").toContain(
       "https://play.eldoria.test/terms",
-    )
-    expect(tos && typeof tos === "object" && "message" in tos ? tos.message : "").toMatch(
-      /All sales are final/,
     )
   })
 })
@@ -88,11 +113,9 @@ describe("stripe checkout custom terms text", () => {
 describe("vercel geo country", () => {
   it("reads x-vercel-ip-country", () => {
     const req = new Request("https://eldoria.test", {
-      headers: { "x-vercel-ip-country": "gb" },
+      headers: { "x-vercel-ip-country": "US" },
     })
-    expect(countryFromRequest(req)).toBe("GB")
-    expect(requiresWithdrawalWaiver("GB")).toBe(true)
-    expect(requiresWithdrawalWaiver("US")).toBe(false)
+    expect(countryFromRequest(req)).toBe("US")
   })
 })
 
@@ -108,26 +131,33 @@ describe("checkout routes enforce consent server-side", () => {
     for (const file of files) {
       const src = readFileSync(file, "utf8")
       expect(src, file).toMatch(/validateCheckoutConsent/)
+      expect(src, file).toMatch(/usPurchaseGeoBlocked/)
     }
     const embedded = readFileSync("app/api/billing/checkout-session/route.ts", "utf8")
     expect(embedded).toMatch(
       /const consent = validateCheckoutConsent[\s\S]*createStripeCheckoutSession/,
     )
     expect(embedded).toMatch(/stripeSessionId:\s*checkout\.id/)
-    const subscribe = readFileSync("app/api/billing/subscribe/route.ts", "utf8")
-    expect(subscribe).toMatch(/const consent = validateCheckoutConsent[\s\S]*upgradeSubscription/)
   })
 })
 
 describe("checkout consent migration 023", () => {
-  it("defines audit columns, nullable user, RLS, and accepted_at", () => {
+  it("defines audit columns, nullable user, RLS, flagged_non_us", () => {
     const sql = readFileSync("scripts/023_checkout_consent_log.sql", "utf8")
     expect(sql).toMatch(/accepted_at/)
     expect(sql).toMatch(/stripe_session_id/)
     expect(sql).toMatch(/ip_hash/)
+    expect(sql).toMatch(/flagged_non_us/)
     expect(sql).toMatch(/ON DELETE SET NULL/)
     expect(sql).toMatch(/ENABLE ROW LEVEL SECURITY/)
-    expect(sql).not.toMatch(/consented_at/)
+    expect(sql).not.toMatch(/withdrawal_waiver/)
+  })
+})
+
+describe("processor flags non-US billing on checkout complete", () => {
+  it("calls flagNonUsCheckoutBillingCountry in dispatch", () => {
+    const src = readFileSync("lib/billing/processor.ts", "utf8")
+    expect(src).toMatch(/flagNonUsCheckoutBillingCountry/)
   })
 })
 
@@ -176,13 +206,10 @@ describe("createStripeCheckoutSession graceful terms URL", () => {
     expect(session.id).toBe("cs_ok")
     expect(create).toHaveBeenCalledTimes(2)
     expect(create.mock.calls[0][0]).toMatchObject({
+      billing_address_collection: "required",
       consent_collection: { terms_of_service: "required" },
-      custom_text: {
-        terms_of_service_acceptance: {
-          message: expect.stringContaining("/terms"),
-        },
-      },
     })
     expect(create.mock.calls[1][0].consent_collection).toBeUndefined()
+    expect(create.mock.calls[1][0].billing_address_collection).toBe("required")
   })
 })

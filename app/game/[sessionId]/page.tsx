@@ -1,4 +1,6 @@
+import { headers } from "next/headers"
 import { readPlayStreakDays } from "@/app/actions/milestone-actions"
+import { usPurchasesAllowedFromHeaders } from "@/lib/billing/us-purchase"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
 import { getAuthSession, isGuest } from "@/lib/auth"
 import { signupRedirect } from "@/lib/auth-return-path"
@@ -29,6 +31,7 @@ function LoadingFallback() {
 }
 
 async function GameContent({ sessionId }: { sessionId: string }) {
+  const usPurchasesAllowed = usPurchasesAllowedFromHeaders(await headers())
   const [session, player, guest, playStreak] = await Promise.all([
     getGameSession(sessionId),
     getMyPlayer(sessionId),
@@ -53,6 +56,7 @@ async function GameContent({ sessionId }: { sessionId: string }) {
       allPlayers={players}
       isGuest={guest}
       playStreak={playStreak}
+      usPurchasesAllowed={usPurchasesAllowed}
     />
   )
 }

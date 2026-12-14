@@ -4,18 +4,13 @@ import Link from "next/link"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 
-const WITHDRAWAL_LINE =
-  "I request immediate access and acknowledge I lose my right of withdrawal."
-
 export function CheckoutSalesConsent({
   checked,
   onCheckedChange,
-  showWithdrawalWaiver,
   className,
 }: {
   checked: boolean
   onCheckedChange: (checked: boolean) => void
-  showWithdrawalWaiver: boolean
   className?: string
 }) {
   return (
@@ -37,12 +32,6 @@ export function CheckoutSalesConsent({
           Terms of Service
         </Link>{" "}
         and understand all sales are final and non-refundable.
-        {showWithdrawalWaiver ? (
-          <>
-            <br />
-            <span className="text-muted-foreground">{WITHDRAWAL_LINE}</span>
-          </>
-        ) : null}
       </span>
     </label>
   )

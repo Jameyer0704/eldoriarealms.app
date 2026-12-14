@@ -8,9 +8,9 @@ CREATE TABLE IF NOT EXISTS checkout_consent_log (
   offer_key text NOT NULL,
   price_label text NOT NULL,
   country_code text,
-  withdrawal_waiver boolean NOT NULL DEFAULT false,
   stripe_session_id text,
-  ip_hash text NOT NULL
+  ip_hash text NOT NULL,
+  flagged_non_us boolean
 );
 
 CREATE INDEX IF NOT EXISTS checkout_consent_log_user_accepted_idx
