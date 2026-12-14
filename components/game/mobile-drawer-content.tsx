@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Map, BookOpen, Dice6, Package, User, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { InventoryPanel, PartyPanel } from "@/components/hud"
+import { KeepsakesPanel } from "@/components/hud/keepsakes-panel"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
@@ -171,7 +172,8 @@ export function MobileDrawerContent({
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
           <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
         </TabsContent>
-        <TabsContent value="inventory" className="m-0 p-3">
+        <TabsContent value="inventory" className="m-0 p-3 space-y-3">
+          <KeepsakesPanel conditions={currentPlayer.conditions} />
           <InventoryPanel
             items={inventory}
             gold={currentPlayer.gold}
