@@ -7,9 +7,7 @@ import { db } from "@/lib/db/index"
 import { getStripeClient } from "@/lib/billing/stripe-client"
 import type Stripe from "stripe"
 import * as schema from "@/lib/db/schema"
-import { PLANS } from "@/lib/billing/plans"
-import { checkoutPlanId } from "@/lib/billing/plan-ids"
-import { stripePriceId } from "@/lib/billing/stripe-prices"
+import { subscriptionPriceBindings } from "@/lib/billing/stripe-price-catalog"
 import { sendEmail, actionEmailHtml } from "@/lib/email"
 import { handleBillingEvent } from "@/lib/billing/processor"
 import { headers } from "next/headers"
@@ -170,14 +168,7 @@ export const auth = betterAuth({
               enabled: true,
               // Only plans with a Price id for THIS key. A missing id used to
               // fall back to a live-mode price, which test mode rejects.
-              plans: PLANS.flatMap((p) => {
-                const out: { name: string; priceId: string }[] = []
-                const monthly = stripePriceId(p.id, "month")
-                const annual = stripePriceId(p.id, "year")
-                if (monthly) out.push({ name: checkoutPlanId(p.id, "month"), priceId: monthly })
-                if (annual) out.push({ name: checkoutPlanId(p.id, "year"), priceId: annual })
-                return out
-              }),
+              plans: subscriptionPriceBindings(),
             },
             // Subscription create/update/cancel are synced by the plugin.
             // Throwing here lets Stripe retry when our side (packs, dunning)

@@ -151,7 +151,7 @@ const FIXTURES: Fixture[] = [
   {
     raw: "Line.\n[CHOICES]\n1. Take the bold risk now\n2. Show what you feel\n3. Find the clever angle\n4. Hold, then strike",
     expect: (out) => {
-      expect(out.choices.length).toBe(4)
+      expect(out.choices.length).toBe(3)
     },
   },
   {

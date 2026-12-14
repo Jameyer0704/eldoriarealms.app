@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import Link from "next/link"
+import { authSwitchHref } from "@/lib/auth-return-path"
 import { eq, sql } from "drizzle-orm"
 import { getAuthSession } from "@/lib/auth"
 import { db } from "@/lib/db/index"
@@ -7,8 +7,7 @@ import { gameSessions, user } from "@/lib/db/schema"
 import { buildAdventurerStats, ownedCampaignFromRow } from "@/lib/game/campaign-stats"
 import { getUserTier, checkAiQuota, getActiveSubscription } from "@/lib/billing/quota"
 import { getPlan } from "@/lib/billing/plans"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft, Shield } from "lucide-react"
+import { QuietLink } from "@/components/ui/quiet-link"
 import { isAtLeastAge, MATURE_MIN_AGE } from "@/lib/ai/content-mode"
 import { getUserLegalAcceptanceStatus } from "@/lib/legal/acceptance"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
@@ -21,7 +20,7 @@ export const metadata = { title: "Account — Eldoria" }
 
 export default async function AccountPage() {
   const session = await getAuthSession()
-  if (!session?.user) redirect("/login")
+  if (!session?.user) redirect(authSwitchHref("login", "/account"))
 
   const userId = session.user.id
   const [tier, quota, sub, [userRow], milestones] = await Promise.all([
@@ -65,6 +64,12 @@ export default async function AccountPage() {
     ),
     unlockedMilestones: milestones.filter((row) => row.unlocked).length,
   })
+  const continueCampaign = [...ownedRows]
+    .filter((row) => row.status !== "finished")
+    .sort((a, b) => b.updated_at.getTime() - a.updated_at.getTime())[0]
+  const talePrimaryHref = continueCampaign ? `/game/${continueCampaign.id}` : "/"
+  const talePrimaryLabel = continueCampaign ? "Continue your tale" : "Begin a tale"
+
   const plan = tier === "free" ? null : getPlan(tier)
   const isAdmin = userRow?.role === "admin"
   const adult = !!userRow?.dateOfBirth && isAtLeastAge(userRow.dateOfBirth, MATURE_MIN_AGE)
@@ -76,42 +81,24 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-arcane grain text-foreground">
-      <div className="relative z-10 max-w-xl mx-auto min-w-0 px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-6">
-        {/* Header with back nav */}
-        <div className="flex items-center justify-between reveal reveal-1">
-          <Button asChild variant="outline" size="sm" className="btn-rune border-0">
-            <Link href="/">
-              <ArrowLeft className="size-3.5 mr-1.5" />
-              Back to Lobby
-            </Link>
-          </Button>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="btn-rune border-0 min-h-11">
-              <Link href="/affiliates">Affiliate program</Link>
-            </Button>
-            {isAdmin && (
-              <Button asChild variant="outline" size="sm" className="btn-rune border-0">
-                <Link href="/admin">
-                  <Shield className="size-3.5 mr-1.5" />
-                  Admin Dashboard
-                </Link>
-              </Button>
-            )}
-          </div>
+    <div className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground">
+      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden px-4 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+        <div className="flex min-w-0 flex-wrap gap-4">
+          <QuietLink href="/">Lobby</QuietLink>
+          <QuietLink href="/affiliates">Affiliate program</QuietLink>
+          {isAdmin ? <QuietLink href="/admin">Admin</QuietLink> : null}
         </div>
 
-        <div className="text-center reveal reveal-2">
-          <span className="eyebrow block mb-1">Your Account</span>
-          <h1 className="font-display text-3xl font-bold text-gilt tracking-wide">
+        <header className="min-w-0 space-y-1">
+          <h1 className="font-display text-3xl break-words">
             {session.user.name || "Adventurer"}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">{session.user.email}</p>
-        </div>
-
-        <div className="divider-ornate w-32 mx-auto reveal reveal-2" />
+          <p className="text-base text-muted-foreground break-words">{session.user.email}</p>
+        </header>
 
         <AccountClient
+          talePrimaryHref={talePrimaryHref}
+          talePrimaryLabel={talePrimaryLabel}
           stats={adventurerStats}
           milestones={milestones}
           plan={plan ? { id: plan.id, name: plan.name, priceUsd: plan.priceUsd } : null}

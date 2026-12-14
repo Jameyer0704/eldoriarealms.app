@@ -1,7 +1,7 @@
 import { generateOpenRouterImage } from "@/lib/ai/openrouter-image"
 import { hasOpenRouter } from "@/lib/ai/provider"
 import type { CharacterGender } from "@/lib/game/character-meta"
-import { getUserId } from "@/lib/auth"
+import { getAuthSession } from "@/lib/auth"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { getUserTier, recordAiCall } from "@/lib/billing/quota"
@@ -24,6 +24,12 @@ export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
+  const session = await getAuthSession()
+  if (!session?.user?.id) {
+    return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  }
+  const userId = session.user.id
+
   try {
     const look = (await req.json()) as PortraitPromptInput
 
@@ -40,7 +46,6 @@ export async function POST(req: Request) {
       return Response.json({ imageUrl: cachedUrl, cached: true, fallback: null })
     }
 
-    const userId = await getUserId()
     const tier = await getUserTier(userId)
     if (!tierHasFeature(tier, "images")) {
       return Response.json(

@@ -1,7 +1,14 @@
 import { getAuthSession } from "@/lib/auth"
 import { getUserTier } from "@/lib/billing/quota"
-import { FEATURED_PLAN_ID, PLANS, FREE_DAILY_AI_TURNS, TURN_PACK } from "@/lib/billing/plans"
-import { stripePriceId, turnPackPriceId } from "@/lib/billing/stripe-prices"
+import {
+  FEATURED_PLAN_ID,
+  FREE_DAILY_AI_TURNS,
+  getEffectiveTurnPack,
+  listEffectivePlans,
+} from "@/lib/billing/plans"
+import { keepsakePackById } from "@/lib/billing/cosmetics"
+import { listConfiguredKeepsakePacks } from "@/lib/billing/stripe-price-catalog"
+import { keepsakeCheckoutPriceId, stripePriceId, turnPackPriceId } from "@/lib/billing/stripe-prices"
 import { PricingClient } from "./pricing-client"
 import { publicPageMetadata } from "@/lib/seo/public-routes"
 import { faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
@@ -14,7 +21,22 @@ export default async function PricingPage() {
   const session = await getAuthSession()
   const currentTier = session?.user ? await getUserTier(session.user.id) : "free"
 
-  const plans = PLANS.map(({ id, name, priceUsd, annualPriceUsd, aiTurnsPerMonth, blurb, perks, featured, limits }) => ({
+  const turnPack = getEffectiveTurnPack()
+  const keepsakes = listConfiguredKeepsakePacks()
+    .map((id) => {
+      const pack = keepsakePackById(id)
+      if (!pack) return null
+      return {
+        id,
+        name: pack.name,
+        priceUsd: pack.priceUsd,
+        blurb: pack.blurb,
+        checkoutReady: keepsakeCheckoutPriceId(id).length > 0,
+      }
+    })
+    .filter((p): p is NonNullable<typeof p> => p != null)
+
+  const plans = listEffectivePlans().map(({ id, name, priceUsd, annualPriceUsd, aiTurnsPerMonth, blurb, perks, featured, limits }) => ({
     id,
     name,
     priceUsd,
@@ -46,12 +68,13 @@ export default async function PricingPage() {
         featuredPlanId={FEATURED_PLAN_ID}
         faqs={faqs}
         pack={{
-          name: TURN_PACK.name,
-          turns: TURN_PACK.turns,
-          priceUsd: TURN_PACK.priceUsd,
-          blurb: TURN_PACK.blurb,
+          name: turnPack.name,
+          turns: turnPack.turns,
+          priceUsd: turnPack.priceUsd,
+          blurb: turnPack.blurb,
           checkoutReady: turnPackPriceId().length > 0,
         }}
+        keepsakes={keepsakes}
       />
     </>
   )

@@ -48,45 +48,34 @@ export function CookieBanner() {
     if (gpc) setDialogOpen(true)
   }
 
-  const onReject = () => persist({ v: 1, analytics: false })
-
   const hideBar = pathname === "/game" || pathname.startsWith("/game/") || hasStoredPref
 
   return (
     <>
       {!hideBar ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/30 bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-18px_oklch(0_0_0/0.85)]"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]"
           role="region"
           aria-label="Cookie consent"
         >
-          <div className="mx-auto flex max-h-[84px] max-w-5xl flex-col justify-center gap-1 px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-            <p className="min-w-0 truncate text-xs leading-tight text-foreground/90 sm:text-sm">
-              Eldoria uses essential cookies to keep you signed in. Analytics stay off unless you allow them.
+          <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
+            <p className="min-w-0 flex-1 break-words text-sm leading-snug text-foreground">
+              Essential cookies keep you signed in. Analytics stay off unless you allow them.
             </p>
-            <div className="flex shrink-0 flex-nowrap items-center gap-1.5">
-              <button
-                type="button"
-                className="min-h-[44px] flex-1 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground sm:flex-none"
-                onClick={onAccept}
-              >
-                Accept
-              </button>
-              <button
-                type="button"
-                className="min-h-[44px] flex-1 rounded-md border border-primary/30 px-3 text-sm sm:flex-none"
-                onClick={onReject}
-              >
-                Decline
-              </button>
-              <button
-                type="button"
-                className="min-h-[44px] flex-1 rounded-md border border-primary/30 px-3 text-sm sm:flex-none"
-                onClick={() => setDialogOpen(true)}
-              >
-                Manage
-              </button>
-            </div>
+            <button
+              type="button"
+              className="min-h-11 shrink-0 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground"
+              onClick={onAccept}
+            >
+              Accept
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-11 shrink-0 items-center text-sm text-foreground underline underline-offset-4"
+              onClick={() => setDialogOpen(true)}
+            >
+              Options
+            </button>
           </div>
         </div>
       ) : null}

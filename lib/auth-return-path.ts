@@ -73,8 +73,10 @@ export function authSwitchHref(mode: "login" | "signup", returnPath: string): st
   return `${base}?next=${encodeURIComponent(next)}`
 }
 
+export function signupRedirect(returnPath: string): string {
+  return authSwitchHref("signup", returnPath)
+}
+
 export function guestContinueHref(returnPath: string): string {
-  const next = sanitizeAuthReturnPath(returnPath)
-  if (next.startsWith("/game/")) return next
-  return "/"
+  return authSwitchHref("signup", returnPath)
 }

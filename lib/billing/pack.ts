@@ -25,6 +25,14 @@ export interface TurnPackGrant {
   paymentIntentId: string | null
 }
 
+export interface KeepsakePackGrant {
+  userId: string
+  product: string
+  checkoutSessionId: string
+  paymentIntentId: string | null
+  markerTurns: number
+}
+
 const MAX_PACK_TURNS = 10_000
 
 export function paymentIntentId(value: unknown): string | null {
@@ -34,6 +42,26 @@ export function paymentIntentId(value: unknown): string | null {
     if (typeof id === "string" && id.length > 0) return id
   }
   return null
+}
+
+export function keepsakeGrantFromCheckout(session: CheckoutSnapshot): KeepsakePackGrant | null {
+  if (!session.id) return null
+  if (session.mode !== "payment") return null
+  if (session.payment_status !== "paid") return null
+  const metadata = session.metadata ?? {}
+  if (metadata.kind !== "keepsake_pack") return null
+  const userId = metadata.userId || session.client_reference_id || ""
+  if (!userId) return null
+  const product = metadata.product?.trim() ?? ""
+  const markerTurns = Number(metadata.markerTurns)
+  if (!product || !Number.isInteger(markerTurns) || markerTurns < 910_001) return null
+  return {
+    userId,
+    product,
+    checkoutSessionId: session.id,
+    paymentIntentId: paymentIntentId(session.payment_intent),
+    markerTurns,
+  }
 }
 
 export function turnPackGrantFromCheckout(session: CheckoutSnapshot): TurnPackGrant | null {

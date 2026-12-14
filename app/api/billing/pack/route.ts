@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import Stripe from "stripe"
 import { eq } from "drizzle-orm"
 import { getAuthSession } from "@/lib/auth"
-import { TURN_PACK } from "@/lib/billing/plans"
+import { getEffectiveTurnPack } from "@/lib/billing/plans"
 import { turnPackPriceId } from "@/lib/billing/stripe-prices"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Sign in to buy a turn pack" }, { status: 401 })
   }
 
+  const turnPack = getEffectiveTurnPack()
   const priceId = turnPackPriceId()
   const secret = process.env.STRIPE_SECRET_KEY
   if (!priceId || !secret) {
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
     metadata: {
       kind: "turn_pack",
       userId: session.user.id,
-      turns: String(TURN_PACK.turns),
+      turns: String(turnPack.turns),
     },
   }
 

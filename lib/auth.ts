@@ -1,5 +1,4 @@
 import { cookies, headers } from "next/headers"
-import { randomUUID } from "crypto"
 import { db } from "@/lib/db/index"
 import { user } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
@@ -11,10 +10,8 @@ const ANON_USER_NAME_COOKIE = "eldoria_user_name"
 
 /**
  * Identity resolution:
- * 1. Better Auth session (signed-in account) — takes precedence.
- * 2. Anonymous cookie user (guest) — legacy flow, kept so invite links and
- *    guest play work without an account. Guests can claim their games on
- *    sign-up via claimGuestGames().
+ * 1. Better Auth session (signed-in account) — required for play and spends.
+ * 2. Anonymous cookie user (guest) — legacy cookie only; claimGuestGames() after sign-up.
  */
 
 /** The Better Auth session, or null for guests. */
@@ -37,56 +34,22 @@ export async function getAnonUserId(): Promise<string | null> {
   return cookieStore.get(ANON_USER_COOKIE)?.value ?? null
 }
 
-// Get the current user id: signed-in account if present, else get-or-create
-// an anonymous guest user.
-export async function getUserId(): Promise<string> {
-  const session = await getAuthSession()
-  if (session?.user?.id) return session.user.id
-
-  const cookieStore = await cookies()
-  let userId = cookieStore.get(ANON_USER_COOKIE)?.value
-
-  if (!userId) {
-    // Generate new anonymous user
-    userId = randomUUID()
-
-    // Create user in database
-    await db.insert(user).values({
-      id: userId,
-      name: `Adventurer-${userId.slice(0, 6)}`,
-      email: `${userId}@anonymous.eldoria`,
-      emailVerified: false,
-    }).onConflictDoNothing()
-
-    // Persist the anonymous id in a cookie. cookies().set() throws during a
-    // Server Component render (it's only allowed in a Server Action or Route
-    // Handler), so make it best-effort: the id is already saved in the DB, and
-    // the cookie is written on the next action/route-handler request.
-    try {
-      cookieStore.set(ANON_USER_COOKIE, userId, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 365, // 1 year
-        path: "/",
-      })
-    } catch {
-      // Read-only (RSC) context — cookie will be set on the next mutation.
-    }
-  } else {
-    // Ensure user exists in DB (may have been cleared)
-    const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
-    if (!existingUser) {
-      await db.insert(user).values({
-        id: userId,
-        name: `Adventurer-${userId.slice(0, 6)}`,
-        email: `${userId}@anonymous.eldoria`,
-        emailVerified: false,
-      }).onConflictDoNothing()
-    }
+export class AuthRequiredError extends Error {
+  constructor() {
+    super("AUTH_REQUIRED")
+    this.name = "AuthRequiredError"
   }
+}
 
-  return userId
+/** Signed-in Better Auth user. Does not create a guest and does not read the anon cookie. */
+export async function requireSignedInAccount(): Promise<{ id: string }> {
+  const session = await getAuthSession()
+  if (!session?.user?.id) throw new AuthRequiredError()
+  return { id: session.user.id }
+}
+
+export async function getUserId(): Promise<string> {
+  return (await requireSignedInAccount()).id
 }
 
 // Get current user row (account or guest), or null.
@@ -96,9 +59,11 @@ export async function getCurrentUser() {
   return existingUser || null
 }
 
-// Require auth - guests are still permitted (they get an anonymous identity).
 export async function requireAuth() {
-  return getCurrentUser()
+  const { id } = await requireSignedInAccount()
+  const [existingUser] = await db.select().from(user).where(eq(user.id, id))
+  if (!existingUser) throw new AuthRequiredError()
+  return existingUser
 }
 
 // Get user's display name

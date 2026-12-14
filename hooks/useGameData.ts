@@ -21,10 +21,14 @@ import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
  * Returns stable loadGameData + refs so callers (SSE callbacks, intervals)
  * can invoke the latest closure without causing re-subscriptions.
  */
-export function useGameData(initialSessionId: string, initialPlayer: Player) {
+export function useGameData(
+  initialSessionId: string,
+  initialPlayer: Player,
+  seedEvents: GameEvent[] = [],
+) {
   const [currentPlayer, setCurrentPlayer] = useState(initialPlayer)
   const [allPlayers, setAllPlayers] = useState<Player[]>([])
-  const [events, setEvents] = useState<GameEvent[]>([])
+  const [events, setEvents] = useState<GameEvent[]>(seedEvents)
   const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [currentLocation, setCurrentLocation] = useState<string>(
     initialPlayer.location ?? "Rivervale",

@@ -3,6 +3,7 @@ import { PlayLanding } from "@/components/marketing/play-landing"
 import { audienceJsonLd, breadcrumbListJsonLd, faqPageJsonLd } from "@/lib/seo/json-ld"
 import { PLAY_LANDINGS, playLandingBySlug } from "@/lib/seo/play-landings"
 import { publicPageMetadata, siteOriginFromEnv } from "@/lib/seo/public-routes"
+import { getAuthSession } from "@/lib/auth"
 
 export const dynamic = "force-static"
 export const dynamicParams = false
@@ -23,6 +24,13 @@ export default async function PlaySlugPage({ params }: { params: Promise<{ slug:
   const page = playLandingBySlug(slug)
   if (!page) notFound()
   const origin = siteOriginFromEnv()
+  let signedIn = false
+  try {
+    const authSession = await getAuthSession()
+    signedIn = Boolean(authSession?.user?.id)
+  } catch {
+    signedIn = false
+  }
   return (
     <PlayLanding
       slug={page.slug}
@@ -30,8 +38,8 @@ export default async function PlaySlugPage({ params }: { params: Promise<{ slug:
       lede={page.lede}
       points={page.points}
       faqs={page.faqs}
-      playHref={`/?scenario=${page.scenarioId}`}
-      playLabel={page.playLabel}
+      scenarioId={page.scenarioId}
+      signedIn={signedIn}
       jsonLd={[
         breadcrumbListJsonLd({
           origin,

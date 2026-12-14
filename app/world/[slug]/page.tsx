@@ -7,6 +7,8 @@ import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 import { PublicShell } from "@/components/marketing/public-shell"
 import { LoreArticle } from "@/components/marketing/lore-article"
 import { RealmArticle } from "@/components/marketing/realm-article"
+import { getAuthSession } from "@/lib/auth"
+import { signupRedirect } from "@/lib/auth-return-path"
 
 export const dynamic = "force-static"
 export const dynamicParams = false
@@ -43,15 +45,24 @@ export async function generateMetadata({
 
 export default async function WorldSlugPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  let signedIn = false
+  try {
+    const authSession = await getAuthSession()
+    signedIn = Boolean(authSession?.user?.id)
+  } catch {
+    signedIn = false
+  }
+
   const realm = worldRealmBySlug(slug)
   if (realm) {
+    const playPath = `/?scenario=${realm.scenarioId}`
+    const primaryHref = signedIn ? playPath : signupRedirect(playPath)
     return (
       <PublicShell
         title={realm.title}
         kicker={realm.kicker}
-        playHref={`/?scenario=${realm.scenarioId}`}
-        playLabel={realm.ctaLabel}
-        playClassName="min-h-12"
+        primaryHref={primaryHref}
+        primaryLabel="Play this tale"
       >
         <RealmArticle realm={realm} origin={siteOriginFromEnv()} />
       </PublicShell>

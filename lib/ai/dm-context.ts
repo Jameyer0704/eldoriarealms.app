@@ -86,6 +86,9 @@ When someone sees the hero, or the scene is intimate, mention one concrete detai
   const pacingBlock = pacingPromptBlock(parsePacingNote(memory.pacingNote))
   const lengthBlock = dmLengthPromptBlock(memory.dmLength)
   const pinnedBlock = formatPinnedFactsForDm(parsePinnedFacts(memory.pinnedFacts))
+  const lastStakeBlock = memory.lastChoice
+    ? `The player's last stake was ${memory.lastChoice.stake}. The first sentence of this narration must show the consequence of "${memory.lastChoice.text}", then move on. Do not name the stake word.\n`
+    : ""
 
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
@@ -118,14 +121,8 @@ ${mechanics.classFeatures}
 
 ${extraGuidance ?? ""}
 ${pacingBlock}
-### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
-End every non-roll response with:
-[CHOICES]
-1. Short tap-friendly action (max 9 words)
-2. Second option
-3. Third option
-4. Optional fourth
-Provide 3–4 numbered choices. Each must be a different lane: one bold, one romantic, one cunning, one tactical. Max 9 words each. Never include [CHOICES] on a roll-only response.
+${lastStakeBlock}### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
+End every non-roll response with exactly 3 choices under [CHOICES], one per line, each starting with risk:, heart:, or wit: (lowercase, colon, then a space). Max 9 words after the prefix. Provide exactly one risk, one heart, and one wit option. Never include [CHOICES] on a roll-only response.
 
 ### COMBAT & TAGS (unchanged — emit tags exactly)
 [XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]

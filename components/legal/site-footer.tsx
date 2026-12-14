@@ -1,7 +1,20 @@
 import Link from "next/link"
 import { CookiePreferencesButton } from "./cookie-preferences-button"
 
-const FOOTER_LINKS = [
+const EXPLORE = [
+  { href: "/worlds", label: "Worlds" },
+  { href: "/world", label: "World" },
+  { href: "/guides", label: "Guides" },
+  { href: "/pricing", label: "Pricing" },
+] as const
+
+const HELP = [
+  { href: "/faq", label: "FAQ" },
+  { href: "/account", label: "Account" },
+  { href: "/affiliate-terms", label: "Affiliates" },
+] as const
+
+const LEGAL = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
   { href: "/cookies", label: "Cookies" },
@@ -10,30 +23,56 @@ const FOOTER_LINKS = [
   { href: "/refunds", label: "Refunds" },
   { href: "/dmca", label: "DMCA" },
   { href: "/ai-disclosure", label: "AI Disclosure" },
-  { href: "/affiliate-terms", label: "Affiliates" },
-  { href: "/world", label: "World" },
-  { href: "/worlds", label: "Worlds" },
-  { href: "/guides", label: "Guides" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/account", label: "Account" },
 ] as const
 
-export function SiteFooter() {
+function LinkList({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
   return (
-    <footer className="mt-10 border-t border-primary/15 px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 max-w-2xl mx-auto">
-        {FOOTER_LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="inline-flex items-center min-h-11 text-xs text-muted-foreground hover:text-primary transition-colors"
-          >
-            {link.label}
-          </Link>
+    <div className="min-w-0 space-y-2">
+      <h2 className="font-display text-base text-foreground">{title}</h2>
+      <ul className="space-y-1">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className="inline-flex min-h-11 items-center text-base text-muted-foreground hover:text-foreground"
+            >
+              {link.label}
+            </Link>
+          </li>
         ))}
-        <CookiePreferencesButton />
+      </ul>
+    </div>
+  )
+}
+
+function Columns() {
+  return (
+    <>
+      <LinkList title="Explore" links={EXPLORE} />
+      <LinkList title="Help" links={HELP} />
+      <LinkList title="Legal" links={LEGAL} />
+    </>
+  )
+}
+
+export function SiteFooter() {
+
+  return (
+    <footer className="mt-16 border-t border-border px-4 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <details className="md:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+          Explore, help, and legal
+        </summary>
+        <div className="mt-4 space-y-6">
+          <Columns />
+        </div>
+      </details>
+      <nav className="mx-auto hidden max-w-5xl gap-8 md:grid md:grid-cols-3" aria-label="Footer">
+        <Columns />
       </nav>
+      <div className="mx-auto mt-6 flex max-w-5xl justify-start">
+        <CookiePreferencesButton />
+      </div>
     </footer>
   )
 }

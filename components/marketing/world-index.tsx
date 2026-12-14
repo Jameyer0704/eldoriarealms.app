@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { LorePage } from "@/lib/world/lore-pages"
 import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
 import { WORLD_REALMS } from "@/lib/seo/world-realms"
+import { signupRedirect } from "@/lib/auth-return-path"
 
 function Section({
   title,
@@ -66,7 +67,7 @@ export function WorldIndex({ pages }: { pages: LorePage[] }) {
           {STARTER_SCENARIOS.map((scenario) => (
             <li key={scenario.id}>
               <Link
-                href={`/?scenario=${scenario.id}`}
+                href={signupRedirect(`/?scenario=${scenario.id}`)}
                 className="flex flex-col min-h-11 py-2 gap-0.5 hover:text-primary transition-colors"
               >
                 <span className="font-medium">{scenario.title}</span>

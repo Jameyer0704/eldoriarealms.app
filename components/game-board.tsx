@@ -78,7 +78,8 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
-import { decodeNarrationMessage } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, visibleBondLine } from "@/lib/game/dm-choices"
+import { DEV_THREAD_FIXTURE_ID, devThreadFixtureEvents } from "@/lib/game/dev-thread-fixture"
 import { toast } from "sonner"
 import { getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
 import {
@@ -99,7 +100,6 @@ import {
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
-import { FirstGameTutorialBanner } from "@/components/game/first-game-tutorial"
 import { ChapterRecapBanner } from "@/components/game/chapter-recap-card"
 import { SaveStoryBanner } from "@/components/game/save-story-banner"
 import {
@@ -183,7 +183,13 @@ export function GameBoard({
     loadGameData,
     reloadFromScratch,
     loadGameDataRef,
-  } = useGameData(initialSession.id, initialPlayer)
+  } = useGameData(
+    initialSession.id,
+    initialPlayer,
+    process.env.NODE_ENV !== "production" && initialSession.id === DEV_THREAD_FIXTURE_ID
+      ? devThreadFixtureEvents()
+      : [],
+  )
 
   // Local / transient UI state (input, panels, transient roll/combat UI, etc.)
   const [playerAction, setPlayerAction] = useState(() => {
@@ -206,7 +212,9 @@ export function GameBoard({
   } | null>(null)
   const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
   const turnSheetStorageFailed = useRef(false)
-  const [isInitializing, setIsInitializing] = useState(true)
+  const devThreadFixture =
+    process.env.NODE_ENV !== "production" && initialSession.id === DEV_THREAD_FIXTURE_ID
+  const [isInitializing, setIsInitializing] = useState(!devThreadFixture)
   const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
@@ -252,7 +260,7 @@ export function GameBoard({
   const lastLevelUpEventId = useRef<string | null>(null)
   const [showAgeVerification, setShowAgeVerification] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
-  const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(true)
+  const [liveUpdatesEnabled, setLiveUpdatesEnabled] = useState(!devThreadFixture)
   const [storyMemory, setStoryMemory] = useState<StoryMemory | null>(() =>
     parseStoryMemory(initialSession.story_memory) ?? null,
   )
@@ -465,6 +473,7 @@ export function GameBoard({
 
   // Initialize game
   useEffect(() => {
+    if (devThreadFixture) return
     const initGame = async () => {
       if (initAttempted.current) return
       initAttempted.current = true
@@ -496,7 +505,7 @@ export function GameBoard({
       }
     }
     initGame()
-  }, [initialSession.id, loadGameData, streamOpening])
+  }, [devThreadFixture, initialSession.id, loadGameData, streamOpening])
 
   useEffect(() => {
     if (isInitializing || hasOpeningNarration) return
@@ -569,10 +578,10 @@ export function GameBoard({
   // connected (30s) as a backstop, faster (5s) when the stream is down.
   // loadGameDataRef is a stable ref object; including it is safe and silences the exhaustive-deps rule.
   useEffect(() => {
-    if (isInitializing || isExiting) return
+    if (devThreadFixture || isInitializing || isExiting) return
     const interval = setInterval(() => loadGameDataRef.current(), sseConnected ? 30000 : 5000)
     return () => clearInterval(interval)
-  }, [isInitializing, isExiting, sseConnected, loadGameDataRef])
+  }, [devThreadFixture, isInitializing, isExiting, sseConnected, loadGameDataRef])
 
   // Follow new narration only while the reader is at the bottom; never yank them down while reading.
   const stickToEndRef = useRef(true)
@@ -1445,7 +1454,6 @@ export function GameBoard({
         />
         <AmbienceHost />
 
-        {!isInitializing && <FirstGameTutorialBanner />}
         {!isInitializing && (
           <SaveStoryBanner
             sessionId={initialSession.id}
@@ -1610,6 +1618,7 @@ export function GameBoard({
                     allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
                     campaignTitle={initialSession.name || ""}
                     worldName={heroCard.realmTitle}
+                    bondLine={visibleBondLine(storyMemory)}
                   />
                   <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
                 </>

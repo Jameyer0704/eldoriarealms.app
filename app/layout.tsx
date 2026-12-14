@@ -2,18 +2,20 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { AnalyticsGate } from "@/components/legal/analytics-gate"
 import { CookieBanner } from "@/components/legal/cookie-banner"
-import { Cinzel, Crimson_Text } from "next/font/google"
+import { Fraunces, Outfit } from "next/font/google"
 import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
 import { SEO_DESCRIPTION, siteOriginFromEnv } from "@/lib/seo/public-routes"
 
-const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel" })
-const crimsonText = Crimson_Text({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-crimson",
+  variable: "--font-fraunces",
+})
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
 })
 
 export const metadata: Metadata = {
@@ -53,7 +55,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0d0d14",
+  themeColor: "#1a1216",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -66,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`bg-background ${cinzel.variable} ${crimsonText.variable}`}>
+    <html lang="en" className={`bg-background ${fraunces.variable} ${outfit.variable}`}>
       <body className="font-sans antialiased min-h-[100dvh] overflow-x-hidden safe-area-body">
         {children}
         <DeployRecovery />

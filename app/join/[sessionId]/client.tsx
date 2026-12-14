@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { PrimaryAction } from "@/components/ui/primary-action"
 import { joinGameSessionEmpty } from "@/app/actions/game-actions"
 import { contentModeErrorMessage } from "@/lib/ai/content-mode"
 import { JOIN_AGE_GATE_MESSAGE, JOIN_KICKED_MESSAGE } from "@/lib/game/party-gate"
-import { Users, Swords } from "lucide-react"
+import { Users } from "lucide-react"
 
 export interface JoinPreview {
   sessionId: string
@@ -16,7 +17,7 @@ export interface JoinPreview {
   gate: "open" | "age" | "kicked" | "full" | "missing"
 }
 
-const joinButtonClass = "w-full min-h-[44px] h-auto text-base whitespace-normal"
+const quietButtonClass = "w-full min-h-11 h-auto text-base whitespace-normal"
 
 export function JoinGameClient({ preview }: { preview: JoinPreview }) {
   const router = useRouter()
@@ -52,7 +53,7 @@ export function JoinGameClient({ preview }: { preview: JoinPreview }) {
   }
 
   return (
-    <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="min-h-[100dvh] overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <Card className="w-full max-w-sm min-w-0">
         <CardHeader className="text-center pb-4">
           <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
@@ -84,15 +85,15 @@ export function JoinGameClient({ preview }: { preview: JoinPreview }) {
         <CardContent className="space-y-4">
           {preview.gate === "age" ? (
             <div className="space-y-2">
-              <Button asChild className={joinButtonClass}>
+              <Button asChild className={quietButtonClass}>
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button asChild variant="outline" className={joinButtonClass}>
+              <Button asChild variant="outline" className={quietButtonClass}>
                 <Link href="/account">Account</Link>
               </Button>
             </div>
           ) : preview.gate === "kicked" ? (
-            <Button asChild variant="outline" className={joinButtonClass}>
+            <Button asChild variant="outline" className={quietButtonClass}>
               <Link href="/">Return to lobby</Link>
             </Button>
           ) : (
@@ -112,26 +113,19 @@ export function JoinGameClient({ preview }: { preview: JoinPreview }) {
                   enterKeyHint="done"
                   aria-label="Your name"
                   autoFocus
-                  className="min-h-[44px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-base"
+                  className="min-h-11 h-11 w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-base"
                 />
               </div>
 
               {error && <p className="text-sm text-destructive">{error}</p>}
 
-              <Button
-                className={joinButtonClass}
-                onClick={() => void handleJoin()}
+              <PrimaryAction
+                type="button"
                 disabled={isJoining || !playerName.trim()}
+                onClick={() => void handleJoin()}
               >
-                {isJoining ? (
-                  "Joining..."
-                ) : (
-                  <>
-                    <Swords className="size-4 mr-2" />
-                    Join adventure
-                  </>
-                )}
-              </Button>
+                {isJoining ? "Joining..." : "Take a seat"}
+              </PrimaryAction>
 
               <p className="text-xs text-center text-muted-foreground">
                 You&apos;ll create your character after joining

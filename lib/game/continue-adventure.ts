@@ -1,3 +1,5 @@
+import { publicReturnLine } from "@/lib/game/dm-choices"
+
 export interface ContinueAdventureInput {
   session: { id: string; name: string; status: string }
   characterName: string
@@ -7,6 +9,8 @@ export interface ContinueAdventureInput {
   questTitle: string | null
   turnCount: number
   streak: number
+  returnLine?: string | null
+  contentMode?: "standard" | "mature"
 }
 
 export interface ContinueAdventureView {
@@ -19,6 +23,7 @@ export interface ContinueAdventureView {
   questTitle: string | null
   turnCount: number
   streak: number
+  returnLine: string | null
 }
 
 function finiteFloor(n: number): number {
@@ -47,5 +52,6 @@ export function buildContinueAdventureView(input: ContinueAdventureInput): Conti
     questTitle: input.questTitle?.trim() ? input.questTitle.trim() : null,
     turnCount: finiteFloor(input.turnCount),
     streak: finiteFloor(input.streak),
+    returnLine: publicReturnLine(input.returnLine, input.contentMode ?? "standard"),
   }
 }

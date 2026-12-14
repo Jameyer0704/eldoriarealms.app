@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { players, inventory, gameSessions } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth"
+import { requireSignedInAccount } from "@/lib/auth"
 import type { Player, CharacterClass, CharacterRace, CharacterBackground, CharacterAlignment } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { eq, and } from "drizzle-orm"
@@ -42,7 +42,7 @@ interface CreateCharacterData {
 }
 
 export async function createCharacter(data: CreateCharacterData): Promise<Player> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   // Find the player record
   const [existingPlayer] = await db.select().from(players)
@@ -263,7 +263,7 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
 
 // Get all players in a session
 export async function getSessionPlayers(session_id: string): Promise<Player[]> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
@@ -291,7 +291,7 @@ export interface UpdateCharacterAppearanceInput {
 export async function updateCharacterAppearance(
   input: UpdateCharacterAppearanceInput,
 ): Promise<{ ok: true } | { ok: false; code: "NOT_FOUND" | "INVALID_META" }> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
   const [existingPlayer] = await db
     .select()
     .from(players)

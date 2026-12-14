@@ -28,8 +28,11 @@ import { MilestonesStrip } from "@/components/hud/milestones-strip"
 import type { MilestoneStatus } from "@/lib/game/milestones"
 import { CampaignStatsSummary } from "@/components/game/campaign-stats-summary"
 import type { AdventurerStats } from "@/lib/game/campaign-stats"
+import { PrimaryAction } from "@/components/ui/primary-action"
 
 interface AccountClientProps {
+  talePrimaryHref: string
+  talePrimaryLabel: string
   stats: AdventurerStats
   milestones: MilestoneStatus[]
   plan: { id: string; name: string; priceUsd: number } | null
@@ -52,6 +55,8 @@ interface DeviceSession {
 }
 
 export function AccountClient({
+  talePrimaryHref,
+  talePrimaryLabel,
   stats,
   milestones,
   plan,
@@ -239,6 +244,7 @@ export function AccountClient({
         onResolved={() => setLegalResolved(true)}
       />
     <div className="space-y-4">
+      <PrimaryAction href={talePrimaryHref}>{talePrimaryLabel}</PrimaryAction>
       <section className="panel-ornate p-5 min-w-0 overflow-x-hidden reveal reveal-3">
         <CampaignStatsSummary stats={stats} />
       </section>

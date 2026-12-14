@@ -1,6 +1,7 @@
 import { readPlayStreakDays } from "@/app/actions/milestone-actions"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
-import { isGuest } from "@/lib/auth"
+import { getAuthSession, isGuest } from "@/lib/auth"
+import { signupRedirect } from "@/lib/auth-return-path"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 import { Suspense } from "react"
@@ -58,6 +59,11 @@ async function GameContent({ sessionId }: { sessionId: string }) {
 
 export default async function GamePage({ params }: GamePageProps) {
   const { sessionId } = await params
+
+  const authSession = await getAuthSession()
+  if (!authSession?.user?.id) {
+    redirect(signupRedirect(`/game/${sessionId}`))
+  }
 
   return (
     <Suspense fallback={<LoadingFallback />}>

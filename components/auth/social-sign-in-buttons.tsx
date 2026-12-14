@@ -62,9 +62,6 @@ export function SocialSignInButtons({
     if (legalAccepted) setLegalAlert(null)
   }, [legalAccepted])
 
-  const anyProvider = providers.google || providers.apple
-  if (!anyProvider) return null
-
   const startSocial = async (provider: "google" | "apple") => {
     if (busy) return
     if (disabledByLegal) {
@@ -72,6 +69,11 @@ export function SocialSignInButtons({
       onRequireLegal?.()
       return
     }
+    if (provider === "google" && !providers.google) {
+      setError("Google sign-in is not configured on this server.")
+      return
+    }
+    if (provider === "apple" && !providers.apple) return
     setBusy(provider)
     setError(null)
     setLegalAlert(null)
@@ -87,8 +89,6 @@ export function SocialSignInButtons({
     }
   }
 
-  const gatedClass = disabledByLegal ? "opacity-60 saturate-50" : ""
-
   return (
     <div className="space-y-3">
       {providers.apple && (
@@ -96,7 +96,7 @@ export function SocialSignInButtons({
           <Button
             type="button"
             variant="outline"
-            className={`w-full min-h-[48px] h-12 bg-[oklch(0.12_0.01_55)] border-border/80 text-foreground font-medium ${gatedClass}`}
+            className="w-full min-h-11 border-border bg-background text-base text-foreground"
             disabled={Boolean(busy)}
             aria-disabled={disabledByLegal || undefined}
             onClick={() => void startSocial("apple")}
@@ -115,30 +115,28 @@ export function SocialSignInButtons({
           )}
         </div>
       )}
-      {providers.google && (
-        <div className="space-y-1.5">
-          <Button
-            type="button"
-            variant="outline"
-            className={`w-full min-h-[48px] h-12 bg-[oklch(0.98_0.01_55)] text-[oklch(0.2_0.02_55)] border-border/80 font-medium hover:bg-white ${gatedClass}`}
-            disabled={Boolean(busy)}
-            aria-disabled={disabledByLegal || undefined}
-            onClick={() => void startSocial("google")}
-          >
-            {busy === "google" ? (
-              <Loader2 className="size-5 mr-2 animate-spin text-[oklch(0.2_0.02_55)]" aria-hidden />
-            ) : (
-              <GoogleIcon className="size-5 mr-2" />
-            )}
-            Continue with Google
-          </Button>
-          {disabledByLegal && recordLegalOnSuccess && (
-            <p className="text-xs text-muted-foreground text-center leading-snug">
-              Check the Terms &amp; Privacy box above to continue with Google
-            </p>
+      <div className="space-y-1.5">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full min-h-11 border-border bg-card text-base text-foreground"
+          disabled={Boolean(busy)}
+          aria-disabled={disabledByLegal || undefined}
+          onClick={() => void startSocial("google")}
+        >
+          {busy === "google" ? (
+            <Loader2 className="size-5 mr-2 animate-spin text-foreground" aria-hidden />
+          ) : (
+            <GoogleIcon className="size-5 mr-2" />
           )}
-        </div>
-      )}
+          Continue with Google
+        </Button>
+        {disabledByLegal && recordLegalOnSuccess && (
+          <p className="text-xs text-muted-foreground text-center leading-snug">
+            Check the Terms &amp; Privacy box above to continue with Google
+          </p>
+        )}
+      </div>
       {legalAlert && (
         <p
           role="alert"

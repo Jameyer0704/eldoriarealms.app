@@ -34,7 +34,7 @@ export function CachedArtImage({
   width,
   height,
   priority,
-  fallbackSrc = "/images/hero-banner.png",
+  fallbackSrc = "/images/hero-mobile-9x16.jpg",
   objectPosition,
   sizes,
   version,

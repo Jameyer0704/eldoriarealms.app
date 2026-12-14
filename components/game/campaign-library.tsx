@@ -59,6 +59,7 @@ function AdventureCard({
   showPin,
   pinned,
   onTogglePin,
+  primary = false,
 }: {
   card: CampaignLibraryCard
   pendingId: string | null
@@ -77,6 +78,7 @@ function AdventureCard({
   showPin?: boolean
   pinned?: boolean
   onTogglePin?: (sessionId: string) => void
+  primary?: boolean
 }) {
   const initial = card.characterName?.trim().charAt(0).toUpperCase() || "?"
   const alt = card.characterName?.trim() || "Hero"
@@ -167,11 +169,12 @@ function AdventureCard({
 
       <Button
         type="button"
-        className="min-h-12 w-full text-base"
+        variant={primary ? "default" : "outline"}
+        className="min-h-11 w-full text-base"
         disabled={pendingId === card.sessionId}
         onClick={() => onResume(card)}
       >
-        Resume
+        {primary ? "Continue" : "Resume"}
       </Button>
 
       <div className="flex flex-wrap gap-2 min-w-0">
@@ -277,18 +280,38 @@ export function CampaignLibrary({
   variant = "lobby",
   pinnedIds = [],
   onTogglePin,
+  hideAdventuresToolbar = false,
+  adventureQuery: controlledQuery,
+  adventureFilter: controlledFilter,
+  adventureSort: controlledSort,
+  onAdventureQuery,
+  onAdventureFilter,
+  onAdventureSort,
 }: {
   initialCards: CampaignLibraryCard[]
   variant?: "lobby" | "library"
   pinnedIds?: readonly string[]
   onTogglePin?: (sessionId: string) => void
+  hideAdventuresToolbar?: boolean
+  adventureQuery?: string
+  adventureFilter?: AdventureFilter
+  adventureSort?: AdventureSort
+  onAdventureQuery?: (value: string) => void
+  onAdventureFilter?: (value: AdventureFilter) => void
+  onAdventureSort?: (value: AdventureSort) => void
 }) {
   const router = useRouter()
   const [cards, setCards] = useState(initialCards)
   const [showArchived, setShowArchived] = useState(false)
-  const [query, setQuery] = useState("")
-  const [adventureFilter, setAdventureFilter] = useState<AdventureFilter>("all")
-  const [adventureSort, setAdventureSort] = useState<AdventureSort>("recent")
+  const [internalQuery, setInternalQuery] = useState("")
+  const [internalFilter, setInternalFilter] = useState<AdventureFilter>("all")
+  const [internalSort, setInternalSort] = useState<AdventureSort>("recent")
+  const query = controlledQuery ?? internalQuery
+  const adventureFilter = controlledFilter ?? internalFilter
+  const adventureSort = controlledSort ?? internalSort
+  const setQuery = onAdventureQuery ?? setInternalQuery
+  const setAdventureFilter = onAdventureFilter ?? setInternalFilter
+  const setAdventureSort = onAdventureSort ?? setInternalSort
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [draftTitle, setDraftTitle] = useState("")
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -468,7 +491,7 @@ export function CampaignLibrary({
 
   return (
     <div className="min-w-0 max-w-full overflow-x-hidden space-y-3">
-      {variant === "library" ? (
+      {variant === "library" && !hideAdventuresToolbar ? (
         <AdventuresToolbar
           query={query}
           filter={adventureFilter}
@@ -536,12 +559,13 @@ export function CampaignLibrary({
             ))
           : (
             <>
-              {active.map((card) => (
+              {active.map((card, index) => (
                 <AdventureCard
                   key={card.sessionId}
                   card={card}
                   {...cardProps}
                   pinned={pinSet.has(card.sessionId)}
+                  primary={variant === "library" && index === 0}
                 />
               ))}
               {completed.length > 0 ? (

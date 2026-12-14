@@ -45,13 +45,15 @@ describe("save story banner gate", () => {
     expect(saveStoryLoginHref("../admin")).toBe("/login")
   })
 
-  it("keeps the auth switch on the campaign and sends a guest back into the game", () => {
+  it("keeps the auth switch on the campaign and sends guests to sign up first", () => {
     expect(authSwitchHref("login", `/game/${SESSION}`)).toBe(
       `/login?next=${encodeURIComponent(`/game/${SESSION}`)}`,
     )
     expect(authSwitchHref("signup", "/")).toBe("/signup")
-    expect(guestContinueHref(`/game/${SESSION}`)).toBe(`/game/${SESSION}`)
-    expect(guestContinueHref("/pricing")).toBe("/")
-    expect(guestContinueHref("/auth/continue")).toBe("/")
+    expect(guestContinueHref(`/game/${SESSION}`)).toBe(
+      `/signup?next=${encodeURIComponent(`/game/${SESSION}`)}`,
+    )
+    expect(guestContinueHref("/pricing")).toBe("/signup?next=%2Fpricing")
+    expect(guestContinueHref("/auth/continue")).toBe("/signup")
   })
 })

@@ -6,7 +6,7 @@ import {
   textProviderOptions,
 } from "@/lib/ai/provider"
 import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
-import { getUserId, isAdultAccount } from "@/lib/auth"
+import { getAuthSession, isAdultAccount } from "@/lib/auth"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
@@ -40,6 +40,12 @@ export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
+  const session = await getAuthSession()
+  if (!session?.user?.id) {
+    return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  }
+  const userId = session.user.id
+
   try {
     const { narration, location, characterClass, characterLook, matureMode = false, sessionId }: ImageGenerationRequest =
       await req.json()
@@ -54,8 +60,6 @@ export async function POST(req: Request) {
         { status: 503 },
       )
     }
-
-    const userId = await getUserId()
 
     let quota
     try {

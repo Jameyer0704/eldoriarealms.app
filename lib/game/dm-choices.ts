@@ -1,4 +1,69 @@
+import { quoteShareState } from "@/lib/game/quote-share"
+
 const CHOICE_BLOCK = /\[CHOICES\]\s*([\s\S]*)$/i
+const STAKE_PREFIX = /^\s*(risk|heart|wit)\s*:\s*(.*)$/i
+
+export type ChoiceStake = "risk" | "heart" | "wit"
+
+export function parseStakedChoice(
+  line: string,
+  index: number,
+): { text: string; stake: ChoiceStake } {
+  const match = line.match(STAKE_PREFIX)
+  if (match) {
+    const stake = match[1]!.toLowerCase() as ChoiceStake
+    return { text: match[2]!.trim(), stake }
+  }
+  const stakeByIndex: ChoiceStake[] = ["risk", "heart", "wit"]
+  const stake = stakeByIndex[index] ?? "risk"
+  return { text: line.trim(), stake }
+}
+
+export function bondWord(affection: number): "Strangers" | "Warm" | "Close" | "Devoted" {
+  if (affection >= 6) return "Devoted"
+  if (affection >= 4) return "Close"
+  if (affection >= 2) return "Warm"
+  return "Strangers"
+}
+
+type BondSubject = { name: string; affection: number; recruited?: boolean; primary?: boolean }
+
+/** One quiet bond, or nothing. Recruited or primary companions win; otherwise an NPC at affection 2+. */
+export function visibleBondLine(
+  memory: { companions?: BondSubject[]; npcs?: BondSubject[] } | null | undefined,
+): string | null {
+  const named = (rows: BondSubject[] | undefined) =>
+    (rows ?? []).filter((row) => row.name.trim().length > 0)
+  const companions = named(memory?.companions).filter((row) => row.recruited || row.primary)
+  const pool =
+    companions.length > 0
+      ? companions
+      : named(memory?.npcs).filter((row) => row.affection >= 2)
+  if (pool.length === 0) return null
+  const best = pool.reduce((top, row) => (row.affection > top.affection ? row : top))
+  return `${best.name.trim()} · ${bondWord(best.affection)}`
+}
+
+export function publicReturnLine(
+  text: string | null | undefined,
+  contentMode: "standard" | "mature",
+): string | null {
+  if (contentMode === "mature") return null
+  const trimmed = text?.trim()
+  if (!trimmed) return null
+  let candidate = trimmed
+  if (candidate.length > 120) {
+    const cut = candidate.slice(0, 120)
+    const lastSpace = cut.lastIndexOf(" ")
+    candidate = lastSpace > 40 ? cut.slice(0, lastSpace) : cut
+  }
+  if (quoteShareState({ contentMode: "standard", excerpt: candidate }) === "private") return null
+  return candidate
+}
+
+export function stakeDisplayLabel(stake: ChoiceStake): string {
+  return stake === "risk" ? "Risk" : stake === "heart" ? "Heart" : "Wit"
+}
 const CHOICE_SUFFIX = /\n?__choices__:(\[[\s\S]*\])$/
 
 /** Parse [CHOICES] block from raw DM text (before persistence). */
@@ -39,9 +104,9 @@ export function ensureDistinctChoices(choices: string[]): string[] {
     if (seen.has(key)) continue
     seen.add(key)
     out.push(c)
-    if (out.length >= 4) break
+    if (out.length >= 3) break
   }
-  if (out.length === 0) return [...CHOICE_LANE_FALLBACKS]
+  if (out.length === 0) return [...CHOICE_LANE_FALLBACKS].slice(0, 3)
   let i = 0
   while (out.length < 3 && i < CHOICE_LANE_FALLBACKS.length) {
     const fb = CHOICE_LANE_FALLBACKS[i++]!
@@ -50,7 +115,7 @@ export function ensureDistinctChoices(choices: string[]): string[] {
       out.push(fb)
     }
   }
-  return out.slice(0, 4)
+  return out.slice(0, 3)
 }
 
 /** Persist choices alongside narration without a schema migration. */

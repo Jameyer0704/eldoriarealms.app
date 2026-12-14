@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { MIN_PAYOUT_CENTS } from "@/lib/affiliates/constants"
 import { AFFILIATE_PROMO_DISCLOSURE } from "@/lib/affiliates/promo-kit"
 import { PromoKitCard } from "@/components/affiliates/promo-kit-card"
+import { PrimaryAction } from "@/components/ui/primary-action"
 
 type View =
   | { kind: "apply" }
@@ -127,9 +128,9 @@ function ApplyView() {
         </label>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button className="min-h-11 w-full sm:w-auto" disabled={!accept || busy} onClick={() => void submit()}>
-        Submit application
-      </Button>
+      <PrimaryAction disabled={!accept || busy} onClick={() => void submit()}>
+        Apply
+      </PrimaryAction>
     </div>
   )
 }
@@ -193,12 +194,10 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
 
       <div className="space-y-3">
         <label className="text-sm text-muted-foreground">Your referral link</label>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input readOnly className="flex-1 min-h-11 text-base rounded-md border border-primary/20 bg-background px-3" value={dash.referralPath} />
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => copyText(dash.referralPath)}>
-            Copy link
-          </Button>
-        </div>
+        <input readOnly className="w-full min-h-11 text-base rounded-md border border-primary/20 bg-background px-3" value={dash.referralPath} />
+        <PrimaryAction type="button" onClick={() => copyText(dash.referralPath)}>
+          Copy your link
+        </PrimaryAction>
         <input
           className="w-full min-h-11 text-base rounded-md border border-primary/20 bg-background px-3"
           placeholder="tiktok-bio"
@@ -211,7 +210,14 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
         </Button>
       </div>
 
-      <PromoKitCard referralUrl={dash.referralPath} />
+      <details className="min-w-0">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+          Promo kit
+        </summary>
+        <div className="mt-3">
+          <PromoKitCard referralUrl={dash.referralPath} />
+        </div>
+      </details>
 
       <div className="panel-ornate p-4 space-y-2">
         <p className="text-sm">{AFFILIATE_PROMO_DISCLOSURE}</p>
@@ -226,7 +232,7 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
         {kpis.map((k) => (
           <div key={k.label} className="panel-ornate p-4">
             <p className="eyebrow text-muted-foreground">{k.label}</p>
@@ -267,7 +273,7 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
 
       <section className="space-y-3 panel-ornate p-4">
         <h2 className="font-display text-lg text-gilt">Payout</h2>
-        <Button className="min-h-11" disabled={!canRequest || payoutBusy} onClick={() => void requestPayout()}>
+        <Button type="button" variant="outline" className="min-h-11" disabled={!canRequest || payoutBusy} onClick={() => void requestPayout()}>
           Request payout
         </Button>
         {!canRequest && payoutBlockReason && <p className="text-sm text-muted-foreground">{payoutBlockReason}</p>}

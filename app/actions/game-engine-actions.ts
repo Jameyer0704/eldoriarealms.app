@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { getUserId, requireAuth, isGuest, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { requireSignedInAccount, requireAuth, isGuest, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
 import {
@@ -98,7 +98,12 @@ import {
 } from "@/lib/game/custom-world"
 import { approachLabel, approachPromptLine, sanitizeApproach } from "@/lib/game/approach"
 import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
-import { decodeNarrationMessage, encodeNarrationMessage, splitChoicesFromDmText } from "@/lib/game/dm-choices"
+import {
+  decodeNarrationMessage,
+  encodeNarrationMessage,
+  parseStakedChoice,
+  splitChoicesFromDmText,
+} from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { logger } from "@/lib/logger"
 import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
@@ -855,7 +860,7 @@ async function processPlayerAction(
   _nsfwMode = false,
   opts: ProcessActionOpts = {},
 ): Promise<void> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   // Task E: Input validation — trim, cap at 2000 chars, reject empty
   const a = action.trim().slice(0, 2000)
@@ -999,6 +1004,26 @@ async function processPlayerAction(
     await captureTurnSnapshot(session_id, player.id)
   }
 
+  let actionForDm = a
+  if (!isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a)) {
+    const staked = parseStakedChoice(a, 0)
+    if (staked.text) {
+      actionForDm = staked.text
+      const memory = campaignMemoryFromSession(session)
+      const withStake: StoryMemory = {
+        ...memory,
+        lastChoice: { stake: staked.stake, text: staked.text },
+      }
+      await db
+        .update(gameSessions)
+        .set({
+          story_memory: withStake as unknown as Record<string, unknown>,
+          updated_at: new Date(),
+        })
+        .where(eq(gameSessions.id, session_id))
+    }
+  }
+
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
   // action's turn for QUOTA purposes, so it is logged as 'turn_followup' —
@@ -1010,7 +1035,7 @@ async function processPlayerAction(
     kind: auditKind,
     sessionId: session_id,
     playerId: player.id,
-    actionHash: createHash("sha256").update(a).digest("hex"),
+    actionHash: createHash("sha256").update(actionForDm).digest("hex"),
     contentMode: effectiveNsfw ? "mature" : "standard",
     modelName: getTextModelId(),
     provider: "unknown",
@@ -1018,7 +1043,7 @@ async function processPlayerAction(
   })
 
   if (!isDiceResult) {
-    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${actionForDm}`, player.id)
   }
 
   let dmResult: DMCallResult
@@ -1026,7 +1051,7 @@ async function processPlayerAction(
     dmResult = await callDungeonMasterAI(
       session_id,
       player.id,
-      a,
+      actionForDm,
       effectiveNsfw,
       quota.tier,
       opts.onDelta,
@@ -1945,7 +1970,7 @@ ${sceneLine}${loveHint} ${
 
   let narration: string
   let aiUnconfigured = false
-  const actorUserId = await getUserId()
+  const { id: actorUserId } = await requireSignedInAccount()
   const openingUserId = billableUserId({
     actorUserId,
     ownerUserId: sessionRow?.owner_user_id ?? null,
@@ -2124,7 +2149,7 @@ export async function resolvePendingRoll(
     onRollResolved?: (roll: DiceRoll) => void
   },
 ): Promise<DiceRoll> {
-  const userId = await getUserId()
+  const { id: userId } = await requireSignedInAccount()
 
   const [player] = await db.select().from(players)
     .where(and(

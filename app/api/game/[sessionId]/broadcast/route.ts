@@ -1,6 +1,6 @@
 import { db } from "@/lib/db/index"
 import { players, gameEvents, gameSessions } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth"
+import { getAuthSession } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
 import { logger } from "@/lib/logger"
@@ -30,6 +30,12 @@ export async function POST(
 
   const { sessionId } = await params
 
+  const session = await getAuthSession()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  }
+  const userId = session.user.id
+
   // Oversized bodies return 413 Payload too large. Malformed JSON returns 400 Invalid request.
   const parsed = await readBoundedJson(request, BROADCAST_MAX_BYTES)
   if (!parsed.ok) {
@@ -41,8 +47,6 @@ export async function POST(
   }
 
   try {
-    const userId = await getUserId()
-
     const [player] = await db
       .select()
       .from(players)
