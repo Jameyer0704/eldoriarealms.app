@@ -1,9 +1,12 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
+import { Button } from "@/components/ui/button"
 import { CachedArtImage } from "@/components/art/cached-art-image"
+import { ArchetypeSigil } from "@/components/character/archetype-sigil"
+import { Shuffle, SlidersHorizontal } from "lucide-react"
 import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
 import {
   defaultPronounsForGender,
@@ -62,6 +65,40 @@ import {
 import { formatPromptHeroCard } from "@/lib/game/prompt-hero-card"
 import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { cn } from "@/lib/utils"
+
+function LookAccordion({
+  title,
+  summary,
+  defaultOpen,
+  children,
+}: {
+  title: string
+  summary: string
+  defaultOpen?: boolean
+  children: ReactNode
+}) {
+  return (
+    <details
+      className="rounded-2xl border border-border/80 bg-card/20 px-3 open:pb-3"
+      {...(defaultOpen ? { open: true } : {})}
+    >
+      <summary className="min-h-11 flex cursor-pointer list-none items-center justify-between gap-2 py-2 text-base [&::-webkit-details-marker]:hidden">
+        <span className="font-display text-foreground shrink-0">{title}</span>
+        <span className="text-muted-foreground text-sm truncate text-right">{summary}</span>
+      </summary>
+      <div className="space-y-3 pt-1">{children}</div>
+    </details>
+  )
+}
+
+function ChipSection({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="text-base text-muted-foreground mb-2">{label}</p>
+      {children}
+    </div>
+  )
+}
 
 const STEP_TITLES = [
   "A way to begin",
@@ -246,6 +283,15 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 
   const nameBlocked = heroNameDecision(name).blocked || !name.trim()
 
+  const hairLabel = HAIR_SWATCHES.find((sw) => sw.id === hair)?.label ?? hair
+  const eyeLabel = EYE_SWATCHES.find((sw) => sw.id === eyes)?.label ?? eyes
+  const skinLabel = SKIN_SWATCHES.find((sw) => sw.id === skinTone)?.label ?? skinTone
+  const paletteLabel = PALETTE_SWATCHES.find((sw) => sw.id === palette)?.label ?? palette
+  const featureSummary =
+    appearance.features.length > 0
+      ? appearance.features.map((f) => FEATURE_LABELS[f]).join(", ")
+      : "None chosen"
+
   return (
     <div className="min-h-[100dvh] overflow-x-hidden bg-background">
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -268,13 +314,15 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                       archetypeId === row.id ? "border-primary bg-primary/10" : "border-border",
                     )}
                   >
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-primary/25">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-primary/25 bg-[oklch(0.22_0.04_345)]">
+                      <ArchetypeSigil archetypeId={row.id} compact className="absolute inset-0" />
                       <CachedArtImage
                         assetKey={`archetype.${row.id}`}
                         alt={row.title}
                         fill
                         sizes="56px"
-                        className="object-cover"
+                        className="object-cover relative z-[1]"
+                        placeholder={<ArchetypeSigil archetypeId={row.id} compact />}
                       />
                     </div>
                     <span>
@@ -284,17 +332,16 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   </button>
                 ))}
               </div>
-              <button type="button" className="min-h-11 text-base text-muted-foreground" onClick={randomizeAll}>
-                Randomize
-              </button>
-              <details>
-                <summary className="min-h-11 cursor-pointer text-base text-muted-foreground list-none">
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={randomizeAll}>
+                  <Shuffle className="size-4" />
+                  Randomize
+                </Button>
+                <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={onAdvanced}>
+                  <SlidersHorizontal className="size-4" />
                   Advanced builder
-                </summary>
-                <button type="button" className="min-h-11 text-base text-primary mt-2" onClick={onAdvanced}>
-                  Open advanced builder
-                </button>
-              </details>
+                </Button>
+              </div>
             </>
           )}
 
@@ -354,292 +401,299 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           )}
 
           {step === 3 && (
-            <>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Lineage</p>
-                <div className="flex flex-wrap gap-2">
-                  {LINEAGES.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.lineage === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.lineage === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() =>
-                        setAppearance((a) => ({
-                          ...a,
-                          lineage: id,
-                          features: sanitizeFeatures(id, a.features),
-                        }))
-                      }
-                    >
-                      {LINEAGE_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Presentation</p>
-                <div className="flex flex-wrap gap-2">
-                  {PRESENTATIONS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.presentation === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.presentation === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, presentation: id }))}
-                    >
-                      {PRESENTATION_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Build</p>
-                <div className="flex flex-wrap gap-2">
-                  {BUILDS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.build === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.build === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, build: id }))}
-                    >
-                      {BUILD_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Height</p>
-                <div className="flex flex-wrap gap-2">
-                  {HEIGHTS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.height === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.height === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, height: id }))}
-                    >
-                      {HEIGHT_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Hair color</p>
-                <div className="flex flex-wrap gap-2">
-                  {HAIR_SWATCHES.map((sw) => (
-                    <button
-                      key={sw.id}
-                      type="button"
-                      aria-pressed={hair === sw.id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        hair === sw.id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setHair(sw.id)}
-                    >
-                      {sw.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Eyes</p>
-                <div className="flex flex-wrap gap-2">
-                  {EYE_SWATCHES.map((sw) => (
-                    <button
-                      key={sw.id}
-                      type="button"
-                      aria-pressed={eyes === sw.id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        eyes === sw.id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setEyes(sw.id)}
-                    >
-                      {sw.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Hair length & style</p>
-                <div className="flex flex-wrap gap-2">
-                  {HAIR_LENGTHS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.hairLength === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.hairLength === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, hairLength: id }))}
-                    >
-                      {HAIR_LENGTH_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {HAIR_STYLES.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.hairStyle === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.hairStyle === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, hairStyle: id }))}
-                    >
-                      {HAIR_STYLE_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Eye shape</p>
-                <div className="flex flex-wrap gap-2">
-                  {EYE_SHAPES.map((eyeShapeId) => (
-                    <button
-                      key={eyeShapeId}
-                      type="button"
-                      aria-pressed={appearance.eyeShape === eyeShapeId}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.eyeShape === eyeShapeId ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, eyeShape: eyeShapeId }))}
-                    >
-                      {EYE_SHAPE_LABELS[eyeShapeId]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Skin & palette</p>
-                <div className="flex flex-wrap gap-2">
-                  {SKIN_SWATCHES.map((sw) => (
-                    <button
-                      key={sw.id}
-                      type="button"
-                      aria-pressed={skinTone === sw.id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        skinTone === sw.id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setSkinTone(sw.id)}
-                    >
-                      {sw.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {PALETTE_SWATCHES.map((sw) => (
-                    <button
-                      key={sw.id}
-                      type="button"
-                      aria-pressed={palette === sw.id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        palette === sw.id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setPalette(sw.id)}
-                    >
-                      {sw.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Features (up to two)</p>
-                <div className="flex flex-wrap gap-2">
-                  {legalFeaturesForLineage(appearance.lineage).map((id) => {
-                    const on = appearance.features.includes(id)
-                    return (
+            <div className="space-y-3">
+              <LookAccordion
+                title="Lineage & body"
+                summary={`${LINEAGE_LABELS[appearance.lineage]}, ${PRESENTATION_LABELS[appearance.presentation]}, ${BUILD_LABELS[appearance.build]}, ${HEIGHT_LABELS[appearance.height]}`}
+                defaultOpen
+              >
+                <ChipSection label="Lineage">
+                  <div className="flex flex-wrap gap-2">
+                    {LINEAGES.map((id) => (
                       <button
                         key={id}
                         type="button"
-                        aria-pressed={on}
+                        aria-pressed={appearance.lineage === id}
                         className={cn(
                           "min-h-11 rounded-full border px-3 text-base",
-                          on ? "border-primary bg-primary/10" : "border-border",
+                          appearance.lineage === id ? "border-primary bg-primary/10" : "border-border",
                         )}
-                        onClick={() => {
-                          setAppearance((a) => {
-                            let next = [...a.features]
-                            if (next.includes(id)) next = next.filter((f) => f !== id)
-                            else if (next.length >= 2) next = [next[1]!, id]
-                            else next.push(id)
-                            return { ...a, features: next }
-                          })
-                        }}
+                        onClick={() =>
+                          setAppearance((a) => ({
+                            ...a,
+                            lineage: id,
+                            features: sanitizeFeatures(id, a.features),
+                          }))
+                        }
                       >
-                        {FEATURE_LABELS[id]}
+                        {LINEAGE_LABELS[id]}
                       </button>
-                    )
-                  })}
-                </div>
-              </div>
-              <div>
-                <p className="text-base text-muted-foreground mb-2">Attire & vibe</p>
-                <div className="flex flex-wrap gap-2">
-                  {ATTIRES.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.attire === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.attire === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, attire: id }))}
-                    >
-                      {ATTIRE_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {VIBES.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={appearance.vibe === id}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 text-base",
-                        appearance.vibe === id ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                      onClick={() => setAppearance((a) => ({ ...a, vibe: id }))}
-                    >
-                      {VIBE_LABELS[id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <button
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Presentation">
+                  <div className="flex flex-wrap gap-2">
+                    {PRESENTATIONS.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.presentation === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.presentation === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, presentation: id }))}
+                      >
+                        {PRESENTATION_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Build">
+                  <div className="flex flex-wrap gap-2">
+                    {BUILDS.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.build === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.build === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, build: id }))}
+                      >
+                        {BUILD_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Height">
+                  <div className="flex flex-wrap gap-2">
+                    {HEIGHTS.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.height === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.height === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, height: id }))}
+                      >
+                        {HEIGHT_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+              </LookAccordion>
+              <LookAccordion
+                title="Hair & eyes"
+                summary={`${hairLabel} hair, ${eyeLabel} eyes, ${HAIR_LENGTH_LABELS[appearance.hairLength]}, ${HAIR_STYLE_LABELS[appearance.hairStyle]}`}
+              >
+                <ChipSection label="Hair color">
+                  <div className="flex flex-wrap gap-2">
+                    {HAIR_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        aria-pressed={hair === sw.id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          hair === sw.id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setHair(sw.id)}
+                      >
+                        {sw.label}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Eyes">
+                  <div className="flex flex-wrap gap-2">
+                    {EYE_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        aria-pressed={eyes === sw.id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          eyes === sw.id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setEyes(sw.id)}
+                      >
+                        {sw.label}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Hair length & style">
+                  <div className="flex flex-wrap gap-2">
+                    {HAIR_LENGTHS.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.hairLength === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.hairLength === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, hairLength: id }))}
+                      >
+                        {HAIR_LENGTH_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {HAIR_STYLES.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.hairStyle === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.hairStyle === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, hairStyle: id }))}
+                      >
+                        {HAIR_STYLE_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Eye shape">
+                  <div className="flex flex-wrap gap-2">
+                    {EYE_SHAPES.map((eyeShapeId) => (
+                      <button
+                        key={eyeShapeId}
+                        type="button"
+                        aria-pressed={appearance.eyeShape === eyeShapeId}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.eyeShape === eyeShapeId ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, eyeShape: eyeShapeId }))}
+                      >
+                        {EYE_SHAPE_LABELS[eyeShapeId]}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+              </LookAccordion>
+              <LookAccordion title="Features" summary={featureSummary}>
+                <ChipSection label="Features (up to two)">
+                  <div className="flex flex-wrap gap-2">
+                    {legalFeaturesForLineage(appearance.lineage).map((id) => {
+                      const on = appearance.features.includes(id)
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={on}
+                          className={cn(
+                            "min-h-11 rounded-full border px-3 text-base",
+                            on ? "border-primary bg-primary/10" : "border-border",
+                          )}
+                          onClick={() => {
+                            setAppearance((a) => {
+                              let next = [...a.features]
+                              if (next.includes(id)) next = next.filter((f) => f !== id)
+                              else if (next.length >= 2) next = [next[1]!, id]
+                              else next.push(id)
+                              return { ...a, features: next }
+                            })
+                          }}
+                        >
+                          {FEATURE_LABELS[id]}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </ChipSection>
+              </LookAccordion>
+              <LookAccordion
+                title="Style"
+                summary={`${skinLabel}, ${paletteLabel}, ${ATTIRE_LABELS[appearance.attire]}, ${VIBE_LABELS[appearance.vibe]}`}
+              >
+                <ChipSection label="Skin & palette">
+                  <div className="flex flex-wrap gap-2">
+                    {SKIN_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        aria-pressed={skinTone === sw.id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          skinTone === sw.id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setSkinTone(sw.id)}
+                      >
+                        {sw.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {PALETTE_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        aria-pressed={palette === sw.id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          palette === sw.id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setPalette(sw.id)}
+                      >
+                        {sw.label}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+                <ChipSection label="Attire & vibe">
+                  <div className="flex flex-wrap gap-2">
+                    {ATTIRES.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.attire === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.attire === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, attire: id }))}
+                      >
+                        {ATTIRE_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {VIBES.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={appearance.vibe === id}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 text-base",
+                          appearance.vibe === id ? "border-primary bg-primary/10" : "border-border",
+                        )}
+                        onClick={() => setAppearance((a) => ({ ...a, vibe: id }))}
+                      >
+                        {VIBE_LABELS[id]}
+                      </button>
+                    ))}
+                  </div>
+                </ChipSection>
+              </LookAccordion>
+              <Button
                 type="button"
-                className="min-h-11 text-base text-muted-foreground"
+                variant="outline"
+                className="min-h-11 w-full"
                 onClick={() => setAppearance(randomAppearance())}
               >
+                <Shuffle className="size-4" />
                 Shuffle look
-              </button>
-            </>
-          )}
-
-          {step === 4 && (
+              </Button>
+            </div>
+          )}          {step === 4 && (
             <>
               <CatalogPick title="Voice" rows={VOICES} selected={selection.voiceId} onPick={(id) => setSelection((s) => ({ ...s, voiceId: id }))} />
               <div>

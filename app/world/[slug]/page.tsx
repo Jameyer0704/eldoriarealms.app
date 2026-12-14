@@ -70,10 +70,18 @@ export default async function WorldSlugPage({ params }: { params: Promise<{ slug
   }
   const page = lorePageBySlug(slug)
   if (!page) notFound()
+  const beginHref = signedIn ? "/" : signupRedirect("/")
+  const isRegion = page.kind === "region"
   return (
-    <PublicShell title={page.title} kicker={page.kicker}>
+    <PublicShell
+      title={page.title}
+      kicker={page.kicker}
+      hidePageHeader={isRegion}
+      footerMobileExpanded={isRegion}
+    >
       <LoreArticle
         page={page}
+        beginHref={beginHref}
         jsonLd={breadcrumbJsonLd({
           origin: siteOriginFromEnv(),
           slug: page.slug,

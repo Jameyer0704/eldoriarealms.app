@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import type { ReactNode } from "react"
 import { useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
 
@@ -15,6 +16,8 @@ interface CachedArtImageProps {
   height?: number
   priority?: boolean
   fallbackSrc?: string
+  /** Shown instead of fallbackSrc when the art API fails. */
+  placeholder?: ReactNode
   /** CSS object-position, e.g. `50% 22%` — keeps hero/subject in frame on crop. */
   objectPosition?: string
   sizes?: string
@@ -39,6 +42,7 @@ export function CachedArtImage({
   sizes,
   version,
   framing = "scene",
+  placeholder,
 }: CachedArtImageProps) {
   const primarySrc = useMemo(() => artApiPath(assetKey, version), [assetKey, version])
   const [loaded, setLoaded] = useState(false)
@@ -52,6 +56,14 @@ export function CachedArtImage({
   const wrapperClass = fill ? "absolute inset-0" : "relative"
   const wrapperStyle =
     !fill && width && height ? { width, height } : !fill ? undefined : undefined
+
+  if (failed && placeholder) {
+    return (
+      <div className={cn(wrapperClass, "overflow-hidden", className)} style={wrapperStyle}>
+        {placeholder}
+      </div>
+    )
+  }
 
   return (
     <div className={wrapperClass} style={wrapperStyle}>

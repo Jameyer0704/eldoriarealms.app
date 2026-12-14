@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { User } from "lucide-react"
 import { CachedArtImage } from "@/components/art/cached-art-image"
+import { ArchetypeSigil } from "@/components/character/archetype-sigil"
 import { characterMetaFromConditions, type CharacterMeta } from "@/lib/game/character-meta"
 import type { Player } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -50,18 +51,24 @@ export function HeroPortrait({
   }
 
   if (assetKey) {
+    const archetypeId = meta?.archetypeId ?? assetKey.replace(/^archetype\./, "")
     return (
       <div
-        className={cn("relative overflow-hidden rounded-full border border-primary/30 shrink-0", className)}
+        className={cn(
+          "relative overflow-hidden rounded-full border border-primary/30 shrink-0 bg-[oklch(0.22_0.04_345)]",
+          className,
+        )}
         style={{ width: size, height: size }}
       >
+        <ArchetypeSigil archetypeId={archetypeId} compact className="absolute inset-0" />
         <CachedArtImage
           assetKey={assetKey}
           alt={player.character_name ?? "Hero"}
           fill
           sizes={`${size}px`}
           framing="face"
-          className="object-cover object-top"
+          className="object-cover object-top relative z-[1]"
+          placeholder={<ArchetypeSigil archetypeId={archetypeId} compact />}
         />
       </div>
     )

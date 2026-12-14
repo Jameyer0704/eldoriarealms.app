@@ -180,21 +180,21 @@ export const ATTIRE_LABELS: Record<AttireId, string> = {
 }
 
 export const VIBE_LABELS: Record<RomanceVibeId, string> = {
-  "sharp-tongued": "sharp-tongued",
-  guarded: "guarded",
-  tender: "tender",
-  ruthless: "ruthless",
-  playful: "playful",
+  "sharp-tongued": "Sharp-Tongued",
+  guarded: "Guarded",
+  tender: "Tender",
+  ruthless: "Ruthless",
+  playful: "Playful",
 }
 
 export const FEATURE_LABELS: Record<DistinguishingFeatureId, string> = {
-  "pointed-ears": "pointed ears",
-  horns: "horns",
-  "fae-wings": "fae wings",
-  freckles: "freckles",
-  "battle-scars": "battle scars",
-  "arcane-tattoos": "arcane tattoos",
-  "moonlit-markings": "moonlit markings",
+  "pointed-ears": "Pointed Ears",
+  horns: "Horns",
+  "fae-wings": "Fae Wings",
+  freckles: "Freckles",
+  "battle-scars": "Battle Scars",
+  "arcane-tattoos": "Arcane Tattoos",
+  "moonlit-markings": "Moonlit Markings",
 }
 
 export const COMPANION_ARCHETYPE_LABELS: Record<CompanionArchetypeId, string> = {

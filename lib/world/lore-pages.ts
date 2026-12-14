@@ -1,4 +1,5 @@
-import { placesInRegion } from "@/lib/content/places"
+import { placesInRegion, type PlaceRegionId } from "@/lib/content/places"
+import { REGION_HERO_IMAGE, REGION_INTRO_PARAGRAPHS } from "@/lib/world/region-public"
 import { worldRealmByRegionId } from "@/lib/seo/world-realms"
 import {
   ELDORIA_CENTRAL_MYSTERY,
@@ -22,13 +23,12 @@ export interface LorePage {
   summary: string
   body: string[]
   related: LoreRelatedLink[]
-  places?: { name: string; mood: string }[]
+  places?: { name: string; mood: string; hook: string }[]
+  regionId?: PlaceRegionId
+  heroImage?: string
 }
 
-const PLAY_LINKS: LoreRelatedLink[] = [
-  { href: "/world", label: "All of Eldoria" },
-  { href: "/", label: "Play free" },
-]
+const PLAY_LINKS: LoreRelatedLink[] = [{ href: "/world", label: "All of Eldoria" }]
 
 function withPlayLinks(related: LoreRelatedLink[]): LoreRelatedLink[] {
   const seen = new Set<string>()
@@ -58,15 +58,22 @@ function buildRegionPage(region: (typeof ELDORIA_REGIONS)[number]): LorePage {
   const related: LoreRelatedLink[] = realm
     ? [{ href: `/world/${realm.slug}`, label: realm.title }]
     : []
+  const regionId = region.id as PlaceRegionId
   return {
     slug: region.id,
     kind: "region",
     title: region.name,
     kicker: "Realm",
     summary: region.mood,
-    body: [`${region.name} is one of Eldoria's realms. ${region.mood}`],
+    body: [...REGION_INTRO_PARAGRAPHS[regionId]],
     related: withPlayLinks(related),
-    places: placesInRegion(region.id).map((place) => ({ name: place.name, mood: place.mood })),
+    regionId,
+    heroImage: REGION_HERO_IMAGE[regionId],
+    places: placesInRegion(regionId).map((place) => ({
+      name: place.name,
+      mood: place.mood,
+      hook: place.hook,
+    })),
   }
 }
 

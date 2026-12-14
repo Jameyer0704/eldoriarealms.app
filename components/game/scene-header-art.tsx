@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { CachedArtImage } from "@/components/art/cached-art-image"
+import { ArchetypeSigil } from "@/components/character/archetype-sigil"
 import { AmbientParticles } from "@/components/motion/ambient-particles"
 import { ArtKenBurns } from "@/components/motion/art-ken-burns"
 import { sceneArtKeyFromLocation } from "@/lib/game/scene-location"
@@ -28,7 +29,7 @@ export function SceneHeaderArt({
   const archetypeKey = hero?.archetypeId ? `archetype.${hero.archetypeId}` : null
 
   return (
-    <div className="story-scene-cinematic relative w-[calc(100%+1.5rem)] sm:w-[calc(100%+2rem)] -mx-3 sm:-mx-4 mb-5 aspect-[2.35/1] max-h-[11.5rem] sm:max-h-[13.5rem] bg-[oklch(0.12_0.012_55)]">
+    <div className="story-scene-cinematic relative w-[calc(100%+1.5rem)] sm:w-[calc(100%+2rem)] -mx-3 sm:-mx-4 mb-3 aspect-[2.35/1] max-h-[9.5rem] sm:max-h-[13.5rem] bg-[oklch(0.12_0.012_55)]">
       <ArtKenBurns className="absolute inset-0">
         <CachedArtImage
           assetKey={sceneArtKeyFromLocation(locationLabel)}
@@ -60,7 +61,7 @@ export function SceneHeaderArt({
                     className="object-cover object-top"
                     unoptimized
                   />
-                ) : archetypeKey ? (
+                ) : archetypeKey && hero.archetypeId ? (
                   <CachedArtImage
                     assetKey={archetypeKey}
                     alt={hero.name}
@@ -68,6 +69,7 @@ export function SceneHeaderArt({
                     sizes="36px"
                     framing="face"
                     className="object-cover object-top"
+                    placeholder={<ArchetypeSigil archetypeId={hero.archetypeId} compact />}
                   />
                 ) : null}
               </div>
