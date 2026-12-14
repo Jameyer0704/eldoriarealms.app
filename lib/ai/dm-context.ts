@@ -51,14 +51,11 @@ const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
 Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.`
 
 /** Byte-stable per mature flag: rules, style, choice and tag contracts only. */
-export function buildDmStablePrefix(
-  mature: boolean,
-  loveInterest: LoveInterestPreference = "anyone",
-): string {
+export function buildDmStablePrefix(mature: boolean): string {
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
 ${buildContentGuidelines(mature)}
-${buildNarrationStyleGuide(mature, loveInterest, DEFAULT_MATURE_CRAFT)}
+${buildNarrationStyleGuide(mature, "story-first", DEFAULT_MATURE_CRAFT)}
 
 ${CHOICE_CONTRACT}
 
@@ -144,7 +141,11 @@ ${libraryBlock}${compactMemoryForPrompt(memory, memoryBudget)}
 ${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
-Romance-eligible names for this player: ${eligible}. Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.
+Romance-eligible names for this player: ${eligible}. ${
+    loveInterest === "story-first"
+      ? "Romance stays optional."
+      : "Prioritize organic chemistry with those names when the player leans in. Never force a pairing."
+  } Respect affection scores: below 2 = strangers; 2–4 = warm interest; 5+ = trust and intimacy may deepen if the player chooses.
 ${milestoneBlock ? `${milestoneBlock}\n` : ""}${arcBlock}## CURRENT GAME STATE
 Session: ${sessionName} | Location: ${location}
 ${difficultyLine}
@@ -175,7 +176,7 @@ ${mechanics.playerDying ? "- Player is DYING: request death save with 🎲 ROLL 
 }
 
 export function buildDmSystemPrompt(input: DmContextInput): string {
-  return `${buildDmStablePrefix(input.mature, input.loveInterest)}\n\n${buildDmVolatileTail(input)}`
+  return `${buildDmStablePrefix(input.mature)}\n\n${buildDmVolatileTail(input)}`
 }
 
 const EVENT_TYPES_AS_ROLE: Record<string, "user" | "assistant"> = {

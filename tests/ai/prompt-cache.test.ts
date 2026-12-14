@@ -70,6 +70,32 @@ describe("narration prompt cache planning", () => {
 
     const maturePrefix = buildDmStablePrefix(true)
     expect(createHash("sha256").update(maturePrefix).digest("hex")).not.toBe(hashA)
+
+    const women = buildDmVolatileTail({
+      mature: false,
+      loveInterest: "women",
+      memory: memoryA,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "The Wolf Yard",
+      identityLine: "Hero",
+      mechanics,
+    })
+    const men = buildDmVolatileTail({
+      mature: false,
+      loveInterest: "men",
+      memory: memoryA,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "The Wolf Yard",
+      identityLine: "Hero",
+      mechanics,
+    })
+    expect(buildDmStablePrefix(false)).toBe(prefixA)
+    expect(prefixA).not.toContain("Lyra")
+    expect(women).not.toBe(men)
   })
 
   it("maps cached usage tokens and estimates a PG-13 turn cost", () => {

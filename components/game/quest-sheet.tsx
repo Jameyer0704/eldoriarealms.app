@@ -1,13 +1,10 @@
 "use client"
 
-import { useState } from "react"
 import { lookupQuest } from "@/lib/content/quests"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { cn } from "@/lib/utils"
 
 export function QuestSheet({ memory }: { memory: StoryMemory | null }) {
-  const [animated, setAnimated] = useState<string | null>(null)
-
   if (!memory?.activeQuestId) {
     return (
       <p className="text-sm text-muted-foreground break-words">No active library quest pinned.</p>
@@ -35,10 +32,8 @@ export function QuestSheet({ memory }: { memory: StoryMemory | null }) {
               key={objective.id}
               className={cn(
                 "min-h-11 flex items-center px-3 rounded-md border border-border text-sm break-words",
-                isDone && animated !== objective.id && "text-muted-foreground",
-                isDone && animated === objective.id && "quest-done",
+                isDone && "quest-done text-muted-foreground",
               )}
-              onAnimationEnd={() => setAnimated(null)}
             >
               {isDone ? "✓ " : "○ "}
               {objective.text}

@@ -39,6 +39,10 @@ describe("library catalog", () => {
       expect(libraryCatalogBanned(row.sensory)).toBe(false)
       expect(libraryCatalogBanned(row.mechanical)).toBe(false)
       expect(templated.test(row.sensory)).toBe(false)
+      expect(row.sensory).not.toMatch(
+        /A (weapon|armor|gear|supply|keepsake|relic) named|like a kept oath|without asking|Along the Ashbound/,
+      )
+      expect(/\s\d+$/.test(row.name), row.name).toBe(false)
       expect(names.has(row.name), `duplicate name ${row.name}`).toBe(false)
       expect(sensory.has(row.sensory), `duplicate sensory ${row.id}`).toBe(false)
       const lede = firstSixWords(row.sensory)
