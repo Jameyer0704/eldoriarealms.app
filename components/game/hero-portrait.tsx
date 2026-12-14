@@ -55,7 +55,7 @@ export function HeroPortrait({
     return (
       <div
         className={cn(
-          "relative overflow-hidden rounded-full border border-primary/30 shrink-0 bg-[oklch(0.22_0.04_345)]",
+          "relative overflow-hidden rounded-full border border-[#d48a96]/50 shrink-0 bg-[oklch(0.3_0.045_345)]",
           className,
         )}
         style={{ width: size, height: size }}

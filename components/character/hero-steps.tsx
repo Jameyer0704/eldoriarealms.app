@@ -314,7 +314,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                       archetypeId === row.id ? "border-primary bg-primary/10" : "border-border",
                     )}
                   >
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-primary/25 bg-[oklch(0.22_0.04_345)]">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#d48a96]/45 bg-[oklch(0.3_0.045_345)]">
                       <ArchetypeSigil archetypeId={row.id} compact className="absolute inset-0" />
                       <CachedArtImage
                         assetKey={`archetype.${row.id}`}

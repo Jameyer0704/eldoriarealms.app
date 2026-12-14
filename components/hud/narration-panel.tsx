@@ -501,7 +501,7 @@ function EventMessage({
                       name: currentPlayer.character_name ?? "Hero",
                       portraitUrl: heroMeta?.portraitUrl,
                       archetypeId: heroMeta?.archetypeId,
-                      lookLine: heroLookLine,
+                      portraitAltDetail: heroLookLine,
                     }
                   : undefined
               }
