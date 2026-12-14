@@ -11,7 +11,8 @@ describe("approach pills and d20 banner markup", () => {
     expect(pills).toMatch(/Witty/)
     expect(pills).toMatch(/aria-pressed/)
     expect(pills).toMatch(/min-h-11/)
-    expect(pills).toMatch(/overflow-x-auto/)
+    expect(pills).toMatch(/flex flex-wrap/)
+    expect(pills).not.toMatch(/overflow-x-auto/)
     expect(pills).toMatch(/min-w-0/)
     expect(pills).not.toMatch(/mature|nsfw|21\+/i)
 

@@ -195,7 +195,12 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
           ref={setScrollRoot}
           className={cn("game-story-scroll h-full overflow-x-hidden", className)}
         >
-        <div className="px-3 sm:px-4 py-3 space-y-1 max-w-3xl mx-auto w-full">
+        <div
+          className={cn(
+            "px-3 sm:px-4 space-y-1 max-w-3xl mx-auto w-full",
+            events.length <= 2 ? "py-2" : "py-3",
+          )}
+        >
           {/* Voice control header */}
           {enableVoice && latestNarration && (
             <div className="flex items-center justify-end mb-2">
@@ -238,7 +243,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
             return (
               <div key={event.id}>
                 {showDateDivider && (
-                  <div className="flex items-center gap-3 my-4">
+                  <div className={cn("flex items-center gap-3", events.length <= 2 ? "my-2" : "my-4")}>
                     <Separator className="flex-1" />
                     <span className="text-[10px] text-muted-foreground whitespace-nowrap">
                       {new Date(event.created_at).toLocaleDateString([], {
@@ -483,7 +488,7 @@ function EventMessage({
       {/* Narration — main story block with full formatting */}
       {isNarration && (
         <div className={cn(
-          "story-narration-page px-4 py-4 sm:px-5 sm:py-5",
+          "story-narration-page px-4 py-3 sm:px-5 sm:py-4",
           isLatest && "motion-safe:animate-pulse-glow",
         )}>
           {isLatest && sceneLocation && (
@@ -496,7 +501,7 @@ function EventMessage({
                       name: currentPlayer.character_name ?? "Hero",
                       portraitUrl: heroMeta?.portraitUrl,
                       archetypeId: heroMeta?.archetypeId,
-                      lookLine: heroLookLine,
+                      portraitAltDetail: heroLookLine,
                     }
                   : undefined
               }

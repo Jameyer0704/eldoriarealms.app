@@ -14,11 +14,11 @@ export function ApproachPills({
   disabled?: boolean
 }) {
   return (
-    <div className="max-w-3xl mx-auto w-full min-w-0 mb-2" role="group" aria-label="Approach">
+    <div className="mx-auto mb-2 w-full min-w-0 max-w-3xl" role="group" aria-label="Approach">
       <p className="text-[10px] font-display tracking-[0.18em] uppercase text-muted-foreground text-center mb-1.5 md:sr-only">
         Approach
       </p>
-      <div className="flex gap-2 overflow-x-auto min-w-0 pb-1">
+      <div className="flex flex-wrap gap-2">
         {APPROACHES.map((row) => (
           <button
             key={row.id}
@@ -26,8 +26,8 @@ export function ApproachPills({
             aria-pressed={value === row.id}
             disabled={disabled}
             className={cn(
-              "min-h-11 shrink-0 rounded-full border px-3 text-sm transition-colors",
-              value === row.id ? "border-primary bg-primary/10" : "border-border/60 bg-muted/30",
+              "min-h-11 rounded-full border px-3 text-base",
+              value === row.id ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-foreground",
             )}
             onClick={() => onChange(value === row.id ? null : row.id)}
           >

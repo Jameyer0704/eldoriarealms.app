@@ -23,6 +23,7 @@ import type { CanonicalArmor } from "@/lib/game/content"
 import { type CharacterMeta, encodeCharacterMeta } from "@/lib/game/character-meta"
 import { lineageToCharacterRace, parseAppearance } from "@/lib/game/appearance"
 import { getStoryBackground, getStoryHeart } from "@/lib/game/story-picks"
+import { heroNameDecision, kitItems, parseHeroSelection } from "@/lib/content/hero"
 
 interface CreateCharacterData {
   session_id: string
@@ -43,6 +44,12 @@ interface CreateCharacterData {
 
 export async function createCharacter(data: CreateCharacterData): Promise<Player> {
   const { id: userId } = await requireSignedInAccount()
+
+  const nameDecision = heroNameDecision(data.character_name)
+  if (nameDecision.blocked || !nameDecision.name) {
+    throw new Error("That name can't be used.")
+  }
+  data = { ...data, character_name: nameDecision.name }
 
   // Find the player record
   const [existingPlayer] = await db.select().from(players)
@@ -173,6 +180,31 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
       properties: properties as Record<string, unknown> | undefined,
     }
   })
+
+  const hero = parseHeroSelection(data.character_meta?.hero)
+  if (hero) {
+    const have = new Set(inventoryRows.map((row) => row.item_name.toLowerCase()))
+    for (const item of kitItems(hero.kitId)) {
+      if (have.has(item.name.toLowerCase())) continue
+      have.add(item.name.toLowerCase())
+      inventoryRows.push({
+        player_id: existingPlayer.id,
+        item_name: item.name,
+        item_type: item.item_type,
+        description: item.description,
+        quantity: 1,
+        damage: item.item_type === "weapon" ? item.damage : null,
+        armor_bonus: item.item_type === "armor" ? item.armorBonus : 0,
+        is_equipped: false,
+        value_gp: Math.round(item.valueGP),
+        weight_lb: Math.round(item.weight),
+        slot: null,
+        rarity: item.rarity,
+        damage_type: item.item_type === "weapon" ? item.damageType : null,
+        properties: undefined,
+      })
+    }
+  }
 
   // Insert all inventory rows (skip if empty)
   if (inventoryRows.length > 0) {

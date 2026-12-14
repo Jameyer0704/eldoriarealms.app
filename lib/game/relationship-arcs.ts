@@ -147,7 +147,7 @@ function buildEntry(
 }
 
 function trimJournal(entries: RelationshipJournalEntry[]): RelationshipJournalEntry[] {
-  let list = [...entries]
+  const list = [...entries]
   while (list.length > 24) {
     const dropConsumed = list.findIndex((e) => e.consumed)
     if (dropConsumed >= 0) list.splice(dropConsumed, 1)

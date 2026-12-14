@@ -1,3 +1,4 @@
+import { encodeCharacterMeta, type CharacterMeta } from "@/lib/game/character-meta"
 import type { GameEvent, GameSession, Player } from "@/lib/types"
 
 /** Dev-only id. The preview route 404s when NODE_ENV is production. */
@@ -59,6 +60,16 @@ export function devThreadFixtureSession(): GameSession {
   }
 }
 
+const DEV_FIXTURE_META: CharacterMeta = {
+  gender: "woman",
+  pronouns: "she/her",
+  hair: "auburn",
+  eyes: "green",
+  style: "velvet court gown",
+  archetypeTitle: "The Enchantress",
+  archetypeId: "enchantress",
+}
+
 export function devThreadFixturePlayer(): Player {
   const now = new Date("2026-12-14T00:00:00.000Z")
   return {
@@ -93,7 +104,7 @@ export function devThreadFixturePlayer(): Player {
     proficient_saves: [],
     spell_slots: {},
     spell_slots_max: {},
-    conditions: [],
+    conditions: encodeCharacterMeta([], DEV_FIXTURE_META),
     death_save_successes: 0,
     death_save_failures: 0,
     is_dying: false,

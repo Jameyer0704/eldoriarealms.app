@@ -145,6 +145,7 @@ export function createEmptyStoryMemory(input: {
   loveInterest: LoveInterestPreference
   lookVibe?: string
   companion?: CustomCompanion
+  pacingNote?: string
 }): StoryMemory {
   const memory: StoryMemory = {
     version: 1,
@@ -214,6 +215,9 @@ export function createEmptyStoryMemory(input: {
       pronouns: input.pronouns,
       loveInterest: input.loveInterest,
     },
+  }
+  if (input.pacingNote?.trim()) {
+    memory.pacingNote = input.pacingNote.trim()
   }
 
   if (input.companion?.source === "canon" && input.companion.canonId) {
@@ -413,7 +417,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     promises: Array.isArray(o.promises) ? o.promises.slice(0, 12) : empty.promises,
     secrets: Array.isArray(o.secrets) ? o.secrets.slice(0, 12) : empty.secrets,
     avoidPhrases: Array.isArray(o.avoidPhrases) ? o.avoidPhrases.slice(0, 12) : [],
-    lookVibe: typeof o.lookVibe === "string" ? o.lookVibe.slice(0, 320) : o.lookVibe,
+    lookVibe: typeof o.lookVibe === "string" ? o.lookVibe.slice(0, 400) : o.lookVibe,
     player: {
       pronouns: o.player?.pronouns ?? empty.player.pronouns,
       loveInterest: o.player?.loveInterest ?? empty.player.loveInterest,

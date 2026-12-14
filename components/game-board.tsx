@@ -343,13 +343,16 @@ export function GameBoard({
   const draftSessionRef = useRef(initialSession.id)
   const isSendingRef = useRef(false)
   const skipComposerSaveRef = useRef(true)
-  if (draftSessionRef.current === initialSession.id) {
-    playerActionRef.current = playerAction
-  }
-  isSendingRef.current = isSending
   const sendInFlightRef = useRef(false)
   const rollInFlightRef = useRef(false)
   const dmStreamAbortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    if (draftSessionRef.current === initialSession.id) {
+      playerActionRef.current = playerAction
+    }
+    isSendingRef.current = isSending
+  }, [playerAction, isSending, initialSession.id])
 
   useEffect(() => {
     if (typeof window === "undefined") return

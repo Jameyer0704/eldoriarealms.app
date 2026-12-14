@@ -50,7 +50,7 @@ describe("mobile accessibility and image loading", () => {
     expect(read("components/game/hero-portrait.tsx")).toMatch(/sizes=\{`\$\{size\}px`\}/)
     expect(read("components/game/continue-adventure-card.tsx")).toMatch(/sizes="48px"/)
     expect(read("components/hud/narration-panel.tsx")).toMatch(/sizes="36px"/)
-    expect(read("components/character-creator.tsx")).toMatch(/sizes="56px"/)
+    expect(read("components/character/hero-steps.tsx")).toMatch(/sizes="56px"/)
     const lobby = read("components/game-lobby.tsx")
     expect(lobby).toMatch(/priority/)
     expect(lobby).toMatch(/sizes="100vw"/)

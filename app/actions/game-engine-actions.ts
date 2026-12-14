@@ -110,15 +110,11 @@ import { lookupCanonicalItem, CANONICAL_CLASSES } from "@/lib/game/content"
 import {
   buildRomancePreferenceGuidance,
   characterMetaFromConditions,
-  formatAppearanceForPrompt,
   formatCharacterIdentityForPrompt,
   visibleConditions,
 } from "@/lib/game/character-meta"
-import {
-  companionCueFromMeta,
-  formatAppearanceSummary,
-  memorySeedFromMeta,
-} from "@/lib/game/appearance"
+import { companionCueFromMeta, memorySeedFromMeta } from "@/lib/game/appearance"
+import { heroMemoryFields } from "@/lib/game/prompt-hero-card"
 import { fictionLimitViolation, FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-limits"
 import { bannedClicheHits } from "@/lib/game/repetition"
 import { nestTurnSnapshot, memoryWithoutTurnSnapshot } from "@/lib/game/turn-snapshot"
@@ -500,14 +496,12 @@ async function callDungeonMasterAI(
       const dyingStr = p.is_dying ? ` ⚠️ DYING (${p.death_save_successes} successes / ${p.death_save_failures} failures)` : ""
       const conditionsArr = visibleConditions(Array.isArray(p.conditions) ? p.conditions : [])
       const condStr = conditionsArr.length > 0 ? ` Conditions: ${conditionsArr.join(", ")}` : ""
-      const meta = characterMetaFromConditions(Array.isArray(p.conditions) ? p.conditions : [])
-      const storyLook = meta ? ` Story look: ${formatAppearanceForPrompt(meta)} (${meta.pronouns}).` : ""
       return `- ${sanitizeField(p.character_name) || "Unnamed"}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
   HP: ${p.hit_points}/${p.max_hit_points}${dyingStr}, Gold: ${p.gold}
   Location: ${sanitizeField(p.location) || "Rivervale"}
   AC: ${p.armor_class}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
   Stats: STR ${p.strength}, DEX ${p.dexterity}, CON ${p.constitution}, INT ${p.intelligence}, WIS ${p.wisdom}, CHA ${p.charisma}
-  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${storyLook}${condStr}`
+  ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${condStr}`
     })
     .join("\n")
 
@@ -571,12 +565,17 @@ async function callDungeonMasterAI(
 
   const activeMeta = characterMetaFromConditions(Array.isArray(player.conditions) ? player.conditions : [])
   const loveInterest: LoveInterestPreference = activeMeta?.loveInterest ?? "anyone"
-  const memoryFallback = createEmptyStoryMemory(
-    memorySeedFromMeta(activeMetaForPrompt, {
-      pronouns: activeMeta?.pronouns ?? "she/her",
-      loveInterest,
-    }),
-  )
+  const heroNameForMemory = sanitizeField(player.character_name) || "Hero"
+  const seedBase = memorySeedFromMeta(activeMetaForPrompt, {
+    pronouns: activeMeta?.pronouns ?? "she/her",
+    loveInterest,
+  })
+  const heroFields = heroMemoryFields(heroNameForMemory, activeMetaForPrompt)
+  const memoryFallback = createEmptyStoryMemory({
+    ...seedBase,
+    ...(heroFields.lookVibe ? { lookVibe: heroFields.lookVibe } : {}),
+    ...(heroFields.pacingNote ? { pacingNote: heroFields.pacingNote } : {}),
+  })
   const storyMemory: StoryMemory = storyMemoryFromDb(session?.story_memory, memoryFallback)
   if (!session?.story_memory) {
     void db.update(gameSessions)
@@ -600,7 +599,6 @@ async function callDungeonMasterAI(
     sessionName: sanitizeField(session?.name) || "Adventure",
     location: sanitizeField(player.location) || "Rivervale",
     identityLine: `${identityLine} | HP ${player.hit_points}/${player.max_hit_points} AC ${player.armor_class} | Spell slots: ${spellSlotsStr}`,
-    appearanceSummary: activeMetaForPrompt ? formatAppearanceSummary(activeMetaForPrompt) : "",
     companionCue: companionCueFromMeta(activeMetaForPrompt),
     craft: nsfwMode ? (storyMemory.player.craft ?? DEFAULT_MATURE_CRAFT) : undefined,
     mechanics: {
@@ -612,13 +610,17 @@ async function callDungeonMasterAI(
       playerDying: player.is_dying,
     },
     extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${((): string => {
+      const heroOpening = activeMetaForPrompt?.hero
+        ? "The hero card under STORY MEMORY is the only description of this hero. Let the kit and the fear change the first sentence. Do not recite the card.\n"
+        : ""
       const openingScenario = starterScenarioById(sanitizeStarterScenarioId(storyMemory.starterScenarioId))
       const openingWorld = openingScenario ? undefined : parseCustomWorld(storyMemory.customWorld)
-      return openingScenario
+      const openingBody = openingScenario
         ? openingScenario.openingGuidance
         : openingWorld
           ? customWorldOpeningGuidance(openingWorld)
           : OPENING_DM_WORD_CAP
+      return heroOpening + openingBody
     })()}` : ""}`,
   })
   const isTrustedDiceResult = action.startsWith("[DICE ROLL RESULT]")
@@ -1545,12 +1547,16 @@ export async function prepareGameStoryOpening(
   const openingMeta = characterMetaFromConditions(
     Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
   )
-  const seedMemory = createEmptyStoryMemory(
-    memorySeedFromMeta(openingMeta, {
-      pronouns: openingMeta?.pronouns ?? "she/her",
-      loveInterest: openingMeta?.loveInterest ?? "anyone",
-    }),
-  )
+  const openingHeroFields = heroMemoryFields(firstPlayer.character_name ?? "Hero", openingMeta)
+  const openingSeed = memorySeedFromMeta(openingMeta, {
+    pronouns: openingMeta?.pronouns ?? "she/her",
+    loveInterest: openingMeta?.loveInterest ?? "anyone",
+  })
+  const seedMemory = createEmptyStoryMemory({
+    ...openingSeed,
+    ...(openingHeroFields.lookVibe ? { lookVibe: openingHeroFields.lookVibe } : {}),
+    ...(openingHeroFields.pacingNote ? { pacingNote: openingHeroFields.pacingNote } : {}),
+  })
   const [existingMemoryRow] = await db
     .select({ story_memory: gameSessions.story_memory })
     .from(gameSessions)
@@ -1725,11 +1731,19 @@ async function persistStoryMemoryAfterTurn(
       pronouns: meta?.pronouns ?? "she/her",
       loveInterest: meta?.loveInterest ?? "story-first",
     })
-    const fallback = createEmptyStoryMemory(seed)
+    const heroFields = heroMemoryFields(actor?.character_name ?? "Hero", meta)
+    const fallback = createEmptyStoryMemory({
+      ...seed,
+      ...(heroFields.lookVibe ? { lookVibe: heroFields.lookVibe } : {}),
+      ...(heroFields.pacingNote ? { pacingNote: heroFields.pacingNote } : {}),
+    })
     let base = storyMemoryFromDb(session.story_memory, fallback)
     const seen = base.lastTurn?.capturedAt ?? null
-    if (!base.lookVibe && meta) {
-      base = { ...base, lookVibe: formatAppearanceSummary(meta).slice(0, 320) }
+    if (!base.lookVibe && heroFields.lookVibe) {
+      base = { ...base, lookVibe: heroFields.lookVibe }
+    }
+    if (!base.pacingNote && heroFields.pacingNote) {
+      base = { ...base, pacingNote: heroFields.pacingNote }
     }
     const memoryResult = await updateStoryMemoryFromTurn({
       memory: base,

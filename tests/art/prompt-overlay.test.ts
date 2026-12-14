@@ -27,6 +27,12 @@ describe("art prompt overlay", () => {
     })
   }
 
+  it("scene-header keeps appearance text in portrait alt only", () => {
+    const src = read("components/game/scene-header-art.tsx")
+    expect(src).toContain("portraitAltDetail")
+    expect(src).not.toMatch(/lookLine.*line-clamp|>\s*\{hero\.(lookLine|portraitAltDetail)/)
+  })
+
   it("scene-image does not keep imagePrompt state", () => {
     const src = read("components/scene-image.tsx")
     expect(src).not.toContain("setImagePrompt")

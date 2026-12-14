@@ -1,6 +1,7 @@
 import type { StoryBackgroundId, StoryHeart } from "@/lib/game/story-picks"
 import type { CharacterAppearance } from "@/lib/game/appearance"
 import { formatAppearanceSummary, parseAppearance } from "@/lib/game/appearance"
+import { parseHeroSelection, type HeroSelection } from "@/lib/content/hero"
 
 export const CHARACTER_META_PREFIX = "__char_meta:"
 
@@ -24,6 +25,7 @@ export interface CharacterMeta {
   storyBackground?: StoryBackgroundId
   storyHeart?: StoryHeart
   appearance?: CharacterAppearance
+  hero?: HeroSelection
 }
 
 export type { CharacterAppearance } from "@/lib/game/appearance"
@@ -82,6 +84,8 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
       storyHeart: parsed.storyHeart,
     }
     if (appearance) meta.appearance = appearance
+    const hero = parseHeroSelection(parsed.hero)
+    if (hero) meta.hero = hero
     return meta
   } catch {
     return null
@@ -141,10 +145,7 @@ export function formatCharacterIdentityForPrompt(
   archetypeLine?: string,
 ): string {
   const parts = [name]
-  if (meta) {
-    parts.push(`(${meta.pronouns}, ${genderDisplayLabel(meta.gender)})`)
-    parts.push(formatAppearanceForPrompt(meta))
-  }
+  if (meta) parts.push(`(${meta.pronouns}, ${genderDisplayLabel(meta.gender)})`)
   if (archetypeLine) parts.push(archetypeLine)
-  return parts.join(", ")
+  return parts.join(" ")
 }

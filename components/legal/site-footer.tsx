@@ -55,22 +55,29 @@ function Columns() {
   )
 }
 
-export function SiteFooter() {
-
+export function SiteFooter({ mobileExpanded = false }: { mobileExpanded?: boolean }) {
   return (
     <footer className="mt-16 border-t border-border px-4 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <details className="md:hidden">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
-          Explore, help, and legal
-        </summary>
-        <div className="mt-4 space-y-6">
+      {mobileExpanded ? (
+        <div className="md:hidden space-y-6">
           <Columns />
+          <CookiePreferencesButton />
         </div>
-      </details>
+      ) : (
+        <details className="md:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+            Explore, help, and legal
+          </summary>
+          <div className="mt-4 space-y-6">
+            <Columns />
+            <CookiePreferencesButton />
+          </div>
+        </details>
+      )}
       <nav className="mx-auto hidden max-w-5xl gap-8 md:grid md:grid-cols-3" aria-label="Footer">
         <Columns />
       </nav>
-      <div className="mx-auto mt-6 flex max-w-5xl justify-start">
+      <div className="mx-auto mt-6 hidden max-w-5xl justify-start md:flex">
         <CookiePreferencesButton />
       </div>
     </footer>

@@ -408,6 +408,21 @@ describe("launch copy", () => {
     }
   })
 
+  it("keeps release 2 and 3 hero and place surfaces free of banned public substrings", () => {
+    const files = [
+      "lib/content/hero.ts",
+      "lib/content/places.ts",
+      "lib/game/prompt-hero-card.ts",
+      "components/character/hero-steps.tsx",
+      "components/marketing/lore-article.tsx",
+      "components/game/approach-pills.tsx",
+    ]
+    const banned = /mature|adult|nsfw|erotica|18\+|21\+/
+    for (const rel of files) {
+      expect(read(rel), rel).not.toMatch(banned)
+    }
+  })
+
   it("keeps unrendered portrait age anchors", () => {
     const meta = { gender: "woman" } as CharacterMeta
     expect(formatGenderForPortrait({ ...meta, gender: "woman" })).toContain("clearly 21+")
