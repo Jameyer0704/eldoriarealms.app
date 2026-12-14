@@ -37,9 +37,14 @@ export default async function PlaySlugPage({ params }: { params: Promise<{ slug:
       heading={page.heading}
       lede={page.lede}
       points={page.points}
+      sections={page.sections}
+      heroImage={page.heroImage}
+      relatedSlugs={page.relatedSlugs}
       faqs={page.faqs}
       scenarioId={page.scenarioId}
       signedIn={signedIn}
+      primaryCtaLabel={page.primaryCtaLabel}
+      footerTagline={page.sections?.length ? "A ValidatedHire product" : undefined}
       jsonLd={[
         breadcrumbListJsonLd({
           origin,

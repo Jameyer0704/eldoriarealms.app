@@ -36,17 +36,12 @@ describe("guides directory", () => {
     const filters = guideDirectoryFilters()
     expect(filters[0]).toEqual({ id: "all", label: "All Guides" })
     expect(filters.slice(1).map((filter) => filter.id)).toEqual(PLAY_LANDINGS.map((page) => page.slug))
-    expect(filters.slice(1).map((filter) => filter.label)).toEqual([
-      "Fantasy Romance",
-      "Solo Tabletop",
-      "Gothic Romance",
-      "Cozy Fantasy",
-      "Dark Fantasy",
-      "Co-op RPG Online",
-    ])
+    expect(filters.slice(1).map((filter) => filter.label)).toEqual(
+      PLAY_LANDINGS.map((page) => guideThemeLabel(page.title)),
+    )
     const cards = guideDirectoryCards()
-    expect(filterGuideDirectory(cards, "all")).toHaveLength(6)
-    expect(filterGuideDirectory(cards, "nope")).toHaveLength(6)
+    expect(filterGuideDirectory(cards, "all")).toHaveLength(PLAY_LANDINGS.length)
+    expect(filterGuideDirectory(cards, "nope")).toHaveLength(PLAY_LANDINGS.length)
     expect(filterGuideDirectory(cards, "cozy-fantasy").map((card) => card.slug)).toEqual(["cozy-fantasy"])
   })
 
@@ -62,7 +57,7 @@ describe("guides directory", () => {
     expect(collection.url).toBe(`${origin}/guides`)
     const list = guidesItemListJsonLd({ origin, cards })
     expect(list["@type"]).toBe("ItemList")
-    expect(list.itemListElement).toHaveLength(6)
+    expect(list.itemListElement).toHaveLength(PLAY_LANDINGS.length)
     expect(list.itemListElement[0]).toMatchObject({
       position: 1,
       name: cards[0]?.title,

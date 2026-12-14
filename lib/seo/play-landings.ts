@@ -1,6 +1,13 @@
+import { ORGANIC_PLAY_LANDINGS } from "@/lib/seo/organic-play-landings"
+
 export interface PlayFaq {
   question: string
   answer: string
+}
+
+export interface PlayBodySection {
+  heading?: string
+  paragraphs: readonly string[]
 }
 
 export interface PlayLandingPage {
@@ -14,9 +21,13 @@ export interface PlayLandingPage {
   scenarioId: string
   playLabel: string
   faqs: readonly PlayFaq[]
+  sections?: readonly PlayBodySection[]
+  heroImage?: { src: string; alt: string }
+  relatedSlugs?: readonly string[]
+  primaryCtaLabel?: string
 }
 
-export const PLAY_LANDINGS: readonly PlayLandingPage[] = [
+const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
   {
     slug: "fantasy-romance",
     path: "/play/fantasy-romance",
@@ -203,6 +214,11 @@ export const PLAY_LANDINGS: readonly PlayLandingPage[] = [
     ],
   },
 ] as const
+
+export const PLAY_LANDINGS: readonly PlayLandingPage[] = [
+  ...LEGACY_PLAY_LANDINGS,
+  ...ORGANIC_PLAY_LANDINGS,
+]
 
 export function playLandingBySlug(slug: string): PlayLandingPage | undefined {
   return PLAY_LANDINGS.find((page) => page.slug === slug)

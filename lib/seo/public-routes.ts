@@ -27,6 +27,14 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/play/cozy-fantasy",
   "/play/dark-fantasy",
   "/play/coop-rpg",
+  "/play/ai-fantasy-rpg",
+  "/play/ai-romance-adventure-game",
+  "/play/text-adventure-game-online",
+  "/play/choose-your-own-adventure-romance",
+  "/play/ai-dungeon-alternative",
+  "/play/dnd-solo-campaign-ai",
+  "/play/fantasy-story-game-for-women",
+  "/play/cozy-fantasy-rpg-browser",
 ] as const
 
 export const ROBOTS_DISALLOW = [

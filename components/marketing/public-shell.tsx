@@ -12,6 +12,7 @@ export function PublicShell({
   primaryLabel,
   hidePageHeader,
   footerMobileExpanded,
+  footerTagline,
 }: {
   title: string
   kicker: string
@@ -20,6 +21,8 @@ export function PublicShell({
   primaryLabel?: string
   hidePageHeader?: boolean
   footerMobileExpanded?: boolean
+  /** Shown above the site footer (e.g. product credit). */
+  footerTagline?: string
 }) {
   return (
     <PageFrame width="prose">
@@ -34,6 +37,11 @@ export function PublicShell({
         {children}
         {primaryHref && primaryLabel ? (
           <PrimaryAction href={primaryHref}>{primaryLabel}</PrimaryAction>
+        ) : null}
+        {footerTagline ? (
+          <p className="text-sm text-muted-foreground break-words pt-2 border-t border-border/60">
+            {footerTagline}
+          </p>
         ) : null}
         <SiteFooter mobileExpanded={footerMobileExpanded} />
       </div>

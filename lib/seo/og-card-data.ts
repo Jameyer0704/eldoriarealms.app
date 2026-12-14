@@ -37,6 +37,14 @@ const PLAY_BADGE: Record<string, string> = {
   "cozy-fantasy": "Cozy fantasy",
   "dark-fantasy": "Dark fantasy",
   "coop-rpg": "Co-op RPG",
+  "ai-fantasy-rpg": "AI fantasy RPG",
+  "ai-romance-adventure-game": "Romance adventure",
+  "text-adventure-game-online": "Text adventure",
+  "choose-your-own-adventure-romance": "CYOA romance",
+  "ai-dungeon-alternative": "Browser RPG",
+  "dnd-solo-campaign-ai": "Solo campaign",
+  "fantasy-story-game-for-women": "Fantasy story",
+  "cozy-fantasy-rpg-browser": "Cozy fantasy",
 }
 
 function clampLine(text: string, max: number): string {

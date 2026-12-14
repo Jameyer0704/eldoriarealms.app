@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
 import { PLAY_LANDINGS, playLandingBySlug } from "@/lib/seo/play-landings"
+import { ORGANIC_PLAY_SLUGS } from "@/lib/seo/organic-play-landings"
 import { PUBLIC_SITEMAP_PATHS, allPublicSitemapPaths } from "@/lib/seo/public-routes"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { serializeJsonLd } from "@/lib/seo/json-ld"
 
-const SLUGS = [
+const LEGACY_SLUGS = [
   "fantasy-romance",
   "solo-rpg",
   "gothic-romance",
@@ -15,15 +16,17 @@ const SLUGS = [
   "coop-rpg",
 ] as const
 
+const ALL_PLAY_SLUGS = [...LEGACY_SLUGS, ...ORGANIC_PLAY_SLUGS] as const
+
 describe("play landings", () => {
-  it("registers six unique PG-13 pages on real scenarios", () => {
-    expect(PLAY_LANDINGS.map((page) => page.slug)).toEqual([...SLUGS])
+  it("registers fourteen unique PG-13 pages on real scenarios", () => {
+    expect(PLAY_LANDINGS.map((page) => page.slug)).toEqual([...ALL_PLAY_SLUGS])
     const paths = PLAY_LANDINGS.map((page) => page.path)
-    expect(new Set(paths).size).toBe(6)
+    expect(new Set(paths).size).toBe(14)
     for (const page of PLAY_LANDINGS) {
       expect(page.path).toBe(`/play/${page.slug}`)
       expect(starterScenarioById(page.scenarioId)?.id).toBe(page.scenarioId)
-      expect(page.faqs.length).toBe(3)
+      expect(page.faqs.length).toBeGreaterThanOrEqual(3)
       expect(page.points.length).toBeGreaterThanOrEqual(3)
       const blob = JSON.stringify(page)
       expect(blob).not.toMatch(/mature|nsfw|21\+/i)
@@ -32,7 +35,7 @@ describe("play landings", () => {
     }
     expect(playLandingBySlug("missing")).toBeUndefined()
     expect(allPublicSitemapPaths().filter((p) => p.startsWith("/play/")).sort()).toEqual(
-      [...SLUGS].map((slug) => `/play/${slug}`).sort(),
+      [...ALL_PLAY_SLUGS].map((slug) => `/play/${slug}`).sort(),
     )
   })
 
@@ -66,7 +69,7 @@ describe("play landings", () => {
     expect(shell).toMatch(/PageFrame/)
     expect(shell).toMatch(/PrimaryAction/)
     expect(landing).toMatch(/signupRedirect/)
-    expect(landing).toMatch(/Play this tale/)
+    expect(landing).toMatch(/Play this tale|Start your story free/)
     const sample = PLAY_LANDINGS.find((item) => item.slug === "gothic-romance")
     expect(sample?.playLabel).toBe("Play The Sunken Court")
     expect(serializeJsonLd({ a: "<" })).toContain("\\u003c")
