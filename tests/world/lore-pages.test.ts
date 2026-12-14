@@ -30,9 +30,11 @@ describe("lore pages", () => {
     expect(regionIdForLocation("The Ashbound Marches")).toBe("ashbound_marches")
     expect(regionIdForLocation("Rivervale")).toBe("rivervale")
     expect(regionIdForLocation("somewhere new")).toBeUndefined()
-    const focused = formatWorldBibleForPrompt(regionIdForLocation("Frosthold"))
-    expect(focused).toMatch(/Current region focus/)
-    expect(focused).not.toMatch(/Silkwood/)
+    const focused = formatWorldBibleForPrompt("Frosthold")
+    expect(focused).toContain("The Iron Gate")
+    expect(focused).not.toMatch(/Silkwood|Factions:/)
+    const unknown = formatWorldBibleForPrompt("somewhere new")
+    expect(unknown).toContain("The Lantern Bridge")
   })
 
   it("links a region to its deep chronicle and leaves Silkwood thin", () => {

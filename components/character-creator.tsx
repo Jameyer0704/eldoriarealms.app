@@ -46,6 +46,8 @@ import { SpellPickCard } from "@/components/spell-pick-card"
 import { DndTerm } from "@/components/dnd-term"
 import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
 import { AppearanceStudio } from "@/components/character/appearance-studio"
+import { HeroSteps } from "@/components/character/hero-steps"
+import { presetIdForArchetype, selectionForPreset } from "@/lib/content/hero"
 import { QuickArchetypePicker } from "@/components/character/quick-archetype-picker"
 import {
   heroArchetypeById,
@@ -653,6 +655,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
               loveInterest,
               storyBackground,
               storyHeart,
+              hero: selectionForPreset(presetIdForArchetype(appliedHeroId ?? "enchantress")),
               ...(appliedLook && selectedRace === appliedLook.race
                 ? { appearance: appliedLook.appearance }
                 : {}),
@@ -666,6 +669,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
               archetypeTitle: "Custom hero",
               storyBackground,
               storyHeart,
+              hero: selectionForPreset(presetIdForArchetype(appliedHeroId ?? "enchantress")),
             },
         ...stats,
       })
@@ -705,130 +709,15 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
   // Guided creation (default): archetype → name / look → play
   // -------------------------------------------------------------------------
   if (mode === "guided") {
-    if (guidedStep === "studio" && selectedArchetype && studioMeta) {
-      return (
-        <AppearanceStudio
-          meta={studioMeta}
-          onChange={setStudioMeta}
-          intent="create"
-          submitting={isCreating}
-          heroName={characterName}
-          onHeroNameChange={setCharacterName}
-          onBack={() => {
-            setGuidedStep("archetype")
-            setStudioMeta(null)
-          }}
-          onSubmit={(meta) => {
-            if (!characterName.trim()) return
-            void submitArchetype(selectedArchetype, characterName, {
-              ...meta,
-              portraitUrl: portraitUrl ?? meta.portraitUrl,
-              storyBackground: meta.storyBackground ?? storyBackground,
-              storyHeart: meta.storyHeart ?? storyHeart,
-            })
-          }}
-          portraitSlot={
-            <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
-          }
-        />
-      )
-    }
-
     return (
-      <TooltipProvider delayDuration={200}>
-        <div className="h-[var(--app-height,100dvh)] overflow-hidden bg-gradient-to-b from-background to-muted/20">
-          <div className="h-full overflow-y-auto py-5 sm:py-8">
-          <div className="px-4 mx-auto max-w-lg w-full pb-8 space-y-5">
-            <header className="text-center mb-1 safe-area-top px-1">
-              <Sparkles className="w-7 h-7 text-primary mx-auto mb-2" />
-              <h1 className="text-2xl font-display font-semibold text-primary tracking-wide">
-                Choose your story
-              </h1>
-              <p className="text-[15px] text-muted-foreground mt-2 font-sans italic leading-relaxed">
-                No rulebooks—pick the archetype that feels like you.
-              </p>
-            </header>
-
-            <QuickArchetypePicker
-              selectedId={appliedHeroId}
-              disabled={isCreating}
-              onSelect={applyHeroArchetype}
-            />
-
-            <div className="grid gap-3">
-              {STORY_ARCHETYPES.map((archetype) => (
-                <div
-                  key={archetype.id}
-                  className="touch-target motion-card-flip p-4 rounded-2xl border border-primary/25 bg-card/40 flex gap-3 items-start"
-                >
-                  <div className="shrink-0 h-14 w-14 rounded-xl overflow-hidden border border-primary/25 relative">
-                    <CachedArtImage
-                      assetKey={`archetype.${archetype.id}`}
-                      alt={archetype.title}
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="font-display text-base text-primary block">{archetype.title}</span>
-                    <span className="text-[15px] text-muted-foreground font-sans italic">{archetype.tagline}</span>
-                    <div className="flex gap-2 mt-3">
-                      <Button
-                        type="button"
-                        className="min-h-11 flex-1 font-display"
-                        disabled={isCreating}
-                        onClick={() => {
-                          const meta = metaFromArchetype(archetype)
-                          void submitArchetype(archetype, archetype.preset.label, meta)
-                        }}
-                      >
-                        Play
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 flex-1"
-                        disabled={isCreating}
-                        onClick={() => {
-                          setSelectedArchetype(archetype)
-                          setStoryBackground(ARCHETYPE_DEFAULT_BACKGROUND[archetype.id] ?? "everyfolk")
-                          setStoryHeart("balanced")
-                          const meta = metaFromArchetype(archetype)
-                          setStudioMeta(meta)
-                          setCharacterName(archetype.preset.label)
-                          setGender(meta.gender)
-                          setPronouns(meta.pronouns as (typeof PRONOUN_OPTIONS)[number])
-                          setHair(meta.hair as (typeof HAIR_OPTIONS)[number])
-                          setEyes(meta.eyes as (typeof EYE_OPTIONS)[number])
-                          setSkinTone((meta.skinTone ?? "Warm beige") as (typeof SKIN_OPTIONS)[number])
-                          setPalette((meta.palette ?? "Rose gold") as (typeof PALETTE_OPTIONS)[number])
-                          setStyle(meta.style as (typeof STYLE_OPTIONS)[number])
-                          setLoveInterest(meta.loveInterest ?? "anyone")
-                          setGuidedStep("studio")
-                        }}
-                      >
-                        Customize
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <details className="pt-2">
-                <summary className="text-sm text-muted-foreground cursor-pointer text-center list-none">
-                  Advanced: choose class, stats, and spells yourself
-                </summary>
-                <div className="pt-3 text-center">
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setMode("manual")}>
-                    Open advanced builder
-                  </Button>
-                </div>
-              </details>
-            </div>
-          </div>
-          </div>
-        </div>
-      </TooltipProvider>
+      <HeroSteps
+        archetypes={STORY_ARCHETYPES}
+        submitting={isCreating}
+        onAdvanced={() => setMode("manual")}
+        onBegin={(archetype, heroName, meta) => {
+          void submitArchetype(archetype, heroName, meta)
+        }}
+      />
     )
   }
 

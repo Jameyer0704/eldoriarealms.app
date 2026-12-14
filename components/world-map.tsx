@@ -6,9 +6,11 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { WORLD_LOCATIONS } from "@/lib/types"
+import { PLACES } from "@/lib/content/places"
 import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 import { MapPin, X, Castle, Trees, Skull, Crown, Navigation } from "lucide-react"
 import Image from "next/image"
+import { cn } from "@/lib/utils"
 import type { DiscoveredLocation } from "@/lib/game/world-map-log"
 
 interface WorldMapProps {
@@ -145,12 +147,12 @@ export function WorldMap({
       </CardHeader>
       <div className="px-3 pt-0 pb-2 border-b border-stone-800">
         <p className="text-[10px] uppercase tracking-wide text-stone-500 mb-1.5">Regions of Eldoria</p>
-        <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1">
+        <div className="flex flex-wrap gap-1.5 pb-1">
           {ELDORIA_REGIONS.map((region) => (
             <button
               key={region.id}
               type="button"
-              className="shrink-0 rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-11"
+              className="rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-11"
               onClick={() => onLocationSelect?.(region.name)}
               title={region.mood}
             >
@@ -209,6 +211,30 @@ export function WorldMap({
         ) : (
           <ScrollArea className="flex-1">
             <div className="space-y-2 pr-2">
+              <p className="text-[10px] uppercase tracking-wide text-stone-500 px-1 pt-1">Places</p>
+              {PLACES.map((place) => {
+                const isCurrent = currentLocation?.toLowerCase() === place.name.toLowerCase()
+                return (
+                  <button
+                    key={place.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedLocation(null)
+                      onLocationSelect?.(place.name)
+                    }}
+                    className={cn(
+                      "w-full min-h-11 rounded-lg border text-left px-3 py-2 transition-all",
+                      isCurrent
+                        ? "border-emerald-500/60 bg-emerald-500/10"
+                        : "border-stone-700 bg-stone-800/50 hover:border-stone-600",
+                    )}
+                  >
+                    <span className="font-medium text-stone-200 text-base block">{place.name}</span>
+                    <span className="text-xs text-stone-400">{place.mood}</span>
+                  </button>
+                )
+              })}
+              <p className="text-[10px] uppercase tracking-wide text-stone-500 px-1 pt-3">Landmarks</p>
               {WORLD_LOCATIONS.map((location) => {
                 const isCurrent = currentLocation?.toLowerCase().replace(/\s+/g, "_") === location.id
                 return (

@@ -19,8 +19,8 @@ describe("quick archetype picker markup", () => {
     expect(picker).not.toMatch(/mature|nsfw|21\+|18\+|adult/i)
 
     const creator = read("components/character-creator.tsx")
-    expect(creator.match(/onSelect=\{applyHeroArchetype\}/g)?.length).toBe(2)
-    expect(creator).toMatch(/submitArchetype\(archetype, archetype\.preset\.label, meta\)/)
+    expect(creator.match(/onSelect=\{applyHeroArchetype\}/g)?.length).toBe(1)
+    expect(creator).toMatch(/<HeroSteps/)
 
     const applyStart = creator.indexOf("const applyHeroArchetype")
     const submitStart = creator.indexOf("const handleSubmit")

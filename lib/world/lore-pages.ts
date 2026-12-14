@@ -1,3 +1,4 @@
+import { placesInRegion } from "@/lib/content/places"
 import { worldRealmByRegionId } from "@/lib/seo/world-realms"
 import {
   ELDORIA_CENTRAL_MYSTERY,
@@ -21,6 +22,7 @@ export interface LorePage {
   summary: string
   body: string[]
   related: LoreRelatedLink[]
+  places?: { name: string; mood: string }[]
 }
 
 const PLAY_LINKS: LoreRelatedLink[] = [
@@ -64,6 +66,7 @@ function buildRegionPage(region: (typeof ELDORIA_REGIONS)[number]): LorePage {
     summary: region.mood,
     body: [`${region.name} is one of Eldoria's realms. ${region.mood}`],
     related: withPlayLinks(related),
+    places: placesInRegion(region.id).map((place) => ({ name: place.name, mood: place.mood })),
   }
 }
 

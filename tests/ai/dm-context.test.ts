@@ -45,8 +45,13 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toMatch(/Kael Thornmantle/)
   })
 
-  it("tells the DM the hero's look without dumping JSON", () => {
-    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "women" })
+  it("puts the hero card in memory once and does not repeat the look", () => {
+    const memory = createEmptyStoryMemory({
+      pronouns: "she/her",
+      loveInterest: "women",
+      lookVibe: "Maris (she/her). Tall high elf. Voice: lilting. Kit: rapier and lute.",
+      pacingNote: "Slow-burn tension",
+    })
     const prompt = buildDmSystemPrompt({
       mature: false,
       loveInterest: "women",
@@ -55,9 +60,7 @@ describe("buildDmSystemPrompt", () => {
       partyInfo: "- Hero",
       sessionName: "Test",
       location: "Rivervale",
-      identityLine: "Lyra",
-      appearanceSummary:
-        "A tall fae woman with golden hair, amber eyes, and fae wings, in a travel cloak.",
+      identityLine: "Maris (she/her, woman)",
       companionCue: "Kael Thornmantle, smuggler, vibe guarded",
       mechanics: {
         skillBlock: "  Stealth: +2",
@@ -68,8 +71,12 @@ describe("buildDmSystemPrompt", () => {
         playerDying: false,
       },
     })
-    expect(prompt).toContain("HOW THE HERO LOOKS")
-    expect(prompt).toContain("golden hair")
+    expect(prompt).not.toContain("HOW THE HERO LOOKS")
+    expect(prompt).not.toContain("Story look:")
+    expect(prompt).not.toContain("dressed in")
+    const hits = prompt.split("Kit: rapier and lute").length - 1
+    expect(hits).toBe(1)
+    expect(prompt).toContain("Slow-burn tension")
     expect(prompt).toContain("Kael Thornmantle")
     expect(prompt).not.toContain('"lineage"')
   })
@@ -97,8 +104,7 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toContain("## ELDORIA (focused)")
     expect(prompt).not.toContain("## ELDORIA (setting bible)")
     const bibleBlock = prompt.split("## STORY MEMORY")[0] ?? ""
-    expect(bibleBlock).toMatch(/Current region focus/)
-    expect(bibleBlock).toMatch(/Frosthold/)
+    expect(bibleBlock).toContain("The Iron Gate")
     expect(bibleBlock).not.toMatch(/Silkwood/)
   })
 

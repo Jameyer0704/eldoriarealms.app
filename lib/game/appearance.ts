@@ -75,10 +75,10 @@ export const LINEAGES: LineageId[] = [
   "shadowborn",
   "celestial",
 ]
-const PRESENTATIONS: PresentationId[] = ["feminine", "masculine", "androgynous"]
-const BUILDS: BuildId[] = ["willowy", "soft", "athletic", "statuesque", "compact"]
-const HEIGHTS: HeightPresence[] = ["petite", "average", "tall", "commanding"]
-const EYE_SHAPES: EyeShapeId[] = ["almond", "round", "upturned", "glowing"]
+export const PRESENTATIONS: PresentationId[] = ["feminine", "masculine", "androgynous"]
+export const BUILDS: BuildId[] = ["willowy", "soft", "athletic", "statuesque", "compact"]
+export const HEIGHTS: HeightPresence[] = ["petite", "average", "tall", "commanding"]
+export const EYE_SHAPES: EyeShapeId[] = ["almond", "round", "upturned", "glowing"]
 export const HAIR_LENGTHS: HairLengthId[] = ["cropped", "shoulder", "long", "waist"]
 export const HAIR_STYLES: HairStyleId[] = ["loose-waves", "braided-crown", "slicked", "wild-curls", "half-up"]
 export const FEATURES: DistinguishingFeatureId[] = [
@@ -120,6 +120,44 @@ export const LINEAGE_RACE: Record<LineageId, CharacterRace> = {
   tiefling: "Tiefling",
   shadowborn: "Human",
   celestial: "Aasimar",
+}
+
+export const PRESENTATION_LABELS: Record<PresentationId, string> = {
+  feminine: "Feminine",
+  masculine: "Masculine",
+  androgynous: "Androgynous",
+}
+export const BUILD_LABELS: Record<BuildId, string> = {
+  willowy: "Willowy",
+  soft: "Soft",
+  athletic: "Athletic",
+  statuesque: "Statuesque",
+  compact: "Compact",
+}
+export const HEIGHT_LABELS: Record<HeightPresence, string> = {
+  petite: "Petite",
+  average: "Average",
+  tall: "Tall",
+  commanding: "Commanding",
+}
+export const EYE_SHAPE_LABELS: Record<EyeShapeId, string> = {
+  almond: "Almond",
+  round: "Round",
+  upturned: "Upturned",
+  glowing: "Glowing",
+}
+export const HAIR_LENGTH_LABELS: Record<HairLengthId, string> = {
+  cropped: "Cropped",
+  shoulder: "Shoulder",
+  long: "Long",
+  waist: "Waist-length",
+}
+export const HAIR_STYLE_LABELS: Record<HairStyleId, string> = {
+  "loose-waves": "Loose waves",
+  "braided-crown": "Braided crown",
+  slicked: "Slicked",
+  "wild-curls": "Wild curls",
+  "half-up": "Half up",
 }
 
 export const LINEAGE_LABELS: Record<LineageId, string> = {
@@ -478,6 +516,42 @@ export function memorySeedFromMeta(
     loveInterest: meta.loveInterest ?? fallback.loveInterest,
     lookVibe: formatAppearanceSummary(meta).slice(0, 320),
     companion: meta.appearance?.companion,
+  }
+}
+
+function clamp01(n: number): number {
+  if (!Number.isFinite(n) || n < 0) return 0
+  if (n >= 1) return 0.999999
+  return n
+}
+
+function pickRandom<T>(rows: readonly T[], random: () => number): T {
+  const index = Math.min(rows.length - 1, Math.floor(clamp01(random()) * rows.length))
+  return rows[index]!
+}
+
+export function randomAppearance(random: () => number = Math.random): CharacterAppearance {
+  const lineage = pickRandom(LINEAGES, random)
+  const featurePool = FEATURES.filter((feature) => {
+    if (feature === "fae-wings") return lineage === "fae"
+    if (feature === "horns") return lineage === "tiefling"
+    if (feature === "pointed-ears") return lineage === "high-elf" || lineage === "fae" || lineage === "half-vampire"
+    return true
+  })
+  const first = pickRandom(featurePool, random)
+  const rest = featurePool.filter((feature) => feature !== first)
+  const features = rest.length > 0 && random() >= 0.5 ? [first, pickRandom(rest, random)] : [first]
+  return {
+    lineage,
+    presentation: pickRandom(PRESENTATIONS, random),
+    build: pickRandom(BUILDS, random),
+    height: pickRandom(HEIGHTS, random),
+    eyeShape: pickRandom(EYE_SHAPES, random),
+    hairLength: pickRandom(HAIR_LENGTHS, random),
+    hairStyle: pickRandom(HAIR_STYLES, random),
+    features,
+    attire: pickRandom(ATTIRES, random),
+    vibe: pickRandom(VIBES, random),
   }
 }
 

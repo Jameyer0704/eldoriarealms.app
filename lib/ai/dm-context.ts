@@ -1,6 +1,6 @@
 import { buildContentGuidelines, DEFAULT_MATURE_CRAFT, type MatureCraft } from "@/lib/ai/content-mode"
 import { buildNarrationStyleGuide } from "@/lib/ai/narration-style"
-import { formatWorldBibleForPrompt, regionIdForLocation } from "@/lib/world/eldoria-bible"
+import { formatWorldBibleForPrompt } from "@/lib/world/eldoria-bible"
 import { compactMemoryForPrompt, milestoneCueLines, type StoryMemory } from "@/lib/game/story-memory"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
 import { unconsumedRelationshipCues } from "@/lib/game/relationship-arcs"
@@ -55,7 +55,6 @@ export function buildDmSystemPrompt(input: DmContextInput): string {
     identityLine,
     mechanics,
     extraGuidance,
-    appearanceSummary,
     companionCue,
     memoryBudget,
     craft,
@@ -74,13 +73,6 @@ export function buildDmSystemPrompt(input: DmContextInput): string {
       : mode === "hard"
         ? "Difficulty: hard. Hits land harder. If the hero falls, they wake with 1 HP and the victory is lost. Do not end the campaign."
         : "Difficulty: standard. The first fall is a second wind. Do not end the campaign."
-  const lookBlock =
-    appearanceSummary?.trim() ?
-      `## HOW THE HERO LOOKS
-${appearanceSummary.trim()}
-When someone sees the hero, or the scene is intimate, mention one concrete detail from that line (hair, eyes, ears, horns, wings, markings, or clothing). Do not repeat the full description every turn.
-`
-    : ""
   const companionBlock = companionCue?.trim() ? `Primary companion: ${companionCue.trim()}\n` : ""
   const styleCraft = mature ? (craft ?? memory.player.craft ?? DEFAULT_MATURE_CRAFT) : DEFAULT_MATURE_CRAFT
   const pacingBlock = pacingPromptBlock(parsePacingNote(memory.pacingNote))
@@ -95,7 +87,7 @@ When someone sees the hero, or the scene is intimate, mention one concrete detai
 ${buildContentGuidelines(mature)}
 ${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}
 ${lengthBlock}
-${formatWorldBibleForPrompt(regionIdForLocation(location))}
+${formatWorldBibleForPrompt(location)}
 
 ${compactMemoryForPrompt(memory, memoryBudget)}
 ${pinnedBlock ? `${pinnedBlock}\n` : ""}
@@ -106,7 +98,7 @@ ${milestoneBlock ? `${milestoneBlock}\n` : ""}${arcBlock}## CURRENT GAME STATE
 Session: ${sessionName} | Location: ${location}
 ${difficultyLine}
 Active hero: ${identityLine}
-${lookBlock}${companionBlock}
+${companionBlock}
 
 ## THE PARTY
 ${partyInfo}

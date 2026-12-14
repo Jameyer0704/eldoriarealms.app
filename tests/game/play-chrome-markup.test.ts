@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest"
+import fs from "node:fs"
+
+function read(rel: string): string {
+  return fs.readFileSync(rel, "utf8")
+}
+
+describe("play chrome at phone width", () => {
+  it("stacks the tale name under the controls", () => {
+    const header = read("components/game/game-header.tsx")
+    expect(header).toMatch(/flex flex-col/)
+    expect(header).toMatch(/aria-label="Hit points"/)
+    expect(header).not.toMatch(/<h1[^>]*truncate/)
+    expect(header).not.toMatch(/whitespace-nowrap/)
+    const h1 = header.slice(header.indexOf("<h1"), header.indexOf("</h1>"))
+    expect(h1).toMatch(/break-words/)
+    expect(h1).not.toMatch(/truncate/)
+    const beforeH1 = header.slice(0, header.indexOf("<h1"))
+    expect(beforeH1).toMatch(/aria-label="Hit points"/)
+  })
+
+  it("wraps the five approach chips", () => {
+    const pills = read("components/game/approach-pills.tsx")
+    expect(pills).toMatch(/flex flex-wrap/)
+    expect(pills).toMatch(/min-h-11/)
+    expect(pills).toMatch(/text-base/)
+    expect(pills).not.toMatch(/overflow-x-auto/)
+    expect(pills).not.toMatch(/shrink-0/)
+    expect(pills).not.toMatch(/whitespace-nowrap/)
+    for (const label of ["Bold", "Charming", "Cautious", "Tender", "Witty"]) {
+      expect(pills).toContain(label)
+    }
+  })
+})

@@ -18,6 +18,19 @@ export function LoreArticle({
       {page.body.map((para) => (
         <p key={para.slice(0, 40)}>{para}</p>
       ))}
+      {page.places && page.places.length > 0 ? (
+        <section>
+          <h2 className="font-display text-base text-foreground mb-3">Places</h2>
+          <div className="space-y-3">
+            {page.places.map((place) => (
+              <div key={place.name}>
+                <p className="text-base text-foreground">{place.name}</p>
+                <p className="text-sm text-muted-foreground">{place.mood}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <div>
         <h2 className="font-display text-sm text-gilt mb-2">Explore further</h2>
         <ul className="flex flex-col gap-1">

@@ -7,17 +7,23 @@ import { Label } from "@/components/ui/label"
 import {
   ATTIRE_LABELS,
   ATTIRES,
+  BUILD_LABELS,
   COMPANION_ARCHETYPE_LABELS,
   COMPANION_ARCHETYPES,
+  EYE_SHAPE_LABELS,
   EYE_SWATCHES,
   FEATURE_LABELS,
   FEATURES,
+  HAIR_LENGTH_LABELS,
   HAIR_LENGTHS,
+  HAIR_STYLE_LABELS,
   HAIR_STYLES,
   HAIR_SWATCHES,
+  HEIGHT_LABELS,
   LINEAGE_LABELS,
   LINEAGES,
   PALETTE_SWATCHES,
+  PRESENTATION_LABELS,
   SKIN_SWATCHES,
   VIBE_LABELS,
   VIBES,
@@ -79,44 +85,6 @@ const LOVE_INTEREST_OPTIONS: { id: LoveInterestPreference; label: string }[] = [
   { id: "women", label: "Women" },
   { id: "men", label: "Men" },
 ]
-
-const PRESENTATION_LABELS: Record<PresentationId, string> = {
-  feminine: "Feminine",
-  masculine: "Masculine",
-  androgynous: "Androgynous",
-}
-const BUILD_LABELS: Record<BuildId, string> = {
-  willowy: "Willowy",
-  soft: "Soft",
-  athletic: "Athletic",
-  statuesque: "Statuesque",
-  compact: "Compact",
-}
-const HEIGHT_LABELS: Record<HeightPresence, string> = {
-  petite: "Petite",
-  average: "Average",
-  tall: "Tall",
-  commanding: "Commanding",
-}
-const EYE_SHAPE_LABELS: Record<EyeShapeId, string> = {
-  almond: "Almond",
-  round: "Round",
-  upturned: "Upturned",
-  glowing: "Glowing",
-}
-const HAIR_LENGTH_LABELS: Record<HairLengthId, string> = {
-  cropped: "Cropped",
-  shoulder: "Shoulder",
-  long: "Long",
-  waist: "Waist-length",
-}
-const HAIR_STYLE_LABELS: Record<HairStyleId, string> = {
-  "loose-waves": "Loose waves",
-  "braided-crown": "Braided crown",
-  slicked: "Slicked",
-  "wild-curls": "Wild curls",
-  "half-up": "Half up",
-}
 
 const ROMANCEABLE_CAST = ELDORIA_NPC_CAST.filter((n) => n.romanceable)
 
