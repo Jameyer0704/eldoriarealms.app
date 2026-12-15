@@ -26,6 +26,7 @@ import { advanceCourt, courtGuidance, savedPostscript } from "@/lib/game/court-p
 import { readCourtRecord } from "@/lib/game/court-record"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
+import { arrivalAt } from "@/lib/game/arrival"
 import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
 import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
 import type { DiceRoll } from "@/lib/types"
@@ -626,8 +627,10 @@ async function callDungeonMasterAI(
   const isOpeningBeat = action.startsWith("BEGIN THE ADVENTURE")
   const checked = !isOpeningBeat && session?.max_players === 1 ? readTide(storyMemory.tideglass) : undefined
   const harbor = checked && !isTideComplete(checked) ? tideView(checked) : undefined
-  const stage = harbor && player.location === harbor.place && !recentEvents.some(event => event.event_type === "narration")
-    ? `\nCurrent scene already shown to the player: ${harbor.scene} ${harbor.dialogue} Continue from here.`
+  const firstPage = harbor?.step === 0 ? arrivalAt(player.location) : undefined
+  const page = firstPage ?? (harbor && player.location === harbor.place ? harbor : undefined)
+  const stage = page && !recentEvents.some(event => event.event_type === "narration")
+    ? `\nCurrent scene already shown to the player: ${firstPage?.companion ?? ""} ${page.scene} ${page.dialogue} Continue from here.`
     : ""
   const courtContext = !isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && storyMemory.courtRecord
     ? courtGuidance(savedPostscript(storyMemory.tideglass, storyMemory.courtRecord), action)

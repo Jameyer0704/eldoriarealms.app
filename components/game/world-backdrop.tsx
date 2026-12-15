@@ -31,6 +31,7 @@ export function WorldBackdrop({ place }: { place: Place }) {
   return (
     <svg
       viewBox="0 0 720 330"
+      preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       focusable="false"
       className={styles.backdrop}

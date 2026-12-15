@@ -14,6 +14,9 @@
   border-block: 1px solid #f4bd6e66;
 }
 .scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: linear-gradient(90deg, #051726ad, transparent 70%), url("/tidebound-small.webp") 77% 45% / cover;
   min-height: clamp(5rem, 18svh, 11rem);
   display: flex;
@@ -23,6 +26,16 @@
   text-shadow: 0 1px 4px #081929;
   font: 1rem var(--font-fraunces), Georgia, serif;
 }
+.scene > svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.scene span { background: #081929dc; padding: .35em .65em; border-left: 2px solid #f3c37c; }
 .entry { padding: 1.25rem .25rem .75rem; min-width: 0; }
 .kicker {
   display: flex;

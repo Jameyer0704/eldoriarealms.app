@@ -1,6 +1,9 @@
 import type { Enemy, GameEvent } from "@/lib/types"
 import type { StoryMemory } from "./story-memory"
-import { decodeNarrationMessage } from "./dm-choices"
+import { playableNarration } from "./dm-choices"
+import { STARTER_SCENARIOS } from "./starter-scenarios"
+import { npcDefinitionById } from "@/lib/world/npc-cast"
+const realmCast = STARTER_SCENARIOS.map(realm => npcDefinitionById(realm.companionId)?.name ?? "")
 
 export const stops = {
   tavern: "The Lantern & Lark",
@@ -13,6 +16,9 @@ export const stops = {
 } as const
 export type Place = keyof typeof stops
 export function backdropFor(where: string): Place {
+  if (/\bbriarwood\b/i.test(where)) return "tavern"
+  if (/\bironspire\b/i.test(where)) return "ruins"
+  if (/\bstarfall\b/i.test(where)) return "tower"
   if (/\b(bar|pub|tavern|inn|taproom|cider cellar|flagon|lantern (?:&|and) lark|alehouse)\b/i.test(where)) return "tavern"
   if (/\b(garden|grove|moonwell|orchard|bower|meadow)\b/i.test(where)) return "garden"
   if (/\b(harbou?r|quay|docks?|pier|river|ferry|bridge|port|shore|beach|market|rivervale)\b/i.test(where)) return "quay"
@@ -37,7 +43,22 @@ export function requestedStop(text: string): Place | undefined {
   if (/^(?:silkwood|forest|woods)$/.test(destination)) return "wilds"
 }
 
+export function realmJourney(action: string) {
+  const destination = action.trim().replace(/[.!?]+$/, "").match(
+    /^(?:(?:i|we|please|let’s|let's|i want to) )?(?:travel|go|head|sail|ride|return|visit|walk|take me)(?: back)?(?: to| toward| towards| into)? (?:the )?(.+)$/i,
+  )?.[1]?.toLowerCase()
+  if (!destination) return
+  return STARTER_SCENARIOS.find(realm =>
+    [realm.title, realm.location, ...realm.location.split(" — "), realm.id.split("-")[0]]
+      .some(name => name.toLowerCase().replace(/^the /, "") === destination))
+}
+
 export function travelGuidance(action: string) {
+  const realm = realmJourney(action)
+  if (realm) {
+    const npc = npcDefinitionById(realm.companionId)
+    return `\nJourney within the same world. Keep the hero, history, companions and inventory. If reachable, narrate the transition and emit [LOCATION: ${realm.location}]. If blocked, stay put. Local contact: ${npc?.name ?? "a local"}. First-visit inspiration only: ${realm.openingHook} Never restart a resolved thread.`
+  }
   const stop = requestedStop(action)
   return stop ? "\nThis is a travel request. If reachable, describe the arrival at " + stops[stop] +
     " and emit [LOCATION: " + stops[stop] + "]. If blocked or awaiting a roll, keep the current location and describe the obstacle." : ""
@@ -69,7 +90,7 @@ export function worldView(events: readonly GameEvent[], location: string, memory
   let event: BattleBeat = "ready"
   let text = ""
   for (const row of turns) {
-    text = decodeNarrationMessage(row.message).narration
+    text = playableNarration(row.message).narration
     const listed = enemiesIn(text)
     previous = foes.find(foe => foe.current_hp > 0)
     event = "ready"
@@ -87,7 +108,7 @@ export function worldView(events: readonly GameEvent[], location: string, memory
   }
   const last = turns.at(-1)
   const line = text.toLowerCase()
-  const cast = [...(memory?.npcs ?? []).map(n => n.name), "Ysra Venn", "Orren Vale", "Seraphine DuMont", "Mara", "Tavia", "Edda", "Miri", "Neris", "Kael", "Theron", "Lyra", "Daren", "Isyra"]
+  const cast = [...(memory?.npcs ?? []).map(n => n.name), ...realmCast, "Ysra Venn", "Orren Vale", "Seraphine DuMont", "Mara", "Tavia", "Edda", "Miri", "Neris", "Kael", "Theron", "Lyra", "Daren", "Isyra"]
   const companion = cast.find(name => {
     const first = name.split(" ")[0].toLowerCase()
     return first.length > 2 && line.split(/[^\p{L}’'-]+/u).includes(first)

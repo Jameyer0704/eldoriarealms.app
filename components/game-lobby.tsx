@@ -72,6 +72,9 @@ export function GameLobby({
     ? campaigns.find((card) => !card.archivedAt && card.status !== "finished" &&
       (!requested || card.scenarioId === requested.id))
     : undefined
+  const road = signedIn && requested && !active ? campaigns.find(card =>
+    card.scenarioId && card.characterName && !card.archivedAt && card.status === "playing" &&
+    card.party === "solo" && card.isOwner) : undefined
   const hasContinue =
     !!active && !active.prologueLabel && recap?.continueAdventure?.sessionId === active.sessionId
 
@@ -187,7 +190,7 @@ export function GameLobby({
   const startTideglass = () =>
     openTale(() =>
       createGameWithEmptyPlayer(
-        "Tideglass · The Sunken Court",
+        "Eldoria",
         true,
         false,
         difficulty,
@@ -302,14 +305,12 @@ export function GameLobby({
             </>
           ) : (
             <>
-              <p className={styles.overline}>{tideEntry ? "Tideglass · The Sunken Court" : "A living fantasy RPG"}</p>
+              <p className={styles.overline}>A living fantasy RPG</p>
               <h2 className={styles.title}>
-                {tideEntry ? <>The ferry <em>is waiting.</em></> : <>The harbor <em>is yours.</em></>}
+                One world. <em>Your story.</em>
               </h2>
               <p className={styles.summary}>
-                {tideEntry
-                  ? "Name your hero, then type your first move for the AI narrator. Open Quest & map anytime for a guided story."
-                  : "Follow the lamps to a moonlit tavern, court the ferry captain, or write your own first move."}
+                Choose a hero and write your first move. Follow a stranger into the moon garden or take the last ferry out.
               </p>
             </>
           )}
@@ -317,6 +318,10 @@ export function GameLobby({
             {active ? (
               <a className="w-full sm:w-auto" href={`/game/${active.sessionId}`}>
                 {requested ? `Continue ${requested.title}` : "Continue"}<ArrowRight size={18} aria-hidden />
+              </a>
+            ) : road && requested ? (
+              <a className="w-full sm:w-auto" href={`/game/${road.sessionId}?destination=${requested.id}`}>
+                Travel with {road.characterName}<ArrowRight size={18} aria-hidden />
               </a>
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>
@@ -330,11 +335,11 @@ export function GameLobby({
               )
             ) : signedIn ? (
               <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startTideglass()}>
-                {isCreating ? "Opening your tale…" : tideEntry ? "Begin Tideglass" : "Play Tideglass"}<ArrowRight size={18} aria-hidden />
+                {isCreating ? "Opening your tale…" : "Play Eldoria"}<ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             ) : (
-              <PrimaryAction href={signupRedirect("/?scenario=sunken-court")}>
-                Play Tideglass<ArrowRight size={18} aria-hidden />
+              <PrimaryAction href={signupHref}>
+                Play Eldoria<ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             )}
             <DisclosureSheet

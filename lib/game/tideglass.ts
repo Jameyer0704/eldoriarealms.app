@@ -461,7 +461,7 @@ export function courtThreads(save: TideSave): string[] {
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   const thread = !view.complete
-    ? `Open world. Follow the player's own words, including departures from the quest. The guided quest is optional. Its last checkpoint at ${view.place} is background, not a demand to repeat it or relocate the player. ${view.scene} ${view.dialogue} Ysra Venn is 31, Orren Vale is 35, Miri is the adult keeper of the Lantern & Lark. Honor the current location and the conversation over the checkpoint. Do not force a menu choice. `
+    ? `Open world. Follow the player's own words, including departures from the optional quest. ${view.step ? "Last quest checkpoint: " + view.place + ". " : ""}Ysra Venn is 31, Orren Vale is 35, Miri is the adult keeper of the Lantern & Lark. Honor the current location and the conversation over the checkpoint. Do not force a menu choice. `
     : ""
   const verdict = view.witnessWatch?.decision ? view.journal[12] : view.journal[10]
   const archive = view.archive?.decision

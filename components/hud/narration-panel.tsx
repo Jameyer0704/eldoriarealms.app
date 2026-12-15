@@ -12,7 +12,7 @@ import { Sparkles, User, Swords, Dice6, Info, Star, Coins, Volume2, VolumeX, Loa
 import { forwardRef, useState, useCallback, useMemo, useEffect, useRef } from "react"
 import { computeReadingProgress } from "@/lib/game/reading-progress"
 import { ReadingProgressBar } from "@/components/game/reading-progress-bar"
-import { decodeNarrationMessage } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, playableNarration } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import type { ReactNode } from "react"
 import { SceneImage } from "@/components/scene-image"
@@ -370,8 +370,8 @@ function EventMessage({
   const heroLookLine =
     heroMeta ? formatAppearanceSummary(heroMeta).slice(0, 120) : characterLook ?? null
   const { narration: displayMessage, choices } = useMemo(
-    () => decodeNarrationMessage(event.message),
-    [event.message],
+    () => event.event_type === "narration" ? playableNarration(event.message) : decodeNarrationMessage(event.message),
+    [event.message, event.event_type],
   )
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
@@ -557,13 +557,9 @@ function EventMessage({
             </div>
           )}
 
+          {isLatest && bondLine && <p className="mt-4 text-base text-muted-foreground">{bondLine}</p>}
           {isLatest && choices.length > 0 && onChoiceSelect && (
-            <>
-              {bondLine ? (
-                <p className="mt-4 text-base text-muted-foreground">{bondLine}</p>
-              ) : null}
-              <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
-            </>
+            <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
           )}
 
           <details className="mt-2 border-t border-primary/20">

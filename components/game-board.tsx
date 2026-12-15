@@ -12,8 +12,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
+import { arrivalAt } from "@/lib/game/arrival"
 import { StoryStage } from "@/components/game/world-scene"
-import sceneStyles from "./game/world-scene.module.css"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { RoleplayInput } from "./game/roleplay-input"
@@ -90,7 +90,7 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
-import { decodeNarrationMessage, visibleBondLine } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, parseStakedChoice, playableNarration, visibleBondLine } from "@/lib/game/dm-choices"
 import { DEV_THREAD_FIXTURE_ID, devThreadFixtureEvents } from "@/lib/game/dev-thread-fixture"
 import { toast } from "sonner"
 import { getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
@@ -169,6 +169,7 @@ type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 interface GameBoardProps {
   onQuest?: (draft: string) => void
   harborDraft?: string
+  destination?: string
   session: GameSession
   currentPlayer: Player
   allPlayers: Player[]
@@ -189,6 +190,7 @@ function draftStorage(): Storage | null {
 export function GameBoard({
   onQuest,
   harborDraft,
+  destination,
   session: initialSession,
   currentPlayer: initialPlayer,
   allPlayers: _initialPlayers,
@@ -230,6 +232,13 @@ export function GameBoard({
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
+  const [journey, setJourney] = useState(destination)
+  useEffect(() => {
+    if (!destination) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete("destination")
+    window.history.replaceState(window.history.state, "", url)
+  }, [destination])
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
   const [sendingTurn, setIsSending] = useState(false)
@@ -1406,13 +1415,19 @@ export function GameBoard({
   }
 
   const character = characterMetaFromConditions(currentPlayer.conditions)
+  const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const characterLook = character ? formatAppearanceForPrompt(character) : undefined
 
-  const dmChoiceCount = useMemo(() => {
-    const last = events.filter((e) => e.event_type === "narration").at(-1)
-    if (!last) return 0
-    return decodeNarrationMessage(last.message).choices.length
-  }, [events])
+  const suggestions = useMemo(() => {
+    // Loot and system notes can follow the DM. A newer player action,
+    // check or combat beat retires the previous decision immediately.
+    for (let i = events.length - 1; i >= 0; i--) {
+      const row = events[i]
+      if (row.event_type === "narration") return playableNarration(row.message).choices
+      if (["player_action", "dice_roll", "combat"].includes(row.event_type)) return []
+    }
+    return openingPage?.ideas ?? []
+  }, [events, openingPage])
 
   if (resumeFailed || exitFailed || isExiting) {
     return (
@@ -1636,7 +1651,8 @@ export function GameBoard({
 
         {(hasOpeningNarration || harbor) && !isInitializing && (
           <StoryStage
-            travel={soloCourt ? destination => draftCourt("I travel to " + destination) : undefined}
+            travel={initialSession.max_players === 1 && initialSession.story_memory?.starterScenarioId
+              ? destination => draftCourt("I travel to " + destination) : undefined}
             blocked={courtBlocked || !!playerAction}
             location={scene.location}
             place={scene.place}
@@ -1644,7 +1660,7 @@ export function GameBoard({
             look={character?.harborLook}
             ancestry={character?.appearance?.lineage}
             beat={scene.beat}
-            companion={scene.companion ?? (!hasOpeningNarration && harbor ?
+            companion={scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
               scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
                 harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)}
             together={scene.together}
@@ -1675,19 +1691,10 @@ export function GameBoard({
               ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
                 <article className="h-full overflow-y-auto max-w-2xl mx-auto py-3 px-5 leading-relaxed">
                   <h1 className="font-display text-2xl text-primary">{currentLocation}</h1>
-                  <p className="my-2 font-serif text-lg">{scene.place === "tavern"
+                  <p className="my-2 font-serif text-lg">{openingPage?.scene ?? (scene.place === "tavern"
                     ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
-                    : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell."}</p>
-                  {currentLocation === harbor.place && <p className="italic text-foreground/90">{harbor.dialogue}</p>}
-                  <p className="mt-3 text-sm text-muted-foreground">Write your own move below or start with an idea.</p>
-                  <div role="group" aria-label="Ideas for your first move" className={sceneStyles.suggestions}>
-                    {(scene.place === "tavern" ? ["Talk to Miri", "Inspect the mirror", "Return to Lantern Quay"] :
-                      harbor.step === 0 && scene.place === "quay" ?
-                        ["Ask Ysra to dance", "Examine the register", "Go to the bar"] :
-                        ["Look around", "Ask who is here", "Go to the bar"]).map(line =>
-                      <button type="button" key={line} disabled={courtBlocked || !!playerAction}
-                        onClick={() => draftCourt(line)}>{line}</button>)}
-                  </div>
+                    : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell.")}</p>
+                  {(openingPage || currentLocation === harbor.place) && <p className="italic text-foreground/90">{openingPage?.dialogue ?? harbor.dialogue}</p>}
                 </article>
               ) : panel === "return" ? (
                 <CourtReturn
@@ -1720,13 +1727,6 @@ export function GameBoard({
                     sessionId={initialSession.id}
                     bookmarks={storyMemory?.bookmarks ?? []}
                     onBookmarksChange={handleBookmarksChange}
-                    onChoiceSelect={(choice) => {
-                      if (muted) {
-                        setError(PARTY_MUTED_MESSAGE)
-                        return
-                      }
-                      void handleSendAction(choice)
-                    }}
                     highlightedMessageId={transcriptJump?.id ?? null}
                     canReact={canReact}
                     turnReactions={storyMemory?.turnReactions}
@@ -1875,7 +1875,7 @@ export function GameBoard({
               </button>
             </div>
             <div id="move-options" hidden={!toolsOpen} className={play.options}>
-              {harbor && hasOpeningNarration && !isGuest && (
+              {hasOpeningNarration && !isGuest && initialSession.max_players === 1 && (
                 <NarratorMode sessionId={initialSession.id} mature={nsfwMode} disabled={isSending || isInitializing}
                   onChange={setNsfwMode} onBusy={setModeBusy} />
               )}
@@ -1919,7 +1919,7 @@ export function GameBoard({
                 disabled={isSending || isInitializing || muted || isWaitingForRoll}
                 onPrefill={prefillCompanionPrompt}
               />
-              {dmChoiceCount === 0 && (
+              {suggestions.length === 0 && (
                 <details>
                   <summary className="cursor-pointer py-2.5 min-h-11 text-sm text-muted-foreground">
                     Suggested actions
@@ -1933,6 +1933,27 @@ export function GameBoard({
               )}
             </div>
           </div>
+          {journey && journey !== currentLocation && !isInitializing ? (
+            <div className="flex items-center gap-2 max-w-3xl mx-auto">
+              <button type="button" className="min-h-11 grow rounded-lg border border-primary text-primary"
+                disabled={courtBlocked || !!playerAction} onClick={() => {
+                  draftCourt("I travel to " + journey)
+                  setJourney(undefined)
+                }}>
+                {playerAction ? "Finish your draft before travel" : "Plan travel to " + journey}
+              </button>
+              <button type="button" className="min-h-11 px-3" onClick={() => setJourney(undefined)}>Stay</button>
+            </div>
+          ) : !!suggestions.length && !check && !isInitializing && !toolsOpen && (
+            <div role="group" aria-label="Suggested actions" className={play.moves}>
+              {suggestions.map((choice, index) => (
+                <button key={index} type="button" disabled={courtBlocked || isOffline || !!playerAction}
+                  onClick={() => void handleSendAction(choice)}>
+                  {parseStakedChoice(choice, index).text}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2">
             <RoleplayInput
               ref={inputRef}
@@ -1941,7 +1962,7 @@ export function GameBoard({
                   ? "The host has muted you"
                   : isWaitingForRoll
                     ? check?.saved ? "Continue your saved check…" : "Roll dice first…"
-                    : "Type what you do…"
+                    : openingPage ? `Say something to ${openingPage.companion.split(" ")[0]} or act…` : "Type what you do…"
               }
               value={playerAction}
               onChange={(e) => {
@@ -1973,7 +1994,7 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll || muted}
-              className="flex-1 min-h-12 text-base bg-input border-primary/40 rounded-md touch-manipulation"
+              className="flex-1 min-h-12 text-base bg-input border-primary/80 rounded-md touch-manipulation placeholder:text-foreground/80"
               inputMode="text"
               enterKeyHint="send"
               aria-label="Player action"

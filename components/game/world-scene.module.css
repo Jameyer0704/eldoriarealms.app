@@ -72,6 +72,11 @@
 .map {width:min(96%,36rem);margin:auto;padding:1rem;background:#0b2031;border:1px solid #b58b56;color:#ffedcc;}
 .map h2 {font:1.8rem/1.2 var(--font-fraunces),Georgia,serif;margin-bottom:.6rem}
 .map::backdrop {background:#03101de0}
+.roads summary {cursor:pointer; min-height:44px; padding-block:.8rem; color:#ffce87}
+.roads button {display:block; width:100%; padding:.7rem .3rem; border-top:1px solid #d9ae714d; text-align:left}
+.roads small {display:block; font-size:.85rem; color:#b7d8da}
+.roads button:enabled:hover, .roads button[aria-current] {background:#164354}
+.roads summary:focus-visible {outline:2px solid #ffe4ae}
 .map > button {width:100%;border:1px solid #b58b56;margin-top:.7rem}
 .dock[data-folded="true"] .mapButton {right:0}
 .suggestions {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}

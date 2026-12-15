@@ -7,6 +7,7 @@ import { WorldBackdrop } from "./world-backdrop"
 import { WorldBattle } from "./world-battle"
 import { HarborRoutes } from "./harbor-routes"
 import { stops } from "@/lib/game/world-view"
+import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
 import type { BattleBeat, Place } from "@/lib/game/world-view"
 import styles from "./world-scene.module.css"
 
@@ -71,7 +72,7 @@ export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
   const full = useRef<HTMLDialogElement>(null)
   const chart = useRef<HTMLDialogElement>(null)
   const { place, location } = props
-  const stop = place === "tower" || place === "garden" || place === "quay" || place === "tavern"
+  const stop = location === stops[place] && (place === "tower" || place === "garden" || place === "quay" || place === "tavern")
     ? place : undefined
   return (
     <section className={styles.dock} data-folded={folded} aria-label="Living scene">
@@ -83,7 +84,7 @@ export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
       {travel && <>
         <button type="button" className={styles.mapButton} aria-haspopup="dialog"
           onClick={() => chart.current?.showModal()}>Map</button>
-        <dialog ref={chart} aria-label="Tideglass travel map" className={styles.map}>
+        <dialog ref={chart} aria-label="Eldoria travel map" className={styles.map}>
           <h2>Where to next?</h2>
           <p>{props.hero} · {location}</p>
           <HarborRoutes at={stop} look={props.look} ancestry={props.ancestry} pending={!!blocked} travel={id => {
@@ -93,6 +94,17 @@ export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
           }} />
           <p>{blocked ? "Finish your current move or clear your draft to travel."
             : "Choose a destination to prepare your move. Send it when ready."}</p>
+          <details className={styles.roads}>
+            <summary>Beyond the harbor</summary>
+            {STARTER_SCENARIOS.map(realm => (
+              <button key={realm.id} type="button" disabled={blocked || location === realm.location}
+                aria-current={location === realm.location ? "location" : undefined}
+                onClick={() => { chart.current?.close(); travel(realm.location) }}>
+                {realm.location}
+                <small>{location === realm.location ? "You’re here" : realm.tagline}</small>
+              </button>
+            ))}
+          </details>
           <button type="button" onClick={() => chart.current?.close()}>Back to story</button>
         </dialog>
       </>}

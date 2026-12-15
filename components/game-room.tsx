@@ -12,6 +12,7 @@ import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { useState } from "react"
+import { useSearchParams } from "next/navigation"
 
 async function readSavedTide(sessionId: string) {
   const memory = await getSessionStoryMemory(sessionId)
@@ -40,6 +41,7 @@ export function GameRoom({
   usPurchasesAllowed = true,
 }: GameRoomProps) {
   const [created, setCreated] = useState<Player | null>(null)
+  const destination = starterScenarioById(useSearchParams().get("destination"))
   const [screen, setScreen] = useState<{ session: string; quest: boolean; save: TideSave; draft?: string }>()
   const saved =
     created?.id === currentPlayer.id && created.session_id === session.id ? created : null
@@ -93,7 +95,7 @@ export function GameRoom({
   // Start in the full narrator. Existing unfinished quests reopen at their saved
   // decision until the player takes a free turn. Neither view spends a turn.
   const openHarbor = authored && tide && !isTideComplete(tide) ? tide : undefined
-  const inQuest = active?.quest ?? (!!openHarbor && !memory?.lastTurn &&
+  const inQuest = active?.quest ?? (!destination && !!openHarbor && !memory?.lastTurn &&
     (openHarbor.moves.length > 0 || !!openHarbor.outing))
   if (openHarbor && inQuest) {
     const meta = characterMetaFromConditions(player.conditions)
@@ -124,6 +126,7 @@ export function GameRoom({
       session={openHarbor && memory ? { ...session, story_memory: { ...memory, tideglass: openHarbor } } : session}
       onQuest={openHarbor ? draft => setScreen({ session: session.id, quest: true, save: openHarbor, draft }) : undefined}
       harborDraft={active?.draft}
+      destination={session.max_players === 1 ? destination?.location : undefined}
       currentPlayer={player}
       allPlayers={party}
       isGuest={isGuest}

@@ -70,12 +70,47 @@ const CHOICE_SUFFIX = /\n?__choices__:(\[[\s\S]*\])$/
 export function splitChoicesFromDmText(text: string): { narration: string; choices: string[] } {
   const match = text.match(CHOICE_BLOCK)
   if (!match || match.index === undefined) {
-    return { narration: text.trim(), choices: [] }
+    return trailingChoices(text)
   }
   const narration = text.slice(0, match.index).trim()
-  const parsed = parseChoiceLines(match[1])
+  const parsed = parseChoiceLines(match[1]
+    .replace(/\*\*/g, "")
+    .replace(/\s+(?=[123][.)]\s+)/g, "\n")
+    .replace(/([^\s.)•-])[ \t]+(?=(?:risk|heart|wit):\s+)/gi, "$1\n"))
   const choices = parsed.length > 0 ? ensureDistinctChoices(parsed) : parsed
   return { narration, choices }
+}
+
+// Accept a closing action list, never an inventory or a list in the
+// middle of a scene. Parse plain strings only, including old saved replies.
+function trailingChoices(text: string) {
+  const original = { narration: text.trim(), choices: [] as string[] }
+  const source = text.trim().replace(/[ \t]+(?=[123][.)]\s+[^\n]*$)/g, "\n")
+  const rows = Array.from(source.matchAll(/[^\r\n]+/g)).filter(row => row[0].trim())
+  const lines = rows.map(row => row[0].trim())
+  if (lines.length < 4) return original
+  const options = lines.slice(-3).map((line, index) => {
+    const clean = line.replace(/\*\*|__/g, "")
+    const prefix = clean.match(/^(?:([1-3])[.)]|[-•*])\s+(.+)$/)
+    if (prefix?.[1] && Number(prefix[1]) !== index + 1) return ""
+    return prefix?.[2] ?? (STAKE_PREFIX.test(clean) ? clean : "")
+  })
+  if (options.some(option => !option || option.length > 240 || /[<>\[\]]/.test(option))) return original
+  const heading = /^(?:what (?:do|will|would) you (?:do|say)(?: next)?\??|(?:your |suggested )?(?:choices|options|actions)|choose (?:one|your next move))[:?]?$/i
+  const labeled = heading.test(lines.at(-4)!.replace(/[*_#]/g, "").trim())
+  const action = /^(?:risk:|heart:|wit:|i |ask |take |tell |go |try |follow |look |inspect |approach |wait\b|watch |offer |return |call |search |examine |draw |speak |reach |help |talk |open |leave\b|walk |accept |refuse |step |run |use |listen\b|read |stay |move |keep |attack |cast |kiss |touch |invite |turn |find |investigate |check |demand |press |slip |send |show |hold )/i
+  if (!labeled && !options.every(line => action.test(line))) return original
+  const narration = source.slice(0, rows.at(labeled ? -4 : -3)!.index).trim()
+  return narration ? { narration, choices: ensureDistinctChoices(options) } : original
+}
+
+export function playableNarration(message: string) {
+  const saved = decodeNarrationMessage(message)
+  const cleaned = splitChoicesFromDmText(saved.narration)
+  return {
+    narration: cleaned.narration,
+    choices: cleaned.choices.length ? cleaned.choices : saved.choices.slice(0, 3),
+  }
 }
 
 export const CHOICE_LANE_FALLBACKS = [

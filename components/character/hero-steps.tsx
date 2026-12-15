@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
 import { CachedArtImage } from "@/components/art/cached-art-image"
-import { TideMap } from "@/components/game/tide-map"
-import { tideStart, tideView } from "@/lib/game/tideglass"
+import { WorldBackdrop } from "@/components/game/world-backdrop"
+import { arrivals, firstPort } from "@/lib/game/arrival"
 import { ArchetypeSigil } from "@/components/character/archetype-sigil"
 import { HarborSprite, SpritePicker } from "./harbor-sprite"
 import { walkingLook, editWalkingLook } from "@/lib/game/harbor-look"
@@ -264,6 +264,8 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
     [archetypes, archetypeId],
   )
 
+  const port = firstPort(archetype.preset?.character_class ?? "", appearance.lineage)
+  const arrival = arrivals[port]
   const changeClass = useCallback((id: string) => {
     const next = selectionForPreset(id)
     setArchetypeId(id)
@@ -385,12 +387,13 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
       <main ref={quickSheet} className={styles.sheet}>
         <div className={styles.edition}>
           <div className={styles.scene} aria-hidden="true">
-            <span>Lantern Quay · Dusk</span>
+            <WorldBackdrop place={port} />
+            <span>{arrival.location} · Dusk</span>
           </div>
           <div className={styles.entry}>
-            <p className={styles.kicker}>Tideglass</p>
+            <p className={styles.kicker}>Eldoria · Your first evening</p>
             <h1 ref={heading} tabIndex={-1}>Name your hero</h1>
-            <p>The last ferry is leaving. Type your own first move at the quay.</p>
+            <p aria-live="polite">You’ll begin at {arrival.location} with {arrival.companion}. Keep this hero or make your own.</p>
             <details className={styles.origin}>
               <summary>
                 <span>
@@ -414,7 +417,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   ))}
                 </select>
               </label>
-              <p>Ancestry affects your abilities. Class sets your starting skills and gear. Appearance is yours to change freely.</p>
+              <p>Ancestry and class shape where you begin. Class sets your skills and gear. Your appearance is yours to change freely.</p>
             </details>
             <SpritePicker value={harborLook} ancestry={appearance.lineage} onChange={editSprite} />
             <details className={styles.identity}>
@@ -486,7 +489,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               {nameFeedback && <p id="tide-name-feedback" role="alert">{nameFeedback}</p>}
               {saveFailed && <p role="alert">We couldn’t confirm your save. Retry to check for your hero before creating one.</p>}
               <PrimaryAction type="submit" disabled={submitting || nameBlocked}>
-                {submitting ? "Saving hero…" : saveFailed ? "Retry save" : "Begin at Lantern Quay"}
+                {submitting ? "Saving hero…" : saveFailed ? "Retry save" : `Begin at ${arrival.location}`}
               </PrimaryAction>
               <button type="button" disabled={submitting} onClick={() => setQuickStart(false)}>
                 Customize your hero
@@ -516,10 +519,10 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
             <>
               {tideglassOpening && (
                 <div className="overflow-hidden rounded-2xl border border-amber-200/30 bg-[#101b29]">
-                  <TideMap step={0} sceneryOnly />
+                  <WorldBackdrop place={port} />
                   <div className="p-4 text-base leading-relaxed text-stone-100">
-                    <p className="mb-1 font-display text-xl text-amber-200">Lantern Quay · Dusk</p>
-                    The last ferry waits. Tell the AI narrator what you say or do, in your own words.
+                    <p className="mb-1 font-display text-xl text-amber-200">{arrival.location} · Dusk</p>
+                    {arrival.scene}
                   </div>
                 </div>
               )}
@@ -1040,31 +1043,16 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               {tideglassOpening && (
                 <section aria-label="First scene" className="rounded-2xl border border-amber-200/35 bg-gradient-to-br from-slate-950 to-teal-950 p-4 text-stone-100">
                   <div className="flex items-center gap-3 text-sm text-teal-100">
-                    <span>Lantern Quay · Dusk</span>
+                    <span>{arrival.location} · Dusk</span>
                     <span aria-hidden className="h-px flex-1 bg-teal-100/30" />
-                    <span>Line 13</span>
+                    <span>{arrival.companion}</span>
                   </div>
                   <div className="my-2 flex items-center gap-3">
                     <HarborSprite actor="hero" look={harborLook} ancestry={appearance.lineage} size={64} />
                     <p className="break-words font-display text-2xl text-amber-200">{name.trim()}</p>
                   </div>
-                  <p>Twelve names fade from the register. Yours is still wet. Type your own move or open Quest &amp; map for a guided story.</p>
-                  <details className="mt-2 border-t border-teal-100/25">
-                    <summary className="min-h-11 cursor-pointer rounded-md py-3 font-medium text-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200">
-                      Preview your first choice
-                    </summary>
-                    <dl className="space-y-3 leading-relaxed">
-                      {tideView(tideStart()).choices.map(({ id, label, stake }) => (
-                        <div key={id}>
-                          <dt className="font-medium text-amber-200">{label}</dt>
-                          <dd>{stake}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <p className="mt-3 text-sm leading-relaxed text-teal-100">
-                      Both routes are optional. Open Quest &amp; map anytime to play without spending AI turns.
-                    </p>
-                  </details>
+                  <p>{arrival.scene}</p>
+                  <p className="mt-2 italic">{arrival.dialogue}</p>
                 </section>
               )}
               <section className="rounded-2xl border border-primary/30 bg-card p-4">
@@ -1153,7 +1141,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               else begin()
             }}
           >
-            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : tideglassOpening ? "Begin at Lantern Quay" : "Begin")
+            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : tideglassOpening ? `Begin at ${arrival.location}` : "Begin")
               : editingReview ? "Return to review"
               : tideglassOpening && step === 2 ? "Customize"
               : "Next"}

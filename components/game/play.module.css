@@ -132,6 +132,35 @@
   border-top: 1px solid #f4bd6e55;
   background-color: #0e2536;
 }
+.moves {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .4rem;
+  margin-inline: auto;
+  max-width: 48rem;
+  max-height: 15dvh;
+  overflow: auto;
+  padding: .2rem;
+}
+.moves button {
+  min-height: 44px;
+  border: 1px solid #dda96199;
+  background: #18354a;
+  color: #ffe5b6;
+  border-radius: .55rem;
+  padding: .4rem .45rem;
+  font: 500 clamp(.86rem, 2vw, 1rem)/1.24 var(--font-outfit), sans-serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.moves button:enabled:hover, .moves button:focus-visible { color: #081929; background: #ffdda5; }
+.moves button:focus-visible { outline: 2px solid #acece1; outline-offset: 1px; }
+.moves button:disabled { opacity: .65; }
+@media (max-height: 520px) {
+  .moves { display:flex; max-height: 4rem; }
+  .moves button { flex: 0 0 45%; }
+}
 .tray {
   display: flex;
   align-items: center;

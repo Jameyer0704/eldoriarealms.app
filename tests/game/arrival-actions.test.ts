@@ -1,0 +1,39 @@
+import { expect, it } from "vitest"
+import { arrivalAt, arrivals, firstPort } from "@/lib/game/arrival"
+import { encodeNarrationMessage, playableNarration, splitChoicesFromDmText } from "@/lib/game/dm-choices"
+import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
+import { backdropFor, realmJourney, travelGuidance } from "@/lib/game/world-view"
+
+it("uses class and ancestry to preview a saved scene, not cosmetics", () => {
+  expect(firstPort("Wizard", "fae")).toBe("garden")
+  expect(firstPort("Wizard", "human")).toBe("tower")
+  expect(firstPort("Rogue", "shadowborn")).toBe("tavern")
+  expect(firstPort("Fighter", "human")).toBe("quay")
+  for (const [port, scene] of Object.entries(arrivals)) {
+    expect(arrivalAt(scene.location)).toEqual(scene)
+    expect(backdropFor(scene.location)).toBe(port)
+    expect(scene.ideas).toHaveLength(3)
+  }
+})
+
+it.each(STARTER_SCENARIOS)("travels to $id without a new character", realm => {
+  const draft = "I travel to " + realm.location
+  expect(realmJourney(draft)?.id).toBe(realm.id)
+  expect(travelGuidance(draft)).toContain("[LOCATION: " + realm.location + "]")
+  expect(realmJourney("I do not travel to " + realm.location)).toBeUndefined()
+})
+
+it("makes numbered actions playable in old messages without repeating them", () => {
+  const prose = "Miri turns the key."
+  const inline = prose + "\n**What do you do?**\n1. Ask Miri\n2. Open the door\n3. Wait"
+  const reply = playableNarration(encodeNarrationMessage(inline, ["old fallback"]))
+  expect(reply).toEqual({ narration: prose, choices: ["Ask Miri", "Open the door", "Wait"] })
+  expect(splitChoicesFromDmText(prose + " 1. Ask Miri 2. Open the door 3. Wait")).toEqual(reply)
+})
+
+it("preserves stake prefixes and leaves item lists alone", () => {
+  const list = "Your satchel holds:\n1. Amber\n2. Keys\n3. A ribbon"
+  expect(playableNarration(list)).toEqual({ narration: list, choices: [] })
+  expect(splitChoicesFromDmText("Miri waits.\n[CHOICES]\nrisk: Run\nheart: Stay\nwit: Listen").choices)
+    .toEqual(["risk: Run", "heart: Stay", "wit: Listen"])
+})

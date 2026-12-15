@@ -10,7 +10,7 @@ import { parsePacingNote, pacingPromptBlock } from "@/lib/game/pacing-note"
 import { formatPinnedFactsForDm, parsePinnedFacts } from "@/lib/game/pinned-facts"
 import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
-import { decodeNarrationMessage } from "@/lib/game/dm-choices"
+import { playableNarration } from "@/lib/game/dm-choices"
 
 export interface DmMechanicsBlock {
   skillBlock: string
@@ -209,7 +209,7 @@ export function buildDmChatHistory(
     const role = EVENT_TYPES_AS_ROLE[e.event_type]
     if (!role) continue
     if (e.event_type === "system" && /Dungeon Master|momentarily unavailable|try your action again/i.test(e.message)) continue
-    const prose = e.event_type === "narration" ? decodeNarrationMessage(e.message).narration : e.message
+    const prose = e.event_type === "narration" ? playableNarration(e.message).narration : e.message
     const text = prose.replace(/\s+/g, " ").trim()
     if (!text) continue
     if (atTip && e.event_type !== "system") {

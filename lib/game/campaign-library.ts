@@ -3,6 +3,7 @@ import { savedPostscript } from "./court-postscript"
 import { voyageGoal, voyageJournal } from "@/lib/game/voyage-journal"
 import { readTide, tideView } from "@/lib/game/tideglass"
 import { stops } from "@/lib/game/world-view"
+import { arrivalAt } from "./arrival"
 import { sanitizeField } from "@/lib/ai/sanitize"
 
 export interface CampaignLibraryCard {
@@ -124,8 +125,9 @@ export function toCampaignCard(input: {
   const freeplay = activeTide && (!!memory.lastTurn ||
     (turns > 0 && (memory.rewindSpent !== true || (!tide.step && !history?.outing))))
   const seat = input.location?.trim()
+  const arrival = activeTide && !tide.step && !outing && !freeplay ? arrivalAt(seat) : undefined
   const location = activeTide
-    ? ((freeplay || outing) && seat) || outing || tide.place
+    ? arrival?.location || ((freeplay || outing) && seat) || outing || tide.place
     : seat || "Rivervale"
   // A retained chat count of zero is compatible with a finished crossing.
   // Only the solo owner gets a lead. Never forward the letter or chat text.
@@ -134,6 +136,7 @@ export function toCampaignCard(input: {
     ? readCourtRecord(memory.courtRecord, history) : undefined
   const note = history && progress && savedPostscript(history, progress)
   const lead = !showLead || freeplay || outing ? undefined
+    : arrival ? arrival.scene
     : history && note ? voyageJournal(history, note).goal
     : history && tide && (!tide.complete || !turns) ? voyageGoal(history) : undefined
   let prologueLabel: string | undefined
@@ -141,6 +144,8 @@ export function toCampaignCard(input: {
     if (freeplay) {
       // With a retained turn count the shelf already shows turns and recency.
       if (!turns) prologueLabel = "Free play · Saved"
+    } else if (arrival) {
+      prologueLabel = "First evening in Eldoria"
     } else if (outing) {
       prologueLabel = "Exploring Tideglass Harbor"
     } else if (!tide.complete) {
