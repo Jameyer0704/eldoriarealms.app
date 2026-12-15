@@ -40,6 +40,12 @@ export function devThreadFixtureSession(): GameSession {
     summary_events_count: 0,
     story_memory: {
       version: 1,
+      starterScenarioId: "sunken-court",
+      tideglass: {
+        version: 1,
+        moves: ["writ", "trade", "pact", "restore", "bell", "dive", "share", "sing", "court"],
+        diveDie: 8,
+      },
       npcs: [],
       companions: [
         {

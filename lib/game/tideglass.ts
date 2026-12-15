@@ -323,6 +323,40 @@ export function moveTide(save: TideSave, action: string, roll: () => number): Ti
   })
 }
 
+// Authored openings for the composer. The player still controls submission.
+export function courtThreads(save: TideSave): string[] {
+  if (!isTideComplete(save)) return []
+  const view = tideView(save)
+  const name = view.ally.name
+  const [, , bond, ending, , , answer, toll] = save.moves
+  const threads = [
+    toll === "break"
+      ? "I ask Seraphine to fund lantern keepers now that the bell is silent."
+      : toll === "sing"
+        ? `I ask for safe passage back to the pier each winter to sing with ${name}.`
+        : toll === "pay"
+          ? "I show Seraphine the words of the song I lost. Why is the thirteenth line wet again?"
+          : ending === "restore"
+            ? "I ask Seraphine why my lamp still burns after the twelve got their names back."
+            : ending === "publish"
+              ? "I ask who took the minister’s place when the clerks fled."
+              : "I listen for rumors that the minister knows about the hidden crossing.",
+    answer === "solo"
+      ? `I ask the ferryman if ${name} made it safely home.`
+      : bond === "defy"
+        ? answer === "share"
+          ? `I write to ${name} to ask what our truce is worth at court.`
+          : `I find out whose version of events ${name} gave the palace.`
+        : bond === "dance"
+          ? `I send ${name} a pressed pear blossom and ask for another dance.`
+          : `I ask ${name} to stand with me and testify about the register.`,
+  ]
+  if (view.silver && !view.broken) threads.push("I hold up the silver clapper and ask who cast it.")
+  else if (!view.spent)
+    threads.push(`I show the court jeweler my ${view.item?.name} and ask where it was made.`)
+  return threads
+}
+
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   if (view.step < 4) return ""

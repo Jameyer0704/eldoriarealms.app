@@ -36,6 +36,23 @@ for (const ferry of [true, false]) {
   })
 }
 
+test("court journal drafts the saved outcome without sending or replacing existing text", async ({
+  page,
+}) => {
+  await page.goto("/dev/thread-preview")
+  const journal = page.getByRole("button", { name: "Tideglass journal" })
+  const input = page.getByRole("textbox", { name: "Player action" })
+  await journal.press("Enter")
+  await page.getByRole("button", { name: /safe passage/ }).press("Enter")
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue(/each winter to sing with Orren Vale/)
+  await input.fill("An unfinished thought")
+  await journal.press("Enter")
+  await expect(page.getByRole("button", { name: /safe passage/ })).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await expect(input).toHaveValue("An unfinished thought")
+})
+
 test("fixture board shows a playable narration and keyboard save exit", async ({ page }) => {
   await page.goto("/dev/thread-preview")
   await expect(page.getByText(/stair lights one lamp/).first()).toBeVisible()

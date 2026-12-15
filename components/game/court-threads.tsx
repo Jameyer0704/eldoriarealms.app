@@ -1,0 +1,80 @@
+"use client"
+
+import { useRef, useState } from "react"
+import { BookOpen } from "lucide-react"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { courtThreads, type TideSave } from "@/lib/game/tideglass"
+import { TideJournal } from "./tideglass"
+
+export function CourtThreads({
+  save,
+  blocked,
+  hasDraft,
+  onDraft,
+}: {
+  save: TideSave
+  blocked: boolean
+  hasDraft: boolean
+  onDraft: (text: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const requested = useRef<string | null>(null)
+  const prompts = courtThreads(save)
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm text-primary underline-offset-4 hover:underline">
+        <BookOpen aria-hidden size={16} /> Tideglass journal
+      </SheetTrigger>
+      <SheetContent
+        side="bottom"
+        className="max-h-[92dvh] overflow-y-auto bg-[#10141f] text-stone-100"
+        onCloseAutoFocus={(event) => {
+          const prompt = requested.current
+          requested.current = null
+          if (!prompt || blocked || hasDraft) return
+          event.preventDefault()
+          onDraft(prompt)
+        }}
+      >
+        <div className="mx-auto w-full max-w-[38rem] px-4 pb-6">
+          <SheetHeader className="px-0">
+            <SheetTitle className="font-display text-2xl text-amber-200">
+              From the quay to court
+            </SheetTitle>
+            <SheetDescription className="text-stone-300">
+              {hasDraft
+                ? "Your draft is safe. Clear the action field to use a suggestion."
+                : blocked
+                  ? "Finish the current turn to use a suggestion."
+                  : "Choose a thought to edit in the action field. You decide when to send it."}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="grid gap-2 pb-4">
+            {prompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={blocked || hasDraft}
+                className="min-h-11 rounded-xl border border-amber-200/30 p-3 text-left text-base leading-relaxed text-amber-100 hover:bg-amber-100/10 disabled:opacity-60"
+                onClick={() => {
+                  requested.current = prompt
+                  setOpen(false)
+                }}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+          <TideJournal save={save} />
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}

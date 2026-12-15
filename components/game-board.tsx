@@ -1,8 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
-import { TideJournal } from "@/components/game/tideglass"
-import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
+import { CourtThreads } from "@/components/game/court-threads"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } from "@/lib/types"
@@ -1494,11 +1493,15 @@ export function GameBoard({
           onOpenGuide={() => setGuideOpen(true)}
         />
         {storyMemory?.tideglass && (
-          <div className="shrink-0 px-4 text-center">
-            <DisclosureSheet trigger="Tideglass journal" title="Tideglass · Llerivalen">
-              <TideJournal save={storyMemory.tideglass} />
-            </DisclosureSheet>
-          </div>
+          <CourtThreads
+            save={storyMemory.tideglass}
+            blocked={travelPrefillDisabled || !isMyTurn || streamingNarration !== null}
+            hasDraft={playerAction.length > 0}
+            onDraft={(prompt) => {
+              setPlayerAction(prompt)
+              requestAnimationFrame(() => inputRef.current?.focus())
+            }}
+          />
         )}
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
         <StorybookReaderModal

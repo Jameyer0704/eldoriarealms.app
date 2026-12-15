@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
-import { readTide, moveTide, tideStart, tideView, type TideSave } from "@/lib/game/tideglass"
+import {
+  courtThreads,
+  readTide,
+  moveTide,
+  tideStart,
+  tideView,
+  type TideSave,
+} from "@/lib/game/tideglass"
 import {
   compactMemoryForPrompt,
   parseStoryMemory,
@@ -124,6 +131,17 @@ describe("Tideglass in a reopened campaign", () => {
     }
     for (const die of [1, 20]) visit(tideStart(), die)
     expect(endings).toEqual(new Set(["pay", "sing", "break", "direct"]))
+  })
+  it("only suggests earned, unspent relics and honors the relationship decision at court", () => {
+    const path = ["ferry", "align", "dance", "hide", "bell", "melt", "solo", "break"]
+    expect(courtThreads(play(path))).toEqual([])
+    const prompts = courtThreads(play([...path, "court"])).join(" ")
+    expect(prompts).toContain("lantern keepers")
+    expect(prompts).toContain("safely home")
+    expect(prompts).not.toMatch(/Wakeglass|clapper|another dance/)
+    const short = courtThreads(play(["writ", "align", "dance", "publish", "court"])).join(" ")
+    expect(short).toContain("Seal of the Ninth Bell")
+    expect(short).toContain("another dance")
   })
   it("leaves existing adventures alone", () => {
     const base = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
