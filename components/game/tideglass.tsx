@@ -13,6 +13,7 @@ import {
   ScrollText,
 } from "lucide-react"
 import { checkChoice, pendingChoice, rememberChoice } from "@/lib/game/tide-recovery"
+import type { CourtPostscript } from "@/lib/game/court-postscript"
 import { courtLetter } from "@/lib/game/court-letter"
 import { voyageJournal } from "@/lib/game/voyage-journal"
 import { VoyageLog } from "./voyage-log"
@@ -21,6 +22,41 @@ import { ArchiveMap, ArchivePress } from "./archive-press"
 import { WitnessWindow } from "./witness-window"
 import { TideMap } from "./tide-map"
 import styles from "./tideglass.module.css"
+
+export function CourtNote({
+  note,
+  blocked,
+  draft,
+}: {
+  note: NonNullable<CourtPostscript>
+  blocked: boolean
+  draft: (text: string) => void
+}) {
+  return (
+    <details className={styles.letter}>
+      <summary>Postscript from {note.name}</summary>
+      <div>
+        <small>{note.heading}</small>
+        <p>{note.message}</p>
+        <em>— {note.name}</em>
+        {note.followed ? (
+          <small>Recorded in your court story.</small>
+        ) : (
+          <div className={styles.actions}>
+            <button type="button" disabled={blocked} onClick={() => draft(note.draft)}>
+              <span>
+                <strong>
+                  {note.deferred ? "Return to the invitation" : "Draft the next step"}
+                </strong>
+                <small>{note.draft}</small>
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+    </details>
+  )
+}
 
 export function TideJournal({
   save,
@@ -53,6 +89,12 @@ export function TideJournal({
             </p>
             <p>{letter.question}</p>
             <em>— {letter.name}</em>
+            {onReply && (
+              <small>
+                Send either draft as written to receive a postscript after the narrator replies. You
+                can also write your own turn.
+              </small>
+            )}
             {onReply && (
               <div className={styles.actions}>
                 {[letter.reply, letter.defer].map((draft, index) => (

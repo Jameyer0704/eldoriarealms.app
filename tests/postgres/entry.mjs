@@ -244,13 +244,16 @@ try {
   if (held) {
     check("reload after action commit before reply")
     assert.equal((await held)[0], "turn-saved")
-    const markerPresent = () => page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith("eldoria:turn:")))
+    const markerPresent = () =>
+      page.evaluate(() => Object.keys(sessionStorage).some((k) => k.startsWith("eldoria:turn:")))
     assert(await markerPresent(), "Expected pending turn before reload")
     await page.reload()
     await expect(page.getByText(/secret ferry rope/).first()).toBeVisible()
     assert(await markerPresent(), "Expected pending turn after reload")
     await expect(input).toHaveValue("I inspect the brass ledger.")
-    await expect(page.getByText(/Waiting for the saved reply/).filter({visible:true})).toBeVisible()
+    await expect(
+      page.getByText(/Waiting for the saved reply/).filter({ visible: true }),
+    ).toBeVisible()
     await expect(button("Send action")).toBeDisabled()
     app.send("finish-turn")
   }
@@ -277,10 +280,37 @@ try {
     1,
   )
   assert.deepEqual((await snapshot()).moves, ["ferry", "align", "pact", "hide", "court"])
+  check("confirmed companion reply and return")
+  const journal = button(/Tideglass journal/)
+  await journal.press("Enter")
+  await page.getByText("Letter from Ysra Venn", { exact: true }).tap()
+  await button(/Draft a reply/).press("Enter")
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue(/introduce me to the passenger who signed twice/)
+  assert.equal(await narrationCount(), 2)
+  await button("Send action").tap()
+  await expect(page.getByText(/courier ties your message/).first()).toBeVisible()
+  await expect.poll(narrationCount).toBe(3)
+  await expect(input).toBeEnabled()
+  await page.reload()
+  await expect(input).toBeEnabled()
+  await expect(journal).toContainText("Postscript")
+  await journal.tap()
+  await page.getByText("Postscript from Ysra Venn", { exact: true }).press("Enter")
+  await expect(page.getByText(/Her name is Linet/)).toBeVisible()
+  await fits()
+  await button(/Draft the next step/).press("Enter")
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue(/Linet and the sealed purse/)
+  await journal.press("Enter")
+  await page.getByText("Postscript from Ysra Venn", { exact: true }).tap()
+  await expect(button(/Draft the next step/)).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await expect(input).toHaveValue(/Linet and the sealed purse/)
+  assert.equal(await narrationCount(), 3)
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
   await fits()
-  console.log("PASS: synthetic authenticated entry, save, resume, court and reply")
 } catch (error) {
   console.error("Failed at", stage, error.name, errors)
   if (page) {
@@ -340,3 +370,8 @@ try {
     await cluster.close()
   }
 }
+
+if (!process.exitCode)
+  console.log(
+    "PASS: synthetic authenticated entry, save, resume, court reply, postscript and teardown",
+  )

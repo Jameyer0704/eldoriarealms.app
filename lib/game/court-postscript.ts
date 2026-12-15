@@ -1,0 +1,123 @@
+import type { GameEvent } from "@/lib/types"
+import { courtLetter } from "./court-letter"
+import { formatPlayerActionMessage } from "./events"
+import { tideView, type TideSave } from "./tideglass"
+
+function noteFor(save: TideSave, deferred: boolean) {
+  const { ally, evidence, witnessWatch } = tideView(save)
+  const captain = save.moves[0] === "ferry"
+  const name = ally.name
+  if (deferred)
+    return {
+      heading: "An envelope left open",
+      message: captain
+        ? "Take your time. I’ll leave the blue thread on the hook. Pull it when you want me to come up."
+        : "Take your time. I’ve left the date blank in my book. You can choose the night.",
+    }
+  if (evidence)
+    return {
+      heading: "A stamp in green wax",
+      message: `I checked the receipt for the ${evidence.item.toLowerCase()}. The green seal belongs to the House of Tides. That house went under before either of us was born.`,
+      draft: `I ask ${name} to bring the receipt for the ${evidence.item.toLowerCase()} to the last surviving clerk of the House of Tides.`,
+    }
+  if (save.moves[6] === "solo")
+    return {
+      heading: "On the far shore",
+      message:
+        "I’m staying here. The woman who sold me the ticket still has a book of unused names. I’ve enclosed her address in case one of the twelve needs it.",
+      draft: "I take the ticket seller’s address to the twelve and ask who wants to go with me.",
+    }
+  if (witnessWatch?.decision === "signal")
+    return {
+      heading: "One light for home",
+      message:
+        "Someone in the customs house is using our signal backwards. The warning comes first. The light for home comes last.",
+      draft: `I ask ${name} to keep the lamp dark while I watch for a third signal.`,
+    }
+  if (witnessWatch?.decision === "rota")
+    return {
+      heading: "Between watches",
+      message:
+        "I’ve borrowed a lamp from the keeper. Look through the keyhole at the change of watch. There’s a second corridor on the other side at midnight.",
+      draft: `I wait for ${name} at the change of watch to look for the second corridor together.`,
+    }
+  if (witnessWatch?.decision === "exchange" && save.moves[2] !== "dance")
+    return {
+      heading: "The clerk’s thumb",
+      message:
+        "There’s a crescent of ink on the back of the release. I watched the clerk sign three names today without once touching a pen.",
+      draft: `I ask ${name} to help me compare the ink on the release to the clerk’s other signatures.`,
+    }
+  if (save.moves[2] === "dance")
+    return {
+      heading: "The last bar of the waltz",
+      message: captain
+        ? "I can steer in a crosswind but I’ve never learned that turn. If you’re willing to teach me, I’ll bring the old music box. Someone has tucked a ferry token under the spring."
+        : "The score is a star chart. I found the first four notes above the garden wall. If you’d like another dance, we could look for the fifth together.",
+      draft: captain
+        ? "I offer Ysra my hand for the turn, then ask her to show me the token inside the music box."
+        : "I ask Orren to trace the last bar of the waltz with me against the garden sky.",
+    }
+  if (save.moves[2] === "defy")
+    return {
+      heading: "Two versions of midnight",
+      message:
+        "We disagree about almost everything. Yet we both remember the clerk taking off a green glove. In the official account, the clerk has only one hand.",
+      draft: `I bring both accounts to ${name} and ask who wore the other green glove.`,
+    }
+  return captain
+    ? {
+        heading: "The passenger’s second name",
+        message:
+          "Her name is Linet. She signed once for herself and once for a sister she hasn’t seen in twelve years. This morning the sister’s fare came back in a sealed purse.",
+        draft:
+          "I ask Ysra to bring Linet and the sealed purse to a quiet table before the ferry leaves.",
+      }
+    : {
+        heading: "The extra night",
+        message:
+          "I was wrong about the date. Someone slipped an entire night between two tides. I’ve found its reflection in the observatory glass.",
+        draft: "I ask Orren to show me the missing night in the glass before the next tide.",
+      }
+}
+
+// Rebuild from completed turns so rewinding a reply also rewinds its letter.
+// Free-form edits belong to the narrator. Never infer a relationship choice.
+export function courtPostscript(
+  save: TideSave,
+  events: GameEvent[],
+  playerId: string,
+  hero: string | null,
+) {
+  const letter = courtLetter(save)
+  if (!letter) return
+  const matches = (message: string, text: string) =>
+    message === formatPlayerActionMessage(hero, text)
+  let pending: string | undefined
+  let note: ReturnType<typeof noteFor> | undefined
+  let followed = false
+  for (const event of events) {
+    if (event.event_type === "player_action") {
+      pending = event.player_id === playerId ? event.message : undefined
+      continue
+    }
+    if (event.event_type !== "narration" || !pending) continue
+    const action = pending
+    pending = undefined
+    if (event.player_id !== playerId || !event.message.trim()) continue
+    if (note?.draft) {
+      if (matches(action, note.draft)) followed = true
+    } else if (matches(action, letter.reply)) note = noteFor(save, false)
+    else if (matches(action, letter.defer)) note = noteFor(save, true)
+  }
+  if (!note) return
+  return {
+    ...note,
+    followed,
+    name: letter.name,
+    draft: note.draft ?? letter.reply,
+    deferred: !note.draft,
+  }
+}
+
+export type CourtPostscript = ReturnType<typeof courtPostscript>

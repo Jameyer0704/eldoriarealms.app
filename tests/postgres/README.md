@@ -43,3 +43,5 @@ npm.cmd --prefix tests/postgres run test:journey -- --interrupt
 ```
 
 The first barrier holds the adventure row until PostgreSQL reports that the die save is blocked. The browser reloads the old observatory scene before the lock is released. The page must recover the saved die without another choice. The second barrier pauses the synthetic narrator after the action is recorded. The browser must keep the submitted draft and prevent resending while it waits, clear the draft only after a matched reply, and show exactly one saved action after the final reload. Use --interrupt-reply to exercise only the second barrier.
+
+Both browser paths continue from the first confirmed turn to the companion letter. The test drafts Ysra’s suggested reply without submitting it, sends it explicitly, checks for a third narration and reloads. It then opens the new postscript by keyboard, drafts the Linet lead and verifies that another visit to the journal leaves that draft intact. No second message is sent by opening a letter or drafting a response. The launcher reports success only after teardown finishes.

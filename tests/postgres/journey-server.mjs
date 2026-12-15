@@ -22,9 +22,10 @@ globalThis.fetch = async (input, init) => {
   const body = JSON.parse(init?.body ?? "{}")
   if (!body.stream) return new Response(null, { status: 400 })
   const action = body.messages.at(-1)?.content ?? ""
+  const letter = action.includes("introduce me to the passenger who signed twice")
   const turn = action.includes("inspect the brass ledger")
   // A successful scene must include the actual saved consequence in the prompt.
-  if (!turn && !action.includes("wet rope trails from the secret ferry"))
+  if (!letter && !turn && !action.includes("wet rope trails from the secret ferry"))
     return new Response(null, { status: 400 })
   if (turn && process.env.HOLD_TURN === "yes") {
     await new Promise((resolve, reject) => {
@@ -37,9 +38,11 @@ globalThis.fetch = async (input, init) => {
       process.send("turn-saved")
     })
   }
-  const text = turn
-    ? "A brass hinge turns under your hand. Inside the ledger you find a ferry ticket dated tomorrow."
-    : "The secret ferry rope is still wet. Seraphine slides a brass ledger across the table. A blue ribbon marks the thirteenth name."
+  const text = letter
+    ? "The courier ties your message with blue thread and returns with a letter in Ysra’s hand."
+    : turn
+      ? "A brass hinge turns under your hand. Inside the ledger you find a ferry ticket dated tomorrow."
+      : "The secret ferry rope is still wet. Seraphine slides a brass ledger across the table. A blue ribbon marks the thirteenth name."
   const choices = "\n[CHOICES]\nFollow the masked clerk\nRead the tide chart\nLook for the seal"
   const chunks = [text, choices, ""].map(
     (content, i) =>

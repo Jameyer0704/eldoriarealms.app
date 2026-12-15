@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { BookOpen } from "lucide-react"
 import {
   Sheet,
@@ -11,15 +11,23 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { courtThreads, type TideSave } from "@/lib/game/tideglass"
-import { TideJournal } from "./tideglass"
+import type { GameEvent } from "@/lib/types"
+import { courtPostscript } from "@/lib/game/court-postscript"
+import { CourtNote, TideJournal } from "./tideglass"
 
 export function CourtThreads({
   save,
+  events,
+  hero,
+  playerId,
   blocked,
   hasDraft,
   onDraft,
 }: {
   save: TideSave
+  events: GameEvent[]
+  hero: string | null
+  playerId: string
   blocked: boolean
   hasDraft: boolean
   onDraft: (text: string) => void
@@ -27,6 +35,10 @@ export function CourtThreads({
   const [open, setOpen] = useState(false)
   const requested = useRef<string | null>(null)
   const prompts = courtThreads(save)
+  const note = useMemo(
+    () => courtPostscript(save, events, playerId, hero),
+    [save, events, playerId, hero],
+  )
   function draft(prompt: string) {
     if (blocked || hasDraft) return
     requested.current = prompt
@@ -36,6 +48,7 @@ export function CourtThreads({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm text-primary underline-offset-4 hover:underline">
         <BookOpen aria-hidden size={16} /> Tideglass journal
+        {note && <span className="text-teal-200">· {note.followed ? "Filed" : "Postscript"}</span>}
       </SheetTrigger>
       <SheetContent
         side="bottom"
@@ -61,6 +74,7 @@ export function CourtThreads({
                   : "Choose a thought to edit in the action field. You decide when to send it."}
             </SheetDescription>
           </SheetHeader>
+          {note && <CourtNote note={note} blocked={blocked || hasDraft} draft={draft} />}
           <div className="grid gap-2 pb-4">
             {prompts.map((prompt) => (
               <button
@@ -74,7 +88,11 @@ export function CourtThreads({
               </button>
             ))}
           </div>
-          <TideJournal save={save} onReply={draft} blocked={blocked || hasDraft} />
+          <TideJournal
+            save={save}
+            onReply={note ? undefined : draft}
+            blocked={blocked || hasDraft}
+          />
         </div>
       </SheetContent>
     </Sheet>

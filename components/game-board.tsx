@@ -1572,6 +1572,9 @@ export function GameBoard({
         {storyMemory?.tideglass && (
           <CourtThreads
             save={storyMemory.tideglass}
+            events={events}
+            hero={currentPlayer.character_name ?? null}
+            playerId={currentPlayer.id}
             blocked={travelPrefillDisabled || !isMyTurn || streamingNarration !== null}
             hasDraft={playerAction.length > 0}
             onDraft={(prompt) => {
