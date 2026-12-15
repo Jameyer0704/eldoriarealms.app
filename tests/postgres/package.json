@@ -1,0 +1,13 @@
+{
+  "name": "eldoria-embedded-postgres-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:journey": "cd ../.. && node tests/postgres/entry.mjs",
+    "test:multi": "cd ../.. && vitest run --mode multi --config tests/postgres/vitest.config.mts",
+    "test": "cd ../.. && vitest run --config tests/postgres/vitest.config.mts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}

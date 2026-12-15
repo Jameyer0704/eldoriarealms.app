@@ -85,7 +85,7 @@ function AdventureCard({
   const isRenaming = renamingId === card.sessionId
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-xl border border-primary/15 bg-[oklch(0.17_0.016_60/0.5)] p-3 space-y-2">
+    <article className="min-w-0 overflow-hidden border-t border-primary/30 py-5 space-y-3">
       <div className="flex gap-3 min-w-0 items-start">
         <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
           {card.portraitUrl ? (
@@ -137,19 +137,22 @@ function AdventureCard({
               onChange={(e) => onDraftChange(e.target.value)}
             />
           ) : (
-            <p className="truncate font-medium">{card.name}</p>
+            <p className="break-words font-display text-xl font-medium">{card.name}</p>
           )}
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-sm text-muted-foreground break-words">
             {card.location}
             {card.scenarioLabel ? ` · ${card.scenarioLabel}` : ""}
             {" · "}
             {statusLabel(card.status)}
           </p>
           <p className="text-xs text-muted-foreground">
-            {card.turnCount} turns · {card.lastPlayedLabel}
+            {card.prologueLabel ?? `${card.turnCount} turns · ${card.lastPlayedLabel}`}
           </p>
+          {card.voyageLead && (
+            <p className="mt-1 text-sm leading-snug break-words text-foreground/90">{card.voyageLead}</p>
+          )}
         </div>
-        {!card.archivedAt ? (
+        {!card.archivedAt && card.party === "coop" && card.status !== "finished" ? (
           <Button
             type="button"
             variant="ghost"
@@ -170,11 +173,11 @@ function AdventureCard({
       <Button
         type="button"
         variant={primary ? "default" : "outline"}
-        className="min-h-11 w-full text-base"
+        className="min-h-11 w-full rounded-md text-base"
         disabled={pendingId === card.sessionId}
         onClick={() => onResume(card)}
       >
-        {primary ? "Continue" : "Resume"}
+        {card.archivedAt ? "Restore and open" : !card.characterName ? "Finish your hero" : card.status === "waiting" ? "Return to party" : primary ? "Continue" : "Resume"}
       </Button>
 
       <div className="flex flex-wrap gap-2 min-w-0">
@@ -277,6 +280,7 @@ function AdventureCard({
 
 export function CampaignLibrary({
   initialCards,
+  onCardsChange,
   variant = "lobby",
   pinnedIds = [],
   onTogglePin,
@@ -289,6 +293,7 @@ export function CampaignLibrary({
   onAdventureSort,
 }: {
   initialCards: CampaignLibraryCard[]
+  onCardsChange?: (cards: CampaignLibraryCard[]) => void
   variant?: "lobby" | "library"
   pinnedIds?: readonly string[]
   onTogglePin?: (sessionId: string) => void
@@ -321,12 +326,14 @@ export function CampaignLibrary({
   const refresh = useCallback(async () => {
     setIsRefreshing(true)
     try {
-      setCards(await listCampaignLibrary())
+      const next = await listCampaignLibrary()
+      setCards(next)
+      onCardsChange?.(next)
     } catch {
-      /* ignore */
+      toast.error("Couldn’t refresh your adventures. Try again.")
     }
     setIsRefreshing(false)
-  }, [])
+  }, [onCardsChange])
 
   const sourceCards = useMemo(() => {
     if (variant !== "library") return cards
@@ -445,7 +452,9 @@ export function CampaignLibrary({
     setPendingId(sessionId)
     try {
       const result = await leaveGameSession(sessionId)
-      setCards((prev) => prev.filter((c) => c.sessionId !== sessionId))
+      const next = cards.filter((c) => c.sessionId !== sessionId)
+      setCards(next)
+      onCardsChange?.(next)
       toast.success(
         "transferred" in result
           ? "You left the party — your campaign continues for the others."
@@ -509,13 +518,13 @@ export function CampaignLibrary({
       ) : null}
 
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <Link href="/adventures" className="inline-flex min-h-11 items-center font-display text-sm tracking-wide">
+        <Link href="/adventures" className="inline-flex min-h-11 items-center font-display text-xl tracking-tight text-primary">
           My Adventures
         </Link>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            className="min-h-11 rounded-full px-4 text-sm border border-border/60"
+            className="min-h-11 rounded-full px-4 text-sm border border-border aria-pressed:bg-secondary aria-pressed:text-primary"
             aria-pressed={showArchived}
             onClick={() => setShowArchived((v) => !v)}
           >
@@ -536,7 +545,7 @@ export function CampaignLibrary({
       </div>
 
       {showLibraryFilterEmpty ? (
-        <p className="text-sm text-muted-foreground">No adventures match these filters.</p>
+        <p className="text-sm text-muted-foreground">No adventures match these filters. Try a shorter name or clear the filters.</p>
       ) : null}
 
       {variant === "library" && cards.length === 0 && !showLibraryFilterEmpty ? (

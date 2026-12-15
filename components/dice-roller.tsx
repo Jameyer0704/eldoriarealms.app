@@ -37,18 +37,17 @@ export function DiceRoller({
     setLastRoll(null)
     setError(null)
 
-    // Animation sequence
-    let count = 0
-    const interval = setInterval(() => {
-      // Use crypto for even the animation to feel more random
-      const array = new Uint32Array(1)
-      window.crypto.getRandomValues(array)
-      setAnimatedNumber((array[0] % sides) + 1)
-      count++
-      if (count > 8) {
-        clearInterval(interval)
-      }
-    }, 50)
+    // Read the preference at activation so changing it between rolls takes effect.
+    let interval: number | undefined
+    if (window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches) {
+      let count = 0
+      interval = window.setInterval(() => {
+        const array = new Uint32Array(1)
+        window.crypto.getRandomValues(array)
+        setAnimatedNumber((array[0] % sides) + 1)
+        if (++count >= 9) window.clearInterval(interval)
+      }, 50)
+    }
 
     try {
       let result: DiceRollResult
@@ -65,17 +64,15 @@ export function DiceRoller({
         result = roll({ expression: diceName, rollType: "generic" })
       }
 
-      clearInterval(interval)
-      setAnimatedNumber(null)
-      setRolling(null)
       setLastRoll(result)
       setRollHistory(prev => [result, ...prev.slice(0, 9)])
       onRoll?.(result)
     } catch (err) {
-      clearInterval(interval)
+      setError(err instanceof Error ? err.message : "Roll failed")
+    } finally {
+      window.clearInterval(interval)
       setAnimatedNumber(null)
       setRolling(null)
-      setError(err instanceof Error ? err.message : "Roll failed")
     }
   }, [sessionId, onRoll, rolling])
 
@@ -87,7 +84,14 @@ export function DiceRoller({
   return (
     <div className={cn("space-y-3", className)}>
       <div className="text-xs font-medium text-muted-foreground text-center mb-2">
-        Click to Roll
+        Choose a die to roll
+      </div>
+      <div className="sr-only" role="status" aria-atomic="true">
+        {rolling
+          ? `Rolling ${rolling}…`
+          : lastRoll
+            ? `${lastRoll.expression} rolled ${lastRoll.total}.${lastRoll.criticalHit ? " Critical hit!" : lastRoll.criticalFail ? " Critical fail." : ""}`
+            : ""}
       </div>
       
       <div className={cn("grid gap-2", compact ? "grid-cols-6" : "grid-cols-3")}>
@@ -95,15 +99,18 @@ export function DiceRoller({
           <button
             key={diceName}
             onClick={() => rollDice(diceName, config.sides)}
-            disabled={rolling !== null}
+            type="button"
+            aria-label={`Roll ${diceName}`}
+            aria-disabled={rolling !== null}
             className={cn(
-              "relative rounded-lg text-white font-bold transition-all min-h-11 min-w-11",
+              "relative rounded-lg text-white font-bold motion-safe:transition-all min-h-11 min-w-11",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               "bg-gradient-to-br shadow-lg border border-white/10",
               config.color,
-              "hover:scale-105 hover:shadow-xl hover:brightness-110",
-              "active:scale-95",
-              rolling === diceName && "animate-bounce scale-110",
-              "disabled:opacity-50 disabled:cursor-not-allowed",
+              "motion-safe:hover:scale-105 hover:shadow-xl hover:brightness-110",
+              "motion-safe:active:scale-95",
+              rolling === diceName && "motion-safe:animate-bounce motion-safe:scale-110",
+              "aria-disabled:opacity-50 aria-disabled:cursor-not-allowed",
               "flex flex-col items-center justify-center gap-1",
               compact ? "aspect-square p-1" : "aspect-square p-2",
             )}
@@ -115,13 +122,13 @@ export function DiceRoller({
               {diceName}
             </span>
             {rolling === diceName && animatedNumber && (
-              <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold bg-black/50 rounded-lg">
+              <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-2xl font-bold bg-black/50 rounded-lg">
                 {animatedNumber}
               </span>
             )}
             {rolling === diceName && !animatedNumber && (
               <span className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" />
               </span>
             )}
           </button>
@@ -130,7 +137,7 @@ export function DiceRoller({
 
       {/* Error display */}
       {error && (
-        <div className="text-center p-2 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <div role="alert" className="text-center p-2 rounded-lg bg-destructive/10 text-destructive text-sm">
           {error}
         </div>
       )}
@@ -139,7 +146,7 @@ export function DiceRoller({
       {lastRoll && (
         <div
           className={cn(
-            "text-center p-4 rounded-lg animate-in fade-in zoom-in duration-300",
+            "text-center p-4 rounded-lg motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in motion-safe:duration-300",
             "bg-gradient-to-br border border-white/10",
             getDiceColor(lastRoll.expression),
           )}
@@ -157,7 +164,7 @@ export function DiceRoller({
             )}
           </div>
           {lastRoll.criticalHit && (
-            <div className="text-sm font-bold text-yellow-300 animate-pulse mt-2">
+            <div className="text-sm font-bold text-yellow-300 motion-safe:animate-pulse mt-2">
               CRITICAL HIT!
             </div>
           )}

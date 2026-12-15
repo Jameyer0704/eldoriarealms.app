@@ -1,16 +1,20 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { ChapterRecapCard } from "@/components/game/chapter-recap-card"
-import { buildAdventureJournal } from "@/lib/game/adventure-journal"
+import { useCourtProgress } from "@/components/game/court-progress"
+import { buildReaderJournal } from "@/lib/game/adventure-journal"
+import { VoyageLog } from "@/components/game/voyage-log"
 import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
 import { ChapterTimeline } from "@/components/hud/chapter-timeline"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
+import { ChevronDown } from "lucide-react"
+import { QuestPath } from "@/components/game/quest-path"
+import styles from "./reader-ledger.module.css"
 import { Button } from "@/components/ui/button"
 import { toggleStoryBookmark } from "@/app/actions/bookmark-actions"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
@@ -59,25 +63,26 @@ export function JournalPanel({
   onOpenStorybook?: () => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const journal = buildAdventureJournal(memory)
-  const timeline = buildChapterTimeline({
+  const journal = buildReaderJournal(memory, useCourtProgress())
+  const toolsId = useId()
+  const searchButton = useRef<HTMLButtonElement>(null)
+  const [reading, setReading] = useState<"tools" | "recap" | "search" | "chapters" | null>(null)
+  const searchOpen = reading === "search"
+  const canSearch = Boolean(transcriptMessages && onJumpToMessage && currentPlayerId)
+  const timeline = reading === "chapters" ? buildChapterTimeline({
     messages: timelineMessages ?? [],
     storyMemory: memory,
     bookmarks: memory?.bookmarks ?? [],
     reactions: canReact ? memory?.turnReactions : undefined,
-  })
+  }) : null
   const saved = memory?.bookmarks ?? []
   const [shareTarget, setShareTarget] = useState<StoryBookmark | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
-  const [recapOpen, setRecapOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [chaptersOpen, setChaptersOpen] = useState(false)
 
   useEffect(() => {
-    if (!searchRequest) return
-    setSearchOpen(true)
-  }, [searchRequest])
+    if (searchRequest && canSearch) setReading("search")
+  }, [searchRequest, canSearch])
 
   useEffect(() => {
     if (!searchOpen) return
@@ -103,7 +108,8 @@ export function JournalPanel({
       if (shortcut?.id !== "dismiss") return
       event.preventDefault()
       event.stopPropagation()
-      setSearchOpen(false)
+      setReading("tools")
+      searchButton.current?.focus()
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
@@ -134,33 +140,48 @@ export function JournalPanel({
   }
 
   return (
-    <div ref={rootRef} className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80">
+    <div ref={rootRef} className={`${styles.ledger} ${styles.journal} min-w-0 max-w-full overflow-x-hidden`}>
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border space-y-2">
-        <p className="text-sm font-medium">Journal</p>
-        <div className="flex flex-wrap gap-2">
+        <div className={styles.heading}>
+          <div>
+            <h3>Journal</h3>
+            {saved.length > 0 && <span className={styles.gold}>{saved.length} saved</span>}
+          </div>
+          <button
+            type="button"
+            className={styles.readingTools}
+            aria-controls={toolsId}
+            aria-expanded={reading !== null}
+            onClick={() => setReading(reading ? null : "tools")}
+          >
+            Reading tools <ChevronDown size={16} aria-hidden />
+          </button>
+        </div>
+        <div id={toolsId} hidden={!reading} className={styles.toolbar}>
           <button
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
-            aria-expanded={recapOpen}
-            onClick={() => setRecapOpen((open) => !open)}
+            aria-expanded={reading === "recap"}
+            onClick={() => setReading(reading === "recap" ? "tools" : "recap")}
           >
             Recap
           </button>
-          <button
+          {canSearch && <button
+            ref={searchButton}
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
             aria-expanded={searchOpen}
             aria-label="Search story"
-            onClick={() => setSearchOpen((open) => !open)}
+            onClick={() => setReading(searchOpen ? "tools" : "search")}
           >
             Search
-          </button>
+          </button>}
           <button
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
-            aria-expanded={chaptersOpen}
-            onClick={() => setChaptersOpen((open) => !open)}
+            aria-expanded={reading === "chapters"}
+            onClick={() => setReading(reading === "chapters" ? "tools" : "chapters")}
           >
             Chapters
           </button>
@@ -174,8 +195,8 @@ export function JournalPanel({
             </button>
           ) : null}
         </div>
-        {recapOpen ? <ChapterRecapCard recap={recap} /> : null}
-        {chaptersOpen ? (
+        {reading === "recap" ? <ChapterRecapCard recap={recap} /> : null}
+        {timeline ? (
           <ChapterTimeline timeline={timeline} onJumpToMessage={onJumpToMessage} />
         ) : null}
         {searchOpen && transcriptMessages && onJumpToMessage && currentPlayerId ? (
@@ -189,20 +210,8 @@ export function JournalPanel({
           />
         ) : null}
       </div>
-      <PinnedFactsPanel
-        facts={memory?.pinnedFacts ?? []}
-        canEdit={Boolean(canEditPinnedFacts)}
-        sessionId={sessionId}
-        onChange={onPinnedFactsChange}
-      />
-      <PlayerNotesPanel
-        notes={memory?.playerNotes ?? ""}
-        sessionId={sessionId}
-        canEdit={Boolean(canEditPlayerNotes)}
-        onChange={onPlayerNotesChange}
-      />
-      <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
-        <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
+      <Tabs defaultValue="quests" className={`${styles.tabs} min-w-0 max-w-full overflow-x-hidden`}>
+        <TabsList aria-label="Journal sections" className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
           <TabsTrigger value="quests" className="min-h-11 min-w-0 px-1 text-xs">
             Quests
           </TabsTrigger>
@@ -216,28 +225,9 @@ export function JournalPanel({
             Saved
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
-          {journal.quests.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Quests appear as the story unfolds.</p>
-          ) : (
-            journal.quests.map((q) => (
-              <div key={q.id} className="rounded-lg border border-primary/25 px-2.5 py-2">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <p className="text-sm font-medium break-words flex-1 min-w-0">{q.title}</p>
-                  <Badge variant="outline" className="text-[9px] h-4 shrink-0">
-                    {q.status === "active" ? "Active" : "Complete"}
-                  </Badge>
-                  <Badge variant="outline" className="text-[9px] h-4 shrink-0">
-                    {q.kind === "main" ? "Main" : "Side"}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground break-words flex gap-1.5">
-                  <span>{q.objectiveDone ? "✓" : "○"}</span>
-                  <span className={q.objectiveDone ? "line-through" : ""}>{q.objective}</span>
-                </p>
-              </div>
-            ))
-          )}
+        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2">
+          {journal.voyage && <VoyageLog voyage={journal.voyage} />}
+          <QuestPath memory={memory} quests={journal.quests} />
         </TabsContent>
         <TabsContent value="people" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
           {journal.people.length === 0 ? (
@@ -338,6 +328,18 @@ export function JournalPanel({
           )}
         </TabsContent>
       </Tabs>
+      <PinnedFactsPanel
+        facts={memory?.pinnedFacts ?? []}
+        canEdit={Boolean(canEditPinnedFacts)}
+        sessionId={sessionId}
+        onChange={onPinnedFactsChange}
+      />
+      <PlayerNotesPanel
+        notes={memory?.playerNotes ?? ""}
+        sessionId={sessionId}
+        canEdit={Boolean(canEditPlayerNotes)}
+        onChange={onPlayerNotesChange}
+      />
     </div>
   )
 }

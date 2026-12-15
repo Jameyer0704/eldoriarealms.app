@@ -1,4 +1,6 @@
 import type { StoryMemory, StoryMemoryNpc, StoryMemoryQuest } from "@/lib/game/story-memory"
+import type { CourtPostscript } from "./court-postscript"
+import { voyageJournal } from "@/lib/game/voyage-journal"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { ELDORIA_FACTIONS } from "@/lib/world/eldoria-bible"
 
@@ -180,4 +182,32 @@ export function buildAdventureJournal(memory: StoryMemory | null | undefined): A
     places,
     decisions: decisions.slice(0, 24),
   }
+}
+// Keep the private reader view separate from public exports, automatic
+// milestone counts and the narrator's own active quest list.
+export function buildReaderJournal(memory: StoryMemory | null | undefined, note?: CourtPostscript) {
+  const journal = buildAdventureJournal(memory)
+  const voyage = memory?.tideglass ? voyageJournal(memory.tideglass, note) : null
+  if (voyage) {
+    for (const witness of voyage.people) {
+      const existing = journal.people.find((person) => person.name.toLowerCase() === witness.name.toLowerCase())
+      if (existing) {
+        existing.detail += " · Last seen on the voyage · " + witness.whereabouts
+      } else {
+        journal.people.push({
+          id: "voyage-" + witness.name,
+          kind: "npc",
+          name: witness.name,
+          role: witness.role,
+          detail: witness.whereabouts,
+          factionName: null,
+        })
+      }
+    }
+    journal.places = dedupePlaces([...voyage.places, ...journal.places.map((place) => place.name)])
+      .map((name) => ({ name }))
+    journal.decisions = dedupeFacts([...voyage.outcomes, ...journal.decisions.map((entry) => entry.text)])
+      .map((text) => ({ text }))
+  }
+  return { ...journal, voyage }
 }

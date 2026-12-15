@@ -1,3 +1,6 @@
+import { readCourtRecord, type CourtRecord } from "./court-record"
+import { courtLetter } from "@/lib/game/court-letter"
+import { readTide, tideSummary, type TideSave } from "@/lib/game/tideglass"
 import { initialNpcStates, npcDefinitionById } from "@/lib/world/npc-cast"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
 import { parseMatureCraft, type MatureCraft } from "@/lib/ai/content-mode"
@@ -110,6 +113,8 @@ export interface StoryMemory {
   hook?: CampaignHook
   /** Allowlisted id from STARTER_SCENARIOS. Absent on Hollow Crown campaigns. */
   starterScenarioId?: string
+  tideglass?: TideSave
+  courtRecord?: CourtRecord
   recentOpeners: string[]
   promises?: StoryPromise[]
   secrets?: string[]
@@ -378,6 +383,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const starterRaw = (o as { starterScenarioId?: unknown }).starterScenarioId
   const starterScenarioId =
     typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
+  const tideglass = starterScenarioId === "sunken-court" ? readTide(o.tideglass) : undefined
+  const courtRecord = readCourtRecord(o.courtRecord, tideglass)
   const parsedBookmarks = parseBookmarks((o as { bookmarks?: unknown }).bookmarks)
   const archivedAt = parseArchivedAt((o as { archivedAt?: unknown }).archivedAt)
   const pacingNote = parsePacingNote((o as { pacingNote?: unknown }).pacingNote)
@@ -426,6 +433,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   )
 
   const {
+    tideglass: _omitTide,
+    courtRecord: _omitCourt,
     starterScenarioId: _omitStarter,
     bookmarks: _omitBookmarks,
     archivedAt: _omitArchived,
@@ -479,6 +488,8 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     },
     ...(partyGate.kickedUserIds.length > 0 ? { partyGate } : {}),
     ...(starterScenarioId ? { starterScenarioId } : {}),
+    ...(tideglass ? { tideglass } : {}),
+    ...(courtRecord ? { courtRecord } : {}),
     ...(parsedBookmarks ? { bookmarks: parsedBookmarks } : {}),
     ...(archivedAt ? { archivedAt } : {}),
     ...(persistedWorld ? { customWorld: persistedWorld } : {}),
@@ -560,6 +571,8 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
 
   const sceneLine = `Scene: ${memory.scene.where} (${memory.scene.timeOfDay}, tension ${memory.scene.tension}/5, ${memory.scene.beat}). Present: ${memory.scene.present.join(", ") || "unknown"}.`
   const world = parseCustomWorld(memory.customWorld)
+  const letter = (!memory.courtRecord || memory.courtRecord.stage === "invited") &&
+    memory.tideglass && courtLetter(memory.tideglass)
   const worldBlock = world
     ? `### World seed\n${world.settingLabel}. Companion: ${world.companionLabel}. ${world.premise ?? ""}`.trim()
     : ""
@@ -584,7 +597,7 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
     return `## STORY MEMORY
 ### Character look
 ${look}
-${worldBlock ? `${worldBlock}\n` : ""}### Companions & bonds
+${memory.tideglass ? tideSummary(memory.tideglass) + "\n" : ""}${letter ? `Letter from ${letter.name}: ${letter.question} The player decides whether to reply.\n` : ""}${worldBlock ? `${worldBlock}\n` : ""}### Companions & bonds
 ${bondsBlock}
 ### Promises & secrets
 ${promisesSecrets}

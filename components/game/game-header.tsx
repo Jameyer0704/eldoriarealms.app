@@ -1,20 +1,28 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
-import { Menu, DoorOpen, Loader2, Flame } from "lucide-react"
+import { Menu, DoorOpen, Loader2, Flame, CircleHelp } from "lucide-react"
 import { cn } from "@/lib/utils"
+import play from "./play.module.css"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { HeroPortrait } from "@/components/game/hero-portrait"
 import type { MatureCraft } from "@/lib/ai/content-mode"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import type { DmLength } from "@/lib/game/dm-length"
 
+// A resumed board can paint before the drawer has an event handler.
+const subscribe = () => () => {}
+const ready = () => true
+const starting = () => false
+
 export interface GameHeaderProps {
   sessionName: string
   currentPlayer: Player
   hpPercent: number
   leftSidebarOpen: boolean
+  mobileDrawerOpen: boolean
   isExiting: boolean
   onOpenSidebar: () => void
   onOpenMobileDrawer: () => void
@@ -47,6 +55,7 @@ export function GameHeader({
   currentPlayer,
   hpPercent,
   leftSidebarOpen,
+  mobileDrawerOpen,
   isExiting,
   onOpenSidebar,
   onOpenMobileDrawer,
@@ -68,9 +77,15 @@ export function GameHeader({
   canEditDmLength,
   onOpenGuide,
 }: GameHeaderProps) {
+  const interactive = useSyncExternalStore(subscribe, ready, starting)
   return (
-    <header className="flex flex-col gap-1 px-3 py-2 border-b border-border/80 bg-card/60 backdrop-blur-sm shrink-0 min-w-0 overflow-x-hidden safe-area-inset-x safe-area-top">
-      <div className="flex items-center gap-1 min-w-0">
+    <header
+      className={cn(
+        play.masthead,
+        "flex flex-col px-2 sm:px-4 pt-1 pb-2 shrink-0 min-w-0 safe-area-inset-x safe-area-top",
+      )}
+    >
+      <div className="flex items-center gap-1 min-w-0 w-full">
         {!leftSidebarOpen && (
           <Button
             variant="ghost"
@@ -82,39 +97,46 @@ export function GameHeader({
             <Menu className="size-4" />
           </Button>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onOpenMobileDrawer}
-          className="flex md:hidden min-h-11 min-w-11 size-11 shrink-0"
-          aria-label="Open menu — character, quests, and tools"
-        >
-          <Menu className="size-5" />
-        </Button>
-
         <button
           type="button"
+          disabled={!interactive}
+          aria-haspopup="dialog"
+          aria-expanded={mobileDrawerOpen}
           onClick={onOpenMobileDrawer}
-          className="flex sm:hidden min-h-11 min-w-11 items-center justify-center shrink-0 rounded-full"
-          aria-label="Open character"
+          className="flex md:hidden min-h-11 min-w-11 items-center justify-center gap-1.5 px-1 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
+          aria-label="Open menu — character, quests, and tools"
         >
-          <HeroPortrait player={currentPlayer} size={36} />
+          <Menu aria-hidden className="size-5" />
+          <HeroPortrait player={currentPlayer} size={36} className="sm:hidden" />
         </button>
         <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block shrink-0" />
 
         <div
-          className="flex items-center gap-2 flex-1 min-w-0"
+          className="flex flex-col items-start gap-1 flex-1 min-w-0 sm:px-2"
           role="meter"
           aria-label="Hit points"
           aria-valuemin={0}
           aria-valuemax={Math.max(1, currentPlayer.max_hit_points)}
-          aria-valuenow={Math.max(0, Math.min(currentPlayer.max_hit_points, currentPlayer.hit_points))}
+          aria-valuenow={Math.max(
+            0,
+            Math.min(currentPlayer.max_hit_points, currentPlayer.hit_points),
+          )}
         >
-          <div className="flex-1 h-2.5 bg-muted rounded-full overflow-hidden min-w-0">
+          <span
+            aria-hidden
+            className="text-xs text-muted-foreground tabular-nums break-words max-w-full"
+          >
+            {currentPlayer.hit_points} / {currentPlayer.max_hit_points} HP
+          </span>
+          <div className="w-full max-w-60 h-1.5 bg-muted rounded-full overflow-hidden min-w-0">
             <div
               className={cn(
-                "h-full rounded-full transition-all duration-500",
-                hpPercent > 50 ? "bg-primary/80" : hpPercent > 25 ? "bg-primary" : "bg-destructive/90",
+                "h-full rounded-full motion-safe:transition-[width] duration-500",
+                hpPercent > 50
+                  ? "bg-[#82cdbc]"
+                  : hpPercent > 25
+                    ? "bg-primary"
+                    : "bg-destructive/90",
               )}
               style={{ width: `${Math.max(0, Math.min(100, hpPercent))}%` }}
             />
@@ -127,7 +149,7 @@ export function GameHeader({
               type="button"
               onClick={onTurnsPillClick}
               className={cn(
-                "hidden sm:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors",
+                "hidden sm:inline-flex items-center gap-1 rounded-md border px-2 py-2 text-xs font-medium transition-colors",
                 turnsExhausted
                   ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
                   : "border-primary/25 bg-primary/5 text-muted-foreground hover:text-primary",
@@ -144,7 +166,7 @@ export function GameHeader({
               className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-base font-display text-muted-foreground hover:text-primary"
               onClick={onOpenGuide}
             >
-              ?
+              <CircleHelp aria-hidden className="size-[18px]" />
             </button>
           ) : null}
           {onMatureChange && (
@@ -169,7 +191,8 @@ export function GameHeader({
             onClick={onSaveAndExit}
             disabled={isExiting}
             className="min-h-11 min-w-11 size-11 text-muted-foreground active:text-primary"
-            aria-label="Leave game and return to home"
+            aria-label="Save and exit to lobby"
+            title="Save and exit to lobby"
           >
             {isExiting ? (
               <Loader2 className="size-4 animate-spin" />
@@ -179,7 +202,12 @@ export function GameHeader({
           </Button>
         </div>
       </div>
-      <h1 className="font-display text-base font-semibold text-primary break-words min-w-0">
+      <h1
+        className={cn(
+          play.title,
+          "font-display text-base md:text-xl tracking-tight text-foreground break-words min-w-0",
+        )}
+      >
         {sessionName || "Eldoria"}
       </h1>
     </header>

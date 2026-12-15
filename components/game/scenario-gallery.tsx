@@ -72,15 +72,21 @@ export function ScenarioGallery({
               key={scenario.id}
               aria-current={selected ? "true" : undefined}
               className={cn(
-                "flex min-w-0 cursor-pointer flex-col gap-2 overflow-hidden rounded-xl border p-3 transition-[border-color,box-shadow,background-color]",
+                "flex min-w-0 relative flex-col gap-2 overflow-hidden rounded-xl border p-3 transition-[border-color,box-shadow,background-color]",
                 selected
                   ? "border-primary bg-primary/10 shadow-[inset_0_0_0_1px_oklch(0.78_0.13_80/0.35)]"
                   : "border-primary/25 bg-[oklch(0.14_0.014_55/0.65)] hover:border-primary/45 hover:shadow-[0_8px_24px_-16px_oklch(0.78_0.13_80/0.35)]",
               )}
-              onClick={() => onSelect(scenario.id)}
+
             >
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-display text-base leading-tight text-gilt">{scenario.title}</h3>
+                <h3 className="font-display text-base leading-tight text-gilt"><button
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={selected}
+                  className="min-h-11 text-left after:absolute after:inset-0"
+                  onClick={() => onSelect(scenario.id)}
+                >{scenario.title}</button></h3>
                 <span className="shrink-0 rounded-full border border-primary/35 px-2 py-0.5 text-[11px] uppercase tracking-wide text-primary">
                   {genreLabel}
                 </span>
@@ -91,12 +97,9 @@ export function ScenarioGallery({
               <p className="truncate text-xs text-muted-foreground">{scenario.location}</p>
               <button
                 type="button"
-                className="mt-auto min-h-11 w-full rounded-md border border-primary/40 bg-primary/10 text-sm font-medium transition-colors hover:bg-primary/15"
+                className="relative mt-auto min-h-11 w-full rounded-md border border-primary/40 bg-primary/10 text-sm font-medium transition-colors hover:bg-primary/15"
                 disabled={disabled}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onPlay(scenario.id)
-                }}
+                onClick={() => onPlay(scenario.id)}
               >
                 Play this scenario
               </button>
@@ -112,7 +115,7 @@ export function ScenarioGallery({
           onClick={onClearSelection}
           disabled={disabled}
         >
-          Start without a scenario
+          Clear selected scenario
         </button>
       ) : null}
     </div>

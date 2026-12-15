@@ -272,6 +272,7 @@ Return ONLY valid JSON matching the schema fields. Merge NPC affection slowly (+
 
   const memoryForPrompt = memoryWithoutTurnSnapshot(memory)
   const {
+    courtRecord: _hiddenCourt,
     partyGate: _hiddenGate,
     lastTurn: _hiddenTurn,
     rewindSpent: _spent,

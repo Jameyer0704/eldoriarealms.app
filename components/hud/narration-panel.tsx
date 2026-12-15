@@ -39,6 +39,7 @@ import { TurnReactionBar } from "@/components/hud/turn-reaction-bar"
 import { StoryMomentShare } from "@/components/game/story-moment-share"
 import { TURN_REACTION_LABELS, type TurnReactionKey, type TurnReactions } from "@/lib/game/turn-reactions"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
+import { narrationTurnNumbers } from "@/lib/game/narration-index"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -50,6 +51,7 @@ interface NarrationPanelProps {
   characterLook?: string
   currentPlayer?: Player | null
   sceneLocation?: string | null
+  hasLivingScene?: boolean
   sessionId?: string
   bookmarks?: StoryBookmark[]
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
@@ -121,6 +123,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     characterLook,
     currentPlayer,
     sceneLocation,
+    hasLivingScene,
     sessionId,
     bookmarks = [],
     onBookmarksChange,
@@ -140,6 +143,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     const [, setLastSpokenEventId] = useState<string | null>(null)
     const scrollRootRef = useRef<HTMLDivElement | null>(null)
     const [progress, setProgress] = useState(0)
+    const narrationNumbers = useMemo(() => narrationTurnNumbers(events), [events])
 
     function setScrollRoot(node: HTMLDivElement | null) {
       scrollRootRef.current = node
@@ -241,7 +245,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
               (prevEvent && new Date(event.created_at).toDateString() !== new Date(prevEvent.created_at).toDateString())
 
             return (
-              <div key={event.id}>
+              <div key={event.id} data-story-event={event.event_type}>
                 {showDateDivider && (
                   <div className={cn("flex items-center gap-3", events.length <= 2 ? "my-2" : "my-4")}>
                     <Separator className="flex-1" />
@@ -263,6 +267,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   characterLook={characterLook}
                   currentPlayer={currentPlayer}
                   sceneLocation={sceneLocation}
+                  hasLivingScene={hasLivingScene}
                   sessionId={sessionId}
                   bookmarks={bookmarks}
                   onBookmarksChange={onBookmarksChange}
@@ -277,9 +282,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   campaignTitle={campaignTitle}
                   worldName={worldName}
                   bondLine={bondLine}
-                  narrationTurnNumber={events
-                    .slice(0, index + 1)
-                    .filter((row) => row.event_type === "narration").length}
+                  narrationTurnNumber={narrationNumbers[index]}
                 />
               </div>
             )
@@ -343,6 +346,7 @@ function EventMessage({
   characterLook,
   currentPlayer,
   sceneLocation,
+  hasLivingScene,
   sessionId,
   bookmarks,
   onBookmarksChange,
@@ -365,6 +369,7 @@ function EventMessage({
   characterLook?: string
   currentPlayer?: Player | null
   sceneLocation?: string | null
+  hasLivingScene?: boolean
   sessionId?: string
   bookmarks?: StoryBookmark[]
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
@@ -491,7 +496,7 @@ function EventMessage({
           "story-narration-page px-4 py-3 sm:px-5 sm:py-4",
           isLatest && "motion-safe:animate-pulse-glow",
         )}>
-          {isLatest && sceneLocation && (
+          {isLatest && sceneLocation && !hasLivingScene && (
             <SceneHeaderArt
               regionSlug={regionSlugFromLocation(sceneLocation)}
               locationLabel={sceneLocation}
@@ -566,39 +571,6 @@ function EventMessage({
             {formatNarration(displayMessage)}
           </div>
 
-          <div className="mt-3 flex min-w-0 flex-wrap gap-2">
-            <ReadAloudButton text={displayMessage} turnId={event.id} />
-            {allowStoryShare ? (
-              <StoryMomentShare
-                input={{
-                  excerpt: displayMessage,
-                  campaignTitle,
-                  heroName: currentPlayer?.character_name ?? "",
-                  worldName,
-                  reactionLabel: (() => {
-                    const key = turnReactions?.[event.id] as TurnReactionKey | undefined
-                    return key ? TURN_REACTION_LABELS[key] : undefined
-                  })(),
-                  turnNumber: narrationTurnNumber > 0 ? narrationTurnNumber : undefined,
-                  isMatureSession: false,
-                }}
-              />
-            ) : null}
-          </div>
-
-          {canReact &&
-          sessionId &&
-          onTurnReactionsChange &&
-          /^[0-9a-f-]{36}$/i.test(event.id) ? (
-            <TurnReactionBar
-              sessionId={sessionId}
-              eventId={event.id}
-              active={(turnReactions?.[event.id] as TurnReactionKey | undefined) ?? null}
-              reactions={turnReactions}
-              onChange={onTurnReactionsChange}
-            />
-          ) : null}
-
           {event.dice_data && (
             <div className="mt-3">
               <DiceRollDisplay roll={event.dice_data} />
@@ -614,23 +586,61 @@ function EventMessage({
             </>
           )}
 
-          {isLatest && isNarration && sessionId && keepsakeQuote(event.message) && (
-            <div className="flex flex-wrap gap-2 mt-4">
-              <ShareKeepsakeButton
-                quote={keepsakeQuote(event.message)}
-                chapterTitle={sceneLocation || "Eldoria"}
-                characterName={currentPlayer?.character_name ?? null}
-                title={currentPlayer?.character_name || "A moment in Eldoria"}
-              />
-              <CaptureKeepsakeButton
-                sessionId={sessionId}
-                title={(currentPlayer?.character_name || "A moment in Eldoria").slice(0, 120)}
-                caption={keepsakeQuote(event.message)}
-                sceneKey={sceneArtKeyFromLocation(sceneLocation)}
-                imageUrl={`/api/art/${encodeURIComponent(sceneArtKeyFromLocation(sceneLocation))}`}
-              />
+          <details className="mt-2 border-t border-primary/20">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+              Reading options{allowStoryShare ? " & sharing" : ""}
+            </summary>
+            <div className="mt-3 flex min-w-0 flex-wrap gap-2">
+              <ReadAloudButton text={displayMessage} turnId={event.id} />
+              {allowStoryShare ? (
+                <StoryMomentShare
+                  input={{
+                    excerpt: displayMessage,
+                    campaignTitle,
+                    heroName: currentPlayer?.character_name ?? "",
+                    worldName,
+                    reactionLabel: (() => {
+                      const key = turnReactions?.[event.id] as TurnReactionKey | undefined
+                      return key ? TURN_REACTION_LABELS[key] : undefined
+                    })(),
+                    turnNumber: narrationTurnNumber > 0 ? narrationTurnNumber : undefined,
+                    isMatureSession: false,
+                  }}
+                />
+              ) : null}
             </div>
-          )}
+
+            {canReact &&
+            sessionId &&
+            onTurnReactionsChange &&
+            /^[0-9a-f-]{36}$/i.test(event.id) ? (
+              <TurnReactionBar
+                sessionId={sessionId}
+                eventId={event.id}
+                active={(turnReactions?.[event.id] as TurnReactionKey | undefined) ?? null}
+                reactions={turnReactions}
+                onChange={onTurnReactionsChange}
+              />
+            ) : null}
+
+            {isLatest && isNarration && sessionId && keepsakeQuote(event.message) && (
+              <div className="flex flex-wrap gap-2 mt-4">
+                <ShareKeepsakeButton
+                  quote={keepsakeQuote(event.message)}
+                  chapterTitle={sceneLocation || "Eldoria"}
+                  characterName={currentPlayer?.character_name ?? null}
+                  title={currentPlayer?.character_name || "A moment in Eldoria"}
+                />
+                <CaptureKeepsakeButton
+                  sessionId={sessionId}
+                  title={(currentPlayer?.character_name || "A moment in Eldoria").slice(0, 120)}
+                  caption={keepsakeQuote(event.message)}
+                  sceneKey={sceneArtKeyFromLocation(sceneLocation)}
+                  imageUrl={`/api/art/${encodeURIComponent(sceneArtKeyFromLocation(sceneLocation))}`}
+                />
+              </div>
+            )}
+          </details>
         </div>
       )}
     </div>

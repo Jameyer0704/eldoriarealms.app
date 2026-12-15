@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { requireSignedInAccount, requireAuth, isGuest, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { requireSignedInAccount, requireAuth, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
 import {
@@ -22,6 +22,10 @@ import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
+import { advanceCourt, courtGuidance, savedPostscript } from "@/lib/game/court-postscript"
+import { readCourtRecord } from "@/lib/game/court-record"
+import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
+import { isTideComplete, readTide } from "@/lib/game/tideglass"
 import { eq, and, desc, gt, lt, or, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
@@ -63,6 +67,7 @@ import {
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { travelGuidance } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
   recoverFromDefeat,
@@ -81,8 +86,8 @@ import {
 } from "@/lib/game/story-init-lock"
 import { logDmTtft } from "@/lib/ai/ttft"
 import { cachedTokensFromUsage } from "@/lib/ai/usage-cache"
-import { grantLibraryItem } from "@/app/actions/inventory-actions"
-import { ITEM_BY_NAME } from "@/lib/content/items"
+import { ITEM_BY_NAME, lookupItem } from "@/lib/content/items"
+import { courtArrival } from "@/lib/game/court-arrival"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
   applyStarterScenario,
@@ -105,7 +110,6 @@ import {
   decodeNarrationMessage,
   encodeNarrationMessage,
   parseStakedChoice,
-  splitChoicesFromDmText,
 } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { logger } from "@/lib/logger"
@@ -234,7 +238,7 @@ export async function getGameEvents(session_id: string) {
   
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(gameEvents.created_at)
+    .orderBy(gameEvents.created_at, gameEvents.id)
 
   return events.filter((e) => e.event_type !== "moderation_report")
 }
@@ -251,7 +255,7 @@ export async function getGameEventsSince(session_id: string, cursor?: string | n
       eq(gameEvents.session_id, session_id),
       sqlOp`${gameEvents.created_at} > ${cursor}`
     ))
-    .orderBy(gameEvents.created_at)
+    .orderBy(gameEvents.created_at, gameEvents.id)
 
   return events.filter((e) => e.event_type !== "moderation_report")
 }
@@ -370,7 +374,18 @@ function campaignMemoryFromSession(session: {
   return storyMemoryFromDb(session.story_memory, fallback)
 }
 
-async function captureTurnSnapshot(session_id: string, playerId: string): Promise<void> {
+function unchangedCraft(memory: Record<string, unknown> | null | undefined) {
+  const player = memory?.player as Record<string, unknown> | undefined
+  return sqlOp`coalesce(${gameSessions.story_memory} #> '{player,craft}', 'null'::jsonb)
+    = ${JSON.stringify(player?.craft ?? null)}::jsonb`
+}
+
+async function captureTurnSnapshot(
+  session_id: string,
+  playerId: string,
+  choice?: StoryMemory["lastChoice"],
+  expectedTide?: StoryMemory["tideglass"],
+): Promise<string | undefined> {
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
   if (!session) return
   const [player] = await db.select().from(players).where(eq(players.id, playerId))
@@ -395,6 +410,9 @@ async function captureTurnSnapshot(session_id: string, playerId: string): Promis
     loveInterest: meta?.loveInterest ?? "anyone",
   })
   const base = storyMemoryFromDb(session.story_memory, fallback)
+  if (expectedTide && JSON.stringify(expectedTide) !== JSON.stringify(base.tideglass)) {
+    throw new Error("TURN_UNCONFIRMED")
+  }
   const memory = memoryWithoutTurnSnapshot(base)
 
   const spell_slots = (player.spell_slots ?? {}) as Record<string, number>
@@ -447,11 +465,24 @@ async function captureTurnSnapshot(session_id: string, playerId: string): Promis
     ),
     freshMemory.turnReactions,
   )
+  // Attach the choice to this turn, leaving the nested pre-choice memory intact.
+  if (choice) next.lastChoice = choice
+  next.player = { ...next.player, craft: freshMemory.player.craft }
 
-  await db
+  // A second tab can finish a crossing while this tab prepares a snapshot.
+  // Never replace that decision with a stale pre-turn copy.
+  const [captured] = await db
     .update(gameSessions)
     .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
-    .where(eq(gameSessions.id, session_id))
+    .where(and(
+      eq(gameSessions.id, session_id),
+      base.tideglass ? sqlOp`${gameSessions.story_memory}->'tideglass' = ${JSON.stringify(session.story_memory?.tideglass)}::jsonb` : undefined,
+      unchangedCraft(freshRow?.story_memory),
+      base.courtRecord ? sqlOp`${gameSessions.story_memory}->'courtRecord' = ${JSON.stringify(base.courtRecord)}::jsonb` : undefined,
+      base.tideglass ? sqlOp`(${gameSessions.story_memory}->'lastTurn'->>'capturedAt') is not distinct from ${base.lastTurn?.capturedAt ?? null}::text` : undefined,
+    )).returning({ id: gameSessions.id })
+  if (!captured) throw new Error("TURN_UNCONFIRMED")
+  return next.lastTurn?.capturedAt
 }
 
 interface DMCallResult {
@@ -481,7 +512,7 @@ async function callDungeonMasterAI(
     db.select().from(players).where(eq(players.session_id, session_id)),
     db.select().from(gameEvents)
       .where(eq(gameEvents.session_id, session_id))
-      .orderBy(desc(gameEvents.created_at))
+      .orderBy(desc(gameEvents.created_at), desc(gameEvents.id))
       .limit(20),
   ])
   if (!player) throw new Error("Player not found")
@@ -514,7 +545,6 @@ async function callDungeonMasterAI(
 
   const strMod = Math.floor((player.strength - 10) / 2)
   const dexMod = Math.floor((player.dexterity - 10) / 2)
-  const conMod = Math.floor((player.constitution - 10) / 2)
   const intMod = Math.floor((player.intelligence - 10) / 2)
   const wisMod = Math.floor((player.wisdom - 10) / 2)
   const chaMod = Math.floor((player.charisma - 10) / 2)
@@ -593,6 +623,9 @@ async function callDungeonMasterAI(
 
   const classFeatures = getClassFeaturesSummary(player.character_class || "Fighter", player.level)
   const isOpeningBeat = action.startsWith("BEGIN THE ADVENTURE")
+  const courtContext = !isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && storyMemory.courtRecord
+    ? courtGuidance(savedPostscript(storyMemory.tideglass, storyMemory.courtRecord), action)
+    : ""
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
     loveInterest,
@@ -613,7 +646,7 @@ async function callDungeonMasterAI(
       dexMod,
       playerDying: player.is_dying,
     },
-    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${((): string => {
+    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${courtContext}${travelGuidance(action)}${isOpeningBeat ? `\n${((): string => {
       const heroOpening = activeMetaForPrompt?.hero
         ? "The hero card under STORY MEMORY is the only description of this hero. Let the kit and the fear change the first sentence. Do not recite the card.\n"
         : ""
@@ -967,6 +1000,13 @@ async function processPlayerAction(
     return
   }
 
+  const tide = session.max_players === 1 && session.story_memory?.starterScenarioId === "sunken-court"
+    ? readTide(session.story_memory.tideglass) : undefined
+  const atCourt = !!tide && isTideComplete(tide)
+  if (atCourt && !isDiceResult && !readCourtRecord(session.story_memory?.courtRecord, tide)) {
+    await restoreCourtRecord(session_id)
+  }
+
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
@@ -1007,29 +1047,10 @@ async function processPlayerAction(
     if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
-  if (!isDiceResult) {
-    await captureTurnSnapshot(session_id, player.id)
-  }
-
-  let actionForDm = a
-  if (!isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a)) {
-    const staked = parseStakedChoice(a, 0)
-    if (staked.text) {
-      actionForDm = staked.text
-      const memory = campaignMemoryFromSession(session)
-      const withStake: StoryMemory = {
-        ...memory,
-        lastChoice: { stake: staked.stake, text: staked.text },
-      }
-      await db
-        .update(gameSessions)
-        .set({
-          story_memory: withStake as unknown as Record<string, unknown>,
-          updated_at: new Date(),
-        })
-        .where(eq(gameSessions.id, session_id))
-    }
-  }
+  const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a) ? parseStakedChoice(a, 0) : null
+  const choice = staked?.text ? { stake: staked.stake, text: staked.text } : undefined
+  const actionForDm = choice?.text ?? a
+  const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, tide)
 
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
@@ -1136,13 +1157,48 @@ async function processPlayerAction(
     model_name: dmResult.modelName,
   })
 
-  // Add narration event with tags stripped; choice chips persisted in a suffix
-  await addGameEvent(
-    session_id,
-    "narration",
-    encodeNarrationMessage(recovered.narration, recovered.choices),
-    player.id,
-  )
+  const message = encodeNarrationMessage(recovered.narration, recovered.choices)
+  const tagged = catalogIdsFromItemTags(rawNarration)
+  if (turnStamp && (tagged.length || tide)) {
+    // Confirm the court decision and any explicit catalog reward in the
+    // same transaction as narration, independently of slow memory updates.
+    await db.transaction(async (tx) => {
+      const [current] = await tx.select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(and(
+          eq(gameSessions.id, session_id),
+          sqlOp`${gameSessions.story_memory}->'lastTurn'->>'capturedAt' = ${turnStamp}`,
+        ))
+        .for("update")
+      if (!current) throw new Error("TURN_UNCONFIRMED")
+      const currentMemory = campaignMemoryFromSession(current)
+      const { tideglass, courtRecord } = currentMemory
+      if (tide && JSON.stringify(tide) !== JSON.stringify(tideglass)) throw new Error("TURN_UNCONFIRMED")
+      if (atCourt && (!tideglass || !courtRecord)) throw new Error("TURN_UNCONFIRMED")
+      const progress = atCourt && tideglass && courtRecord
+        ? advanceCourt(tideglass, courtRecord, actionForDm) : undefined
+      const held = new Set(currentMemory.heldItemIds ?? [])
+      const additions = tagged.filter((id) => !held.has(id))
+      await insertCatalogGrants(tx, player.id, additions)
+      for (const id of additions) held.add(id)
+      if (additions.length || (progress && progress !== courtRecord)) {
+        await tx.update(gameSessions).set({
+          story_memory: {
+            ...current.story_memory,
+            ...(additions.length ? { heldItemIds: [...held].slice(-24) } : {}),
+            ...(progress ? { courtRecord: progress } : {}),
+          },
+          updated_at: new Date(),
+        }).where(eq(gameSessions.id, session_id))
+      }
+      await tx.insert(gameEvents).values({
+        id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
+      })
+    })
+    revalidatePath(`/game/${session_id}`)
+  } else {
+    await addGameEvent(session_id, "narration", message, player.id)
+  }
   opts.onNarrationReady?.()
 
   if (!isDiceResult) {
@@ -1152,13 +1208,6 @@ async function processPlayerAction(
     } catch (err) {
       logger.warn("player_referral_grant_failed", { err: String(err) })
     }
-    void persistStoryMemoryAfterTurn(
-      session_id,
-      a,
-      recovered.narration,
-      effectiveNsfw,
-      catalogIdsFromItemTags(rawNarration),
-    )
   }
 
   // ── Apply parsed state changes ──────────────────────────────────────────
@@ -1385,7 +1434,7 @@ async function processPlayerAction(
       .where(eq(players.id, livePlayer.id))
   }
 
-  // Catalog items only. Non-dice grants go through the memory update so the bag and held ids stay one path.
+  // Dice outcomes retain their detailed item stats and loot event.
   if (isDiceResult && parsed.itemsGained.length > 0) {
     const itemRows = parsed.itemsGained.map((item) => {
       const normalizedType = item.type.toLowerCase().trim()
@@ -1491,38 +1540,42 @@ async function processPlayerAction(
     }).filter((row): row is NonNullable<typeof row> => row !== null)
 
     if (itemRows.length > 0) {
-    await db.insert(inventory).values(itemRows)
+      await db.insert(inventory).values(itemRows)
 
-    const rarityRank: Record<string, number> = {
-      common: 0,
-      uncommon: 1,
-      rare: 2,
-      very_rare: 3,
-      legendary: 4,
-    }
-    let bestRarity = "common"
-    for (const row of itemRows) {
-      const r = (row.rarity ?? "common") as string
-      if ((rarityRank[r] ?? 0) > (rarityRank[bestRarity] ?? 0)) bestRarity = r
-    }
-    const itemNames = itemRows.map((i) => i.item_name).join(", ")
-    const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
-    await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
-    const tagged = catalogIdsFromItemTags(rawNarration)
-    if (tagged.length > 0) {
-      const held = [...(campaignMemory.heldItemIds ?? [])]
-      for (const id of tagged) {
-        if (!held.includes(id)) held.push(id)
+      const rarityRank: Record<string, number> = {
+        common: 0,
+        uncommon: 1,
+        rare: 2,
+        very_rare: 3,
+        legendary: 4,
       }
-      await db
-        .update(gameSessions)
-        .set({
-          story_memory: { ...campaignMemory, heldItemIds: held.slice(-24) } as unknown as Record<string, unknown>,
-          updated_at: new Date(),
+      let bestRarity = "common"
+      for (const row of itemRows) {
+        const r = (row.rarity ?? "common") as string
+        if ((rarityRank[r] ?? 0) > (rarityRank[bestRarity] ?? 0)) bestRarity = r
+      }
+      const itemNames = itemRows.map((i) => i.item_name).join(", ")
+      const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
+      await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
+      if (tagged.length > 0) {
+        await db.transaction(async (tx) => {
+          const [current] = await tx.select({ story_memory: gameSessions.story_memory })
+            .from(gameSessions).where(eq(gameSessions.id, session_id)).for("update")
+          if (!current) return
+          const memory = campaignMemoryFromSession(current)
+          const heldItemIds = [...new Set([...(memory.heldItemIds ?? []), ...tagged])].slice(-24)
+          await tx.update(gameSessions)
+            .set({ story_memory: { ...current.story_memory, heldItemIds }, updated_at: new Date() })
+            .where(eq(gameSessions.id, session_id))
         })
-        .where(eq(gameSessions.id, session_id))
+      }
     }
-    }
+  }
+
+  if (turnStamp) {
+    void persistStoryMemoryAfterTurn(
+      session_id, a, recovered.narration, effectiveNsfw, player.id, turnStamp, tagged,
+    )
   }
 
   // Context budget: fold older events into the rolling summary when enough
@@ -1593,6 +1646,11 @@ export async function prepareGameStoryOpening(
     .where(eq(gameSessions.id, session_id))
     .limit(1)
   const previous = storyMemoryFromDb(existingMemoryRow?.story_memory, seedMemory)
+  // The unfinished chapter is already an opening. Re-seeding it would return
+  // a player in the garden or tavern to the scenario's court location.
+  if (previous.tideglass && !isTideComplete(previous.tideglass)) {
+    return { heroName: firstPlayer.character_name, hasOpening: false }
+  }
   const scenario = starterScenarioById(sanitizeStarterScenarioId(previous.starterScenarioId))
   const custom = scenario ? undefined : parseCustomWorld(previous.customWorld)
   const archivedAt = parseArchivedAt(previous.archivedAt)
@@ -1604,8 +1662,11 @@ export async function prepareGameStoryOpening(
   const base: StoryMemory = {
     ...seedMemory,
     journal: previous.journal,
+    ...(previous.tideglass ? { tideglass: previous.tideglass } : {}),
+    ...(previous.courtRecord ? { courtRecord: previous.courtRecord } : {}),
     player: {
       ...seedMemory.player,
+      ...(previous.player.craft ? { craft: previous.player.craft } : {}),
       difficulty: previous.player.difficulty ?? seedMemory.player.difficulty,
       rescuesUsed: previous.player.rescuesUsed ?? seedMemory.player.rescuesUsed,
     },
@@ -1633,7 +1694,7 @@ export async function prepareGameStoryOpening(
   await db
     .update(gameSessions)
     .set({ story_memory: withHook as unknown as Record<string, unknown>, updated_at: new Date() })
-    .where(eq(gameSessions.id, session_id))
+    .where(and(eq(gameSessions.id, session_id), unchangedCraft(existingMemoryRow?.story_memory)))
 
   if (scenario) {
     await db
@@ -1757,17 +1818,40 @@ function catalogIdsFromItemTags(text: string): string[] {
   return ids
 }
 
+async function insertCatalogGrants(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  playerId: string,
+  ids: string[],
+) {
+  for (const id of ids) {
+    const item = lookupItem(id)
+    if (!item) continue
+    await tx.insert(inventory).values({
+      player_id: playerId,
+      item_name: item.name,
+      item_type: item.itemType,
+      description: item.sensory,
+      quantity: 1,
+      is_equipped: false,
+    })
+  }
+}
+
 async function persistStoryMemoryAfterTurn(
   session_id: string,
   playerAction: string,
   dmNarration: string,
   mature: boolean,
-  taggedItemIds: string[] = [],
+  actorId: string,
+  turnStamp: string,
+  taggedItemIds: string[],
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
     if (!session) return
-    const [actor] = await db.select().from(players).where(eq(players.session_id, session_id)).limit(1)
+    const [actor] = await db.select().from(players)
+      .where(and(eq(players.session_id, session_id), eq(players.id, actorId))).limit(1)
+    if (!actor) return
     const meta = characterMetaFromConditions(Array.isArray(actor?.conditions) ? actor.conditions : [])
     const seed = memorySeedFromMeta(meta, {
       pronouns: meta?.pronouns ?? "she/her",
@@ -1780,15 +1864,10 @@ async function persistStoryMemoryAfterTurn(
       ...(heroFields.pacingNote ? { pacingNote: heroFields.pacingNote } : {}),
     })
     let base = storyMemoryFromDb(session.story_memory, fallback)
-    const heldBefore = [...(base.heldItemIds ?? [])]
-    if (taggedItemIds.length > 0) {
-      const held = [...heldBefore]
-      for (const id of taggedItemIds) {
-        if (!held.includes(id)) held.push(id)
-      }
-      base = { ...base, heldItemIds: held.slice(-24) }
-    }
-    const seen = base.lastTurn?.capturedAt ?? null
+    if (base.lastTurn?.capturedAt !== turnStamp) return
+    // A player can use or discard a dose while memory is being written.
+    // Exclude those same tags even if the updated bag no longer contains them.
+    const heldBefore = [...(base.heldItemIds ?? []), ...taggedItemIds]
     if (!base.lookVibe && heroFields.lookVibe) {
       base = { ...base, lookVibe: heroFields.lookVibe }
     }
@@ -1812,46 +1891,48 @@ async function persistStoryMemoryAfterTurn(
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
     updated = consumePresentedCues(base, updated)
-    const [freshRow] = await db
-      .select({ story_memory: gameSessions.story_memory })
-      .from(gameSessions)
-      .where(eq(gameSessions.id, session_id))
-      .limit(1)
-    const freshMemory = storyMemoryFromDb(freshRow?.story_memory, fallback)
-    updated = replaceBookmarks(updated, freshMemory.bookmarks)
-    updated = applyFreshTurnReactions(
-      applyFreshPlayerNotes(
-        applyFreshDmLength(
-          applyFreshPinnedFacts(
-            applyFreshPacingNote(updated, freshMemory.pacingNote),
-            freshMemory.pinnedFacts,
-          ),
-          freshMemory.dmLength,
-        ),
-        freshMemory.playerNotes,
-      ),
-      freshMemory.turnReactions,
-    )
-    await db
-      .update(gameSessions)
-      .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
-      .where(
-        and(
+    await db.transaction(async (tx) => {
+      const [freshRow] = await tx
+        .select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(and(
           eq(gameSessions.id, session_id),
-          sqlOp`coalesce(${gameSessions.story_memory}->'lastTurn'->>'capturedAt', '') = ${seen ?? ""}`,
+          sqlOp`${gameSessions.story_memory}->'lastTurn'->>'capturedAt' = ${turnStamp}`,
+        ))
+        .for("update")
+      // Rewind and later turns supersede delayed narrator results, including grants.
+      if (!freshRow) return
+      const freshMemory = storyMemoryFromDb(freshRow.story_memory, fallback)
+      // Older quest clients may leave the narrator stamp in place. Never
+      // attach facts or rewards from a different step or outing revision.
+      if (JSON.stringify(base.tideglass) !== JSON.stringify(freshMemory.tideglass)) return
+      updated = replaceBookmarks(updated, freshMemory.bookmarks)
+      updated.player = { ...updated.player, craft: freshMemory.player.craft }
+      if (freshMemory.tideglass) updated.tideglass = freshMemory.tideglass
+      if (freshMemory.courtRecord) updated.courtRecord = freshMemory.courtRecord
+      updated = applyFreshTurnReactions(
+        applyFreshPlayerNotes(
+          applyFreshDmLength(
+            applyFreshPinnedFacts(
+              applyFreshPacingNote(updated, freshMemory.pacingNote),
+              freshMemory.pinnedFacts,
+            ),
+            freshMemory.dmLength,
+          ),
+          freshMemory.playerNotes,
         ),
+        freshMemory.turnReactions,
       )
-
-    const heldAfter = updated.heldItemIds ?? []
-    const beforeSet = new Set(heldBefore)
-    for (const itemId of heldAfter) {
-      if (beforeSet.has(itemId)) continue
-      try {
-        await grantLibraryItem(session_id, itemId)
-      } catch (grantErr) {
-        logger.warn("library_grant_inventory_failed", { sessionId: session_id, itemId, err: String(grantErr) })
+      const before = new Set([...heldBefore, ...(freshMemory.heldItemIds ?? [])])
+      const additions = (updated.heldItemIds ?? []).filter((id) => !before.has(id))
+      if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {
+        updated.heldItemIds = [...(freshMemory.heldItemIds ?? []), ...additions].slice(-24)
       }
-    }
+      await tx.update(gameSessions)
+        .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
+        .where(eq(gameSessions.id, session_id))
+      await insertCatalogGrants(tx, actor.id, additions)
+    })
 
     const ownerId = session.owner_user_id
     const contentMode = mature ? "mature" : "standard"
@@ -1992,13 +2073,14 @@ async function ensureGameStoryInitialized(
   )
   const openingScenario = starterScenarioById(sanitizeStarterScenarioId(openingMemory.starterScenarioId))
   const openingWorld = openingScenario ? undefined : parseCustomWorld(openingMemory.customWorld)
+  const arrival = openingScenario?.id === "sunken-court" ? courtArrival(openingMemory.tideglass) : undefined
   const sceneLine = openingScenario
-    ? openingSceneLine(openingScenario)
+    ? [openingSceneLine(openingScenario), arrival?.cue].filter(Boolean).join(" ")
     : openingWorld
       ? customWorldSceneLine(openingWorld)
       : openingSceneLine(undefined)
   const fallbackNarration = openingScenario
-    ? openingFallbackFor(openingScenario)
+    ? arrival?.fallback ?? openingFallbackFor(openingScenario)
     : openingWorld
       ? customWorldFallback(openingWorld)
       : openingFallbackFor(undefined)

@@ -1,0 +1,34 @@
+.art {
+  display: block;
+  flex: none;
+  width: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Nested art is measured in the parent sprite's coordinate system. */
+.art > .actor > svg {
+  width: 32px;
+  height: 42px;
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: polish 6s ease-in-out infinite;
+  }
+}
+
+@keyframes polish {
+  0%,
+  70%,
+  100% {
+    fill: #fff2b7;
+  }
+  78% {
+    fill: #fff;
+  }
+  88% {
+    fill: #ffcc6e;
+  }
+}

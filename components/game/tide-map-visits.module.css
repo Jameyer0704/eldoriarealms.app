@@ -1,0 +1,35 @@
+.memory {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #ffe7af38;
+  padding-bottom: 0.75rem;
+  color: #e7f0ed;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+
+.memory svg {
+  display: block;
+  width: 100%;
+  border-radius: 0.5rem;
+}
+
+.memory strong {
+  color: #ffda9e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .departure {
+    animation: cast-off 1.2s ease-out;
+  }
+}
+
+@keyframes cast-off {
+  from {
+    transform: translateX(-17px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

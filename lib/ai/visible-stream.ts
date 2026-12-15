@@ -26,11 +26,13 @@ function couldBeTag(fragment: string): boolean {
   if (!fragment.startsWith("[")) return false
   const body = fragment.slice(1)
   if (body.length === 0) return true
+  if ("[CHOICES]".startsWith(fragment.toUpperCase())) return true
   return TAG_NAMES.some((name) => name.startsWith(body) || body.startsWith(name))
 }
 
 export function createVisibleNarrationFilter() {
   let hold = ""
+  let choicesStarted = false
 
   const drain = (ended: boolean): string => {
     let out = ""
@@ -55,6 +57,12 @@ export function createVisibleNarrationFilter() {
       }
       const token = rest.slice(0, close + 1)
       hold = rest.slice(close + 1)
+      // The final choice block is rendered from the validated, persisted response.
+      if (token.toUpperCase() === "[CHOICES]") {
+        choicesStarted = true
+        hold = ""
+        break
+      }
       if (!COMPLETE_TAG.test(token)) out += token
     }
     return out
@@ -62,6 +70,7 @@ export function createVisibleNarrationFilter() {
 
   return {
     push(chunk: string): string {
+      if (choicesStarted) return ""
       hold += chunk
       return drain(false)
     },

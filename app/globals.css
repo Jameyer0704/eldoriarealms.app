@@ -3,84 +3,49 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Quiet Court — plum-black ink, ivory type, dusty rose accent. */
-:root {
-  --background: oklch(0.16 0.02 15);
-  --foreground: oklch(0.96 0.012 80);
-  --card: oklch(0.20 0.022 15);
-  --card-foreground: oklch(0.96 0.012 80);
-  --popover: oklch(0.22 0.022 15);
-  --popover-foreground: oklch(0.96 0.012 80);
-  --primary: oklch(0.72 0.09 15);
-  --primary-foreground: oklch(0.18 0.02 15);
-  --secondary: oklch(0.24 0.02 15);
-  --secondary-foreground: oklch(0.92 0.012 80);
-  --muted: oklch(0.22 0.016 15);
-  --muted-foreground: oklch(0.78 0.02 50);
-  --accent: oklch(0.72 0.09 15);
-  --accent-foreground: oklch(0.18 0.02 15);
-  --destructive: oklch(0.55 0.18 25);
-  --destructive-foreground: oklch(0.97 0.01 80);
-  --border: oklch(0.32 0.02 20);
-  --input: oklch(0.20 0.018 15);
-  --ring: oklch(0.72 0.09 15);
-  --gold: oklch(0.80 0.06 70);
-  --gold-bright: oklch(0.80 0.06 70);
-  --gold-deep: oklch(0.80 0.06 70);
-  --crimson: oklch(0.50 0.16 25);
-  --ink: oklch(0.14 0.02 15);
-  --chart-1: oklch(0.75 0.15 75);
-  --chart-2: oklch(0.65 0.15 160);
-  --chart-3: oklch(0.60 0.18 280);
-  --chart-4: oklch(0.55 0.2 25);
-  --chart-5: oklch(0.68 0.09 15);
-  --radius: 1rem;
+/* Tidebound. Shared inks keep portal dialogs and campaign tools on the same palette. */
+:root,
+.dark {
+  --background: #081929;
+  --foreground: #fff0cf;
+  --card: #10273a;
+  --card-foreground: var(--foreground);
+  --popover: #0b2032;
+  --popover-foreground: var(--foreground);
+  --primary: #f4bd6e;
+  --primary-foreground: #081929;
+  --secondary: #19394c;
+  --secondary-foreground: #edf4ed;
+  --muted: #153044;
+  --muted-foreground: #b8cbd2;
+  --accent: #f4bd6e;
+  --accent-foreground: #081929;
+  --destructive: #ec756d;
+  --destructive-foreground: #180d13;
+  --border: #415464;
+  --input: #1b374a;
+  --ring: #ffce87;
+  --gold: var(--primary);
+  --gold-bright: #ffe4a8;
+  --gold-deep: #c68948;
+  --crimson: #cf524a;
+  --ink: #051322;
+  --chart-1: #efb462;
+  --chart-2: #6abcd0;
+  --chart-3: #b8b8ef;
+  --chart-4: #ffd982;
+  --chart-5: #e58071;
+  --radius: 0.75rem;
   --ease-court: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-court: 200ms;
-  --sidebar: oklch(0.20 0.022 15);
-  --sidebar-foreground: oklch(0.96 0.012 80);
-  --sidebar-primary: oklch(0.72 0.09 15);
-  --sidebar-primary-foreground: oklch(0.18 0.02 15);
-  --sidebar-accent: oklch(0.24 0.02 15);
-  --sidebar-accent-foreground: oklch(0.92 0.012 80);
-  --sidebar-border: oklch(0.32 0.02 20);
-  --sidebar-ring: oklch(0.72 0.09 15);
-}
-
-.dark {
-  --background: oklch(0.16 0.02 15);
-  --foreground: oklch(0.96 0.012 80);
-  --card: oklch(0.20 0.022 15);
-  --card-foreground: oklch(0.96 0.012 80);
-  --popover: oklch(0.22 0.022 15);
-  --popover-foreground: oklch(0.96 0.012 80);
-  --primary: oklch(0.72 0.09 15);
-  --primary-foreground: oklch(0.18 0.02 15);
-  --secondary: oklch(0.24 0.02 15);
-  --secondary-foreground: oklch(0.92 0.012 80);
-  --muted: oklch(0.22 0.016 15);
-  --muted-foreground: oklch(0.78 0.02 50);
-  --accent: oklch(0.72 0.09 15);
-  --accent-foreground: oklch(0.18 0.02 15);
-  --destructive: oklch(0.55 0.18 25);
-  --destructive-foreground: oklch(0.97 0.01 80);
-  --border: oklch(0.32 0.02 20);
-  --input: oklch(0.20 0.018 15);
-  --ring: oklch(0.72 0.09 15);
-  --gold: oklch(0.80 0.06 70);
-  --gold-bright: oklch(0.80 0.06 70);
-  --gold-deep: oklch(0.80 0.06 70);
-  --crimson: oklch(0.50 0.16 25);
-  --ink: oklch(0.14 0.02 15);
-  --radius: 1rem;
-  --sidebar: oklch(0.20 0.022 15);
-  --sidebar-foreground: oklch(0.96 0.012 80);
-  --sidebar-primary: oklch(0.72 0.09 15);
-  --sidebar-primary-foreground: oklch(0.18 0.02 15);
-  --sidebar-accent: oklch(0.24 0.02 15);
-  --sidebar-accent-foreground: oklch(0.92 0.012 80);
-  --sidebar-border: oklch(0.32 0.02 20);
-  --sidebar-ring: oklch(0.72 0.09 15);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @theme inline {
@@ -371,10 +336,10 @@
    Grimoire design language
    ============================================================ */
 
-/* Atmospheric page backdrop: candleglow radials over warm ink, plus grain. */
+/* Atmospheric page backdrop: harbor light over deep ink, plus grain. */
 .bg-arcane {
   background-color: var(--background);
-  background-image: radial-gradient(900px 420px at 50% -12%, oklch(0.72 0.09 15 / 0.1), transparent 62%);
+  background-image: radial-gradient(900px 420px at 50% -12%, rgb(78 158 162 / 18%), transparent 62%);
 }
 
 .grain {
@@ -391,7 +356,7 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* Headings stay ivory. The class name remains so older markup inherits Quiet Court. */
+/* Headings stay ivory. The class name remains for earlier chapters. */
 .text-gilt {
   background: none;
   color: var(--foreground);

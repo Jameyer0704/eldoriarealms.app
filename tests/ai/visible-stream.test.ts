@@ -20,6 +20,15 @@ describe("visible narration filter", () => {
     expect(filter.flush()).toBe("")
   })
 
+  it("keeps choices off the live prose line across every split of the marker", () => {
+    const raw = "A winter bell.\n[choices]\nOne\nTwo\nThree"
+    for (let i = 0; i <= raw.length; i++) {
+      const filter = createVisibleNarrationFilter()
+      expect(filter.push(raw.slice(0, i)) + filter.push(raw.slice(i)) + filter.flush())
+        .toBe("A winter bell.\n")
+    }
+  })
+
   it("keeps square brackets that are not engine tags", () => {
     const filter = createVisibleNarrationFilter()
     expect(filter.push("She whispers [quietly] and waits.")).toBe("She whispers [quietly] and waits.")
@@ -66,6 +75,23 @@ describe("readDmStream", () => {
     await expect(
       readDmStream(sseResponse(['data: {"type":"error","code":"DM_UNAVAILABLE"}\n\n']), () => {}),
     ).rejects.toThrow("DM_UNAVAILABLE")
+  })
+
+  it.each(["", 'data: {"type":"delta","text":"An unfinished line"}\n\n'])(
+    "requires explicit server confirmation even on clean EOF (%s)",
+    async (chunk) => {
+      await expect(readDmStream(sseResponse([chunk]), () => {})).rejects.toThrow("TURN_UNCONFIRMED")
+    },
+  )
+
+  it("handles split CRLF blocks and preserves server errors after readiness", async () => {
+    const seen: string[] = []
+    await expect(readDmStream(sseResponse([
+      'data: {"type":"delta","text":"The ferry"}\r',
+      '\n\r\ndata: {"type":"done"}\r\n\r\n',
+      'data: {"type":"error","code":"SAVE_FAILED"}\r\n\r\n',
+    ]), (line) => seen.push(line))).rejects.toThrow("SAVE_FAILED")
+    expect(seen).toEqual(["The ferry"])
   })
 
   it("forwards authoritative roll payloads before narration deltas", async () => {

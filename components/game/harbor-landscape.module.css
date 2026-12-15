@@ -1,0 +1,40 @@
+.harbor {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 12 / 7;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ferry {
+    animation: bob 2.3s ease-in-out alternate 2;
+  }
+  .reflection {
+    animation: ripple 2.4s ease-in-out alternate 2;
+  }
+  .petals {
+    animation: breeze 4s ease-out;
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes ripple {
+  to {
+    transform: translateX(5px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes breeze {
+  from {
+    transform: translate(9px, -18px);
+    opacity: 0;
+  }
+}

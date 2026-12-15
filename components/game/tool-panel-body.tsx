@@ -90,7 +90,7 @@ export function ToolPanelBody({
       )}
       {includeInventory && content === "inventory" && (
         <div className="flex-1 min-h-0 overflow-y-auto p-3">
-          <InventoryPanel items={inventory} onToggleEquip={onToggleEquip} />
+          <InventoryPanel items={inventory} gold={currentPlayer.gold} onToggleEquip={onToggleEquip} />
         </div>
       )}
     </>

@@ -2,8 +2,9 @@
 
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, inventory, players } from "@/lib/db/schema"
+import { applyFreshPlayerNotes } from "@/lib/game/player-notes"
 import { getUserId } from "@/lib/auth"
-import { parseStoryMemory, createEmptyStoryMemory } from "@/lib/game/story-memory"
+import { parseStoryMemory } from "@/lib/game/story-memory"
 import {
   memoryWithoutTurnSnapshot,
   rewindEventIds,
@@ -71,12 +72,21 @@ export async function rewindLastTurn(
 
     if (snap && selection.ok) {
       const restored = parseStoryMemory(memoryWithoutTurnSnapshot(snap.memory))
+      // A narrator rewind cannot undo an intervening authored choice, outing,
+      // or dice result. Fail before changing the sheet, inventory or events.
+      if (JSON.stringify(parsed?.tideglass) !== JSON.stringify(restored?.tideglass)) {
+        return { ok: false as const, code: "STALE" as const }
+      }
       const memoryToSave = restored ?? (parsed ? memoryWithoutTurnSnapshot(parsed) : null)
       if (memoryToSave) {
+        // Reader preferences (including fade-to-black) are not story effects.
+        memoryToSave.player = { ...memoryToSave.player, craft: parsed?.player.craft }
         await tx
           .update(gameSessions)
           .set({
-            story_memory: markRewindSpent(memoryToSave) as unknown as Record<string, unknown>,
+            story_memory: markRewindSpent(
+              applyFreshPlayerNotes(memoryToSave, parsed?.playerNotes),
+            ) as unknown as Record<string, unknown>,
             updated_at: new Date(),
           })
           .where(eq(gameSessions.id, sessionId))

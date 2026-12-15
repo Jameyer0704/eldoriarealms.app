@@ -3,7 +3,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { getMyGameSessions } from "@/app/actions/game-actions"
-import { heroPortraitAssetKey } from "@/components/game/hero-portrait"
+import { heroPortraitAssetKey } from "@/lib/game/hero-portrait-key"
 import { getUserId } from "@/lib/auth"
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, players } from "@/lib/db/schema"
@@ -43,7 +43,7 @@ export async function listCampaignLibrary(): Promise<CampaignLibraryCard[]> {
     .select({
       session_id: gameEvents.session_id,
       n: sql<number>`count(*)::int`,
-      last: sql<Date | null>`max(${gameEvents.created_at})`,
+      last: sql<Date | string | null>`max(${gameEvents.created_at})`,
     })
     .from(gameEvents)
     .where(and(inArray(gameEvents.session_id, ids), eq(gameEvents.event_type, "player_action")))

@@ -6,16 +6,17 @@ function read(rel: string): string {
 }
 
 describe("homepage lobby redesign", () => {
-  it("puts the start card on screen 1 and widens the page", () => {
+  it("leads into Tideglass and keeps other ways to play in the options sheet", () => {
     const lobby = read("components/game-lobby.tsx")
-    const start = lobby.indexOf('id="start-adventure-heading"')
-    const play = lobby.indexOf("Create your free account")
-    const begin = lobby.indexOf("Begin a tale")
-    const sheet = lobby.indexOf("Choose a tale")
-    expect(start).toBeGreaterThan(-1)
+    const play = lobby.indexOf("Play Tideglass")
+    const sheet = lobby.indexOf("<DisclosureSheet")
     expect(play).toBeGreaterThan(-1)
-    expect(begin).toBeGreaterThan(-1)
-    expect(sheet).toBeGreaterThan(-1)
+    expect(sheet).toBeGreaterThan(play)
+    expect(lobby).toContain('signupRedirect("/?scenario=sunken-court")')
+    expect(lobby).toContain("More options")
+    expect(lobby).toContain("/tidebound-small.webp")
+    expect(lobby).toContain("/tidebound.webp")
+    expect(lobby.indexOf("<CampaignLibrary")).toBeGreaterThan(sheet)
     expect(lobby).toMatch(/getImageProps/)
     expect(lobby).toMatch(/\(min-width: 768px\)/)
     expect(lobby).toMatch(/hero-desktop-16x9\.jpg/)
@@ -27,7 +28,7 @@ describe("homepage lobby redesign", () => {
     expect(lobby.indexOf("<DailyChronicleCard")).toBeGreaterThan(sheet)
     expect(lobby).toMatch(/max-w-5xl/)
     expect(lobby).toMatch(/max-w-xl/)
-    expect(lobby).toMatch(/id="lobby-player-name"/)
+    expect(lobby).not.toMatch(/id="lobby-player-name"/)
     expect(lobby).toMatch(/min-h-11/)
     expect(lobby).toMatch(/variant="pills"/)
     expect(lobby).toMatch(/A free account keeps your tale\./)
@@ -60,7 +61,8 @@ describe("homepage lobby redesign", () => {
     expect(gallerySrc).toMatch(/line-clamp-2/)
 
     const home = read("components/home-page-client.tsx")
-    expect(home).toMatch(/max-w-5xl/)
+    expect(home).toMatch(/<GameLobby/)
+    expect(home).not.toContain("setIsLoading")
     expect(home).not.toMatch(/max-w-lg/)
 
     const warning = read("components/content-warning.tsx")

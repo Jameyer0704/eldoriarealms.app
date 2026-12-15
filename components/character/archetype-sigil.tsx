@@ -9,7 +9,7 @@ const SIGIL_LETTER: Record<string, string> = {
   devoted: "D",
 }
 
-/** Rose monogram on plum when generated art is unavailable. */
+/** Gilt monogram on ink when generated art is unavailable. */
 export function ArchetypeSigil({
   archetypeId,
   className,
@@ -23,16 +23,16 @@ export function ArchetypeSigil({
   const fontSize = letter.length > 1 ? 14 : compact ? 17 : 20
   return (
     <div
-      className={cn("flex h-full w-full items-center justify-center bg-[oklch(0.3_0.045_345)]", className)}
+      className={cn("flex h-full w-full items-center justify-center bg-background", className)}
       aria-hidden
     >
       <svg viewBox="0 0 48 48" className="h-[60%] w-[60%]" role="presentation">
-        <circle cx="24" cy="24" r="22" fill="oklch(0.34_0.05_345)" stroke="#d48a96" strokeWidth="1.15" />
+        <circle cx="24" cy="24" r="22" fill="#153044" stroke="#f4bd6e" strokeWidth="1.15" />
         <text
           x="24"
           y={compact ? 29 : 30}
           textAnchor="middle"
-          fill="#d48a96"
+          fill="#f4bd6e"
           fontSize={fontSize}
           fontFamily="ui-serif, Georgia, serif"
           fontWeight="600"

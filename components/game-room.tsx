@@ -1,10 +1,26 @@
 "use client"
 
+import Link from "next/link"
 import type { GameSession, Player } from "@/lib/types"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
+import { Tideglass } from "./game/tideglass"
+import { isTideComplete, readTide, type TideSave } from "@/lib/game/tideglass"
+import { getSessionStoryMemory, resumeGameSession } from "@/app/actions/game-actions"
+import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
+import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { useState } from "react"
+
+async function readSavedTide(sessionId: string) {
+  const memory = await getSessionStoryMemory(sessionId)
+  return readTide(memory?.tideglass)
+}
+
+function enterCourt() {
+  window.location.reload()
+}
 
 interface GameRoomProps {
   session: GameSession
@@ -23,34 +39,156 @@ export function GameRoom({
   playStreak = 0,
   usPurchasesAllowed = true,
 }: GameRoomProps) {
-  const [characterCreated, setCharacterCreated] = useState(!!currentPlayer.character_name)
-
-  // Show character creator if player hasn't created character yet
-  if (!characterCreated) {
+  const [created, setCreated] = useState<Player | null>(null)
+  const [screen, setScreen] = useState<{ session: string; quest: boolean; save: TideSave; draft?: string }>()
+  const saved =
+    created?.id === currentPlayer.id && created.session_id === session.id ? created : null
+  const player = currentPlayer.character_name ? currentPlayer : saved
+  const memory = session.story_memory
+  const active = screen?.session === session.id ? screen : undefined
+  const tide = readTide(active?.save ?? memory?.tideglass)
+  const authored =
+    memory?.starterScenarioId === "sunken-court" &&
+    session.max_players === 1 &&
+    memory.tideglass != null
+  if (authored && (!tide || !isTideComplete(tide))) {
+    if (
+      !tide ||
+      memory.archivedAt ||
+      session.status === "finished" ||
+      session.status === "paused"
+    ) {
+      return (
+        <SavedTaleGate
+          key={session.id}
+          sessionId={session.id}
+          reason={!tide ? "unreadable" : memory.archivedAt ? "archived" : session.status}
+        />
+      )
+    }
+  }
+  if (!player) {
+    const scenarioId = session.story_memory?.starterScenarioId
     return (
       <CharacterCreator
+        key={session.id}
         sessionId={session.id}
-        onComplete={() => {
-          setCharacterCreated(true)
-        }}
+        tideglassOpening={authored && tide?.moves.length === 0}
+        recommendedId={
+          typeof scenarioId === "string" ? starterScenarioById(scenarioId)?.archetypeId : undefined
+        }
+        onComplete={setCreated}
       />
     )
   }
 
+  // The server props can still contain the empty seat until the next refresh.
+  const party = allPlayers.map((seat) => (seat.id === player.id ? player : seat))
+
   // Show waiting room if game hasn't started
   if (session.status === "waiting") {
-    return <WaitingRoom session={session} currentPlayer={currentPlayer} allPlayers={allPlayers} />
+    return <WaitingRoom session={session} currentPlayer={player} allPlayers={party} />
+  }
+
+  // Start in the full narrator. Existing unfinished quests reopen at their saved
+  // decision until the player takes a free turn. Neither view spends a turn.
+  const openHarbor = authored && tide && !isTideComplete(tide) ? tide : undefined
+  const inQuest = active?.quest ?? (!!openHarbor && !memory?.lastTurn &&
+    (openHarbor.moves.length > 0 || !!openHarbor.outing))
+  if (openHarbor && inQuest) {
+    const meta = characterMetaFromConditions(player.conditions)
+    return (
+      <Tideglass
+        key={session.id}
+        initial={openHarbor}
+        onNarrate={(save, draft) => setScreen({
+          session: session.id, quest: false, save,
+          draft: draft && active?.draft && draft !== active.draft
+            ? active.draft + "\n" + draft : draft ?? active?.draft,
+        })}
+        hero={player.character_name ?? "Hero"}
+        look={meta?.harborLook}
+        ancestry={meta?.appearance?.lineage}
+        onChoose={(step, action) => chooseTide({ sessionId: session.id, step, action })}
+        sessionId={session.id}
+        readSave={readSavedTide}
+        onCourt={enterCourt}
+      />
+    )
   }
 
   // Show game board when playing
   return (
     <GameBoard
-      session={session}
-      currentPlayer={currentPlayer}
-      allPlayers={allPlayers}
+      key={session.id}
+      session={openHarbor && memory ? { ...session, story_memory: { ...memory, tideglass: openHarbor } } : session}
+      onQuest={openHarbor ? draft => setScreen({ session: session.id, quest: true, save: openHarbor, draft }) : undefined}
+      harborDraft={active?.draft}
+      currentPlayer={player}
+      allPlayers={party}
       isGuest={isGuest}
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
     />
+  )
+}
+
+function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle")
+  const paused = reason === "paused"
+  async function resume() {
+    if (state === "busy") return
+    setState("busy")
+    try {
+      await resumeGameSession(sessionId)
+      window.location.reload()
+    } catch {
+      setState("failed")
+    }
+  }
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+      <h1 className="font-display text-3xl text-primary">
+        {paused
+          ? "Tideglass is paused"
+          : reason === "archived"
+            ? "This tale is archived"
+            : reason === "finished"
+              ? "This tale has ended"
+              : "Couldn’t read your saved chapter"}
+      </h1>
+      <p>
+        {paused
+          ? "Continue from your last saved choice."
+          : reason === "archived"
+            ? "Restore this tale in My Adventures to continue."
+            : "Your original save has been left in place."}
+      </p>
+      {state === "failed" && (
+        <p role="alert">Couldn’t resume. Check your connection and try again.</p>
+      )}
+      {paused && (
+        <button
+          type="button"
+          className="min-h-12 rounded-xl bg-primary text-primary-foreground"
+          disabled={state === "busy"}
+          onClick={() => void resume()}
+        >
+          {state === "busy" ? "Reopening…" : "Resume Tideglass"}
+        </button>
+      )}
+      {reason === "unreadable" && (
+        <button
+          type="button"
+          className="min-h-11 underline"
+          onClick={() => window.location.reload()}
+        >
+          Check again
+        </button>
+      )}
+      <Link href="/" className="min-h-11 text-center underline">
+        Back to My Adventures
+      </Link>
+    </main>
   )
 }

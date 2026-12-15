@@ -51,16 +51,28 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
   }
   data = { ...data, character_name: nameDecision.name }
 
-  // Find the player record
-  const [existingPlayer] = await db.select().from(players)
+  const player = await db.transaction(tx => createHeroInSeat(tx, userId, data))
+  revalidatePath(`/game/${data.session_id}`)
+  return player
+}
+
+// Keep starting items and hero stats in the same transaction. A retry after
+// a lost acknowledgement returns the winning seat without issuing more kit.
+async function createHeroInSeat(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  userId: string,
+  data: CreateCharacterData,
+): Promise<Player> {
+  const [existingPlayer] = await tx.select().from(players)
     .where(and(
       eq(players.session_id, data.session_id),
       eq(players.user_id, userId)
-    ))
+    )).for("update")
 
   if (!existingPlayer) {
     throw new Error("Player not found in this session")
   }
+  if (existingPlayer.character_name) return existingPlayer as Player
 
   // ------------------------------------------------------------------
   // 1. Racial ASI — apply BEFORE computing modifiers / HP / AC
@@ -208,7 +220,7 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
 
   // Insert all inventory rows (skip if empty)
   if (inventoryRows.length > 0) {
-    await db.insert(inventory).values(inventoryRows)
+    await tx.insert(inventory).values(inventoryRows)
   }
 
   // ------------------------------------------------------------------
@@ -253,7 +265,7 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
   // ------------------------------------------------------------------
   // 7. Update player row
   // ------------------------------------------------------------------
-  const [updatedPlayer] = await db.update(players)
+  const [updatedPlayer] = await tx.update(players)
     .set({
       character_name: data.character_name,
       character_class: data.character_class,
@@ -288,8 +300,7 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
     .where(eq(players.id, existingPlayer.id))
     .returning()
 
-  revalidatePath(`/game/${data.session_id}`)
-
+  if (!updatedPlayer) throw new Error("Hero could not be saved")
   return updatedPlayer as Player
 }
 

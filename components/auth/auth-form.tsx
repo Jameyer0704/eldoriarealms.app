@@ -9,21 +9,16 @@ import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
 import { claimGuestGames, recordLegalAcceptance } from "@/app/actions/auth-actions"
 import { Checkbox } from "@/components/ui/checkbox"
-import { SiteFooter } from "@/components/legal/site-footer"
+import { AuthShell } from "./auth-shell"
+import styles from "./auth-shell.module.css"
 import { toast } from "sonner"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons"
-import {
-  authSwitchHref,
-  type SocialProviderAvailability,
-} from "@/lib/auth-return-path"
+import { authSwitchHref, type SocialProviderAvailability } from "@/lib/auth-return-path"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { cn } from "@/lib/utils"
 import { attestSignupAge } from "@/app/actions/signup-age-actions"
-import {
-  SIGNUP_AGE_BLOCKED_SESSION_KEY,
-  UNDER13_SIGNUP_MESSAGE,
-} from "@/lib/auth/signup-age"
+import { SIGNUP_AGE_BLOCKED_SESSION_KEY, UNDER13_SIGNUP_MESSAGE } from "@/lib/auth/signup-age"
 
 interface AuthFormProps {
   mode: "login" | "signup"
@@ -64,7 +59,8 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
 
   const focusLegalTerms = useCallback(() => {
     const el = document.getElementById("legal-terms")
-    el?.scrollIntoView({ behavior: "smooth", block: "center" })
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    el?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "center" })
     if (el instanceof HTMLElement) el.focus()
   }, [])
 
@@ -88,7 +84,10 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         }}
         className="mt-1"
       />
-      <label htmlFor="legal-terms" className="text-base text-muted-foreground leading-snug cursor-pointer">
+      <label
+        htmlFor="legal-terms"
+        className="text-base text-muted-foreground leading-snug cursor-pointer"
+      >
         {SIGNUP_LEGAL_CHECKBOX_TEXT}
       </label>
     </div>
@@ -161,7 +160,9 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
       if (result.error) {
         setError(
           result.error.message ??
-            (isSignup ? "Could not create your account." : "Those credentials don't match our records."),
+            (isSignup
+              ? "Could not create your account."
+              : "Those credentials don't match our records."),
         )
         return
       }
@@ -174,7 +175,9 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
       try {
         const { claimed } = await claimGuestGames()
         if (claimed > 0) {
-          toast.success(`Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} now belong to your account.`)
+          toast.success(
+            `Welcome! ${claimed} guest ${claimed === 1 ? "game" : "games"} now belong to your account.`,
+          )
         }
       } catch {
         setClaimFailed(true)
@@ -193,213 +196,240 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
   }
 
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground">
-      <div className="mx-auto flex min-h-[100dvh] w-full min-w-0 max-w-xl flex-col px-4 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-        <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-display text-lg text-foreground">
-          Eldoria
-        </Link>
-
-        <div className="w-full min-w-0">
-          <div className="mb-6 min-w-0">
-            <h1 className="font-display text-3xl break-words">
-              {isSignup && ageBlocked
-                ? "Age requirement"
-                : isSignup && signupStep === "age"
-                  ? "Date of birth"
-                  : isSignup
-                    ? "Create your account"
-                    : "Log in"}
-            </h1>
-            <p className="mt-2 text-base text-muted-foreground break-words">
-              {isSignup && ageBlocked
-                ? UNDER13_SIGNUP_MESSAGE
-                : isSignup && signupStep === "age"
-                  ? "We use this only to confirm you can create an account."
-                  : isSignup
-                    ? "Your tales stay with this account."
-                    : "Pick up the tale where you left it."}
-            </p>
+    <AuthShell
+      title={
+        isSignup && ageBlocked
+          ? "Age requirement"
+          : isSignup && signupStep === "age"
+            ? "Date of birth"
+            : isSignup
+              ? "Create your account"
+              : "Log in"
+      }
+      description={
+        isSignup && ageBlocked
+          ? undefined
+          : isSignup && signupStep === "age"
+            ? "We use this only to confirm you can create an account."
+            : isSignup
+              ? "Your tales stay with this account."
+              : "Pick up the tale where you left it."
+      }
+    >
+      {isSignup && ageBlocked ? (
+        <div className="space-y-4">
+          <p className="text-base text-foreground">{UNDER13_SIGNUP_MESSAGE}</p>
+          <Button asChild variant="outline" className="min-h-11 w-full text-base">
+            <Link href="/">Back to Eldoria</Link>
+          </Button>
+        </div>
+      ) : isSignup && signupStep === "age" ? (
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void continueFromAge()
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="dob" className="text-base">
+              Date of birth
+            </Label>
+            <Input
+              id="dob"
+              type="date"
+              required
+              value={dateOfBirth}
+              onChange={(e) => setDateOfBirth(e.target.value)}
+              className="h-11 text-base"
+              autoComplete="bday"
+            />
           </div>
-
-          {isSignup && ageBlocked ? (
-            <div className="space-y-4">
-              <p className="text-base text-foreground">{UNDER13_SIGNUP_MESSAGE}</p>
-              <Button asChild variant="outline" className="min-h-11 w-full text-base">
-                <Link href="/">Back to Eldoria</Link>
-              </Button>
-            </div>
-          ) : isSignup && signupStep === "age" ? (
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void continueFromAge()
-              }}
-            >
-              <div className="space-y-1.5">
-                <Label htmlFor="dob" className="text-base">
-                  Date of birth
-                </Label>
-                <Input
-                  id="dob"
-                  type="date"
-                  required
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="h-11 text-base"
-                  autoComplete="bday"
-                />
-              </div>
-              {error ? (
-                <p role="alert" className="text-base text-destructive">
-                  {error}
-                </p>
-              ) : null}
-              <Button type="submit" className="min-h-11 w-full text-base" disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : "Continue"}
-              </Button>
-            </form>
-          ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignup && (
-              <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-base">Display name</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Thalia the Bold"
-                  autoComplete="name"
-                  className="h-11 text-base"
-                />
-              </div>
+          {error ? (
+            <p role="alert" className="text-base text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            className="min-h-11 w-full text-base"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 aria-hidden className="size-4 animate-spin" />
+                Checking…
+              </>
+            ) : (
+              "Continue"
             )}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {isSignup && (
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-base">{isSignup ? "Email" : "Email or username"}</Label>
+              <Label htmlFor="name" className="text-base">
+                Display name
+              </Label>
               <Input
-                id="email"
-                type={isSignup ? "email" : "text"}
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete={isSignup ? "email" : "username"}
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Thalia the Bold"
+                autoComplete="name"
                 className="h-11 text-base"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-base">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isSignup ? "At least 8 characters" : "Your password"}
-                  autoComplete={isSignup ? "new-password" : "current-password"}
-                  className="h-11 text-base pr-12"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-            </div>
-
-            {isSignup ? legalTermsRow(true) : null}
-            {legalMessage ? (
-              <p id="legal-terms-message" role="alert" className="text-base text-destructive">
-                {legalMessage}
-              </p>
-            ) : null}
-
-            <SocialSignInButtons
-              providers={providers}
-              returnPath={returnPath}
-              recordLegalOnSuccess={isSignup}
-              legalAccepted={agreedToLegal}
-              signupAgeOk={!isSignup || signupStep === "account"}
-              onRequireLegal={isSignup ? focusLegalTerms : undefined}
+          )}
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-base">
+              {isSignup ? "Email" : "Email or username"}
+            </Label>
+            <Input
+              id="email"
+              type={isSignup ? "email" : "text"}
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete={isSignup ? "email" : "username"}
+              className="h-11 text-base"
             />
-
-            {error && (
-              <p role="alert" className="text-base text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2">
-                {error}
-              </p>
-            )}
-
-            {claimFailed ? (
-              <div className="space-y-2">
-                <Button
-                  type="button"
-                  className="w-full min-h-11 text-base"
-                  disabled={isSubmitting}
-                  onClick={() => void retryClaim()}
-                >
-                  {isSubmitting ? (
-                    <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
-                  ) : (
-                    "Try again"
-                  )}
-                </Button>
-                <Link
-                  href="/"
-                  className="inline-flex min-h-11 w-full items-center justify-center text-base text-muted-foreground hover:text-foreground"
-                >
-                  Go to the lobby
-                </Link>
-              </div>
-            ) : (
-              <Button
-                type="submit"
-                className="w-full min-h-11 bg-primary text-base text-primary-foreground"
-                disabled={isSubmitting}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-base">
+              Password
+            </Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isSignup ? "At least 8 characters" : "Your password"}
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                className="h-11 text-base pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {isSubmitting ? (
-                  <><Loader2 className="size-4 mr-2 animate-spin" />One moment...</>
-                ) : isSignup ? (
-                  "Create account"
-                ) : (
-                  "Log in"
-                )}
-              </Button>
-            )}
-          </form>
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+          </div>
+
+          {isSignup ? legalTermsRow(true) : null}
+          {legalMessage ? (
+            <p id="legal-terms-message" role="alert" className="text-base text-destructive">
+              {legalMessage}
+            </p>
+          ) : null}
+
+          {error && (
+            <p
+              role="alert"
+              className="text-base text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2"
+            >
+              {error}
+            </p>
           )}
 
-          <div className="mt-6 space-y-2">
-            {!isSignup && (
-              <p className="text-base text-muted-foreground">
-                <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-foreground underline-offset-4 hover:underline">Forgot your password?</Link>
-              </p>
-            )}
-            <p className="text-base text-muted-foreground">
-              {isSignup ? (
+          {claimFailed ? (
+            <div className="space-y-2">
+              <Button
+                type="button"
+                className="w-full min-h-11 text-base"
+                disabled={isSubmitting}
+                onClick={() => void retryClaim()}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="size-4 mr-2 animate-spin" />
+                    One moment...
+                  </>
+                ) : (
+                  "Try again"
+                )}
+              </Button>
+              <Link
+                href="/"
+                className="inline-flex min-h-11 w-full items-center justify-center text-base text-muted-foreground hover:text-foreground"
+              >
+                Go to the lobby
+              </Link>
+            </div>
+          ) : (
+            <Button
+              type="submit"
+              className="w-full min-h-11 bg-primary text-base text-primary-foreground"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
                 <>
-                  Already have an account?{" "}
-                  <Link href={authSwitchHref("login", returnPath)} className="text-foreground underline-offset-4 hover:underline">
-                    Log in
-                  </Link>
+                  <Loader2 className="size-4 mr-2 animate-spin" />
+                  One moment...
                 </>
+              ) : isSignup ? (
+                "Create account"
               ) : (
-                <>
-                  New here?{" "}
-                  <Link href={authSwitchHref("signup", returnPath)} className="text-foreground underline-offset-4 hover:underline">
-                    Create an account
-                  </Link>
-                </>
+                "Log in"
               )}
-            </p>
-          </div>
-        </div>
-        <SiteFooter />
+            </Button>
+          )}
+          <div className={styles.divider}>or</div>
+          <SocialSignInButtons
+            providers={providers}
+            returnPath={returnPath}
+            recordLegalOnSuccess={isSignup}
+            legalAccepted={agreedToLegal}
+            signupAgeOk={!isSignup || signupStep === "account"}
+            onRequireLegal={isSignup ? focusLegalTerms : undefined}
+          />
+        </form>
+      )}
+
+      <div className={styles.links}>
+        {!isSignup && (
+          <p className="text-base text-muted-foreground">
+            <Link
+              href="/forgot-password"
+              className="inline-flex min-h-11 items-center text-foreground underline-offset-4 hover:underline"
+            >
+              Forgot your password?
+            </Link>
+          </p>
+        )}
+        <p className="text-base text-muted-foreground">
+          {isSignup ? (
+            <>
+              Already have an account?{" "}
+              <Link
+                href={authSwitchHref("login", returnPath)}
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                Log in
+              </Link>
+            </>
+          ) : (
+            <>
+              New here?{" "}
+              <Link
+                href={authSwitchHref("signup", returnPath)}
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                Create an account
+              </Link>
+            </>
+          )}
+        </p>
       </div>
-    </div>
+    </AuthShell>
   )
 }

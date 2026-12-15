@@ -47,6 +47,7 @@ const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — MANDATORY (when NOT emittin
 End every non-roll response with exactly 3 choices under [CHOICES], one per line, each starting with risk:, heart:, or wit: (lowercase, colon, then a space). Max 9 words after the prefix. Provide exactly one risk, one heart, and one wit option. Never include [CHOICES] on a roll-only response.`
 
 const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
+Only in combat, show each opponent on its own line as Name (AC 12, HP 8/10), using actual values and updating HP after each exchange. Show 0 HP on defeat. Name the person speaking in a shared scene.
 [XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]
 Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.`
 

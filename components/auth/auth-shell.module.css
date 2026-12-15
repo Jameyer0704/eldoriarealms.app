@@ -1,0 +1,271 @@
+.shell {
+  --background: #081929;
+  --foreground: #fff0cf;
+  --muted-foreground: #c8d2d6;
+  --primary: #f4bd6e;
+  --border: #a987576b;
+  --display: var(--font-fraunces), Georgia, serif;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+}
+
+.spread {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: clamp(6rem, 18svh, 11rem);
+  padding: max(1rem, env(safe-area-inset-top)) 1.25rem 1rem;
+  background:
+    linear-gradient(105deg, #031423ed, #03142380 41%, transparent 70%),
+    url("/tidebound.webp") 72% 47% / cover no-repeat;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  font: 500 1.8rem/1 var(--display);
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 6px #041523;
+}
+
+.brand::before {
+  content: "";
+  width: 2.45rem;
+  aspect-ratio: 1;
+  background: url("/tide-seal.svg") center / contain no-repeat;
+}
+
+.caption {
+  display: none;
+}
+
+.paper {
+  --background: #fffaf0;
+  --card: #fffaf0;
+  --foreground: #081929;
+  --muted-foreground: #495357;
+  --primary: #103b4c;
+  --primary-foreground: #fff0cf;
+  --accent: #f4dbac;
+  --accent-foreground: #081929;
+  --input: #86765d;
+  --border: #927953;
+  --destructive: #902423;
+  --ring: #105575;
+  --radius: 0.625rem;
+  color-scheme: light;
+  color: var(--foreground);
+  background: #fff1d6;
+  border-top: 3px double #ad7830;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: 1.25rem clamp(1.25rem, 6vw, 3.5rem) 2rem;
+}
+
+.page {
+  width: min(100%, 26rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.flourish,
+.divider {
+  display: flex;
+  align-items: center;
+  color: #956227;
+}
+
+.flourish::before,
+.flourish::after,
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #a3753c85;
+}
+
+.divider {
+  gap: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.page h1 {
+  margin: 0.625rem 0;
+  font: 500 clamp(2.05rem, 7vw, 2.85rem)/1.05 var(--display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  text-align: center;
+}
+
+.intro {
+  color: var(--muted-foreground);
+  text-align: center;
+  margin-bottom: 1.5rem;
+  text-wrap: balance;
+}
+
+.page input[data-slot="input"] {
+  background: var(--background);
+  min-height: 3rem;
+  box-shadow: inset 0 1px 3px #6e4b2414;
+  max-width: 100%;
+}
+
+.page input::placeholder {
+  color: #626761;
+}
+
+.page input + button {
+  min-height: 3rem;
+}
+
+.page [data-slot="checkbox"] {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0;
+}
+
+.page [data-slot="button"] {
+  min-height: 3rem;
+  border-radius: 0.375rem;
+}
+
+.page [type="submit"] {
+  background: #09263b;
+  color: var(--primary-foreground);
+  box-shadow:
+    inset 0 0 0 3px #09263b,
+    inset 0 0 0 4px #f4bd6e8c;
+  font-size: 1.0625rem;
+}
+
+.page [type="submit"]:hover {
+  background: #123f52;
+}
+
+.page a:not([data-slot="button"]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.225em;
+  text-decoration-color: #ad7830;
+}
+
+.page a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.links {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.shell :focus-visible {
+  outline: 3px solid #f4bd6e;
+  outline-offset: 3px;
+  scroll-margin-block: 1rem;
+}
+
+.page :focus-visible {
+  outline-color: var(--ring);
+}
+
+.shell footer {
+  margin-top: 0;
+  padding-inline: max(1.25rem, 6vw);
+  padding-top: 1rem;
+}
+
+@media (min-width: 56rem) {
+  .spread {
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(28rem, 1fr);
+    min-height: 100svh;
+  }
+
+  .cover {
+    position: relative;
+    padding: clamp(2.75rem, 5vw, 6rem);
+    background:
+      linear-gradient(180deg, #061926c9, transparent 30%, transparent 61%, #061926f0),
+      url("/tidebound.webp") 79% 47% / cover no-repeat;
+  }
+
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 1.25rem;
+    border: 1px solid #f4bd6e7a;
+    outline: 1px solid #f4bd6e45;
+    outline-offset: 4px;
+    pointer-events: none;
+  }
+
+  .brand {
+    font-size: 2.5rem;
+  }
+
+  .brand::before {
+    width: 3.5rem;
+  }
+
+  .caption {
+    display: block;
+    font: 400 clamp(2.35rem, 4.6vw, 5.5rem)/1.1 var(--display);
+    letter-spacing: -0.05em;
+    text-shadow: 0 2px 8px #041523;
+  }
+
+  .caption span {
+    display: block;
+    margin-bottom: 0.75rem;
+    font:
+      500 0.8rem/1.5 var(--font-outfit),
+      system-ui,
+      sans-serif;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+  }
+
+  .paper {
+    align-items: center;
+    padding: 3rem clamp(2.75rem, 5vw, 6rem);
+    border-top: 0;
+    border-left: 4px double #ad7830;
+    box-shadow: inset 8px 0 18px -9px #6e4b246b;
+  }
+
+  .page h1 {
+    margin-top: 1.25rem;
+  }
+
+  .shell footer {
+    padding-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell * {
+    transition: none;
+    animation: none;
+    scale: none;
+  }
+}

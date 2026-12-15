@@ -10,7 +10,7 @@ import { buildContinueAdventureView, type ContinueAdventureView } from "@/lib/ga
 import { buildAdventureJournal } from "@/lib/game/adventure-journal"
 import { parseStoryMemory } from "@/lib/game/story-memory"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
-import { heroPortraitAssetKey } from "@/components/game/hero-portrait"
+import { heroPortraitAssetKey } from "@/lib/game/hero-portrait-key"
 import { and, desc, eq, gte, sql } from "drizzle-orm"
 
 export interface LobbyRecap {

@@ -12,7 +12,7 @@ import {
   parseMatureCraft,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import {
   applyStarterScenario,
   sanitizeStarterScenarioId,
@@ -24,6 +24,7 @@ import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
 import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
+import { tideStart, tidePlaces } from "@/lib/game/tideglass"
 import { randomUUID } from "crypto"
 import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
@@ -44,6 +45,7 @@ const createGameWithEmptyPlayerSchema = z.object({
   difficulty: z.enum(["story", "standard", "hard"]).optional(),
   scenarioId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   customWorld: z.unknown().optional(),
+  tideglass: z.boolean().optional(),
 })
 
 const joinSessionSchema = z.object({
@@ -108,6 +110,7 @@ export async function createGameWithEmptyPlayer(
   difficulty?: DifficultyMode,
   scenarioId?: string,
   customWorldRaw?: unknown,
+  tideglass = false,
 ): Promise<GameSession> {
   const input = createGameWithEmptyPlayerSchema.parse({
     sessionName,
@@ -116,6 +119,7 @@ export async function createGameWithEmptyPlayer(
     difficulty,
     scenarioId,
     customWorld: customWorldRaw,
+    tideglass,
   })
   const { id: userId } = await requireSignedInAccount()
   if (input.matureMode) await assertMatureAllowed()
@@ -145,6 +149,10 @@ export async function createGameWithEmptyPlayer(
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
 
+  if (input.tideglass && scenario?.id === "sunken-court" && input.isSinglePlayer && !input.matureMode) {
+    memory.tideglass = tideStart()
+  }
+
   // Session + empty player are one atomic unit: a half-created game (session
   // without the owner's player row) renders as a broken /join redirect.
   const session = await db.transaction(async (tx) => {
@@ -165,7 +173,13 @@ export async function createGameWithEmptyPlayer(
     await tx.insert(players).values({
       user_id: userId,
       session_id: sessionId,
-      ...(scenario ? { location: scenario.location } : custom ? { location: custom.location } : {}),
+      ...(memory.tideglass
+        ? { location: tidePlaces[0] }
+        : scenario
+          ? { location: scenario.location }
+          : custom
+            ? { location: custom.location }
+            : {}),
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })
@@ -253,19 +267,16 @@ export async function setMatureCraft(
     pronouns: hostMeta?.pronouns ?? "she/her",
     loveInterest: hostMeta?.loveInterest ?? "anyone",
   })
-  const base: StoryMemory = storyMemoryFromDb(session.story_memory, fallback)
-  const next: StoryMemory = {
-    ...base,
-    player: {
-      ...base.player,
-      craft: parsed,
-    },
-  }
-
-  await db
-    .update(gameSessions)
-    .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
-    .where(eq(gameSessions.id, sessionId))
+  await db.transaction(async (tx) => {
+    const [fresh] = await tx.select({ memory: gameSessions.story_memory }).from(gameSessions)
+      .where(and(eq(gameSessions.id, sessionId), eq(gameSessions.owner_user_id, userId))).for("update")
+    if (!fresh) throw new Error("NOT_FOUND")
+    const base = storyMemoryFromDb(fresh.memory, fallback)
+    await tx.update(gameSessions).set({
+      story_memory: { ...base, ...fresh.memory, player: { ...base.player, craft: parsed } },
+      updated_at: new Date(),
+    }).where(eq(gameSessions.id, sessionId))
+  })
 
   revalidatePath(`/game/${sessionId}`)
   return { ok: true }

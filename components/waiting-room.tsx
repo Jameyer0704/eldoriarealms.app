@@ -1,13 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { GameSession, Player } from "@/lib/types"
 import { startGame } from "@/app/actions/game-actions"
-import { Users, PlayCircle } from "lucide-react"
+import { RefreshCw, Users, PlayCircle } from "lucide-react"
 import { toast } from "sonner"
 
 interface WaitingRoomProps {
@@ -21,13 +21,31 @@ export function WaitingRoom({ session, currentPlayer, allPlayers }: WaitingRoomP
   const [isStarting, setIsStarting] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const inviteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/join/${session.id}`
+  const [failed, setFailed] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
+  const [refreshing, refresh] = useTransition()
+  const [origin, setOrigin] = useState("")
+  const invite = useRef<HTMLInputElement>(null)
+  const inviteUrl = `${origin}/join/${session.id}`
+  const ready = allPlayers.filter((player) => player.character_name?.trim()).length
+
+  useEffect(() => {
+    setOrigin(window.location.origin)
+  }, [])
 
   const copyInvite = async () => {
-    await navigator.clipboard.writeText(inviteUrl)
-    setCopied(true)
-    toast.success("Invite link copied.")
-    window.setTimeout(() => setCopied(false), 2000)
+    setCopyFailed(false)
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      setCopied(true)
+      toast.success("Invite link copied.")
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+      setCopyFailed(true)
+      invite.current?.focus()
+      invite.current?.select()
+    }
   }
 
   const shareInvite = async () => {
@@ -44,13 +62,15 @@ export function WaitingRoom({ session, currentPlayer, allPlayers }: WaitingRoomP
   }
 
   const handleStartGame = async () => {
+    if (isStarting) return
+    setFailed(false)
     setIsStarting(true)
     try {
       await startGame(session.id)
-      router.refresh()
-    } catch (error) {
-      console.error("Failed to start game:", error)
-      toast.error(error instanceof Error ? error.message : "Failed to start game — please try again")
+      refresh(() => router.refresh())
+    } catch {
+      setFailed(true)
+    } finally {
       setIsStarting(false)
     }
   }
@@ -68,23 +88,50 @@ export function WaitingRoom({ session, currentPlayer, allPlayers }: WaitingRoomP
               <span className="truncate">{session.name}</span>
             </CardTitle>
             <CardDescription>
-              Waiting for players · {allPlayers.length}/{maxPlayers} joined
+              {ready} ready · {allPlayers.length}/{maxPlayers} seats taken
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <p className="text-sm font-medium">Party ({allPlayers.length}/{maxPlayers})</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-xl text-primary">Your party</h2>
+                <Button
+                  type="button"
+                  className="min-h-11"
+                  variant="outline"
+                  disabled={refreshing || isStarting}
+                  onClick={() => refresh(() => router.refresh())}
+                >
+                  <RefreshCw aria-hidden className="size-4" />{" "}
+                  {refreshing ? "Checking…" : "Refresh party"}
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground" role="status">
+                {isOwner
+                  ? "Refresh to check who has finished their hero before you start."
+                  : "When your host starts the game, refresh the party to enter."}
+              </p>
               <div className="space-y-2">
                 {allPlayers.map((player) => (
                   <div
                     key={player.id}
                     className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 min-w-0"
                   >
-                    <Badge variant="outline">{player.level}</Badge>
+                    <Badge variant="outline">
+                      {player.user_id === session.owner_user_id
+                        ? "Host"
+                        : player.character_name
+                          ? "Ready"
+                          : "Joining"}
+                    </Badge>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{player.character_name}</p>
+                      <p className="text-sm font-medium truncate">
+                        {player.character_name || "Creating a hero"}
+                      </p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {player.character_class} · {player.character_race}
+                        {[player.character_class, player.character_race]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     </div>
                     {player.id === currentPlayer.id && (
@@ -95,22 +142,54 @@ export function WaitingRoom({ session, currentPlayer, allPlayers }: WaitingRoomP
               </div>
             </div>
 
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Invite friends</p>
-              <p className="text-sm break-all text-muted-foreground">{inviteUrl}</p>
-              <Button type="button" className="w-full min-h-11" onClick={() => void shareInvite()}>
-                Share invite
-              </Button>
-              <Button type="button" variant="outline" className="w-full min-h-11" onClick={() => void copyInvite()}>
-                {copied ? "Copied" : "Copy link"}
-              </Button>
-            </div>
+            {allPlayers.length < maxPlayers && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="party-link">
+                  Invite friends
+                </label>
+                <input
+                  id="party-link"
+                  ref={invite}
+                  readOnly
+                  value={inviteUrl}
+                  className="min-h-11 w-full rounded-lg border border-border bg-muted/30 px-3 text-base"
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                {copyFailed && (
+                  <p role="alert">Copy the selected link using your device’s copy command.</p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    disabled={!origin}
+                    className="flex-1 min-h-11"
+                    onClick={() => void shareInvite()}
+                  >
+                    Share invite
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={!origin}
+                    variant="outline"
+                    className="flex-1 min-h-11"
+                    onClick={() => void copyInvite()}
+                  >
+                    {copied ? "Copied" : "Copy link"}
+                  </Button>
+                </div>
+              </div>
+            )}
+            {failed && (
+              <p role="alert">
+                Couldn’t confirm the start. Refresh the party to check before trying again.
+              </p>
+            )}
 
             <div className="space-y-2 pt-4 border-t">
               {isOwner && (
                 <Button
                   onClick={() => void handleStartGame()}
-                  disabled={isStarting || allPlayers.length === 0}
+                  disabled={isStarting || refreshing || allPlayers.length === 0}
                   className="w-full min-h-11"
                 >
                   {isStarting ? (
@@ -134,16 +213,6 @@ export function WaitingRoom({ session, currentPlayer, allPlayers }: WaitingRoomP
                 Back to Lobby
               </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-muted/30 border-border min-w-0 overflow-x-hidden">
-          <CardContent className="pt-4">
-            <p className="text-xs text-muted-foreground">
-              {isOwner
-                ? "Share the invite link with your friends and click Start Game when everyone is ready!"
-                : "Waiting for the party leader to start the game..."}
-            </p>
           </CardContent>
         </Card>
       </div>

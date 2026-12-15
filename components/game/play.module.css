@@ -1,0 +1,204 @@
+.ink {
+  --background: #081929;
+  --foreground: #fff0cf;
+  --card: #102638;
+  --card-foreground: var(--foreground);
+  --muted: #274457;
+  --muted-foreground: #bed1d4;
+  --secondary: #19364a;
+  --secondary-foreground: var(--foreground);
+  --primary: #f4bd6e;
+  --primary-foreground: #081929;
+  --accent: #c5e7e2;
+  --accent-foreground: #081929;
+  --border: #395467;
+  --input: #0a1c2b;
+  --ring: #f4bd6e;
+  --sidebar: #0c2234;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+}
+.masthead {
+  border-bottom: 1px solid #f4bd6e42;
+  background-color: #0b2031;
+}
+.title {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  gap: 0.8rem;
+}
+.title::before,
+.title::after {
+  content: "";
+  height: 1px;
+  background-color: #f4bd6e42;
+}
+.recovery {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem;
+}
+.recovery::before {
+  content: "";
+  width: 4rem;
+  height: 4rem;
+  background: url("/tide-seal.svg") center / contain no-repeat;
+}
+.recovery button {
+  padding-inline: 1.75rem;
+  border-radius: 0.3rem;
+}
+.reader :global(.story-narration-page) {
+  animation: none;
+  background: transparent;
+  border: none;
+  padding-inline: clamp(0.15rem, 1vw, 0.8rem);
+  box-shadow: none;
+}
+.reader :global(.story-narration-page)::before {
+  content: none;
+}
+.reader :global(.story-prose) {
+  font-family: var(--font-fraunces), Georgia, serif;
+  margin-inline: auto;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(6.5rem, 18dvh, 13rem);
+  isolation: isolate;
+  margin-bottom: 0.7rem;
+  border-block: 1px solid #f4bd6e8f;
+  background: #113047;
+  overflow: hidden;
+}
+.legend {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 2.75rem 1rem 0.8rem;
+  background: linear-gradient(transparent, #071725de 60%, #071725);
+  text-shadow: 0 1px 5px #06131f;
+}
+.reader :global(.story-narration-page) ul > li > button:global(.touch-target) {
+  color: var(--primary-foreground);
+  background-color: #f9e8c6;
+  border: 1px solid #ebc187;
+  border-radius: 0.2rem;
+  box-shadow:
+    inset 0 0 0 3px #f9e8c6,
+    inset 0 0 0 4px #90652e52;
+}
+.reader :global(.story-narration-page) ul > li > button:global(.touch-target):hover {
+  background-color: var(--foreground);
+}
+.reader :global(.story-narration-page) ul > li > button:global(.touch-target):focus-visible {
+  outline: 3px solid #aff4ed;
+  outline-offset: 3px;
+}
+.reader :global(.story-narration-page) ul > li > button:global(.touch-target) > span {
+  color: inherit;
+}
+.reader :global(.story-narration-page) ul > li > button:global(.touch-target) > span:first-child {
+  color: #69491f;
+  font-size: 0.83rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ink .composer {
+  border-top: 1px solid #f4bd6e55;
+  background-color: #0e2536;
+}
+.tray {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tray > button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.tray > button:last-child {
+  flex-shrink: 0;
+}
+.tray [data-slot="sheet-trigger"] {
+  padding-inline: 0;
+  margin-inline: auto;
+  gap: 0.3rem;
+}
+.tray [data-slot="sheet-trigger"] svg {
+  flex-shrink: 0;
+}
+.options {
+  border-top: 1px solid var(--border);
+  padding: 0 0.3rem 0.3rem;
+}
+.tray button:is(:hover, :focus-visible),
+.options button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+@media (max-width: 400px) {
+  .tray {
+    gap: 0.35rem;
+  }
+  .tray > button {
+    font-size: 0.81rem;
+  }
+}
+.composer input::placeholder {
+  color: #b4ccce;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .legend {
+    animation: inscribe 300ms ease-out both;
+  }
+}
+@keyframes inscribe {
+  from {
+    transform: translateY(0.3rem);
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 40rem) {
+  .scene {
+    min-height: 5.5rem;
+    margin-bottom: .25rem;
+  }
+  .legend { padding: 1.2rem .6rem .6rem; }
+  .legend h3 { font-size: 1.07rem; line-height: 1.2; }
+  .tray [data-slot="sheet-trigger"] {
+    min-width: 0;
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    line-height: 1.2;
+    padding-block: .3rem;
+  }
+}

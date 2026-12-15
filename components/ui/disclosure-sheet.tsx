@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 
 export function DisclosureSheet({
@@ -17,6 +17,7 @@ export function DisclosureSheet({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
+  const previousFocus = useRef<HTMLElement | null>(null)
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
   const setOpen = controlledOnOpenChange ?? setInternalOpen
@@ -33,6 +34,16 @@ export function DisclosureSheet({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
+          aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+          }}
+          onCloseAutoFocus={(event) => {
+            if (previousFocus.current?.isConnected) {
+              event.preventDefault()
+              previousFocus.current.focus()
+            }
+          }}
           className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
           style={{ transitionDuration: "var(--dur-court)", transitionTimingFunction: "var(--ease-court)" }}
         >

@@ -30,7 +30,7 @@ describe("daily chronicle card", () => {
     expect(lobby).toMatch(
       /createGameWithEmptyPlayer\(\s*view\.title,\s*true,\s*false,\s*difficulty,\s*undefined,\s*chronicleSeed\(view\),?\s*\)/,
     )
-    expect(lobby).toMatch(/lobby-player-name/)
+    expect(lobby).not.toMatch(/playerName\.trim/)
     expect(lobby).not.toMatch(/generateText|streamGameStoryOpening|initializeGameStory/)
     const home = read("components/home-page-client.tsx")
     expect(home).toMatch(/chronicle=\{chronicle\}/)

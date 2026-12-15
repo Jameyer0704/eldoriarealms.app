@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { tideView } from "@/lib/game/tideglass"
 import { Users, Heart } from "lucide-react"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
 function milestoneLabel(m: BondMilestone): string | null {
@@ -39,6 +40,8 @@ export function CompanionsPanel({
   const npcHearts =
     memory?.npcs?.filter((n) => n.romanceable && n.affection >= 2).slice(0, 4) ?? []
   const journal = memory?.journal ?? []
+  const tide = memory?.tideglass && tideView(memory.tideglass)
+  const witness = tide?.complete ? tide : undefined
 
   const deltaById = new Map(deltas?.map((d) => [d.id, d]) ?? [])
 
@@ -61,7 +64,7 @@ export function CompanionsPanel({
     return (
       <div
         key={id}
-        className="text-xs rounded-md border border-border/60 px-2 py-1.5 min-h-11 min-w-0 flex flex-col justify-center"
+        className="text-sm rounded-xl border border-border/60 px-3 py-3 min-h-11 min-w-0 flex flex-col justify-center"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium break-words min-w-0">{name}</span>
@@ -74,7 +77,7 @@ export function CompanionsPanel({
             {romanceable && <AffectionPulse delta={pulseDelta} />}
           </div>
         </div>
-        <p className="text-[10px] text-muted-foreground">{role}</p>
+        <p className="text-xs text-muted-foreground">{role}</p>
         {voice?.trim() && (
           <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{voice}</p>
         )}
@@ -89,15 +92,16 @@ export function CompanionsPanel({
         )}
         <div className="flex items-center gap-2 mt-1">
           <Heart className="size-3 text-chart-5" />
-          <Progress value={Math.min(100, affection * 12)} className="h-1.5 flex-1" />
-          <span className="text-[10px] tabular-nums">{affection}</span>
+          <Progress aria-label={`Affection with ${name}`} aria-valuetext={`${affection} out of 10`} value={Math.max(0, Math.min(100, affection * 10))} className="h-1.5 flex-1" />
+          <span className="text-xs tabular-nums">{affection}</span>
         </div>
         <div className="flex items-center gap-2 mt-1.5">
-          <span className="text-[10px] text-muted-foreground w-10 shrink-0">Trust</span>
-          <Progress value={Math.min(100, trustVal * 10)} className="h-1 flex-1" />
+          <span className="text-xs text-muted-foreground w-10 shrink-0">Trust</span>
+          <Progress aria-label={`Trust with ${name}`} aria-valuetext={`${trustVal} out of 10`} value={Math.max(0, Math.min(100, trustVal * 10))} className="h-1 flex-1" />
+          <span className="text-xs tabular-nums">{trustVal}</span>
         </div>
         {typeof tension === "number" && tension > 0 && (
-          <Badge variant="outline" className="mt-1 text-[10px] w-fit">
+          <Badge variant="outline" className="mt-1 text-xs w-fit">
             Tension {tension}
           </Badge>
         )}
@@ -124,7 +128,14 @@ export function CompanionsPanel({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="bonds" className="space-y-2 mt-2">
-            {companions.length === 0 && npcHearts.length === 0 && (
+            {witness && (
+              <section className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                <p className="text-xs text-muted-foreground">Last meeting · Lantern Quay</p>
+                <h3 className="font-display text-lg text-primary">{witness.ally.name} · {witness.tie}</h3>
+                <p className="text-sm leading-relaxed">{witness.journal[witness.second ? 6 : 2]}</p>
+              </section>
+            )}
+            {!witness && companions.length === 0 && npcHearts.length === 0 && (
               <p className="text-xs text-muted-foreground">Allies who travel with you will show here.</p>
             )}
             {companions.map((c) =>
@@ -155,7 +166,13 @@ export function CompanionsPanel({
             )}
           </TabsContent>
           <TabsContent value="journal" className="space-y-2 mt-2">
-            {journal.length === 0 && (
+            {witness && (
+              <div className="rounded-xl border border-primary/30 p-3">
+                <p className="mb-2 text-sm font-medium text-primary">{witness.chapter} · {witness.ally.name}</p>
+                <p className="text-sm leading-relaxed">{witness.journal.at(-1)}</p>
+              </div>
+            )}
+            {!witness && journal.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 Memories you unlock with your companions appear here.
               </p>
@@ -170,9 +187,9 @@ export function CompanionsPanel({
                     </Badge>
                     <span className="text-xs font-medium">{entry.subjectName}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground break-words">{entry.memory}</p>
+                  <p className="text-sm text-muted-foreground break-words">{entry.memory}</p>
                   {live && (
-                    <p className="text-[10px] text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       Affection {live.affection} · Trust {live.trust}
                     </p>
                   )}

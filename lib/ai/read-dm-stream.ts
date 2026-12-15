@@ -1,8 +1,7 @@
 /**
- * Reads the dungeon-master SSE body. Resolves when the server sends `done`
- * or the body ends after text, and rejects on an `error` event.
- * The caller should unlock the input as soon as this resolves — it does not
- * wait for images, speech, or the story-summary model.
+ * A clean EOF is also possible after a proxy drops a partial response.
+ * Require the server's explicit completion event before accepting the turn.
+ * Report readiness immediately, then drain through any late error.
  */
 export type DmStreamRollPayload = {
   dice: string
@@ -38,6 +37,7 @@ export async function readDmStream(
   const decoder = new TextDecoder()
   let buffer = ""
   let visible = ""
+  let confirmed = false
   let failed: string | null = null
 
   const take = (block: string) => {
@@ -54,7 +54,8 @@ export async function readDmStream(
       onText(visible)
     } else if (msg.type === "roll" && msg.roll) {
       onRoll?.(msg.roll)
-    } else if (msg.type === "done") {
+    } else if (msg.type === "done" && !confirmed) {
+      confirmed = true
       onReady?.()
     } else if (msg.type === "error") {
       failed = msg.code || "DM_UNAVAILABLE"
@@ -64,7 +65,7 @@ export async function readDmStream(
   while (true) {
     const { value, done } = await reader.read()
     if (done) break
-    buffer += decoder.decode(value, { stream: true })
+    buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n")
     let split = buffer.indexOf("\n\n")
     while (split >= 0) {
       take(buffer.slice(0, split))
@@ -72,6 +73,8 @@ export async function readDmStream(
       split = buffer.indexOf("\n\n")
     }
   }
+  buffer += decoder.decode()
   if (buffer.trim()) take(buffer)
   if (failed) throw new Error(failed)
+  if (!confirmed) throw new Error("TURN_UNCONFIRMED")
 }

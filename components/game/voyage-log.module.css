@@ -1,0 +1,154 @@
+.log {
+  --gold: #f4bd6e;
+  --water: #a9d2d5;
+  border-block: 1px solid #f4bd6e60;
+  border-radius: 0.15rem;
+  overflow: hidden;
+  color: #f5eadb;
+  background: #0b2131;
+  margin: 0.6rem 0;
+  overflow-wrap: anywhere;
+  font:
+    0.93rem/1.5 var(--font-outfit),
+    system-ui,
+    sans-serif;
+}
+.goal,
+.chapter summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem clamp(0.7rem, 3vw, 1rem);
+}
+.log svg {
+  color: var(--water);
+  flex-shrink: 0;
+}
+.goal {
+  background: #f9e8c6;
+  color: #102638;
+  box-shadow:
+    inset 0 0 0 3px #f9e8c6,
+    inset 0 0 0 4px #90652e52;
+}
+.goal svg {
+  color: #69491f;
+  align-self: flex-start;
+}
+.goal > div > div {
+  font:
+    1.1rem/1.4 var(--font-fraunces),
+    Georgia,
+    serif;
+}
+.market {
+  margin-top: 0.7rem;
+  border-top: 1px solid #90652e52;
+  padding-top: 0.65rem;
+}
+.goal b,
+.chapter b {
+  display: block;
+  margin-bottom: 0.22rem;
+  font-size: 0.82rem;
+  color: var(--water);
+}
+.goal b {
+  color: #69491f;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+.chapter summary {
+  min-height: 48px;
+  min-height: max(48px, 2.75rem);
+  touch-action: manipulation;
+  cursor: pointer;
+  list-style: none;
+  border-top: 1px solid #ffffff21;
+}
+.chapter summary::-webkit-details-marker {
+  display: none;
+}
+.chapter summary:hover {
+  background-color: #132e40;
+}
+.chapter summary:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -4px;
+  background-color: #29404a;
+  position: relative;
+  z-index: 1;
+}
+.chapter summary span {
+  flex: 1;
+  min-width: 0;
+  color: var(--gold);
+  font:
+    1.2rem/1.3 var(--font-fraunces),
+    Georgia,
+    serif;
+}
+.chapter summary small {
+  display: block;
+  color: #bbd0d6;
+  font:
+    0.86rem/1.4 var(--font-outfit),
+    system-ui,
+    sans-serif;
+}
+.chapter[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.chapter ol {
+  list-style: none;
+  padding: 0 0.8rem 0.75rem clamp(1rem, 5vw, 1.3rem);
+  margin: 0;
+}
+.chapter li {
+  position: relative;
+  padding: 0 0 1rem 1rem;
+  border-left: 1px solid #85b6af80;
+  overflow-wrap: anywhere;
+}
+.chapter li:last-child {
+  padding-bottom: 0.25rem;
+}
+.chapter li::before {
+  content: "";
+  position: absolute;
+  left: -0.22rem;
+  top: 0.42rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  transform: rotate(45deg);
+  background: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter summary svg:last-child {
+    transition: transform 180ms ease;
+  }
+  .chapter[open] ol {
+    animation: unseal 210ms ease-out;
+  }
+}
+@media (max-width: 360px) {
+  .goal,
+  .chapter summary {
+    gap: 0.5rem;
+  }
+
+  .chapter summary span {
+    font-size: 1rem;
+  }
+}
+@keyframes unseal {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

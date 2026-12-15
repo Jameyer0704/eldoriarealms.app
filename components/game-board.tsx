@@ -1,15 +1,25 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
+import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
+import { NarratorMode } from "./game/narrator-mode"
+import { rewindAlreadySpent } from "@/lib/game/turn-snapshot"
+import { CourtProgress, CourtReturn } from "@/components/game/court-progress"
+import { CourtThreads } from "@/components/game/court-threads"
+import play from "@/components/game/play.module.css"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } from "@/lib/types"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
+import { worldView } from "@/lib/game/world-view"
+import { StoryStage } from "@/components/game/world-scene"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { RoleplayInput } from "./game/roleplay-input"
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import {
-  Sparkles,
+  ChevronDown,
   Send,
   AlertCircle,
   Loader2,
@@ -28,7 +38,7 @@ import {
   SPEND_BREAKER_FREE_MESSAGE,
   SPEND_BREAKER_GLOBAL_MESSAGE,
 } from "@/lib/billing/spend-breaker-math"
-import { isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
+import { showLatestScene, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
@@ -66,6 +76,7 @@ import {
   STORY_INIT_FAILED,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
+import { markTurn, readTurn, returningTurn, storyPanel } from "@/lib/game/returning-turn"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -97,6 +108,7 @@ import {
   GameHeader,
   GameSidebar,
   MobileDrawerContent,
+  type DrawerTab,
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
@@ -154,6 +166,8 @@ import { buildDiscoveredLocations, travelPrefill } from "@/lib/game/world-map-lo
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
 interface GameBoardProps {
+  onQuest?: (draft: string) => void
+  harborDraft?: string
   session: GameSession
   currentPlayer: Player
   allPlayers: Player[]
@@ -162,7 +176,18 @@ interface GameBoardProps {
   usPurchasesAllowed?: boolean
 }
 
+function draftStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null
+  } catch {
+    // Browsers may deny even reading the storage property.
+    return null
+  }
+}
+
 export function GameBoard({
+  onQuest,
+  harborDraft,
   session: initialSession,
   currentPlayer: initialPlayer,
   allPlayers: _initialPlayers,
@@ -181,7 +206,6 @@ export function GameBoard({
     setEvents,
     inventory,
     currentLocation,
-    setCurrentLocation,
     loadGameData,
     reloadFromScratch,
     loadGameDataRef,
@@ -196,13 +220,28 @@ export function GameBoard({
   // Local / transient UI state (input, panels, transient roll/combat UI, etc.)
   const [playerAction, setPlayerAction] = useState(() => {
     if (typeof window === "undefined") return ""
-    return loadComposerDraft(window.localStorage, initialSession.id) ?? ""
+    return loadComposerDraft(draftStorage(), initialSession.id) ?? ""
   })
   const [isOffline, setIsOffline] = useState(false)
-  const [failedAction, setFailedAction] = useState<string | null>(null)
+  const [failedAction, setFailedAction] = useState<{
+    text: string
+    uncertain: boolean
+    refresh?: "checking" | "checked" | "failed"
+  } | null>(null)
+  const [toolsOpen, setToolsOpen] = useState(false)
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
-  const [isSending, setIsSending] = useState(false)
+  const [sendingTurn, setIsSending] = useState(false)
+  const [recovering, setRecovering] = useState<ReturnType<typeof readTurn>>(null)
+  const [modeBusy, setModeBusy] = useState(false)
+  const turnBusy = sendingTurn || recovering !== null
+  const isSending = turnBusy || modeBusy
+  const soloCourt = initialSession.max_players === 1 && !!initialSession.story_memory?.tideglass
+  const harbor = useMemo(() => {
+    if (!soloCourt || initialSession.story_memory?.starterScenarioId !== "sunken-court") return
+    const saved = readTide(initialSession.story_memory.tideglass)
+    return saved && !isTideComplete(saved) ? tideView(saved) : undefined
+  }, [soloCourt, initialSession.story_memory])
   const [error, setError] = useState<string | null>(null)
   const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
@@ -217,7 +256,6 @@ export function GameBoard({
   const devThreadFixture =
     process.env.NODE_ENV !== "production" && initialSession.id === DEV_THREAD_FIXTURE_ID
   const [isInitializing, setIsInitializing] = useState(!devThreadFixture)
-  const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
     initialSession.current_turn_player_id ?? null,
@@ -239,11 +277,10 @@ export function GameBoard({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
-  const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<DrawerTab>("character")
   const [storySearchRequest, setStorySearchRequest] = useState(0)
 
   // Game / interaction state
-  const [inCombat, setInCombat] = useState(false)
   // Sync nsfwMode with game settings context
   const nsfwMode = gameSettings.matureMode
   const setNsfwMode = gameSettings.setMatureMode
@@ -254,7 +291,6 @@ export function GameBoard({
     dc?: number
   } | null>(null)
   const [isWaitingForRoll, setIsWaitingForRoll] = useState(false)
-  const [enemies, setEnemies] = useState<Enemy[]>([])
   const [bossIntro, setBossIntro] = useState<{ title: string; subtitle?: string } | null>(null)
   const [bossIntroActive, setBossIntroActive] = useState(false)
   const lastBossIntroEventId = useRef<string | null>(null)
@@ -338,7 +374,7 @@ export function GameBoard({
   // Refs for scroll, init guard, and input focus.
   const scrollRef = useRef<HTMLDivElement>(null)
   const initAttempted = useRef(false)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const returnFocusToComposer = useRef(false)
   const focusComposerAfterPanelClose = useRef(false)
   const playerActionRef = useRef(playerAction)
@@ -353,23 +389,66 @@ export function GameBoard({
     if (draftSessionRef.current === initialSession.id) {
       playerActionRef.current = playerAction
     }
-    isSendingRef.current = isSending
-  }, [playerAction, isSending, initialSession.id])
+    isSendingRef.current = turnBusy
+  }, [playerAction, turnBusy, initialSession.id])
 
   useEffect(() => {
     if (typeof window === "undefined") return
     const nextId = initialSession.id
     const previousId = draftSessionRef.current
     if (previousId !== nextId && !sendInFlightRef.current && !isSendingRef.current) {
-      saveComposerDraft(window.localStorage, previousId, playerActionRef.current)
+      saveComposerDraft(draftStorage(), previousId, playerActionRef.current)
     }
     draftSessionRef.current = nextId
     skipComposerSaveRef.current = true
-    const loaded = loadComposerDraft(window.localStorage, nextId) ?? ""
+    const loaded = harborDraft ?? loadComposerDraft(draftStorage(), nextId) ?? ""
+    setRecovering(soloCourt && loaded ? readTurn(nextId) : null)
     playerActionRef.current = loaded
     setPlayerAction(loaded)
     setFailedAction(null)
-  }, [initialSession.id])
+  }, [initialSession.id, soloCourt, harborDraft])
+
+  // A hard reload can land between committing the player's action and the
+  // narrator reply. Check the log without submitting anything a second time.
+  useEffect(() => {
+    if (!recovering || isInitializing) return
+    let stopped = false
+    let loading = false
+    const check = () => {
+      if (stopped) return
+      const status = returningTurn(events, recovering, currentPlayer.id, currentPlayer.character_name, playerAction, Date.now())
+      if (status === "checking" || status === "waiting") return
+      stopped = true
+      markTurn(initialSession.id)
+      setRecovering(null)
+      if (status === "answered") {
+        const stored = loadComposerDraft(draftStorage(), initialSession.id)
+        if (stored && stored !== playerAction) {
+          setPlayerAction(stored)
+          return
+        }
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
+        setFailedAction(null)
+      } else {
+        setFailedAction({text: playerAction, uncertain: status !== "failed"})
+      }
+    }
+    check()
+    if (stopped) return
+    const timer = window.setInterval(async () => {
+      check()
+      if (stopped || loading) return
+      loading = true
+      try {
+        await loadGameData()
+      } finally {
+        loading = false
+      }
+    }, 2000)
+    return () => { stopped = true; window.clearInterval(timer) }
+  }, [recovering, isInitializing, events, initialSession.id, currentPlayer.id, currentPlayer.character_name, playerAction, loadGameData])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -382,16 +461,16 @@ export function GameBoard({
     const handle = window.setTimeout(() => {
       if (sendInFlightRef.current || isSendingRef.current) return
       if (draftSessionRef.current !== sessionId) return
-      saveComposerDraft(window.localStorage, sessionId, text)
+      saveComposerDraft(draftStorage(), sessionId, text)
     }, COMPOSER_DRAFT_DEBOUNCE_MS)
     return () => window.clearTimeout(handle)
-  }, [playerAction, isSending, initialSession.id])
+  }, [playerAction, turnBusy, initialSession.id])
 
   useEffect(() => {
     return () => {
       if (typeof window === "undefined") return
       if (sendInFlightRef.current || isSendingRef.current) return
-      saveComposerDraft(window.localStorage, draftSessionRef.current, playerActionRef.current)
+      saveComposerDraft(draftStorage(), draftSessionRef.current, playerActionRef.current)
     }
   }, [])
 
@@ -413,12 +492,8 @@ export function GameBoard({
     loadGameDataRef.current = loadGameData
   }, [loadGameData, loadGameDataRef])
 
-  // Auto-resume a paused session when a member opens it again.
-  useEffect(() => {
-    if (initialSession.status === "paused") {
-      resumeGameSession(initialSession.id).catch(() => {})
-    }
-  }, [initialSession.id, initialSession.status])
+  const [resumeFailed, setResumeFailed] = useState(false)
+  const [exitFailed, setExitFailed] = useState(false)
 
   const hasOpeningNarration = useMemo(
     () =>
@@ -446,14 +521,12 @@ export function GameBoard({
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       setStreamingNarration(null)
       const message = err instanceof Error ? err.message : ""
-      if (message === STORY_INIT_FAILED) setStoryStartFailed(true)
-      else setError("The Dungeon Master is catching their breath — tap Start to try again.")
+      if (message !== STORY_INIT_FAILED) setError("The narrator couldn’t connect. Your adventure is saved.")
     }
   }, [events, initialSession.id, loadGameData])
 
   const startOrRetryStory = useCallback(async () => {
     setIsInitializing(true)
-    setStoryStartFailed(false)
     setError(null)
     initAttempted.current = true
     try {
@@ -466,10 +539,8 @@ export function GameBoard({
     } catch (err) {
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       const message = err instanceof Error ? err.message : ""
-      if (message === STORY_INIT_FAILED) {
-        setStoryStartFailed(true)
-      } else {
-        setError("Couldn't start the story right now — tap Start to try again.")
+      if (message !== STORY_INIT_FAILED) {
+        setError("The narrator couldn’t start the story.")
       }
     } finally {
       setIsInitializing(false)
@@ -484,48 +555,57 @@ export function GameBoard({
       initAttempted.current = true
       setIsInitializing(true)
       try {
+        if (initialSession.status === "paused") {
+          try {
+            await resumeGameSession(initialSession.id)
+          } catch {
+            setResumeFailed(true)
+            return
+          }
+        }
+        let record = parseStoryMemory(initialSession.story_memory)?.courtRecord
+        if (soloCourt && !harbor && !record) {
+          try {
+            record = await restoreCourtRecord(initialSession.id)
+            setStoryMemory(prev => prev ? { ...prev, courtRecord: record } : prev)
+          } catch {
+            setResumeFailed(true)
+            return
+          }
+        }
         const existingEvents = await getGameEvents(initialSession.id)
         const hasNarration = existingEvents.some(
           (e) =>
             e.event_type === "narration" &&
             decodeNarrationMessage(e.message).narration.trim().length > 0,
         )
-        if (!hasNarration) {
+        if (!harbor && !hasNarration && (!record || record.stage === "invited")) {
           const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
           if (!prep.hasOpening) {
-            void streamOpening()
+            await streamOpening()
+            return
           }
         }
         await loadGameData()
       } catch (err) {
         if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
         const message = err instanceof Error ? err.message : ""
-        if (message === STORY_INIT_FAILED) {
-          setStoryStartFailed(true)
-        } else {
-          setError("Couldn't start the adventure — tap Start to try again.")
+        if (message !== STORY_INIT_FAILED) {
+          setError("The adventure couldn’t load.")
         }
       } finally {
         setIsInitializing(false)
       }
     }
     initGame()
-  }, [devThreadFixture, initialSession.id, loadGameData, streamOpening])
+  }, [devThreadFixture, initialSession.id, initialSession.status, initialSession.story_memory, soloCourt, harbor, loadGameData, streamOpening])
 
-  useEffect(() => {
-    if (isInitializing || hasOpeningNarration) return
-    const hasStoryBlockingSystem = events.some(
-      (e) =>
-        e.event_type === "system" &&
-        /story|opening|dungeon master prepares|STORY_INIT/i.test(e.message),
-    )
-    if (events.length > 0 && !hasStoryBlockingSystem) {
-      const onlyBenignSystem = events.every(
-        (e) => e.event_type === "system" || e.event_type === "dice_roll",
-      )
-      if (!onlyBenignSystem) setStoryStartFailed(true)
-    }
-  }, [isInitializing, hasOpeningNarration, events])
+  const panel = storyPanel({
+    initializing: isInitializing,
+    hasNarration: hasOpeningNarration || !!harbor,
+    stream: streamingNarration,
+    courtStage: storyMemory?.courtRecord?.stage,
+  })
 
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
@@ -553,31 +633,37 @@ export function GameBoard({
     }
   }, [isExiting])
 
-  const handleSaveAndExit = useCallback(() => {
+  const handleSaveAndExit = useCallback(async () => {
     if (isExiting) return
+    if (isSending || sendInFlightRef.current || streamingNarration !== null || isInitializing) {
+      toast.message("Wait for the current turn to finish before saving.")
+      return
+    }
     setIsExiting(true)
+    setExitFailed(false)
     setLiveUpdatesEnabled(false)
     disconnectSseRef.current()
-    dmStreamAbortRef.current?.abort()
-    dmStreamAbortRef.current = null
-    sendInFlightRef.current = false
-    setIsSending(false)
-    setStreamingNarration(null)
-
-    void Promise.race([
-      pauseGameSession(initialSession.id),
-      new Promise<void>((resolve) => {
-        window.setTimeout(resolve, 2500)
-      }),
-    ]).catch(() => {})
-
-    router.push("/")
-    window.setTimeout(() => {
-      if (window.location.pathname.includes("/game/")) {
-        window.location.assign("/")
+    try {
+      if (!devThreadFixture) {
+        let timer: number | undefined
+        try {
+          await Promise.race([
+            pauseGameSession(initialSession.id),
+            new Promise<never>((_, reject) => {
+              timer = window.setTimeout(() => reject(new Error("SAVE_UNCONFIRMED")), 12000)
+            }),
+          ])
+        } finally {
+          window.clearTimeout(timer)
+        }
       }
-    }, 2000)
-  }, [initialSession.id, isExiting, router])
+      router.push("/")
+    } catch {
+      setExitFailed(true)
+      setIsExiting(false)
+      setLiveUpdatesEnabled(!devThreadFixture)
+    }
+  }, [devThreadFixture, initialSession.id, isExiting, isSending, isInitializing, streamingNarration, router])
 
   // Safety net: SSE can silently stall behind some proxies. Poll slowly while
   // connected (30s) as a backstop, faster (5s) when the stream is down.
@@ -598,11 +684,11 @@ export function GameBoard({
     })
   }, [isInitializing])
   useEffect(() => {
-    if (isSending) {
+    if (turnBusy) {
       stickToEndRef.current = true
       setPinnedToEnd(true)
     }
-  }, [isSending])
+  }, [turnBusy])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -624,7 +710,7 @@ export function GameBoard({
         const desktop = window.matchMedia("(min-width: 768px)").matches
         if (desktop) setLeftSidebarOpen(true)
         else {
-          setMobileDrawerTab("character")
+          setMobileDrawerTab("story")
           setMobileDrawerOpen(true)
         }
         setStorySearchRequest((current) => current + 1)
@@ -682,36 +768,28 @@ export function GameBoard({
     setStoryMemory((prev) => (prev ? applyFreshTurnReactions(prev, turnReactions ?? null) : prev))
   }, [])
   const canReact = initialSession.owner_user_id === currentPlayer.user_id
+  const firstSceneShown = useRef(false)
   useEffect(() => {
+    if (isInitializing) return
+    if (!firstSceneShown.current && hasOpeningNarration && !streamingNarration) {
+      if (showLatestScene(scrollRef.current)) {
+        firstSceneShown.current = true
+        stickToEndRef.current = isStoryLogNearEnd(scrollRef.current)
+        setPinnedToEnd(stickToEndRef.current)
+        return
+      }
+    }
     if (!stickToEndRef.current) return
     scrollStoryLogToEnd(scrollRef.current)
     requestAnimationFrame(() => {
       if (stickToEndRef.current) scrollStoryLogToEnd(scrollRef.current)
     })
-  }, [events, streamingNarration, streamingRevealTick, isSending])
+  }, [events, streamingNarration, streamingRevealTick, isSending, hasOpeningNarration, isInitializing])
 
-  // Combat detection. Depends only on `events` by design — it inspects the feed
-  // and never needs to re-run when unrelated state changes.
-  useEffect(() => {
-    const recentEvents = events.slice(-5)
-    const hasCombat = recentEvents.some(
-      (e) =>
-        e.event_type === "combat" ||
-        e.message.toLowerCase().includes("attack") ||
-        e.message.toLowerCase().includes("combat") ||
-        e.message.toLowerCase().includes("initiative"),
-    )
-    setInCombat(hasCombat)
-    if (hasCombat) {
-      const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
-      if (lastNarration) {
-        const extractedEnemies = extractEnemiesFromMessage(lastNarration.message)
-        if (extractedEnemies.length > 0) setEnemies(extractedEnemies)
-      }
-    } else {
-      setEnemies([])
-    }
-  }, [events])
+  const scene = useMemo(() => worldView(events, currentLocation, storyMemory, currentPlayer.id),
+    [events, currentLocation, storyMemory, currentPlayer.id])
+  const enemies = scene.foes
+  const inCombat = !!scene.enemy && scene.event !== "victory" && scene.event !== "defeat"
 
   useEffect(() => {
     const candidate = [...events]
@@ -804,6 +882,7 @@ export function GameBoard({
   }, [initialSession.id])
 
   useEffect(() => {
+    if (devThreadFixture) return
     void refreshQuota()
     void fetch("/api/billing/offers")
       .then((r) => r.json())
@@ -814,7 +893,7 @@ export function GameBoard({
         })
       })
       .catch(() => {})
-  }, [refreshQuota])
+  }, [devThreadFixture, refreshQuota])
 
   const remainingTurns = useMemo(() => {
     if (!quotaView) return null
@@ -845,7 +924,7 @@ export function GameBoard({
     setUpgradeOpen(true)
   }, [quotaView, initialSession.id])
 
-  const applyTurnError = (err: unknown, restore?: string) => {
+  const applyTurnError = useCallback((err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
     if (message === "CHARACTER_DEATH") {
@@ -887,7 +966,7 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }
+  }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer])
 
   const streamTurn = useCallback(async (
     body: { action?: string; roll?: boolean; approach?: ApproachId },
@@ -897,6 +976,7 @@ export function GameBoard({
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
+    setFailedAction(null)
     pendingTurnRef.current = { body, restore }
     setStreamingNarration("")
     dmStreamAbortRef.current?.abort()
@@ -923,7 +1003,8 @@ export function GameBoard({
       setOptimisticAction(null)
       pendingTurnRef.current = null
       if (typeof window !== "undefined" && (typeof restore === "string" || body.action)) {
-        clearComposerDraft(window.localStorage, initialSession.id)
+        markTurn(initialSession.id)
+        clearComposerDraft(draftStorage(), initialSession.id)
         setFailedAction(null)
       }
       void refreshQuota()
@@ -937,9 +1018,14 @@ export function GameBoard({
       setStreamingNarration(null)
       narrationBaseline.current = null
       setIsSending(false)
-      applyTurnError(err, restore)
       const message = err instanceof Error ? err.message : ""
-      if (restore && isTransportTurnFailure(message)) setFailedAction(restore)
+      if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
+      if (restore && isTransportTurnFailure(message)) {
+        setPlayerAction(restore)
+        setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
+      } else {
+        applyTurnError(err, restore)
+      }
     } finally {
       if (dmStreamAbortRef.current === abort) {
         dmStreamAbortRef.current = null
@@ -948,7 +1034,7 @@ export function GameBoard({
         setIsSending(false)
       }
     }
-  }, [events, initialSession.id, loadGameData, refreshQuota])
+  }, [applyTurnError, events, initialSession.id, loadGameData, refreshQuota])
 
   const dismissPendingRollPanel = useCallback(() => {
     setPendingDiceRoll(null)
@@ -993,6 +1079,11 @@ export function GameBoard({
   )
 
   const prefillCompanionPrompt = useCallback((prompt: string) => {
+    if (playerActionRef.current.trim() && playerActionRef.current !== prompt) {
+      toast.message("Your draft is still in the action field. Clear it before choosing a suggestion.")
+      return
+    }
+    setToolsOpen(false)
     returnFocusToComposer.current = true
     setPlayerAction(prompt)
     setMobileDrawerOpen(false)
@@ -1064,9 +1155,12 @@ export function GameBoard({
         return
       }
       const action = (actionText || playerAction).trim()
-      if (!action || isSending || sendInFlightRef.current) return
+      if (!action || isSending || isInitializing || sendInFlightRef.current) return
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
+      // Preserve fast submissions too, before the normal debounce can run.
+      saveComposerDraft(draftStorage(), initialSession.id, action)
+      if (soloCourt) markTurn(initialSession.id, events)
       setPlayerAction("")
       setLiveRoll(null)
       setOptimisticAction(action)
@@ -1076,7 +1170,7 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled, approach],
+    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
@@ -1099,12 +1193,14 @@ export function GameBoard({
     () =>
       initialSession.max_players === 1 &&
       allPlayers.length === 1 &&
+      !rewindAlreadySpent(storyMemory) &&
       initialSession.owner_user_id === currentPlayer.user_id &&
       events.some((e) => e.event_type === "player_action"),
     [
       initialSession.max_players,
       initialSession.owner_user_id,
       allPlayers.length,
+      storyMemory,
       currentPlayer.user_id,
       events,
     ],
@@ -1124,8 +1220,8 @@ export function GameBoard({
   )
 
   useEffect(() => {
-    void refreshStoryMemory()
-  }, [events, refreshStoryMemory])
+    if (!devThreadFixture) void refreshStoryMemory()
+  }, [devThreadFixture, events, refreshStoryMemory])
 
   useEffect(() => {
     if (!storyMemory) return
@@ -1158,8 +1254,9 @@ export function GameBoard({
   const handleUseItem = useCallback(
     async (itemId: string) => {
       try {
-        const { message } = await consumeInventoryItem(initialSession.id, itemId)
-        toast.success(message)
+        const { message, used } = await consumeInventoryItem(initialSession.id, itemId)
+        if (used) toast.success(message)
+        else toast.info(message)
         await loadGameData()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Could not use item")
@@ -1181,7 +1278,6 @@ export function GameBoard({
   )
 
   const handleTravel = (locationName: string) => {
-    setCurrentLocation(locationName)
     handleSendAction(`I travel to ${locationName}`)
     setRightPanelContent(null)
   }
@@ -1218,21 +1314,23 @@ export function GameBoard({
 
   const persistMature = useCallback(
     async (enabled: boolean) => {
-      const result = await setSessionContentMode(initialSession.id, enabled)
-      if (!result.ok) {
-        toast.error(contentModeErrorMessage(result.code) ?? "Couldn't update mature mode.")
-        setNsfwMode(initialSession.content_mode === "mature")
-        return
+      setModeBusy(true)
+      try {
+        const result = await setSessionContentMode(initialSession.id, enabled)
+        if (!result.ok) {
+          toast.error(contentModeErrorMessage(result.code) ?? "Couldn't update mature mode.")
+          return
+        }
+        setNsfwMode(enabled)
+        toast.success(enabled ? "Mature mode is on. The next narration follows it."
+          : "Mature mode is off. The story stays as it was.")
+      } catch {
+        toast.error("Couldn't confirm the narrator mode. Reload to check the saved setting.")
+      } finally {
+        setModeBusy(false)
       }
-      setNsfwMode(enabled)
-      toast.success(
-        enabled
-          ? "Mature mode is on. The next narration follows it."
-          // Switching to PG-13 keeps story_memory; only content_mode changes.
-          : "Mature mode is off. The story stays as it was.",
-      )
     },
-    [initialSession.content_mode, initialSession.id, setNsfwMode],
+    [initialSession.id, setNsfwMode],
   )
 
   // Toggle the mature-mode flag. Turning it on always asks for an 18+ confirmation;
@@ -1335,11 +1433,18 @@ export function GameBoard({
     ? allPlayers.find((p) => p.id === currentTurnPlayerId)
     : null
   const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
+  const courtBlocked = travelPrefillDisabled || !isMyTurn || streamingNarration !== null
+  function returnToStory() {
+    requestAnimationFrame(() => inputRef.current?.focus())
+  }
+  function draftCourt(prompt: string) {
+    if (courtBlocked || playerAction) return
+    setPlayerAction(prompt)
+    returnToStory()
+  }
 
-  const characterLook = (() => {
-    const meta = characterMetaFromConditions(currentPlayer.conditions)
-    return meta ? formatAppearanceForPrompt(meta) : undefined
-  })()
+  const character = characterMetaFromConditions(currentPlayer.conditions)
+  const characterLook = character ? formatAppearanceForPrompt(character) : undefined
 
   const dmChoiceCount = useMemo(() => {
     const last = events.filter((e) => e.event_type === "narration").at(-1)
@@ -1347,8 +1452,32 @@ export function GameBoard({
     return decodeNarrationMessage(last.message).choices.length
   }, [events])
 
+  if (resumeFailed || exitFailed || isExiting) {
+    return (
+      <main className={cn(play.ink, play.recovery)}>
+        <h1 className="font-display text-2xl" role="status">
+          {isExiting ? "Closing your tale…" : resumeFailed ? "Couldn’t resume this tale" : "Couldn’t confirm the save"}
+        </h1>
+        {!isExiting && (
+          <>
+            <p>Check your connection. Reopen the tale to see the last saved turn.</p>
+            <button className="min-h-11 rounded-full bg-primary text-primary-foreground" onClick={() => window.location.reload()}>Reopen tale</button>
+            <Link className="min-h-11 text-center underline" href="/">Return to lobby</Link>
+          </>
+        )}
+      </main>
+    )
+  }
+
   return (
-    <div className="flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
+    <CourtProgress
+      save={storyMemory?.tideglass}
+      record={storyMemory?.courtRecord}
+      events={events}
+      hero={currentPlayer.character_name ?? null}
+      playerId={currentPlayer.id}
+    >
+    <div className={cn(play.ink, "flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden")}>
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -1404,6 +1533,7 @@ export function GameBoard({
           currentPlayer={currentPlayer}
           hpPercent={hpPercent}
           leftSidebarOpen={leftSidebarOpen}
+          mobileDrawerOpen={mobileDrawerOpen}
           isExiting={isExiting}
           onOpenSidebar={() => setLeftSidebarOpen(true)}
           onOpenMobileDrawer={() => {
@@ -1411,7 +1541,9 @@ export function GameBoard({
             setMobileDrawerOpen(true)
           }}
           onSaveAndExit={handleSaveAndExit}
-          onMatureChange={(enabled) => (enabled ? setShowAgeVerification(true) : void persistMature(false))}
+          onMatureChange={(enabled) => {
+            if (!isSending) return enabled ? setShowAgeVerification(true) : void persistMature(false)
+          }}
           matureCraft={matureCraft}
           onCraftChange={(craft) => void persistCraft(craft)}
           onFadeToBlack={() => {
@@ -1456,6 +1588,7 @@ export function GameBoard({
           onOpenChange={setStorybookOpen}
           title={initialSession.name || "Eldoria"}
           messages={timelineMessages}
+          voyage={soloCourt ? storyMemory?.tideglass : undefined}
         />
         <AmbienceHost />
 
@@ -1553,24 +1686,34 @@ export function GameBoard({
           </div>
         )}
 
+        {(hasOpeningNarration || harbor) && !isInitializing && (
+          <StoryStage
+            location={scene.location}
+            place={scene.place}
+            hero={currentPlayer.character_name || "Hero"}
+            look={character?.harborLook}
+            ancestry={character?.appearance?.lineage}
+            beat={scene.beat}
+            companion={scene.companion ?? (!hasOpeningNarration && harbor ?
+              scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
+                harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)}
+            together={scene.together}
+            item={scene.loot ? inventory.find(item => scene.loot?.includes(item.item_name))?.item_name : undefined}
+            battle={scene.enemy && {
+              enemy: scene.enemy.name,
+              hp: scene.enemy.current_hp,
+              maxHp: scene.enemy.max_hp,
+              boss: scene.boss,
+              event: currentPlayer.hit_points <= 0 ? "defeat" : scene.event,
+            }}
+          />
+        )}
         {/* ── Adventure Log ── */}
-        <div className="flex-1 min-h-0 px-3 pt-2 pb-0 min-w-0">
-          <Card className="h-full flex flex-col border-0 md:border bg-transparent md:bg-card/40 shadow-none md:shadow-sm overflow-hidden rounded-xl md:rounded-2xl">
-            <CardHeader className="py-2.5 px-3 sm:px-4 border-b border-border/40 md:border-border/70 shrink-0">
-              <CardTitle className="flex w-full items-center gap-2 text-sm font-display tracking-[0.12em] uppercase text-primary/90">
-                <Sparkles className="size-4 text-primary shrink-0" />
-                Story
-                <span
-                  className="ml-auto hidden md:inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
-                  aria-hidden="true"
-                >
-                  ⌘K Search
-                </span>
-              </CardTitle>
-            </CardHeader>
+        <div className="flex-1 min-h-0 min-w-0">
+          <Card className={cn(play.reader, "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none")}>
             <CardContent className="flex-1 min-h-0 p-0 relative">
-              {isInitializing && !streamingNarration ? (
-                <div className="p-2 space-y-3 overflow-y-auto max-h-full">
+              {panel === "loading" ? (
+                <div className="p-4 space-y-3 overflow-y-auto max-h-full mx-auto max-w-3xl">
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-5/6" />
@@ -1579,25 +1722,35 @@ export function GameBoard({
                     Summoning your first scene…
                   </div>
                 </div>
-              ) : storyStartFailed || (!hasOpeningNarration && !streamingNarration && !isInitializing) ? (
-                <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
+              ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
+                <article className="h-full overflow-y-auto max-w-2xl mx-auto py-3 px-5 leading-relaxed">
+                  <h1 className="font-display text-2xl text-primary">{currentLocation}</h1>
+                  <p className="my-2 font-serif text-lg">{scene.place === "tavern"
+                    ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
+                    : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell."}</p>
+                  {currentLocation === harbor.place && <p className="italic text-foreground/90">{harbor.dialogue}</p>}
+                  <p className="mt-3 text-sm text-muted-foreground">Say or do anything. The narrator follows your lead. Open the map for guided quests.</p>
+                </article>
+              ) : panel === "return" ? (
+                <CourtReturn
+                  blocked={courtBlocked || !!playerAction}
+                  draft={draftCourt}
+                  onReturn={returnToStory}
+                />
+              ) : panel === "retry" ? (
+                <div className="flex flex-col items-center justify-center gap-4 p-4 h-full overflow-y-auto text-center">
                   <p className="text-sm text-muted-foreground max-w-xs">
-                    The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
+                    Your save is safe. Try loading the opening scene again.
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
-                      Start story
-                    </Button>
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => void startOrRetryStory()}>
-                      Try again
-                    </Button>
-                  </div>
+                  <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
+                    Try again
+                  </Button>
                 </div>
               ) : (
                 <>
                   <NarrationPanel
                     events={displayEvents}
-                    isLoading={isSending && !streamingNarration}
+                    isLoading={turnBusy && !streamingNarration}
                     streamingText={streamingNarration}
                     ref={scrollRef}
                     enableVoice={gameSettings.enableVoice}
@@ -1605,6 +1758,7 @@ export function GameBoard({
                     characterLook={characterLook}
                     currentPlayer={currentPlayer}
                     sceneLocation={currentLocation}
+                    hasLivingScene={hasOpeningNarration && !isInitializing}
                     sessionId={initialSession.id}
                     bookmarks={storyMemory?.bookmarks ?? []}
                     onBookmarksChange={handleBookmarksChange}
@@ -1623,9 +1777,13 @@ export function GameBoard({
                     allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
                     campaignTitle={initialSession.name || ""}
                     worldName={heroCard.realmTitle}
-                    bondLine={visibleBondLine(storyMemory)}
+                    bondLine={harbor && scene.companion && !visibleBondLine(storyMemory)?.startsWith(scene.companion)
+                      ? null : visibleBondLine(storyMemory)}
                   />
-                  <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
+                  <JumpToLatestPill
+                    visible={!pinnedToEnd && countNarrationEvents(events) > 1}
+                    onJump={jumpToLatest}
+                  />
                 </>
               )}
             </CardContent>
@@ -1651,21 +1809,6 @@ export function GameBoard({
           </div>
         )}
 
-        {dmChoiceCount === 0 && (
-          <details className="px-3 pt-1 shrink-0 group">
-            <summary className="touch-target list-none cursor-pointer text-center py-2.5 min-h-11 text-sm text-muted-foreground active:text-primary md:hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
-              Suggested actions
-            </summary>
-            <div className="pt-2 pb-1">
-              <QuickActions
-                onAction={handleSendAction}
-                isLoading={isSending || isInitializing || muted}
-                inCombat={inCombat}
-              />
-            </div>
-          </details>
-        )}
-
         <RewindLastTurnButton
           sessionId={initialSession.id}
           visible={rewindVisible}
@@ -1674,66 +1817,167 @@ export function GameBoard({
         />
 
         {/* ── Action Input ── */}
-        <div className="game-composer story-composer-bar z-20 px-3 pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
-          <p className="text-[10px] font-display tracking-[0.18em] uppercase text-muted-foreground text-center mb-2 md:sr-only">
-            Your move
-          </p>
+        <div className={cn(play.composer, "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x")}>
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
-            {(isOffline || failedAction) && (
-              <div
-                className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80 px-3 py-2 space-y-2"
-                role="status"
-              >
-                <p className="text-sm break-words text-muted-foreground">
+            {recovering && (
+              <p role="status" className="text-sm text-primary">
+                Waiting for the saved reply. Your words are safe. We’ll check without sending again.
+              </p>
+            )}
+            {(isOffline || (failedAction && failedAction.text === playerAction)) && (
+              <div className="min-w-0 rounded-lg border border-border bg-card/90 px-3 py-2" role="status">
+                <p className="text-sm break-words text-foreground">
                   {isOffline
                     ? "You're offline. This device still has your words."
-                    : "That turn didn't land. Your words are still here."}
+                    : failedAction?.refresh === "failed"
+                      ? "Couldn’t refresh. Keep this draft and check again when connected."
+                      : failedAction?.refresh === "checked"
+                        ? "Story refreshed. Look for a reply before sending again."
+                        : failedAction?.uncertain
+                          ? "Turn unconfirmed. Check the story for a reply before sending again."
+                          : "The narrator stopped. Your action is ready to retry."}
                 </p>
-                {failedAction ? (
-                  <div className="flex flex-col gap-2">
-                    <Button
+                {failedAction && (
+                  <div className="flex flex-wrap items-center gap-x-3">
+                    {failedAction.uncertain ? (
+                      <button
+                        type="button"
+                        className="min-h-11 text-primary underline"
+                        disabled={isSending || isOffline || failedAction.refresh === "checking"}
+                        onClick={async () => {
+                          const checking = { ...failedAction, refresh: "checking" as const }
+                          setFailedAction(checking)
+                          const checked = devThreadFixture || await loadGameData()
+                          setFailedAction((current) => current === checking
+                            ? { ...current, refresh: checked ? "checked" : "failed" }
+                            : current)
+                        }}
+                      >
+                        {failedAction.refresh === "checking" ? "Checking…" : "Refresh story"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="min-h-11 text-primary underline"
+                        disabled={isSending || isOffline}
+                        onClick={() => void handleSendAction()}
+                      >
+                        Retry action
+                      </button>
+                    )}
+                    <button
                       type="button"
-                      className="min-h-[44px] h-auto w-full text-base"
-                      disabled={isSending || isOffline}
-                      onClick={() => {
-                        if (sendInFlightRef.current || isSending || isOffline) return
-                        void handleSendAction(failedAction)
-                      }}
-                    >
-                      Retry Last Action
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-[44px] h-auto w-full text-base"
+                      className="min-h-11 underline"
                       disabled={isSending}
                       onClick={() => {
-                        setPlayerAction(failedAction)
+                        setFailedAction(null)
                         inputRef.current?.focus()
                       }}
                     >
-                      Restore to Input
-                    </Button>
+                      Edit draft
+                    </button>
                   </div>
-                ) : null}
+                )}
               </div>
             )}
-            <QuickGlanceStrip
-              model={quickGlance}
-              disabled={isSending || isInitializing || muted || isWaitingForRoll}
-              onPrefill={prefillCompanionPrompt}
-            />
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
-            <ApproachPills
-              value={approach}
-              onChange={setApproach}
-              disabled={isSending || isInitializing || muted}
-            />
+            {harbor && !hasOpeningNarration && !isGuest && (
+              <NarratorMode sessionId={initialSession.id} mature={nsfwMode} disabled={isSending || isInitializing}
+                onChange={setNsfwMode} onBusy={setModeBusy} />
+            )}
+            <div className={play.tray}>
+              <button
+                type="button"
+                className="min-h-11 inline-flex items-center gap-1 text-sm text-primary"
+                aria-expanded={toolsOpen}
+                aria-controls="move-options"
+                onClick={() => setToolsOpen(!toolsOpen)}
+              >
+                <ChevronDown aria-hidden className={cn("size-4 shrink-0", toolsOpen && "rotate-180")} />
+                {toolsOpen ? "Hide options" : "Approach & kit"}{approach ? ` · ${approach}` : ""}
+              </button>
+              {onQuest && harbor ? (
+                <button type="button" className="min-h-11 inline-flex items-center gap-1 text-primary text-sm"
+                  disabled={courtBlocked} onClick={() => {
+                    saveComposerDraft(draftStorage(), initialSession.id, playerAction)
+                    onQuest(playerAction)
+                  }}><Map aria-hidden className="size-4" /> Quest &amp; map</button>
+              ) : storyMemory?.tideglass && (
+                <CourtThreads
+                  save={storyMemory.tideglass}
+                  blocked={courtBlocked}
+                  hasDraft={playerAction.length > 0}
+                  onDraft={draftCourt}
+                  onReturn={returnToStory}
+                />
+              )}
+              <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm" onClick={() => setRightPanelContent("dice")}>
+                <Dice6 aria-hidden className="size-4"/> Dice
+              </button>
+            </div>
+            <div id="move-options" hidden={!toolsOpen} className={play.options}>
+              {harbor && hasOpeningNarration && !isGuest && (
+                <NarratorMode sessionId={initialSession.id} mature={nsfwMode} disabled={isSending || isInitializing}
+                  onChange={setNsfwMode} onBusy={setModeBusy} />
+              )}
+              <div className="flex flex-wrap items-center gap-x-4 text-sm">
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2"
+                  onClick={() => handleSelectPanel("map")}
+                >
+                  <Map aria-hidden className="size-4" /> World map
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2"
+                  onClick={() => {
+                    if (window.innerWidth >= 768) {
+                      handleSelectPanel("inventory")
+                    } else {
+                      setMobileDrawerTab("inventory")
+                      setMobileDrawerOpen(true)
+                    }
+                  }}
+                >
+                  <Package aria-hidden className="size-4" /> Inventory
+                </button>
+                <span className="ml-auto hidden md:inline-flex text-xs text-muted-foreground">
+                  Ctrl K / ⌘K Search
+                </span>
+              </div>
+              <ApproachPills
+                value={approach}
+                onChange={(next) => {
+                  setApproach(next)
+                  setToolsOpen(false)
+                  inputRef.current?.focus()
+                }}
+                disabled={isSending || isInitializing || muted}
+              />
+              <QuickGlanceStrip
+                model={quickGlance}
+                disabled={isSending || isInitializing || muted || isWaitingForRoll}
+                onPrefill={prefillCompanionPrompt}
+              />
+              {dmChoiceCount === 0 && (
+                <details>
+                  <summary className="cursor-pointer py-2.5 min-h-11 text-sm text-muted-foreground">
+                    Suggested actions
+                  </summary>
+                  <QuickActions
+                    onAction={handleSendAction}
+                    isLoading={isSending || isInitializing || muted}
+                    inCombat={inCombat}
+                  />
+                </details>
+              )}
+            </div>
           </div>
           <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2">
-            <Input
+            <RoleplayInput
               ref={inputRef}
               placeholder={
                 muted
@@ -1743,7 +1987,11 @@ export function GameBoard({
                     : "Type what you do…"
               }
               value={playerAction}
-              onChange={(e) => setPlayerAction(e.target.value)}
+              onChange={(e) => {
+                if (!isSending) markTurn(initialSession.id)
+                setFailedAction(null)
+                setPlayerAction(e.target.value)
+              }}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return
                 const shortcut = matchGameShortcut({
@@ -1768,16 +2016,16 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll || muted}
-              className="flex-1 min-h-12 h-12 text-base bg-input/90 border-primary/30 rounded-xl shadow-inner touch-manipulation"
+              className="flex-1 min-h-12 text-base bg-input border-primary/40 rounded-md touch-manipulation"
               inputMode="text"
               enterKeyHint="send"
               aria-label="Player action"
             />
             <Button
               onClick={() => handleSendAction()}
-              disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
+              disabled={isSending || isInitializing || isWaitingForRoll || muted || !playerAction.trim()}
               size="icon"
-              className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-xl btn-ember border-0"
+              className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-md bg-primary text-primary-foreground border-0"
               aria-label="Send action"
             >
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
@@ -1859,6 +2107,9 @@ export function GameBoard({
           }}
         >
           <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
+          <DrawerDescription className="sr-only">
+            Open Story for your journal, Items for keepsakes, or Bonds for companions.
+          </DrawerDescription>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
             storyMemory={storyMemory}
@@ -1918,6 +2169,13 @@ export function GameBoard({
           <SheetTitle className="sr-only">
             {rightPanelContent === "dice" ? "Dice Roller" : rightPanelContent === "map" ? "World Map" : "Spellbook"}
           </SheetTitle>
+          <SheetDescription className="sr-only">
+            {rightPanelContent === "dice"
+              ? "Review the requested check or choose a die to roll."
+              : rightPanelContent === "map"
+                ? "Review discovered places and choose a destination."
+                : "Review your spells and choose one to cast."}
+          </SheetDescription>
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
               {rightPanelContent === "dice" && <Dice6 className="size-4 text-chart-3" />}
@@ -1980,25 +2238,11 @@ export function GameBoard({
         />
       )}
     </div>
+    </CourtProgress>
   )
 }
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
-
-function extractEnemiesFromMessage(message: string): Enemy[] {
-  const enemies: Enemy[] = []
-  const enemyPattern = /([A-Z][a-zA-Z\s]+)\s*\(AC\s*(\d+),?\s*HP\s*(\d+)\/(\d+)\)/gi
-  let match
-  while ((match = enemyPattern.exec(message)) !== null) {
-    enemies.push({
-      name: match[1].trim(),
-      current_hp: Number.parseInt(match[3]),
-      max_hp: Number.parseInt(match[4]),
-      armor_class: Number.parseInt(match[2]),
-    })
-  }
-  return enemies
-}
 
 function parseBossIntroFromMessage(message: string): { title: string; subtitle?: string } | null {
   const lower = message.toLowerCase()
