@@ -622,6 +622,19 @@ const bodies = [
   "translate(0 5.33) scale(1 .87)",
 ]
 
+export function HarborPortrait({ look, ancestry, width = 132 }: {
+  look: string
+  ancestry?: string
+  width?: number
+}) {
+  return (
+    <svg width={width} height={Math.round(width * 29 / 35)} viewBox="-2 -1 35 29"
+      shapeRendering="crispEdges" focusable="false" aria-hidden="true">
+      <HeroFace look={normalize(look)} ancestry={ancestry} />
+    </svg>
+  )
+}
+
 export function HarborSprite({
   actor,
   look,
@@ -716,16 +729,7 @@ export function SpritePicker({
       </summary>
       <div className={styles.preview}>
         <HarborSprite actor="hero" look={look} ancestry={ancestry} size={105} />
-        <svg
-          width="132"
-          height="108"
-          viewBox="-2 -1 35 29"
-          shapeRendering="crispEdges"
-          focusable="false"
-          aria-hidden="true"
-        >
-          <HeroFace look={look} ancestry={ancestry} />
-        </svg>
+        <HarborPortrait look={look} ancestry={ancestry} />
       </div>
       <details name={id + "-sections"} className={styles.section}>
         <summary>

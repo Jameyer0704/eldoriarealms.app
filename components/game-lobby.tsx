@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { getImageProps } from "next/image"
 import styles from "@/components/marketing/tide-cover.module.css"
+import { HarborPortrait } from "@/components/character/harbor-sprite"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -282,13 +283,22 @@ export function GameLobby({
             <>
               <p className={styles.overline}>Your adventure</p>
               <h2 className={`${styles.title} ${styles.resume}`}>{active.name}</h2>
-              <p className={styles.summary}>
-                {active.characterName ?? "Hero in progress"} · {active.location}
-              </p>
-              <p className={styles.fine}>
-                {active.prologueLabel ??
-                  `${active.turnCount} ${active.turnCount === 1 ? "turn" : "turns"} · ${active.lastPlayedLabel}`}
-              </p>
+              <div className={active.traveler ? styles.returning : undefined}>
+                {active.traveler && (
+                  <div className={styles.medallion} aria-hidden="true">
+                    <HarborPortrait {...active.traveler} width={88} />
+                  </div>
+                )}
+                <div>
+                  <p className={styles.summary}>
+                    {active.characterName ?? "Hero in progress"} · {active.location}
+                  </p>
+                  <p className={styles.fine}>
+                    {active.prologueLabel ??
+                      `${active.turnCount} ${active.turnCount === 1 ? "turn" : "turns"} · ${active.lastPlayedLabel}`}
+                  </p>
+                </div>
+              </div>
               {active.characterName && active.voyageLead && (
                 <p className={styles.lead}>{active.voyageLead}</p>
               )}

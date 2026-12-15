@@ -1,4 +1,5 @@
 import { useId } from "react"
+import { HarborSprite } from "../character/harbor-sprite"
 import styles from "./harbor-routes.module.css"
 
 const landmarks = [
@@ -12,10 +13,14 @@ type Stop = (typeof landmarks)[number]["id"]
 
 export function HarborRoutes({
   at,
+  look,
+  ancestry,
   travel,
   pending,
 }: {
   at?: Stop
+  look?: string
+  ancestry?: string
   travel: (place: Stop) => void
   pending: boolean
 }) {
@@ -78,9 +83,17 @@ export function HarborRoutes({
           stroke="#ffe6a7" strokeDasharray="4 4" strokeWidth="2.5" fill="none" />
         {landmarks.map(({ id, x, y }) => (
           <g key={id} transform={`translate(${x} ${y})`}>
-            {at === id && <circle className={styles.pulse} r="11" fill="#ffcf64" opacity=".5" />}
-            <circle r={at === id ? 7 : 4} fill={at === id ? "#ffbe4b" : "#17273c"} stroke="#fff0c4" strokeWidth="2" />
-            {at === id && <circle r="3" fill="#0a2334" />}
+            {at === id ? (
+              <g transform={id === "quay" ? "translate(-22 4)" : "translate(22 8)"}>
+                <ellipse className={styles.pulse} rx="21" ry="7" fill="#ffcf64" opacity=".5" />
+                <ellipse rx="15" ry="4" fill="#17273c" stroke="#ffe59e" strokeWidth="2" />
+                <g className={styles.traveler} transform="translate(-20 -51)">
+                  <HarborSprite actor="hero" look={look} ancestry={ancestry} size={52.5} />
+                </g>
+              </g>
+            ) : (
+              <circle r="4" fill="#17273c" stroke="#fff0c4" strokeWidth="2" />
+            )}
           </g>
         ))}
       </svg>

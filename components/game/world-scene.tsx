@@ -85,13 +85,14 @@ export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
           onClick={() => chart.current?.showModal()}>Map</button>
         <dialog ref={chart} aria-label="Tideglass travel map" className={styles.map}>
           <h2>Where to next?</h2>
-          <p>You’re at {location}. Choose a destination to prepare your move. Send it when ready.</p>
-          <HarborRoutes at={stop} pending={!!blocked} travel={id => {
+          <p>{props.hero} · {location}</p>
+          <HarborRoutes at={stop} look={props.look} ancestry={props.ancestry} pending={!!blocked} travel={id => {
             if (blocked) return
             chart.current?.close()
             travel(stops[id])
           }} />
-          {blocked && <p>Finish your current move or clear your draft to travel.</p>}
+          <p>{blocked ? "Finish your current move or clear your draft to travel."
+            : "Choose a destination to prepare your move. Send it when ready."}</p>
           <button type="button" onClick={() => chart.current?.close()}>Back to story</button>
         </dialog>
       </>}

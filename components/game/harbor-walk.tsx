@@ -93,7 +93,7 @@ export function HarborWalk({save, hero, look, ancestry, pending, act, narrate}: 
   const routes = !activeTrial(trip) && (
     <details className={styles.routes}>
       <summary>Explore the harbor map</summary>
-      <HarborRoutes at={at} travel={act} pending={pending} />
+      <HarborRoutes at={at} look={look} ancestry={ancestry} travel={act} pending={pending} />
     </details>
   )
   const button = (id: OutingAction, label: string, detail?: string) => (

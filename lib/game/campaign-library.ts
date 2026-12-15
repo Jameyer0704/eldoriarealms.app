@@ -14,6 +14,7 @@ export interface CampaignLibraryCard {
   characterName: string | null
   portraitUrl: string | null
   portraitAssetKey: string | null
+  traveler?: { look: string; ancestry?: string }
   location: string
   scenarioLabel: string | null
   turnCount: number
@@ -85,6 +86,7 @@ export function toCampaignCard(input: {
   location: string | null
   portraitUrl: string | null
   portraitAssetKey: string | null
+  traveler?: CampaignLibraryCard["traveler"]
   scenarioLabel: string | null
   turnCount: number
   lastPlayedAt: Date | string | null
@@ -167,6 +169,7 @@ export function toCampaignCard(input: {
     characterName: input.characterName?.trim() ? input.characterName.trim() : null,
     portraitUrl,
     portraitAssetKey: portraitUrl ? null : input.portraitAssetKey,
+    ...(input.traveler && input.characterName?.trim() ? { traveler: input.traveler } : {}),
     location,
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
     turnCount: turns,

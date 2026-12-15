@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { HarborPortrait } from "@/components/character/harbor-sprite"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
@@ -98,6 +99,10 @@ function AdventureCard({
               unoptimized
               className="object-cover object-top"
             />
+          ) : card.traveler ? (
+            <div className="grid size-full place-items-center bg-[#18334a]">
+              <HarborPortrait {...card.traveler} width={48} />
+            </div>
           ) : card.portraitAssetKey ? (
             <CachedArtImage
               assetKey={card.portraitAssetKey}
