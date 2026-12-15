@@ -41,7 +41,7 @@ export default async function WorldsPage() {
     signedIn = false
   }
   return (
-    <PublicShell title="Realms" kicker="Places to begin">
+    <PublicShell title="Realms" kicker="Explore Eldoria">
       {graph.map((node) => (
         <script
           key={String(node["@type"])}
@@ -49,6 +49,10 @@ export default async function WorldsPage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(node) }}
         />
       ))}
+      <p className="mb-4 max-w-2xl leading-relaxed">
+        Choose a destination to start or resume a story. To travel with your current hero,
+        open the map in your adventure and choose Beyond the harbor.
+      </p>
       <WorldsDirectoryClient cards={cards} filters={filters} signedIn={signedIn} />
     </PublicShell>
   )
