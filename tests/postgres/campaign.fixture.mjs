@@ -1,8 +1,15 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest"
 import { eq } from "drizzle-orm"
-import { createFixtureTables, db, engine } from "./database.mjs"
+import { cluster, createFixtureTables, db, engine } from "./database.mjs"
 import { user, players, gameSessions, inventory, gameEvents } from "@/lib/db/schema"
-import { createGameWithEmptyPlayer } from "@/app/actions/game-actions"
+import {
+  createGameWithEmptyPlayer,
+  getGameSession,
+  getMyGameSessions,
+  getMyPlayer,
+  pauseGameSession,
+  resumeGameSession,
+} from "@/app/actions/game-actions"
 import { createCharacter } from "@/app/actions/character-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
@@ -70,6 +77,8 @@ afterAll(async () => {
 })
 
 let sessionId
+const compete = (target, left, right) =>
+  cluster ? cluster.compete(sessionId, target, left, right) : Promise.all([left(), right()])
 const choose = (step, action) => chooseTide({ sessionId, step, action })
 const seat = async () =>
   (await db.select().from(players).where(eq(players.session_id, sessionId)))[0]
@@ -186,7 +195,11 @@ it("persists two rolls, ignores duplicate revisions, and reopens the saved outco
 
 it("reopens the winning move after two requests queued against one revision", async () => {
   await hero()
-  const replies = await Promise.all([choose(0, "ferry"), choose(0, "writ")])
+  const replies = await compete(
+    "session",
+    () => choose(0, "ferry"),
+    () => choose(0, "writ"),
+  )
   const [winner] = replies.filter((reply) => !reply.stale)
   expect(replies.filter((reply) => reply.stale)).toHaveLength(1)
   expect(replies[0].save).toEqual(replies[1].save)
@@ -478,10 +491,11 @@ it("keeps full-health doses, applies actual healing once and retains the remaini
     .update(players)
     .set({ hit_points: before.max_hit_points - 1 })
     .where(eq(players.id, before.id))
-  const replies = await Promise.all([
-    useInventoryItem(sessionId, id),
-    useInventoryItem(sessionId, id),
-  ])
+  const replies = await compete(
+    "session",
+    () => useInventoryItem(sessionId, id),
+    () => useInventoryItem(sessionId, id),
+  )
   expect(replies.filter((r) => r.used)).toHaveLength(1)
   expect(replies.find((r) => r.used).message).toMatch(/4d4\+4 rolled \d+\. Restored 1 HP/)
   expect((await seat()).hit_points).toBe(before.max_hit_points)
@@ -535,3 +549,176 @@ it("rolls healing back when the stack cannot be decremented", async () => {
     await engine.exec("ALTER TABLE inventory DROP CONSTRAINT fixture_stack")
   }
 })
+
+// Real row contention requires PostgreSQL backends. These cases run only in
+// the multi suite, alongside the shared contract above.
+if (cluster) {
+  it("returns the same hero and one loadout to simultaneous submissions", async () => {
+    const reference = await hero()
+    const expected = (await kit()).map((row) => row.item_name).sort()
+    sessionId = (
+      await createGameWithEmptyPlayer(
+        "Second",
+        true,
+        false,
+        undefined,
+        "sunken-court",
+        undefined,
+        true,
+      )
+    ).id
+    const [first, second] = await compete(
+      "seat",
+      () => hero("Aster"),
+      () => hero("Lyra"),
+    )
+    expect(first.id).not.toBe(reference.id)
+    expect(first.id).toEqual(second.id)
+    expect(first.character_name).toEqual(second.character_name)
+    expect((await kit()).map((row) => row.item_name).sort()).toEqual(expected)
+  })
+
+  it("reopens two distinct saves from the other client and resolves a concurrent d20 retry once", async () => {
+    const original = sessionId
+    await hero("Mira")
+    await choose(0, "ferry")
+    await pauseGameSession(original)
+    const other = await cluster.second(async () => {
+      const fresh = await createGameWithEmptyPlayer(
+        "Orchid",
+        true,
+        false,
+        undefined,
+        "sunken-court",
+        undefined,
+        true,
+      )
+      sessionId = fresh.id
+      await hero("Orchid")
+      await choose(0, "writ")
+      await pauseGameSession(fresh.id)
+      return fresh.id
+    })
+    sessionId = original
+    await cluster.second(async () => {
+      const shelf = (await getMyGameSessions()).filter((entry) =>
+        [original, other].includes(entry.id),
+      )
+      expect(shelf).toHaveLength(2)
+      expect(shelf.every((entry) => entry.status === "paused")).toBe(true)
+      await expect(choose(1, "align")).rejects.toThrow("UNAVAILABLE")
+      await resumeGameSession(original)
+      expect((await getMyPlayer(original)).character_name).toBe("Mira")
+      expect((await getGameSession(original)).story_memory.tideglass.moves).toEqual(["ferry"])
+    })
+    const results = await compete(
+      "session",
+      () => choose(1, "align"),
+      () => choose(1, "align"),
+    )
+    expect(results.filter((r) => r.stale)).toHaveLength(1)
+    expect(results[0].save).toEqual(results[1].save)
+    expect(results[0].save.die).toBeGreaterThanOrEqual(1)
+    expect(results[0].save.die).toBeLessThanOrEqual(20)
+    await cluster.second(() => pauseGameSession(original))
+    await resumeGameSession(original)
+    expect((await getGameSession(original)).story_memory.tideglass).toEqual(results[0].save)
+    expect((await getMyPlayer(original)).location).toBe("Moon Garden")
+    expect((await getGameSession(other)).status).toBe("paused")
+    await resumeGameSession(other)
+    expect((await getMyPlayer(other)).character_name).toBe("Orchid")
+    expect((await getGameSession(other)).story_memory.tideglass.moves).toEqual(["writ"])
+  })
+
+  it("allows one hearing verdict under contention and reopens with the winning evidence", async () => {
+    await hero()
+    const opening = [
+      "ferry",
+      "align",
+      "pact",
+      "hide",
+      "bell",
+      "melt",
+      "share",
+      "break",
+      "archive",
+      "lbm",
+    ]
+    for (const [i, move] of opening.entries()) await choose(i, move)
+    const replies = await compete(
+      "session",
+      () => choose(10, "witness"),
+      () => choose(10, "mirror"),
+    )
+    expect(replies.filter((reply) => reply.stale)).toHaveLength(1)
+    expect(replies[0].save).toEqual(replies[1].save)
+    await pauseGameSession(sessionId)
+    await cluster.second(async () => {
+      await resumeGameSession(sessionId)
+      const reopened = (await getGameSession(sessionId)).story_memory.tideglass
+      expect(reopened).toEqual(replies[0].save)
+      expect(tideView(reopened).archive.decision).toBe(reopened.moves[10])
+      expect((await choose(10, "shelter")).stale).toBe(true)
+      await choose(11, "court")
+    })
+    expect((await saved()).tideglass.moves).toEqual([...replies[0].save.moves, "court"])
+  })
+
+  it.each(["resume", "rewind", "next"])(
+    "resolves a delayed reward against a second client's %s",
+    async (operation) => {
+      const chapter = await reachCourt()
+      streamFixture()
+      await streamGameStoryOpening(sessionId)
+      const gold = (await seat()).gold
+      const original = await kit()
+      let release
+      narrator.memory.mockReturnValueOnce(
+        new Promise((resolve) => {
+          release = resolve
+        }),
+      )
+      streamFare(true)
+      await sendPlayerAction(sessionId, "wit: Ask why the fares have changed.")
+      await vi.waitFor(() => expect(narrator.memory).toHaveBeenCalledOnce())
+      await pauseGameSession(sessionId)
+      await cluster.second(async () => {
+        await resumeGameSession(sessionId)
+        expect((await getGameSession(sessionId)).story_memory.tideglass).toEqual(chapter)
+        if (operation === "rewind") {
+          expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+        } else if (operation === "next") {
+          streamFare(false)
+          const patch = JSON.parse(memoryUpdate.text)
+          patch.facts = ["A second ferry has arrived."]
+          narrator.memory.mockResolvedValueOnce({ ...memoryUpdate, text: JSON.stringify(patch) })
+          await sendPlayerAction(sessionId, "heart: Greet the new travelers.")
+          await vi.waitFor(async () =>
+            expect((await saved()).facts).toContain("A second ferry has arrived."),
+          )
+        }
+      })
+      release(memoryUpdate)
+      await vi.waitFor(() =>
+        expect(narrator.audit.mock.calls.filter(([entry]) => entry.kind === "memory")).toHaveLength(
+          operation === "next" ? 2 : 1,
+        ),
+      )
+      const copy = await cluster.second(async () => (await getGameSession(sessionId)).story_memory)
+      expect(copy.tideglass).toEqual(chapter)
+      expect(copy).toEqual(await saved())
+      expect((await seat()).gold).toBe(
+        gold + (operation === "rewind" ? 0 : operation === "next" ? 6 : 3),
+      )
+      expect(await kit()).toHaveLength(original.length + Number(operation === "resume"))
+      if (operation === "resume") {
+        expect(copy.heldItemIds.filter((id) => id === "potion_of_climbing")).toHaveLength(1)
+        expect(copy.facts).toContain("Winter fares are waived.")
+      } else {
+        expect(copy.heldItemIds ?? []).not.toContain("potion_of_climbing")
+        expect(copy.facts).not.toContain("Winter fares are waived.")
+        if (operation === "next") expect(copy.facts).toContain("A second ferry has arrived.")
+      }
+    },
+  )
+}

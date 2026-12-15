@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:multi": "cd ../.. && vitest run --mode multi --config tests/postgres/vitest.config.mts",
     "test": "cd ../.. && vitest run --config tests/postgres/vitest.config.mts"
   },
   "devDependencies": {
