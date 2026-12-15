@@ -17,6 +17,7 @@ import { voyageJournal } from "@/lib/game/voyage-journal"
 import { VoyageLog } from "./voyage-log"
 import { isTideComplete, tideView, type TideSave } from "@/lib/game/tideglass"
 import { ArchiveMap, ArchivePress } from "./archive-press"
+import { WitnessWindow } from "./witness-window"
 import { TideMap } from "./tide-map"
 import styles from "./tideglass.module.css"
 
@@ -36,7 +37,8 @@ export function TideJournal({
   return (
     <div className={styles.journal}>
       <p className={styles.bookmark}>
-        {view.place === "Salt Archive" ? "" : view.chapter + " · "}{view.place} · {view.watch}
+        {view.place === "Salt Archive" ? "" : view.chapter + " · "}
+        {view.place} · {view.watch}
       </p>
       {letter && (
         <details className={styles.letter}>
@@ -76,11 +78,20 @@ export function TideJournal({
       </h3>
       {view.archive?.correct && (
         <p>
-          <strong>Mirror writ · {view.archive.decision === "mirror" ? "Filed" : "Kept"}</strong>
+          <strong>
+            Mirror writ ·{" "}
+            {view.writKept
+              ? "Kept"
+              : view.witnessWatch?.decision === "exchange"
+                ? "Exchanged"
+                : "Filed"}
+          </strong>
           <br />
           {view.archive.decision === "mirror"
             ? "The routes have been redacted."
-            : "A copy of your page, safe from the tide."}
+            : view.witnessWatch?.decision === "exchange"
+              ? `Sealed in place of ${view.ally.name}.`
+              : "A copy of your page, safe from the tide."}
         </p>
       )}
       {view.silver && (
@@ -264,7 +275,9 @@ export function Tideglass({
             </nav>
             <div className={folded ? styles.readingPage : styles.spread}>
               <aside className="min-w-0" id="tide-atlas" hidden={folded}>
-                {view.step === 9 || view.step === 10 ? (
+                {view.witnessWatch && !view.witnessWatch.decision ? (
+                  <WitnessWindow captain={save.moves[0] === "ferry"} />
+                ) : view.step === 9 || view.step === 10 ? (
                   <ArchiveMap hall={view.step === 10} />
                 ) : (
                   <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
@@ -275,16 +288,20 @@ export function Tideglass({
                   </span>
                 </div>
                 {view.archive?.correct ? (
-                  <div className={styles.relic} key="writ">
+                  <div className={styles.relic} key={view.writKept ? "writ" : "sealed"}>
                     <ScrollText aria-hidden size={24} />
                     <div>
                       <strong>Mirror writ</strong>
                       <p>
                         {view.archive.decision === "mirror"
                           ? "Filed · Ferry routes redacted"
-                          : view.archive.decision
-                            ? "Kept in your satchel"
-                            : "File at the hearing to protect the routes."}
+                          : view.witnessWatch?.decision === "exchange"
+                            ? `Exchanged · ${view.ally.name} is free`
+                            : view.witnessWatch && !view.witnessWatch.decision
+                              ? "May stand in for a living witness."
+                              : view.archive.decision
+                                ? "Kept in your satchel"
+                                : "File at the hearing to protect the routes."}
                       </p>
                     </div>
                   </div>

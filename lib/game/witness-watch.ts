@@ -43,8 +43,8 @@ export function witnessWatch(save: TideSave, name: string, hasWrit: boolean) {
         (partner
           ? "“I moved the desk for our dance. Will you stay for the first song?” A hand opens beside yours. "
           : truce
-            ? "“You’ll enjoy this. The clerk who swore we’d never agree has left us a loophole.” "
-            : "“Look at the original wording, underneath the clerk’s corrections.” ") +
+            ? "“You’ll enjoy this. The clerk who swore we’d never agree has left us a loophole.” A finger taps the last line. "
+            : "“Look at the original wording.” A thumbnail lifts a strip of pasted paper. ") +
         (hasWrit
           ? "“A paper witness can take my place. But then who will hold your copy?”"
           : "“Two people may share a watch. Or I can keep it and send word from this window.”"),
