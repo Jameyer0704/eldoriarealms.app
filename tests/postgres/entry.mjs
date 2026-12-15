@@ -1,0 +1,233 @@
+import assert from "node:assert/strict"
+import { fork } from "node:child_process"
+import { once } from "node:events"
+import { randomBytes } from "node:crypto"
+import { existsSync } from "node:fs"
+import { chromium, expect } from "@playwright/test"
+import * as schema from "../../lib/db/schema.ts"
+import { openLocalCluster, freePort } from "./native-cluster.mjs"
+import { createTables } from "./table-definitions.mjs"
+
+for (const file of [".env", ".env.local", ".env.production", ".env.production.local"]) {
+  assert(!existsSync(file), "Use a checkout without Next environment files")
+}
+assert(existsSync(".next/BUILD_ID"), "Build the isolated application first")
+const port = await freePort()
+const origin = `http://127.0.0.1:${port}`
+const cluster = await openLocalCluster({ browser: true })
+let app
+let browser
+let page
+const errors = []
+let stage = "tables"
+const check = (name) => {
+  stage = name
+  console.log("Checking", name)
+}
+try {
+  await createTables(cluster, [
+    schema.user,
+    schema.session,
+    schema.account,
+    schema.verification,
+    schema.subscription,
+    schema.gameSessions,
+    schema.players,
+    schema.inventory,
+    schema.gameEvents,
+    schema.gameEngineOutputs,
+    schema.billingEvents,
+    schema.aiAuditLog,
+    schema.generatedArt,
+    schema.playerKeepsakes,
+    schema.rateLimits,
+    schema.sessionInvites,
+  ])
+  await cluster.exec("CREATE UNIQUE INDEX fixture_limits ON rate_limits(key, window_start)")
+  await cluster.exec("CREATE UNIQUE INDEX fixture_player ON players(session_id, user_id)")
+  check("loopback application")
+  const os = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) =>
+      /^(SystemRoot|windir|ComSpec|TEMP|TMP|PATH|USERPROFILE|APPDATA|LOCALAPPDATA|TZ)$/i.test(key),
+    ),
+  )
+  app = fork(new URL("./journey-server.mjs", import.meta.url), [], {
+    env: {
+      ...os,
+      PORT: String(port),
+      NODE_ENV: "production",
+      NEXT_TELEMETRY_DISABLED: "1",
+      DATABASE_URL: cluster.appUrl(),
+    },
+    silent: true,
+    windowsHide: true,
+    execArgv: [],
+  })
+  app.stdout.resume()
+  app.stderr.on("data", (chunk) => {
+    const category = String(chunk).match(
+      /(?:relation "[a-z_]+" does not exist|[a-z_]+_failed|[A-Z_]{3,}_ERROR|TypeError|SyntaxError|ECONNREFUSED|duplicate key|invalid input syntax|not-null constraint|too many clients)/i,
+    )
+    if (category) errors.push(category[0])
+  })
+  const [ready] = await Promise.race([
+    once(app, "message", { signal: AbortSignal.timeout(25000) }),
+    once(app, "exit"),
+  ])
+  assert.equal(ready, "ready")
+  browser = await chromium.launch()
+  async function phone(touch) {
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 780 },
+      hasTouch: touch,
+      reducedMotion: "reduce",
+      serviceWorkers: "block",
+    })
+    page.setDefaultTimeout(9000)
+    await page.route("**/*", (route) =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+    )
+    await page.route("**/api/art/**", (route) => route.fulfill({ status: 404 }))
+    await page.addInitScript(() =>
+      localStorage.setItem("eldoria_cookie_prefs", JSON.stringify({ v: 1, analytics: false })),
+    )
+    page.on("pageerror", (error) => errors.push(error.name))
+    page.on("response", (r) => {
+      if (r.status() >= 400 && !r.url().includes("/api/art/")) errors.push("HTTP " + r.status())
+    })
+    return page
+  }
+  check("underage rejection in a separate browser context")
+  const denied = await phone(false)
+  await denied.goto(origin + "/signup")
+  await denied.locator("#dob").fill("2020-01-01")
+  await denied.getByRole("button", { name: "Continue" }).press("Enter")
+  await expect(denied.getByRole("heading", { name: "Age requirement" })).toBeVisible()
+  assert.equal(await denied.locator("#email").count(), 0)
+  assert.equal((await cluster.exec('SELECT count(*)::int AS n FROM "user"')).rows[0].n, 0)
+  await denied.context().close()
+  check("home to signup")
+  const password = randomBytes(20).toString("hex")
+  page = await phone(true)
+  const button = (name) => page.getByRole("button", { name })
+  const link = (name) => page.getByRole("link", { name })
+  const tap = (name) => button(name).tap()
+  const fits = async () =>
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= 360))
+  await page.goto(origin)
+  await fits()
+  await button("Explore Tideglass").press("Enter")
+  await link("Sign up for Tideglass").press("Enter")
+  await page.locator("#dob").fill("1990-05-17")
+  await tap("Continue")
+  check("synthetic signup and legal acceptance")
+  await fits()
+  await page.locator("#name").fill("Mira")
+  await page.locator("#email").fill("mira@example.test")
+  await page.locator("#password").fill(password)
+  await page.locator("#legal-terms").press("Space")
+  await tap("Create account")
+  await page.waitForURL(origin + "/?scenario=sunken-court")
+  await expect(button("Begin Tideglass")).toBeVisible()
+  const account = await cluster.exec(
+    'SELECT count(*)::int AS n FROM "user" WHERE "dateOfBirth" IS NOT NULL AND "termsAcceptedAt" IS NOT NULL',
+  )
+  assert.equal(account.rows[0].n, 1)
+  check("hero preset")
+  await tap("Begin Tideglass")
+  await tap(/Suggested for this tale/)
+  await tap(/^Next$/)
+  await page.getByLabel("Hero name").fill("Mira Vale")
+  await fits()
+  await button("Review preset and play").press("Enter")
+  await tap(/^Begin$/)
+  check("first choice and d20")
+  await tap(/Cast off/)
+  await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
+  await button(/Align the tide lens/).press("Enter")
+  await expect(button(/Swear a witness pact/)).toBeVisible()
+  const snapshot = async () =>
+    (await cluster.exec("select story_memory->'tideglass' as tide from game_sessions")).rows[0].tide
+  const rolled = await snapshot()
+  assert.deepEqual(rolled.moves, ["ferry", "align"])
+  assert(rolled.die >= 1 && rolled.die <= 20)
+  const math = `${rolled.die} + 4 = ${rolled.die + 4} against 13`
+  await expect(page.getByText(math)).toBeVisible()
+  await fits()
+  check("save, lobby, resume and reload")
+  await link("Save & exit").tap()
+  await expect(link("Resume adventure").first()).toBeVisible()
+  check("second sign-in from a fresh context")
+  await page.context().close()
+  page = await phone(true)
+  await page.goto(origin + "/login")
+  await page.locator("#email").fill("mira@example.test")
+  await page.locator("#password").fill(password)
+  await button(/^Log in$/).press("Enter")
+  await link("Resume adventure").first().press("Enter")
+  await expect(button(/Swear a witness pact/)).toBeVisible()
+  await page.reload()
+  await expect(button(/Swear a witness pact/)).toBeVisible()
+  await expect(page.getByText(math)).toBeVisible()
+  assert.deepEqual(await snapshot(), rolled)
+  await fits()
+  await tap(/Swear a witness pact/)
+  await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+  await tap(/Hide the proof/)
+  check("court opening")
+  await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+  await expect(button(/Enter the Sunken Court/)).toBeEnabled()
+  await button(/Enter the Sunken Court/).press("Enter")
+  await expect(page.getByText(/secret ferry rope/).first()).toBeVisible({ timeout: 15000 })
+  check("first player turn and durable narration")
+  const input = page.getByPlaceholder("Type what you do…")
+  await input.fill("I inspect the brass ledger.")
+  await button("Send action").press("Enter")
+  const answer = page.getByText(/a ferry ticket dated tomorrow/).first()
+  await expect(answer).toBeVisible({ timeout: 15000 })
+  const narrationCount = async () =>
+    (await cluster.exec("SELECT count(*)::int AS n FROM game_events WHERE event_type='narration'"))
+      .rows[0].n
+  await expect.poll(narrationCount).toBe(2)
+  await page.reload()
+  await expect(answer).toBeVisible()
+  assert.equal(await narrationCount(), 2)
+  assert.deepEqual((await snapshot()).moves, ["ferry", "align", "pact", "hide", "court"])
+  if (errors.length) console.error("Unexpected diagnostics", errors)
+  assert.deepEqual(errors, [])
+  await fits()
+  console.log("PASS: synthetic authenticated entry, save, resume, court and reply")
+} catch (error) {
+  console.error("Failed at", stage, error.name, errors)
+  if (stage === "court opening" || stage === "first player turn and durable narration") {
+    console.error(
+      "Saved moves",
+      (
+        await cluster.exec(
+          "SELECT jsonb_array_length(story_memory->'tideglass'->'moves') AS n FROM game_sessions",
+        )
+      ).rows,
+    )
+    console.error(
+      "Events",
+      (
+        await cluster.exec(
+          "SELECT event_type, count(*)::int AS n FROM game_events GROUP BY event_type",
+        )
+      ).rows,
+    )
+  }
+  console.error(error.stack?.split("\n").find((line) => line.includes("entry.mjs:")))
+  process.exitCode = 1
+} finally {
+  try {
+    await browser?.close()
+  } finally {
+    if (app && app.exitCode === null && !app.signalCode) {
+      const exited = once(app, "exit")
+      app.kill()
+      await exited
+    }
+    await cluster.close()
+  }
+}

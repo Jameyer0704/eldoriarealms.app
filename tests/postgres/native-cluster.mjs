@@ -15,7 +15,7 @@ const scratch = realpathSync(fileURLToPath(new URL("../../../", import.meta.url)
 const bin = join(scratch, "pg-tools/node_modules/@embedded-postgres/windows-x64/native/bin")
 const host = "127.0.0.1"
 
-async function freePort() {
+export async function freePort() {
   const probe = createServer()
   return new Promise((accept, reject) => {
     probe.once("error", reject)
@@ -26,7 +26,7 @@ async function freePort() {
   })
 }
 
-export async function openLocalCluster() {
+export async function openLocalCluster({ browser = false } = {}) {
   const port = await freePort()
   const directory = mkdtempSync(join(scratch, "eldoria-test-"))
   const data = join(directory, "data")
@@ -82,7 +82,7 @@ export async function openLocalCluster() {
       "-l",
       join(directory, "server.log"),
       "-o",
-      `-h ${host} -p ${port} -c shared_buffers=16MB -c max_connections=8 -c timezone=UTC`,
+      `-h ${host} -p ${port} -c shared_buffers=16MB -c max_connections=${browser ? 24 : 8} -c timezone=UTC`,
       "-w",
       "start",
     ])
@@ -159,6 +159,9 @@ export async function openLocalCluster() {
     return {
       db,
       close,
+      ...(browser
+        ? { appUrl: () => `postgres://${user}:${password}@${host}:${port}/postgres` }
+        : {}),
       compete,
       second: (task) => lane.run(1, task),
       exec: (query) => first.query(query),

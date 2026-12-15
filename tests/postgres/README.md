@@ -23,3 +23,15 @@ npm.cmd --prefix tests/postgres run test:multi
 The multi suite starts an authenticated, disposable cluster bound to 127.0.0.1 on a temporary port. It uses the same six synthetic tables as the default suite. It accepts no external database URL or existing cluster. The temporary cluster is shut down and removed on teardown. The downloaded tools stay available for the next run.
 
 Two one-connection pools represent separate clients for one fixture owner. A third backend holds the selected row until PostgreSQL reports both clients blocked. Tests fail if the backends are shared or the race ran sequentially. This checks real lock contention, pause and resume from the other client, isolation between two adventures, and delayed model results. It does not exercise real sign-in, hosted pooling, deployed migrations or a live narrator.
+
+## Synthetic browser journey
+
+Use a private Windows x64 checkout with Node 24, Chromium installed for Playwright, the pinned local PostgreSQL tools described above and no Next environment files. Start with a fresh local production build made without external services. Run from the repository root.
+
+```powershell
+npm.cmd --prefix tests/postgres run test:journey
+```
+
+The launcher starts its own loopback database and a child Next process with a restricted environment. Never point it at a running service. The application runs its normal age attestation, Better Auth email/password signup and login, legal acceptance, character creation, prologue, saves and court actions. A fresh browser context signs in again after the first roll. A separate context checks underage rejection. Only synthetic identities are used.
+
+The child handles the narrator stream in memory and declines external fetches. Chromium uses 360px, reduced motion and keyboard and emulated touch. Art requests use the missing-art state. The assertions check the database roll, restored history and exactly two saved narrations after a reply and reload. The disposable tables use Drizzle definitions plus the required unique indexes. This does not test migrations, hosted auth callbacks, mail delivery, payment processing, real models or a deployed build.

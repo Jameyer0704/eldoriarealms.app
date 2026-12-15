@@ -1,0 +1,56 @@
+// Only the disposable test launcher starts this process. Never load a project
+// environment or configure a provider on the application itself.
+import { createServer } from "node:http"
+import { randomBytes } from "node:crypto"
+
+if (!process.send || new URL(process.env.DATABASE_URL).hostname !== "127.0.0.1")
+  throw Error("Use the local journey launcher")
+const hostname = "127.0.0.1"
+const port = Number(process.env.PORT)
+const origin = `http://${hostname}:${port}`
+process.env.BETTER_AUTH_URL = origin
+process.env.BETTER_AUTH_SECRET = randomBytes(48).toString("hex")
+process.env.OPENROUTER_API_KEY = "offline-journey-fixture"
+
+const fetchLocal = globalThis.fetch
+globalThis.fetch = async (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : input)
+  if (url.origin === origin) return fetchLocal(input, init)
+  if (url.href !== "https://openrouter.ai/api/v1/chat/completions")
+    return new Response(null, { status: 503 })
+
+  const body = JSON.parse(init?.body ?? "{}")
+  if (!body.stream) return new Response(null, { status: 400 })
+  const action = body.messages.at(-1)?.content ?? ""
+  const turn = action.includes("inspect the brass ledger")
+  // A successful scene must include the actual saved consequence in the prompt.
+  if (!turn && !action.includes("wet rope trails from the secret ferry"))
+    return new Response(null, { status: 400 })
+  const text = turn
+    ? "A brass hinge turns under your hand. Inside the ledger you find a ferry ticket dated tomorrow."
+    : "The secret ferry rope is still wet. Seraphine slides a brass ledger across the table. A blue ribbon marks the thirteenth name."
+  const choices = "\n[CHOICES]\nFollow the masked clerk\nRead the tide chart\nLook for the seal"
+  const chunks = [text, choices, ""].map(
+    (content, i) =>
+      "data: " +
+      JSON.stringify({
+        id: "offline",
+        object: "chat.completion.chunk",
+        created: 1,
+        model: "local-fixture",
+        choices: [{ index: 0, delta: { content }, finish_reason: i === 2 ? "stop" : null }],
+      }) +
+      "\n\n",
+  )
+  return new Response(chunks.join("") + "data: [DONE]\n\n", {
+    headers: { "content-type": "text/event-stream" },
+  })
+}
+
+const { default: next } = await import("next")
+const app = next({ dev: false, hostname, port })
+await app.prepare()
+const handle = app.getRequestHandler()
+const server = createServer((request, response) => handle(request, response))
+server.listen(port, hostname, () => process.send("ready"))
+process.on("disconnect", () => process.exit(0))
