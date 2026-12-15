@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import type { GameSession, Player } from "@/lib/types"
 import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
@@ -154,9 +155,9 @@ function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: strin
           Check again
         </button>
       )}
-      <a href="/" className="min-h-11 text-center underline">
+      <Link href="/" className="min-h-11 text-center underline">
         Back to My Adventures
-      </a>
+      </Link>
     </main>
   )
 }
