@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { siteOriginFromEnv } from "@/lib/seo/default-origin"
+import { canonicalOriginFromEnv as siteOriginFromEnv } from "@/lib/seo/canonical-origin"
 import { worldRealmPaths } from "@/lib/seo/world-realms"
 import { lorePages } from "@/lib/world/lore-pages"
 
