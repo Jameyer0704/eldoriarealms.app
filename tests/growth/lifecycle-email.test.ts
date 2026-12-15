@@ -14,6 +14,20 @@ describe("lifecycle email", () => {
     }
   })
 
+  it("includes plan and terms link on subscription purchase mail", () => {
+    const origin = "https://v0-dungeons-and-dragons-game-silk.vercel.app"
+    const mail = lifecycleEmailHtml("subscription_purchase", origin, {
+      subscriptionPurchase: {
+        planName: "Hero",
+        priceLabel: "$19.99",
+        interval: "month",
+      },
+    })
+    expect(mail.html).toContain("Plan: Hero")
+    expect(mail.html).toContain("$19.99 per month")
+    expect(mail.html).toContain(`${origin}/terms`)
+  })
+
   it("does not send when Resend is unset", async () => {
     const previous = process.env.RESEND_API_KEY
     delete process.env.RESEND_API_KEY

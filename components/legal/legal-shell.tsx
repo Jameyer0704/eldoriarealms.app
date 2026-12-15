@@ -5,10 +5,12 @@ import { SiteFooter } from "./site-footer"
 export function LegalShell({
   title,
   effective,
+  version,
   children,
 }: {
   title: string
   effective: string
+  version?: string
   children: React.ReactNode
 }) {
   return (
@@ -24,7 +26,9 @@ export function LegalShell({
 
         <header>
           <h1 className="font-display text-3xl font-bold text-gilt tracking-wide">{title}</h1>
-          <p className="text-xs text-muted-foreground mt-2">Effective {effective}</p>
+          <p className="text-xs text-muted-foreground mt-2">
+            {version ? `Version ${version} · ` : null}Effective {effective}
+          </p>
           <div className="divider-ornate w-40 mt-3" />
         </header>
 

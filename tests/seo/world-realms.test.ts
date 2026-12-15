@@ -53,7 +53,7 @@ describe("world realms", () => {
       expect(realm?.related.some((link) => link.href === `/world/${regionId}`)).toBe(true)
       expect(realm?.related.some((link) => link.href === "/world")).toBe(true)
     }
-    expect(PLAY_LANDINGS).toHaveLength(6)
+    expect(PLAY_LANDINGS).toHaveLength(14)
     expect(STARTER_SCENARIOS).toHaveLength(6)
   })
 

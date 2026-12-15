@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
 import { logger } from "@/lib/logger"
 import { retentionStatements } from "@/lib/db/retention"
+import { sendDueAnnualRenewalNotices } from "@/lib/billing/annual-renewal-notices"
 
 export const maxDuration = 60
 
@@ -18,8 +19,9 @@ export async function GET(req: Request) {
       const result = await db.execute(sql.raw(statement.sql))
       deleted[statement.name] = result.rowCount ?? 0
     }
-    logger.info("retention_cleanup", deleted)
-    return Response.json({ ok: true, deleted })
+    const renewalNotices = await sendDueAnnualRenewalNotices()
+    logger.info("retention_cleanup", { deleted, renewalNotices })
+    return Response.json({ ok: true, deleted, renewalNotices })
   } catch (err) {
     logger.error("retention_cleanup_failed", { err: String(err) })
     return Response.json({ ok: false }, { status: 500 })

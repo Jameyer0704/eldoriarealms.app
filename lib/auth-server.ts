@@ -199,7 +199,8 @@ export const auth = betterAuth({
                 const base =
                   req != null
                     ? resolveAppBaseUrl(req)
-                    : (process.env.BETTER_AUTH_URL?.replace(/\/$/, "") ?? "https://eldoria.app")
+                    : (process.env.BETTER_AUTH_URL?.replace(/\/$/, "") ??
+                      "https://v0-dungeons-and-dragons-game-silk.vercel.app")
                 return {
                   params: stripeCheckoutConsentExtras(base, {
                     subscription: true,

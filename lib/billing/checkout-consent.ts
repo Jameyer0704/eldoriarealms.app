@@ -157,9 +157,10 @@ export async function logCheckoutConsent(args: {
   priceLabel: string
   ctx: CheckoutConsentContext
   stripeSessionId?: string | null
-}): Promise<void> {
+}): Promise<string> {
+  const id = randomUUID()
   await db.insert(checkoutConsentLog).values({
-    id: randomUUID(),
+    id,
     userId: args.userId,
     termsVersion: CHECKOUT_TERMS_VERSION,
     termsTextHash: eldoriaCheckoutLegalHash(),
@@ -174,6 +175,17 @@ export async function logCheckoutConsent(args: {
     usCheckboxText: args.ctx.usCheckboxText,
     acceptedAt: new Date(),
   })
+  return id
+}
+
+export async function attachCheckoutConsentStripeSession(
+  consentLogId: string,
+  stripeSessionId: string,
+): Promise<void> {
+  await db
+    .update(checkoutConsentLog)
+    .set({ stripeSessionId })
+    .where(eq(checkoutConsentLog.id, consentLogId))
 }
 
 export async function updateCheckoutConsentBillingCountry(args: {

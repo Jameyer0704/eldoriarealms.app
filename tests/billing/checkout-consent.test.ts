@@ -175,17 +175,19 @@ describe("checkout routes enforce consent server-side", () => {
     "app/api/billing/subscribe/route.ts",
   ]
 
-  it("validates consent before creating sessions and logs stripe session id after", () => {
+  it("validates consent before creating sessions and attaches stripe session id after", () => {
     for (const file of files) {
       const src = readFileSync(file, "utf8")
       expect(src, file).toMatch(/validateCheckoutConsent/)
       expect(src, file).toMatch(/usPurchaseGeoBlocked/)
+      expect(src, file).toMatch(/logCheckoutConsent/)
+      expect(src, file).toMatch(/stripeSessionId:\s*null/)
+      expect(src, file).toMatch(/attachCheckoutConsentStripeSession/)
     }
     const embedded = readFileSync("app/api/billing/checkout-session/route.ts", "utf8")
     expect(embedded).toMatch(
-      /const consent = validateCheckoutConsent[\s\S]*createStripeCheckoutSession/,
+      /logCheckoutConsent[\s\S]*createStripeCheckoutSession/,
     )
-    expect(embedded).toMatch(/stripeSessionId:\s*checkout\.id/)
   })
 })
 

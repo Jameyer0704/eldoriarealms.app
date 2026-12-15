@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
+import { siteOriginFromEnv } from "@/lib/seo/default-origin"
 import { worldRealmPaths } from "@/lib/seo/world-realms"
 import { lorePages } from "@/lib/world/lore-pages"
+
+export { siteOriginFromEnv }
 
 export const SEO_DESCRIPTION =
   "Play a free AI fantasy RPG in your browser. You are the hero of Eldoria: make choices, roll dice, and keep a story that remembers you. Twelve turns a day, no download."
@@ -27,6 +30,14 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/play/cozy-fantasy",
   "/play/dark-fantasy",
   "/play/coop-rpg",
+  "/play/ai-fantasy-rpg",
+  "/play/ai-romance-adventure-game",
+  "/play/text-adventure-game-online",
+  "/play/choose-your-own-adventure-romance",
+  "/play/ai-dungeon-alternative",
+  "/play/dnd-solo-campaign-ai",
+  "/play/fantasy-story-game-for-women",
+  "/play/cozy-fantasy-rpg-browser",
 ] as const
 
 export const ROBOTS_DISALLOW = [
@@ -39,10 +50,6 @@ export const ROBOTS_DISALLOW = [
   "/invite/",
   "/adventures",
 ] as const
-
-export function siteOriginFromEnv(): string {
-  return (process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app").replace(/\/$/, "")
-}
 
 export function allPublicSitemapPaths(): string[] {
   const lore = lorePages().map((page) => `/world/${page.slug}`)

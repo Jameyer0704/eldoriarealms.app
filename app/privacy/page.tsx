@@ -3,7 +3,11 @@
  * This comment must never be rendered. Do not add a review banner to the page.
  */
 import { LegalShell } from "@/components/legal/legal-shell"
-import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
+import {
+  ELDORIA_LEGAL_EFFECTIVE,
+  ELDORIA_SUPPORT_EMAIL,
+  ELDORIA_TERMS_VERSION,
+} from "@/lib/legal/eldoria-meta"
 import { publicPageMetadata } from "@/lib/seo/public-routes"
 
 export const metadata = publicPageMetadata({
@@ -13,7 +17,16 @@ export const metadata = publicPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" effective={LEGAL_EFFECTIVE_DATE}>
+    <LegalShell
+      title="Privacy Policy"
+      effective={ELDORIA_LEGAL_EFFECTIVE}
+      version={ELDORIA_TERMS_VERSION}
+    >
+      <p>
+        <strong>Provider:</strong> Jaden Meyer, a sole proprietor doing business as ValidatedHire.{" "}
+        <strong>Contact:</strong>{" "}
+        <a href={`mailto:${ELDORIA_SUPPORT_EMAIL}`}>{ELDORIA_SUPPORT_EMAIL}</a>.
+      </p>
       <p>
         This policy explains what Eldoria collects, why, and your choices. We collect only what the Service needs to run
         your games and billing.

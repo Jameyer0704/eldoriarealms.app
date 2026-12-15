@@ -20,7 +20,11 @@ import { PrimaryAction } from "@/components/ui/primary-action"
 import { QuietLink } from "@/components/ui/quiet-link"
 import { PageFrame } from "@/components/ui/page-frame"
 import { signupRedirect } from "@/lib/auth-return-path"
-
+import {
+  PRICING_MORE_TIER_IDS,
+  PRICING_PRIMARY_TIER_IDS,
+  annualSavingsUsd,
+} from "@/lib/pricing/plan-layout"
 function formatUsd(amount: number): string {
   const digits = Number.isInteger(amount) ? 0 : 2
   return amount.toLocaleString("en-US", {
@@ -209,8 +213,21 @@ export function PricingClient({
   const displayPrice = (plan: PlanView) => (interval === "year" ? plan.annualPriceUsd : plan.priceUsd)
   const ready = (plan: PlanView) => (interval === "year" ? plan.checkoutReadyYear : plan.checkoutReadyMonth)
 
-  const featuredPlan = plans.find((plan) => plan.id === featuredPlanId) ?? plans[0]
-  const otherPlans = plans.filter((plan) => plan.id !== featuredPlan?.id)
+  const planById = new Map(plans.map((p) => [p.id, p]))
+  const primaryPlans = PRICING_PRIMARY_TIER_IDS.map((id) => planById.get(id)).filter(
+    (p): p is PlanView => p != null,
+  )
+  const morePlans = PRICING_MORE_TIER_IDS.map((id) => planById.get(id)).filter(
+    (p): p is PlanView => p != null,
+  )
+  const maxAnnualSavings = primaryPlans.reduce(
+    (max, p) => Math.max(max, annualSavingsUsd(p.priceUsd, p.annualPriceUsd)),
+    0,
+  )
+  const annualSavingsHint =
+    maxAnnualSavings > 0
+      ? `Save up to $${formatUsd(maxAnnualSavings)} per year on annual billing`
+      : null
 
   const planSubscribeLabel = (plan: PlanView) => {
     const isCurrent = plan.id === currentTier
@@ -292,7 +309,8 @@ export function PricingClient({
         </p>
         {interval === "year" && (
           <p className="text-base text-muted-foreground mb-2">
-            About ${formatUsd(displayPrice(plan) / 12)} a month, two months free.
+            ${formatUsd(displayPrice(plan) / 12)}/mo equivalent · save $
+            {formatUsd(annualSavingsUsd(plan.priceUsd, plan.annualPriceUsd))}/year
           </p>
         )}
         <p className="text-base text-muted-foreground mb-5">{plan.aiTurnsPerMonth.toLocaleString()} AI turns / month</p>
@@ -323,7 +341,11 @@ export function PricingClient({
             Play free with {freeTurns} gentle turns each day. Paid plans refill every calendar month. Yearly billing
             saves about two months and does not add a year of turns at once.
           </p>
-          <BillingIntervalToggle value={interval} onChange={setInterval} />
+          <BillingIntervalToggle
+            value={interval}
+            onChange={setInterval}
+            annualSavingsHint={annualSavingsHint}
+          />
         </header>
 
         {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
@@ -338,7 +360,14 @@ export function PricingClient({
           />
         ) : null}
 
-        {featuredPlan ? renderPlanCard(featuredPlan, { featured: true, index: 0 }) : null}
+        <div className="space-y-4">
+          {primaryPlans.map((plan, i) =>
+            renderPlanCard(plan, {
+              featured: plan.id === featuredPlanId,
+              index: i,
+            }),
+          )}
+        </div>
 
         <details id="torchlight" className="min-w-0">
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
@@ -437,13 +466,13 @@ export function PricingClient({
           </details>
         ) : null}
 
-        {otherPlans.length > 0 ? (
+        {morePlans.length > 0 ? (
           <details className="min-w-0">
             <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
-              Other plans
+              More plans
             </summary>
             <div className="mt-4 space-y-4">
-              {otherPlans.map((plan, i) => renderPlanCard(plan, { index: i + 1 }))}
+              {morePlans.map((plan, i) => renderPlanCard(plan, { index: primaryPlans.length + i }))}
               <PricingCompare model={pricingComparison()} interval={interval} />
             </div>
           </details>

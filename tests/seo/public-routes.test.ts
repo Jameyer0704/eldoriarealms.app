@@ -32,6 +32,14 @@ describe("public seo routes", () => {
       "/play/cozy-fantasy",
       "/play/dark-fantasy",
       "/play/coop-rpg",
+      "/play/ai-fantasy-rpg",
+      "/play/ai-romance-adventure-game",
+      "/play/text-adventure-game-online",
+      "/play/choose-your-own-adventure-romance",
+      "/play/ai-dungeon-alternative",
+      "/play/dnd-solo-campaign-ai",
+      "/play/fantasy-story-game-for-women",
+      "/play/cozy-fantasy-rpg-browser",
     ])
     expect(PUBLIC_SITEMAP_PATHS.join(" ")).not.toMatch(
       /\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\/|\/invite/,
@@ -74,6 +82,8 @@ describe("public seo routes", () => {
     expect(paths).toContain("/play/cozy-fantasy")
     expect(paths).toContain("/play/dark-fantasy")
     expect(paths).toContain("/play/coop-rpg")
+    expect(paths).toContain("/play/ai-fantasy-rpg")
+    expect(paths).toContain("/play/cozy-fantasy-rpg-browser")
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths.join(" ")).not.toMatch(
       /\/login|\/signup|\/game|\/account|\/admin|\/api|\/r\/|\/invite/,
