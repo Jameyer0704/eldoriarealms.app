@@ -12,6 +12,7 @@ import {
   CHARACTER_CLASSES,
   CHARACTER_RACES,
   SPELLCASTER_SPELLS,
+  type Player,
   type CharacterClass,
   type CharacterRace,
   type CharacterBackground,
@@ -228,7 +229,8 @@ const PALETTE_COLORS: Record<(typeof PALETTE_OPTIONS)[number], string> = {
 
 interface CharacterCreatorProps {
   sessionId: string
-  onComplete: (characterName?: string) => void
+  recommendedId?: string
+  onComplete: (player: Player) => void
 }
 
 const CLASS_INFO: Record<
@@ -421,19 +423,11 @@ function metaFromArchetype(archetype: StoryArchetype): CharacterMeta {
   }
 }
 
-export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProps) {
+export function CharacterCreator({ sessionId, recommendedId, onComplete }: CharacterCreatorProps) {
   const [mode, setMode] = useState<CreatorMode>("guided")
   const [guidedStep, setGuidedStep] = useState<"archetype" | "studio">("archetype")
   const [studioMeta, setStudioMeta] = useState<CharacterMeta | null>(null)
-  const [selectedArchetype, setSelectedArchetype] = useState<StoryArchetype | null>(null)
-
-  useEffect(() => {
-    const hint = sessionStorage.getItem("eldoria-archetype-hint")
-    if (!hint) return
-    sessionStorage.removeItem("eldoria-archetype-hint")
-    const match = STORY_ARCHETYPES.find((a) => a.id === hint)
-    if (match) setSelectedArchetype(match)
-  }, [])
+  const selectedArchetype = STORY_ARCHETYPES.find((a) => a.id === recommendedId) ?? null
 
   const [gender, setGender] = useState<CharacterGender>("woman")
   const pronounsTouched = useRef(false)
@@ -452,13 +446,8 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
 
   // Manual creation state
   const [step, setStep] = useState(1)
-  const [characterName, setCharacterName] = useState(() => {
-    // Prefill from lobby "Your Name" if available; user can still change it
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("eldoria_player_name") ?? ""
-    }
-    return ""
-  })
+  const [characterName, setCharacterName] = useState("")
+
   const [selectedClass, setSelectedClass] = useState<CharacterClass | null>("Sorcerer")
   const [selectedRace, setSelectedRace] = useState<CharacterRace | null>("Half-Elf")
   const statsInitialized = useRef(false)
@@ -531,7 +520,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     const preset = archetype.preset
     setIsCreating(true)
     try {
-      await createCharacter({
+      const savedPlayer = await createCharacter({
         session_id: sessionId,
         character_name: name.trim() || preset.label,
         character_class: preset.character_class,
@@ -547,10 +536,10 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
         charisma: preset.charisma,
         character_meta: meta,
       })
-      onComplete(name.trim() || preset.label)
+      onComplete(savedPlayer)
     } catch (error) {
       console.error("Failed to create character:", error)
-      toast.error(error instanceof Error ? error.message : "Failed to create heroine — please try again")
+      toast.error("Couldn’t confirm your hero was saved. Reload this tale to check before trying again.")
       setIsCreating(false)
     }
   }
@@ -633,7 +622,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     const appliedLook = appliedHero ? heroAppearance(appliedHero) : null
     setIsCreating(true)
     try {
-      await createCharacter({
+      const savedPlayer = await createCharacter({
         session_id: sessionId,
         character_name: characterName,
         character_class: selectedClass,
@@ -673,7 +662,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
             },
         ...stats,
       })
-      onComplete(characterName)
+      onComplete(savedPlayer)
     } catch (error) {
       console.error("Failed to create character:", error)
       toast.error(error instanceof Error ? error.message : "Failed to create character — please try again")
@@ -712,6 +701,7 @@ export function CharacterCreator({ sessionId, onComplete }: CharacterCreatorProp
     return (
       <HeroSteps
         archetypes={STORY_ARCHETYPES}
+        recommendedId={recommendedId}
         submitting={isCreating}
         onAdvanced={() => setMode("manual")}
         onBegin={(archetype, heroName, meta) => {

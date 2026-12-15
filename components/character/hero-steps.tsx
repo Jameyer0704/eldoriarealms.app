@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useState, type ReactNode } from "react"
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react"
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
@@ -156,6 +156,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   submitting,
   onAdvanced,
   onBegin,
+  recommendedId,
   initialStep = 1,
   initialName = "",
   startRandomized = false,
@@ -165,16 +166,27 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   onAdvanced: () => void
   onBegin: (archetype: T, name: string, meta: CharacterMeta) => void
   portraitSlot?: React.ReactNode
+  recommendedId?: string
   initialStep?: number
   initialName?: string
   startRandomized?: boolean
 }) {
   const seeded = startRandomized ? randomHeroSelection(() => 0.42) : null
-  const firstId = seeded?.presetId ?? archetypes[0]?.id ?? "enchantress"
+  const recommended = archetypes.find((row) => row.id === recommendedId)
+  const firstId = seeded?.presetId ?? recommended?.id ?? archetypes[0]?.id ?? "enchantress"
   const opening = seeded?.selection ?? selectionForPreset(firstId)
   const openingLook = seeded ? randomAppearance(() => 0.42) : presetAppearance(firstId)
   const openingLegacy = presetLegacyLook(firstId)
-  const [step, setStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
+  const [step, setCurrentStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [quickReview, setQuickReview] = useState(false)
+  const setStep = (next: number) => {
+    setCurrentStep(next)
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
+  }
   const [archetypeId, setArchetypeId] = useState(firstId)
   const [selection, setSelection] = useState<HeroSelection>(opening)
   const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
@@ -295,8 +307,15 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   return (
     <div className="min-h-[100dvh] overflow-x-hidden bg-background">
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <p className="text-base text-muted-foreground">Step {step} of 6</p>
-        <h1 className="font-display text-xl font-semibold text-primary mt-1 mb-4">{STEP_TITLES[step - 1]}</h1>
+        <div className="flex items-center gap-4">
+          <p className="text-base text-muted-foreground">{quickReview ? "Review preset" : `Step ${step} of 6`}</p>
+          <div aria-hidden className="flex flex-1 gap-1">
+            {STEP_TITLES.map((title, index) => (
+              <span key={title} className={cn("h-1 flex-1 rounded-full", index < step ? "bg-primary" : "bg-muted")} />
+            ))}
+          </div>
+        </div>
+        <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mt-1 mb-4">{STEP_TITLES[step - 1]}</h1>
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden space-y-4 pb-4">
           {step === 1 && (
@@ -327,12 +346,15 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                     </div>
                     <span>
                       <span className="font-display block text-primary">{row.title}</span>
+                      {recommended?.id === row.id && (
+                        <span className="block text-sm text-primary">Suggested for this tale</span>
+                      )}
                       <span className="text-muted-foreground text-base">{row.tagline}</span>
                     </span>
                   </button>
                 ))}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={randomizeAll}>
                   <Shuffle className="size-4" />
                   Randomize
@@ -348,7 +370,13 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           {step === 2 && (
             <>
               <Input
+                aria-label="Hero name"
+                maxLength={60}
+                aria-invalid={Boolean(name.trim() && nameBlocked)}
                 value={name}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing && !nameBlocked) setStep(3)
+                }}
                 onChange={(e) => {
                   setName(e.target.value)
                   setNameError(null)
@@ -358,7 +386,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 placeholder="Your name"
                 className="text-base min-h-11"
               />
-              {nameError ? <p className="text-destructive text-base">{nameError}</p> : null}
+              {name.trim() && nameBlocked ? <p role="alert">Choose a different hero name.</p> : null}
               <div className="flex flex-wrap gap-2">
                 {GENDER_OPTIONS.map((opt) => (
                   <button
@@ -800,19 +828,45 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 
           {step === 6 && (
             <>
-              <p className="font-display text-lg break-words text-foreground">{cardPreview}</p>
+              <section className="rounded-2xl border border-primary/30 bg-card p-4">
+                <h2 className="font-display text-xl text-primary">{archetype.title}</h2>
+                <p className="mt-2 break-words text-base leading-relaxed">{cardPreview}</p>
+                <p className="mt-3 text-sm text-muted-foreground">Begin saves this hero to your tale.</p>
+              </section>
               {nameError ? <p className="text-destructive text-base">{nameError}</p> : null}
               <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
             </>
           )}
         </div>
 
+        {step === 2 && (
+          <div className="rounded-2xl border border-primary/30 bg-card p-4">
+            <p className="text-sm text-muted-foreground">
+              Keep your current look, traits and kit for {archetype.title}, or choose Next to customize them.
+            </p>
+            <button
+              type="button"
+              className="min-h-11 text-left font-medium text-primary underline underline-offset-4 disabled:opacity-50"
+              disabled={submitting || nameBlocked || traits.length !== 2}
+              onClick={() => {
+                setQuickReview(true)
+                setStep(6)
+              }}
+            >
+              Review preset and play
+            </button>
+          </div>
+        )}
         <div className="shrink-0 flex gap-3 items-center pt-2 border-t border-border/60">
           {step > 1 ? (
             <button
               type="button"
               className="min-h-11 text-base text-muted-foreground px-2"
-              onClick={() => setStep(step - 1)}
+              disabled={submitting}
+              onClick={() => {
+                setStep(quickReview ? 2 : step - 1)
+                setQuickReview(false)
+              }}
             >
               Back
             </button>
@@ -831,7 +885,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               else begin()
             }}
           >
-            {step === 6 ? "Begin" : "Next"}
+            {step === 6 ? (submitting ? "Saving hero…" : "Begin") : "Next"}
           </PrimaryAction>
         </div>
       </div>
