@@ -42,6 +42,23 @@
   margin-left: auto;
   gap: 0.4rem;
 }
+.bond,
+.back {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #ffced4;
+  font-size: 0.95rem;
+  margin: 0 0 1rem 0.25rem;
+}
+.back {
+  color: var(--sun);
+  min-height: 48px;
+  margin: 0 auto;
+}
+.bookmark {
+  color: #ffd299;
+}
 .world :is(a, button):focus-visible {
   outline: 3px solid #aff4ed;
   outline-offset: -3px;
@@ -192,11 +209,27 @@
   }
 }
 @media (max-width: 839px) {
+  .bar {
+    margin-bottom: 0.7rem;
+  }
+  .bar span:first-child {
+    font-size: 1.05rem;
+  }
+  .relic {
+    padding: 0.55rem 0.7rem;
+    margin-bottom: 0.65rem;
+  }
+  .caption {
+    padding-block: 0.45rem;
+  }
   .shell {
     max-width: 36rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .signal {
+    animation: lantern 2.2s ease-in-out infinite alternate;
+  }
   .story {
     animation: page 0.42s ease-out both;
   }

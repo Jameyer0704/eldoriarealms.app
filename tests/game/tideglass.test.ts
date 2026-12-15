@@ -60,6 +60,71 @@ describe("Tideglass in a reopened campaign", () => {
     expect(moveTide(save, "align", dice)).toBeUndefined()
     expect(dice).toHaveBeenCalledTimes(1)
   })
+  it.each([
+    ["restore", 7, "long table", true],
+    ["publish", 5, "public hearings", true],
+    ["hide", 3, "balcony", false],
+  ] as const)("makes %s change both the dive and return visit", (ending, bonus, place, silver) => {
+    const start = ["writ", "trade", "dance", ending, "bell"]
+    const page = tideView(play(start))
+    expect(page.choices.map((c) => c.id)).toEqual(["dive"])
+    expect(page.choices[0].stake).toContain(`+ ${bonus}`)
+    const back = tideView(play([...start, "dive", "share"]))
+    expect(back.scene).toContain(place)
+    expect(back.tie).toBe("Partners")
+    expect(back.silver).toBe(silver)
+    expect(back.choices.some((c) => c.id === "break")).toBe(silver)
+  })
+  it("lets a rival repair the bond and spend a second relic after reloading", () => {
+    const path = ["ferry", "align", "defy", "hide", "bell", "melt", "share", "break"]
+    const save = play(path)
+    expect(tideView(save)).toMatchObject({ tie: "Reconciled", spent: true, broken: true })
+    expect(tideView(save).scene).toContain("one-way ticket")
+    const court = play([...path, "court"])
+    const context = compactMemoryForPrompt(reopen(court))
+    expect(context).toContain("Reconciled")
+    expect(context).toContain("toll ends")
+    expect(context).not.toContain("PRIVATE_DRAFT")
+    expect(tideView(court).choices).toEqual([])
+  })
+  it("keeps both rolls and leaves a way out for a solo player after two misses", () => {
+    const start = ["writ", "align", "pact", "hide", "bell", "dive", "solo"]
+    const save = play(start, 1)
+    expect(save).toMatchObject({ die: 1, diveDie: 1 })
+    expect(tideView(save).choices.map((c) => c.id)).toEqual(["pay"])
+    expect(tideView(play([...start, "pay"], 1)).scene).toContain("A year later")
+    expect(readTide({ ...save, moves: [...start, "sing"] })).toBeUndefined()
+    expect(readTide({ ...save, moves: [...start, "break"] })).toBeUndefined()
+    expect(readTide({ ...save, diveDie: 0 })).toBeUndefined()
+    expect(readTide({ ...save, diveDie: undefined })).toBeUndefined()
+  })
+  it("does not extend old completed tales or accept a second use of a traded relic", () => {
+    const path = ["writ", "trade", "pact", "publish"]
+    const court = play([...path, "court"])
+    expect(tideView(court)).toMatchObject({
+      complete: true,
+      place: "The Sunken Court",
+      choices: [],
+    })
+    expect(readTide({ ...court, moves: [...court.moves, "dive"], diveDie: 20 })).toBeUndefined()
+    expect(readTide({ ...court, moves: [...path, "bell", "melt"] })).toBeUndefined()
+  })
+  it("reaches court by every legal branch for fixed low and high rolls", () => {
+    const endings = new Set<string>()
+    function visit(save: TideSave, die: number) {
+      const view = tideView(save)
+      if (view.complete) {
+        endings.add(save.moves[7] || "direct")
+        return
+      }
+      expect(view.choices.length).toBeGreaterThan(0)
+      expect(view.scene).toBeTruthy()
+      expect(view.journal).toHaveLength(view.step)
+      for (const option of view.choices) visit(moveTide(save, option.id, () => die)!, die)
+    }
+    for (const die of [1, 20]) visit(tideStart(), die)
+    expect(endings).toEqual(new Set(["pay", "sing", "break", "direct"]))
+  })
   it("leaves existing adventures alone", () => {
     const base = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
     expect(parseStoryMemory(base)?.tideglass).toBeUndefined()

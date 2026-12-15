@@ -7,13 +7,13 @@ import { z } from "zod"
 import { requireSignedInAccount } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { gameSessions, players } from "@/lib/db/schema"
-import { moveTide, readTide, tidePlaces } from "@/lib/game/tideglass"
+import { moveTide, readTide, tideView, lastTideStep } from "@/lib/game/tideglass"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 
 const inputSchema = z
   .object({
     sessionId: z.string().uuid(),
-    step: z.number().int().min(0).max(4),
+    step: z.number().int().min(0).max(lastTideStep),
     action: z.string().max(12),
   })
   .strict()
@@ -57,7 +57,7 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
       .where(eq(gameSessions.id, sessionId))
     await tx
       .update(players)
-      .set({ location: tidePlaces[save.moves.length], updated_at: now })
+      .set({ location: tideView(save).place, updated_at: now })
       .where(eq(players.id, hero.id))
     return { stale: false, save }
   })

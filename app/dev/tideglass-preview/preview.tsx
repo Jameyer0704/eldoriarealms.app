@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Tideglass, TideJournal } from "@/components/game/tideglass"
-import { moveTide, readTide, tideStart, type TideSave } from "@/lib/game/tideglass"
+import { isTideComplete, moveTide, readTide, tideStart, type TideSave } from "@/lib/game/tideglass"
 
 // Synthetic saves for local Playwright runs. This page never invokes game actions.
 const key = "dev-tideglass-fixture"
@@ -12,7 +12,7 @@ export function TidePreview() {
     setInitial(readTide(JSON.parse(sessionStorage.getItem(key) ?? "null")) ?? tideStart())
   }, [])
   if (!initial) return null
-  if (initial.moves.length === 5) return <TideJournal save={initial} />
+  if (isTideComplete(initial)) return <TideJournal save={initial} />
   return (
     <Tideglass
       initial={initial}

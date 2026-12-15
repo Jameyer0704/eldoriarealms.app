@@ -1,50 +1,93 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ArrowRight, BookOpen, Compass, Dices, Gem, ScrollText } from "lucide-react"
-import { tideCast, tidePlaces, tideView, watches, type TideSave } from "@/lib/game/tideglass"
+import { Bell, HeartHandshake, ArrowRight, BookOpen, Dices, Gem, ScrollText } from "lucide-react"
+import { keeper } from "@/lib/game/bell-below"
+import {
+  isTideComplete,
+  tideCast,
+  tidePlaces,
+  tideView,
+  watches,
+  type TideSave,
+} from "@/lib/game/tideglass"
 import { TideMap } from "./tide-map"
 import styles from "./tideglass.module.css"
 
 export function TideJournal({ save }: { save: TideSave }) {
   const view = tideView(save)
+  const watch = Math.min(view.second ? 8 : 4, view.step)
+  const witnesses = view.item ? [view.ally, view.rival] : tideCast
   return (
     <div className={styles.journal}>
+      <p className={styles.bookmark}>
+        {view.chapter} · {view.place} · {view.watch}
+      </p>
       <h3>
         <Gem aria-hidden /> Relics
       </h3>
+      {view.silver && (
+        <p>
+          <strong>Silver clapper · {view.broken ? "Broken" : "Kept"}</strong>
+          <br />
+          {view.broken
+            ? "The memory toll is over."
+            : watch < 8
+              ? "Break at Lantern Quay to end the toll."
+              : "A keepsake from the drowned bell."}
+        </p>
+      )}
       {view.item ? (
         <p>
           <strong>
-            {view.item.name} · {view.spent ? "Offered" : "Kept"}
+            {view.item.name} · {view.spent ? "Spent" : "Kept"}
           </strong>
           <br />
-          {view.item.effect}
+          {view.itemNote}
         </p>
       ) : (
         <p>Your satchel is empty.</p>
       )}
       <h3>
-        <Compass aria-hidden /> Witnesses
+        <HeartHandshake aria-hidden /> Witnesses
       </h3>
-      {tideCast.map((person) => (
-        <p key={person.name}>
+      {witnesses.map((person) => {
+        const chosen = view.item && view.ally === person
+        const departed = chosen && save.moves[6] === "solo"
+        const where = departed ? "On the home ferry" : tidePlaces[person.route[watch]]
+        return (
+          <p key={person.name}>
+            <strong>
+              {person.name}, {person.age} · {person.role}
+            </strong>
+            <br />
+            {chosen && watch >= 7
+              ? view.journal[6]
+              : chosen && watch >= 3
+                ? view.journal[2]
+                : watch >= 4
+                  ? person === tideCast[0]
+                    ? "Keep the channel open through the fog."
+                    : "Chart the drowned passages under the city."
+                  : person.aim}
+            <br />
+            <span>
+              {where} · {chosen ? view.tie : save.moves[2] === "defy" ? "Witness" : "Acquaintance"}
+            </span>
+          </p>
+        )
+      })}
+      {view.second && (
+        <p>
           <strong>
-            {person.name}, {person.age} · {person.role}
+            {keeper.name}, {keeper.age} · {keeper.role}
           </strong>
           <br />
-          {person.aim}
+          {keeper.aim}
           <br />
-          <span>
-            {tidePlaces[person.route[Math.min(4, view.step)]]} ·{" "}
-            {view.item && view.ally === person
-              ? view.tie
-              : save.moves[2] === "defy"
-                ? "Witness"
-                : "Acquaintance"}
-          </span>
+          <span>{view.broken ? "Retired inland" : tidePlaces[keeper.route[watch - 5]]}</span>
         </p>
-      ))}
+      )}
       <h3>
         <ScrollText aria-hidden /> Decisions
       </h3>
@@ -90,7 +133,7 @@ export function Tideglass({
     setFailure(false)
     try {
       const next = await onChoose(view.step, action)
-      if (next.save.moves.length === 5) {
+      if (isTideComplete(next.save)) {
         onCourt()
         return
       }
@@ -110,7 +153,7 @@ export function Tideglass({
     <main className={styles.world}>
       <div className={styles.shell}>
         <header className={styles.bar}>
-          <span className="truncate font-display text-xl">Tideglass</span>
+          <span className="truncate font-display text-xl">{view.chapter}</span>
           <button
             type="button"
             aria-expanded={journal}
@@ -123,12 +166,29 @@ export function Tideglass({
           {pending ? <span role="status">Saving…</span> : <a href={exitHref}>Save & exit</a>}
         </header>
         <div id="tide-journal" hidden={!journal}>
-          {journal && <TideJournal save={save} />}
+          {journal && (
+            <>
+              <TideJournal save={save} />
+              <button
+                className={styles.back}
+                type="button"
+                onClick={() => {
+                  setJournal(false)
+                  requestAnimationFrame(() => {
+                    title.current?.focus()
+                    window.scrollTo(0, 0)
+                  })
+                }}
+              >
+                Return to {view.place} <ArrowRight aria-hidden size={18} />
+              </button>
+            </>
+          )}
         </div>
         {!journal && (
           <div className={styles.spread}>
             <aside className="min-w-0">
-              <TideMap key={view.step} step={view.step} />
+              <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
               <div className={styles.caption}>
                 <span className="truncate">
                   {hero} · {view.watch}
@@ -136,19 +196,31 @@ export function Tideglass({
                 <span role="status">{view.step ? "Saved" : "Autosave on"}</span>
               </div>
               {view.item && (
-                <div className={styles.relic} key={view.item.name}>
-                  <Gem aria-hidden size={25} />
+                <div className={styles.relic} key={view.silver ? "silver" : view.item.name}>
+                  {view.silver ? <Bell aria-hidden size={24} /> : <Gem aria-hidden size={24} />}
                   <div>
-                    <strong>{view.item.name}</strong>
-                    <p>{view.spent ? "Offered to the lens" : view.item.effect}</p>
+                    <strong>{view.silver ? "Silver clapper" : view.item.name}</strong>
+                    <p>
+                      {view.broken
+                        ? "Broken · The toll has ended"
+                        : view.silver
+                          ? view.step < 8
+                            ? "Break at the quay to end the toll."
+                            : "Kept as a memento."
+                          : view.itemNote}
+                    </p>
                   </div>
+                </div>
+              )}
+              {view.step >= 3 && (
+                <div className={styles.bond}>
+                  <HeartHandshake aria-hidden size={20} />
+                  {view.ally.name} · {view.tie}
                 </div>
               )}
             </aside>
             <article className={styles.story} key={view.step}>
-              <p className={styles.kicker}>
-                Llerivalen · {view.step === 4 ? "Epilogue" : `Watch ${view.step + 1} of 4`}
-              </p>
+              <p className={styles.kicker}>Llerivalen · {view.progress}</p>
               <h1 ref={title} tabIndex={-1}>
                 {view.place}
               </h1>
@@ -157,7 +229,9 @@ export function Tideglass({
               )}
               {view.step > 0 && (
                 <div className={styles.result}>
-                  {view.step === 2 && save.die ? <Dices aria-hidden /> : null}
+                  {(view.step === 2 && save.die) || (view.step === 6 && save.diveDie) ? (
+                    <Dices aria-hidden />
+                  ) : null}
                   {view.journal[view.step - 1]}
                 </div>
               )}
@@ -195,7 +269,11 @@ export function Tideglass({
                       <strong>{option.label}</strong>
                       <small>{option.stake}</small>
                     </span>
-                    {option.id === "align" ? <Dices aria-hidden /> : <ArrowRight aria-hidden />}
+                    {option.id === "align" || option.id === "dive" ? (
+                      <Dices aria-hidden />
+                    ) : (
+                      <ArrowRight aria-hidden />
+                    )}
                   </button>
                 ))}
               </div>

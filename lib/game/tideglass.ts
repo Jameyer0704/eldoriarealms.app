@@ -1,4 +1,6 @@
-// Only action ids and the server die are stored. Replay derives every reward,
+import { bellBelow } from "./bell-below"
+
+// Only action ids and the server dice are stored. Replay derives every reward,
 // available exit and journal line from a bounded, versioned record.
 export type TideAction =
   | "ferry"
@@ -12,7 +14,17 @@ export type TideAction =
   | "hide"
   | "restore"
   | "court"
-export type TideSave = { version: 1; moves: TideAction[]; die?: number }
+  | "bell"
+  | "melt"
+  | "dive"
+  | "share"
+  | "solo"
+  | "break"
+  | "sing"
+  | "pay"
+export type TideSave = { version: 1; moves: TideAction[]; die?: number; diveDie?: number }
+export const isTideComplete = (save: TideSave) => save.moves.at(-1) === "court"
+export const lastTideStep = 8
 export const tideStart = (): TideSave => ({ version: 1, moves: [] })
 export const tidePlaces = [
   "Lantern Quay",
@@ -20,23 +32,38 @@ export const tidePlaces = [
   "Moon Garden",
   "Lantern Quay",
   "Lantern Quay",
+  "Tide Observatory",
+  "Moon Garden",
+  "Lantern Quay",
+  "Lantern Quay",
   "The Sunken Court",
 ]
-export const watches = ["Dusk", "First bell", "Midnight", "Low tide", "Dawn", "Next night"]
+export const watches = [
+  "Dusk",
+  "First bell",
+  "Midnight",
+  "Low tide",
+  "Dawn",
+  "High tide",
+  "Second midnight",
+  "Ebb tide",
+  "Homecoming",
+  "Next night",
+]
 export const tideCast = [
   {
     name: "Ysra Venn",
     age: 31,
     role: "Ferry captain",
     aim: "Get the last twelve passengers across before the court erases their names.",
-    route: [0, 0, 2, 0, 0],
+    route: [0, 0, 2, 0, 0, 0, 2, 0, 0],
   },
   {
     name: "Orren Vale",
     age: 35,
     role: "Royal astronomer",
     aim: "Prove the court has been selling places on the tide register.",
-    route: [0, 1, 2, 0, 1],
+    route: [0, 1, 2, 0, 1, 1, 2, 0, 1],
   },
 ] as const
 
@@ -50,24 +77,26 @@ export const relics = {
     effect: "Unlocks the brass calibration ring. Adds 6 to alignment.",
   },
 }
-type Option = { id: TideAction; label: string; stake: string }
-const steps: TideAction[][] = [
-  ["ferry", "writ"],
-  ["align", "trade"],
-  ["dance", "pact", "defy"],
-  ["publish", "hide", "restore"],
-  ["court"],
-]
+export type TideOption = { id: TideAction; label: string; stake: string }
+
+// Replay legal choices, including all conditional exits, from a bounded history.
+// Original five-move saves ending with "court" remain terminal.
 export function readTide(raw: unknown): TideSave | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return
-  const { version, moves, die } = raw as TideSave
-  if (version !== 1 || !Array.isArray(moves) || moves.length > steps.length) return
-  for (let i = 0; i < moves.length; i++) if (!steps[i].includes(moves[i])) return
-  if (moves[1] === "align") {
-    if (!Number.isInteger(die) || !die || die < 1 || die > 20) return
-  } else if (die !== undefined) return
-  const save: TideSave = { version, moves: [...moves], ...(die ? { die } : {}) }
-  if (moves[3] === "restore" && !tideView(save).canRestore) return
+  const { version, moves, die, diveDie } = raw as TideSave
+  if (version !== 1 || !Array.isArray(moves) || moves.length > lastTideStep + 1) return
+  const save = tideStart()
+  for (const id of moves) {
+    if (!tideView(save).choices.some((option) => option.id === id)) return
+    if (id === "align" || id === "dive") {
+      const value = id === "align" ? die : diveDie
+      if (!value || !Number.isInteger(value) || value < 1 || value > 20) return
+      if (id === "align") save.die = value
+      else save.diveDie = value
+    }
+    save.moves.push(id)
+  }
+  if (save.die !== die || save.diveDie !== diveDie) return
   return save
 }
 
@@ -82,7 +111,7 @@ export function tideView(save: TideSave) {
   const total = save.die ? save.die + bonus : undefined
   const proof = lens === "trade" || (total !== undefined && total >= 13)
   const canRestore = proof && bond !== "defy"
-  const tie =
+  const originalTie =
     bond === "dance"
       ? "Courting"
       : bond === "pact"
@@ -121,7 +150,14 @@ export function tideView(save: TideSave) {
     )
   let scene = ""
   let dialogue = ""
-  let choices: Option[] = []
+  let choices: TideOption[] = []
+  const bell = bellBelow(save, ally.name, item?.name ?? "", originalTie)
+  journal.push(...bell.journal)
+  const court: TideOption = {
+    id: "court",
+    label: "Enter the Sunken Court",
+    stake: "Continue with the AI narrator. Your journal stays with the tale.",
+  }
   switch (step) {
     case 0:
       scene =
@@ -220,12 +256,21 @@ export function tideView(save: TideSave) {
         "Under your door lies an invitation in salt-stiff paper. Seraphine DuMont wants to discuss the thirteenth name."
       choices = [
         {
-          id: "court",
-          label: "Enter the Sunken Court",
-          stake: "Continue with the AI narrator. Your journal stays with the tale.",
+          id: "bell",
+          label: "Follow the bell below",
+          stake: "Play a second chapter. Learn why your name is in the register.",
         },
+        court,
       ]
+      break
+    default:
+      scene = bell.scene
+      dialogue = bell.dialogue
+      choices = step === lastTideStep ? [court] : bell.choices
   }
+  const complete = isTideComplete(save)
+  const second = save.moves[4] === "bell"
+  const spent = lens === "trade" || save.moves[5] === "melt"
   return {
     step,
     scene,
@@ -235,14 +280,35 @@ export function tideView(save: TideSave) {
     ally,
     rival,
     item,
-    spent: lens === "trade",
+    spent,
+    itemNote:
+      lens === "trade"
+        ? "Offered to the lens"
+        : spent
+          ? "Melted for the silver clapper"
+          : step <= 1
+            ? item?.effect
+            : !complete && step <= 5
+              ? "Can be melted to recover the silver clapper."
+              : "Kept as a memento.",
+    second,
+    complete,
+    silver: bell.silver,
+    broken: save.moves[7] === "break",
+    chapter: second ? "The Bell Below" : "Tideglass",
+    progress:
+      step === 4 || step === lastTideStep
+        ? "Epilogue"
+        : second
+          ? `Watch ${step - 4} of 3`
+          : `Watch ${step + 1} of 4`,
     bonus,
     total,
     proof,
     canRestore,
-    tie,
-    place: tidePlaces[step],
-    watch: watches[step],
+    tie: bell.tie,
+    place: complete ? "The Sunken Court" : tidePlaces[step],
+    watch: complete ? "Next night" : watches[step],
   }
 }
 
@@ -253,11 +319,12 @@ export function moveTide(save: TideSave, action: string, roll: () => number): Ti
     ...save,
     moves: [...save.moves, choice.id],
     ...(action === "align" ? { die: roll() } : {}),
+    ...(action === "dive" ? { diveDie: roll() } : {}),
   })
 }
 
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   if (view.step < 4) return ""
-  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Traded" : "Kept"} the ${view.item?.name}.`
+  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken ? "Carries the silver clapper." : ""}` : ""}`
 }

@@ -4,7 +4,7 @@ import type { GameSession, Player } from "@/lib/types"
 import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
 import { Tideglass } from "./game/tideglass"
-import { readTide } from "@/lib/game/tideglass"
+import { isTideComplete, readTide } from "@/lib/game/tideglass"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
@@ -58,7 +58,7 @@ export function GameRoom({
     session.story_memory?.starterScenarioId === "sunken-court" &&
     session.max_players === 1 &&
     tide &&
-    tide.moves.length < 5
+    !isTideComplete(tide)
   ) {
     return (
       <Tideglass

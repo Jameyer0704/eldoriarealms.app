@@ -10,8 +10,22 @@ const landmarks = [
   "The pear trees flower only at midnight. Both witnesses come here when the bells fall silent.",
 ]
 
-export function TideMap({ step }: { step: number }) {
-  const current = step > 2 ? 0 : step
+export function TideMap({ step, outcome }: { step: number; outcome?: string }) {
+  const current = tidePlaces.indexOf(tidePlaces[step])
+  const notes =
+    step < 5
+      ? landmarks
+      : [
+          outcome === "break"
+            ? "Lantern keepers guide the ferry through the fog."
+            : outcome === "sing"
+              ? "Two voices call the ferry through the winter snow."
+              : outcome === "pay"
+                ? "The thirteenth line awaits another name."
+                : "The memory toll comes due at ebb tide.",
+          "The flooded stairs lead to the drowned bell. Neris has kept its watch for years.",
+          "The trees hold a melody after the singer forgets it. Listen for a second voice.",
+        ]
   const [inspect, setInspect] = useState<number | null>(null)
   const id = useId().replace(/:/g, "")
   return (
@@ -116,6 +130,24 @@ export function TideMap({ step }: { step: number }) {
             />
           </g>
         ))}
+        {step >= 5 && (
+          <g className={styles.signal} fill="#ffdda2">
+            {outcome === "sing" ? (
+              Array.from({ length: 38 }, (_, i) => (
+                <circle key={i} cx={(i * 137) % 596} cy={(i * 59) % 144} r="2" fill="#e3f7ff" />
+              ))
+            ) : outcome === "break" ? (
+              Array.from({ length: 12 }, (_, i) => (
+                <g key={i} transform={`translate(${149 + i * 11} ${137 - 9 * Math.sin(i / 3)})`}>
+                  <circle r="11" fill={`url(#${id}halo)`} />
+                  <rect x="-2" y="-3" width="4" height="6" />
+                </g>
+              ))
+            ) : (
+              <path d="M288 186q6-3 6-12a7 7 0 0 1 14 0q0 9 6 12zm10 2a3 3 0 0 0 6 0" />
+            )}
+          </g>
+        )}
         {[100, 300, 510].map((x, i) => (
           <g key={x} transform={`translate(${x} 157)`}>
             {i === current && <circle className={styles.glow} r="37" fill={`url(#${id}halo)`} />}
@@ -137,7 +169,7 @@ export function TideMap({ step }: { step: number }) {
         />
       </svg>
       <div className="grid grid-cols-3">
-        {landmarks.map((note, i) => (
+        {notes.map((note, i) => (
           <button
             type="button"
             key={note}
@@ -153,7 +185,7 @@ export function TideMap({ step }: { step: number }) {
       </div>
       {inspect !== null && (
         <p className="p-4 text-sm" aria-live="polite">
-          {landmarks[inspect]}
+          {notes[inspect]}
         </p>
       )}
     </section>

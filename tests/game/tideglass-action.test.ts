@@ -81,6 +81,24 @@ describe("Tideglass action with synthetic session rows", () => {
     await choose(4, "court")
     expect(fixture.hero.location).toBe("The Sunken Court")
   })
+  it("keeps the second die stable on retry and updates the seat through the winter ending", async () => {
+    for (const [i, id] of ["writ", "trade", "pact", "restore", "bell"].entries())
+      await choose(i, id)
+    expect(fixture.hero.location).toBe("Tide Observatory")
+    await expect(choose(5, "melt")).rejects.toThrow("INVALID_CHOICE")
+    const rolled = await choose(5, "dive")
+    expect(rolled.save.diveDie).toBeGreaterThan(0)
+    expect(fixture.hero.location).toBe("Moon Garden")
+    fixture.session = JSON.parse(JSON.stringify(fixture.session))
+    expect(await choose(5, "dive")).toEqual({ ...rolled, stale: true })
+    await choose(6, "share")
+    expect(fixture.hero.location).toBe("Lantern Quay")
+    const winter = await choose(7, "sing")
+    expect(tideView(winter.save).scene).toContain("pear wine")
+    await choose(8, "court")
+    expect(fixture.hero.location).toBe("The Sunken Court")
+    expect(fixture.writes).toHaveBeenCalledTimes(18)
+  })
   it.each([{ status: "finished" }, { status: "paused" }, { max_players: 4 }, { story_memory: {} }])(
     "rejects an unavailable table %#",
     async (change) => {
