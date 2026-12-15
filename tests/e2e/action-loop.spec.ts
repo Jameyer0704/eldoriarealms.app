@@ -86,3 +86,29 @@ test("reading controls move focus without spending a choice or losing the map", 
   await expect(button(/Moon Garden/)).toBeVisible()
   await expect(page.getByText("Wakeglass", { exact: true })).toBeVisible()
 })
+
+test("a sealed letter opens on the phone and offers a reply without sending it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const sends: string[] = []
+  await page.route("**/api/dm/stream", (route) => {
+    sends.push(route.request().method())
+    return route.abort()
+  })
+  await page.goto("/dev/thread-preview")
+  const journal = page.getByRole("button", { name: "Tideglass journal" })
+  const field = page.getByRole("textbox", { name: "Player action" })
+  await journal.press("Enter")
+  await page.getByText("Letter from Orren Vale").press("Enter")
+  await expect(page.getByText(/changed the date on our oath/)).toBeVisible()
+  await page.getByRole("button", { name: /Draft a reply/ }).press("Enter")
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue(/original tide tables/)
+  await journal.press("Enter")
+  await page.getByText("Letter from Orren Vale").press("Enter")
+  await expect(page.getByRole("button", { name: /Ask for time/ })).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await expect(field).toHaveValue(/original tide tables/)
+  expect(sends).toEqual([])
+})

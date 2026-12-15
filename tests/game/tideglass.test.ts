@@ -1,3 +1,4 @@
+import { courtLetter } from "@/lib/game/court-letter"
 import { describe, expect, it, vi } from "vitest"
 import {
   courtThreads,
@@ -156,4 +157,49 @@ describe("Tideglass in a reopened campaign", () => {
     { version: 1, moves: ["ferry", "align", "pact", "restore"], die: 8 },
     { version: 2, moves: [] },
   ])("drops impossible histories %#", (raw) => expect(readTide(raw)).toBeUndefined())
+})
+
+describe("court correspondence", () => {
+  it("waits for court and remembers the choice to part even after a dance", () => {
+    const path = ["ferry", "align", "dance", "hide", "bell", "melt", "solo", "break"]
+    expect(courtLetter(play(path))).toBeUndefined()
+    const letter = courtLetter(play([...path, "court"]))!
+    expect(letter.heading).toContain("home ferry")
+    expect(letter.question).toContain("friends")
+    expect(letter.news).toContain("bell")
+    expect(JSON.stringify(letter)).not.toMatch(/dance|house|romance/)
+  })
+  it("remembers a season at court without assuming a reply", () => {
+    const path = [
+      "writ",
+      "trade",
+      "dance",
+      "restore",
+      "bell",
+      "dive",
+      "share",
+      "sing",
+      "archive",
+      "mlb",
+      "witness",
+      "court",
+    ]
+    const save = play(path)
+    const letter = courtLetter(save)!
+    expect(letter.name).toBe("Orren Vale")
+    expect(letter.heading).toContain("archives")
+    expect(letter.question).toContain("dance")
+    expect(letter.defer).toContain("time")
+    const prompt = compactMemoryForPrompt(reopen(save))
+    expect(prompt).toContain(letter.question)
+    expect(prompt).not.toContain(letter.reply)
+    expect(prompt).not.toContain("PRIVATE_DRAFT")
+  })
+  it("keeps rivalry and reconciliation distinct", () => {
+    const path = ["ferry", "align", "defy", "publish"]
+    expect(courtLetter(play([...path, "court"]))?.question).toContain("bluff")
+    expect(
+      courtLetter(play([...path, "bell", "melt", "share", "break", "court"]))?.question,
+    ).toContain("truce")
+  })
 })

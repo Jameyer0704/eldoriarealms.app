@@ -12,6 +12,7 @@ import {
   Map as MapIcon,
   ScrollText,
 } from "lucide-react"
+import { courtLetter } from "@/lib/game/court-letter"
 import { keeper } from "@/lib/game/bell-below"
 import {
   isTideComplete,
@@ -25,7 +26,16 @@ import { ArchiveMap, ArchivePress } from "./archive-press"
 import { TideMap } from "./tide-map"
 import styles from "./tideglass.module.css"
 
-export function TideJournal({ save }: { save: TideSave }) {
+export function TideJournal({
+  save,
+  onReply,
+  blocked,
+}: {
+  save: TideSave
+  onReply?: (text: string) => void
+  blocked?: boolean
+}) {
+  const letter = courtLetter(save)
   const view = tideView(save)
   const watch = Math.min(view.second ? 8 : 4, view.step)
   const witnesses = view.item ? [view.ally, view.rival] : tideCast
@@ -34,6 +44,38 @@ export function TideJournal({ save }: { save: TideSave }) {
       <p className={styles.bookmark}>
         {view.chapter} · {view.place} · {view.watch}
       </p>
+      {letter && (
+        <details className={styles.letter}>
+          <summary>Letter from {letter.name}</summary>
+          <div>
+            <small>
+              {letter.heading} · {letter.seal}
+            </small>
+            <p>
+              {letter.opening} {letter.news}
+            </p>
+            <p>{letter.question}</p>
+            <em>— {letter.name}</em>
+            {onReply && (
+              <div className={styles.actions}>
+                {[letter.reply, letter.defer].map((draft, index) => (
+                  <button
+                    type="button"
+                    key={draft}
+                    disabled={blocked}
+                    onClick={() => onReply(draft)}
+                  >
+                    <span>
+                      <strong>{index === 0 ? "Draft a reply" : "Ask for time"}</strong>
+                      <small>{draft}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </details>
+      )}
       <h3>
         <Gem aria-hidden /> Relics
       </h3>

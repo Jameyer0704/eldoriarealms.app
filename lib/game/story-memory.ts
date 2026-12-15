@@ -1,3 +1,4 @@
+import { courtLetter } from "@/lib/game/court-letter"
 import { readTide, tideSummary, type TideSave } from "@/lib/game/tideglass"
 import { initialNpcStates, npcDefinitionById } from "@/lib/world/npc-cast"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
@@ -565,6 +566,7 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
 
   const sceneLine = `Scene: ${memory.scene.where} (${memory.scene.timeOfDay}, tension ${memory.scene.tension}/5, ${memory.scene.beat}). Present: ${memory.scene.present.join(", ") || "unknown"}.`
   const world = parseCustomWorld(memory.customWorld)
+  const letter = memory.tideglass && courtLetter(memory.tideglass)
   const worldBlock = world
     ? `### World seed\n${world.settingLabel}. Companion: ${world.companionLabel}. ${world.premise ?? ""}`.trim()
     : ""
@@ -589,7 +591,7 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
     return `## STORY MEMORY
 ### Character look
 ${look}
-${memory.tideglass ? tideSummary(memory.tideglass) + "\n" : ""}${worldBlock ? `${worldBlock}\n` : ""}### Companions & bonds
+${memory.tideglass ? tideSummary(memory.tideglass) + "\n" : ""}${letter ? `Letter from ${letter.name}: ${letter.question} The player decides whether to reply.\n` : ""}${worldBlock ? `${worldBlock}\n` : ""}### Companions & bonds
 ${bondsBlock}
 ### Promises & secrets
 ${promisesSecrets}

@@ -27,6 +27,11 @@ export function CourtThreads({
   const [open, setOpen] = useState(false)
   const requested = useRef<string | null>(null)
   const prompts = courtThreads(save)
+  function draft(prompt: string) {
+    if (blocked || hasDraft) return
+    requested.current = prompt
+    setOpen(false)
+  }
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm text-primary underline-offset-4 hover:underline">
@@ -63,16 +68,13 @@ export function CourtThreads({
                 type="button"
                 disabled={blocked || hasDraft}
                 className="min-h-11 rounded-xl border border-amber-200/30 p-3 text-left text-base leading-relaxed text-amber-100 hover:bg-amber-100/10 disabled:opacity-60"
-                onClick={() => {
-                  requested.current = prompt
-                  setOpen(false)
-                }}
+                onClick={() => draft(prompt)}
               >
                 {prompt}
               </button>
             ))}
           </div>
-          <TideJournal save={save} />
+          <TideJournal save={save} onReply={draft} blocked={blocked || hasDraft} />
         </div>
       </SheetContent>
     </Sheet>
