@@ -11,7 +11,15 @@ Snapshot taken on 2026-12-15. Keep project-wide protection changes and release o
 | `v0-dungeons-and-dragons-game-silk.vercel.app` | Verified generated alias in the production domain list. This is a stable project alias. Its presence does not establish the behavior of a branch or individual deployment URL. Check policy scope before relying on access. |
 | `eldoria.app` | Absent from this project's domain inventory. Treat the fallback as potentially stale. Ownership and routing are unconfirmed. |
 
-## Repository evidence
+## Deployed revision and rollback evidence
+
+At the follow-up check, both the apex and generated alias resolved in Vercel metadata to `dpl_9UuXyuvpmbxuwa5SY71y1ReJUnyR`, a READY production deployment of `be4958ab7898d44b96a8ca681aa93f8813715cb2` from main. Preserve this as the pre-release rollback candidate. The previous READY deployment is `dpl_JB7sG1MfrS9NR3mkkFaDcB1T9x98` at `f2527c9b6c58221be16e24a594115d758d5ce36b`. Normal production history marked both as candidates. A filtered rollback listing returned HTTP 403. No rollback action was attempted. Operator permission and a known-good functional baseline still require confirmation.
+
+The deployed commit is one commit ahead of the local gameplay branch's base. Its public origin helper and billing consent fallback name the generated alias, and its lifecycle mail uses the site origin. The `eldoria.app` fallbacks below describe this local base. Do not infer that the deployed revision uses them. The webhook tool still names the generated alias. None of these source references prove provider settings.
+
+Before release, reconcile the newer main revision, especially the overlapping mobile drawer and character sheet. Run CI and hosted checks on that reconciled candidate. Reconfirm the apex deployment immediately before promotion. If sign-in, recovery, age enforcement or save re-entry fails after release, halt rollout and have the authorized operator restore the verified prior deployment. Recheck apex and www, the public opening and sign-in availability without touching player records. Keep test accounts and synthetic writes isolated.
+
+## Local gameplay branch evidence
 
 | Surface | How the host is selected | Still needed |
 | --- | --- | --- |

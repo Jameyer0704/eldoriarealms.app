@@ -248,14 +248,20 @@ export function Tideglass({
     panel?.querySelector<HTMLButtonElement>("button:enabled")?.focus({ preventScroll: true })
     panel?.scrollIntoView({ block: "center" })
   }
-  // The hero builder can finish a long way down the page. Start at the quay
-  // while preserving normal browser scroll restoration for returning readers.
+  // The article is keyed by step. Wait for React to attach the new heading
+  // before focusing it, even when a save resolves ahead of the next paint.
+  const previousStep = useRef<number | null>(null)
   useLayoutEffect(() => {
-    if (!initial.moves.length) {
-      title.current?.focus({ preventScroll: true })
-      window.scrollTo(0, 0)
-    }
-  }, [initial.moves.length])
+    const previous = previousStep.current
+    previousStep.current = view.step
+    // Leave browser scroll restoration alone on an existing save.
+    if (previous === view.step || (previous === null && view.step > 0)) return
+    title.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [view.step])
+  useLayoutEffect(() => {
+    if (unconfirmed) warning.current?.focus()
+  }, [unconfirmed])
   useEffect(() => {
     if (!sessionId || !readSave || lock.current) return
     const action = pendingChoice(sessionId, initial)
@@ -284,7 +290,6 @@ export function Tideglass({
         setStale(current.moves[initial.moves.length] !== action)
         setSave(current)
         setUnconfirmed(null)
-        requestAnimationFrame(() => title.current?.focus())
       })
     return () => {
       window.clearTimeout(timeout)
@@ -313,13 +318,8 @@ export function Tideglass({
       }
       setSave(next.save)
       setStale(next.stale)
-      requestAnimationFrame(() => {
-        title.current?.focus({ preventScroll: true })
-        window.scrollTo(0, 0)
-      })
     } catch {
       setUnconfirmed(action)
-      requestAnimationFrame(() => warning.current?.focus())
     } finally {
       window.clearTimeout(timer)
     }
