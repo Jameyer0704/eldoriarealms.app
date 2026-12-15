@@ -315,7 +315,12 @@ try {
     await button("Send action").press("Enter")
     await expect(page.getByText(line).first()).toBeVisible({ timeout: 15000 })
     await expect.poll(narrationCount).toBe(count - retired)
-    await expect(page.getByPlaceholder("Type what you do…")).toBeEnabled()
+    const composer = page.getByPlaceholder("Type what you do…")
+    await expect(composer).toBeEnabled()
+    await expect(composer).toHaveValue("")
+    await expect.poll(() =>
+      page.evaluate(() => Object.keys(sessionStorage).some((k) => k.startsWith("eldoria:turn:")))
+    ).toBe(false)
   }
   await send(/Linet hands you the cog/, 4)
   await page.reload()
@@ -495,7 +500,10 @@ try {
   assert.deepEqual(await readFinch(), { path, delivered: false })
   const next = await forgetChat("One delivery left")
   await expect(next.getByRole("button", { name: first })).toHaveCount(0)
-  await next.getByRole("button", { name: second }).tap()
+  const delivery = next.getByRole("button", { name: second })
+  await expect(delivery).toBeEnabled()
+  await delivery.scrollIntoViewIfNeeded()
+  await delivery.tap()
   await expect(restoredInput).toBeFocused()
   await send(ferry ? /pilots carry the tune/ : /first crew ties/, 10)
   assert.deepEqual(await readFinch(), { path, delivered: true })
@@ -504,8 +512,39 @@ try {
   await expect(returned.getByRole("button", { name: second })).toHaveCount(0)
   await expect(returned).toContainText(ferry ? "Two witness marks" : "Rent collectors turn back")
   await expect(book).toContainText("Finch delivered")
+  async function readScenes(empty) {
+    check(empty ? "book from saved scenes without chat" : "book with print-only transcript")
+    await button(/Open menu/).press("Enter")
+    const drawer = page.getByRole("dialog", { name: "Character & Tools" })
+    await drawer.getByRole("tab", { name: "Story" }).tap()
+    await drawer.getByRole("button", { name: "Read as Book" }).press("Enter")
+    const reader = page.getByRole("dialog", { name: "Storybook" })
+    await expect(reader).toBeVisible()
+    const pages = reader.getByRole("region", { name: "Saved scenes" })
+    if (!empty) await reader.locator("summary").filter({ hasText: "Saved scenes" }).press("Enter")
+    await expect(pages).toContainText(landmark)
+    await expect(pages).toContainText("The Glass Finch")
+    await expect(reader.getByText("No story pages yet.")).toHaveCount(0)
+    await reader.getByRole("button", { name: "Large", exact: true }).tap()
+    await expect(reader.locator("article")).toHaveAttribute("data-storybook-size", "large")
+    await fits()
+    if (empty) await expect(reader.getByRole("button", { name: /Print/ })).toHaveCount(0)
+    else {
+      await page.emulateMedia({ media: "print" })
+      const paper = page.locator("#storybook-print")
+      await expect(paper.locator("details[open].storybook-no-print")).toHaveCSS("display", "none")
+      await expect(paper.getByText(/seed of blue glass/)).toBeVisible()
+      await page.emulateMedia({ media: "screen" })
+    }
+    await page.keyboard.press("Escape")
+    await expect(reader).toBeHidden()
+    if (await drawer.isVisible()) await page.keyboard.press("Escape")
+    await expect(drawer).toBeHidden()
+  }
+  await readScenes(true)
   await restoredInput.fill("I revisit the finch’s work.")
   await send(/seed of blue glass/, 11)
+  await readScenes(false)
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
   await fits()
@@ -523,6 +562,10 @@ try {
         saved: await page.locator('[aria-label="Saved court story"]').count(),
         finch: await page.locator('[aria-label="The Glass Finch"]').count(),
         dialogs: await page.getByRole("dialog").count(),
+        buttons: await page.locator('[aria-label="The Glass Finch"] button').evaluateAll((nodes) =>
+          nodes.map((b) => [b.disabled, b.getBoundingClientRect().top]),
+        ),
+        reason: error.message.match(/element is not enabled|intercepts pointer events|waiting for locator|outside of the viewport|element is not stable/i)?.[0],
       })
     }
     const matches = page.getByText(/You rolled/)
