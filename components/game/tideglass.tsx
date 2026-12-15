@@ -16,6 +16,7 @@ import { checkChoice, pendingChoice, rememberChoice } from "@/lib/game/tide-reco
 import type { CourtPostscript } from "@/lib/game/court-postscript"
 import { courtLetter } from "@/lib/game/court-letter"
 import { voyageJournal } from "@/lib/game/voyage-journal"
+import { CourtCrossing } from "./court-crossing"
 import { VoyageLog } from "./voyage-log"
 import { isTideComplete, tideView, type TideSave } from "@/lib/game/tideglass"
 import { ArchiveMap, ArchivePress } from "./archive-press"
@@ -34,13 +35,13 @@ export function CourtNote({
 }) {
   return (
     <details className={styles.letter}>
-      <summary>Postscript from {note.name}</summary>
+      <summary>Postscript from {note.name}{note.crossing && " · The borrowed hour"}</summary>
       <div>
         <small>{note.heading}</small>
         <p>{note.message}</p>
         <em>— {note.name}</em>
-        {note.followed ? (
-          <small>Recorded in your court story.</small>
+        {note.crossing ? (
+          <CourtCrossing scene={note.crossing} blocked={blocked} draft={draft} />
         ) : (
           <div className={styles.actions}>
             <button type="button" disabled={blocked} onClick={() => draft(note.draft)}>

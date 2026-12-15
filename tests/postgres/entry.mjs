@@ -308,6 +308,72 @@ try {
   await page.keyboard.press("Escape")
   await expect(input).toHaveValue(/Linet and the sealed purse/)
   assert.equal(await narrationCount(), 3)
+  check("borrowed hour opens on confirmed clue")
+  const send = async (line, count) => {
+    await button("Send action").press("Enter")
+    await expect(page.getByText(line).first()).toBeVisible({ timeout: 15000 })
+    await expect.poll(narrationCount).toBe(count)
+    await expect(page.getByPlaceholder("Type what you do…")).toBeEnabled()
+  }
+  await send(/Linet hands you the cog/, 4)
+  await page.reload()
+  const openClock = async (label) => {
+    const book = button(/Tideglass journal/)
+    await expect(book).toContainText(label)
+    await book.press("Enter")
+    await page.locator("summary").filter({ hasText: "The borrowed hour" }).press("Enter")
+    await expect(page.getByRole("region", { name: "The borrowed hour" })).toBeVisible()
+    await fits()
+  }
+  await openClock("New crossing")
+  await expect(button(/Raise the tide stairs/)).toBeEnabled()
+  await expect(button(/Keep the night ferry/)).toBeEnabled()
+  const ferry = interruptReply
+  const item = ferry ? "Pearl fare" : "Dawn key"
+  await button(ferry ? /Keep the night ferry/ : /Raise the tide stairs/).press("Enter")
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue(ferry ? /without a register/ : /raise the tide stairs/)
+  assert.equal(await narrationCount(), 4)
+  await send(ferry ? /slips a pearl/ : /passes you a warm key/, 5)
+  check("new signed-in context with " + item + " outside recent chat")
+  await page.context().close()
+  await cluster.exec(`INSERT INTO game_events (id,session_id,event_type,message)
+    SELECT gen_random_uuid()::text, id, 'system', 'The watch changes.' FROM game_sessions CROSS JOIN generate_series(1,21)`)
+  page = await phone(true)
+  await page.goto(origin + "/login")
+  await page.locator("#email").fill("mira@example.test")
+  await page.locator("#password").fill(password)
+  await button(/^Log in$/).press("Enter")
+  await link("Resume adventure").first().press("Enter")
+  await openClock(item)
+  await expect(page.getByText(item + " · In hand")).toBeVisible()
+  await expect(button(/Raise the tide stairs|Keep the night ferry/)).toHaveCount(0)
+  const use = ferry ? /Call at the Moon Garden/ : /Open the sealed gallery/
+  await button(use).tap()
+  await expect(page.getByPlaceholder("Type what you do…")).toBeFocused()
+  assert.equal(await narrationCount(), 5)
+  await send(ferry ? /Two sisters meet/ : /gallery doors swing open/, 6)
+  await expect
+    .poll(
+      async () =>
+        (
+          await cluster.exec(
+            "SELECT story_summary = 'Mira is at the quay.' AND summary_events_count >= 20 AS summarized FROM game_sessions",
+          )
+        ).rows[0].summarized,
+    )
+    .toBe(true)
+  check("spent reward changes the landing and narrator after reload")
+  await page.reload()
+  await openClock("Crossing recorded")
+  await expect(page.getByText(item + " · Spent")).toBeVisible()
+  await expect(
+    page.getByText(ferry ? /Moon Garden · Hidden landing/ : /Lantern Quay · Open hearings/),
+  ).toBeVisible()
+  await expect(button(use)).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await page.getByPlaceholder("Type what you do…").fill("I return to the quay.")
+  await send(/clock keeps ordinary time/, 7)
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
   await fits()
@@ -373,5 +439,5 @@ try {
 
 if (!process.exitCode)
   console.log(
-    "PASS: synthetic authenticated entry, save, resume, court reply, postscript and teardown",
+    "PASS: synthetic authenticated entry, save, resume, court reply, crossing, redemption and teardown",
   )

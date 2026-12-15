@@ -1,4 +1,4 @@
-import type { GameEvent } from "@/lib/types"
+import { crossings, crossingGuidance, dilemma, type CrossingRoute } from "./court-crossing"
 import { courtLetter } from "./court-letter"
 import { formatPlayerActionMessage } from "./events"
 import { tideView, type TideSave } from "./tideglass"
@@ -17,12 +17,14 @@ function noteFor(save: TideSave, deferred: boolean) {
   if (evidence)
     return {
       heading: "A stamp in green wax",
+      lead: "The old clerk presses the seal to the ledger. A green clock face blooms through the paper.",
       message: `I checked the receipt for the ${evidence.item.toLowerCase()}. The green seal belongs to the House of Tides. That house went under before either of us was born.`,
       draft: `I ask ${name} to bring the receipt for the ${evidence.item.toLowerCase()} to the last surviving clerk of the House of Tides.`,
     }
   if (save.moves[6] === "solo")
     return {
       heading: "On the far shore",
+      lead: "The youngest of the twelve recognizes the address. His mother used to wind the clock there.",
       message:
         "I’m staying here. The woman who sold me the ticket still has a book of unused names. I’ve enclosed her address in case one of the twelve needs it.",
       draft: "I take the ticket seller’s address to the twelve and ask who wants to go with me.",
@@ -30,6 +32,7 @@ function noteFor(save: TideSave, deferred: boolean) {
   if (witnessWatch?.decision === "signal")
     return {
       heading: "One light for home",
+      lead: "The third flash falls on the quay clock. Its hands have stopped.",
       message:
         "Someone in the customs house is using our signal backwards. The warning comes first. The light for home comes last.",
       draft: `I ask ${name} to keep the lamp dark while I watch for a third signal.`,
@@ -37,6 +40,7 @@ function noteFor(save: TideSave, deferred: boolean) {
   if (witnessWatch?.decision === "rota")
     return {
       heading: "Between watches",
+      lead: "The corridor narrows to a door behind the face of the quay clock.",
       message:
         "I’ve borrowed a lamp from the keeper. Look through the keyhole at the change of watch. There’s a second corridor on the other side at midnight.",
       draft: `I wait for ${name} at the change of watch to look for the second corridor together.`,
@@ -44,6 +48,7 @@ function noteFor(save: TideSave, deferred: boolean) {
   if (witnessWatch?.decision === "exchange" && save.moves[2] !== "dance")
     return {
       heading: "The clerk’s thumb",
+      lead: "The ink slides across the page and draws a clock with thirteen marks.",
       message:
         "There’s a crescent of ink on the back of the release. I watched the clerk sign three names today without once touching a pen.",
       draft: `I ask ${name} to help me compare the ink on the release to the clerk’s other signatures.`,
@@ -51,6 +56,9 @@ function noteFor(save: TideSave, deferred: boolean) {
   if (save.moves[2] === "dance")
     return {
       heading: "The last bar of the waltz",
+      lead: captain
+        ? "Ysra turns the token over in your palm. On the back, the quay clock strikes thirteen."
+        : "Orren hums the fifth note. Across the harbor the quay clock sings it back.",
       message: captain
         ? "I can steer in a crosswind but I’ve never learned that turn. If you’re willing to teach me, I’ll bring the old music box. Someone has tucked a ferry token under the spring."
         : "The score is a star chart. I found the first four notes above the garden wall. If you’d like another dance, we could look for the fifth together.",
@@ -61,6 +69,7 @@ function noteFor(save: TideSave, deferred: boolean) {
   if (save.moves[2] === "defy")
     return {
       heading: "Two versions of midnight",
+      lead: "The clock keeper holds up a green glove. “I wondered when someone would ask.”",
       message:
         "We disagree about almost everything. Yet we both remember the clerk taking off a green glove. In the official account, the clerk has only one hand.",
       draft: `I bring both accounts to ${name} and ask who wore the other green glove.`,
@@ -68,6 +77,7 @@ function noteFor(save: TideSave, deferred: boolean) {
   return captain
     ? {
         heading: "The passenger’s second name",
+        lead: "Linet opens the purse. A tiny cog rolls out. “My sister used to mend the quay clock.”",
         message:
           "Her name is Linet. She signed once for herself and once for a sister she hasn’t seen in twelve years. This morning the sister’s fare came back in a sealed purse.",
         draft:
@@ -75,6 +85,7 @@ function noteFor(save: TideSave, deferred: boolean) {
       }
     : {
         heading: "The extra night",
+        lead: "Orren tips the glass. In its depths the quay clock runs an hour ahead of the stars.",
         message:
           "I was wrong about the date. Someone slipped an entire night between two tides. I’ve found its reflection in the observatory glass.",
         draft: "I ask Orren to show me the missing night in the glass before the next tide.",
@@ -85,7 +96,7 @@ function noteFor(save: TideSave, deferred: boolean) {
 // Free-form edits belong to the narrator. Never infer a relationship choice.
 export function courtPostscript(
   save: TideSave,
-  events: GameEvent[],
+  events: ReadonlyArray<{ event_type: string; message: string; player_id: string | null }>,
   playerId: string,
   hero: string | null,
 ) {
@@ -96,6 +107,8 @@ export function courtPostscript(
   let pending: string | undefined
   let note: ReturnType<typeof noteFor> | undefined
   let followed = false
+  let route: CrossingRoute | undefined
+  let spent = false
   for (const event of events) {
     if (event.event_type === "player_action") {
       pending = event.player_id === playerId ? event.message : undefined
@@ -106,7 +119,9 @@ export function courtPostscript(
     pending = undefined
     if (event.player_id !== playerId || !event.message.trim()) continue
     if (note?.draft) {
-      if (matches(action, note.draft)) followed = true
+      if (!followed) followed = matches(action, note.draft)
+      else if (!route) route = crossings.find((option) => matches(action, option.draft))
+      else if (matches(action, route.spend)) spent = true
     } else if (matches(action, letter.reply)) note = noteFor(save, false)
     else if (matches(action, letter.defer)) note = noteFor(save, true)
   }
@@ -114,6 +129,7 @@ export function courtPostscript(
   return {
     ...note,
     followed,
+    crossing: followed && note.lead ? { lead: note.lead, route, spent } : undefined,
     name: letter.name,
     draft: note.draft ?? letter.reply,
     deferred: !note.draft,
@@ -121,3 +137,16 @@ export function courtPostscript(
 }
 
 export type CourtPostscript = ReturnType<typeof courtPostscript>
+
+export function courtGuidance(note: CourtPostscript, action: string) {
+  if (!note || note.deferred) return ""
+  const fact = note.crossing
+    ? crossingGuidance(note.crossing, action)
+    : note.lead && action === note.draft
+      ? note.lead + " " + dilemma + " Leave the choice open."
+      : note.message
+  return (
+    "\nCourt letter already answered. Preserve these story facts without repeating the scene: " +
+    fact
+  )
+}

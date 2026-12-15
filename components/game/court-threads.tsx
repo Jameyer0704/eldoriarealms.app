@@ -39,6 +39,10 @@ export function CourtThreads({
     () => courtPostscript(save, events, playerId, hero),
     [save, events, playerId, hero],
   )
+  const scene = note?.crossing
+  const status = scene?.route
+    ? scene.spent ? "Crossing recorded" : scene.route.item
+    : scene ? "New crossing" : "Postscript"
   function draft(prompt: string) {
     if (blocked || hasDraft) return
     requested.current = prompt
@@ -48,7 +52,7 @@ export function CourtThreads({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="mx-auto flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm text-primary underline-offset-4 hover:underline">
         <BookOpen aria-hidden size={16} /> Tideglass journal
-        {note && <span className="text-teal-200">· {note.followed ? "Filed" : "Postscript"}</span>}
+        {note && <span className="text-teal-200">· {status}</span>}
       </SheetTrigger>
       <SheetContent
         side="bottom"

@@ -1,0 +1,84 @@
+.scene {
+  display: grid;
+  gap: 0.85rem;
+  color: #fbefdc;
+  overflow-wrap: anywhere;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ffda9f55;
+}
+.scene h3 {
+  font:
+    1.55rem/1.2 var(--font-fraunces),
+    Georgia,
+    serif;
+  color: #ffe1b3;
+}
+.chart {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #2a4254, #0f1728);
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  margin: auto;
+}
+.scene small,
+.chart figcaption {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #c1d8e2;
+}
+.scene button {
+  display: grid;
+  text-align: left;
+  gap: 0.35rem;
+  border: 1px solid #83cdc580;
+  background: #122333;
+  border-radius: 0.8rem;
+  line-height: 1.5;
+  min-height: 48px;
+  padding: 0.85rem;
+  color: #f5eee3;
+  cursor: pointer;
+}
+.scene button:enabled:hover,
+.scene button:focus-visible {
+  background: #183445;
+  border-color: #aff4ed;
+}
+.scene button:focus-visible {
+  outline: 2px solid #aff4ed;
+  outline-offset: 3px;
+}
+.scene button:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+.scene button strong {
+  color: #ffdc9f;
+  font-size: 1.12rem;
+}
+.scene button span,
+.item {
+  color: #aaf3da;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit {
+    animation: trace 0.85s ease-out both;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dasharray: 165;
+    stroke-dashoffset: 165;
+  }
+  to {
+    stroke-dasharray: 165;
+    stroke-dashoffset: 0;
+  }
+}

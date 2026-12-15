@@ -22,7 +22,9 @@ import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
-import { eq, and, desc, gt, lt, or, sql as sqlOp } from "drizzle-orm"
+import { courtGuidance, courtPostscript } from "@/lib/game/court-postscript"
+import { isTideComplete } from "@/lib/game/tideglass"
+import { eq, and, desc, gt, lt, or, inArray, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -233,7 +235,7 @@ export async function getGameEvents(session_id: string) {
   
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
-    .orderBy(gameEvents.created_at)
+    .orderBy(gameEvents.created_at, gameEvents.id)
 
   return events.filter((e) => e.event_type !== "moderation_report")
 }
@@ -250,7 +252,7 @@ export async function getGameEventsSince(session_id: string, cursor?: string | n
       eq(gameEvents.session_id, session_id),
       sqlOp`${gameEvents.created_at} > ${cursor}`
     ))
-    .orderBy(gameEvents.created_at)
+    .orderBy(gameEvents.created_at, gameEvents.id)
 
   return events.filter((e) => e.event_type !== "moderation_report")
 }
@@ -487,7 +489,7 @@ async function callDungeonMasterAI(
     db.select().from(players).where(eq(players.session_id, session_id)),
     db.select().from(gameEvents)
       .where(eq(gameEvents.session_id, session_id))
-      .orderBy(desc(gameEvents.created_at))
+      .orderBy(desc(gameEvents.created_at), desc(gameEvents.id))
       .limit(20),
   ])
   if (!player) throw new Error("Player not found")
@@ -598,6 +600,22 @@ async function callDungeonMasterAI(
 
   const classFeatures = getClassFeaturesSummary(player.character_class || "Fighter", player.level)
   const isOpeningBeat = action.startsWith("BEGIN THE ADVENTURE")
+  let courtContext = ""
+  if (!isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && isTideComplete(storyMemory.tideglass)) {
+    // The letter may predate chat history. Keep the short path query-free and
+    // omit generated prose when replaying longer adventures.
+    const history = recentEvents.length < 20 ? recentEvents.slice().reverse() :
+      await db.select({
+        event_type: gameEvents.event_type,
+        player_id: gameEvents.player_id,
+        message: sqlOp<string>`case when ${gameEvents.event_type} = 'player_action' then ${gameEvents.message}
+          when ${gameEvents.message} ~ '[^[:space:]]' then 'confirmed' else '' end`,
+      }).from(gameEvents).where(and(
+        eq(gameEvents.session_id, session_id),
+        inArray(gameEvents.event_type, ["player_action", "narration"]),
+      )).orderBy(gameEvents.created_at, gameEvents.id)
+    courtContext = courtGuidance(courtPostscript(storyMemory.tideglass, history, player.id, player.character_name), action)
+  }
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
     loveInterest,
@@ -618,7 +636,7 @@ async function callDungeonMasterAI(
       dexMod,
       playerDying: player.is_dying,
     },
-    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${isOpeningBeat ? `\n${((): string => {
+    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${courtContext}${isOpeningBeat ? `\n${((): string => {
       const heroOpening = activeMetaForPrompt?.hero
         ? "The hero card under STORY MEMORY is the only description of this hero. Let the kit and the fear change the first sentence. Do not recite the card.\n"
         : ""

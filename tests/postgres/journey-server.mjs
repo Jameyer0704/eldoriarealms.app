@@ -20,12 +20,56 @@ globalThis.fetch = async (input, init) => {
     return new Response(null, { status: 503 })
 
   const body = JSON.parse(init?.body ?? "{}")
-  if (!body.stream) return new Response(null, { status: 400 })
+  if (!body.stream) {
+    if (
+      !body.messages?.some(
+        (m) => m.role === "system" && m.content.includes("running summary of a D&D campaign"),
+      )
+    )
+      return new Response(null, { status: 400 })
+    return Response.json({
+      id: "offline-summary",
+      model: "local-fixture",
+      object: "chat.completion",
+      created: 1,
+      choices: [
+        {
+          index: 0,
+          message: { role: "assistant", content: "Mira is at the quay." },
+          finish_reason: "stop",
+        },
+      ],
+    })
+  }
   const action = body.messages.at(-1)?.content ?? ""
+  const system = body.messages
+    .filter((message) => message.role === "system")
+    .map((m) => m.content)
+    .join("\n")
+  const crossing = [
+    [
+      "Linet and the sealed purse",
+      "silver hand ticks",
+      "Linet hands you the cog. The quay clock shivers.",
+    ],
+    [
+      "raise the tide stairs for everyone",
+      "Dawn key held",
+      "The fishmonger passes you a warm key.",
+    ],
+    ["sail without a register", "Pearl fare held", "The ferryman slips a pearl into your hand."],
+    ["turn the Dawn key", "Dawn key spent", "The gallery doors swing open for the twelve."],
+    ["pay the Pearl fare", "Pearl fare spent", "Two sisters meet under the pear tree."],
+    [
+      "I return to the quay.",
+      process.env.HOLD_TURN === "yes" ? "Pearl fare spent" : "Dawn key spent",
+      "The clock keeps ordinary time again.",
+    ],
+  ].find(([request, fact]) => action.includes(request) && system.includes(fact))
   const letter = action.includes("introduce me to the passenger who signed twice")
   const turn = action.includes("inspect the brass ledger")
   // A successful scene must include the actual saved consequence in the prompt.
-  if (!letter && !turn && !action.includes("wet rope trails from the secret ferry"))
+  if (!crossing && !letter && !turn && !action.includes("wet rope trails from the secret ferry"))
     return new Response(null, { status: 400 })
   if (turn && process.env.HOLD_TURN === "yes") {
     await new Promise((resolve, reject) => {
@@ -38,11 +82,13 @@ globalThis.fetch = async (input, init) => {
       process.send("turn-saved")
     })
   }
-  const text = letter
-    ? "The courier ties your message with blue thread and returns with a letter in Ysra’s hand."
-    : turn
-      ? "A brass hinge turns under your hand. Inside the ledger you find a ferry ticket dated tomorrow."
-      : "The secret ferry rope is still wet. Seraphine slides a brass ledger across the table. A blue ribbon marks the thirteenth name."
+  const text = crossing
+    ? crossing[2]
+    : letter
+      ? "The courier ties your message with blue thread and returns with a letter in Ysra’s hand."
+      : turn
+        ? "A brass hinge turns under your hand. Inside the ledger you find a ferry ticket dated tomorrow."
+        : "The secret ferry rope is still wet. Seraphine slides a brass ledger across the table. A blue ribbon marks the thirteenth name."
   const choices = "\n[CHOICES]\nFollow the masked clerk\nRead the tide chart\nLook for the seal"
   const chunks = [text, choices, ""].map(
     (content, i) =>
