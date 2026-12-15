@@ -251,7 +251,7 @@ export function GameLobby({
     src: "/images/hero-desktop-16x9.jpg",
   })
   const {
-    props: { srcSet: heroMobile, ...heroImg },
+    props: heroImg,
   } = getImageProps({
     ...heroCommon,
     width: 720,

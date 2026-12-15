@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { TideJournal } from "@/components/game/tideglass"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -571,7 +572,19 @@ export function GameBoard({
     setLiveUpdatesEnabled(false)
     disconnectSseRef.current()
     try {
-      if (!devThreadFixture) await pauseGameSession(initialSession.id)
+      if (!devThreadFixture) {
+        let timer: number | undefined
+        try {
+          await Promise.race([
+            pauseGameSession(initialSession.id),
+            new Promise<never>((_, reject) => {
+              timer = window.setTimeout(() => reject(new Error("SAVE_UNCONFIRMED")), 12000)
+            }),
+          ])
+        } finally {
+          window.clearTimeout(timer)
+        }
+      }
       router.push("/")
     } catch {
       setExitFailed(true)
@@ -1370,7 +1383,7 @@ export function GameBoard({
           <>
             <p>Check your connection. Reopen the tale to see the last saved turn.</p>
             <button className="min-h-11 rounded-full bg-primary text-primary-foreground" onClick={() => window.location.reload()}>Reopen tale</button>
-            <a className="min-h-11 text-center underline" href="/">Return to lobby</a>
+            <Link className="min-h-11 text-center underline" href="/">Return to lobby</Link>
           </>
         )}
       </main>

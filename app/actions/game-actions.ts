@@ -173,7 +173,13 @@ export async function createGameWithEmptyPlayer(
     await tx.insert(players).values({
       user_id: userId,
       session_id: sessionId,
-      ...(scenario ? { location: memory.tideglass ? tidePlaces[0] : scenario.location } : custom ? { location: custom.location } : {}),
+      ...(memory.tideglass
+        ? { location: tidePlaces[0] }
+        : scenario
+          ? { location: scenario.location }
+          : custom
+            ? { location: custom.location }
+            : {}),
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })
