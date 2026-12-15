@@ -433,8 +433,11 @@ export function GameLobby({
                   <h3 className="font-display text-3xl">Tideglass</h3>
                   <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
                   <p className="text-sm text-stone-300">
-                    Three places, a relic and a choice between two witnesses. Each decision saves
-                    automatically.
+                    Name your hero, then choose who gets the register. Four decisions take you to dawn.
+                    Continue to court or follow the drowned bell into a second chapter.
+                  </p>
+                  <p className="text-sm text-teal-100">
+                    Autosaves after each choice · Optional romance · No AI turns until court
                   </p>
                   {signedIn ? (
                     <PrimaryAction disabled={busy} onClick={() => void startTideglass()}>

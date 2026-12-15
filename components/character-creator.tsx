@@ -441,6 +441,7 @@ export function CharacterCreator({ sessionId, recommendedId, onComplete }: Chara
   const [appliedHeroId, setAppliedHeroId] = useState<string | null>(null)
   const lastAppliedNameRef = useRef<string | null>(null)
   const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const [isRollingStats, setIsRollingStats] = useState(false)
 
@@ -518,6 +519,7 @@ export function CharacterCreator({ sessionId, recommendedId, onComplete }: Chara
   // Apply a Quick-Start preset directly — no wizard steps needed
   const submitArchetype = async (archetype: StoryArchetype, name: string, meta: CharacterMeta) => {
     const preset = archetype.preset
+    setSaveFailed(false)
     setIsCreating(true)
     try {
       const savedPlayer = await createCharacter({
@@ -537,9 +539,8 @@ export function CharacterCreator({ sessionId, recommendedId, onComplete }: Chara
         character_meta: meta,
       })
       onComplete(savedPlayer)
-    } catch (error) {
-      console.error("Failed to create character:", error)
-      toast.error("Couldn’t confirm your hero was saved. Reload this tale to check before trying again.")
+    } catch {
+      setSaveFailed(true)
       setIsCreating(false)
     }
   }
@@ -703,6 +704,7 @@ export function CharacterCreator({ sessionId, recommendedId, onComplete }: Chara
         archetypes={STORY_ARCHETYPES}
         recommendedId={recommendedId}
         submitting={isCreating}
+        saveFailed={saveFailed}
         onAdvanced={() => setMode("manual")}
         onBegin={(archetype, heroName, meta) => {
           void submitArchetype(archetype, heroName, meta)

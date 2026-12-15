@@ -84,7 +84,7 @@ const click = (text: string) => act(async () => button(text).click())
 
 it("starts the selected solo prologue, saves a named preset and reaches its playable opening", async () => {
   f.create.mockResolvedValue(session)
-  f.hero.mockResolvedValue(hero)
+  f.hero.mockRejectedValueOnce(new Error("private fixture detail")).mockResolvedValue(hero)
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
@@ -118,6 +118,10 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   })
   await click("Review preset and play")
   await click("Begin")
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("Your choices are still here")
+  expect(document.body.textContent).not.toContain("private fixture detail")
+  await click("Retry save")
+  expect(f.hero).toHaveBeenCalledTimes(2)
   expect(f.hero).toHaveBeenCalledWith(
     expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),
   )

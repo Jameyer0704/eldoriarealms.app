@@ -56,13 +56,19 @@ import {
   TRAITS,
   VOICES,
   heroNameDecision,
+  kitById,
+  traitById,
+  dynamicById,
+  voiceById,
+  backstoryById,
+  fearById,
+  desireById,
   paceNoteForId,
   randomHeroSelection,
   selectionForPreset,
   type HeroSelection,
   type PaceId,
 } from "@/lib/content/hero"
-import { formatPromptHeroCard } from "@/lib/game/prompt-hero-card"
 import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { cn } from "@/lib/utils"
 
@@ -154,6 +160,7 @@ function pickTwoTraits(): [typeof TRAITS[number]["id"], typeof TRAITS[number]["i
 export function HeroSteps<T extends { id: string; title: string; tagline: string }>({
   archetypes,
   submitting,
+  saveFailed = false,
   onAdvanced,
   onBegin,
   recommendedId,
@@ -163,6 +170,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 }: {
   archetypes: readonly T[]
   submitting: boolean
+  saveFailed?: boolean
   onAdvanced: () => void
   onBegin: (archetype: T, name: string, meta: CharacterMeta) => void
   portraitSlot?: React.ReactNode
@@ -179,6 +187,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const openingLegacy = presetLegacyLook(firstId)
   const [step, setCurrentStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
   const heading = useRef<HTMLHeadingElement>(null)
+  const [editingReview, setEditingReview] = useState(false)
   const [quickReview, setQuickReview] = useState(false)
   const setStep = (next: number) => {
     setCurrentStep(next)
@@ -291,7 +300,17 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
     onBegin(archetype, decision.name, draftMeta())
   }
 
-  const cardPreview = formatPromptHeroCard(name.trim() || "Hero", draftMeta())
+  const reviewRows = [
+    { step: 2, label: "Identity", text: `${name.trim()} · ${pronouns}` },
+    { step: 3, label: "Appearance", text: `${LINEAGE_LABELS[appearance.lineage]} · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map(f => FEATURE_LABELS[f]).join(", ") || "No special features"}` },
+    { step: 4, label: "Personality", text: [
+      voiceById(selection.voiceId).card, selection.traitIds.map(id => traitById(id).card).join(", "),
+      `Fears ${fearById(selection.fearId).card}`, `Wants ${desireById(selection.desireId).card}`, backstoryById(selection.backstoryId).card,
+    ].join(" · ") },
+    { step: 5, label: "Kit and bonds", text: [
+      kitById(selection.kitId).card, `Drawn to ${love}`, dynamicById(selection.dynamicId).card, paceNoteForId(selection.paceId),
+    ].join(" · ") },
+  ]
 
   const nameBlocked = heroNameDecision(name).blocked || !name.trim()
 
@@ -375,7 +394,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 aria-invalid={Boolean(name.trim() && nameBlocked)}
                 value={name}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing && !nameBlocked) setStep(3)
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing && !nameBlocked) { setStep(editingReview ? 6 : 3); setEditingReview(false) }
                 }}
                 onChange={(e) => {
                   setName(e.target.value)
@@ -830,16 +849,31 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
             <>
               <section className="rounded-2xl border border-primary/30 bg-card p-4">
                 <h2 className="font-display text-xl text-primary">{archetype.title}</h2>
-                <p className="mt-2 break-words text-base leading-relaxed">{cardPreview}</p>
-                <p className="mt-3 text-sm text-muted-foreground">Begin saves this hero to your tale.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Check your choices before saving this hero to your tale.</p>
+                {reviewRows.map(row => (
+                  <button type="button" key={row.step} disabled={submitting}
+                    aria-label={`Edit ${row.label.toLowerCase()}`} aria-describedby={`review-${row.step}`}
+                    className="mt-3 block min-h-11 w-full rounded-lg border-t border-border py-2 text-left hover:bg-primary/5 focus-visible:outline-primary"
+                    onClick={() => { setEditingReview(true); setStep(row.step) }}>
+                    <span className="flex items-center justify-between gap-2 font-medium text-primary">
+                      {row.label}<span className="text-sm underline">Edit</span>
+                    </span>
+                    <span id={`review-${row.step}`} className="mt-1 block break-words text-base leading-relaxed">{row.text}</span>
+                  </button>
+                ))}
               </section>
+              {saveFailed && (
+                <div role="alert" className="rounded-xl border border-amber-300/60 p-4">
+                  We couldn’t confirm the save. Your choices are still here. Retry to check for a saved hero before creating one.
+                </div>
+              )}
               {nameError ? <p className="text-destructive text-base">{nameError}</p> : null}
               <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
             </>
           )}
         </div>
 
-        {step === 2 && (
+        {step === 2 && !editingReview && (
           <div className="rounded-2xl border border-primary/30 bg-card p-4">
             <p className="text-sm text-muted-foreground">
               Keep your current look, traits and kit for {archetype.title}, or choose Next to customize them.
@@ -858,7 +892,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           </div>
         )}
         <div className="shrink-0 flex gap-3 items-center pt-2 border-t border-border/60">
-          {step > 1 ? (
+          {step > 1 && !editingReview ? (
             <button
               type="button"
               className="min-h-11 text-base text-muted-foreground px-2"
@@ -881,11 +915,14 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               (step === 6 && submitting)
             }
             onClick={() => {
-              if (step < 6) setStep(step + 1)
+              if (editingReview) {
+                setEditingReview(false)
+                setStep(6)
+              } else if (step < 6) setStep(step + 1)
               else begin()
             }}
           >
-            {step === 6 ? (submitting ? "Saving hero…" : "Begin") : "Next"}
+            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : "Begin") : editingReview ? "Return to review" : "Next"}
           </PrimaryAction>
         </div>
       </div>
