@@ -12,6 +12,7 @@ for (const file of [".env", ".env.local", ".env.production", ".env.production.lo
   assert(!existsSync(file), "Use a checkout without Next environment files")
 }
 assert(existsSync(".next/BUILD_ID"), "Build the isolated application first")
+const checkMail = process.argv.includes("--mail-check")
 const interrupt = process.argv.includes("--interrupt")
 const interruptReply = interrupt || process.argv.includes("--interrupt-reply")
 const port = await freePort()
@@ -61,7 +62,8 @@ try {
       /^(SystemRoot|windir|ComSpec|TEMP|TMP|PATH|USERPROFILE|APPDATA|LOCALAPPDATA|TZ)$/i.test(key),
     ),
   )
-  app = fork(new URL("./journey-server.mjs", import.meta.url), [], {
+  const flags = checkMail ? ["--mail-check"] : []
+  app = fork(new URL("./journey-server.mjs", import.meta.url), flags, {
     env: {
       ...os,
       PORT: String(port),
@@ -112,6 +114,23 @@ try {
     })
     return page
   }
+  const mailbox = new Map()
+  if (checkMail) {
+    app.on("message", (message) => {
+      if (message?.kind === "fixture-mail") mailbox.set(message.subject, message.html)
+    })
+  }
+  async function openMail(subject, label) {
+    await expect.poll(() => mailbox.has(subject)).toBe(true)
+    const inbox = await phone(false)
+    await inbox.setContent(mailbox.get(subject))
+    mailbox.delete(subject)
+    const action = inbox.getByRole("link", { name: label, exact: true })
+    // Inspect only the host boundary. Never print or persist the action URL.
+    assert(await action.evaluate((node, base) => node.origin === base, origin))
+    await action.press("Enter")
+    return inbox
+  }
   check("underage rejection in a separate browser context")
   const denied = await phone(false)
   await denied.goto(origin + "/signup")
@@ -122,7 +141,7 @@ try {
   assert.equal((await cluster.exec('SELECT count(*)::int AS n FROM "user"')).rows[0].n, 0)
   await denied.context().close()
   check("home to signup")
-  const password = randomBytes(20).toString("hex")
+  let password = randomBytes(20).toString("hex")
   page = await phone(true)
   const button = (name) => page.getByRole("button", { name })
   const link = (name) => page.getByRole("link", { name })
@@ -148,6 +167,16 @@ try {
     'SELECT count(*)::int AS n FROM "user" WHERE "dateOfBirth" IS NOT NULL AND "termsAcceptedAt" IS NOT NULL',
   )
   assert.equal(account.rows[0].n, 1)
+  if (checkMail) {
+    check("verify synthetic signup from a fresh phone inbox")
+    const verified = async () =>
+      (await cluster.exec('SELECT "emailVerified" AS confirmed FROM "user"')).rows[0].confirmed
+    assert.equal(await verified(), false)
+    const inbox = await openMail("Verify your Eldoria email", "Verify email")
+    await expect.poll(verified).toBe(true)
+    await inbox.waitForURL((url) => url.origin === origin && !url.pathname.startsWith("/api/"))
+    await inbox.context().close()
+  }
   const capture = async (name) => {
     if (process.argv.includes("--capture-opening")) {
       await page.screenshot({ path: "test-results/first-" + name + ".png", fullPage: true })
@@ -254,8 +283,28 @@ try {
   await link("Save & exit").tap()
   await expect(link("Resume adventure").first()).toBeVisible()
   await expect(page.locator("header").first()).toContainText("Moon Garden")
-  check("second sign-in from a fresh context")
   await page.context().close()
+  if (checkMail) {
+    check("request recovery after saving the first court turn")
+    page = await phone(true)
+    await page.goto(origin + "/forgot-password")
+    await page.locator("#email").fill("mira@example.test")
+    await tap("Send reset link")
+    await expect(page.getByText(/Check your inbox/)).toBeVisible()
+    await fits()
+    await page.context().close()
+    check("choose a new password from the synthetic inbox")
+    page = await openMail("Reset your Eldoria password", "Choose a new password")
+    await page.waitForURL((url) => url.origin === origin && url.pathname === "/reset-password")
+    password = randomBytes(20).toString("hex")
+    await page.locator("#password").fill(password)
+    await page.locator("#confirm").fill(password)
+    await fits()
+    await button("Set new password").press("Enter")
+    await page.waitForURL(origin + "/login")
+    await page.context().close()
+  }
+  check("second sign-in from a fresh context")
   page = await phone(true)
   await page.goto(origin + "/login")
   await page.locator("#email").fill("mira@example.test")
@@ -530,7 +579,9 @@ try {
   await expect(page.getByText(/Reply delivered/)).toBeVisible()
   await expect(button(/Draft a personal reply/)).toHaveCount(0)
   await page.keyboard.press("Escape")
-  await page.getByPlaceholder("Type what you do…").fill("I return to the quay.")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await restoredInput.fill("I return to the quay.")
+  await expect(restoredInput).toHaveValue("I return to the quay.")
   await send(/clock keeps ordinary time/, 8)
   check("confirm one Glass Finch route and preserve the draft")
   const book = button(/Tideglass journal/)
@@ -695,6 +746,13 @@ try {
     }
     if (stage.includes("without any conversation")) {
       console.error("Court return", {
+        returnNarrations: (
+          await cluster.exec(
+            "SELECT count(*)::int AS n FROM game_events WHERE event_type='narration' AND message LIKE '%clock keeps ordinary time%'",
+          )
+        ).rows[0].n,
+        rendered: await page.getByText(/clock keeps ordinary time/).count(),
+        sheet: await page.getByRole("dialog", { name: "Keep playing" }).count(),
         saved: await page.locator('[aria-label="Saved court story"]').count(),
         finch: await page.locator('[aria-label="The Glass Finch"]').count(),
         dialogs: await page.getByRole("dialog").count(),

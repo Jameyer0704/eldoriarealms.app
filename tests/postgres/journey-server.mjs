@@ -12,10 +12,22 @@ process.env.BETTER_AUTH_URL = origin
 process.env.BETTER_AUTH_SECRET = randomBytes(48).toString("hex")
 process.env.OPENROUTER_API_KEY = "offline-journey-fixture"
 
+// Optional in-memory mailbox for the disposable synthetic signup only. No
+// provider credentials, listening inbox, files, or network transport.
+const checkMail = process.argv.includes("--mail-check")
+if (checkMail) process.env.RESEND_API_KEY = "offline-mail-fixture"
+
 const fetchLocal = globalThis.fetch
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input)
   if (url.origin === origin) return fetchLocal(input, init)
+  if (checkMail && url.href === "https://api.resend.com/emails" && init?.method === "POST") {
+    const { to, subject, html } = JSON.parse(init.body)
+    if (to !== "mira@example.test") return new Response(null, { status: 400 })
+    if (subject === "Verify your Eldoria email" || subject === "Reset your Eldoria password")
+      process.send({ kind: "fixture-mail", subject, html })
+    return Response.json({ id: "local-only" })
+  }
   if (url.href !== "https://openrouter.ai/api/v1/chat/completions")
     return new Response(null, { status: 503 })
 

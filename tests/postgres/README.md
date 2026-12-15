@@ -36,6 +36,14 @@ The launcher starts its own loopback database and a child Next process with a re
 
 The child handles the narrator stream in memory and declines external fetches. Chromium uses 360px, reduced motion and keyboard and emulated touch. Art requests use the missing-art state. The assertions check the database roll, restored history and exactly two saved narrations after a reply and reload. The disposable tables use Drizzle definitions plus the required unique indexes. This does not test migrations, hosted auth callbacks, mail delivery, payment processing, real models or a deployed build.
 
+To exercise confirmation and password recovery in the same disposable environment, run the following command.
+
+```powershell
+npm.cmd --prefix tests/postgres run test:journey -- --mail-check
+```
+
+The child process handles outgoing mail in memory for the single synthetic address. The browser opens the confirmation action in a fresh context and checks the change in PostgreSQL. After saving the first roll, another context requests recovery. The test opens the reset action, selects a new password and signs in again to resume the saved roll. Both actions must target the exact loopback origin. The fixture uses no mail service and cannot verify hosted callback registration or delivery.
+
 To exercise hard reloads in the same isolated journey, run the following command after a fresh local build.
 
 ```powershell
