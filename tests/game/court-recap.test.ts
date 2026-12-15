@@ -50,7 +50,7 @@ it("opens with the four confirmed choices even before a player answers a court l
   expect(pages[0].prose).toContain("You slipped the tide register to Ysra")
   expect(pages[1].prose).toContain("9 + 4 = 13")
   expect(pages.at(-1)?.prose).toContain("sealed lantern")
-  const note = savedPostscript(save, { ...beginCourt(save), stage: "deferred" })
+  const note = savedPostscript(save, { version: 1, voyage: beginCourt(save).voyage, stage: "deferred" })
   expect(courtRecap(note, save).slice(0, 4)).toEqual(pages)
   expect(courtRecap(note, save).at(-1)?.title).toEqual(note?.heading)
   expect(courtRecap(undefined, readTide({ version: 1, moves: ["ferry"] }))).toEqual([])
