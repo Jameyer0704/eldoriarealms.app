@@ -84,6 +84,7 @@ for (const route of [
         ).toBe(0)
         await expect(button(/Exchange the mirror/)).toHaveCount(miss ? 0 : 1)
         await fits()
+        await expect(button(/^Fold map$/)).toHaveAttribute("aria-expanded", "true")
         await play(/^Fold map$/)
         await play(/^Choices$/)
         const first = button(miss ? /Sign for alternate/ : /Exchange the mirror/)
@@ -100,12 +101,15 @@ for (const route of [
         await fits()
         await play(/^Story$/)
         if (investigate) {
+          // The unanswered quay clue must be visible without reopening the map.
+          await expect(button(/^Fold map$/)).toHaveAttribute("aria-expanded", "true")
           await play(/^Lantern Quay/)
           await expect(page.getByText(route.hint)).toBeVisible()
           await play(route.lead)
           await expect(page.getByText(route.item, { exact: true })).toBeVisible()
           await page.reload()
           await expect(page.getByText(route.item, { exact: true })).toBeVisible()
+          await expect(button(/^Show map$/)).toHaveAttribute("aria-expanded", "false")
           await expect(button(route.lead)).toHaveCount(0)
           await fits()
         }

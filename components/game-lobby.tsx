@@ -6,6 +6,7 @@ import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { getImageProps } from "next/image"
+import styles from "@/components/marketing/tide-cover.module.css"
 import { HomeExpanse } from "@/components/marketing/home-expanse"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,7 +25,7 @@ import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
 import { coachStorageKey } from "@/lib/game/coach-marks"
 import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
-import { Users, LogIn, Plus, BookOpen } from "lucide-react"
+import { ArrowRight, ChevronDown, Users, LogIn, Plus, BookOpen } from "lucide-react"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
 import { SiteFooter } from "@/components/legal/site-footer"
 import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
@@ -42,7 +43,6 @@ import { DailyChronicleCard } from "@/components/game/daily-chronicle-card"
 import { SampleTurnPreview } from "@/components/marketing/sample-turn-preview"
 import { chronicleSeed, type DailyChronicleView } from "@/lib/game/daily-chronicle"
 import { PrimaryAction } from "@/components/ui/primary-action"
-import { QuietLink } from "@/components/ui/quiet-link"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 
@@ -97,6 +97,8 @@ export function GameLobby({
   const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null)
   const [taleSheetOpen, setTaleSheetOpen] = useState(false)
+  const [focusedIntro, setFocusedIntro] = useState(false)
+  const selectedHeading = useRef<HTMLHeadingElement>(null)
   const selected = starterScenarioById(selectedScenarioId)
   const signupHref = signupRedirect(selected ? `/?scenario=${selected.id}` : "/")
   const busy = isCreating || joiningSessionId !== null
@@ -116,6 +118,7 @@ export function GameLobby({
   useEffect(() => {
     const fromUrl = starterScenarioById(searchParams.get("scenario"))
     if (!fromUrl || !legalResolved) return
+    setFocusedIntro(fromUrl.id === "sunken-court")
     setSelectedScenarioId(fromUrl.id)
     setTaleSheetOpen(true)
   }, [searchParams, legalResolved])
@@ -189,7 +192,9 @@ export function GameLobby({
     const scenario = starterScenarioById(id)
     if (!scenario) return
     setSelectedScenarioId(scenario.id)
+    setFocusedIntro(false)
     setTaleSheetOpen(true)
+    requestAnimationFrame(() => selectedHeading.current?.focus())
   }
 
   const startSolo = (scenarioId?: string) => {
@@ -239,7 +244,17 @@ export function GameLobby({
     }, true)
   }
 
-  const heroAlt = "A woman in a violet cloak faces a moonlit floating castle."
+  const failureNotice = failure && (
+    <div role="alert" tabIndex={-1} ref={errorBox} className="mt-4 rounded-xl border border-destructive p-3">
+      <p>{failure}</p>
+      <button type="button" onClick={() => window.location.reload()} className="min-h-11 underline">
+        Reload lobby
+      </button>
+    </div>
+  )
+
+  // The illustrated cover has portrait and landscape fallbacks for older browsers.
+  const heroAlt = "A moonlit castle rises above sailboats and lanterns in the bay."
   const heroCommon = { alt: heroAlt, sizes: "100vw" }
   const {
     props: { srcSet: heroDesktop },
@@ -262,109 +277,312 @@ export function GameLobby({
   })
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground overflow-x-hidden touch-manipulation">
-      <header className="relative h-[85dvh] min-h-[36rem] w-full overflow-hidden bg-background md:h-[min(78dvh,56.25vw)]">
-        <picture>
+    <div className={styles.page}>
+      <header className={styles.cover}>
+        <picture className={styles.plate}>
+          <source media="(max-width: 640px)" type="image/webp" srcSet="/tidebound-small.webp" />
+          <source type="image/webp" srcSet="/tidebound.webp" />
           <source media="(min-width: 768px)" srcSet={heroDesktop} />
           <img
             {...heroImg}
             alt={heroAlt}
             sizes="100vw"
             fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
+            className={styles.landmark}
           />
         </picture>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/80 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-background from-10% via-background/75 to-transparent" />
-        <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-end gap-1 safe-area-inset-x px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
-          <nav className="hidden md:flex items-center" aria-label="Explore">
-            <Link
-              href="/worlds"
-              className="inline-flex min-h-11 items-center px-3 text-base text-foreground"
-            >
-              Worlds
-            </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-11 items-center px-3 text-base text-foreground"
-            >
-              Pricing
-            </Link>
+        <div className={styles.masthead}>
+          <h1 className={styles.brand}>Eldoria</h1>
+          <nav className={styles.navigation} aria-label="Explore">
+            <Link href="/worlds">Worlds</Link>
+            <Link href="/pricing">Pricing</Link>
+            <AccountMenu />
           </nav>
-          <AccountMenu />
         </div>
-        <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-xl space-y-4 px-5 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))]">
-          <h1 className="font-display text-5xl text-foreground md:text-6xl">Eldoria</h1>
+        <div className={styles.opening}>
           {active ? (
             <>
-              <div className="space-y-1">
-                <p className="font-display text-2xl text-primary line-clamp-2 break-words">
-                  {active.name}
-                </p>
-                <p className="truncate">
-                  {active.characterName ?? "Hero in progress"} · {active.location}
-                </p>
-                <p className="text-sm text-foreground/85">
-                  {active.prologueLabel ??
-                    `${active.turnCount} ${active.turnCount === 1 ? "turn" : "turns"} · ${active.lastPlayedLabel}`}
-                </p>
-                {active.characterName && active.voyageLead && (
-                  <p className="text-sm text-foreground/95 leading-snug">{active.voyageLead}</p>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5">
-                <PrimaryAction href={`/game/${active.sessionId}`}>
-                  {!active.characterName
-                    ? "Finish your hero"
-                    : active.status === "waiting"
-                      ? "Return to party"
-                      : "Resume adventure"}
-                </PrimaryAction>
-                <button
-                  type="button"
-                  className="min-h-11 text-base"
-                  onClick={() => setTaleSheetOpen(true)}
-                >
-                  Begin a tale
-                </button>
-              </div>
+              <p className={styles.overline}>Your adventure</p>
+              <h2 className={`${styles.title} ${styles.resume}`}>{active.name}</h2>
+              <p className={styles.summary}>
+                {active.characterName ?? "Hero in progress"} · {active.location}
+              </p>
+              <p className={styles.fine}>
+                {active.prologueLabel ??
+                  `${active.turnCount} ${active.turnCount === 1 ? "turn" : "turns"} · ${active.lastPlayedLabel}`}
+              </p>
+              {active.characterName && active.voyageLead && (
+                <p className={styles.lead}>{active.voyageLead}</p>
+              )}
             </>
           ) : (
             <>
-              <p className="max-w-md text-lg text-foreground/90">
-                Choose a realm, shape your hero and decide what happens next.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-5">
-                {signedIn ? (
-                  <PrimaryAction type="button" onClick={() => setTaleSheetOpen(true)}>
-                    Begin a tale
-                  </PrimaryAction>
-                ) : (
-                  <PrimaryAction href={signupHref}>Create your free account</PrimaryAction>
-                )}
-                <a
-                  className="inline-flex min-h-11 items-center underline underline-offset-4"
-                  href="#sample-turn"
-                >
-                  Try a sample turn
-                </a>
-              </div>
-              <button
-                type="button"
-                onClick={() => selectPreviewScenario("sunken-court")}
-                className="inline-flex min-h-11 items-center gap-2 text-left text-base text-amber-200 underline underline-offset-4"
-              >
-                <BookOpen size={18} aria-hidden /> Explore Tideglass
-              </button>
-              <p className="text-base text-foreground/80">
-                {FREE_DAILY_AI_TURNS} free turns daily. A free account keeps your tale.
+              <p className={styles.overline}>A living fantasy RPG</p>
+              <h2 className={styles.title}>
+                The tide knows <em>your name.</em>
+              </h2>
+              <p className={styles.summary}>
+                Twelve names are vanishing from the ferry register. Yours is next. Choose who crosses before dawn.
               </p>
             </>
+          )}
+          <div className={styles.actions}>
+            {active ? (
+              <a className="w-full sm:w-auto" href={`/game/${active.sessionId}`}>
+                Continue<ArrowRight size={18} aria-hidden />
+              </a>
+            ) : signedIn ? (
+              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startTideglass()}>
+                {isCreating ? "Opening your tale…" : "Play Tideglass"}<ArrowRight size={18} aria-hidden />
+              </PrimaryAction>
+            ) : (
+              <PrimaryAction href={signupRedirect("/?scenario=sunken-court")}>
+                Play Tideglass<ArrowRight size={18} aria-hidden />
+              </PrimaryAction>
+            )}
+            <DisclosureSheet
+              trigger={<>More options<ChevronDown size={16} aria-hidden /></>}
+              title={focusedIntro ? "Tideglass" : "More options"}
+              open={taleSheetOpen}
+              onOpenChange={(open) => {
+                setFocusedIntro(false)
+                setTaleSheetOpen(open)
+                if (!open && searchParams.has("scenario")) {
+                  const url = new URL(window.location.href)
+                  url.searchParams.delete("scenario")
+                  window.history.replaceState(null, "", url)
+                }
+              }}
+            >
+              <div className="mx-auto max-w-3xl space-y-5 px-3 pt-2">
+                <ContentWarning />
+                {failureNotice}
+                {(focusedIntro || (active && (!selected || selected.id === "sunken-court"))) && (
+                  <section className={styles.prologue}>
+                    <p className="text-xs uppercase tracking-[0.18em] text-amber-200">
+                      Tideglass · Solo prologue
+                    </p>
+                    <h3 className="font-display text-3xl">The Sunken Court</h3>
+                    <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
+                    <p className="text-stone-200">
+                      Help Ysra get twelve passengers across or keep the ferry at the quay so Orren
+                      can prove a forgery. Four decisions take you to dawn.
+                    </p>
+                    <p className="text-sm text-teal-100">
+                      Autosaves after each choice · Optional romance · No AI turns until court
+                    </p>
+                    {signedIn ? (
+                      <PrimaryAction disabled={busy} onClick={() => void startTideglass()}>
+                        {isCreating ? "Opening your tale…" : "Begin Tideglass"}
+                      </PrimaryAction>
+                    ) : (
+                      <PrimaryAction href={signupRedirect("/?scenario=sunken-court")}>
+                        Sign up for Tideglass
+                      </PrimaryAction>
+                    )}
+                  </section>
+                )}
+                {focusedIntro ? (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center gap-2 text-muted-foreground"
+                    onClick={() => {
+                      setFocusedIntro(false)
+                      requestAnimationFrame(() => selectedHeading.current?.focus())
+                    }}
+                  >
+                    More options<ChevronDown size={16} aria-hidden />
+                  </button>
+                ) : (
+                  <>
+                    <div className={`mx-auto w-full space-y-3 ${hasAdventures ? "mb-10 max-w-3xl" : "max-w-xl"}`}>
+                      {hasContinue && recap?.continueAdventure && active.characterName ? (
+                        <ContinueAdventureCard view={recap.continueAdventure} signedIn={signedIn} />
+                      ) : null}
+                      {hasContinue && recap ? <StreakRecapCard recap={recap} /> : null}
+                      {hasAdventures ? (
+                        <CampaignLibrary initialCards={campaigns} onCardsChange={setCampaigns} />
+                      ) : null}
+                    </div>
+                    <details className={styles.extras}>
+                      <summary>Try a sample turn</summary>
+                      <section id="sample-turn" aria-label="Sample turn">
+                        <SampleTurnPreview onSelectScenario={selectPreviewScenario} />
+                      </section>
+                    </details>
+                    <div className="space-y-3 rounded-2xl border border-primary/35 bg-card p-4">
+                      <p className="eyebrow">
+                        {selected ? "Selected realm · Direct start" : "Solo adventure"}
+                      </p>
+                      <h3 ref={selectedHeading} tabIndex={-1} className="font-display text-2xl text-primary">
+                        {selected?.title ?? "Rivervale"}
+                      </h3>
+                      <p className="text-base">
+                        {selected?.tagline ??
+                          "Start at the tavern and let your first choice set the course."}
+                      </p>
+                      {signedIn ? (
+                        <>
+                          <DifficultyPicker
+                            variant="pills"
+                            value={difficulty}
+                            onChange={(mode) => {
+                              setDifficulty(mode)
+                              gameSettings.setDifficulty(mode)
+                            }}
+                          />
+                          <PrimaryAction disabled={busy} onClick={() => void startSolo(selected?.id)}>
+                            {isCreating ? "Opening your tale…" : "Choose your hero"}
+                          </PrimaryAction>
+                        </>
+                      ) : (
+                        <PrimaryAction href={signupHref}>Sign up to play</PrimaryAction>
+                      )}
+                    </div>
+                    {signedIn && (
+                      <>
+                        <DailyChronicleCard
+                          view={chronicle}
+                          disabled={busy}
+                          onPlay={(view) => {
+                            void startChronicle(view)
+                          }}
+                        />
+                        <div className="grid grid-cols-1 gap-2">
+                          <button
+                            type="button"
+                            className="min-h-11 rounded-md border border-border px-3 text-base"
+                            aria-expanded={showCustomWorld}
+                            onClick={() => setShowCustomWorld((open) => !open)}
+                          >
+                            {showCustomWorld ? "Hide custom world" : "Custom world"}
+                          </button>
+                          <button
+                            type="button"
+                            className="min-h-11 rounded-md border border-border px-3 text-base"
+                            aria-expanded={showMultiplayer}
+                            onClick={() => setShowMultiplayer((open) => !open)}
+                          >
+                            <Users className="mr-2 inline size-4" />
+                            {showMultiplayer ? "Hide party play" : "Play with friends"}
+                          </button>
+                        </div>
+                        {showCustomWorld ? (
+                          <CustomWorldBuilder
+                            disabled={busy}
+                            onBegin={(seed) => {
+                              void startCustomWorld(seed)
+                            }}
+                          />
+                        ) : null}
+                        {showMultiplayer ? (
+                          <div className="space-y-3">
+                            <Card>
+                              <CardContent className="p-4 space-y-3">
+                                <div className="flex items-center gap-2">
+                                  <LogIn className="size-4 text-primary" />
+                                  <span className="text-base font-medium">Join a party</span>
+                                </div>
+                                <div className="flex gap-2">
+                                  <Input
+                                    aria-label="Invite code"
+                                    disabled={busy}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") void handleJoinWithCode()
+                                    }}
+                                    placeholder="Paste invite code..."
+                                    value={inviteCode}
+                                    onChange={(e) => setInviteCode(e.target.value)}
+                                    className="flex-1"
+                                    autoComplete="off"
+                                  />
+                                  <Button
+                                    onClick={handleJoinWithCode}
+                                    disabled={busy || !inviteCode.trim()}
+                                    variant="outline"
+                                  >
+                                    {joiningSessionId === "invite" ? "..." : "Join"}
+                                  </Button>
+                                </div>
+                              </CardContent>
+                            </Card>
+                            <Card>
+                              <CardContent className="p-4 space-y-3">
+                                <div className="flex items-center gap-2">
+                                  <Plus className="size-4 text-primary" />
+                                  <span className="text-base font-medium">Forge a campaign</span>
+                                </div>
+                                <Input
+                                  aria-label="Campaign name"
+                                  maxLength={100}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") void handleCreateGame()
+                                  }}
+                                  placeholder="Name your campaign..."
+                                  value={newGameName}
+                                  onChange={(e) => setNewGameName(e.target.value)}
+                                  disabled={busy}
+                                />
+                                <Button
+                                  className="w-full"
+                                  onClick={handleCreateGame}
+                                  disabled={busy || !newGameName.trim()}
+                                >
+                                  {isCreating ? "Forging..." : "Create & invite friends"}
+                                </Button>
+                              </CardContent>
+                            </Card>
+                          </div>
+                        ) : null}
+                        <IosInstallPrompt />
+                      </>
+                    )}
+                    <ScenarioGallery
+                      selectedId={selectedScenarioId}
+                      onSelect={selectPreviewScenario}
+                      onPlay={(id) => void startSolo(id)}
+                      disabled={busy}
+                      onClearSelection={() => setSelectedScenarioId(null)}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="min-h-11 w-full text-muted-foreground text-base"
+                      onClick={replayLobbyCoach}
+                    >
+                      <BookOpen className="size-3.5 mr-1.5" />
+                      How this works
+                    </Button>
+                    <LobbyPricingTeaser />
+                    {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
+                    <details className={styles.extras}>
+                      <summary>Browse the atlas</summary>
+                      <HomeExpanse
+                        playHref={(scenarioId) =>
+                          signedIn ? `/?scenario=${scenarioId}` : signupRedirect(`/?scenario=${scenarioId}`)
+                        }
+                      />
+                    </details>
+                  </>
+                )}
+              </div>
+            </DisclosureSheet>
+          </div>
+          {!active && !signedIn && (
+            <p className={styles.fine}>
+              {FREE_DAILY_AI_TURNS} free turns daily. A free account keeps your tale.
+            </p>
+          )}
+          {!taleSheetOpen && failureNotice}
+          {!active && signedIn && !taleSheetOpen && (
+            <div className="mt-4 max-w-md text-left">
+              <ContentWarning />
+            </div>
           )}
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full min-w-0 max-w-5xl overflow-x-hidden px-4 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))]">
+      <main className="relative mx-auto w-full min-w-0 max-w-5xl px-4 pb-[max(6.5rem,calc(5.5rem+env(safe-area-inset-bottom)))]">
         {libraryFailed && (
           <div role="alert" className="mx-auto max-w-xl rounded-xl border border-primary/40 p-4">
             We couldn’t load your saved adventures.
@@ -377,249 +595,6 @@ export function GameLobby({
             </button>
           </div>
         )}
-        <div className="mx-auto w-full max-w-xl space-y-3">
-          {hasContinue && recap?.continueAdventure && active.characterName ? (
-            <ContinueAdventureCard view={recap.continueAdventure} signedIn={signedIn} />
-          ) : null}
-          {hasContinue && recap ? <StreakRecapCard recap={recap} /> : null}
-          {hasAdventures ? (
-            <CampaignLibrary initialCards={campaigns} onCardsChange={setCampaigns} />
-          ) : null}
-        </div>
-        <section
-          aria-labelledby="start-adventure-heading"
-          className="mx-auto w-full max-w-xl min-w-0 space-y-4 py-6"
-        >
-          <h2 id="start-adventure-heading" className="font-display text-3xl text-foreground">
-            Start a tale
-          </h2>
-          <p className="text-base text-muted-foreground">
-            Pick a world first. You’ll name your hero on the next screen.
-          </p>
-          <DisclosureSheet
-            trigger="Choose a tale"
-            title="Choose a tale"
-            open={taleSheetOpen}
-            onOpenChange={(open) => {
-              setTaleSheetOpen(open)
-              if (!open && searchParams.has("scenario")) {
-                const url = new URL(window.location.href)
-                url.searchParams.delete("scenario")
-                window.history.replaceState(null, "", url)
-              }
-            }}
-          >
-            <div className="mx-auto max-w-3xl space-y-5 px-3 pt-2">
-              <ContentWarning />
-              {failure && (
-                <div
-                  role="alert"
-                  tabIndex={-1}
-                  ref={errorBox}
-                  className="rounded-xl border border-destructive p-3"
-                >
-                  <p>{failure}</p>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    className="min-h-11 underline"
-                  >
-                    Reload lobby
-                  </button>
-                </div>
-              )}
-              {(!selected || selected.id === "sunken-court") && (
-                <section className="space-y-3 rounded-2xl border border-amber-200/40 bg-gradient-to-br from-indigo-950 via-slate-950 to-teal-950 p-5 text-stone-100">
-                  <p className="text-xs uppercase tracking-[0.18em] text-amber-200">
-                    Sunken Court · Solo prologue
-                  </p>
-                  <h3 className="font-display text-3xl">Tideglass</h3>
-                  <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
-                  <p className="text-sm text-stone-300">
-                    Name your hero. Help Ysra get twelve passengers across or keep the ferry at the quay
-                    so Orren can prove a forgery. Four decisions take you to dawn.
-                  </p>
-                  <p className="text-sm text-teal-100">
-                    Autosaves after each choice · Optional romance · No AI turns until court
-                  </p>
-                  {signedIn ? (
-                    <PrimaryAction disabled={busy} onClick={() => void startTideglass()}>
-                      {isCreating ? "Opening your tale…" : "Begin Tideglass"}
-                    </PrimaryAction>
-                  ) : (
-                    <PrimaryAction href={signupRedirect("/?scenario=sunken-court")}>
-                      Sign up for Tideglass
-                    </PrimaryAction>
-                  )}
-                </section>
-              )}
-              <div className="space-y-3 rounded-2xl border border-primary/35 bg-card p-4">
-                <p className="eyebrow">
-                  {selected ? "Selected realm · Direct start" : "Solo adventure"}
-                </p>
-                <h3 className="font-display text-2xl text-primary">
-                  {selected?.title ?? "Rivervale"}
-                </h3>
-                <p className="text-base">
-                  {selected?.tagline ??
-                    "Start at the tavern and let your first choice set the course."}
-                </p>
-                {signedIn ? (
-                  <>
-                    <DifficultyPicker
-                      variant="pills"
-                      value={difficulty}
-                      onChange={(mode) => {
-                        setDifficulty(mode)
-                        gameSettings.setDifficulty(mode)
-                      }}
-                    />
-                    <PrimaryAction disabled={busy} onClick={() => void startSolo(selected?.id)}>
-                      {isCreating ? "Opening your tale…" : "Choose your hero"}
-                    </PrimaryAction>
-                  </>
-                ) : (
-                  <PrimaryAction href={signupHref}>Sign up to play</PrimaryAction>
-                )}
-              </div>
-              {signedIn && (
-                <>
-                  <DailyChronicleCard
-                    view={chronicle}
-                    disabled={busy}
-                    onPlay={(view) => {
-                      void startChronicle(view)
-                    }}
-                  />
-                  <div className="grid grid-cols-1 gap-2">
-                    <button
-                      type="button"
-                      className="min-h-11 rounded-md border border-border px-3 text-base"
-                      aria-expanded={showCustomWorld}
-                      onClick={() => setShowCustomWorld((open) => !open)}
-                    >
-                      {showCustomWorld ? "Hide custom world" : "Custom world"}
-                    </button>
-                    <button
-                      type="button"
-                      className="min-h-11 rounded-md border border-border px-3 text-base"
-                      aria-expanded={showMultiplayer}
-                      onClick={() => setShowMultiplayer((open) => !open)}
-                    >
-                      <Users className="mr-2 inline size-4" />
-                      {showMultiplayer ? "Hide party play" : "Play with friends"}
-                    </button>
-                  </div>
-                  {showCustomWorld ? (
-                    <CustomWorldBuilder
-                      disabled={busy}
-                      onBegin={(seed) => {
-                        void startCustomWorld(seed)
-                      }}
-                    />
-                  ) : null}
-                  {showMultiplayer ? (
-                    <div className="space-y-3">
-                      <Card>
-                        <CardContent className="p-4 space-y-3">
-                          <div className="flex items-center gap-2">
-                            <LogIn className="size-4 text-primary" />
-                            <span className="text-base font-medium">Join a party</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <Input
-                              aria-label="Invite code"
-                              disabled={busy}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") void handleJoinWithCode()
-                              }}
-                              placeholder="Paste invite code..."
-                              value={inviteCode}
-                              onChange={(e) => setInviteCode(e.target.value)}
-                              className="flex-1"
-                              autoComplete="off"
-                            />
-                            <Button
-                              onClick={handleJoinWithCode}
-                              disabled={busy || !inviteCode.trim()}
-                              variant="outline"
-                            >
-                              {joiningSessionId === "invite" ? "..." : "Join"}
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                      <Card>
-                        <CardContent className="p-4 space-y-3">
-                          <div className="flex items-center gap-2">
-                            <Plus className="size-4 text-primary" />
-                            <span className="text-base font-medium">Forge a campaign</span>
-                          </div>
-                          <Input
-                            aria-label="Campaign name"
-                            maxLength={100}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") void handleCreateGame()
-                            }}
-                            placeholder="Name your campaign..."
-                            value={newGameName}
-                            onChange={(e) => setNewGameName(e.target.value)}
-                            disabled={busy}
-                          />
-                          <Button
-                            className="w-full"
-                            onClick={handleCreateGame}
-                            disabled={busy || !newGameName.trim()}
-                          >
-                            {isCreating ? "Forging..." : "Create & invite friends"}
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  ) : null}
-                  <IosInstallPrompt />
-                </>
-              )}
-              <ScenarioGallery
-                selectedId={selectedScenarioId}
-                onSelect={setSelectedScenarioId}
-                onPlay={(id) => void startSolo(id)}
-                disabled={busy}
-                onClearSelection={() => setSelectedScenarioId(null)}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                className="min-h-11 w-full text-muted-foreground text-base"
-                onClick={replayLobbyCoach}
-              >
-                <BookOpen className="size-3.5 mr-1.5" />
-                How this works
-              </Button>
-              <LobbyPricingTeaser />
-              {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
-            </div>
-          </DisclosureSheet>
-        </section>
-
-        <section
-          id="sample-turn"
-          aria-label="Sample turn"
-          className="mx-auto w-full max-w-xl scroll-mt-4"
-        >
-          <SampleTurnPreview onSelectScenario={selectPreviewScenario} />
-        </section>
-        <HomeExpanse
-          playHref={(scenarioId) =>
-            signedIn ? `/?scenario=${scenarioId}` : signupRedirect(`/?scenario=${scenarioId}`)
-          }
-        />
-        <div className="mx-auto w-full max-w-xl space-y-4 py-12">
-          <div className="flex flex-wrap gap-4">
-            <QuietLink href="/worlds">Worlds</QuietLink>
-            <QuietLink href="/pricing">Pricing</QuietLink>
-          </div>
-        </div>
         <SiteFooter />
       </main>
 

@@ -1,5 +1,30 @@
 import { test, expect } from "./local"
 
+test("a phone keeps the Tideglass destination through the age gate and login switch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.goto("/")
+  const play = page.getByRole("link", { name: "Play Tideglass", exact: true })
+  await expect(play).toBeVisible()
+  expect((await play.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await play.press("Enter")
+  const dob = page.getByLabel("Date of birth", { exact: true })
+  await expect(dob).toBeVisible()
+  await expect(page.locator("#password")).toHaveCount(0)
+  const next = "?next=%2F%3Fscenario%3Dsunken-court"
+  const login = page.getByRole("link", { name: "Log in", exact: true })
+  await expect(login).toHaveAttribute("href", "/login" + next)
+  await login.press("Enter")
+  await expect(page.getByLabel("Email or username", { exact: true })).toBeVisible()
+  const signup = page.getByRole("link", { name: "Create an account", exact: true })
+  await expect(signup).toHaveAttribute("href", "/signup" + next)
+  await signup.press("Enter")
+  await expect(dob).toBeVisible()
+  await expect(dob).toHaveValue("")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
 test("phone preset review preserves name and lets a player return to customization", async ({
   page,
 }) => {

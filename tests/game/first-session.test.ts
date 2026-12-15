@@ -93,8 +93,7 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
-  await click("Explore Tideglass")
-  await click("Begin Tideglass")
+  await click("Play Tideglass")
   expect(f.create).toHaveBeenCalledWith(
     "Tideglass · The Sunken Court",
     true,
@@ -111,6 +110,8 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
       React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] }),
     ),
   )
+  expect(button("Begin at Lantern Quay").disabled).toBe(true)
+  await click("Customize your hero")
   expect(button("Suggested for this tale").getAttribute("aria-pressed")).toBe("true")
   // The setup panorama is decorative. Map controls belong to the playable scene.
   expect(document.body.textContent).toContain("Lantern Quay · Dusk")
@@ -155,6 +156,30 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expect(preview()).toBeUndefined()
   expect(button("Cast off with Ysra").textContent).toContain("adds 4 to the lens roll")
   expect(button("Trust Orren").textContent).toContain("adds 6 to the lens roll")
+  expect(f.turn).not.toHaveBeenCalled()
+})
+
+it("only needs a name to save the suggested hero and reach the two opening choices", async () => {
+  const seat = { ...hero, character_name: null }
+  f.hero.mockResolvedValueOnce(hero)
+  await act(async () =>
+    root.render(React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] })),
+  )
+  const field = document.querySelector<HTMLInputElement>("#tide-hero-name")!
+  expect(button("Begin at Lantern Quay").disabled).toBe(true)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Mira Vale")
+    field.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("Customize your hero")
+  await click("Back")
+  expect(document.querySelector<HTMLInputElement>("#tide-hero-name")?.value).toBe("Mira Vale")
+  await click("Begin at Lantern Quay")
+  expect(f.hero).toHaveBeenCalledTimes(1)
+  expect(f.hero).toHaveBeenCalledWith(
+    expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),
+  )
+  expect(document.querySelectorAll('[aria-label="Choose your next move"] button')).toHaveLength(2)
   expect(f.turn).not.toHaveBeenCalled()
 })
 
@@ -280,7 +305,7 @@ it("resumes the active saved hero without depending on a recap", async () => {
     ),
   )
   expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe(
-    "Resume adventure",
+    "Continue",
   )
   expect(document.querySelector("header")?.textContent).toContain("0 of 4 decisions")
   expect(document.querySelector("header")?.textContent).toContain(
@@ -293,10 +318,9 @@ it("keeps creation failures recoverable without exposing internal messages", asy
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
-  await click("Begin a tale")
-  await click("Begin Tideglass")
+  await click("Play Tideglass")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Check My Adventures")
   expect(document.body.textContent).not.toContain("Synthetic backend error")
-  expect(button("Begin Tideglass").disabled).toBe(false)
+  expect(button("Play Tideglass").disabled).toBe(false)
   expect(f.push).not.toHaveBeenCalled()
 })

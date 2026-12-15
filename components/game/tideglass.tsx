@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
   ArrowDown,
   Bell,
+  Check,
   HeartHandshake,
   ArrowRight,
   BookOpen,
@@ -24,6 +25,11 @@ import { WitnessWindow } from "./witness-window"
 import { TideMap } from "./tide-map"
 import { QuayInterlude } from "./quay-interlude"
 import styles from "./tideglass.module.css"
+
+function watchAtlasWidth(update: () => void) {
+  window.addEventListener("resize", update)
+  return () => window.removeEventListener("resize", update)
+}
 
 export function CourtNote({
   note,
@@ -236,13 +242,24 @@ export function Tideglass({
   const warning = useRef<HTMLDivElement>(null)
   const [stale, setStale] = useState(false)
   const [journal, setJournal] = useState(false)
-  const [folded, setFolded] = useState(false)
+  const mobile = useSyncExternalStore(watchAtlasWidth, () => window.innerWidth < 768, () => false)
+  const [mapFolded, setMapFolded] = useState<boolean | null>(null)
+  const [foldedClue, setFoldedClue] = useState<number | null>(null)
   const decisions = useRef<HTMLDivElement>(null)
   const [order, setOrder] = useState("")
   const lock = useRef(false)
   const title = useRef<HTMLHeadingElement>(null)
   const journalTitle = useRef<HTMLHeadingElement>(null)
   const view = tideView(save)
+  // A clue needed to solve a puzzle should not inherit a folded travel map.
+  const showingClue = Boolean(
+    (view.witnessWatch && !view.witnessWatch.decision) ||
+      (view.quayHint && !view.evidence) ||
+      view.step === 9 ||
+      view.step === 10,
+  )
+  const folded = showingClue ? foldedClue === view.step : (mapFolded ?? mobile)
+  const readingOnly = folded && !mobile
   const focusChoices = () => {
     const panel = decisions.current
     panel?.querySelector<HTMLButtonElement>("button:enabled")?.focus({ preventScroll: true })
@@ -330,7 +347,10 @@ export function Tideglass({
     <main className={styles.world}>
       <div className={styles.shell}>
         <header className={styles.bar}>
-          <span className="truncate font-display text-xl">{view.chapter}</span>
+          <span className={styles.bookTitle}>
+            <span className={styles.seal} aria-hidden />
+            <span>{view.chapter}</span>
+          </span>
           <button
             type="button"
             disabled={pending}
@@ -388,12 +408,16 @@ export function Tideglass({
                 type="button"
                 aria-expanded={!folded}
                 aria-controls="tide-atlas"
-                onClick={() => setFolded(!folded)}
+                onClick={() => {
+                  if (showingClue) setFoldedClue(folded ? null : view.step)
+                  else setMapFolded(!folded)
+                }}
               >
                 <MapIcon size={17} aria-hidden />
                 {folded ? "Show map" : "Fold map"}
               </button>
-              <span role="status">
+              <span role="status" className={styles.saveStatus}>
+                {!pending && !unconfirmed && view.step > 0 && <Check aria-hidden size={15} />}
                 {unconfirmed
                   ? "Check save"
                   : pending
@@ -410,25 +434,43 @@ export function Tideglass({
                 {view.step === 9 ? "Seals" : "Choices"} <ArrowDown size={16} aria-hidden />
               </button>
             </nav>
-            <div className={folded ? styles.readingPage : styles.spread}>
-              <aside className="min-w-0" id="tide-atlas" hidden={folded}>
-                {view.witnessWatch && !view.witnessWatch.decision ? (
-                  <WitnessWindow captain={save.moves[0] === "ferry"} />
-                ) : view.step === 9 || view.step === 10 ? (
-                  <ArchiveMap hall={view.step === 10} />
-                ) : (
-                  <TideMap
-                    key={view.step}
-                    step={view.step}
-                    firstChoice={save.moves[0]}
-                    outcome={save.moves[7]}
-                    quayHint={view.quayHint}
-                  />
+            <div className={readingOnly ? styles.readingPage : styles.spread}>
+              <aside
+                className={styles.atlas}
+                hidden={readingOnly}
+                data-opening={view.step === 0}
+              >
+                {view.step === 0 && (
+                  <div className={styles.frontispiece}>
+                    <span>{view.watch}</span>
+                    <strong>{hero}</strong>
+                  </div>
                 )}
-                <div className={styles.caption}>
-                  <span className="truncate">
-                    {hero} · {view.watch}
-                  </span>
+                <div
+                  id="tide-atlas"
+                  hidden={folded}
+                  className={!showingClue && mapFolded === null ? styles.defaultMap : undefined}
+                >
+                  {view.witnessWatch && !view.witnessWatch.decision ? (
+                    <WitnessWindow captain={save.moves[0] === "ferry"} />
+                  ) : view.step === 9 || view.step === 10 ? (
+                    <ArchiveMap hall={view.step === 10} />
+                  ) : (
+                    <TideMap
+                      key={view.step}
+                      step={view.step}
+                      firstChoice={save.moves[0]}
+                      outcome={save.moves[7]}
+                      quayHint={view.quayHint}
+                    />
+                  )}
+                  {view.step > 0 && (
+                    <div className={styles.caption}>
+                      <span className="truncate">
+                        {hero} · {view.watch}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {view.evidence ? (
                   <div className={styles.relic} key="evidence">
@@ -520,12 +562,12 @@ export function Tideglass({
                         </button>
                       )}
                       {view.journal[view.step - 1]}
-                      {view.step === 1 && folded && <p>{view.item?.name} · {view.itemNote}</p>}
+                      {view.step === 1 && readingOnly && <p>{view.item?.name} · {view.itemNote}</p>}
                     </div>
                   </div>
                 )}
-                <p>{view.scene}</p>
-                <p>{view.dialogue}</p>
+                <p className={styles.scene}>{view.scene}</p>
+                <p className={styles.dialogue}>{view.dialogue}</p>
                 {view.step === 3 && <QuayInterlude save={save} />}
                 {view.step === 3 && !view.canRestore && (
                   <p className={styles.result}>
@@ -568,13 +610,16 @@ export function Tideglass({
                       {view.step === 0 && (
                         <h2 className={styles.dilemma}>Who gets the register?</h2>
                       )}
-                      {view.choices.map((option) => (
+                      {view.choices.map((option, index) => (
                         <button
                           key={option.id}
                           type="button"
                           disabled={pending || (!!unconfirmed && unconfirmed !== option.id)}
                           onClick={() => void choose(option.id)}
                         >
+                          <span className={styles.numeral} aria-hidden>
+                            {["I", "II", "III", "IV", "V"][index] ?? index + 1}
+                          </span>
                           <span>
                             <strong>
                               {unconfirmed === option.id ? "Retry · " : ""}

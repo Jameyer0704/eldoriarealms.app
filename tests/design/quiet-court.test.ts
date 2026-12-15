@@ -5,7 +5,7 @@ function read(rel: string): string {
   return fs.readFileSync(rel, "utf8")
 }
 
-describe("Quiet Court design system", () => {
+describe("Tidebound design system", () => {
   it("loads Fraunces and Outfit and drops the old display pair", () => {
     const layout = read("app/layout.tsx")
     expect(layout).toMatch(/Fraunces/)
@@ -13,20 +13,18 @@ describe("Quiet Court design system", () => {
     expect(layout).toMatch(/--font-fraunces/)
     expect(layout).toMatch(/--font-outfit/)
     expect(layout).not.toMatch(/Cinzel|Crimson_Text|Crimson Text/)
-    expect(layout).toMatch(/themeColor: "#1a1216"/)
+    expect(layout).toMatch(/themeColor: "#081929"/)
     expect(layout).not.toMatch(/maximumScale|userScalable/)
   })
 
-  it("sets the rose ink tokens in both :root and .dark", () => {
+  it("shares the tidebound palette across the root, dark surfaces and dialogs", () => {
     const css = read("app/globals.css")
-    const root = css.slice(css.indexOf(":root {"), css.indexOf(".dark {"))
-    const dark = css.slice(css.indexOf(".dark {"), css.indexOf("@theme inline"))
-    for (const block of [root, dark]) {
-      expect(block).toMatch(/--background:\s*oklch\(0\.16 0\.02 15\)/)
-      expect(block).toMatch(/--primary:\s*oklch\(0\.72 0\.09 15\)/)
-      expect(block).toMatch(/--foreground:\s*oklch\(0\.96 0\.012 80\)/)
-      expect(block).toMatch(/--radius:\s*1rem/)
-    }
+    const palette = css.slice(css.indexOf(":root,"), css.indexOf("@theme inline"))
+    expect(palette).toMatch(/:root,\s*\.dark\s*\{/)
+    expect(palette).toContain("--background: #081929")
+    expect(palette).toContain("--primary: #f4bd6e")
+    expect(palette).toContain("--foreground: #fff0cf")
+    expect(palette).toContain("--radius: 0.75rem")
     expect(css).toMatch(/--font-sans:\s*var\(--font-outfit\)/)
     expect(css).toMatch(/--font-display:\s*var\(--font-fraunces\)/)
     expect(css).toMatch(/--ease-court:\s*cubic-bezier\(0\.22, 1, 0\.36, 1\)/)

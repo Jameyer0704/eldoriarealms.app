@@ -12,7 +12,8 @@ import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/ch
 import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
 import { ChapterTimeline } from "@/components/hud/chapter-timeline"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
+import { CheckCircle2, Circle } from "lucide-react"
+import styles from "./reader-ledger.module.css"
 import { Button } from "@/components/ui/button"
 import { toggleStoryBookmark } from "@/app/actions/bookmark-actions"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
@@ -136,11 +137,14 @@ export function JournalPanel({
   }
 
   return (
-    <div ref={rootRef} className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80">
+    <div ref={rootRef} className={`${styles.ledger} ${styles.journal} min-w-0 max-w-full overflow-x-hidden`}>
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border space-y-2">
-        <p className="text-sm font-medium">Journal</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className={styles.heading}>
+          <h3>Journal</h3>
+          {saved.length > 0 && <span className={styles.gold}>{saved.length} saved</span>}
+        </div>
+        <div className={`${styles.toolbar} grid grid-cols-2 gap-2`}>
           <button
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
@@ -191,8 +195,8 @@ export function JournalPanel({
           />
         ) : null}
       </div>
-      <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
-        <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
+      <Tabs defaultValue="quests" className={`${styles.tabs} min-w-0 max-w-full overflow-x-hidden`}>
+        <TabsList aria-label="Journal sections" className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
           <TabsTrigger value="quests" className="min-h-11 min-w-0 px-1 text-xs">
             Quests
           </TabsTrigger>
@@ -209,24 +213,20 @@ export function JournalPanel({
         <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2">
           {journal.voyage && <VoyageLog voyage={journal.voyage} />}
           {journal.quests.length === 0 && !journal.voyage ? (
-            <p className="text-xs text-muted-foreground">Quests appear as the story unfolds.</p>
+            <p className={styles.empty}>No quests yet. Explore a place or talk to someone to find a lead.</p>
           ) : (
             journal.quests.map((q) => (
-              <div key={q.id} className="rounded-lg border border-primary/25 px-2.5 py-2">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <p className="text-sm font-medium break-words flex-1 min-w-0">{q.title}</p>
-                  <Badge variant="outline" className="text-[9px] h-4 shrink-0">
-                    {q.status === "active" ? "Active" : "Complete"}
-                  </Badge>
-                  <Badge variant="outline" className="text-[9px] h-4 shrink-0">
-                    {q.kind === "main" ? "Main" : "Side"}
-                  </Badge>
+              <article key={q.id} className={styles.entry} data-active={q.status === "active"}>
+                <div className={styles.kicker}>
+                  {q.status === "active" ? "Active" : "Complete"} · {q.kind === "main" ? "Main" : "Side"}
                 </div>
-                <p className="text-xs text-muted-foreground break-words flex gap-1.5">
-                  <span>{q.objectiveDone ? "✓" : "○"}</span>
-                  <span className={q.objectiveDone ? "line-through" : ""}>{q.objective}</span>
+                <h4>{q.title}</h4>
+                <p className={styles.objective} data-done={q.objectiveDone}>
+                  {q.objectiveDone ? <CheckCircle2 aria-hidden size={16} /> : <Circle aria-hidden size={16} />}
+                  <span className="sr-only">{q.objectiveDone ? "Done" : "Objective"}</span>
+                  <span>{q.objective}</span>
                 </p>
-              </div>
+              </article>
             ))
           )}
         </TabsContent>

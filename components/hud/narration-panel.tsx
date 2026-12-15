@@ -566,39 +566,6 @@ function EventMessage({
             {formatNarration(displayMessage)}
           </div>
 
-          <div className="mt-3 flex min-w-0 flex-wrap gap-2">
-            <ReadAloudButton text={displayMessage} turnId={event.id} />
-            {allowStoryShare ? (
-              <StoryMomentShare
-                input={{
-                  excerpt: displayMessage,
-                  campaignTitle,
-                  heroName: currentPlayer?.character_name ?? "",
-                  worldName,
-                  reactionLabel: (() => {
-                    const key = turnReactions?.[event.id] as TurnReactionKey | undefined
-                    return key ? TURN_REACTION_LABELS[key] : undefined
-                  })(),
-                  turnNumber: narrationTurnNumber > 0 ? narrationTurnNumber : undefined,
-                  isMatureSession: false,
-                }}
-              />
-            ) : null}
-          </div>
-
-          {canReact &&
-          sessionId &&
-          onTurnReactionsChange &&
-          /^[0-9a-f-]{36}$/i.test(event.id) ? (
-            <TurnReactionBar
-              sessionId={sessionId}
-              eventId={event.id}
-              active={(turnReactions?.[event.id] as TurnReactionKey | undefined) ?? null}
-              reactions={turnReactions}
-              onChange={onTurnReactionsChange}
-            />
-          ) : null}
-
           {event.dice_data && (
             <div className="mt-3">
               <DiceRollDisplay roll={event.dice_data} />
@@ -614,23 +581,61 @@ function EventMessage({
             </>
           )}
 
-          {isLatest && isNarration && sessionId && keepsakeQuote(event.message) && (
-            <div className="flex flex-wrap gap-2 mt-4">
-              <ShareKeepsakeButton
-                quote={keepsakeQuote(event.message)}
-                chapterTitle={sceneLocation || "Eldoria"}
-                characterName={currentPlayer?.character_name ?? null}
-                title={currentPlayer?.character_name || "A moment in Eldoria"}
-              />
-              <CaptureKeepsakeButton
-                sessionId={sessionId}
-                title={(currentPlayer?.character_name || "A moment in Eldoria").slice(0, 120)}
-                caption={keepsakeQuote(event.message)}
-                sceneKey={sceneArtKeyFromLocation(sceneLocation)}
-                imageUrl={`/api/art/${encodeURIComponent(sceneArtKeyFromLocation(sceneLocation))}`}
-              />
+          <details className="mt-2 border-t border-primary/20">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+              Reading options{allowStoryShare ? " & sharing" : ""}
+            </summary>
+            <div className="mt-3 flex min-w-0 flex-wrap gap-2">
+              <ReadAloudButton text={displayMessage} turnId={event.id} />
+              {allowStoryShare ? (
+                <StoryMomentShare
+                  input={{
+                    excerpt: displayMessage,
+                    campaignTitle,
+                    heroName: currentPlayer?.character_name ?? "",
+                    worldName,
+                    reactionLabel: (() => {
+                      const key = turnReactions?.[event.id] as TurnReactionKey | undefined
+                      return key ? TURN_REACTION_LABELS[key] : undefined
+                    })(),
+                    turnNumber: narrationTurnNumber > 0 ? narrationTurnNumber : undefined,
+                    isMatureSession: false,
+                  }}
+                />
+              ) : null}
             </div>
-          )}
+
+            {canReact &&
+            sessionId &&
+            onTurnReactionsChange &&
+            /^[0-9a-f-]{36}$/i.test(event.id) ? (
+              <TurnReactionBar
+                sessionId={sessionId}
+                eventId={event.id}
+                active={(turnReactions?.[event.id] as TurnReactionKey | undefined) ?? null}
+                reactions={turnReactions}
+                onChange={onTurnReactionsChange}
+              />
+            ) : null}
+
+            {isLatest && isNarration && sessionId && keepsakeQuote(event.message) && (
+              <div className="flex flex-wrap gap-2 mt-4">
+                <ShareKeepsakeButton
+                  quote={keepsakeQuote(event.message)}
+                  chapterTitle={sceneLocation || "Eldoria"}
+                  characterName={currentPlayer?.character_name ?? null}
+                  title={currentPlayer?.character_name || "A moment in Eldoria"}
+                />
+                <CaptureKeepsakeButton
+                  sessionId={sessionId}
+                  title={(currentPlayer?.character_name || "A moment in Eldoria").slice(0, 120)}
+                  caption={keepsakeQuote(event.message)}
+                  sceneKey={sceneArtKeyFromLocation(sceneLocation)}
+                  imageUrl={`/api/art/${encodeURIComponent(sceneArtKeyFromLocation(sceneLocation))}`}
+                />
+              </div>
+            )}
+          </details>
         </div>
       )}
     </div>

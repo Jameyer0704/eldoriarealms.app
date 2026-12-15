@@ -1,46 +1,62 @@
 "use client"
 
+import { CheckCircle2, Circle } from "lucide-react"
 import { lookupQuest } from "@/lib/content/quests"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { cn } from "@/lib/utils"
+import styles from "@/components/hud/reader-ledger.module.css"
 
 export function QuestSheet({ memory }: { memory: StoryMemory | null }) {
-  if (!memory?.activeQuestId) {
-    return (
-      <p className="text-sm text-muted-foreground break-words">No active library quest pinned.</p>
-    )
-  }
-
-  const quest = lookupQuest(memory.activeQuestId)
+  const quest = memory?.activeQuestId ? lookupQuest(memory.activeQuestId) : undefined
   if (!quest) {
     return (
-      <p className="text-sm text-muted-foreground break-words">Quest not in catalog.</p>
+      <section className={styles.ledger}>
+        <div className={styles.heading}>
+          <h3>Pinned quest</h3>
+        </div>
+        <p className={styles.intro}>
+          {memory?.activeQuestId ? "This quest is unavailable." : "No quest pinned."} Open Story to
+          see your journal.
+        </p>
+      </section>
     )
   }
 
-  const done = new Set(memory.doneObjectiveIds ?? [])
+  const done = new Set(memory?.doneObjectiveIds ?? [])
+  const count = quest.objectives.filter((objective) => done.has(objective.id)).length
+  const next = quest.objectives.find((objective) => !done.has(objective.id))
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-sm font-medium text-foreground break-words">{quest.name}</h3>
-      <p className="text-sm text-muted-foreground break-words">{quest.sensory}</p>
-      <ul className="space-y-1">
+    <section className={styles.ledger}>
+      <div className={styles.heading}>
+        <span className={styles.kicker}>Pinned quest</span>
+        <span className={styles.gold} role="status">
+          {count} of {quest.objectives.length} done
+        </span>
+        <h3 className="w-full">{quest.name}</h3>
+      </div>
+      <p className={styles.intro}>{quest.sensory}</p>
+      <ol className="mt-2">
         {quest.objectives.map((objective) => {
           const isDone = done.has(objective.id)
+          const current = next?.id === objective.id
           return (
             <li
               key={objective.id}
-              className={cn(
-                "min-h-11 flex items-center px-3 rounded-md border border-border text-sm break-words",
-                isDone && "quest-done text-muted-foreground",
-              )}
+              aria-current={current ? "step" : undefined}
+              data-done={isDone}
+              className={cn(styles.objective, "min-h-11", isDone && "quest-done")}
             >
-              {isDone ? "✓ " : "○ "}
-              {objective.text}
+              {isDone ? <CheckCircle2 size={16} aria-hidden /> : <Circle size={16} aria-hidden />}
+              <div>
+                {isDone && <span className="sr-only">Done </span>}
+                {current && <div className={styles.kicker}>Next</div>}
+                {objective.text}
+              </div>
             </li>
           )
         })}
-      </ul>
-    </div>
+      </ol>
+    </section>
   )
 }

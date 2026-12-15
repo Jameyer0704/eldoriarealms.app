@@ -73,6 +73,7 @@ import {
 } from "@/lib/content/hero"
 import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { cn } from "@/lib/utils"
+import styles from "./tide-hero.module.css"
 
 function LookAccordion({
   title,
@@ -190,19 +191,21 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const openingLook = seeded ? randomAppearance(() => 0.42) : presetAppearance(firstId)
   const openingLegacy = presetLegacyLook(firstId)
   const [step, setStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
+  const [quickStart, setQuickStart] = useState(tideglassOpening && initialStep === 1)
   const heading = useRef<HTMLHeadingElement>(null)
   const [editingReview, setEditingReview] = useState(false)
   const [quickReview, setQuickReview] = useState(false)
   const [allHeroes, setAllHeroes] = useState(false)
-  const previousStep = useRef(step)
+  const page = quickStart ? 0 : step
+  const previousStep = useRef(page)
   // Focus before paint. A delayed frame can steal the player's next keystroke
   // after Back or Edit brings a text field into view.
   useLayoutEffect(() => {
-    if (previousStep.current === step) return
-    previousStep.current = step
+    if (previousStep.current === page) return
+    previousStep.current = page
     heading.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [step])
+  }, [page])
   const [archetypeId, setArchetypeId] = useState(firstId)
   const [selection, setSelection] = useState<HeroSelection>(opening)
   const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
@@ -330,6 +333,51 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
       ? appearance.features.map((f) => FEATURE_LABELS[f]).join(", ")
       : "None chosen"
 
+  if (quickStart) {
+    return (
+      <main className={styles.sheet}>
+        <div className={styles.edition}>
+          <div className={styles.scene} aria-hidden="true">
+            <span>Lantern Quay · Dusk</span>
+          </div>
+          <form
+            className={styles.entry}
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!submitting && !nameBlocked) begin()
+            }}
+          >
+            <p className={styles.kicker}>Tideglass</p>
+            <h1 ref={heading} tabIndex={-1}>Name your hero</h1>
+            <p>The last ferry is leaving. What name should the captain write in the register?</p>
+            <div className={styles.hero}>
+              <div className={styles.sigil}><ArchetypeSigil archetypeId={archetype.id} /></div>
+              <div>
+                <h2>{archetype.title} <small>· {pronouns}</small></h2>
+                <p>{archetype.tagline}</p>
+              </div>
+            </div>
+            <label htmlFor="tide-hero-name">Hero name</label>
+            <Input id="tide-hero-name" maxLength={60} autoComplete="nickname"
+              enterKeyHint="go" value={name} placeholder="Enter a name"
+              disabled={submitting} aria-invalid={Boolean(name.trim() && nameBlocked)}
+              onChange={(event) => { setName(event.target.value); setNameError(null) }}
+            />
+            {name.trim() && nameBlocked && <p role="alert">Choose a different hero name.</p>}
+            {nameError && <p role="alert">{nameError}</p>}
+            {saveFailed && <p role="alert">We couldn’t confirm your save. Retry to check for your hero before creating one.</p>}
+            <PrimaryAction type="submit" disabled={submitting || nameBlocked}>
+              {submitting ? "Saving hero…" : saveFailed ? "Retry save" : "Begin at Lantern Quay"}
+            </PrimaryAction>
+            <button type="button" disabled={submitting} onClick={() => setQuickStart(false)}>
+              Customize your hero
+            </button>
+          </form>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <div className="min-h-[100dvh] overflow-x-hidden bg-background">
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -368,7 +416,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                       archetypeId === row.id ? "border-primary bg-primary/10" : "border-border",
                     )}
                   >
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#d48a96]/45 bg-[oklch(0.3_0.045_345)]">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-primary/45 bg-background">
                       <ArchetypeSigil archetypeId={row.id} compact className="absolute inset-0" />
                       <CachedArtImage
                         assetKey={`archetype.${row.id}`}
@@ -953,7 +1001,11 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           </div>
         )}
         <div className="shrink-0 flex gap-3 items-center pt-2 border-t border-border/60">
-          {step > 1 && !editingReview ? (
+          {step === 1 && tideglassOpening ? (
+            <button type="button" className="min-h-11 px-2 text-muted-foreground" onClick={() => setQuickStart(true)}>
+              Back
+            </button>
+          ) : step > 1 && !editingReview ? (
             <button
               type="button"
               className="min-h-11 text-base text-muted-foreground px-2"

@@ -79,7 +79,9 @@ it("keeps only event and move identifiers, isolated by adventure and discarded a
     getItem: (k: string) => records.get(k),
     removeItem: (k: string) => records.delete(k),
   })
-  markTurn("one", [opening, action])
+  const oldPhoneHistory = [opening, action]
+  Object.defineProperty(oldPhoneHistory, "findLast", { value: undefined })
+  markTurn("one", oldPhoneHistory)
   expect(readTurn("one")?.after).toBe("opening")
   expect(readTurn("two")).toBeNull()
   expect([...records.values()].join("")).not.toContain(draft)

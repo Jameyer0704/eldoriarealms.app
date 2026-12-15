@@ -85,7 +85,7 @@ function AdventureCard({
   const isRenaming = renamingId === card.sessionId
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-xl border border-primary/15 bg-[oklch(0.17_0.016_60/0.5)] p-3 space-y-2">
+    <article className="min-w-0 overflow-hidden border-t border-primary/30 py-5 space-y-3">
       <div className="flex gap-3 min-w-0 items-start">
         <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
           {card.portraitUrl ? (
@@ -137,9 +137,9 @@ function AdventureCard({
               onChange={(e) => onDraftChange(e.target.value)}
             />
           ) : (
-            <p className="truncate font-medium">{card.name}</p>
+            <p className="break-words font-display text-xl font-medium">{card.name}</p>
           )}
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-sm text-muted-foreground break-words">
             {card.location}
             {card.scenarioLabel ? ` · ${card.scenarioLabel}` : ""}
             {" · "}
@@ -173,7 +173,7 @@ function AdventureCard({
       <Button
         type="button"
         variant={primary ? "default" : "outline"}
-        className="min-h-11 w-full text-base"
+        className="min-h-11 w-full rounded-md text-base"
         disabled={pendingId === card.sessionId}
         onClick={() => onResume(card)}
       >
@@ -518,13 +518,13 @@ export function CampaignLibrary({
       ) : null}
 
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <Link href="/adventures" className="inline-flex min-h-11 items-center font-display text-sm tracking-wide">
+        <Link href="/adventures" className="inline-flex min-h-11 items-center font-display text-xl tracking-tight text-primary">
           My Adventures
         </Link>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            className="min-h-11 rounded-full px-4 text-sm border border-border/60"
+            className="min-h-11 rounded-full px-4 text-sm border border-border aria-pressed:bg-secondary aria-pressed:text-primary"
             aria-pressed={showArchived}
             onClick={() => setShowArchived((v) => !v)}
           >
@@ -545,7 +545,7 @@ export function CampaignLibrary({
       </div>
 
       {showLibraryFilterEmpty ? (
-        <p className="text-sm text-muted-foreground">No adventures match these filters.</p>
+        <p className="text-sm text-muted-foreground">No adventures match these filters. Try a shorter name or clear the filters.</p>
       ) : null}
 
       {variant === "library" && cards.length === 0 && !showLibraryFilterEmpty ? (

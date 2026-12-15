@@ -1,73 +1,53 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import { lookupNpc } from "@/lib/content/npcs"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { bondWordForAffection, type StoryMemory } from "@/lib/game/story-memory"
-import { cn } from "@/lib/utils"
+import styles from "@/components/hud/reader-ledger.module.css"
 
 export function LibraryCodex({ memory }: { memory: StoryMemory | null }) {
-  if (!memory) return null
-
-  const npcIds = new Set<string>()
-  for (const npc of memory.npcs) {
-    if (lookupNpc(npc.id) || npcDefinitionById(npc.id)) npcIds.add(npc.id)
-  }
-
-  if (npcIds.size === 0) {
-    return (
-      <p className="text-sm text-muted-foreground break-words">No catalog bonds in memory yet.</p>
-    )
+  const contacts = new Map<string, { name: string; voice: string; affection: number }>()
+  for (const npc of memory?.npcs ?? []) {
+    if (contacts.has(npc.id)) continue
+    const catalog = lookupNpc(npc.id)
+    if (!catalog && !npcDefinitionById(npc.id)) continue
+    contacts.set(npc.id, {
+      name: catalog?.name ?? npc.name,
+      voice: catalog?.voice ?? npc.voice,
+      affection: npc.affection,
+    })
   }
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-sm font-medium text-foreground">Codex</h3>
-      {[...npcIds].map((id) => {
-        const row = lookupNpc(id) ?? (npcDefinitionById(id) ? memory.npcs.find((n) => n.id === id) : undefined)
-        const memNpc = memory.npcs.find((n) => n.id === id)
-        if (!memNpc) return null
-        const catalog = lookupNpc(id)
-        const name = catalog?.name ?? memNpc.name
-        const voice = catalog?.voice ?? memNpc.voice
+    <section className={styles.ledger}>
+      <div className={styles.heading}>
+        <h3>Codex</h3>
+        <span className={styles.gold}>
+          {contacts.size} {contacts.size === 1 ? "contact" : "contacts"}
+        </span>
+      </div>
+      {!contacts.size && (
+        <p className={styles.intro}>
+          As you meet people, their voices and your bonds will appear here.
+        </p>
+      )}
+      {[...contacts].map(([id, { name, voice, affection }]) => {
+        const word = bondWordForAffection(affection)
         return (
-          <BondRow key={id} name={name} voice={voice} affection={memNpc.affection} />
+          <article key={id} className={styles.entry}>
+            <div className={styles.heading + " min-h-11"}>
+              <h4>{name}</h4>
+              <span className={styles.gold} aria-live="polite" aria-atomic="true">
+                <span className="sr-only">Bond with {name} </span>
+                <span key={word} className="bond-swap">
+                  {word}
+                </span>
+              </span>
+            </div>
+            <p>{voice}</p>
+          </article>
         )
       })}
-    </div>
-  )
-}
-
-function BondRow({
-  name,
-  voice,
-  affection,
-}: {
-  name: string
-  voice: string
-  affection: number
-}) {
-  const word = bondWordForAffection(affection)
-  const prevWord = useRef(word)
-  const [swap, setSwap] = useState(false)
-
-  useEffect(() => {
-    if (prevWord.current !== word) {
-      setSwap(true)
-      prevWord.current = word
-    }
-  }, [word])
-
-  return (
-    <div className="min-h-11 flex flex-col justify-center gap-0.5 border border-border rounded-md px-3 py-2">
-      <div className="text-base font-medium text-foreground break-words">{name}</div>
-      <div className="text-sm text-muted-foreground break-words">{voice}</div>
-      <span
-        className={cn("text-sm text-primary", swap && "bond-swap")}
-        onAnimationEnd={() => setSwap(false)}
-      >
-        {word}
-      </span>
-    </div>
+    </section>
   )
 }

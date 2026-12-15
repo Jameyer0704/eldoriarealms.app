@@ -1,11 +1,11 @@
 .log {
-  --gold: #ffda9f;
-  --water: #ace0d9;
-  border: 1px solid #536168;
-  border-radius: 0.9rem;
+  --gold: #f4bd6e;
+  --water: #a9d2d5;
+  border-block: 1px solid #f4bd6e60;
+  border-radius: 0.15rem;
   overflow: hidden;
   color: #f5eadb;
-  background: #131e2a;
+  background: #0b2131;
   margin: 0.6rem 0;
   overflow-wrap: anywhere;
   font:
@@ -25,15 +25,26 @@
   flex-shrink: 0;
 }
 .goal {
-  background: radial-gradient(circle at 0 80%, #36535b, #1a3039);
+  background: #f9e8c6;
+  color: #102638;
+  box-shadow:
+    inset 0 0 0 3px #f9e8c6,
+    inset 0 0 0 4px #90652e52;
+}
+.goal svg {
+  color: #69491f;
+  align-self: flex-start;
+}
+.goal > div > div {
+  font:
+    1.1rem/1.4 var(--font-fraunces),
+    Georgia,
+    serif;
 }
 .market {
   margin-top: 0.7rem;
-  border-top: 1px solid #ace0d955;
+  border-top: 1px solid #90652e52;
   padding-top: 0.65rem;
-}
-.goal .market b {
-  color: var(--gold);
 }
 .goal b,
 .chapter b {
@@ -41,6 +52,12 @@
   margin-bottom: 0.22rem;
   font-size: 0.82rem;
   color: var(--water);
+}
+.goal b {
+  color: #69491f;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
 }
 .chapter summary {
   min-height: 48px;
@@ -52,6 +69,9 @@
 }
 .chapter summary::-webkit-details-marker {
   display: none;
+}
+.chapter summary:hover {
+  background-color: #132e40;
 }
 .chapter summary:focus-visible {
   outline: 3px solid var(--gold);
@@ -65,7 +85,7 @@
   min-width: 0;
   color: var(--gold);
   font:
-    1.06rem/1.3 var(--font-fraunces),
+    1.2rem/1.3 var(--font-fraunces),
     Georgia,
     serif;
 }
@@ -73,7 +93,7 @@
   display: block;
   color: #bbd0d6;
   font:
-    0.78rem/1.4 var(--font-outfit),
+    0.86rem/1.4 var(--font-outfit),
     system-ui,
     sans-serif;
 }

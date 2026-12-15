@@ -28,9 +28,17 @@ export function markTurn(session: string, events?: GameEvent[]) {
     const key = "eldoria:turn:" + session
     // A reported failure ends an attempt, even if the player retries with
     // identical words. An unconfirmed action alone is not a new boundary.
-    const after =
-      events?.findLast((event) => event.event_type === "narration" || isNarratorFailure(event))?.id ??
-      events?.at(-1)?.id
+    // Older mobile browsers lack findLast. A runtime error here silently
+    // discards the marker needed to confirm a turn after a reload.
+    const history = events ?? []
+    let after = history[history.length - 1]?.id
+    for (let i = history.length - 1; i >= 0; i--) {
+      const event = history[i]
+      if (event.event_type === "narration" || isNarratorFailure(event)) {
+        after = event.id
+        break
+      }
+    }
     if (after) sessionStorage.setItem(key, JSON.stringify({ after, started: Date.now() }))
     else sessionStorage.removeItem(key)
   } catch {

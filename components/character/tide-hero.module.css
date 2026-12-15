@@ -1,0 +1,68 @@
+.sheet {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: max(.85rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: #081929;
+}
+.edition {
+  width: min(100%, 30rem);
+  display: grid;
+  border-block: 1px solid #f4bd6e66;
+}
+.scene {
+  background: linear-gradient(90deg, #051726ad, transparent 70%), url("/tidebound-small.webp") 77% 45% / cover;
+  min-height: clamp(5rem, 18svh, 11rem);
+  display: flex;
+  align-items: end;
+  padding: 1rem;
+  color: #fff0cf;
+  text-shadow: 0 1px 4px #081929;
+  font: 1rem var(--font-fraunces), Georgia, serif;
+}
+.entry { padding: 1.25rem .25rem .75rem; min-width: 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  color: var(--primary);
+  letter-spacing: .2em;
+  font-size: .76rem;
+  text-transform: uppercase;
+}
+.kicker::after { content: ""; height: 1px; flex: 1; background: #f4bd6e55; }
+.entry h1 {
+  font: 450 clamp(2rem, 7vw, 2.9rem)/1.1 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.045em;
+  margin: .5rem 0;
+}
+.entry h1 + p, .hero p { color: #c8d9df; text-wrap: pretty; }
+.hero {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  padding: 1rem 0;
+  margin-block: 1rem;
+  border-block: 1px solid #f4bd6e40;
+}
+.sigil { width: 3.5rem; height: 3.5rem; flex-shrink: 0; }
+.sigil svg { width: 100%; height: 100%; }
+.hero h2 { font: 1.32rem var(--font-fraunces), Georgia, serif; color: var(--primary); }
+.hero small { font: .96rem var(--font-outfit), sans-serif; color: #c8d9df; }
+.entry input {
+  height: 3.25rem;
+  background: #10283c;
+  border: 1px solid #8da1a8;
+  border-radius: .35rem;
+  margin-top: .4rem;
+}
+.entry button { display: block; width: 100%; min-height: 3rem; }
+.entry button[type="submit"] { margin-top: 1rem; border-radius: .3rem; }
+.entry button[type="button"] { color: #f4bd6e; margin-top: .35rem; text-decoration: underline; text-underline-offset: .3em; }
+.entry [role="alert"] { margin-top: .6rem; color: #ffb2a8; }
+.entry :focus-visible { outline: 2px solid #ffdb97; outline-offset: 3px; }
+@media (min-width: 54rem) {
+  .edition { grid-template-columns: 1fr 1.08fr; width: min(100%, 68rem); }
+  .scene { background: linear-gradient(0deg,#051726cc,transparent 35%), url("/tidebound.webp") 86% 50% / cover; font-size: 1.6rem; padding: 2rem; }
+  .entry { padding: 3.5rem clamp(1.5rem,4vw,4rem); }
+}

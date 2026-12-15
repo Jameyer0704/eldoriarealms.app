@@ -35,6 +35,8 @@ for (const [title, method] of [
         await play(name)
       await expect(page.getByRole("heading", { name: "Salt Archive" })).toBeFocused()
       await expect(button(/Press the seals/)).toBeDisabled()
+      // Puzzle clues open independently of the folded travel map.
+      await expect(button(/^Fold map$/)).toHaveAttribute("aria-expanded", "true")
       await play(/^Fold map$/)
       await play(/^Seals$/)
       await expect(button(/Lantern seal/)).toBeFocused()

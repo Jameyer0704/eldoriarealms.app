@@ -17,6 +17,7 @@ for (const route of ["lanterns", "winter", "song"]) {
     await play(route === "winter" ? /Sign the joint/ : /Hide the proof/)
     await play(/Follow the bell/)
     await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
+    await play(/^Show map$/)
     await expect(page.getByRole("button", { name: /Tide Observatory/ })).toHaveAttribute(
       "aria-current",
       "location",

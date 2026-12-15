@@ -4,16 +4,17 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { CourtProgress, CourtReturn } from "@/components/game/court-progress"
 import { CourtThreads } from "@/components/game/court-threads"
+import play from "@/components/game/play.module.css"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } from "@/lib/types"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import {
-  Sparkles,
+  ChevronDown,
   Send,
   AlertCircle,
   Loader2,
@@ -507,7 +508,7 @@ export function GameBoard({
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       setStreamingNarration(null)
       const message = err instanceof Error ? err.message : ""
-      if (message !== STORY_INIT_FAILED) setError("The Dungeon Master is catching their breath — tap Start to try again.")
+      if (message !== STORY_INIT_FAILED) setError("The narrator couldn’t connect. Your adventure is saved.")
     }
   }, [events, initialSession.id, loadGameData])
 
@@ -526,7 +527,7 @@ export function GameBoard({
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       const message = err instanceof Error ? err.message : ""
       if (message !== STORY_INIT_FAILED) {
-        setError("Couldn't start the story right now — tap Start to try again.")
+        setError("The narrator couldn’t start the story.")
       }
     } finally {
       setIsInitializing(false)
@@ -577,7 +578,7 @@ export function GameBoard({
         if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
         const message = err instanceof Error ? err.message : ""
         if (message !== STORY_INIT_FAILED) {
-          setError("Couldn't start the adventure — tap Start to try again.")
+          setError("The adventure couldn’t load.")
         }
       } finally {
         setIsInitializing(false)
@@ -1457,7 +1458,7 @@ export function GameBoard({
 
   if (resumeFailed || exitFailed || isExiting) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+      <main className={cn(play.ink, play.recovery)}>
         <h1 className="font-display text-2xl" role="status">
           {isExiting ? "Closing your tale…" : resumeFailed ? "Couldn’t resume this tale" : "Couldn’t confirm the save"}
         </h1>
@@ -1480,7 +1481,7 @@ export function GameBoard({
       hero={currentPlayer.character_name ?? null}
       playerId={currentPlayer.id}
     >
-    <div className="flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
+    <div className={cn(play.ink, "flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden")}>
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -1582,15 +1583,6 @@ export function GameBoard({
           }}
           onOpenGuide={() => setGuideOpen(true)}
         />
-        {storyMemory?.tideglass && (
-          <CourtThreads
-            save={storyMemory.tideglass}
-            blocked={courtBlocked}
-            hasDraft={playerAction.length > 0}
-            onDraft={draftCourt}
-            onReturn={returnToStory}
-          />
-        )}
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
         <StorybookReaderModal
           open={storybookOpen}
@@ -1696,23 +1688,11 @@ export function GameBoard({
         )}
 
         {/* ── Adventure Log ── */}
-        <div className="flex-1 min-h-0 px-3 pt-2 pb-0 min-w-0">
-          <Card className="h-full flex flex-col py-0 gap-0 border-0 md:border bg-transparent md:bg-card/40 shadow-none md:shadow-sm overflow-hidden rounded-xl md:rounded-2xl">
-            <CardHeader className="hidden md:grid py-2.5 px-3 sm:px-4 border-b border-border/40 md:border-border/70 shrink-0">
-              <CardTitle className="flex w-full items-center gap-2 text-sm font-display tracking-[0.12em] uppercase text-primary/90">
-                <Sparkles className="size-4 text-primary shrink-0" />
-                Story
-                <span
-                  className="ml-auto hidden md:inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
-                  aria-hidden="true"
-                >
-                  ⌘K Search
-                </span>
-              </CardTitle>
-            </CardHeader>
+        <div className="flex-1 min-h-0 min-w-0">
+          <Card className={cn(play.reader, "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none")}>
             <CardContent className="flex-1 min-h-0 p-0 relative">
               {panel === "loading" ? (
-                <div className="p-2 space-y-3 overflow-y-auto max-h-full">
+                <div className="p-4 space-y-3 overflow-y-auto max-h-full mx-auto max-w-3xl">
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-5/6" />
@@ -1728,18 +1708,13 @@ export function GameBoard({
                   onReturn={returnToStory}
                 />
               ) : panel === "retry" ? (
-                <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
+                <div className="flex flex-col items-center justify-center gap-4 p-4 h-full overflow-y-auto text-center">
                   <p className="text-sm text-muted-foreground max-w-xs">
-                    The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
+                    Your save is safe. Try loading the opening scene again.
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
-                      Start story
-                    </Button>
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => void startOrRetryStory()}>
-                      Try again
-                    </Button>
-                  </div>
+                  <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
+                    Try again
+                  </Button>
                 </div>
               ) : (
                 <>
@@ -1799,21 +1774,6 @@ export function GameBoard({
           </div>
         )}
 
-        {dmChoiceCount === 0 && (
-          <details className="px-3 pt-1 shrink-0 group">
-            <summary className="touch-target list-none cursor-pointer text-center py-2.5 min-h-11 text-sm text-muted-foreground active:text-primary md:hover:text-primary font-display tracking-wide [&::-webkit-details-marker]:hidden">
-              Suggested actions
-            </summary>
-            <div className="pt-2 pb-1">
-              <QuickActions
-                onAction={handleSendAction}
-                isLoading={isSending || isInitializing || muted}
-                inCombat={inCombat}
-              />
-            </div>
-          </details>
-        )}
-
         <RewindLastTurnButton
           sessionId={initialSession.id}
           visible={rewindVisible}
@@ -1822,7 +1782,7 @@ export function GameBoard({
         />
 
         {/* ── Action Input ── */}
-        <div className="game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
+        <div className={cn(play.composer, "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x")}>
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
             {recovering && (
               <p role="status" className="text-sm text-primary">
@@ -1888,26 +1848,57 @@ export function GameBoard({
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
-            <div className="flex items-center justify-between gap-2 md:hidden">
+            <div className={play.tray}>
               <button
                 type="button"
-                className="min-h-11 text-sm text-primary"
+                className="min-h-11 inline-flex items-center gap-1 text-sm text-primary"
                 aria-expanded={toolsOpen}
                 aria-controls="move-options"
                 onClick={() => setToolsOpen(!toolsOpen)}
               >
+                <ChevronDown aria-hidden className={cn("size-4 shrink-0", toolsOpen && "rotate-180")} />
                 {toolsOpen ? "Hide options" : "Approach & kit"}{approach ? ` · ${approach}` : ""}
               </button>
-              <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm" onClick={() => setRightPanelContent("dice")}>
+              {storyMemory?.tideglass && (
+                <CourtThreads
+                  save={storyMemory.tideglass}
+                  blocked={courtBlocked}
+                  hasDraft={playerAction.length > 0}
+                  onDraft={draftCourt}
+                  onReturn={returnToStory}
+                />
+              )}
+              <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm" onClick={() => setRightPanelContent("dice")}>
                 <Dice6 aria-hidden className="size-4"/> Dice
               </button>
             </div>
-            <div id="move-options" className={cn("max-h-[32dvh] overflow-y-auto md:block", !toolsOpen && "hidden")}>
-              <QuickGlanceStrip
-                model={quickGlance}
-                disabled={isSending || isInitializing || muted || isWaitingForRoll}
-                onPrefill={prefillCompanionPrompt}
-              />
+            <div id="move-options" hidden={!toolsOpen} className={play.options}>
+              <div className="flex flex-wrap items-center gap-x-4 text-sm">
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2"
+                  onClick={() => handleSelectPanel("map")}
+                >
+                  <Map aria-hidden className="size-4" /> World map
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2"
+                  onClick={() => {
+                    if (window.innerWidth >= 768) {
+                      handleSelectPanel("inventory")
+                    } else {
+                      setMobileDrawerTab("inventory")
+                      setMobileDrawerOpen(true)
+                    }
+                  }}
+                >
+                  <Package aria-hidden className="size-4" /> Inventory
+                </button>
+                <span className="ml-auto hidden md:inline-flex text-xs text-muted-foreground">
+                  Ctrl K / ⌘K Search
+                </span>
+              </div>
               <ApproachPills
                 value={approach}
                 onChange={(next) => {
@@ -1917,6 +1908,23 @@ export function GameBoard({
                 }}
                 disabled={isSending || isInitializing || muted}
               />
+              <QuickGlanceStrip
+                model={quickGlance}
+                disabled={isSending || isInitializing || muted || isWaitingForRoll}
+                onPrefill={prefillCompanionPrompt}
+              />
+              {dmChoiceCount === 0 && (
+                <details>
+                  <summary className="cursor-pointer py-2.5 min-h-11 text-sm text-muted-foreground">
+                    Suggested actions
+                  </summary>
+                  <QuickActions
+                    onAction={handleSendAction}
+                    isLoading={isSending || isInitializing || muted}
+                    inCombat={inCombat}
+                  />
+                </details>
+              )}
             </div>
           </div>
           <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2">
@@ -1959,7 +1967,7 @@ export function GameBoard({
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll || muted}
-              className="flex-1 min-h-12 h-12 text-base bg-input/90 border-primary/30 rounded-xl shadow-inner touch-manipulation"
+              className="flex-1 min-h-12 h-12 text-base bg-input border-primary/40 rounded-md touch-manipulation"
               inputMode="text"
               enterKeyHint="send"
               aria-label="Player action"
@@ -1968,7 +1976,7 @@ export function GameBoard({
               onClick={() => handleSendAction()}
               disabled={isSending || isInitializing || isWaitingForRoll || muted || !playerAction.trim()}
               size="icon"
-              className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-xl btn-ember border-0"
+              className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-md bg-primary text-primary-foreground border-0"
               aria-label="Send action"
             >
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
