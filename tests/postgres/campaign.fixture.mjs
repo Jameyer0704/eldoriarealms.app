@@ -12,7 +12,10 @@ import {
 } from "@/app/actions/game-actions"
 import { listCampaignLibrary } from "@/app/actions/campaign-library-actions"
 import { createCharacter } from "@/app/actions/character-actions"
-import { chooseTide } from "@/app/actions/tideglass-actions"
+import { courtLetter } from "@/lib/game/court-letter"
+import { savedPostscript } from "@/lib/game/court-postscript"
+import { crossings } from "@/lib/game/court-crossing"
+import { chooseTide, restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
 import { useInventoryItem, dropInventoryItem } from "@/app/actions/inventory-actions"
 import { rewindLastTurn } from "@/app/actions/rewind-actions"
@@ -608,10 +611,14 @@ if (cluster) {
       expect(shelf).toHaveLength(2)
       const cards = await listCampaignLibrary()
       expect(cards.find((card) => card.sessionId === original)).toMatchObject({
-        characterName: "Mira", status: "paused", voyageLead: expect.stringContaining("Wakeglass"),
+        characterName: "Mira",
+        status: "paused",
+        voyageLead: expect.stringContaining("Wakeglass"),
       })
       expect(cards.find((card) => card.sessionId === other)).toMatchObject({
-        characterName: "Orchid", status: "paused", voyageLead: expect.stringContaining("Seal of the Ninth Bell"),
+        characterName: "Orchid",
+        status: "paused",
+        voyageLead: expect.stringContaining("Seal of the Ninth Bell"),
       })
       expect(shelf.every((entry) => entry.status === "paused")).toBe(true)
       await expect(choose(1, "align")).rejects.toThrow("UNAVAILABLE")
@@ -780,8 +787,18 @@ it("rolls back the reply and its explicit reward together if the bag cannot acce
 it("resumes witness service and exchanges one writ through to the saved court opening", async () => {
   await hero()
   const path = [
-    "ferry", "align", "pact", "hide", "bell", "melt", "share", "break", "archive",
-    "lbm", "witness", "loft",
+    "ferry",
+    "align",
+    "pact",
+    "hide",
+    "bell",
+    "melt",
+    "share",
+    "break",
+    "archive",
+    "lbm",
+    "witness",
+    "loft",
   ]
   for (const [i, action] of path.entries()) await choose(i, action)
   await pauseGameSession(sessionId)
@@ -804,4 +821,98 @@ it("resumes witness service and exchanges one writ through to the saved court op
   const reopened = parseStoryMemory(await saved()).tideglass
   expect(reopened.moves).toEqual([...path, "exchange", "trace", "court"])
   expect(tideView(reopened).writKept).toBe(false)
+})
+
+async function savedClock() {
+  const save = await reachCourt(["ferry", "align", "pact", "hide", "court"])
+  streamFixture()
+  await streamGameStoryOpening(sessionId)
+  const current = await saved()
+  expect(current.courtRecord.stage).toBe("invited")
+  const record = { ...current.courtRecord, stage: "clock" }
+  await db
+    .update(gameSessions)
+    .set({ story_memory: { ...current, courtRecord: record } })
+    .where(eq(gameSessions.id, sessionId))
+  return { save, record }
+}
+
+it.each(crossings)(
+  "persists $id only with its narration and restores a spend after rewind without the chat",
+  async (route) => {
+    const { save, record } = await savedClock()
+    streamFixture(true)
+    await expect(sendPlayerAction(sessionId, route.draft)).rejects.toThrow("DM_UNAVAILABLE")
+    expect((await saved()).courtRecord).toEqual(record)
+    streamFare(false)
+    narrator.memory.mockResolvedValueOnce(memoryUpdate)
+    await sendPlayerAction(sessionId, route.draft)
+    await vi.waitFor(async () =>
+      expect((await saved()).facts).toContain("Winter fares are waived."),
+    )
+    const held = { ...record, stage: "held", route: route.id }
+    expect((await saved()).courtRecord).toEqual(held)
+    expect(narrator.memory.mock.calls[0][0].prompt).not.toContain("courtRecord")
+    await db.delete(gameEvents).where(eq(gameEvents.session_id, sessionId))
+    let finish
+    narrator.memory.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    streamFare(true)
+    await sendPlayerAction(sessionId, route.spend)
+    await vi.waitFor(() => expect(narrator.memory).toHaveBeenCalledTimes(2))
+    const beforeRewind = await saved()
+    expect(beforeRewind.courtRecord.stage).toBe("spent")
+    expect(beforeRewind.lastTurn.memory.courtRecord).toEqual(held)
+    expect(savedPostscript(save, beforeRewind.courtRecord).returnLetter).toBeDefined()
+    expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+    finish(memoryUpdate)
+    await vi.waitFor(() =>
+      expect(narrator.audit.mock.calls.filter(([call]) => call.kind === "memory")).toHaveLength(2),
+    )
+    expect((await saved()).courtRecord).toEqual(held)
+    expect((await saved()).playerNotes).toBe("PRIVATE_MARGIN")
+    expect(await eventsForSeat()).toHaveLength(0)
+    expect(await restoreCourtRecord(sessionId)).toEqual(held)
+  },
+)
+
+it("recovers an older checkpoint from this hero once, including the pre-turn state", async () => {
+  const { save, record } = await savedClock()
+  const actorSeat = await seat()
+  const letter = courtLetter(save)
+  const clue = savedPostscript(save, { ...record, stage: "postscript" })
+  for (const [i, text] of [letter.reply, clue.draft].entries()) {
+    for (const [k, type] of ["player_action", "narration"].entries()) {
+      await db
+        .insert(gameEvents)
+        .values({
+          session_id: sessionId,
+          player_id: actorSeat.id,
+          event_type: type,
+          message: k === 0 ? "**Mira:** " + text : "A courier arrives.",
+          created_at: new Date(1600000000000 + i * 1000 + k),
+        })
+    }
+  }
+  streamFare(false)
+  narrator.memory.mockResolvedValueOnce(memoryUpdate)
+  await sendPlayerAction(sessionId, crossings[1].draft)
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  const legacy = await saved()
+  delete legacy.courtRecord
+  delete legacy.lastTurn.memory.courtRecord
+  await db.update(gameSessions).set({ story_memory: legacy }).where(eq(gameSessions.id, sessionId))
+  actor.id = "not-owner"
+  await expect(restoreCourtRecord(sessionId)).rejects.toThrow("UNAVAILABLE")
+  actor.id = "fixture-owner"
+  expect((await saved()).courtRecord).toBeUndefined()
+  const migrated = await restoreCourtRecord(sessionId)
+  expect(migrated).toEqual({ ...record, stage: "held", route: "ferry" })
+  expect((await saved()).lastTurn.memory.courtRecord).toEqual(record)
+  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+  expect((await saved()).courtRecord).toEqual(record)
+  expect((await saved()).playerNotes).toBe("PRIVATE_MARGIN")
 })

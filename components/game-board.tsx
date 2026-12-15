@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
-import { CourtProgress } from "@/components/game/court-progress"
+import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
+import { CourtProgress, CourtReturn } from "@/components/game/court-progress"
 import { CourtThreads } from "@/components/game/court-threads"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -553,13 +554,23 @@ export function GameBoard({
             return
           }
         }
+        let record = parseStoryMemory(initialSession.story_memory)?.courtRecord
+        if (soloCourt && !record) {
+          try {
+            record = await restoreCourtRecord(initialSession.id)
+            setStoryMemory(prev => prev ? { ...prev, courtRecord: record } : prev)
+          } catch {
+            setResumeFailed(true)
+            return
+          }
+        }
         const existingEvents = await getGameEvents(initialSession.id)
         const hasNarration = existingEvents.some(
           (e) =>
             e.event_type === "narration" &&
             decodeNarrationMessage(e.message).narration.trim().length > 0,
         )
-        if (!hasNarration) {
+        if (!hasNarration && (!record || record.stage === "invited")) {
           const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
           if (!prep.hasOpening) {
             await streamOpening()
@@ -580,7 +591,7 @@ export function GameBoard({
       }
     }
     initGame()
-  }, [devThreadFixture, initialSession.id, initialSession.status, loadGameData, streamOpening])
+  }, [devThreadFixture, initialSession.id, initialSession.status, initialSession.story_memory, soloCourt, loadGameData, streamOpening])
 
   useEffect(() => {
     if (isInitializing || hasOpeningNarration) return
@@ -1438,6 +1449,12 @@ export function GameBoard({
     ? allPlayers.find((p) => p.id === currentTurnPlayerId)
     : null
   const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
+  const courtBlocked = travelPrefillDisabled || !isMyTurn || streamingNarration !== null
+  function draftCourt(prompt: string) {
+    if (courtBlocked || playerAction) return
+    setPlayerAction(prompt)
+    requestAnimationFrame(() => inputRef.current?.focus())
+  }
 
   const characterLook = (() => {
     const meta = characterMetaFromConditions(currentPlayer.conditions)
@@ -1470,6 +1487,7 @@ export function GameBoard({
   return (
     <CourtProgress
       save={storyMemory?.tideglass}
+      record={storyMemory?.courtRecord}
       events={events}
       hero={currentPlayer.character_name ?? null}
       playerId={currentPlayer.id}
@@ -1579,12 +1597,9 @@ export function GameBoard({
         {storyMemory?.tideglass && (
           <CourtThreads
             save={storyMemory.tideglass}
-            blocked={travelPrefillDisabled || !isMyTurn || streamingNarration !== null}
+            blocked={courtBlocked}
             hasDraft={playerAction.length > 0}
-            onDraft={(prompt) => {
-              setPlayerAction(prompt)
-              requestAnimationFrame(() => inputRef.current?.focus())
-            }}
+            onDraft={draftCourt}
           />
         )}
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
@@ -1716,6 +1731,8 @@ export function GameBoard({
                     Summoning your first scene…
                   </div>
                 </div>
+              ) : !hasOpeningNarration && !streamingNarration && !isSending && storyMemory?.courtRecord && storyMemory.courtRecord.stage !== "invited" ? (
+                <CourtReturn blocked={courtBlocked || !!playerAction} draft={draftCourt} />
               ) : storyStartFailed || (!hasOpeningNarration && !streamingNarration && !isInitializing) ? (
                 <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
                   <p className="text-sm text-muted-foreground max-w-xs">

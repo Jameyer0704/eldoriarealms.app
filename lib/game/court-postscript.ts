@@ -1,4 +1,5 @@
 import { crossings, crossingGuidance, dilemma, type CrossingRoute } from "./court-crossing"
+import { beginCourt, type CourtRecord } from "./court-record"
 import { courtLetter } from "./court-letter"
 import { formatPlayerActionMessage } from "./events"
 import { tideView, type TideSave } from "./tideglass"
@@ -129,56 +130,91 @@ function returnLetter(save: TideSave, route: CrossingRoute, name: string) {
   }
 }
 
-// Rebuild from completed turns so rewinding a reply also rewinds its letter.
-// Free-form edits belong to the narrator. Never infer a relationship choice.
-export function courtPostscript(
-  save: TideSave,
-  events: ReadonlyArray<{ event_type: string; message: string; player_id: string | null }>,
-  playerId: string,
-  hero: string | null,
-) {
+// Only a confirmed, unchanged action may advance one stage. Replay for
+// older saves and new turns share the same transition table.
+export function advanceCourt(save: TideSave, record: CourtRecord, action: string): CourtRecord {
   const letter = courtLetter(save)
-  if (!letter) return
-  const matches = (message: string, text: string) =>
-    message === formatPlayerActionMessage(hero, text)
-  let pending: string | undefined
-  let note: ReturnType<typeof noteFor> | undefined
-  let followed = false
-  let route: CrossingRoute | undefined
-  let spent = false
-  let morning: ReturnType<typeof returnLetter> | undefined
-  let answered = false
-  for (const event of events) {
-    if (event.event_type === "player_action") {
-      pending = event.player_id === playerId ? event.message : undefined
-      continue
+  if (!letter || record.voyage !== save.moves.join(".")) return record
+  switch (record.stage) {
+    case "invited":
+    case "deferred":
+      if (action === letter.reply) return { ...record, stage: "postscript" }
+      if (action === letter.defer) return { ...record, stage: "deferred" }
+      break
+    case "postscript":
+      if (action === noteFor(save, false).draft) return { ...record, stage: "clock" }
+      break
+    case "clock": {
+      const option = crossings.find((c) => c.draft === action)
+      if (option) return { ...record, stage: "held", route: option.id }
+      break
     }
-    if (event.event_type !== "narration" || !pending) continue
-    const action = pending
-    pending = undefined
-    if (event.player_id !== playerId || !event.message.trim()) continue
-    if (note?.draft) {
-      if (!followed) followed = matches(action, note.draft)
-      else if (!route) route = crossings.find((option) => matches(action, option.draft))
-      else if (morning) {
-        if (matches(action, morning.draft)) answered = true
-      } else if (matches(action, route.spend)) {
-        spent = true
-        morning = returnLetter(save, route, letter.name)
-      }
-    } else if (matches(action, letter.reply)) note = noteFor(save, false)
-    else if (matches(action, letter.defer)) note = noteFor(save, true)
+    case "held":
+    case "spent": {
+      const option = crossings.find((c) => c.id === record.route)
+      if (!option) break
+      if (record.stage === "held" && action === option.spend) return { ...record, stage: "spent" }
+      if (record.stage === "spent" && action === returnLetter(save, option, letter.name).draft)
+        return { ...record, stage: "answered" }
+    }
   }
-  if (!note) return
+  return record
+}
+
+export function savedPostscript(save: TideSave, record: CourtRecord) {
+  const letter = courtLetter(save)
+  if (!letter || record.stage === "invited" || record.voyage !== save.moves.join(".")) return
+  const note = noteFor(save, record.stage === "deferred")
+  const route = crossings.find((c) => c.id === record.route)
+  const followed = record.stage === "clock" || !!route
+  const spent = record.stage === "spent" || record.stage === "answered"
   return {
     ...note,
     followed,
-    returnLetter: morning ? { ...morning, answered } : undefined,
+    returnLetter:
+      spent && route
+        ? { ...returnLetter(save, route, letter.name), answered: record.stage === "answered" }
+        : undefined,
     crossing: followed && note.lead ? { lead: note.lead, route, spent } : undefined,
     name: letter.name,
     draft: note.draft ?? letter.reply,
     deferred: !note.draft,
   }
+}
+
+type LegacyEvents = ReadonlyArray<{ event_type: string; message: string; player_id: string | null }>
+
+export function recoverCourt(
+  save: TideSave,
+  events: LegacyEvents,
+  playerId: string,
+  hero: string | null,
+) {
+  const prefix = formatPlayerActionMessage(hero, "")
+  let record = beginCourt(save)
+  let pending: string | undefined
+  for (const event of events) {
+    if (event.event_type === "player_action") {
+      pending =
+        event.player_id === playerId && event.message.startsWith(prefix)
+          ? event.message.slice(prefix.length)
+          : undefined
+    } else if (event.event_type === "narration" && pending) {
+      if (event.player_id === playerId && event.message.trim())
+        record = advanceCourt(save, record, pending)
+      pending = undefined
+    }
+  }
+  return record
+}
+
+export function courtPostscript(
+  save: TideSave,
+  events: LegacyEvents,
+  playerId: string,
+  hero: string | null,
+) {
+  return savedPostscript(save, recoverCourt(save, events, playerId, hero))
 }
 
 export type CourtPostscript = ReturnType<typeof courtPostscript>

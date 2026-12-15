@@ -22,9 +22,10 @@ import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
-import { courtGuidance, courtPostscript } from "@/lib/game/court-postscript"
-import { isTideComplete } from "@/lib/game/tideglass"
-import { eq, and, desc, gt, lt, or, inArray, sql as sqlOp } from "drizzle-orm"
+import { advanceCourt, courtGuidance, savedPostscript } from "@/lib/game/court-postscript"
+import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
+import { isTideComplete, readTide } from "@/lib/game/tideglass"
+import { eq, and, desc, gt, lt, or, sql as sqlOp } from "drizzle-orm"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -455,10 +456,17 @@ async function captureTurnSnapshot(
   // Attach the choice to this turn, leaving the nested pre-choice memory intact.
   if (choice) next.lastChoice = choice
 
-  await db
+  // A second tab can finish a crossing while this tab prepares a snapshot.
+  // Never replace that decision with a stale pre-turn copy.
+  const [captured] = await db
     .update(gameSessions)
     .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
-    .where(eq(gameSessions.id, session_id))
+    .where(and(
+      eq(gameSessions.id, session_id),
+      base.courtRecord ? sqlOp`${gameSessions.story_memory}->'courtRecord' = ${JSON.stringify(base.courtRecord)}::jsonb` : undefined,
+      base.courtRecord ? sqlOp`(${gameSessions.story_memory}->'lastTurn'->>'capturedAt') is not distinct from ${base.lastTurn?.capturedAt ?? null}::text` : undefined,
+    )).returning({ id: gameSessions.id })
+  if (!captured) throw new Error("TURN_UNCONFIRMED")
   return next.lastTurn?.capturedAt
 }
 
@@ -600,22 +608,9 @@ async function callDungeonMasterAI(
 
   const classFeatures = getClassFeaturesSummary(player.character_class || "Fighter", player.level)
   const isOpeningBeat = action.startsWith("BEGIN THE ADVENTURE")
-  let courtContext = ""
-  if (!isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && isTideComplete(storyMemory.tideglass)) {
-    // The letter may predate chat history. Keep the short path query-free and
-    // omit generated prose when replaying longer adventures.
-    const history = recentEvents.length < 20 ? recentEvents.slice().reverse() :
-      await db.select({
-        event_type: gameEvents.event_type,
-        player_id: gameEvents.player_id,
-        message: sqlOp<string>`case when ${gameEvents.event_type} = 'player_action' then ${gameEvents.message}
-          when ${gameEvents.message} ~ '[^[:space:]]' then 'confirmed' else '' end`,
-      }).from(gameEvents).where(and(
-        eq(gameEvents.session_id, session_id),
-        inArray(gameEvents.event_type, ["player_action", "narration"]),
-      )).orderBy(gameEvents.created_at, gameEvents.id)
-    courtContext = courtGuidance(courtPostscript(storyMemory.tideglass, history, player.id, player.character_name), action)
-  }
+  const courtContext = !isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && storyMemory.courtRecord
+    ? courtGuidance(savedPostscript(storyMemory.tideglass, storyMemory.courtRecord), action)
+    : ""
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
     loveInterest,
@@ -990,6 +985,11 @@ async function processPlayerAction(
     return
   }
 
+  const tide = session.max_players === 1 && session.story_memory?.starterScenarioId === "sunken-court"
+    ? readTide(session.story_memory.tideglass) : undefined
+  const atCourt = !!tide && isTideComplete(tide)
+  if (atCourt && !isDiceResult && !session.story_memory?.courtRecord) await restoreCourtRecord(session_id)
+
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail
   // open on metering errors (gameplay > 25 free turns); accounts fail closed.
@@ -1142,9 +1142,9 @@ async function processPlayerAction(
 
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
-  if (turnStamp && tagged.length) {
-    // An explicit catalog reward is part of the reply. Do not leave it to a
-    // slower memory model that can be superseded by another turn or rewind.
+  if (turnStamp && (tagged.length || atCourt)) {
+    // Confirm the court decision and any explicit catalog reward in the
+    // same transaction as narration, independently of slow memory updates.
     await db.transaction(async (tx) => {
       const [current] = await tx.select({ story_memory: gameSessions.story_memory })
         .from(gameSessions)
@@ -1154,14 +1154,25 @@ async function processPlayerAction(
         ))
         .for("update")
       if (!current) throw new Error("TURN_UNCONFIRMED")
-      const held = new Set(campaignMemoryFromSession(current).heldItemIds ?? [])
+      const currentMemory = campaignMemoryFromSession(current)
+      const { tideglass, courtRecord } = currentMemory
+      if (atCourt && (!tideglass || !courtRecord)) throw new Error("TURN_UNCONFIRMED")
+      const progress = atCourt && tideglass && courtRecord
+        ? advanceCourt(tideglass, courtRecord, actionForDm) : undefined
+      const held = new Set(currentMemory.heldItemIds ?? [])
       const additions = tagged.filter((id) => !held.has(id))
       await insertCatalogGrants(tx, player.id, additions)
       for (const id of additions) held.add(id)
-      await tx.update(gameSessions).set({
-        story_memory: { ...current.story_memory, heldItemIds: [...held].slice(-24) },
-        updated_at: new Date(),
-      }).where(eq(gameSessions.id, session_id))
+      if (additions.length || (progress && progress !== courtRecord)) {
+        await tx.update(gameSessions).set({
+          story_memory: {
+            ...current.story_memory,
+            ...(additions.length ? { heldItemIds: [...held].slice(-24) } : {}),
+            ...(progress ? { courtRecord: progress } : {}),
+          },
+          updated_at: new Date(),
+        }).where(eq(gameSessions.id, session_id))
+      }
       await tx.insert(gameEvents).values({
         id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
       })
@@ -1629,6 +1640,7 @@ export async function prepareGameStoryOpening(
     ...seedMemory,
     journal: previous.journal,
     ...(previous.tideglass ? { tideglass: previous.tideglass } : {}),
+    ...(previous.courtRecord ? { courtRecord: previous.courtRecord } : {}),
     player: {
       ...seedMemory.player,
       difficulty: previous.player.difficulty ?? seedMemory.player.difficulty,
@@ -1868,6 +1880,7 @@ async function persistStoryMemoryAfterTurn(
       if (!freshRow) return
       const freshMemory = storyMemoryFromDb(freshRow.story_memory, fallback)
       updated = replaceBookmarks(updated, freshMemory.bookmarks)
+      if (freshMemory.courtRecord) updated.courtRecord = freshMemory.courtRecord
       updated = applyFreshTurnReactions(
         applyFreshPlayerNotes(
           applyFreshDmLength(

@@ -100,9 +100,10 @@ try {
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
     )
     await page.route("**/api/art/**", (route) => route.fulfill({ status: 404 }))
-    await page.addInitScript(() =>
-      localStorage.setItem("eldoria_cookie_prefs", JSON.stringify({ v: 1, analytics: false })),
-    )
+    await page.addInitScript((appOrigin) => {
+      if (location.origin === appOrigin)
+        localStorage.setItem("eldoria_cookie_prefs", JSON.stringify({ v: 1, analytics: false }))
+    }, origin)
     page.on("pageerror", (error) =>
       errors.push("Browser · " + stage + " · " + error.name + " · " + classify(error.message)),
     )
@@ -309,10 +310,11 @@ try {
   await expect(input).toHaveValue(/Linet and the sealed purse/)
   assert.equal(await narrationCount(), 3)
   check("borrowed hour opens on confirmed clue")
+  let retired = 0
   const send = async (line, count) => {
     await button("Send action").press("Enter")
     await expect(page.getByText(line).first()).toBeVisible({ timeout: 15000 })
-    await expect.poll(narrationCount).toBe(count)
+    await expect.poll(narrationCount).toBe(count - retired)
     await expect(page.getByPlaceholder("Type what you do…")).toBeEnabled()
   }
   await send(/Linet hands you the cog/, 4)
@@ -337,6 +339,21 @@ try {
   await send(ferry ? /slips a pearl/ : /passes you a warm key/, 5)
   check("new signed-in context with " + item + " outside recent chat")
   await page.context().close()
+  const stageOfSave = async () =>
+    (
+      await cluster.exec(`SELECT story_memory->'courtRecord'->>'stage' AS stage,
+    story_memory->'courtRecord'->>'route' AS route,
+    story_memory->'lastTurn'->'memory'->'courtRecord'->>'stage' AS prior FROM game_sessions`)
+    ).rows[0]
+  const heldState = { stage: "held", route: ferry ? "ferry" : "stairs", prior: "clock" }
+  assert.deepEqual(await stageOfSave(), heldState)
+  if (ferry) {
+    check("simulate an older save without checkpoints")
+    await cluster.exec(
+      `UPDATE game_sessions SET story_memory = (story_memory - 'courtRecord') #- '{lastTurn,memory,courtRecord}'`,
+    )
+    assert.equal((await stageOfSave()).stage, null)
+  }
   await cluster.exec(`INSERT INTO game_events (id,session_id,event_type,message)
     SELECT gen_random_uuid()::text, id, 'system', 'The watch changes.' FROM game_sessions CROSS JOIN generate_series(1,21)`)
   page = await phone(true)
@@ -364,13 +381,38 @@ try {
     await expect(drawer).toBeHidden()
   }
   await checkDrawer(false)
+  await expect.poll(stageOfSave).toEqual(heldState)
+  const forgetChat = async (label) => {
+    check("reopen without any conversation · " + label)
+    const url = page.url()
+    await page.goto("about:blank")
+    retired += await narrationCount()
+    // Only the disposable local cluster created for this synthetic journey.
+    await cluster.exec("DELETE FROM game_events WHERE event_type IN ('player_action','narration')")
+    await page.goto(url)
+    const saved = page.getByRole("region", { name: "Saved court story" })
+    await expect(saved).toContainText(label)
+    await expect(button(/Start story/)).toHaveCount(0)
+    await fits()
+    assert.equal(await narrationCount(), 0)
+    return saved
+  }
+  const heldCard = await forgetChat(item + " · In hand")
+  await heldCard.getByRole("button", { name: /Preview next action/ }).press("Enter")
+  const restoredInput = page.getByPlaceholder("Type what you do…")
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue(ferry ? /pay the Pearl fare/ : /turn the Dawn key/)
+  await restoredInput.fill("")
+  await checkDrawer(false)
   await openClock(item)
-  await expect(page.getByText(item + " · In hand")).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "The borrowed hour" }).getByText(item + " · In hand"),
+  ).toBeVisible()
   await expect(button(/Raise the tide stairs|Keep the night ferry/)).toHaveCount(0)
   const use = ferry ? /Call at the Moon Garden/ : /Open the sealed gallery/
   await button(use).tap()
   await expect(page.getByPlaceholder("Type what you do…")).toBeFocused()
-  assert.equal(await narrationCount(), 5)
+  assert.equal(await narrationCount(), 0)
   await send(ferry ? /Two sisters meet/ : /gallery doors swing open/, 6)
   await expect
     .poll(
@@ -382,11 +424,13 @@ try {
         ).rows[0].summarized,
     )
     .toBe(true)
-  check("spent reward changes the landing and narrator after reload")
-  await page.reload()
+  assert.deepEqual(await stageOfSave(), { ...heldState, stage: "spent", prior: "held" })
+  await forgetChat(item + " · Spent")
   await checkDrawer(true)
   await openClock("Morning letter")
-  await expect(page.getByText(item + " · Spent")).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "The borrowed hour" }).getByText(item + " · Spent"),
+  ).toBeVisible()
   await expect(
     page
       .locator("figcaption")
@@ -397,7 +441,8 @@ try {
   await button(/Draft a personal reply/).press("Enter")
   await expect(page.getByPlaceholder("Type what you do…")).toBeFocused()
   await send(/folds the reply into a paper boat/, 7)
-  await page.reload()
+  assert.deepEqual(await stageOfSave(), { ...heldState, stage: "answered", prior: "spent" })
+  await forgetChat("Your morning reply was delivered")
   await openClock("Crossing recorded")
   await expect(page.getByText(/Reply delivered/)).toBeVisible()
   await expect(button(/Draft a personal reply/)).toHaveCount(0)
