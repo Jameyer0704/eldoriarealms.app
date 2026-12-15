@@ -165,6 +165,15 @@ interface GameBoardProps {
   usPurchasesAllowed?: boolean
 }
 
+function draftStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null
+  } catch {
+    // Browsers may deny even reading the storage property.
+    return null
+  }
+}
+
 export function GameBoard({
   session: initialSession,
   currentPlayer: initialPlayer,
@@ -199,10 +208,14 @@ export function GameBoard({
   // Local / transient UI state (input, panels, transient roll/combat UI, etc.)
   const [playerAction, setPlayerAction] = useState(() => {
     if (typeof window === "undefined") return ""
-    return loadComposerDraft(window.localStorage, initialSession.id) ?? ""
+    return loadComposerDraft(draftStorage(), initialSession.id) ?? ""
   })
   const [isOffline, setIsOffline] = useState(false)
-  const [failedAction, setFailedAction] = useState<string | null>(null)
+  const [failedAction, setFailedAction] = useState<{
+    text: string
+    uncertain: boolean
+    refresh?: "checking" | "checked" | "failed"
+  } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
@@ -365,11 +378,11 @@ export function GameBoard({
     const nextId = initialSession.id
     const previousId = draftSessionRef.current
     if (previousId !== nextId && !sendInFlightRef.current && !isSendingRef.current) {
-      saveComposerDraft(window.localStorage, previousId, playerActionRef.current)
+      saveComposerDraft(draftStorage(), previousId, playerActionRef.current)
     }
     draftSessionRef.current = nextId
     skipComposerSaveRef.current = true
-    const loaded = loadComposerDraft(window.localStorage, nextId) ?? ""
+    const loaded = loadComposerDraft(draftStorage(), nextId) ?? ""
     playerActionRef.current = loaded
     setPlayerAction(loaded)
     setFailedAction(null)
@@ -386,7 +399,7 @@ export function GameBoard({
     const handle = window.setTimeout(() => {
       if (sendInFlightRef.current || isSendingRef.current) return
       if (draftSessionRef.current !== sessionId) return
-      saveComposerDraft(window.localStorage, sessionId, text)
+      saveComposerDraft(draftStorage(), sessionId, text)
     }, COMPOSER_DRAFT_DEBOUNCE_MS)
     return () => window.clearTimeout(handle)
   }, [playerAction, isSending, initialSession.id])
@@ -395,7 +408,7 @@ export function GameBoard({
     return () => {
       if (typeof window === "undefined") return
       if (sendInFlightRef.current || isSendingRef.current) return
-      saveComposerDraft(window.localStorage, draftSessionRef.current, playerActionRef.current)
+      saveComposerDraft(draftStorage(), draftSessionRef.current, playerActionRef.current)
     }
   }, [])
 
@@ -922,6 +935,7 @@ export function GameBoard({
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
+    setFailedAction(null)
     pendingTurnRef.current = { body, restore }
     setStreamingNarration("")
     dmStreamAbortRef.current?.abort()
@@ -948,7 +962,7 @@ export function GameBoard({
       setOptimisticAction(null)
       pendingTurnRef.current = null
       if (typeof window !== "undefined" && (typeof restore === "string" || body.action)) {
-        clearComposerDraft(window.localStorage, initialSession.id)
+        clearComposerDraft(draftStorage(), initialSession.id)
         setFailedAction(null)
       }
       void refreshQuota()
@@ -962,9 +976,13 @@ export function GameBoard({
       setStreamingNarration(null)
       narrationBaseline.current = null
       setIsSending(false)
-      applyTurnError(err, restore)
       const message = err instanceof Error ? err.message : ""
-      if (restore && isTransportTurnFailure(message)) setFailedAction(restore)
+      if (restore && isTransportTurnFailure(message)) {
+        setPlayerAction(restore)
+        setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
+      } else {
+        applyTurnError(err, restore)
+      }
     } finally {
       if (dmStreamAbortRef.current === abort) {
         dmStreamAbortRef.current = null
@@ -1097,6 +1115,8 @@ export function GameBoard({
       if (!action || isSending || sendInFlightRef.current) return
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
+      // Preserve fast submissions too, before the normal debounce can run.
+      saveComposerDraft(draftStorage(), initialSession.id, action)
       setPlayerAction("")
       setLiveRoll(null)
       setOptimisticAction(action)
@@ -1106,7 +1126,7 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled, approach],
+    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled, approach, initialSession.id],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
@@ -1734,43 +1754,60 @@ export function GameBoard({
         {/* ── Action Input ── */}
         <div className="game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
-            {(isOffline || failedAction) && (
-              <div
-                className="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card/80 px-3 py-2 space-y-2"
-                role="status"
-              >
-                <p className="text-sm break-words text-muted-foreground">
+            {(isOffline || (failedAction && failedAction.text === playerAction)) && (
+              <div className="min-w-0 rounded-lg border border-border bg-card/90 px-3 py-2" role="status">
+                <p className="text-sm break-words text-foreground">
                   {isOffline
                     ? "You're offline. This device still has your words."
-                    : "That turn didn't land. Your words are still here."}
+                    : failedAction?.refresh === "failed"
+                      ? "Couldn’t refresh. Keep this draft and check again when connected."
+                      : failedAction?.refresh === "checked"
+                        ? "Story refreshed. Look for a reply before sending again."
+                        : failedAction?.uncertain
+                          ? "Turn unconfirmed. Check the story for a reply before sending again."
+                          : "The narrator stopped. Your action is ready to retry."}
                 </p>
-                {failedAction ? (
-                  <div className="flex flex-col gap-2">
-                    <Button
+                {failedAction && (
+                  <div className="flex flex-wrap items-center gap-x-3">
+                    {failedAction.uncertain ? (
+                      <button
+                        type="button"
+                        className="min-h-11 text-primary underline"
+                        disabled={isSending || isOffline || failedAction.refresh === "checking"}
+                        onClick={async () => {
+                          const checking = { ...failedAction, refresh: "checking" as const }
+                          setFailedAction(checking)
+                          const checked = devThreadFixture || await loadGameData()
+                          setFailedAction((current) => current === checking
+                            ? { ...current, refresh: checked ? "checked" : "failed" }
+                            : current)
+                        }}
+                      >
+                        {failedAction.refresh === "checking" ? "Checking…" : "Refresh story"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="min-h-11 text-primary underline"
+                        disabled={isSending || isOffline}
+                        onClick={() => void handleSendAction()}
+                      >
+                        Retry action
+                      </button>
+                    )}
+                    <button
                       type="button"
-                      className="min-h-[44px] h-auto w-full text-base"
-                      disabled={isSending || isOffline}
-                      onClick={() => {
-                        if (sendInFlightRef.current || isSending || isOffline) return
-                        void handleSendAction(failedAction)
-                      }}
-                    >
-                      Retry Last Action
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-[44px] h-auto w-full text-base"
+                      className="min-h-11 underline"
                       disabled={isSending}
                       onClick={() => {
-                        setPlayerAction(failedAction)
+                        setFailedAction(null)
                         inputRef.current?.focus()
                       }}
                     >
-                      Restore to Input
-                    </Button>
+                      Edit draft
+                    </button>
                   </div>
-                ) : null}
+                )}
               </div>
             )}
             {rollBannerModel ? (
@@ -1818,7 +1855,10 @@ export function GameBoard({
                     : "Type what you do…"
               }
               value={playerAction}
-              onChange={(e) => setPlayerAction(e.target.value)}
+              onChange={(e) => {
+                setFailedAction(null)
+                setPlayerAction(e.target.value)
+              }}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return
                 const shortcut = matchGameShortcut({

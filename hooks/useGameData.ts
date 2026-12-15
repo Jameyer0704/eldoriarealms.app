@@ -73,8 +73,10 @@ export function useGameData(
         return mergedEvents
       })
       setInventory(updatedInventory)
+      return true
     } catch {
-      // silent fail — next poll / SSE frame will retry
+      // Background polling will retry. A manual refresh can report the failure.
+      return false
     }
   }, [initialSessionId])
 

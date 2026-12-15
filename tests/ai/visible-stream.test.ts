@@ -77,6 +77,23 @@ describe("readDmStream", () => {
     ).rejects.toThrow("DM_UNAVAILABLE")
   })
 
+  it.each(["", 'data: {"type":"delta","text":"An unfinished line"}\n\n'])(
+    "requires explicit server confirmation even on clean EOF (%s)",
+    async (chunk) => {
+      await expect(readDmStream(sseResponse([chunk]), () => {})).rejects.toThrow("TURN_UNCONFIRMED")
+    },
+  )
+
+  it("handles split CRLF blocks and preserves server errors after readiness", async () => {
+    const seen: string[] = []
+    await expect(readDmStream(sseResponse([
+      'data: {"type":"delta","text":"The ferry"}\r',
+      '\n\r\ndata: {"type":"done"}\r\n\r\n',
+      'data: {"type":"error","code":"SAVE_FAILED"}\r\n\r\n',
+    ]), (line) => seen.push(line))).rejects.toThrow("SAVE_FAILED")
+    expect(seen).toEqual(["The ferry"])
+  })
+
   it("forwards authoritative roll payloads before narration deltas", async () => {
     const rolls: unknown[] = []
     await readDmStream(
