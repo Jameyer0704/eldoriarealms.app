@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { TideJournal } from "@/components/game/tideglass"
+import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -28,7 +30,7 @@ import {
   SPEND_BREAKER_FREE_MESSAGE,
   SPEND_BREAKER_GLOBAL_MESSAGE,
 } from "@/lib/billing/spend-breaker-math"
-import { isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
+import { showLatestScene, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { useGameEvents } from "@/hooks/useGameEvents"
@@ -200,6 +202,7 @@ export function GameBoard({
   })
   const [isOffline, setIsOffline] = useState(false)
   const [failedAction, setFailedAction] = useState<string | null>(null)
+  const [toolsOpen, setToolsOpen] = useState(false)
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
   const [isSending, setIsSending] = useState(false)
@@ -680,13 +683,23 @@ export function GameBoard({
     setStoryMemory((prev) => (prev ? applyFreshTurnReactions(prev, turnReactions ?? null) : prev))
   }, [])
   const canReact = initialSession.owner_user_id === currentPlayer.user_id
+  const firstSceneShown = useRef(false)
   useEffect(() => {
+    if (isInitializing) return
+    if (!firstSceneShown.current && hasOpeningNarration && !streamingNarration) {
+      if (showLatestScene(scrollRef.current)) {
+        firstSceneShown.current = true
+        stickToEndRef.current = isStoryLogNearEnd(scrollRef.current)
+        setPinnedToEnd(stickToEndRef.current)
+        return
+      }
+    }
     if (!stickToEndRef.current) return
     scrollStoryLogToEnd(scrollRef.current)
     requestAnimationFrame(() => {
       if (stickToEndRef.current) scrollStoryLogToEnd(scrollRef.current)
     })
-  }, [events, streamingNarration, streamingRevealTick, isSending])
+  }, [events, streamingNarration, streamingRevealTick, isSending, hasOpeningNarration, isInitializing])
 
   // Combat detection. Depends only on `events` by design — it inspects the feed
   // and never needs to re-run when unrelated state changes.
@@ -802,6 +815,7 @@ export function GameBoard({
   }, [initialSession.id])
 
   useEffect(() => {
+    if (devThreadFixture) return
     void refreshQuota()
     void fetch("/api/billing/offers")
       .then((r) => r.json())
@@ -812,7 +826,7 @@ export function GameBoard({
         })
       })
       .catch(() => {})
-  }, [refreshQuota])
+  }, [devThreadFixture, refreshQuota])
 
   const remainingTurns = useMemo(() => {
     if (!quotaView) return null
@@ -991,6 +1005,7 @@ export function GameBoard({
   )
 
   const prefillCompanionPrompt = useCallback((prompt: string) => {
+    setToolsOpen(false)
     returnFocusToComposer.current = true
     setPlayerAction(prompt)
     setMobileDrawerOpen(false)
@@ -1122,8 +1137,8 @@ export function GameBoard({
   )
 
   useEffect(() => {
-    void refreshStoryMemory()
-  }, [events, refreshStoryMemory])
+    if (!devThreadFixture) void refreshStoryMemory()
+  }, [devThreadFixture, events, refreshStoryMemory])
 
   useEffect(() => {
     if (!storyMemory) return
@@ -1465,6 +1480,13 @@ export function GameBoard({
           }}
           onOpenGuide={() => setGuideOpen(true)}
         />
+        {storyMemory?.tideglass && (
+          <div className="shrink-0 px-4 text-center">
+            <DisclosureSheet trigger="Tideglass journal" title="Tideglass · Llerivalen">
+              <TideJournal save={storyMemory.tideglass} />
+            </DisclosureSheet>
+          </div>
+        )}
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
         <StorybookReaderModal
           open={storybookOpen}
@@ -1570,8 +1592,8 @@ export function GameBoard({
 
         {/* ── Adventure Log ── */}
         <div className="flex-1 min-h-0 px-3 pt-2 pb-0 min-w-0">
-          <Card className="h-full flex flex-col border-0 md:border bg-transparent md:bg-card/40 shadow-none md:shadow-sm overflow-hidden rounded-xl md:rounded-2xl">
-            <CardHeader className="py-2.5 px-3 sm:px-4 border-b border-border/40 md:border-border/70 shrink-0">
+          <Card className="h-full flex flex-col py-0 gap-0 border-0 md:border bg-transparent md:bg-card/40 shadow-none md:shadow-sm overflow-hidden rounded-xl md:rounded-2xl">
+            <CardHeader className="hidden md:grid py-2.5 px-3 sm:px-4 border-b border-border/40 md:border-border/70 shrink-0">
               <CardTitle className="flex w-full items-center gap-2 text-sm font-display tracking-[0.12em] uppercase text-primary/90">
                 <Sparkles className="size-4 text-primary shrink-0" />
                 Story
@@ -1689,10 +1711,7 @@ export function GameBoard({
         />
 
         {/* ── Action Input ── */}
-        <div className="game-composer story-composer-bar z-20 px-3 pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
-          <p className="text-[10px] font-display tracking-[0.18em] uppercase text-muted-foreground text-center mb-2 md:sr-only">
-            Your move
-          </p>
+        <div className="game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
             {(isOffline || failedAction) && (
               <div
@@ -1733,19 +1752,39 @@ export function GameBoard({
                 ) : null}
               </div>
             )}
-            <QuickGlanceStrip
-              model={quickGlance}
-              disabled={isSending || isInitializing || muted || isWaitingForRoll}
-              onPrefill={prefillCompanionPrompt}
-            />
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
-            <ApproachPills
-              value={approach}
-              onChange={setApproach}
-              disabled={isSending || isInitializing || muted}
-            />
+            <div className="flex items-center justify-between gap-2 md:hidden">
+              <button
+                type="button"
+                className="min-h-11 text-sm text-primary"
+                aria-expanded={toolsOpen}
+                aria-controls="move-options"
+                onClick={() => setToolsOpen(!toolsOpen)}
+              >
+                {toolsOpen ? "Hide options" : "Approach & kit"}{approach ? ` · ${approach}` : ""}
+              </button>
+              <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm" onClick={() => setRightPanelContent("dice")}>
+                <Dice6 aria-hidden className="size-4"/> Dice
+              </button>
+            </div>
+            <div id="move-options" className={cn("max-h-[32dvh] overflow-y-auto md:block", !toolsOpen && "hidden")}>
+              <QuickGlanceStrip
+                model={quickGlance}
+                disabled={isSending || isInitializing || muted || isWaitingForRoll}
+                onPrefill={prefillCompanionPrompt}
+              />
+              <ApproachPills
+                value={approach}
+                onChange={(next) => {
+                  setApproach(next)
+                  setToolsOpen(false)
+                  inputRef.current?.focus()
+                }}
+                disabled={isSending || isInitializing || muted}
+              />
+            </div>
           </div>
           <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2">
             <Input
@@ -1790,7 +1829,7 @@ export function GameBoard({
             />
             <Button
               onClick={() => handleSendAction()}
-              disabled={isSending || isInitializing || isWaitingForRoll || !playerAction.trim()}
+              disabled={isSending || isInitializing || isWaitingForRoll || muted || !playerAction.trim()}
               size="icon"
               className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-xl btn-ember border-0"
               aria-label="Send action"

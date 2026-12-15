@@ -1,0 +1,246 @@
+.world {
+  color: #f7eddf;
+  background: radial-gradient(ellipse at 22% 0%, #263349 0%, transparent 58%), #10141f;
+  min-height: 100dvh;
+  padding: max(0.5rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+  --sun: #ffd299;
+}
+.shell {
+  max-width: 68rem;
+  margin: auto;
+}
+.bar,
+.caption,
+.bar button,
+.relic,
+.actions button,
+.journal h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.bar,
+.caption,
+.actions button {
+  justify-content: space-between;
+}
+.bar {
+  border-bottom: 1px solid #ffffff26;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--sun);
+}
+.bar button,
+.bar a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+.bar button {
+  margin-left: auto;
+  gap: 0.4rem;
+}
+.world :is(a, button):focus-visible {
+  outline: 3px solid #aff4ed;
+  outline-offset: -3px;
+}
+.map {
+  background: #101b29;
+  border: 1px solid #eec29755;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.landmark {
+  min-height: 56px;
+  padding: 0.5rem 0.2rem;
+  color: #efdfd2;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.landmark span {
+  display: block;
+  font-size: 0.75rem;
+  color: #a4cbc9;
+  margin-top: 0.25rem;
+}
+.landmark[aria-current],
+.landmark:hover {
+  color: var(--sun);
+  background: #ffffff0d;
+}
+.caption,
+.relic,
+.result,
+.actions small {
+  font-size: 0.91rem;
+  line-height: 1.4;
+}
+.caption {
+  color: #bbd4d3;
+  padding: 0.75rem 0.2rem;
+}
+.caption span:last-child,
+.world svg {
+  flex-shrink: 0;
+}
+.relic {
+  color: #f7dbb5;
+  background: #ffe3bc0b;
+  border: 1px solid #ffd2944a;
+  border-radius: 0.75rem;
+  padding: 0.8rem;
+  margin-bottom: 1.1rem;
+}
+.relic p {
+  color: #d3d6dc;
+}
+.story {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.08rem, 2vw, 1.21rem);
+  line-height: 1.58;
+}
+.story h1 {
+  font-size: clamp(1.85rem, 4vw, 2.7rem);
+  line-height: 1.2;
+  outline: none;
+  color: var(--sun);
+  margin: 0.3rem 0 1rem;
+}
+.story > p {
+  margin-bottom: 1rem;
+}
+.story .kicker,
+.actions,
+.result {
+  font-family: var(--font-outfit), sans-serif;
+}
+.story .kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.17em;
+  color: #99cfcb;
+  text-transform: uppercase;
+  margin: 0;
+}
+.result {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  color: #b7e1da;
+  padding: 0.3rem 0.95rem;
+  border-left: 2px solid #82bbba;
+  margin-bottom: 1rem;
+}
+.actions {
+  display: grid;
+  gap: 0.7rem;
+}
+.actions button {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border: 1px solid #b99b8266;
+  border-radius: 0.9rem;
+  background: #ffdda409;
+  font-size: 1.05rem;
+  color: var(--sun);
+  line-height: 1.3;
+}
+.actions button:hover {
+  border-color: var(--sun);
+  background: #ffdda415;
+}
+.actions button:disabled {
+  opacity: 0.6;
+}
+.actions small {
+  display: block;
+  color: #d8d8e2;
+  margin-top: 0.25rem;
+}
+.journal {
+  max-width: 38rem;
+  margin: auto;
+  padding: 0.5rem 0 2rem;
+}
+.journal h3 {
+  font:
+    1.35rem var(--font-fraunces),
+    Georgia,
+    serif;
+  color: #ffda9f;
+  margin: 0.7rem 0;
+}
+.journal p {
+  border-bottom: 1px solid #ffffff25;
+  padding: 0.7rem 0;
+  line-height: 1.55;
+}
+.journal span,
+.journal strong {
+  color: #b0dcd7;
+}
+@media (min-width: 840px) {
+  .spread {
+    display: grid;
+    grid-template-columns: 1fr 1.06fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-top: 2rem;
+  }
+  .bar {
+    padding-top: 0.7rem;
+  }
+}
+@media (max-width: 839px) {
+  .shell {
+    max-width: 36rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story {
+    animation: page 0.42s ease-out both;
+  }
+  .relic {
+    animation: reveal 0.55s ease-out both;
+  }
+  .water {
+    animation: drift 6s ease-in-out infinite alternate;
+  }
+  .glow {
+    animation: lantern 2.8s ease-in-out infinite alternate;
+  }
+  .route {
+    animation: chart 1.4s ease-out both;
+  }
+}
+@keyframes page {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  40% {
+    border-color: #ffd294;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(10px);
+  }
+}
+@keyframes lantern {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes chart {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 60;
+  }
+}

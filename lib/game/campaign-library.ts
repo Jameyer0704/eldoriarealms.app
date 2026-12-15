@@ -1,3 +1,4 @@
+import { readTide, watches } from "@/lib/game/tideglass"
 import { sanitizeField } from "@/lib/ai/sanitize"
 
 export interface CampaignLibraryCard {
@@ -14,6 +15,7 @@ export interface CampaignLibraryCard {
   turnCount: number
   lastPlayedAt: string | null
   lastPlayedLabel: string
+  prologueLabel?: string
   party: "solo" | "coop"
   createdAt: string
 }
@@ -90,6 +92,7 @@ export function toCampaignCard(input: {
       ? (input.memory as { archivedAt?: unknown }).archivedAt
       : undefined,
   )
+  const tide = readTide((input.memory as {tideglass?:unknown} | null)?.tideglass)
   const turns = Number.isFinite(input.turnCount) ? Math.max(0, Math.floor(input.turnCount)) : 0
   const lastIso =
     input.lastPlayedAt && !Number.isNaN(input.lastPlayedAt.getTime())
@@ -118,6 +121,7 @@ export function toCampaignCard(input: {
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
+    ...(tide && tide.moves.length < 5 ? {prologueLabel: `Tideglass · ${watches[tide.moves.length]} · ${tide.moves.length} of 4 decisions`} : {}),
     lastPlayedLabel: formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
     party,
     createdAt,

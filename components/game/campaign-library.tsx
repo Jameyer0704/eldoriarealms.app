@@ -146,7 +146,7 @@ function AdventureCard({
             {statusLabel(card.status)}
           </p>
           <p className="text-xs text-muted-foreground">
-            {card.turnCount} turns · {card.lastPlayedLabel}
+            {card.prologueLabel ?? `${card.turnCount} turns · ${card.lastPlayedLabel}`}
           </p>
         </div>
         {!card.archivedAt ? (

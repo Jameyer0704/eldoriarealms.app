@@ -241,7 +241,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
               (prevEvent && new Date(event.created_at).toDateString() !== new Date(prevEvent.created_at).toDateString())
 
             return (
-              <div key={event.id}>
+              <div key={event.id} data-story-event={event.event_type}>
                 {showDateDivider && (
                   <div className={cn("flex items-center gap-3", events.length <= 2 ? "my-2" : "my-4")}>
                     <Separator className="flex-1" />

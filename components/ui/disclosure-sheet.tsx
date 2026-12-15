@@ -34,6 +34,7 @@ export function DisclosureSheet({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
+          aria-describedby={undefined}
           onOpenAutoFocus={() => {
             previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
           }}

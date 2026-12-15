@@ -23,3 +23,14 @@ export function onStoryLogScroll(root: HTMLDivElement | null, cb: () => void): (
   viewport.addEventListener("scroll", cb, { passive: true })
   return () => viewport.removeEventListener("scroll", cb)
 }
+
+// A loaded chapter should open on the prose, even when choices and share
+// controls extend beyond a phone viewport.
+export function showLatestScene(root: HTMLDivElement | null) {
+  const viewport = getViewport(root)
+  const scenes = viewport?.querySelectorAll<HTMLElement>('[data-story-event="narration"]')
+  const latest = scenes?.[scenes.length - 1]
+  if (!viewport || !latest) return false
+  viewport.scrollTop += latest.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+  return true
+}

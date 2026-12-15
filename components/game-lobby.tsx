@@ -74,7 +74,8 @@ export function GameLobby({
   const active = signedIn
     ? campaigns.find((card) => !card.archivedAt && card.status !== "finished")
     : undefined
-  const hasContinue = active && recap?.continueAdventure?.sessionId === active.sessionId
+  const hasContinue =
+    active && !active.prologueLabel && recap?.continueAdventure?.sessionId === active.sessionId
 
   useEffect(() => {
     try {
@@ -208,6 +209,19 @@ export function GameLobby({
     )
   }
 
+  const startTideglass = () =>
+    openTale(() =>
+      createGameWithEmptyPlayer(
+        "Tideglass · The Sunken Court",
+        true,
+        false,
+        difficulty,
+        "sunken-court",
+        undefined,
+        true,
+      ),
+    )
+
   const handleCreateGame = () => {
     if (!newGameName.trim()) return
     return openTale(() => createGameWithEmptyPlayer(newGameName.trim(), false, false, difficulty))
@@ -233,7 +247,7 @@ export function GameLobby({
     ...heroCommon,
     width: 1280,
     height: 720,
-    quality: 80,
+    quality: 75,
     src: "/images/hero-desktop-16x9.jpg",
   })
   const {
@@ -249,7 +263,7 @@ export function GameLobby({
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground overflow-x-hidden touch-manipulation">
-      <header className="relative h-[85dvh] min-h-[32rem] w-full overflow-hidden bg-background md:h-[min(78dvh,56.25vw)]">
+      <header className="relative h-[85dvh] min-h-[36rem] w-full overflow-hidden bg-background md:h-[min(78dvh,56.25vw)]">
         <picture>
           <source media="(min-width: 768px)" srcSet={heroDesktop} />
           <img
@@ -291,8 +305,8 @@ export function GameLobby({
                   {active.characterName ?? "Hero in progress"} · {active.location}
                 </p>
                 <p className="text-sm text-foreground/85">
-                  {active.turnCount} {active.turnCount === 1 ? "turn" : "turns"} ·{" "}
-                  {active.lastPlayedLabel}
+                  {active.prologueLabel ??
+                    `${active.turnCount} ${active.turnCount === 1 ? "turn" : "turns"} · ${active.lastPlayedLabel}`}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-x-5">
@@ -332,6 +346,13 @@ export function GameLobby({
                   Try a sample turn
                 </a>
               </div>
+              <button
+                type="button"
+                onClick={() => selectPreviewScenario("sunken-court")}
+                className="inline-flex min-h-11 items-center gap-2 text-left text-base text-amber-200 underline underline-offset-4"
+              >
+                <BookOpen size={18} aria-hidden /> Explore Tideglass
+              </button>
               <p className="text-base text-foreground/80">
                 {FREE_DAILY_AI_TURNS} free turns daily. A free account keeps your tale.
               </p>
@@ -404,8 +425,32 @@ export function GameLobby({
                   </button>
                 </div>
               )}
+              {(!selected || selected.id === "sunken-court") && (
+                <section className="space-y-3 rounded-2xl border border-amber-200/40 bg-gradient-to-br from-indigo-950 via-slate-950 to-teal-950 p-5 text-stone-100">
+                  <p className="text-xs uppercase tracking-[0.18em] text-amber-200">
+                    Sunken Court · Solo prologue
+                  </p>
+                  <h3 className="font-display text-3xl">Tideglass</h3>
+                  <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
+                  <p className="text-sm text-stone-300">
+                    Three places, a relic and a choice between two witnesses. Each decision saves
+                    automatically.
+                  </p>
+                  {signedIn ? (
+                    <PrimaryAction disabled={busy} onClick={() => void startTideglass()}>
+                      {isCreating ? "Opening your tale…" : "Begin Tideglass"}
+                    </PrimaryAction>
+                  ) : (
+                    <PrimaryAction href={signupRedirect("/?scenario=sunken-court")}>
+                      Sign up for Tideglass
+                    </PrimaryAction>
+                  )}
+                </section>
+              )}
               <div className="space-y-3 rounded-2xl border border-primary/35 bg-card p-4">
-                <p className="eyebrow">{selected ? "Selected realm" : "Solo adventure"}</p>
+                <p className="eyebrow">
+                  {selected ? "Selected realm · Direct start" : "Solo adventure"}
+                </p>
                 <h3 className="font-display text-2xl text-primary">
                   {selected?.title ?? "Rivervale"}
                 </h3>
