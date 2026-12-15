@@ -14,13 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { createGameWithEmptyPlayer, joinGameSessionEmpty } from "@/app/actions/game-actions"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
-import {
-  CUSTOM_SETTINGS,
-  type CustomCompanionId,
-  type CustomSettingId,
-} from "@/lib/game/custom-world"
 import { CampaignLibrary } from "@/components/game/campaign-library"
-import { CustomWorldBuilder } from "@/components/game/custom-world-builder"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
@@ -33,7 +27,6 @@ import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import type { LobbyRecap } from "@/app/actions/retention-actions"
 import { StreakRecapCard } from "@/components/game/streak-recap-card"
-import { ContinueAdventureCard } from "@/components/game/continue-adventure-card"
 import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import type { DifficultyMode } from "@/lib/game/difficulty"
@@ -69,13 +62,14 @@ export function GameLobby({
   const [campaigns, setCampaigns] = useState(initialCampaigns)
   const hasAdventures = campaigns.length > 0
   const requested = starterScenarioById(searchParams.get("scenario"))
-  const active = signedIn
-    ? campaigns.find((card) => !card.archivedAt && card.status !== "finished" &&
-      (!requested || card.scenarioId === requested.id))
-    : undefined
-  const road = signedIn && requested && !active ? campaigns.find(card =>
-    card.scenarioId && card.characterName && !card.archivedAt && card.status === "playing" &&
-    card.party === "solo" && card.isOwner) : undefined
+  // Bookmarks may select an existing save or suggest a trip. They never
+  // create a second campaign or force travel on the player's behalf.
+  const saved = signedIn ? campaigns.filter(card => !card.archivedAt && card.status !== "finished") : []
+  const match = requested && saved.find(card => card.scenarioId === requested.id)
+  const destination = requested && !match && requested.id !== "sunken-court" ? requested.id : undefined
+  const traveler = destination && saved.find(card => card.party === "solo" && card.isOwner && card.status === "playing")
+  const active = match || traveler || saved[0]
+  const travelQuery = destination ? `?destination=${destination}` : ""
   const hasContinue =
     !!active && !active.prologueLabel && recap?.continueAdventure?.sessionId === active.sessionId
 
@@ -90,7 +84,6 @@ export function GameLobby({
       /* ignore */
     }
   }, [])
-  const [showCustomWorld, setShowCustomWorld] = useState(false)
   const [newGameName, setNewGameName] = useState("")
   const [isCreating, setIsCreating] = useState(false)
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null)
@@ -98,12 +91,7 @@ export function GameLobby({
   const [inviteCode, setInviteCode] = useState("")
   const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
   const [taleSheetOpen, setTaleSheetOpen] = useState(false)
-  const selected = requested
-  // Authentication returns to the same cover. A saved Tideglass story takes
-  // precedence over starting a duplicate when someone signs in to continue.
-  const tideEntry = requested?.id === "sunken-court"
-  const realm = tideEntry ? undefined : requested
-  const signupHref = signupRedirect(selected ? `/?scenario=${selected.id}` : "/")
+  const signupHref = signupRedirect(requested ? `/?scenario=${requested.id}` : "/")
   const busy = isCreating || joiningSessionId !== null
   const pending = useRef(false)
   const [failure, setFailure] = useState("")
@@ -128,7 +116,7 @@ export function GameLobby({
   }
 
   // Serialize all entry actions, including repeated Enter presses and touch events.
-  const openTale = async (create: () => Promise<{ id: string }>, join = false) => {
+  const openTale = async (create: () => Promise<{ id: string }>, join = false, query = "") => {
     if (pending.current || !signedIn || !legalResolved) return
     pending.current = true
     setFailure("")
@@ -136,7 +124,7 @@ export function GameLobby({
     else setIsCreating(true)
     try {
       const session = await create()
-      router.push(`/game/${session.id}`)
+      router.push(`/game/${session.id}${query}`)
     } catch (error) {
       pending.current = false
       setIsCreating(false)
@@ -148,57 +136,16 @@ export function GameLobby({
           "Couldn’t join the party. Check the code or ask the host for a fresh invite link.",
         )
       } else {
-        reportFailure("Couldn’t confirm your new tale. Check My Adventures before trying again.")
+        reportFailure("Couldn’t confirm your new tale. Check Saved adventures before trying again.")
       }
     }
   }
 
-  const startCustomWorld = (seed: {
-    settingId: CustomSettingId
-    companionId: CustomCompanionId
-    premise: string
-  }) => {
-    const setting = CUSTOM_SETTINGS.find((s) => s.id === seed.settingId)
-    return openTale(() =>
-      createGameWithEmptyPlayer(
-        setting?.label ?? "Custom World",
-        true,
-        false,
-        difficulty,
-        undefined,
-        seed,
-      ),
-    )
-  }
-
-  const startSolo = (scenarioId?: string) => {
-    const scenario = starterScenarioById(scenarioId)
-    if (!signedIn) {
-      router.push(signupRedirect(scenario ? `/?scenario=${scenario.id}` : "/"))
-      return
-    }
-    return openTale(() =>
-      createGameWithEmptyPlayer(
-        scenario?.title ?? "Solo Adventure",
-        true,
-        false,
-        difficulty,
-        scenario?.id,
-      ),
-    )
-  }
-
-  const startTideglass = () =>
-    openTale(() =>
-      createGameWithEmptyPlayer(
-        "Eldoria",
-        true,
-        false,
-        difficulty,
-        "sunken-court",
-        undefined,
-        true,
-      ),
+  const playEldoria = () =>
+    openTale(
+      () => createGameWithEmptyPlayer("Eldoria", true, false, difficulty, "sunken-court", undefined, true),
+      false,
+      travelQuery,
     )
 
   const handleCreateGame = () => {
@@ -268,7 +215,6 @@ export function GameLobby({
         <div className={styles.masthead}>
           <h1 className={styles.brand}>Eldoria</h1>
           <nav className={styles.navigation} aria-label="Explore">
-            <Link href="/worlds">Worlds</Link>
             <Link href="/pricing">Pricing</Link>
             <AccountMenu />
           </nav>
@@ -298,12 +244,6 @@ export function GameLobby({
                 <p className={styles.lead}>{active.voyageLead}</p>
               )}
             </>
-          ) : realm ? (
-            <>
-              <p className={styles.overline}>{realm.location}</p>
-              <h2 className={styles.title}>{realm.title}</h2>
-              <p className={styles.summary}>{realm.tagline}</p>
-            </>
           ) : (
             <>
               <p className={styles.overline}>A living fantasy RPG</p>
@@ -317,25 +257,13 @@ export function GameLobby({
           )}
           <div className={styles.actions}>
             {active ? (
-              <a className="w-full sm:w-auto" href={`/game/${active.sessionId}`}>
-                {requested ? `Continue ${requested.title}` : "Continue"}<ArrowRight size={18} aria-hidden />
-              </a>
-            ) : road && requested ? (
-              <a className="w-full sm:w-auto" href={`/game/${road.sessionId}?destination=${requested.id}`}>
-                Travel with {road.characterName}<ArrowRight size={18} aria-hidden />
+              <a className="w-full sm:w-auto" href={`/game/${active.sessionId}${traveler ? travelQuery : ""}`}>
+                Resume<ArrowRight size={18} aria-hidden />
               </a>
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>
-            ) : realm ? (
-              signedIn ? (
-                <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startSolo(realm.id)}>
-                  {isCreating ? "Opening your tale…" : "Choose your hero"}<ArrowRight size={18} aria-hidden />
-                </PrimaryAction>
-              ) : (
-                <PrimaryAction href={signupHref}>Play {realm.title}<ArrowRight size={18} aria-hidden /></PrimaryAction>
-              )
             ) : signedIn ? (
-              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startTideglass()}>
+              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void playEldoria()}>
                 {isCreating ? "Opening your tale…" : "Play Eldoria"}<ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             ) : (
@@ -344,7 +272,7 @@ export function GameLobby({
               </PrimaryAction>
             )}
             <DisclosureSheet
-              trigger={<>{signedIn ? active ? "My adventures & new tale" : "More options" : "More options"}<ChevronDown size={16} aria-hidden /></>}
+              trigger={<>{hasAdventures ? "Saved adventures & options" : "Options"}<ChevronDown size={16} aria-hidden /></>}
               title="More options"
               open={taleSheetOpen}
               onOpenChange={setTaleSheetOpen}
@@ -352,174 +280,112 @@ export function GameLobby({
               <div className="mx-auto max-w-3xl space-y-5 px-3 pt-2">
                 <ContentWarning />
                 {failureNotice}
-                {(active || libraryFailed) && (!selected || selected.id === "sunken-court") && (
-                  <section className={styles.prologue}>
-                    <p className="text-xs uppercase tracking-[0.18em] text-amber-200">
-                      Tideglass · Solo adventure
-                    </p>
-                    <h3 className="font-display text-3xl">The Sunken Court</h3>
-                    <p>The last ferry leaves the city docks at dusk. The next crossing is at dawn.</p>
-                    <p className="text-stone-200">
-                      Type anything you want to say or do. For a guided story that uses no AI turns,
-                      open Options and choose Quest.
-                    </p>
-                    <p className="text-sm text-teal-100">
-                      The AI narrator starts at PG-13. Eligible players can opt into a different mode
-                      after confirming their age on their account.
-                    </p>
-                    {signedIn ? (
-                      <PrimaryAction disabled={busy} onClick={() => void startTideglass()}>
-                        {isCreating ? "Opening your tale…" : "Begin Tideglass"}
-                      </PrimaryAction>
-                    ) : (
-                      <PrimaryAction href={signupRedirect("/?scenario=sunken-court")}>
-                        Sign up for Tideglass
-                      </PrimaryAction>
-                    )}
-                  </section>
-                )}
+                <p className="text-sm leading-relaxed">
+                  Type what you want to say or do. Open Map in your adventure to travel with the same hero.
+                  The narrator starts at PG-13. Eligible adults can change their preferences after age confirmation.
+                </p>
+                <div className="space-y-3">
+                  {hasContinue && recap ? <StreakRecapCard recap={recap} /> : null}
+                  {hasAdventures ? (
+                    <CampaignLibrary initialCards={campaigns} onCardsChange={setCampaigns} />
+                  ) : null}
+                </div>
+                {signedIn && (
                   <>
-                    <div className={`mx-auto w-full space-y-3 ${hasAdventures ? "mb-10 max-w-3xl" : "max-w-xl"}`}>
-                      {hasContinue && recap?.continueAdventure && active?.characterName ? (
-                        <ContinueAdventureCard view={recap.continueAdventure} signedIn={signedIn} />
-                      ) : null}
-                      {hasContinue && recap ? <StreakRecapCard recap={recap} /> : null}
-                      {hasAdventures ? (
-                        <CampaignLibrary initialCards={campaigns} onCardsChange={setCampaigns} />
-                      ) : null}
-                    </div>
-                    <div className="space-y-3 rounded-2xl border border-primary/35 bg-card p-4">
-                      <p className="eyebrow">
-                        {selected ? "Selected realm · Direct start" : "Solo adventure"}
-                      </p>
-                      <h3 className="font-display text-2xl text-primary">
-                        {selected?.title ?? "Rivervale"}
-                      </h3>
-                      <p className="text-base">
-                        {selected?.tagline ??
-                          "Start at the tavern and let your first choice set the course."}
-                      </p>
-                      {signedIn ? (
-                        <>
-                          <DifficultyPicker
-                            variant="pills"
-                            value={difficulty}
-                            onChange={(mode) => {
-                              setDifficulty(mode)
-                              gameSettings.setDifficulty(mode)
-                            }}
-                          />
-                          <PrimaryAction disabled={busy} onClick={() => void startSolo(selected?.id)}>
-                            {isCreating ? "Opening your tale…" : "Choose your hero"}
-                          </PrimaryAction>
-                        </>
-                      ) : (
-                        <PrimaryAction href={signupHref}>Sign up to play</PrimaryAction>
-                      )}
-                    </div>
-                    {signedIn && (
-                      <>
-                        <div className="grid grid-cols-1 gap-2">
-                          <button
-                            type="button"
-                            className="min-h-11 rounded-md border border-border px-3 text-base"
-                            aria-expanded={showCustomWorld}
-                            onClick={() => setShowCustomWorld((open) => !open)}
-                          >
-                            {showCustomWorld ? "Hide custom world" : "Custom world"}
-                          </button>
-                          <button
-                            type="button"
-                            className="min-h-11 rounded-md border border-border px-3 text-base"
-                            aria-expanded={showMultiplayer}
-                            onClick={() => setShowMultiplayer((open) => !open)}
-                          >
-                            <Users className="mr-2 inline size-4" />
-                            {showMultiplayer ? "Hide party play" : "Play with friends"}
-                          </button>
-                        </div>
-                        {showCustomWorld ? (
-                          <CustomWorldBuilder
-                            disabled={busy}
-                            onBegin={(seed) => {
-                              void startCustomWorld(seed)
-                            }}
-                          />
-                        ) : null}
-                        {showMultiplayer ? (
-                          <div className="space-y-3">
-                            <Card>
-                              <CardContent className="p-4 space-y-3">
-                                <div className="flex items-center gap-2">
-                                  <LogIn className="size-4 text-primary" />
-                                  <span className="text-base font-medium">Join a party</span>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Input
-                                    aria-label="Invite code"
-                                    disabled={busy}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") void handleJoinWithCode()
-                                    }}
-                                    placeholder="Paste invite code..."
-                                    value={inviteCode}
-                                    onChange={(e) => setInviteCode(e.target.value)}
-                                    className="flex-1"
-                                    autoComplete="off"
-                                  />
-                                  <Button
-                                    onClick={handleJoinWithCode}
-                                    disabled={busy || !inviteCode.trim()}
-                                    variant="outline"
-                                  >
-                                    {joiningSessionId === "invite" ? "..." : "Join"}
-                                  </Button>
-                                </div>
-                              </CardContent>
-                            </Card>
-                            <Card>
-                              <CardContent className="p-4 space-y-3">
-                                <div className="flex items-center gap-2">
-                                  <Plus className="size-4 text-primary" />
-                                  <span className="text-base font-medium">Forge a campaign</span>
-                                </div>
-                                <Input
-                                  aria-label="Campaign name"
-                                  maxLength={100}
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter") void handleCreateGame()
-                                  }}
-                                  placeholder="Name your campaign..."
-                                  value={newGameName}
-                                  onChange={(e) => setNewGameName(e.target.value)}
-                                  disabled={busy}
-                                />
-                                <Button
-                                  className="w-full"
-                                  onClick={handleCreateGame}
-                                  disabled={busy || !newGameName.trim()}
-                                >
-                                  {isCreating ? "Forging..." : "Create & invite friends"}
-                                </Button>
-                              </CardContent>
-                            </Card>
-                          </div>
-                        ) : null}
-                        <IosInstallPrompt />
-                      </>
+                    {!active && (
+                      <DifficultyPicker
+                        variant="pills"
+                        value={difficulty}
+                        onChange={(mode) => {
+                          setDifficulty(mode)
+                          gameSettings.setDifficulty(mode)
+                        }}
+                      />
                     )}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      className="min-h-11 w-full text-muted-foreground text-base"
-                      onClick={replayLobbyCoach}
-                    >
-                      <BookOpen className="size-3.5 mr-1.5" />
-                      How this works
-                    </Button>
-                    <LobbyPricingTeaser />
-                    {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
+                    <div className="grid grid-cols-1 gap-2">
+                      <button
+                        type="button"
+                        className="min-h-11 rounded-md border border-border px-3 text-base"
+                        aria-expanded={showMultiplayer}
+                        onClick={() => setShowMultiplayer((open) => !open)}
+                      >
+                        <Users className="mr-2 inline size-4" />
+                        {showMultiplayer ? "Hide party invites" : "Party invites"}
+                      </button>
+                    </div>
+                    {showMultiplayer ? (
+                      <div className="space-y-3">
+                        <Card>
+                          <CardContent className="p-4 space-y-3">
+                            <div className="flex items-center gap-2">
+                              <LogIn className="size-4 text-primary" />
+                              <span className="text-base font-medium">Join a party</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <Input
+                                aria-label="Invite code"
+                                disabled={busy}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") void handleJoinWithCode()
+                                }}
+                                placeholder="Paste invite code..."
+                                value={inviteCode}
+                                onChange={(e) => setInviteCode(e.target.value)}
+                                className="flex-1"
+                                autoComplete="off"
+                              />
+                              <Button
+                                onClick={handleJoinWithCode}
+                                disabled={busy || !inviteCode.trim()}
+                                variant="outline"
+                              >
+                                {joiningSessionId === "invite" ? "..." : "Join"}
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                        {active && <Card>
+                          <CardContent className="p-4 space-y-3">
+                            <div className="flex items-center gap-2">
+                              <Plus className="size-4 text-primary" />
+                              <span className="text-base font-medium">Host a party</span>
+                            </div>
+                            <Input
+                              aria-label="Party name"
+                              maxLength={100}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") void handleCreateGame()
+                              }}
+                              placeholder="Name your party…"
+                              value={newGameName}
+                              onChange={(e) => setNewGameName(e.target.value)}
+                              disabled={busy}
+                            />
+                            <Button
+                              className="w-full"
+                              onClick={handleCreateGame}
+                              disabled={busy || !newGameName.trim()}
+                            >
+                              {isCreating ? "Forging..." : "Create & invite friends"}
+                            </Button>
+                          </CardContent>
+                        </Card>}
+                      </div>
+                    ) : null}
+                    <IosInstallPrompt />
                   </>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-11 w-full text-muted-foreground text-base"
+                  onClick={replayLobbyCoach}
+                >
+                  <BookOpen className="size-3.5 mr-1.5" />
+                  How this works
+                </Button>
+                <LobbyPricingTeaser />
+                {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
               </div>
             </DisclosureSheet>
           </div>
