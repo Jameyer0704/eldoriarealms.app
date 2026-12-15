@@ -5,6 +5,7 @@ import { getAuthSession } from "@/lib/auth"
 import { getEffectiveTurnPack } from "@/lib/billing/plans"
 import { turnPackPriceId } from "@/lib/billing/stripe-prices"
 import {
+  attachCheckoutConsentStripeSession,
   createStripeCheckoutSession,
   logCheckoutConsent,
   stripeSubmitMessage,
@@ -101,6 +102,23 @@ export async function POST(req: Request) {
   }
 
   try {
+    let consentLogId: string
+    try {
+      consentLogId = await logCheckoutConsent({
+        req,
+        userId: session.user.id,
+        offerKey: "turn_pack",
+        priceLabel: priceId,
+        ctx: consent.ctx,
+        stripeSessionId: null,
+      })
+    } catch (logErr) {
+      logger.error("checkout_consent_log_failed", {
+        err: logErr instanceof Error ? logErr.message : String(logErr),
+      })
+      return NextResponse.json({ error: "Could not record checkout consent" }, { status: 502 })
+    }
+
     const checkout = await createStripeCheckoutSession(stripe, params, req, {
       subscription: false,
       submitMessage: stripeSubmitMessage({
@@ -109,18 +127,12 @@ export async function POST(req: Request) {
       }),
     })
     try {
-      await logCheckoutConsent({
-        req,
-        userId: session.user.id,
-        offerKey: "turn_pack",
-        priceLabel: priceId,
-        ctx: consent.ctx,
-        stripeSessionId: checkout.id,
-      })
+      await attachCheckoutConsentStripeSession(consentLogId, checkout.id)
     } catch (logErr) {
-      logger.error("checkout_consent_log_failed", {
+      logger.error("checkout_consent_session_attach_failed", {
         err: logErr instanceof Error ? logErr.message : String(logErr),
       })
+      return NextResponse.json({ error: "Could not record checkout consent" }, { status: 502 })
     }
     if (!checkout.url) {
       return NextResponse.json({ error: "Could not start checkout" }, { status: 502 })
