@@ -82,7 +82,7 @@ export function toCampaignCard(input: {
   portraitAssetKey: string | null
   scenarioLabel: string | null
   turnCount: number
-  lastPlayedAt: Date | null
+  lastPlayedAt: Date | string | null
   maxPlayers?: number
   createdAt?: Date | string | null
   nowMs: number
@@ -94,10 +94,8 @@ export function toCampaignCard(input: {
   )
   const tide = readTide((input.memory as {tideglass?:unknown} | null)?.tideglass)
   const turns = Number.isFinite(input.turnCount) ? Math.max(0, Math.floor(input.turnCount)) : 0
-  const lastIso =
-    input.lastPlayedAt && !Number.isNaN(input.lastPlayedAt.getTime())
-      ? input.lastPlayedAt.toISOString()
-      : null
+  const lastPlayed = typeof input.lastPlayedAt === "string" ? new Date(input.lastPlayedAt) : input.lastPlayedAt
+  const lastIso = lastPlayed && !Number.isNaN(lastPlayed.getTime()) ? lastPlayed.toISOString() : null
   const portraitUrl = input.portraitUrl?.trim() ? input.portraitUrl.trim() : null
   const maxPlayers = input.maxPlayers ?? 1
   const party: CampaignLibraryCard["party"] = maxPlayers <= 1 ? "solo" : "coop"

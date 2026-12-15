@@ -46,6 +46,21 @@ describe("campaign library pure helpers", () => {
     expect(formatLastPlayed("2026-05-30T12:00:00.000Z", now)).toBe("May 30")
   })
 
+  it("reads a driver timestamp and shows the current Tideglass watch without spending an AI turn", () => {
+    const input = {
+      sessionId: "fixture", name: "Tideglass", status: "playing" as const,
+      viewerUserId: "u", ownerUserId: "u", characterName: "Mira", location: "Tide Observatory",
+      portraitUrl: null, portraitAssetKey: null, scenarioLabel: null, turnCount: 0,
+      lastPlayedAt: "2026-06-01T11:00:00Z", nowMs: Date.parse("2026-06-01T12:00:00Z"),
+    }
+    const card = toCampaignCard({...input, memory:{tideglass:{version:1,moves:["writ"]}}})
+    expect(card.prologueLabel).toContain("First bell")
+    expect(card.turnCount).toBe(0)
+    const continued = toCampaignCard({...input, memory:{}, turnCount:1})
+    expect(continued.lastPlayedLabel).toBe("1 hr ago")
+    expect(continued.prologueLabel).toBeUndefined()
+  })
+
   it("projects card fields for owners and portraits", () => {
     const now = Date.parse("2026-06-01T12:00:00.000Z")
     const card = toCampaignCard({

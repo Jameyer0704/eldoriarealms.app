@@ -4,21 +4,10 @@ import Image from "next/image"
 import { User } from "lucide-react"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { ArchetypeSigil } from "@/components/character/archetype-sigil"
-import { characterMetaFromConditions, type CharacterMeta } from "@/lib/game/character-meta"
+import { heroPortraitAssetKey } from "@/lib/game/hero-portrait-key"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import type { Player } from "@/lib/types"
 import { cn } from "@/lib/utils"
-
-export function heroPortraitAssetKey(meta: CharacterMeta | null): string | null {
-  if (meta?.archetypeId) return `archetype.${meta.archetypeId}`
-  const t = meta?.archetypeTitle?.toLowerCase() ?? ""
-  if (t.includes("knight")) return "archetype.knight"
-  if (t.includes("scholar")) return "archetype.scholar"
-  if (t.includes("shadow")) return "archetype.shadow"
-  if (t.includes("wanderer")) return "archetype.wanderer"
-  if (t.includes("devoted")) return "archetype.devoted"
-  if (t.includes("enchant")) return "archetype.enchantress"
-  return "archetype.wanderer"
-}
 
 export function HeroPortrait({
   player,
