@@ -19,6 +19,14 @@ let app
 let browser
 let page
 const errors = []
+// Report only known error categories, never the underlying request or identity.
+function classify(value) {
+  return (
+    value.match(
+      /failed to fetch|fetch failed|load failed|networkerror|terminated|aborted|cancelled|invalid state|closed|cannot read properties|is not a function|is not iterable|invalid url|failed to construct|signal is aborted/i,
+    )?.[0] ?? "unknown"
+  )
+}
 let stage = "tables"
 const check = (name) => {
   stage = name
@@ -68,7 +76,8 @@ try {
     const category = String(chunk).match(
       /(?:relation "[a-z_]+" does not exist|[a-z_]+_failed|[A-Z_]{3,}_ERROR|TypeError|SyntaxError|ECONNREFUSED|duplicate key|invalid input syntax|not-null constraint|too many clients)/i,
     )
-    if (category) errors.push(category[0])
+    if (category)
+      errors.push("Server · " + stage + " · " + category[0] + " · " + classify(String(chunk)))
   })
   const [ready] = await Promise.race([
     once(app, "message", { signal: AbortSignal.timeout(25000) }),
@@ -91,7 +100,9 @@ try {
     await page.addInitScript(() =>
       localStorage.setItem("eldoria_cookie_prefs", JSON.stringify({ v: 1, analytics: false })),
     )
-    page.on("pageerror", (error) => errors.push(error.name))
+    page.on("pageerror", (error) =>
+      errors.push("Browser · " + stage + " · " + error.name + " · " + classify(error.message)),
+    )
     page.on("response", (r) => {
       if (r.status() >= 400 && !r.url().includes("/api/art/")) errors.push("HTTP " + r.status())
     })
@@ -173,10 +184,12 @@ try {
   await button(/^Log in$/).press("Enter")
   await link("Resume adventure").first().press("Enter")
   await expect(button(/Swear a witness pact/)).toBeVisible()
+  await expect(page.getByText(math)).toBeVisible()
+  check("reloading the restored roll")
   await page.reload()
   await expect(button(/Swear a witness pact/)).toBeVisible()
-  await expect(page.getByText(math)).toBeVisible()
   assert.deepEqual(await snapshot(), rolled)
+  await expect(page.getByText(math)).toBeVisible()
   await fits()
   await tap(/Swear a witness pact/)
   await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
@@ -196,8 +209,11 @@ try {
     (await cluster.exec("SELECT count(*)::int AS n FROM game_events WHERE event_type='narration'"))
       .rows[0].n
   await expect.poll(narrationCount).toBe(2)
+  await expect(input).toBeEnabled()
+  check("reloading completed turn")
   await page.reload()
   await expect(answer).toBeVisible()
+  await expect(input).toBeEnabled()
   assert.equal(await narrationCount(), 2)
   assert.deepEqual((await snapshot()).moves, ["ferry", "align", "pact", "hide", "court"])
   if (errors.length) console.error("Unexpected diagnostics", errors)
@@ -206,6 +222,27 @@ try {
   console.log("PASS: synthetic authenticated entry, save, resume, court and reply")
 } catch (error) {
   console.error("Failed at", stage, error.name, errors)
+  if (page) {
+    console.error(
+      "Check",
+      error.message.match(
+        /strict mode violation|timed out|resolved to \d+ elements|timeout|element\(s\) not found/i,
+      )?.[0],
+    )
+    const matches = page.getByText(/You rolled/)
+    console.error(
+      "Roll rows",
+      await matches
+        .evaluateAll((nodes) =>
+          nodes.map((n) => [
+            n.tagName,
+            n.getClientRects().length,
+            n.textContent.match(/(Miss|Success) · You rolled [\d +=]+ against 13/)?.[0],
+          ]),
+        )
+        .catch(() => []),
+    )
+  }
   if (stage === "court opening" || stage === "first player turn and durable narration") {
     console.error(
       "Saved moves",
