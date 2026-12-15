@@ -16,6 +16,8 @@ import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/
 import { worldView } from "@/lib/game/world-view"
 import { arrivalAt } from "@/lib/game/arrival"
 import { StoryStage } from "@/components/game/world-scene"
+import { WorldCanvas } from "@/components/game/world-canvas"
+import { canvasPosition } from "@/lib/game/world-canvas"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { RoleplayInput } from "./game/roleplay-input"
@@ -234,6 +236,8 @@ export function GameBoard({
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
+  const [reading, setReading] = useState(false)
+  const [ideasOpen, setIdeasOpen] = useState(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
     if (!destination) return
@@ -1420,6 +1424,25 @@ export function GameBoard({
   const character = characterMetaFromConditions(currentPlayer.conditions)
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
+  const position = useMemo(() => canvasPosition(currentLocation), [currentLocation])
+  const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
+    item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
+  const canvas = !isInitializing && (hasOpeningNarration || harbor) && !scene.enemy && position
+  const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
+    scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
+      harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)
+  const travelOnCanvas = (name: string) => {
+    if (mapBlocked || isOffline || sendInFlightRef.current) return
+    setJourney(undefined)
+    setIdeasOpen(false)
+    void handleSendAction(travelPrefill(name))
+  }
+  const rewindControl = <RewindLastTurnButton
+    sessionId={initialSession.id}
+    visible={rewindVisible}
+    disabled={isSending || isInitializing}
+    onRewound={handleRewound}
+  />
   const characterLook = character ? formatAppearanceForPrompt(character) : undefined
 
   const suggestions = useMemo(() => {
@@ -1489,7 +1512,7 @@ export function GameBoard({
       hero={currentPlayer.character_name ?? null}
       playerId={currentPlayer.id}
     >
-    <div className={cn(play.ink, arriving ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden")}>
+    <div className={cn(play.ink, arriving || canvas ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden")}>
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -1538,7 +1561,7 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           MAIN CONTENT AREA
          ══════════════════════════════════════ */}
-      <main className={cn(arriving && play.first, "flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden")}>
+      <main className={cn((arriving || canvas) && play.first, "flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden")}>
         {/* ── Top bar ── */}
         <GameHeader
           sessionName={initialSession.name || ""}
@@ -1684,7 +1707,17 @@ export function GameBoard({
           </div>
         )}
 
-        {(hasOpeningNarration || harbor) && !isInitializing && (
+        <div className={canvas ? play.explore : "contents"} data-reading={reading}>
+        {canvas ? (
+          <WorldCanvas
+            area={canvas.area} id={canvas.id} location={currentLocation}
+            hero={currentPlayer.character_name || "Hero"}
+            look={character?.harborLook} ancestry={character?.appearance?.lineage}
+            companion={sceneCompanion} together={scene.together} item={prize}
+            busy={isSending} blocked={mapBlocked || isOffline} hasDraft={!!playerAction}
+            travel={travelOnCanvas} speak={name => draftCourt(name + ", ")}
+          />
+        ) : (hasOpeningNarration || harbor) && !isInitializing && (
           <StoryStage
             travel={initialSession.max_players === 1 ? prefillComposer : undefined}
             inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
@@ -1695,11 +1728,9 @@ export function GameBoard({
             look={character?.harborLook}
             ancestry={character?.appearance?.lineage}
             beat={scene.beat}
-            companion={scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
-              scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
-                harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)}
+            companion={sceneCompanion}
             together={scene.together}
-            item={scene.loot ? inventory.find(item => scene.loot?.includes(item.item_name))?.item_name : undefined}
+            item={prize}
             battle={scene.enemy && {
               enemy: scene.enemy.name,
               hp: scene.enemy.current_hp,
@@ -1710,7 +1741,7 @@ export function GameBoard({
           />
         )}
         {/* ── Adventure Log ── */}
-        <div className="flex-1 min-h-0 min-w-0">
+        <div id="adventure-log" className={cn(canvas && play.storyLeaf, "flex-1 min-h-0 min-w-0")}>
           <Card className={cn(play.reader, "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none")}>
             <CardContent className="flex-1 min-h-0 p-0 relative">
               {panel === "loading" ? (
@@ -1791,7 +1822,7 @@ export function GameBoard({
 
         {/* ── Multiplayer turn presence ── */}
         {isMultiplayer && turnPlayer && (
-          <div className="px-3 pt-2 shrink-0">
+          <div className={cn(canvas && play.presence, "px-3 pt-2 shrink-0")}>
             <div
               className={cn(
                 "rounded-md border px-3 py-1.5 text-xs flex items-center gap-2",
@@ -1808,12 +1839,7 @@ export function GameBoard({
           </div>
         )}
 
-        <RewindLastTurnButton
-          sessionId={initialSession.id}
-          visible={rewindVisible}
-          disabled={isSending || isInitializing}
-          onRewound={handleRewound}
-        />
+        {!canvas && rewindControl}
 
         {/* ── Action Input ── */}
         <div className={cn(play.composer, "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x")}>
@@ -1883,7 +1909,17 @@ export function GameBoard({
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
             <div className={play.tray}>
-              {arriving && <label htmlFor="hero-move" className={play.invitation}>What do you do?</label>}
+              {canvas ? <>
+                <button type="button" aria-controls="adventure-log" aria-expanded={reading}
+                  className="min-h-11 inline-flex gap-1 items-center" onClick={() => setReading(!reading)}>
+                  {reading ? <Map aria-hidden size={15} /> : <BookOpen aria-hidden size={15} />}
+                  {reading ? "Back to map" : "Read story"}
+                </button>
+                {!!actionButtons && <button type="button" aria-expanded={ideasOpen}
+                  className="min-h-11" onClick={() => setIdeasOpen(!ideasOpen)}>
+                  {ideasOpen ? "Hide ideas" : "Ideas"}
+                </button>}
+              </> : arriving && <label htmlFor="hero-move" className={play.invitation}>What do you do?</label>}
               <button
                 type="button"
                 className="min-h-11 inline-flex items-center gap-1 text-sm text-primary"
@@ -1892,9 +1928,9 @@ export function GameBoard({
                 onClick={() => setToolsOpen(!toolsOpen)}
               >
                 <ChevronDown aria-hidden className={cn("size-4 shrink-0", toolsOpen && "rotate-180")} />
-                {toolsOpen ? "Hide options" : arriving ? (nsfwMode ? "Mature · Options" : "PG-13 · Options") : "Approach & kit"}{approach ? ` · ${approach}` : ""}
+                {toolsOpen ? "Hide options" : arriving || canvas ? (nsfwMode ? "Mature · Options" : "PG-13 · Options") : "Approach & kit"}{approach ? ` · ${approach}` : ""}
               </button>
-              {!arriving && extraActions}
+              {!arriving && !canvas && extraActions}
             </div>
             <div id="move-options" hidden={!toolsOpen} className={play.options}>
               {(hasOpeningNarration || harbor) && !isGuest && initialSession.max_players === 1 && (
@@ -1902,13 +1938,13 @@ export function GameBoard({
                   onChange={setNsfwMode} onBusy={setModeBusy} />
               )}
               <div className="flex flex-wrap items-center gap-x-4 text-sm">
-                {arriving && extraActions}
+                {(arriving || canvas) && extraActions}
                 <button
                   type="button"
                   className="inline-flex min-h-11 items-center gap-2"
                   onClick={() => handleSelectPanel("map")}
                 >
-                  <Map aria-hidden className="size-4" /> World map
+                  <Map aria-hidden className="size-4" /> {canvas ? "Travel log & places" : "World map"}
                 </button>
                 <button
                   type="button"
@@ -1928,6 +1964,7 @@ export function GameBoard({
                   Ctrl K / ⌘K Search
                 </span>
               </div>
+              {canvas && rewindControl}
               <ApproachPills
                 value={approach}
                 onChange={(next) => {
@@ -1967,7 +2004,7 @@ export function GameBoard({
               </button>
               <button type="button" className="min-h-11 px-3" onClick={() => setJourney(undefined)}>Stay</button>
             </div>
-          ) : !arriving && actionButtons}
+          ) : (canvas ? ideasOpen : !arriving) && actionButtons}
           <div className={cn(play.write, "flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2")}>
             <RoleplayInput
               id="hero-move"
@@ -1977,7 +2014,7 @@ export function GameBoard({
                   ? "The host has muted you"
                   : isWaitingForRoll
                     ? check?.saved ? "Continue your saved check…" : "Roll dice first…"
-                    : openingPage ? `“${openingPage.prompt}”` : "Type what you do…"
+                    : canvas ? "Speak, travel or act…" : openingPage ? `“${openingPage.prompt}”` : "Type what you do…"
               }
               value={playerAction}
               onChange={(e) => {
@@ -2024,7 +2061,8 @@ export function GameBoard({
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
             </Button>
           </div>
-          {arriving && (!journey || journey === currentLocation) && actionButtons}
+          {!canvas && arriving && (!journey || journey === currentLocation) && actionButtons}
+        </div>
         </div>
       </main>
 

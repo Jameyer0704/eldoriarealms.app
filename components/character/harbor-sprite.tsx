@@ -45,6 +45,12 @@ function normalize(value?: string) {
     : defaultHarborLook
 }
 
+// The illustrated map and the older sprite picker share the same saved swatches.
+export function harborPalette(value?: string) {
+  const look = normalize(value).padEnd(12, "0")
+  return { ink: palette(look), details: look.split("").map(Number) }
+}
+
 function palette(look: string): Record<string, string> {
   const [, s, S, face] = swatches[0].colors[Number(look[0])]
   const [, h, H, hair] = swatches[1].colors[Number(look[1])]

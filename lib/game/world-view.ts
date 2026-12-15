@@ -4,6 +4,7 @@ import type { StoryMemory } from "./story-memory"
 import { playableNarration } from "./dm-choices"
 import { STARTER_SCENARIOS } from "./starter-scenarios"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
+import { PLACES } from "@/lib/content/places"
 
 export const stops = {
   tavern: "The Lantern & Lark",
@@ -55,10 +56,14 @@ export function requestedStop(text: string): Place | undefined {
   if (/^(?:silkwood|forest|woods)$/.test(destination)) return "wilds"
 }
 
-export function realmJourney(action: string) {
-  const destination = travelCommand(action).replace(/[.!]+$/, "").match(
+function travelTarget(action: string) {
+  return travelCommand(action).replace(/[.!]+$/, "").match(
     /^(?:(?:i|we|please|let’s|let's|i want to) )?(?:travel|go|head|sail|ride|return|visit|walk|take me)(?: back)?(?: to| toward| towards| into)? (?:the )?(.+)$/i,
   )?.[1]?.toLowerCase()
+}
+
+export function realmJourney(action: string) {
+  const destination = travelTarget(action)
   if (!destination) return
   return STARTER_SCENARIOS.find(realm =>
     [realm.title, realm.location, ...realm.location.split(" — "), realm.id.split("-")[0]]
@@ -66,6 +71,12 @@ export function realmJourney(action: string) {
 }
 
 export function travelGuidance(action: string) {
+  const destination = travelTarget(action)
+  const landmark = destination && PLACES.find(place =>
+    place.name.toLowerCase().replace(/^the /, "") === destination)
+  if (landmark) {
+    return `\nThis is travel within the same adventure. Keep the hero, companions, relationships, inventory and unresolved choices. If reachable, describe arrival at ${landmark.name} and emit [LOCATION: ${landmark.name}]. ${landmark.mood} If blocked or waiting on a roll, stay put and omit the location tag.`
+  }
   const realm = realmJourney(action)
   if (realm) {
     const npc = npcDefinitionById(realm.companionId)
@@ -129,7 +140,7 @@ export function worldView(events: readonly GameEvent[], location: string, memory
     return first.length > 2 && line.split(/[^\p{L}’'-]+/u).includes(first)
   })
   const together = !!companion && /\b(dance|dances|waltz|tender|holds? your hand|takes? your hand|kiss|heartbeats?|romance|courting)\b/i.test(text)
-  const enemy = foes.find(foe => foe.current_hp > 0) ?? foes[0]
+  const enemy = foes.find(foe => foe.current_hp > 0) ?? foes.at(0)
   const loot = events.slice(-3).reverse().find(row => row.event_type === "loot" && (!row.player_id || row.player_id === playerId))
   return {
     location, place: backdropFor(location), companion, together, enemy, foes, event,

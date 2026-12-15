@@ -1047,18 +1047,27 @@ const wolf = engrave([
 ....#####..####..#########.....`,
 ])
 
+function costumeFor(key: string) {
+  const first = key.split(/[^a-z]/)[0]
+  const role =
+    first === "sera" ? "seraphine" : first === "innkeeper" || first === "tavern" ? "gran" : first
+  return Object.hasOwn(cast, role) ? cast[role as keyof typeof cast] : undefined
+}
+
+export function companionLook(name: string) {
+  const key = name.trim().toLowerCase()
+  return costumeFor(key)?.look ?? hash(key).toString(4).padStart(12, "0").slice(-12)
+}
+
 function character(name: string) {
   const key = name.trim().toLowerCase()
   const first = key.split(/[^a-z]/)[0]
   if (first === "ysra" || first === "mara" || first === "orren")
     return <HarborSprite actor={first} size={42} />
   if (first === "ashfang" || key === "companion_wolf") return pigment(wolf)
-  const role =
-    first === "sera" ? "seraphine" : first === "innkeeper" || first === "tavern" ? "gran" : first
-  const outfit = Object.hasOwn(cast, role) ? cast[role as keyof typeof cast] : undefined
+  const outfit = costumeFor(key)
   if (!outfit) {
-    const look = hash(key).toString(4).padStart(12, "0").slice(-12)
-    return <HarborSprite actor="hero" look={look} size={42} />
+    return <HarborSprite actor="hero" look={companionLook(key)} size={42} />
   }
   return (
     <>

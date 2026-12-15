@@ -1,0 +1,193 @@
+"use client"
+
+import { memo, useId, useLayoutEffect, useRef, useState } from "react"
+import Image from "next/image"
+import { Compass, MapPin, MessageCircle } from "lucide-react"
+import { HarborFigure } from "../character/harbor-figure"
+import { HarborLandscape, harborRoutes } from "./harbor-landscape"
+import { WorldBackdrop } from "./world-backdrop"
+import { companionLook, WorldItem } from "./world-props"
+import { localChart, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
+import { placeLabel } from "@/lib/game/place-label"
+import styles from "./world-canvas.module.css"
+
+const localRoads: Record<string, string> = {
+  "quay-tower": harborRoutes[0],
+  "tower-garden": harborRoutes[1],
+  "garden-quay": harborRoutes[2],
+  "quay-tavern": "M130 294 Q77 284 83 220",
+}
+
+function road(a: MapPoint, b: MapPoint) {
+  const forward = localRoads[a.id + "-" + b.id]
+  const reverse = localRoads[b.id + "-" + a.id]
+  return forward || reverse
+    ? { path: forward || reverse, offset: 30, reverse: !!reverse }
+    : { path: `M${a.x} ${a.y} Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 - 36} ${b.x} ${b.y}`, offset: 0, reverse: false }
+}
+
+function find(points: MapPoint[], id: string) {
+  return points.find(p => p.id === id)!
+}
+
+const Artwork = memo(function Artwork({ area, atlas, id }: { area: MapArea; atlas: boolean; id: string }) {
+  if (atlas) return (
+    <Image alt="" src="/images/world-map.png" fill sizes="(min-width: 1000px) 70vw, 100vw" className={styles.painting} />
+  )
+  if (area === "harbor") return (
+    <div className={styles.bay}>
+      <HarborLandscape step={id === "tower" ? 1 : id === "garden" ? 2 : 0} />
+    </div>
+  )
+  return <WorldBackdrop place={localChart(area).art} />
+})
+
+type Props = {
+  area: MapArea
+  id: string
+  location: string
+  hero: string
+  ancestry?: string
+  look?: string
+  companion?: string
+  item?: string
+  together: boolean
+  busy: boolean
+  blocked: boolean
+  hasDraft: boolean
+  travel: (target: string) => void
+  speak: (name: string) => void
+}
+
+export function WorldCanvas({ area, id, hero, location, look, ancestry, companion, together, item,
+  busy, blocked, hasDraft, travel, speak }: Props) {
+  const tip = useId()
+  const [wide, setWide] = useState(false)
+  const [last, setLast] = useState({ area, id })
+  const crossing = last.area !== area
+  const atlas = wide || crossing
+  const local = localChart(area)
+  const points = atlas ? worldPoints : local.points
+  const current = find(points, atlas ? area : id)
+  const traveler = useRef<SVGGElement>(null)
+  const trail = useRef<SVGPathElement>(null)
+
+  useLayoutEffect(() => {
+    if (id === last.id && area === last.area) return
+    const layer = traveler.current
+    const line = trail.current
+    const media = window.matchMedia?.("(prefers-reduced-motion: no-preference)")
+    const finish = () => {
+      setLast({ area, id })
+      setWide(false)
+    }
+    const start = points.find(p => p.id === (crossing ? last.area : last.id))
+    if (!start || start.id === current.id || !media?.matches || !line?.getTotalLength || !layer?.animate) {
+      finish()
+      return
+    }
+    const route = road(start, current)
+    line.setAttribute("d", route.path)
+    line.setAttribute("transform", `translate(0 ${route.offset})`)
+    const length = line.getTotalLength()
+    const frames = Array.from({ length: 49 }, (_, i) => {
+      const pos = line.getPointAtLength(length * (route.reverse ? 1 - i / 48 : i / 48))
+      const lift = Math.abs(Math.sin(i * Math.PI / 6)) * 3
+      return { transform: `translate(${pos.x - current.x}px,${pos.y + route.offset - current.y - lift}px)` }
+    })
+    const walk = layer.animate(frames, { duration: Math.max(650, Math.min(length * 3, 1450)), easing: "ease-in-out" })
+    walk.onfinish = finish
+    media.addEventListener?.("change", finish)
+    return () => {
+      walk.onfinish = null
+      walk.cancel()
+      line.removeAttribute("d")
+      media.removeEventListener?.("change", finish)
+    }
+    // A streamed word or opening the story must never restart the walk.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [area, id, last])
+
+  const walking = crossing || last.id !== id
+  const paired = !!companion && !walking
+  return (
+    <section className={styles.stage} aria-label="Explore Eldoria">
+      <div className={styles.terrain}>
+      <header className={styles.heading}>
+        <div aria-live="polite" aria-atomic="true">
+          <small>{atlas ? "Eldoria" : area === "harbor" ? "Tideglass Harbor" : find(worldPoints, area).label}</small>
+          <strong>{placeLabel(location)}</strong>
+        </div>
+        <button type="button" disabled={walking} aria-pressed={atlas} onClick={() => setWide(!wide)}>
+          <Compass size={18} aria-hidden />{atlas ? "Local map" : "All regions"}
+        </button>
+      </header>
+      <div className={styles.bounds}>
+        <nav aria-label={atlas ? "Regions of Eldoria" : "Nearby destinations"} className={styles.chart}
+          data-art={atlas ? "atlas" : area} aria-describedby={tip}>
+          <Artwork area={area} atlas={atlas} id={id} />
+          <svg className={styles.overlay} viewBox="0 0 720 480" aria-hidden="true" focusable="false">
+            {points.map(p => (
+              <g key={p.id}>
+                {(atlas || area !== "harbor") && current !== p &&
+                  <path d={road(current, p).path} stroke="#ffe0a1" strokeWidth="3" strokeDasharray="2 10" opacity=".8" fill="none" />}
+                <path d={`M${p.x} ${p.y} L${p.lx} ${p.ly}`} stroke="#ffe6ac" strokeWidth="2" opacity=".8" />
+                <circle cx={p.x} cy={p.y} r="10" fill="#10293a" stroke="#ffe4a4" strokeWidth="3" />
+                <path transform={`translate(${p.x} ${p.y})`} fill="#ffdb8a" d="M0-8 2-2 7 0 2 2 0 8-2 2-7 0-2-2Z" />
+              </g>
+            ))}
+            <path ref={trail} fill="none" stroke="#fff0b1" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 12" />
+            <g transform={`translate(${current.x} ${current.y})`}>
+              <ellipse rx="32" ry="9" stroke="#fff6bd" strokeWidth="3" fill="#75e4ca" fillOpacity=".48" />
+              <g ref={traveler}>
+                <g transform={`translate(${paired ? -23 : 0} 0) scale(${atlas ? .84 : 1.17})`}>
+                  <HarborFigure look={look} ancestry={ancestry} />
+                </g>
+              </g>
+              {paired && <g transform={`translate(${together ? 18 : 34} -1) scale(${atlas ? "-.8 .8" : "-1 1"})`}>
+                <HarborFigure companion={companion} look={companionLook(companion)} />
+              </g>}
+              {paired && together && !atlas && <path className={styles.heart} d="M0-90Q-21-106-10-111Q-4-114 0-108Q5-114 10-111Q21-106 0-90" fill="#ff8eab" stroke="#fff0ce" strokeWidth="2" />}
+            </g>
+          </svg>
+          {points.map(p => {
+            const here = p.id === current.id
+            const locked = walking || (here ? !atlas : blocked)
+            return (
+              <button key={p.id} type="button" data-stop={p.id}
+                className={styles.pin}
+                style={{ left: p.lx / 7.2 + "%", top: p.ly / 4.8 + "%" }}
+                aria-current={here ? "location" : undefined}
+                aria-disabled={locked}
+                aria-label={here ? `${p.label}, you are here${atlas ? ", open local map" : ""}` :
+                  `Travel to ${p.name}${p.label === p.name ? "" : " (" + p.label + ")"} · sends one action`}
+                aria-describedby={tip}
+                onClick={() => {
+                  if (locked) return
+                  if (here) setWide(false)
+                  else travel(p.name)
+                }}>
+                {!here && <i aria-hidden style={{
+                  left: `calc(50% + ${(p.x - p.lx) / 7.2}cqw)`,
+                  top: `calc(50% + ${(p.y - p.ly) / 7.2}cqw)`,
+                }} />}
+                <span>{here && <MapPin size={13} aria-hidden />}{p.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+      </div>
+      <footer className={styles.caption}>
+        <span className={styles.traveler}>{hero}</span>
+        {item && <span className={styles.reward} key={item} title={item}><WorldItem name={item} size={30} />{item}</span>}
+        {companion && <button type="button" disabled={blocked} onClick={() => speak(companion)}
+          aria-label={`Write to ${companion}`}><MessageCircle size={15} aria-hidden />{companion}</button>}
+      </footer>
+      <p id={tip} className={styles.hint} role="status">
+        {walking ? "Arriving…" : busy ? "Waiting for the story…" : hasDraft ? "Send or clear your draft to travel."
+          : blocked ? "Travel is paused." : "Choose a place to travel in one turn, or type your move."}
+      </p>
+      </div>
+    </section>
+  )
+}
