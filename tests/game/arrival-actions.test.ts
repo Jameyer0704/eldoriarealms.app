@@ -3,7 +3,9 @@ import { expect, it } from "vitest"
 import { arrivalAt, arrivals, firstPort } from "@/lib/game/arrival"
 import { encodeNarrationMessage, playableNarration, splitChoicesFromDmText } from "@/lib/game/dm-choices"
 import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
-import { backdropFor, realmJourney, travelGuidance } from "@/lib/game/world-view"
+import { backdropFor, realmJourney, stops, travelDestinations, travelGuidance } from "@/lib/game/world-view"
+import { travelPrefill } from "@/lib/game/world-map-log"
+import { npcDefinitionById } from "@/lib/world/npc-cast"
 
 it("uses class and ancestry to preview a saved scene, not cosmetics", () => {
   expect(firstPort("Wizard", "fae")).toBe("garden")
@@ -29,6 +31,20 @@ it.each(STARTER_SCENARIOS)("travels to $id without a new character", realm => {
   expect(realmJourney(draft)?.id).toBe(realm.id)
   expect(travelGuidance(draft)).toContain("[LOCATION: " + realm.location + "]")
   expect(realmJourney("I do not travel to " + realm.location)).toBeUndefined()
+})
+
+it.each(travelDestinations)("resolves the editable map draft for $id with a local contact", destination => {
+  const action = travelPrefill(destination.location)
+  const name = npcDefinitionById(destination.companionId)?.name
+  expect(name).toBeTruthy()
+  expect(travelGuidance(action)).toContain("[LOCATION: " + destination.location + "]")
+  expect(travelGuidance(action)).toContain(name!)
+  expect(travelGuidance("Do not " + action)).toBe("")
+  expect(travelGuidance(action.slice(0, -1) + "?")).toBe("")
+})
+
+it.each([stops.tavern, stops.tower, stops.garden, stops.quay])("links the displayed harbor stop to %s", stop => {
+  expect(travelGuidance(travelPrefill(placeLabel(stop)))).toContain("[LOCATION: " + stop + "]")
 })
 
 it("makes numbered actions playable in old messages without repeating them", () => {

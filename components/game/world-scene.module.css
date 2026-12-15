@@ -85,7 +85,13 @@
 .map {width:min(96%,36rem);margin:auto;padding:1rem;background:#0b2031;border:1px solid #b58b56;color:#ffedcc;}
 .map h2 {font:1.8rem/1.2 var(--font-fraunces),Georgia,serif;margin-bottom:.6rem}
 .map::backdrop {background:#03101de0}
-.roads summary {cursor:pointer; min-height:44px; padding-block:.8rem; color:#ffce87}
+.guide {color:#ffedcc;line-height:1.4;overflow-wrap:anywhere}
+.guide > p + details {margin-top:.5rem}
+.guide summary {cursor:pointer; min-height:44px; padding-block:.8rem; color:#ffce87}
+.guide :is(summary,button):focus-visible {outline:2px solid #ffe4ae;outline-offset:-2px}
+.pack {border-top:1px solid #d9ae714d}
+.pack li {display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.75rem; align-items:center; padding:.35rem 0}
+.pack small {display:block;color:#8de3d3}
 .roads button {display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.75rem; align-items:center; width:100%; padding:.75rem .35rem; border-top:1px solid #d9ae714d; text-align:left; line-height:1.35; overflow-wrap:anywhere}
 .seal {display:grid; place-items:center; height:3.55rem; background:#102f43; border:1px solid #bb9658; border-radius:50% 50% .45rem .45rem; overflow:hidden}
 .roads strong {font:500 1.07rem/1.25 var(--font-fraunces),Georgia,serif}
@@ -93,7 +99,6 @@
 .roads button[aria-current] {opacity:1}
 .roads small {display:block; font-size:.85rem; color:#b7d8da}
 .roads button:enabled:hover, .roads button[aria-current] {background:#164354}
-.roads summary:focus-visible {outline:2px solid #ffe4ae}
 .map > button {width:100%;border:1px solid #b58b56;margin-top:.7rem}
 .dock[data-folded="true"] .mapButton {right:0}
 .suggestions {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}

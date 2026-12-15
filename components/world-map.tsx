@@ -104,8 +104,8 @@ export function WorldMap({
   const currentLoc = WORLD_LOCATIONS.find((l) => l.id === currentLocation?.toLowerCase().replace(/\s+/g, "_"))
 
   return (
-    <Card className="h-full flex flex-col bg-stone-900 border-stone-800">
-      <CardHeader className="pb-2 flex-row justify-between items-center border-b border-stone-800">
+    <Card className="flex flex-col bg-stone-900 border-stone-800">
+      <CardHeader className="pb-2 flex-row flex-wrap justify-between items-center border-b border-stone-800">
         <div>
           <CardTitle className="flex items-center gap-2 text-amber-100">
             <MapPin className="w-5 h-5 text-amber-500" />
@@ -157,6 +157,7 @@ export function WorldMap({
               type="button"
               className="rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-11"
               onClick={() => onLocationSelect?.(region.name)}
+              disabled={travelDisabled || !onLocationSelect}
               title={region.mood}
             >
               {region.name}
@@ -313,6 +314,7 @@ export function WorldMap({
               <Button
                 size="sm"
                 onClick={() => onLocationSelect(selectedLocation.name)}
+                disabled={travelDisabled}
                 className="w-full bg-amber-600 hover:bg-amber-700"
               >
                 <Navigation className="w-4 h-4 mr-2" />

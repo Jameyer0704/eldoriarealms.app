@@ -4,7 +4,6 @@ import type { StoryMemory } from "./story-memory"
 import { playableNarration } from "./dm-choices"
 import { STARTER_SCENARIOS } from "./starter-scenarios"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
-const realmCast = STARTER_SCENARIOS.map(realm => npcDefinitionById(realm.companionId)?.name ?? "")
 
 export const stops = {
   tavern: "The Lantern & Lark",
@@ -15,6 +14,13 @@ export const stops = {
   ruins: "Salt Archive",
   wilds: "Silkwood",
 } as const
+// Silkwood has a guide and a route, but is not a separate campaign start.
+export const travelDestinations = [
+  ...STARTER_SCENARIOS,
+  { id: "silkwood", location: stops.wilds, companionId: "marrow_silkwood",
+    tagline: "The paths shift at dusk. The guide asks for a story instead of coin." },
+] as const
+const realmCast = travelDestinations.map(realm => npcDefinitionById(realm.companionId)?.name ?? "")
 export type Place = keyof typeof stops
 export function backdropFor(where: string): Place {
   if (/\bbriarwood\b/i.test(where)) return "tavern"
@@ -29,9 +35,14 @@ export function backdropFor(where: string): Place {
   return "wilds"
 }
 
+// The map's editable sentence must resolve just like direct free-text travel.
+function travelCommand(text: string) {
+  return text.trim().replace(/^(?:I|we) set out for /i, "travel to ")
+}
+
 // Interpret a direct instruction, never an incidental mention, negation or question.
 export function requestedStop(text: string): Place | undefined {
-  const command = text.trim().toLowerCase().replace(/[.!]+$/, "").trim()
+  const command = travelCommand(text).toLowerCase().replace(/[.!]+$/, "").trim()
   const verb = /^(?:(?:please |i |we |let['’]s |i want to |i would like to |i['’]d like to |take me |can we |i['’]ll )?)(?:go|head|walk|make my way|run|travel|return|ride|sail|move|step|enter|visit|take me)(?: back)?(?: to| into| towards?| over to| inside)? (?:the |a |an |nearest )?/
   const destination = command.replace(verb, "")
   if (destination === command && !/^(bar|pub|tavern|inn|garden|quay|harbou?r docks?|docks?|tower|observatory)$/.test(command)) return
@@ -45,7 +56,7 @@ export function requestedStop(text: string): Place | undefined {
 }
 
 export function realmJourney(action: string) {
-  const destination = action.trim().replace(/[.!?]+$/, "").match(
+  const destination = travelCommand(action).replace(/[.!]+$/, "").match(
     /^(?:(?:i|we|please|let’s|let's|i want to) )?(?:travel|go|head|sail|ride|return|visit|walk|take me)(?: back)?(?: to| toward| towards| into)? (?:the )?(.+)$/i,
   )?.[1]?.toLowerCase()
   if (!destination) return
@@ -61,6 +72,9 @@ export function travelGuidance(action: string) {
     return `\nJourney within the same world. Keep the hero, history, companions and inventory. If reachable, narrate the transition and emit [LOCATION: ${realm.location}]. If blocked, stay put. Local contact: ${npc?.name ?? "a local"}. First-visit inspiration only: ${realm.openingHook} Never restart a resolved thread.`
   }
   const stop = requestedStop(action)
+  if (stop === "wilds") {
+    return "\nJourney within the same world. Keep this hero, history and pack. If reachable, describe the forest and emit [LOCATION: Silkwood]. Local guide Marrow Wick accepts stories for passage. If blocked or awaiting a roll, keep the current location."
+  }
   return stop ? "\nThis is a travel request. If reachable, describe the arrival at " + placeLabel(stops[stop]) +
     " and emit [LOCATION: " + stops[stop] + "]. If blocked or awaiting a roll, keep the current location and describe the obstacle." : ""
 }

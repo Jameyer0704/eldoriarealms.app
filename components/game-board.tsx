@@ -1249,19 +1249,19 @@ export function GameBoard({
     [initialSession.id, loadGameData],
   )
 
-  const handleTravel = (locationName: string) => {
-    handleSendAction(`I travel to ${placeLabel(locationName)}`)
-    setRightPanelContent(null)
-  }
-
   const discoveredLocations = useMemo(
     () => buildDiscoveredLocations({ memory: storyMemory, playerLocation: currentLocation }),
     [storyMemory, currentLocation],
   )
 
+  const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
+  const mapBlocked = travelPrefillDisabled || !!playerAction || streamingNarration !== null ||
+    (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
+
   const prefillComposer = (placeName: string) => {
-    if (isSending || isInitializing || isWaitingForRoll || muted) return
-    setPlayerAction(travelPrefill(placeName))
+    if (mapBlocked) return
+    setPlayerAction(travelPrefill(placeLabel(placeName)))
+    setJourney(undefined)
     setMobileDrawerOpen(false)
     const sheetOpen =
       rightPanelContent != null && typeof window !== "undefined" && window.innerWidth < 768
@@ -1275,8 +1275,6 @@ export function GameBoard({
       inputRef.current?.focus()
     })
   }
-
-  const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
 
   // The campaign row is the source of truth. localStorage alone used to light
   // the switch while the model stayed in standard mode.
@@ -1684,9 +1682,9 @@ export function GameBoard({
 
         {(hasOpeningNarration || harbor) && !isInitializing && (
           <StoryStage
-            travel={initialSession.max_players === 1
-              ? destination => draftCourt("I travel to " + destination) : undefined}
-            blocked={courtBlocked || !!playerAction}
+            travel={initialSession.max_players === 1 ? prefillComposer : undefined}
+            inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
+            blocked={mapBlocked}
             location={scene.location}
             place={scene.place}
             hero={currentPlayer.character_name || "Hero"}
@@ -2066,13 +2064,13 @@ export function GameBoard({
             onRoll={handleDiceRoll}
             onAutoRoll={executePendingRoll}
             onPendingRollFinished={dismissPendingRollPanel}
-            onTravel={handleTravel}
+            onTravel={prefillComposer}
             onCastSpell={handleCastSpell}
             onToggleEquip={handleToggleEquip}
             onClose={() => setRightPanelContent(null)}
             discoveredLocations={discoveredLocations}
             onPrefillTravel={prefillComposer}
-            travelDisabled={travelPrefillDisabled}
+            travelDisabled={mapBlocked}
             includeInventory
             diceMessages={events}
           />
@@ -2196,13 +2194,13 @@ export function GameBoard({
                 onRoll={handleDiceRoll}
                 onAutoRoll={executePendingRoll}
             onPendingRollFinished={dismissPendingRollPanel}
-                onTravel={handleTravel}
+                onTravel={prefillComposer}
                 onCastSpell={handleCastSpell}
                 onToggleEquip={handleToggleEquip}
                 onClose={() => setRightPanelContent(null)}
                 discoveredLocations={discoveredLocations}
                 onPrefillTravel={prefillComposer}
-                travelDisabled={travelPrefillDisabled}
+                travelDisabled={mapBlocked}
                 diceMessages={events}
               />
             )}
