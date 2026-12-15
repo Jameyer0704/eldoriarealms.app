@@ -4,7 +4,7 @@ import { isTideComplete, tideView, type TideSave } from "./tideglass"
 // or generated prose. Replies are suggestions until the player sends a turn.
 export function courtLetter(save: TideSave) {
   if (!isTideComplete(save)) return
-  const { ally, archive } = tideView(save)
+  const { ally, archive, witnessWatch: watch } = tideView(save)
   const [side, , bond, , , , answer, toll] = save.moves
   const captain = side === "ferry"
   const name = ally.name
@@ -38,6 +38,51 @@ export function courtLetter(save: TideSave) {
         : toll === "pay"
           ? "If anyone asks you to sing for them, send them to me."
           : ""
+  const defer = `I write to ${name} asking for time to think and leave the letter with a trusted courier.`
+  if (watch?.decision) {
+    const signed = { name, seal, news, defer }
+    if (watch.decision === "exchange")
+      return {
+        ...signed,
+        heading: captain ? "Back at the wheel" : "Under the great lens",
+        opening: captain
+          ? "The crew had kept my cup. They’d even left the tea in it. I poured it overboard with full honors."
+          : "I turned the great lens on the roof of my old room. Someone has already patched the hole. I miss that star.",
+        question:
+          bond === "dance"
+            ? "I found a house with a crooked floor. Will you help me try a waltz on it?"
+            : "There’s a little hesitation in the last stroke of your name. Shall we ask the clerk to sign it again?",
+        reply:
+          bond === "dance"
+            ? `I meet ${name} at the little house and offer my hand for the first waltz.`
+            : `I bring the release to ${name} and ask the clerk to write my name in front of us.`,
+      }
+    if (watch.decision === "rota")
+      return {
+        ...signed,
+        heading: "At the change of watch",
+        opening: captain
+          ? "I left a bit of orange peel in the hinge. If it’s gone when you arrive, someone has been in before you."
+          : "I set the water clock by the stars. The clerk has moved the mark for midnight twice.",
+        question:
+          bond === "dance"
+            ? "The musicians know one very long song. Will you save me the hour between our watches?"
+            : "Will you wait for me before you try the second key?",
+        reply:
+          bond === "dance"
+            ? `I wait for ${name} by the stairs as the musicians tune up.`
+            : `I ask ${name} to try the second key with me when our watches change.`,
+      }
+    return {
+      ...signed,
+      heading: "Two flashes",
+      opening: captain
+        ? "I’ve watched a thousand boats come in. That answering light didn’t rise with the water. It came from the customs house."
+        : "I plotted both flashes. The second came from behind the painted window of the customs house.",
+      question: "I’ll keep the lamp burning. Can you see who’s answering me?",
+      reply: `I send one light back to ${name} and approach the customs house from the quay.`,
+    }
+  }
   let question: string
   let reply: string
   if (apart) {
@@ -83,6 +128,6 @@ export function courtLetter(save: TideSave) {
     news,
     question,
     reply,
-    defer: `I write to ${name} asking for time to think and leave the letter with a trusted courier.`,
+    defer,
   }
 }

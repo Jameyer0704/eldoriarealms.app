@@ -1,3 +1,4 @@
+import { witnessWatch, type WatchMove } from "./witness-watch"
 import { saltArchive, type ArchiveMove } from "./salt-archive"
 import { bellBelow } from "./bell-below"
 
@@ -24,9 +25,10 @@ export type TideAction =
   | "sing"
   | "pay"
   | ArchiveMove
+  | WatchMove
 export type TideSave = { version: 1; moves: TideAction[]; die?: number; diveDie?: number }
 export const isTideComplete = (save: TideSave) => save.moves.at(-1) === "court"
-export const lastTideStep = 11
+export const lastTideStep = 13
 export const tideStart = (): TideSave => ({ version: 1, moves: [] })
 export const tidePlaces = [
   "Lantern Quay",
@@ -40,6 +42,8 @@ export const tidePlaces = [
   "Lantern Quay",
   "Salt Archive",
   "Hall of Echoes",
+  "Lantern Quay",
+  "Witness chambers",
   "Lantern Quay",
   "The Sunken Court",
 ]
@@ -56,6 +60,8 @@ export const watches = [
   "Under the pier",
   "Flood tide",
   "The next crossing",
+  "The first watch",
+  "Before sunrise",
   "Next night",
 ]
 export const tideCast = [
@@ -165,6 +171,10 @@ export function tideView(save: TideSave) {
   const heldSilver = bell.silver && save.moves[7] !== "break"
   const archive = saltArchive(save, ally.name, heldRelic ? item?.name : undefined, heldSilver)
   if (archive) journal.push(...archive.journal)
+  const watch = witnessWatch(save, ally.name, !!archive?.correct)
+  if (watch) journal.push(...watch.journal)
+  const writKept =
+    !!archive?.correct && archive.decision !== "mirror" && watch?.decision !== "exchange"
   const pledged = archive?.decision === "pledge"
   const court: TideOption = {
     id: "court",
@@ -288,7 +298,21 @@ export function tideView(save: TideSave) {
           },
           court,
         ]
-      else choices = step === lastTideStep ? [court] : (archive?.choices ?? bell.choices)
+      else if (step === 11) {
+        choices = [court]
+        if (archive?.decision === "witness")
+          choices.unshift({
+            id: "loft",
+            label: `Visit ${ally.name} above the archives`,
+            stake: writKept
+              ? "Find a way to release your witness with the mirror writ."
+              : "Decide how to share a season of service.",
+          })
+      } else if (watch) {
+        scene = watch.scene
+        dialogue = watch.dialogue
+        choices = watch.decision ? [court] : watch.choices
+      } else choices = archive?.choices ?? bell.choices
   }
   const complete = isTideComplete(save)
   const second = save.moves[4] === "bell"
@@ -297,8 +321,10 @@ export function tideView(save: TideSave) {
     step,
     scene,
     dialogue,
-    choices,
+    choices: complete ? [] : choices,
     journal,
+    witnessWatch: watch,
+    writKept,
     ally,
     rival,
     item,
@@ -323,15 +349,23 @@ export function tideView(save: TideSave) {
     complete,
     silver: bell.silver,
     broken: save.moves[7] === "break",
-    chapter: archive ? "The Salt Archive" : second ? "The Bell Below" : "Tideglass",
+    chapter: watch
+      ? "The Witness Watch"
+      : archive
+        ? "The Salt Archive"
+        : second
+          ? "The Bell Below"
+          : "Tideglass",
     progress:
-      step === 4 || step === 8 || step === lastTideStep
+      step === 4 || step === 8 || step === 11 || step === lastTideStep
         ? "Epilogue"
-        : archive
-          ? `Watch ${step - 8} of 2`
-          : second
-            ? `Watch ${step - 4} of 3`
-            : `Watch ${step + 1} of 4`,
+        : watch
+          ? "A season of service"
+          : archive
+            ? `Watch ${step - 8} of 2`
+            : second
+              ? `Watch ${step - 4} of 3`
+              : `Watch ${step + 1} of 4`,
     bonus,
     total,
     proof,
@@ -381,12 +415,12 @@ export function courtThreads(save: TideSave): string[] {
           ? `I send ${name} a pressed pear blossom and ask for another dance.`
           : `I ask ${name} to stand with me and testify about the register.`,
   ]
-  if (view.archive?.draft) {
-    threads.unshift(view.archive.draft)
-    if (view.archive.decision === "witness") threads.pop()
+  const lead = view.witnessWatch?.draft ?? view.archive?.draft
+  if (lead) {
+    threads.unshift(lead)
+    if (view.archive?.decision === "witness") threads.pop()
   }
-  if (view.archive?.correct && view.archive.decision !== "mirror")
-    threads.push("I show Seraphine the mirror writ and ask for a private reading.")
+  if (view.writKept) threads.push("I show Seraphine the mirror writ and ask for a private reading.")
   else if (view.silver && !view.broken && !view.silverPledged)
     threads.push("I hold up the silver clapper and ask who cast it.")
   else if (!view.spent)
@@ -397,5 +431,5 @@ export function courtThreads(save: TideSave): string[] {
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   if (view.step < 4) return ""
-  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${view.archive?.decision ? ` ${view.journal[10]}${view.archive.correct && view.archive.decision !== "mirror" ? " Kept the mirror writ." : ""}` : ""}`
+  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${view.archive?.decision ? ` ${view.witnessWatch?.decision ? view.journal[12] : view.journal[10]}${view.writKept ? " Kept the mirror writ." : ""}` : ""}`
 }

@@ -776,3 +776,30 @@ it("rolls back the reply and its explicit reward together if the bag cannot acce
     await engine.exec("ALTER TABLE inventory DROP CONSTRAINT fixture_no_dose")
   }
 })
+
+it("resumes witness service and exchanges one writ through to the saved court opening", async () => {
+  await hero()
+  const path = [
+    "ferry", "align", "pact", "hide", "bell", "melt", "share", "break", "archive",
+    "lbm", "witness", "loft",
+  ]
+  for (const [i, action] of path.entries()) await choose(i, action)
+  await pauseGameSession(sessionId)
+  await resumeGameSession(sessionId)
+  expect((await getMyPlayer(sessionId)).location).toBe("Witness chambers")
+  const release = await choose(12, "exchange")
+  expect(await choose(12, "signal")).toEqual({ ...release, stale: true })
+  expect((await seat()).location).toBe("Lantern Quay")
+  await choose(13, "court")
+  narrator.configured = false
+  await prepareGameStoryOpening(sessionId)
+  await streamGameStoryOpening(sessionId)
+  const row = (await eventsForSeat()).find((row) => row.event_type === "narration")
+  const { narration, choices } = decodeNarrationMessage(row.message)
+  expect(narration).toContain("Ysra Venn is free")
+  expect(choices[0]).toContain("copied my hand")
+  expect(choices.join(" ")).not.toContain("mirror writ")
+  const reopened = parseStoryMemory(await saved()).tideglass
+  expect(reopened.moves).toEqual([...path, "exchange", "court"])
+  expect(tideView(reopened).writKept).toBe(false)
+})

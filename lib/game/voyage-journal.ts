@@ -7,10 +7,12 @@ const sections = [
   { name: "Tideglass", start: 0, end: 4 },
   { name: "The Bell Below", start: 4, end: 8 },
   { name: "The Salt Archive", start: 8, end: 11 },
+  { name: "The Witness Watch", start: 11, end: 13 },
 ]
 
 export function voyageGoal(save: TideSave) {
   const view = tideView(save)
+  if (view.witnessWatch) return view.witnessWatch.goal
   if (view.complete) {
     switch (view.archive?.decision) {
       case "mirror":
@@ -58,6 +60,10 @@ export function voyageGoal(save: TideSave) {
         : view.choices.length > 1
           ? "Choose how to open a hearing or leave the page with Seraphine."
           : "Entrust the page to Seraphine to keep the crossings hidden."
+    case 11:
+      if (view.archive?.decision === "witness")
+        return `Visit ${view.ally.name} or take the verdict to court.`
+      return "Carry the verdict to the Sunken Court."
     default:
       return "Carry the verdict to the Sunken Court."
   }
@@ -86,7 +92,7 @@ export function voyageJournal(save: TideSave) {
     const chosen = view.item && view.ally === person
     const place =
       chosen && view.archive?.decision === "witness"
-        ? "Witness chambers"
+        ? (view.witnessWatch?.place ?? "Witness chambers")
         : chosen && save.moves[6] === "solo"
           ? "On the home ferry"
           : tidePlaces[person.route[watch]]
@@ -97,15 +103,17 @@ export function voyageJournal(save: TideSave) {
       age: person.age,
       whereabouts: `${place} · ${bond}`,
       detail:
-        chosen && watch >= 7
-          ? view.journal[6]
-          : chosen && watch >= 3
-            ? view.journal[2]
-            : watch < 4
-              ? person.aim
-              : person === tideCast[0]
-                ? "Keep the channel open through the fog."
-                : "Chart the drowned passages under the city.",
+        chosen && view.witnessWatch?.decision
+          ? view.journal[12]
+          : chosen && watch >= 7
+            ? view.journal[6]
+            : chosen && watch >= 3
+              ? view.journal[2]
+              : watch < 4
+                ? person.aim
+                : person === tideCast[0]
+                  ? "Keep the channel open through the fog."
+                  : "Chart the drowned passages under the city.",
     }
   })
   if (view.second) {

@@ -18,7 +18,8 @@ export function courtArrival(save: TideSave | undefined) {
             : ending === "publish"
               ? "The minister’s empty chair has been carried down to the Sunken Court. Copies of his signature paper its gilded back."
               : "A wet rope trails from the secret ferry into the Sunken Court. The minister’s boots are drying beside it."
-  const courtLine = tideView(save).archive?.courtLine
+  const view = tideView(save)
+  const courtLine = view.witnessWatch?.courtLine ?? view.archive?.courtLine
   const arrival = courtLine ? `${sign} ${courtLine}` : sign
   const choices = courtThreads(save)
   return {
