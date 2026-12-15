@@ -434,7 +434,7 @@ export function GameLobby({
                   <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
                   <p className="text-sm text-stone-300">
                     Name your hero, then choose who gets the register. Four decisions take you to dawn.
-                    Continue to court or follow the drowned bell into a second chapter.
+                    Enter court or stay on the quay to follow the drowned bell and solve the Salt Archive.
                   </p>
                   <p className="text-sm text-teal-100">
                     Autosaves after each choice · Optional romance · No AI turns until court

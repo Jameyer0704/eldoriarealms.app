@@ -11,6 +11,7 @@ import {
   watches,
   type TideSave,
 } from "@/lib/game/tideglass"
+import { ArchiveMap, ArchivePress } from "./archive-press"
 import { TideMap } from "./tide-map"
 import styles from "./tideglass.module.css"
 
@@ -26,15 +27,30 @@ export function TideJournal({ save }: { save: TideSave }) {
       <h3>
         <Gem aria-hidden /> Relics
       </h3>
+      {view.archive?.correct && (
+        <p>
+          <strong>Mirror writ · {view.archive.decision === "mirror" ? "Filed" : "Kept"}</strong>
+          <br />
+          {view.archive.decision === "mirror"
+            ? "The routes have been redacted."
+            : "A copy of your page, safe from the tide."}
+        </p>
+      )}
       {view.silver && (
         <p>
-          <strong>Silver clapper · {view.broken ? "Broken" : "Kept"}</strong>
+          <strong>
+            Silver clapper · {view.broken ? "Broken" : view.silverPledged ? "Deposited" : "Kept"}
+          </strong>
           <br />
           {view.broken
             ? "The memory toll is over."
-            : watch < 8
-              ? "Break at Lantern Quay to end the toll."
-              : "A keepsake from the drowned bell."}
+            : view.silverPledged
+              ? "Held as surety at court."
+              : watch < 8
+                ? "Break at Lantern Quay to end the toll."
+                : !view.complete && view.step <= 10 && !view.archive?.correct
+                  ? "Can secure a hearing in the archive."
+                  : "A keepsake from the drowned bell."}
         </p>
       )}
       {view.item ? (
@@ -54,7 +70,12 @@ export function TideJournal({ save }: { save: TideSave }) {
       {witnesses.map((person) => {
         const chosen = view.item && view.ally === person
         const departed = chosen && save.moves[6] === "solo"
-        const where = departed ? "On the home ferry" : tidePlaces[person.route[watch]]
+        const where =
+          chosen && view.archive?.decision === "witness"
+            ? "Witness chambers"
+            : departed
+              ? "On the home ferry"
+              : tidePlaces[person.route[watch]]
         return (
           <p key={person.name}>
             <strong>
@@ -124,6 +145,7 @@ export function Tideglass({
   const warning = useRef<HTMLDivElement>(null)
   const [stale, setStale] = useState(false)
   const [journal, setJournal] = useState(false)
+  const [order, setOrder] = useState("")
   const lock = useRef(false)
   const title = useRef<HTMLHeadingElement>(null)
   const view = tideView(save)
@@ -203,7 +225,11 @@ export function Tideglass({
         {!journal && (
           <div className={styles.spread}>
             <aside className="min-w-0">
-              <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
+              {view.step === 9 || view.step === 10 ? (
+                <ArchiveMap hall={view.step === 10} />
+              ) : (
+                <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
+              )}
               <div className={styles.caption}>
                 <span className="truncate">
                   {hero} · {view.watch}
@@ -218,22 +244,42 @@ export function Tideglass({
                         : "Autosave on"}
                 </span>
               </div>
-              {view.item && (
-                <div className={styles.relic} key={view.silver ? "silver" : view.item.name}>
-                  {view.silver ? <Bell aria-hidden size={24} /> : <Gem aria-hidden size={24} />}
+              {view.archive?.correct ? (
+                <div className={styles.relic} key="writ">
+                  <ScrollText aria-hidden size={24} />
                   <div>
-                    <strong>{view.silver ? "Silver clapper" : view.item.name}</strong>
+                    <strong>Mirror writ</strong>
                     <p>
-                      {view.broken
-                        ? "Broken · The toll has ended"
-                        : view.silver
-                          ? view.step < 8
-                            ? "Break at the quay to end the toll."
-                            : "Kept as a memento."
-                          : view.itemNote}
+                      {view.archive.decision === "mirror"
+                        ? "Filed · Ferry routes redacted"
+                        : view.archive.decision
+                          ? "Kept in your satchel"
+                          : "File at the hearing to protect the routes."}
                     </p>
                   </div>
                 </div>
+              ) : (
+                view.item && (
+                  <div className={styles.relic} key={view.silver ? "silver" : view.item.name}>
+                    {view.silver ? <Bell aria-hidden size={24} /> : <Gem aria-hidden size={24} />}
+                    <div>
+                      <strong>{view.silver ? "Silver clapper" : view.item.name}</strong>
+                      <p>
+                        {view.silverPledged
+                          ? "Deposited at the hearing"
+                          : view.broken
+                            ? "Broken · The toll has ended"
+                            : view.silver
+                              ? view.step < 8
+                                ? "Break at the quay to end the toll."
+                                : view.step <= 10
+                                  ? "Can secure a hearing in the archive."
+                                  : "Kept as a memento."
+                              : view.itemNote}
+                      </p>
+                    </div>
+                  </div>
+                )
               )}
               {view.step >= 3 && (
                 <div className={styles.bond}>
@@ -279,29 +325,40 @@ export function Tideglass({
                   </button>
                 </div>
               )}
-              <div className={styles.actions} aria-label="Choose your next move" role="group">
-                {view.choices.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    disabled={pending || (!!unconfirmed && unconfirmed !== option.id)}
-                    onClick={() => void choose(option.id)}
-                  >
-                    <span>
-                      <strong>
-                        {unconfirmed === option.id ? "Retry · " : ""}
-                        {option.label}
-                      </strong>
-                      <small>{option.stake}</small>
-                    </span>
-                    {option.id === "align" || option.id === "dive" ? (
-                      <Dices aria-hidden />
-                    ) : (
-                      <ArrowRight aria-hidden />
-                    )}
-                  </button>
-                ))}
-              </div>
+              {view.step === 9 ? (
+                <ArchivePress
+                  order={order}
+                  setOrder={setOrder}
+                  options={view.choices}
+                  pending={pending}
+                  retry={!!unconfirmed}
+                  choose={(choice) => void choose(choice)}
+                />
+              ) : (
+                <div className={styles.actions} aria-label="Choose your next move" role="group">
+                  {view.choices.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      disabled={pending || (!!unconfirmed && unconfirmed !== option.id)}
+                      onClick={() => void choose(option.id)}
+                    >
+                      <span>
+                        <strong>
+                          {unconfirmed === option.id ? "Retry · " : ""}
+                          {option.label}
+                        </strong>
+                        <small>{option.stake}</small>
+                      </span>
+                      {option.id === "align" || option.id === "dive" ? (
+                        <Dices aria-hidden />
+                      ) : (
+                        <ArrowRight aria-hidden />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </article>
           </div>
         )}

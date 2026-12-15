@@ -277,3 +277,94 @@
     stroke-dashoffset: 60;
   }
 }
+
+.passage,
+.seals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  align-items: stretch;
+  text-align: center;
+}
+.passage li {
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.35rem;
+  font-size: 0.84rem;
+  color: #afc9c9;
+}
+.passage [aria-current] {
+  background: #ffdaa012;
+  color: #ffdaa0;
+  box-shadow: inset 0 -2px #ffdaa0;
+}
+.press {
+  font:
+    0.98rem/1.45 var(--font-outfit),
+    system-ui,
+    sans-serif;
+  color: #dfe7ed;
+}
+.seals {
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.seals button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.95rem 0.2rem 0.55rem;
+  border: 1px solid #a8cec666;
+  border-radius: 50% 50% 12px 12px / 36px 36px 12px 12px;
+  color: #b3dad6;
+  background: linear-gradient(#25454b, #111c29);
+  font-size: 0.93rem;
+}
+.seals button[aria-pressed="true"] {
+  border-color: #f4c28b;
+  background: linear-gradient(#75404d, #331e31);
+  color: #ffdda9;
+}
+.seals b {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.imprint,
+.imprint button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.imprint {
+  justify-content: space-between;
+  padding: 0.3rem 0;
+  font-size: 0.92rem;
+}
+.imprint button {
+  min-height: 44px;
+  color: #ffda9e;
+  flex-shrink: 0;
+}
+.imprint button:disabled {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seals button[aria-pressed="true"] b {
+    animation: stamp 0.28s ease-out both;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: scale(1.35) rotate(-20deg);
+    opacity: 0;
+  }
+}
