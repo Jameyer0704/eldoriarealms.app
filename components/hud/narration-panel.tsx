@@ -39,6 +39,7 @@ import { TurnReactionBar } from "@/components/hud/turn-reaction-bar"
 import { StoryMomentShare } from "@/components/game/story-moment-share"
 import { TURN_REACTION_LABELS, type TurnReactionKey, type TurnReactions } from "@/lib/game/turn-reactions"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
+import { narrationTurnNumbers } from "@/lib/game/narration-index"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -140,6 +141,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     const [, setLastSpokenEventId] = useState<string | null>(null)
     const scrollRootRef = useRef<HTMLDivElement | null>(null)
     const [progress, setProgress] = useState(0)
+    const narrationNumbers = useMemo(() => narrationTurnNumbers(events), [events])
 
     function setScrollRoot(node: HTMLDivElement | null) {
       scrollRootRef.current = node
@@ -277,9 +279,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   campaignTitle={campaignTitle}
                   worldName={worldName}
                   bondLine={bondLine}
-                  narrationTurnNumber={events
-                    .slice(0, index + 1)
-                    .filter((row) => row.event_type === "narration").length}
+                  narrationTurnNumber={narrationNumbers[index]}
                 />
               </div>
             )
