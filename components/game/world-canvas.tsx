@@ -7,7 +7,7 @@ import { HarborFigure } from "../character/harbor-figure"
 import { HarborLandscape, harborRoutes } from "./harbor-landscape"
 import { WorldBackdrop } from "./world-backdrop"
 import { companionLook, WorldItem } from "./world-props"
-import { localChart, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
+import { localChart, regionPaintings, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
 import { placeLabel } from "@/lib/game/place-label"
 import styles from "./world-canvas.module.css"
 
@@ -39,6 +39,22 @@ const Artwork = memo(function Artwork({ area, atlas, id }: { area: MapArea; atla
       <HarborLandscape step={id === "tower" ? 1 : id === "garden" ? 2 : 0} />
     </div>
   )
+  const painting = regionPaintings[area]
+  if (painting) return (
+    <div className={styles.landscape}>
+      <Image alt="" src={painting} fill sizes="(min-width: 900px) 1100px, 155vw" />
+    </div>
+  )
+  if (area === "emberforge") return <>
+    <WorldBackdrop place="ruins" />
+    <svg aria-hidden="true" viewBox="0 0 720 480" preserveAspectRatio="none">
+      <path fill="#361625" d="M0 260 82 321 118 300 195 388 283 412 361 395 455 421 550 360 618 335 720 234V480H0Z"/>
+      <path fill="#b33726" d="M0 332 155 414 275 429 388 414 513 433 671 340 720 333V480H0Z"/>
+      <path fill="#ff963a" d="m0 348 129 63 80 39 131 11-125 2L0 379ZM720 343l-79 27-51 56-118 39 132-29 56-49 60-12Z"/>
+      <path fill="#ffdf7a" d="M0 362 145 429 0 371ZM720 355l-69 25-49 47 55-41 63-20Z"/>
+      <path fill="#271b2b" d="M0 410 88 451 228 480H0ZM720 400 666 431 545 480H720Z"/>
+    </svg>
+  </>
   return <WorldBackdrop place={localChart(area).art} />
 })
 

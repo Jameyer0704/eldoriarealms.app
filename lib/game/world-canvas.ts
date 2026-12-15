@@ -23,10 +23,17 @@ const regions: Record<PlaceRegionId, [number, number, Place]> = {
   frosthold: [141, 80, "court"],
   emberforge: [535, 84, "ruins"],
   silvergale: [107, 220, "garden"],
-  rivervale: [350, 113, "tavern"],
+  rivervale: [350, 113, "quay"],
   silkwood: [133, 364, "wilds"],
   llerivalen: [343, 256, "court"],
   ashbound_marches: [594, 301, "ruins"],
+}
+
+// Crop the landscape only. The right half of the winter banner depicts a couple
+// who are not necessarily in the player's party.
+export const regionPaintings: Partial<Record<PlaceRegionId, string>> = {
+  frosthold: "/images/hero-desktop-16x9.jpg",
+  llerivalen: "/tidebound.webp",
 }
 
 export const worldPoints = [

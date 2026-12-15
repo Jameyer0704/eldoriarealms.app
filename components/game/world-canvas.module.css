@@ -89,6 +89,10 @@
   pointer-events:none;
 }
 .painting {object-fit:cover; border-radius:inherit; filter:brightness(.74) saturate(.88) blur(1.6px)}
+.landscape {position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.landscape img {object-fit:cover;object-position:right center;transform:scale(1.35);transform-origin:right center}
+[data-art="frosthold"] .landscape img {object-position:left center;transform:scale(2.25);transform-origin:left 35%}
+.chart[data-art="emberforge"] > svg:first-child {filter:hue-rotate(186deg) saturate(1.45)}
 .chart > svg:not(.overlay) {position:absolute; inset:0; width:100%;height:100%;border-radius:inherit}
 .bay {position:absolute;inset:6.25% 0;background:#091c32}
 .bay::after {content:"";position:absolute;inset:-1px 0;background:linear-gradient(#081b30,transparent 10% 92%,#081b30);pointer-events:none}
