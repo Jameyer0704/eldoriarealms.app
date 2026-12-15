@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   ArrowDown,
   Bell,
@@ -12,6 +12,7 @@ import {
   Map as MapIcon,
   ScrollText,
 } from "lucide-react"
+import { checkChoice, pendingChoice, rememberChoice } from "@/lib/game/tide-recovery"
 import { courtLetter } from "@/lib/game/court-letter"
 import { voyageJournal } from "@/lib/game/voyage-journal"
 import { VoyageLog } from "./voyage-log"
@@ -152,16 +153,22 @@ export function Tideglass({
   hero,
   onChoose,
   onCourt,
+  sessionId,
+  readSave,
   exitHref = "/",
 }: {
   initial: TideSave
   hero: string
   onChoose: (step: number, action: string) => Promise<{ save: TideSave; stale: boolean }>
   onCourt: () => void
+  sessionId?: string
+  readSave?: (sessionId: string) => Promise<TideSave | undefined>
   exitHref?: string
 }) {
   const [save, setSave] = useState(initial)
-  const [pending, setPending] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [saving, setPending] = useState(false)
+  const pending = checking || saving
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
   const warning = useRef<HTMLDivElement>(null)
   const [stale, setStale] = useState(false)
@@ -172,8 +179,45 @@ export function Tideglass({
   const lock = useRef(false)
   const title = useRef<HTMLHeadingElement>(null)
   const view = tideView(save)
+  useEffect(() => {
+    if (!sessionId || !readSave || lock.current) return
+    const action = pendingChoice(sessionId, initial)
+    if (!action) return
+    const controller = new AbortController()
+    const { signal } = controller
+    setChecking(true)
+    const timeout = window.setTimeout(() => {
+      controller.abort()
+      setUnconfirmed(action)
+      setChecking(false)
+    }, 10000)
+    if (initial.moves.length === 9) setOrder(action)
+    void checkChoice(initial, () => readSave(sessionId), signal)
+      .catch(() => undefined)
+      .then((current) => {
+        if (signal.aborted) return
+        window.clearTimeout(timeout)
+        setChecking(false)
+        if (!current) {
+          setUnconfirmed(action)
+          return
+        }
+        rememberChoice(sessionId, initial.moves.length)
+        if (isTideComplete(current)) return onCourt()
+        setStale(current.moves[initial.moves.length] !== action)
+        setSave(current)
+        setUnconfirmed(null)
+        requestAnimationFrame(() => title.current?.focus())
+      })
+    return () => {
+      window.clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [sessionId, initial, onCourt, readSave])
+
   const choose = async (action: string) => {
-    if (lock.current) return
+    if (checking || lock.current) return
+    rememberChoice(sessionId, view.step, action)
     lock.current = true
     setPending(true)
     setUnconfirmed(null)
@@ -185,6 +229,7 @@ export function Tideglass({
           timer = window.setTimeout(() => reject(new Error("Unconfirmed save")), 12_000)
         }),
       ])
+      rememberChoice(sessionId, view.step)
       if (isTideComplete(next.save)) {
         onCourt()
         return
@@ -220,7 +265,7 @@ export function Tideglass({
             {journal ? "Story" : "Journal"}
           </button>
           {pending ? (
-            <span role="status">Saving…</span>
+            <span role="status">{checking ? "Checking save…" : "Saving…"}</span>
           ) : (
             <a href={exitHref}>{unconfirmed ? "Exit" : "Save & exit"}</a>
           )}

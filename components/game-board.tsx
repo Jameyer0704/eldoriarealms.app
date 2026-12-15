@@ -68,6 +68,7 @@ import {
   STORY_INIT_FAILED,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
+import { markTurn, readTurn, returningTurn } from "@/lib/game/returning-turn"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -219,7 +220,10 @@ export function GameBoard({
   const [toolsOpen, setToolsOpen] = useState(false)
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
-  const [isSending, setIsSending] = useState(false)
+  const [sendingTurn, setIsSending] = useState(false)
+  const [recovering, setRecovering] = useState<ReturnType<typeof readTurn>>(null)
+  const isSending = sendingTurn || recovering !== null
+  const soloCourt = initialSession.max_players === 1 && !!initialSession.story_memory?.tideglass
   const [error, setError] = useState<string | null>(null)
   const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
@@ -383,10 +387,53 @@ export function GameBoard({
     draftSessionRef.current = nextId
     skipComposerSaveRef.current = true
     const loaded = loadComposerDraft(draftStorage(), nextId) ?? ""
+    setRecovering(soloCourt && loaded ? readTurn(nextId) : null)
     playerActionRef.current = loaded
     setPlayerAction(loaded)
     setFailedAction(null)
-  }, [initialSession.id])
+  }, [initialSession.id, soloCourt])
+
+  // A hard reload can land between committing the player's action and the
+  // narrator reply. Check the log without submitting anything a second time.
+  useEffect(() => {
+    if (!recovering || isInitializing) return
+    let stopped = false
+    let loading = false
+    const check = () => {
+      if (stopped) return
+      const status = returningTurn(events, recovering, currentPlayer.id, currentPlayer.character_name, playerAction, Date.now())
+      if (status === "checking" || status === "waiting") return
+      stopped = true
+      markTurn(initialSession.id)
+      setRecovering(null)
+      if (status === "answered") {
+        const stored = loadComposerDraft(draftStorage(), initialSession.id)
+        if (stored && stored !== playerAction) {
+          setPlayerAction(stored)
+          return
+        }
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
+        setFailedAction(null)
+      } else {
+        setFailedAction({text: playerAction, uncertain: status !== "failed"})
+      }
+    }
+    check()
+    if (stopped) return
+    const timer = window.setInterval(async () => {
+      check()
+      if (stopped || loading) return
+      loading = true
+      try {
+        await loadGameData()
+      } finally {
+        loading = false
+      }
+    }, 2000)
+    return () => { stopped = true; window.clearInterval(timer) }
+  }, [recovering, isInitializing, events, initialSession.id, currentPlayer.id, currentPlayer.character_name, playerAction, loadGameData])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -514,7 +561,8 @@ export function GameBoard({
         if (!hasNarration) {
           const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
           if (!prep.hasOpening) {
-            void streamOpening()
+            await streamOpening()
+            return
           }
         }
         await loadGameData()
@@ -962,6 +1010,7 @@ export function GameBoard({
       setOptimisticAction(null)
       pendingTurnRef.current = null
       if (typeof window !== "undefined" && (typeof restore === "string" || body.action)) {
+        markTurn(initialSession.id)
         clearComposerDraft(draftStorage(), initialSession.id)
         setFailedAction(null)
       }
@@ -977,6 +1026,7 @@ export function GameBoard({
       narrationBaseline.current = null
       setIsSending(false)
       const message = err instanceof Error ? err.message : ""
+      if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
       if (restore && isTransportTurnFailure(message)) {
         setPlayerAction(restore)
         setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
@@ -1112,11 +1162,12 @@ export function GameBoard({
         return
       }
       const action = (actionText || playerAction).trim()
-      if (!action || isSending || sendInFlightRef.current) return
+      if (!action || isSending || isInitializing || sendInFlightRef.current) return
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
       // Preserve fast submissions too, before the normal debounce can run.
       saveComposerDraft(draftStorage(), initialSession.id, action)
+      if (soloCourt) markTurn(initialSession.id, events)
       setPlayerAction("")
       setLiveRoll(null)
       setOptimisticAction(action)
@@ -1126,7 +1177,7 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, streamTurn, prefs.sfxEnabled, approach, initialSession.id],
+    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
@@ -1755,6 +1806,11 @@ export function GameBoard({
         {/* ── Action Input ── */}
         <div className="game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x">
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
+            {recovering && (
+              <p role="status" className="text-sm text-primary">
+                Waiting for the saved reply. Your words are safe. We’ll check without sending again.
+              </p>
+            )}
             {(isOffline || (failedAction && failedAction.text === playerAction)) && (
               <div className="min-w-0 rounded-lg border border-border bg-card/90 px-3 py-2" role="status">
                 <p className="text-sm break-words text-foreground">
@@ -1857,6 +1913,7 @@ export function GameBoard({
               }
               value={playerAction}
               onChange={(e) => {
+                if (!isSending) markTurn(initialSession.id)
                 setFailedAction(null)
                 setPlayerAction(e.target.value)
               }}

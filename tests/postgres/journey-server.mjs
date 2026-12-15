@@ -26,6 +26,17 @@ globalThis.fetch = async (input, init) => {
   // A successful scene must include the actual saved consequence in the prompt.
   if (!turn && !action.includes("wet rope trails from the secret ferry"))
     return new Response(null, { status: 400 })
+  if (turn && process.env.HOLD_TURN === "yes") {
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(Error("Timed out waiting for test reload")), 15000)
+      process.once("message", (message) => {
+        clearTimeout(timeout)
+        if (message === "finish-turn") resolve()
+        else reject(Error("Unexpected fixture signal"))
+      })
+      process.send("turn-saved")
+    })
+  }
   const text = turn
     ? "A brass hinge turns under your hand. Inside the ledger you find a ferry ticket dated tomorrow."
     : "The secret ferry rope is still wet. Seraphine slides a brass ledger across the table. A blue ribbon marks the thirteenth name."

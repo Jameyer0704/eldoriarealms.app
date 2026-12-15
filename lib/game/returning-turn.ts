@@ -1,0 +1,64 @@
+import type { GameEvent } from "@/lib/types"
+import { parseStakedChoice } from "./dm-choices"
+import { formatPlayerActionMessage } from "./events"
+
+type Anchor = { after: string; started: number }
+
+// Scope to this tab. The existing draft is the only copy of the player's words.
+export function markTurn(session: string, events?: GameEvent[]) {
+  try {
+    const key = "eldoria:turn:" + session
+    const after = events?.filter((event) => event.event_type === "narration").at(-1)?.id
+    if (after) sessionStorage.setItem(key, JSON.stringify({ after, started: Date.now() }))
+    else sessionStorage.removeItem(key)
+  } catch {
+    // Storage is optional. Never block a send when unavailable.
+  }
+}
+
+export function readTurn(session: string): Anchor | null {
+  try {
+    const anchor = JSON.parse(sessionStorage.getItem("eldoria:turn:" + session) ?? "null")
+    if (typeof anchor?.after === "string" && Number.isFinite(anchor.started)) return anchor
+  } catch {
+    // A missing marker cannot authorize clearing a draft.
+  }
+  return null
+}
+
+// Never infer confirmation from an earlier use of the same words.
+export function returningTurn(
+  events: GameEvent[],
+  anchor: Anchor,
+  playerId: string,
+  name: string | null | undefined,
+  draft: string,
+  now: number,
+) {
+  const age = now - anchor.started
+  const index = events.findIndex((event) => event.id === anchor.after)
+  if (age < 0 || !draft.trim()) return "unknown"
+  if (index < 0) return age < 10_000 ? "checking" : "unknown"
+  const later = events.slice(index + 1)
+  const action = later.findIndex((event) => event.event_type === "player_action")
+  if (action < 0) return age < 10_000 ? "checking" : "unknown"
+  const saved = later[action]
+  if (
+    saved.player_id !== playerId ||
+    ![draft.trim(), parseStakedChoice(draft, 0).text].some(
+      (value) => saved.message === formatPlayerActionMessage(name, value),
+    )
+  )
+    return "unknown"
+  for (const event of later.slice(action + 1)) {
+    if (event.event_type === "player_action") return "unknown"
+    if (
+      event.event_type === "system" &&
+      /momentarily unavailable|isn't connected yet/.test(event.message)
+    )
+      return "failed"
+    if (event.event_type === "narration" && event.player_id === playerId && event.message.trim())
+      return "answered"
+  }
+  return age < 90_000 ? "waiting" : "unknown"
+}

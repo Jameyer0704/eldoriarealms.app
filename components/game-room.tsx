@@ -6,11 +6,20 @@ import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
 import { Tideglass } from "./game/tideglass"
 import { isTideComplete, readTide } from "@/lib/game/tideglass"
-import { resumeGameSession } from "@/app/actions/game-actions"
+import { getSessionStoryMemory, resumeGameSession } from "@/app/actions/game-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { useState } from "react"
+
+async function readSavedTide(sessionId: string) {
+  const memory = await getSessionStoryMemory(sessionId)
+  return readTide(memory?.tideglass)
+}
+
+function enterCourt() {
+  window.location.reload()
+}
 
 interface GameRoomProps {
   session: GameSession
@@ -84,7 +93,9 @@ export function GameRoom({
         initial={tide}
         hero={player.character_name ?? "Hero"}
         onChoose={(step, action) => chooseTide({ sessionId: session.id, step, action })}
-        onCourt={() => window.location.reload()}
+        sessionId={session.id}
+        readSave={readSavedTide}
+        onCourt={enterCourt}
       />
     )
   }

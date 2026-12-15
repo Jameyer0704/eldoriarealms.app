@@ -12,6 +12,8 @@ for (const file of [".env", ".env.local", ".env.production", ".env.production.lo
   assert(!existsSync(file), "Use a checkout without Next environment files")
 }
 assert(existsSync(".next/BUILD_ID"), "Build the isolated application first")
+const interrupt = process.argv.includes("--interrupt")
+const interruptReply = interrupt || process.argv.includes("--interrupt-reply")
 const port = await freePort()
 const origin = `http://127.0.0.1:${port}`
 const cluster = await openLocalCluster({ browser: true })
@@ -63,6 +65,7 @@ try {
     env: {
       ...os,
       PORT: String(port),
+      HOLD_TURN: interruptReply ? "yes" : "no",
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
       DATABASE_URL: cluster.appUrl(),
@@ -162,7 +165,40 @@ try {
   await fits()
   await help.tap()
   await expect(page.getByText(/A d20 is a 20-sided die/)).toBeHidden()
-  await button(/Align the tide lens/).press("Enter")
+  if (interrupt) {
+    check("reload before the roll commits")
+    await cluster.exec("BEGIN")
+    try {
+      await cluster.exec("SELECT id FROM game_sessions FOR UPDATE")
+      await button(/Align the tide lens/).press("Enter")
+      await expect
+        .poll(
+          async () =>
+            (
+              await cluster.exec(
+                "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))) AS waiting",
+              )
+            ).rows[0].waiting,
+        )
+        .toBe(true)
+      await page.reload()
+      await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeVisible()
+    } finally {
+      await cluster.exec("ROLLBACK")
+    }
+    await expect
+      .poll(
+        async () =>
+          (
+            await cluster.exec(
+              "SELECT story_memory->'tideglass'->>'die' IS NOT NULL AS saved FROM game_sessions",
+            )
+          ).rows[0].saved,
+      )
+      .toBe(true)
+  } else {
+    await button(/Align the tide lens/).press("Enter")
+  }
   await expect(button(/Swear a witness pact/)).toBeVisible()
   const snapshot = async () =>
     (await cluster.exec("select story_memory->'tideglass' as tide from game_sessions")).rows[0].tide
@@ -170,7 +206,7 @@ try {
   assert.deepEqual(rolled.moves, ["ferry", "align"])
   assert(rolled.die >= 1 && rolled.die <= 20)
   const math = `${rolled.die >= 9 ? "Success" : "Miss"} · You rolled ${rolled.die} + 4 = ${rolled.die + 4} against 13`
-  await expect(page.getByText(math)).toBeVisible()
+  await expect(page.getByText(math).filter({ visible: true })).toBeVisible()
   await fits()
   check("save, lobby, resume and reload")
   await link("Save & exit").tap()
@@ -184,12 +220,12 @@ try {
   await button(/^Log in$/).press("Enter")
   await link("Resume adventure").first().press("Enter")
   await expect(button(/Swear a witness pact/)).toBeVisible()
-  await expect(page.getByText(math)).toBeVisible()
+  await expect(page.getByText(math).filter({ visible: true })).toBeVisible()
   check("reloading the restored roll")
   await page.reload()
   await expect(button(/Swear a witness pact/)).toBeVisible()
   assert.deepEqual(await snapshot(), rolled)
-  await expect(page.getByText(math)).toBeVisible()
+  await expect(page.getByText(math).filter({ visible: true })).toBeVisible()
   await fits()
   await tap(/Swear a witness pact/)
   await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
@@ -201,20 +237,45 @@ try {
   await expect(page.getByText(/secret ferry rope/).first()).toBeVisible({ timeout: 15000 })
   check("first player turn and durable narration")
   const input = page.getByPlaceholder("Type what you do…")
+  await expect(input).toBeEnabled()
   await input.fill("I inspect the brass ledger.")
+  const held = interruptReply ? once(app, "message", { signal: AbortSignal.timeout(12000) }) : null
   await button("Send action").press("Enter")
+  if (held) {
+    check("reload after action commit before reply")
+    assert.equal((await held)[0], "turn-saved")
+    const markerPresent = () => page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith("eldoria:turn:")))
+    assert(await markerPresent(), "Expected pending turn before reload")
+    await page.reload()
+    await expect(page.getByText(/secret ferry rope/).first()).toBeVisible()
+    assert(await markerPresent(), "Expected pending turn after reload")
+    await expect(input).toHaveValue("I inspect the brass ledger.")
+    await expect(page.getByText(/Waiting for the saved reply/).filter({visible:true})).toBeVisible()
+    await expect(button("Send action")).toBeDisabled()
+    app.send("finish-turn")
+  }
   const answer = page.getByText(/a ferry ticket dated tomorrow/).first()
   await expect(answer).toBeVisible({ timeout: 15000 })
   const narrationCount = async () =>
     (await cluster.exec("SELECT count(*)::int AS n FROM game_events WHERE event_type='narration'"))
       .rows[0].n
   await expect.poll(narrationCount).toBe(2)
-  await expect(input).toBeEnabled()
+  await expect(input).toBeEnabled({ timeout: 10000 })
+  await expect(input).toHaveValue("")
   check("reloading completed turn")
   await page.reload()
   await expect(answer).toBeVisible()
   await expect(input).toBeEnabled()
   assert.equal(await narrationCount(), 2)
+  await expect(input).toHaveValue("")
+  assert.equal(
+    (
+      await cluster.exec(
+        "SELECT count(*)::int AS n FROM game_events WHERE event_type='player_action'",
+      )
+    ).rows[0].n,
+    1,
+  )
   assert.deepEqual((await snapshot()).moves, ["ferry", "align", "pact", "hide", "court"])
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
@@ -243,7 +304,11 @@ try {
         .catch(() => []),
     )
   }
-  if (stage === "court opening" || stage === "first player turn and durable narration") {
+  if (
+    interrupt ||
+    stage === "court opening" ||
+    stage === "first player turn and durable narration"
+  ) {
     console.error(
       "Saved moves",
       (

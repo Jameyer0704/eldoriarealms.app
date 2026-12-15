@@ -35,3 +35,11 @@ npm.cmd --prefix tests/postgres run test:journey
 The launcher starts its own loopback database and a child Next process with a restricted environment. Never point it at a running service. The application runs its normal age attestation, Better Auth email/password signup and login, legal acceptance, character creation, prologue, saves and court actions. A fresh browser context signs in again after the first roll. A separate context checks underage rejection. Only synthetic identities are used.
 
 The child handles the narrator stream in memory and declines external fetches. Chromium uses 360px, reduced motion and keyboard and emulated touch. Art requests use the missing-art state. The assertions check the database roll, restored history and exactly two saved narrations after a reply and reload. The disposable tables use Drizzle definitions plus the required unique indexes. This does not test migrations, hosted auth callbacks, mail delivery, payment processing, real models or a deployed build.
+
+To exercise hard reloads in the same isolated journey, run the following command after a fresh local build.
+
+```powershell
+npm.cmd --prefix tests/postgres run test:journey -- --interrupt
+```
+
+The first barrier holds the adventure row until PostgreSQL reports that the die save is blocked. The browser reloads the old observatory scene before the lock is released. The page must recover the saved die without another choice. The second barrier pauses the synthetic narrator after the action is recorded. The browser must keep the submitted draft and prevent resending while it waits, clear the draft only after a matched reply, and show exactly one saved action after the final reload. Use --interrupt-reply to exercise only the second barrier.
