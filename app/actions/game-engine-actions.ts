@@ -1124,13 +1124,36 @@ async function processPlayerAction(
     model_name: dmResult.modelName,
   })
 
-  // Add narration event with tags stripped; choice chips persisted in a suffix
-  await addGameEvent(
-    session_id,
-    "narration",
-    encodeNarrationMessage(recovered.narration, recovered.choices),
-    player.id,
-  )
+  const message = encodeNarrationMessage(recovered.narration, recovered.choices)
+  const tagged = catalogIdsFromItemTags(rawNarration)
+  if (turnStamp && tagged.length) {
+    // An explicit catalog reward is part of the reply. Do not leave it to a
+    // slower memory model that can be superseded by another turn or rewind.
+    await db.transaction(async (tx) => {
+      const [current] = await tx.select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(and(
+          eq(gameSessions.id, session_id),
+          sqlOp`${gameSessions.story_memory}->'lastTurn'->>'capturedAt' = ${turnStamp}`,
+        ))
+        .for("update")
+      if (!current) throw new Error("TURN_UNCONFIRMED")
+      const held = new Set(campaignMemoryFromSession(current).heldItemIds ?? [])
+      const additions = tagged.filter((id) => !held.has(id))
+      await insertCatalogGrants(tx, player.id, additions)
+      for (const id of additions) held.add(id)
+      await tx.update(gameSessions).set({
+        story_memory: { ...current.story_memory, heldItemIds: [...held].slice(-24) },
+        updated_at: new Date(),
+      }).where(eq(gameSessions.id, session_id))
+      await tx.insert(gameEvents).values({
+        id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
+      })
+    })
+    revalidatePath(`/game/${session_id}`)
+  } else {
+    await addGameEvent(session_id, "narration", message, player.id)
+  }
   opts.onNarrationReady?.()
 
   if (!isDiceResult) {
@@ -1366,7 +1389,7 @@ async function processPlayerAction(
       .where(eq(players.id, livePlayer.id))
   }
 
-  // Catalog items only. Non-dice grants go through the memory update so the bag and held ids stay one path.
+  // Dice outcomes retain their detailed item stats and loot event.
   if (isDiceResult && parsed.itemsGained.length > 0) {
     const itemRows = parsed.itemsGained.map((item) => {
       const normalizedType = item.type.toLowerCase().trim()
@@ -1489,7 +1512,6 @@ async function processPlayerAction(
       const itemNames = itemRows.map((i) => i.item_name).join(", ")
       const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
       await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
-      const tagged = catalogIdsFromItemTags(rawNarration)
       if (tagged.length > 0) {
         await db.transaction(async (tx) => {
           const [current] = await tx.select({ story_memory: gameSessions.story_memory })
@@ -1507,7 +1529,7 @@ async function processPlayerAction(
 
   if (turnStamp) {
     void persistStoryMemoryAfterTurn(
-      session_id, a, recovered.narration, effectiveNsfw, player.id, turnStamp, catalogIdsFromItemTags(rawNarration),
+      session_id, a, recovered.narration, effectiveNsfw, player.id, turnStamp, tagged,
     )
   }
 
@@ -1744,6 +1766,25 @@ function catalogIdsFromItemTags(text: string): string[] {
   return ids
 }
 
+async function insertCatalogGrants(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  playerId: string,
+  ids: string[],
+) {
+  for (const id of ids) {
+    const item = lookupItem(id)
+    if (!item) continue
+    await tx.insert(inventory).values({
+      player_id: playerId,
+      item_name: item.name,
+      item_type: item.itemType,
+      description: item.sensory,
+      quantity: 1,
+      is_equipped: false,
+    })
+  }
+}
+
 async function persistStoryMemoryAfterTurn(
   session_id: string,
   playerAction: string,
@@ -1772,10 +1813,9 @@ async function persistStoryMemoryAfterTurn(
     })
     let base = storyMemoryFromDb(session.story_memory, fallback)
     if (base.lastTurn?.capturedAt !== turnStamp) return
-    const heldBefore = base.heldItemIds ?? []
-    if (taggedItemIds.length) {
-      base = { ...base, heldItemIds: [...new Set([...heldBefore, ...taggedItemIds])].slice(-24) }
-    }
+    // A player can use or discard a dose while memory is being written.
+    // Exclude those same tags even if the updated bag no longer contains them.
+    const heldBefore = [...(base.heldItemIds ?? []), ...taggedItemIds]
     if (!base.lookVibe && heroFields.lookVibe) {
       base = { ...base, lookVibe: heroFields.lookVibe }
     }
@@ -1833,18 +1873,7 @@ async function persistStoryMemoryAfterTurn(
       await tx.update(gameSessions)
         .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
-      for (const itemId of additions) {
-        const item = lookupItem(itemId)
-        if (!item) continue
-        await tx.insert(inventory).values({
-          player_id: actor.id,
-          item_name: item.name,
-          item_type: item.itemType,
-          description: item.sensory,
-          quantity: 1,
-          is_equipped: false,
-        })
-      }
+      await insertCatalogGrants(tx, actor.id, additions)
     })
 
     const ownerId = session.owner_user_id

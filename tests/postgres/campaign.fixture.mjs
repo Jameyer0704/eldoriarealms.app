@@ -664,7 +664,7 @@ if (cluster) {
     expect((await saved()).tideglass.moves).toEqual([...replies[0].save.moves, "court"])
   })
 
-  it.each(["resume", "rewind", "next"])(
+  it.each(["resume", "rewind", "next", "discard"])(
     "resolves a delayed reward against a second client's %s",
     async (operation) => {
       const chapter = await reachCourt()
@@ -687,6 +687,10 @@ if (cluster) {
         expect((await getGameSession(sessionId)).story_memory.tideglass).toEqual(chapter)
         if (operation === "rewind") {
           expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+        } else if (operation === "discard") {
+          const dose = (await kit()).find((row) => row.item_name === "Potion of Climbing")
+          expect(dose).toBeDefined()
+          await dropInventoryItem(sessionId, dose.id)
         } else if (operation === "next") {
           streamFare(false)
           const patch = JSON.parse(memoryUpdate.text)
@@ -698,7 +702,12 @@ if (cluster) {
           )
         }
       })
-      release(memoryUpdate)
+      const late = JSON.parse(memoryUpdate.text)
+      late.grants = [
+        { kind: "item", id: "potion_of_climbing" },
+        { kind: "item", id: "lantern_bullseye" },
+      ]
+      release({ ...memoryUpdate, text: JSON.stringify(late) })
       await vi.waitFor(() =>
         expect(narrator.audit.mock.calls.filter(([entry]) => entry.kind === "memory")).toHaveLength(
           operation === "next" ? 2 : 1,
@@ -710,15 +719,52 @@ if (cluster) {
       expect((await seat()).gold).toBe(
         gold + (operation === "rewind" ? 0 : operation === "next" ? 6 : 3),
       )
-      expect(await kit()).toHaveLength(original.length + Number(operation === "resume"))
-      if (operation === "resume") {
-        expect(copy.heldItemIds.filter((id) => id === "potion_of_climbing")).toHaveLength(1)
+      const grants = copy.heldItemIds ?? []
+      const kept = operation === "resume" || operation === "next"
+      const current = operation === "resume" || operation === "discard"
+      expect(grants.filter((id) => id === "potion_of_climbing")).toHaveLength(Number(kept))
+      expect((await kit()).filter((item) => item.item_name === "Potion of Climbing")).toHaveLength(
+        Number(kept),
+      )
+      expect(await kit()).toHaveLength(original.length + Number(kept) + Number(current))
+      if (current) {
+        expect(grants).toContain("lantern_bullseye")
         expect(copy.facts).toContain("Winter fares are waived.")
       } else {
-        expect(copy.heldItemIds ?? []).not.toContain("potion_of_climbing")
+        expect(grants).not.toContain("lantern_bullseye")
         expect(copy.facts).not.toContain("Winter fares are waived.")
-        if (operation === "next") expect(copy.facts).toContain("A second ferry has arrived.")
+        if (operation === "next") {
+          expect(copy.facts).toContain("A second ferry has arrived.")
+          expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+          expect(await kit()).toHaveLength(original.length + 1)
+          expect((await saved()).heldItemIds).toContain("potion_of_climbing")
+        }
       }
     },
   )
 }
+
+it("rolls back the reply and its explicit reward together if the bag cannot accept it", async () => {
+  await reachCourt()
+  streamFixture()
+  await streamGameStoryOpening(sessionId)
+  const gold = (await seat()).gold
+  const ready = vi.fn()
+  const before = await kit()
+  await engine.exec(
+    "ALTER TABLE inventory ADD CONSTRAINT fixture_no_dose CHECK (item_name <> 'Potion of Climbing') NOT VALID",
+  )
+  try {
+    streamFare(true)
+    await expect(
+      sendPlayerAction(sessionId, "wit: Ask for a receipt.", false, { onNarrationReady: ready }),
+    ).rejects.toThrow()
+    expect(ready).not.toHaveBeenCalled()
+    expect((await eventsForSeat()).filter((row) => row.event_type === "narration")).toHaveLength(1)
+    expect((await saved()).heldItemIds ?? []).not.toContain("potion_of_climbing")
+    expect(await kit()).toHaveLength(before.length)
+    expect((await seat()).gold).toBe(gold)
+  } finally {
+    await engine.exec("ALTER TABLE inventory DROP CONSTRAINT fixture_no_dose")
+  }
+})
