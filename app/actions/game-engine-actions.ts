@@ -1803,11 +1803,14 @@ async function persistStoryMemoryAfterTurn(
       const [freshRow] = await tx
         .select({ story_memory: gameSessions.story_memory })
         .from(gameSessions)
-        .where(eq(gameSessions.id, session_id))
+        .where(and(
+          eq(gameSessions.id, session_id),
+          sqlOp`${gameSessions.story_memory}->'lastTurn'->>'capturedAt' = ${turnStamp}`,
+        ))
         .for("update")
-      const freshMemory = storyMemoryFromDb(freshRow?.story_memory, fallback)
       // Rewind and later turns supersede delayed narrator results, including grants.
-      if (freshMemory.lastTurn?.capturedAt !== turnStamp) return
+      if (!freshRow) return
+      const freshMemory = storyMemoryFromDb(freshRow.story_memory, fallback)
       updated = replaceBookmarks(updated, freshMemory.bookmarks)
       updated = applyFreshTurnReactions(
         applyFreshPlayerNotes(
