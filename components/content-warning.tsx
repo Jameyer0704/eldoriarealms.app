@@ -14,7 +14,9 @@ export function ContentWarning() {
 
   useEffect(() => {
     if (typeof window === "undefined") return
-    if (!localStorage.getItem(DISMISS_KEY)) {
+    try {
+      if (!localStorage.getItem(DISMISS_KEY)) setVisible(true)
+    } catch {
       setVisible(true)
     }
   }, [])

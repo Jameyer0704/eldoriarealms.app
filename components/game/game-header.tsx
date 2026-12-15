@@ -169,7 +169,7 @@ export function GameHeader({
             onClick={onSaveAndExit}
             disabled={isExiting}
             className="min-h-11 min-w-11 size-11 text-muted-foreground active:text-primary"
-            aria-label="Leave game and return to home"
+            aria-label="Save and exit to lobby" title="Save and exit to lobby"
           >
             {isExiting ? (
               <Loader2 className="size-4 animate-spin" />

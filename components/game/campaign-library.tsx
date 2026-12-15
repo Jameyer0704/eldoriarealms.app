@@ -277,6 +277,7 @@ function AdventureCard({
 
 export function CampaignLibrary({
   initialCards,
+  onCardsChange,
   variant = "lobby",
   pinnedIds = [],
   onTogglePin,
@@ -289,6 +290,7 @@ export function CampaignLibrary({
   onAdventureSort,
 }: {
   initialCards: CampaignLibraryCard[]
+  onCardsChange?: (cards: CampaignLibraryCard[]) => void
   variant?: "lobby" | "library"
   pinnedIds?: readonly string[]
   onTogglePin?: (sessionId: string) => void
@@ -321,12 +323,14 @@ export function CampaignLibrary({
   const refresh = useCallback(async () => {
     setIsRefreshing(true)
     try {
-      setCards(await listCampaignLibrary())
+      const next = await listCampaignLibrary()
+      setCards(next)
+      onCardsChange?.(next)
     } catch {
-      /* ignore */
+      toast.error("Couldn’t refresh your adventures. Try again.")
     }
     setIsRefreshing(false)
-  }, [])
+  }, [onCardsChange])
 
   const sourceCards = useMemo(() => {
     if (variant !== "library") return cards
@@ -445,7 +449,9 @@ export function CampaignLibrary({
     setPendingId(sessionId)
     try {
       const result = await leaveGameSession(sessionId)
-      setCards((prev) => prev.filter((c) => c.sessionId !== sessionId))
+      const next = cards.filter((c) => c.sessionId !== sessionId)
+      setCards(next)
+      onCardsChange?.(next)
       toast.success(
         "transferred" in result
           ? "You left the party — your campaign continues for the others."

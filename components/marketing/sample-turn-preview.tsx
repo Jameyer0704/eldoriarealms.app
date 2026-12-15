@@ -32,7 +32,8 @@ export function SampleTurnPreview({
               className="min-h-[44px] w-full whitespace-normal text-base rounded-xl border border-primary/25 bg-background/40 px-4 py-2 hover:border-primary/45"
               onClick={() => setChosenId(row.id)}
             >
-              {row.label}
+              <span className="block text-sm text-primary">{row.label}</span>
+              {row.id === "bold" ? "Take a lantern into the yard" : row.id === "clever" ? "Watch the door in the glass" : "Ask Kael about the cider"}
             </button>
           ))}
         </div>
@@ -40,7 +41,7 @@ export function SampleTurnPreview({
         <div className="space-y-3" aria-live="polite">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-chart-3/40 bg-chart-3/15 px-3 py-1.5 text-sm font-medium">
-              d20 · {choice.roll.natural}
+              d20 · {choice.roll.natural} + {choice.roll.modifier} = {choice.roll.total}
             </span>
             <span className="text-sm font-medium">Success</span>
           </div>
@@ -58,7 +59,11 @@ export function SampleTurnPreview({
       <Link
         href={`/?scenario=${SAMPLE_TURN_PREVIEW.scenarioId}`}
         className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-normal break-words rounded-xl btn-ember border-0 px-4 py-2 text-base font-display tracking-wide text-center"
-        onClick={() => onSelectScenario?.(SAMPLE_TURN_PREVIEW.scenarioId)}
+        onClick={(event) => {
+          if (!onSelectScenario || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          onSelectScenario(SAMPLE_TURN_PREVIEW.scenarioId)
+        }}
       >
         Play This Adventure Free
       </Link>

@@ -17,6 +17,7 @@ export const metadata = publicPageMetadata({
 })
 
 export default async function Home() {
+  let libraryFailed = false
   let campaigns: CampaignLibraryCard[] = []
   let authSession = null
   try {
@@ -30,6 +31,7 @@ export default async function Home() {
     try {
       campaigns = await listCampaignLibrary()
     } catch (error) {
+      libraryFailed = true
       console.error("Failed to load campaign library:", error)
     }
   }
@@ -58,6 +60,7 @@ export default async function Home() {
   return (
     <HomePageClient
       initialCampaigns={campaigns}
+      libraryFailed={libraryFailed}
       legalStatus={legalStatus}
       recap={recap}
       chronicle={chronicle}

@@ -413,12 +413,8 @@ export function GameBoard({
     loadGameDataRef.current = loadGameData
   }, [loadGameData, loadGameDataRef])
 
-  // Auto-resume a paused session when a member opens it again.
-  useEffect(() => {
-    if (initialSession.status === "paused") {
-      resumeGameSession(initialSession.id).catch(() => {})
-    }
-  }, [initialSession.id, initialSession.status])
+  const [resumeFailed, setResumeFailed] = useState(false)
+  const [exitFailed, setExitFailed] = useState(false)
 
   const hasOpeningNarration = useMemo(
     () =>
@@ -484,6 +480,14 @@ export function GameBoard({
       initAttempted.current = true
       setIsInitializing(true)
       try {
+        if (initialSession.status === "paused") {
+          try {
+            await resumeGameSession(initialSession.id)
+          } catch {
+            setResumeFailed(true)
+            return
+          }
+        }
         const existingEvents = await getGameEvents(initialSession.id)
         const hasNarration = existingEvents.some(
           (e) =>
@@ -510,7 +514,7 @@ export function GameBoard({
       }
     }
     initGame()
-  }, [devThreadFixture, initialSession.id, loadGameData, streamOpening])
+  }, [devThreadFixture, initialSession.id, initialSession.status, loadGameData, streamOpening])
 
   useEffect(() => {
     if (isInitializing || hasOpeningNarration) return
@@ -553,31 +557,25 @@ export function GameBoard({
     }
   }, [isExiting])
 
-  const handleSaveAndExit = useCallback(() => {
+  const handleSaveAndExit = useCallback(async () => {
     if (isExiting) return
+    if (isSending || sendInFlightRef.current || streamingNarration !== null || isInitializing) {
+      toast.message("Wait for the current turn to finish before saving.")
+      return
+    }
     setIsExiting(true)
+    setExitFailed(false)
     setLiveUpdatesEnabled(false)
     disconnectSseRef.current()
-    dmStreamAbortRef.current?.abort()
-    dmStreamAbortRef.current = null
-    sendInFlightRef.current = false
-    setIsSending(false)
-    setStreamingNarration(null)
-
-    void Promise.race([
-      pauseGameSession(initialSession.id),
-      new Promise<void>((resolve) => {
-        window.setTimeout(resolve, 2500)
-      }),
-    ]).catch(() => {})
-
-    router.push("/")
-    window.setTimeout(() => {
-      if (window.location.pathname.includes("/game/")) {
-        window.location.assign("/")
-      }
-    }, 2000)
-  }, [initialSession.id, isExiting, router])
+    try {
+      if (!devThreadFixture) await pauseGameSession(initialSession.id)
+      router.push("/")
+    } catch {
+      setExitFailed(true)
+      setIsExiting(false)
+      setLiveUpdatesEnabled(!devThreadFixture)
+    }
+  }, [devThreadFixture, initialSession.id, isExiting, isSending, isInitializing, streamingNarration, router])
 
   // Safety net: SSE can silently stall behind some proxies. Poll slowly while
   // connected (30s) as a backstop, faster (5s) when the stream is down.
@@ -1346,6 +1344,23 @@ export function GameBoard({
     if (!last) return 0
     return decodeNarrationMessage(last.message).choices.length
   }, [events])
+
+  if (resumeFailed || exitFailed || isExiting) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+        <h1 className="font-display text-2xl" role="status">
+          {isExiting ? "Closing your tale…" : resumeFailed ? "Couldn’t resume this tale" : "Couldn’t confirm the save"}
+        </h1>
+        {!isExiting && (
+          <>
+            <p>Check your connection. Reopen the tale to see the last saved turn.</p>
+            <button className="min-h-11 rounded-full bg-primary text-primary-foreground" onClick={() => window.location.reload()}>Reopen tale</button>
+            <a className="min-h-11 text-center underline" href="/">Return to lobby</a>
+          </>
+        )}
+      </main>
+    )
+  }
 
   return (
     <div className="flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
