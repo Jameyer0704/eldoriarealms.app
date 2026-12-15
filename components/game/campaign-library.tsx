@@ -148,6 +148,9 @@ function AdventureCard({
           <p className="text-xs text-muted-foreground">
             {card.prologueLabel ?? `${card.turnCount} turns · ${card.lastPlayedLabel}`}
           </p>
+          {card.voyageLead && (
+            <p className="mt-1 text-sm leading-snug break-words text-foreground/90">{card.voyageLead}</p>
+          )}
         </div>
         {!card.archivedAt && card.party === "coop" && card.status !== "finished" ? (
           <Button

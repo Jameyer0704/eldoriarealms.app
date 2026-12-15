@@ -651,7 +651,7 @@ export function GameBoard({
         const desktop = window.matchMedia("(min-width: 768px)").matches
         if (desktop) setLeftSidebarOpen(true)
         else {
-          setMobileDrawerTab("character")
+          setMobileDrawerTab("story")
           setMobileDrawerOpen(true)
         }
         setStorySearchRequest((current) => current + 1)

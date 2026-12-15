@@ -1,0 +1,132 @@
+import { keeper } from "./bell-below"
+import { tideCast, tidePlaces, tideView, watches, type TideSave } from "./tideglass"
+
+// The final court move is an exit, never a visit to the next optional chapter.
+// Journal indexes are the moves that actually produced an authored entry.
+const sections = [
+  { name: "Tideglass", start: 0, end: 4 },
+  { name: "The Bell Below", start: 4, end: 8 },
+  { name: "The Salt Archive", start: 8, end: 11 },
+]
+
+export function voyageGoal(save: TideSave) {
+  const view = tideView(save)
+  if (view.complete) {
+    switch (view.archive?.decision) {
+      case "mirror":
+        return "Find out who tried to buy the hidden crossings."
+      case "pledge":
+        return "Bring the paper fish receipt to the hearing."
+      case "witness":
+        return `Visit ${view.ally.name} above the archives.`
+      case "shelter":
+        return "Ask Seraphine about the thumbprint in your cup."
+    }
+    if (view.broken) return "Find someone to keep the channel lit."
+    if (save.moves[7] === "sing") return `Plan your winter duet with ${view.ally.name}.`
+    if (save.moves[7] === "pay") return "Trace the words of the missing song."
+    return "Ask Seraphine who signed for the thirteenth name."
+  }
+  switch (view.step) {
+    case 0:
+      return "Choose who carries the register."
+    case 1:
+      return `Decide whether to risk the lens or trade your ${view.item?.name}.`
+    case 2:
+      return `Meet ${view.ally.name} under the pear trees.`
+    case 3:
+      return view.canRestore
+        ? "Sign the joint petition or decide who sees the evidence."
+        : "Decide whether to expose the forgery or protect the crossing."
+    case 4:
+      return "Follow the drowned bell or take the invitation to court."
+    case 5:
+      return view.spent
+        ? "Dive for the clapper. Your relic is already spent."
+        : "Dive for the clapper or melt your relic to reach it."
+    case 6:
+      return `Decide whether to share the last note with ${view.ally.name}.`
+    case 7:
+      return "Settle the toll at the quay."
+    case 8:
+      return "Take the tide stairs or go straight to court."
+    case 9:
+      return "Use the inscription to arrange the three seals."
+    case 10:
+      return view.archive?.correct
+        ? "Decide whether to file the mirror writ or keep it."
+        : view.choices.length > 1
+          ? "Choose how to open a hearing or leave the page with Seraphine."
+          : "Entrust the page to Seraphine to keep the crossings hidden."
+    default:
+      return "Carry the verdict to the Sunken Court."
+  }
+}
+
+export function voyageJournal(save: TideSave) {
+  const view = tideView(save)
+  const chapters = sections.flatMap(({ name, start, end }) => {
+    if (start && view.journal.length <= start) return []
+    const entries = view.journal.slice(start, end).map((text, i) => ({
+      watch: watches[start + i],
+      place: tidePlaces[start + i],
+      text,
+    }))
+    return [{ name, entries, complete: view.journal.length >= end }]
+  })
+  const places = [...new Set([...tidePlaces.slice(0, view.journal.length), view.place])]
+  const watch = Math.min(view.second ? 8 : 4, view.step)
+  const people: Array<{
+    name: string
+    role: string
+    age: number
+    whereabouts: string
+    detail: string
+  }> = (view.item ? [view.ally, view.rival] : tideCast).map((person) => {
+    const chosen = view.item && view.ally === person
+    const place =
+      chosen && view.archive?.decision === "witness"
+        ? "Witness chambers"
+        : chosen && save.moves[6] === "solo"
+          ? "On the home ferry"
+          : tidePlaces[person.route[watch]]
+    const bond = chosen ? view.tie : save.moves[2] === "defy" ? "Witness" : "Acquaintance"
+    return {
+      name: person.name,
+      role: person.role,
+      age: person.age,
+      whereabouts: `${place} · ${bond}`,
+      detail:
+        chosen && watch >= 7
+          ? view.journal[6]
+          : chosen && watch >= 3
+            ? view.journal[2]
+            : watch < 4
+              ? person.aim
+              : person === tideCast[0]
+                ? "Keep the channel open through the fog."
+                : "Chart the drowned passages under the city.",
+    }
+  })
+  if (view.second) {
+    people.push({
+      name: keeper.name,
+      role: keeper.role,
+      age: keeper.age,
+      detail: keeper.aim,
+      whereabouts: view.broken ? "Retired inland" : tidePlaces[keeper.route[watch - 5]],
+    })
+  }
+  return {
+    chapters,
+    people,
+    places,
+    goal: voyageGoal(save),
+    atCourt: view.complete,
+    outcomes: chapters
+      .filter((chapter) => chapter.complete)
+      .map((chapter) => chapter.entries.at(-1)!.text),
+  }
+}
+
+export type VoyageJournal = ReturnType<typeof voyageJournal>

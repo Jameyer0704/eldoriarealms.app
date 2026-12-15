@@ -13,15 +13,9 @@ import {
   ScrollText,
 } from "lucide-react"
 import { courtLetter } from "@/lib/game/court-letter"
-import { keeper } from "@/lib/game/bell-below"
-import {
-  isTideComplete,
-  tideCast,
-  tidePlaces,
-  tideView,
-  watches,
-  type TideSave,
-} from "@/lib/game/tideglass"
+import { voyageJournal } from "@/lib/game/voyage-journal"
+import { VoyageLog } from "./voyage-log"
+import { isTideComplete, tideView, type TideSave } from "@/lib/game/tideglass"
 import { ArchiveMap, ArchivePress } from "./archive-press"
 import { TideMap } from "./tide-map"
 import styles from "./tideglass.module.css"
@@ -38,11 +32,11 @@ export function TideJournal({
   const letter = courtLetter(save)
   const view = tideView(save)
   const watch = Math.min(view.second ? 8 : 4, view.step)
-  const witnesses = view.item ? [view.ally, view.rival] : tideCast
+  const voyage = voyageJournal(save)
   return (
     <div className={styles.journal}>
       <p className={styles.bookmark}>
-        {view.chapter} · {view.place} · {view.watch}
+        {view.place === "Salt Archive" ? "" : view.chapter + " · "}{view.place} · {view.watch}
       </p>
       {letter && (
         <details className={styles.letter}>
@@ -76,6 +70,7 @@ export function TideJournal({
           </div>
         </details>
       )}
+      <VoyageLog voyage={voyage} expanded />
       <h3>
         <Gem aria-hidden /> Relics
       </h3>
@@ -119,59 +114,15 @@ export function TideJournal({
       <h3>
         <HeartHandshake aria-hidden /> Witnesses
       </h3>
-      {witnesses.map((person) => {
-        const chosen = view.item && view.ally === person
-        const departed = chosen && save.moves[6] === "solo"
-        const where =
-          chosen && view.archive?.decision === "witness"
-            ? "Witness chambers"
-            : departed
-              ? "On the home ferry"
-              : tidePlaces[person.route[watch]]
-        return (
-          <p key={person.name}>
-            <strong>
-              {person.name}, {person.age} · {person.role}
-            </strong>
-            <br />
-            {chosen && watch >= 7
-              ? view.journal[6]
-              : chosen && watch >= 3
-                ? view.journal[2]
-                : watch >= 4
-                  ? person === tideCast[0]
-                    ? "Keep the channel open through the fog."
-                    : "Chart the drowned passages under the city."
-                  : person.aim}
-            <br />
-            <span>
-              {where} · {chosen ? view.tie : save.moves[2] === "defy" ? "Witness" : "Acquaintance"}
-            </span>
-          </p>
-        )
-      })}
-      {view.second && (
-        <p>
+      {voyage.people.map((person) => (
+        <p key={person.name}>
           <strong>
-            {keeper.name}, {keeper.age} · {keeper.role}
+            {person.name}, {person.age} · {person.role}
           </strong>
           <br />
-          {keeper.aim}
+          {person.detail}
           <br />
-          <span>{view.broken ? "Retired inland" : tidePlaces[keeper.route[watch - 5]]}</span>
-        </p>
-      )}
-      <h3>
-        <ScrollText aria-hidden /> Decisions
-      </h3>
-      {!view.step && <p>Choose who takes the register.</p>}
-      {view.journal.map((line, i) => (
-        <p key={line}>
-          <strong>
-            {watches[i]} · {tidePlaces[i]}
-          </strong>
-          <br />
-          {line}
+          <span>{person.whereabouts}</span>
         </p>
       ))}
     </div>

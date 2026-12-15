@@ -46,6 +46,18 @@ export function devThreadFixtureSession(): GameSession {
         moves: ["writ", "trade", "pact", "restore", "bell", "dive", "share", "sing", "court"],
         diveDie: 8,
       },
+      quests: [
+        {
+          id: "quest_sunken-court",
+          kind: "main",
+          status: "active",
+          title: "Keep your name on the ledger",
+          reward: "",
+          objectives: [{ id: "start", text: "Learn who adds names to the forgetting ledger", done: false }],
+        },
+      ],
+      places: ["The Sunken Court"],
+      scene: { where: "The Sunken Court", present: ["Seraphine"], timeOfDay: "night", tension: 2, beat: "quiet" },
       npcs: [],
       companions: [
         {

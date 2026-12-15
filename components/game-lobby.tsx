@@ -308,6 +308,9 @@ export function GameLobby({
                   {active.prologueLabel ??
                     `${active.turnCount} ${active.turnCount === 1 ? "turn" : "turns"} · ${active.lastPlayedLabel}`}
                 </p>
+                {active.characterName && active.voyageLead && (
+                  <p className="text-sm text-foreground/95 leading-snug">{active.voyageLead}</p>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-x-5">
                 <PrimaryAction href={`/game/${active.sessionId}`}>

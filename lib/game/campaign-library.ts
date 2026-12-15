@@ -1,3 +1,4 @@
+import { voyageGoal } from "@/lib/game/voyage-journal"
 import { readTide, tideView } from "@/lib/game/tideglass"
 import { sanitizeField } from "@/lib/ai/sanitize"
 
@@ -16,6 +17,7 @@ export interface CampaignLibraryCard {
   lastPlayedAt: string | null
   lastPlayedLabel: string
   prologueLabel?: string
+  voyageLead?: string
   party: "solo" | "coop"
   createdAt: string
 }
@@ -120,10 +122,11 @@ export function toCampaignCard(input: {
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
+    ...(history && tide && (!tide.complete || !turns) ? { voyageLead: voyageGoal(history) } : {}),
     ...(tide && !tide.complete
       ? { prologueLabel: `${tide.chapter} · ${tide.watch} · ${tide.second ? tide.progress : `${tide.step} of 4 decisions`}` }
       : tide && turns === 0
-        ? { prologueLabel: "Tideglass complete · First turn at court" }
+        ? { prologueLabel: `${tide.chapter} complete · First turn at court` }
         : {}),
     lastPlayedLabel: formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
     party,

@@ -23,7 +23,7 @@ import type { PinnedFact } from "@/lib/game/pinned-facts"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 
-export type DrawerTab = "character" | "inventory" | "party" | "tools" | "bonds"
+export type DrawerTab = "character" | "story" | "inventory" | "party" | "tools" | "bonds"
 
 export interface MobileDrawerContentProps {
   storyMemory?: StoryMemory | null
@@ -63,7 +63,7 @@ export interface MobileDrawerContentProps {
 }
 
 /**
- * Mobile bottom-drawer body: character / inventory / party / tools tabs.
+ * Mobile drawer with a dedicated story tab for journal and search.
  * Purely presentational — all state lives in the GameBoard container.
  */
 export function MobileDrawerContent({
@@ -123,6 +123,10 @@ export function MobileDrawerContent({
           <User className="size-4 shrink-0" />
           <span>Hero</span>
         </TabsTrigger>
+        <TabsTrigger value="story" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
+          <BookOpen className="size-4 shrink-0" />
+          <span>Story</span>
+        </TabsTrigger>
         <TabsTrigger value="inventory" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
           <Package className="size-4 shrink-0" />
           <span>Items</span>
@@ -156,6 +160,8 @@ export function MobileDrawerContent({
             onDropItem={onDropItem}
             onOpenStorybook={onOpenStorybook}
           />
+        </TabsContent>
+        <TabsContent value="story" className="m-0 p-3">
           <JournalPanel
             memory={storyMemory}
             recap={recap}

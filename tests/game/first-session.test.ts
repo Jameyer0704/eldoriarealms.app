@@ -222,6 +222,7 @@ it("resumes the active saved hero without depending on a recap", async () => {
     "Resume adventure",
   )
   expect(document.querySelector("header")?.textContent).toContain("0 of 4 decisions")
+  expect(document.querySelector("header")?.textContent).toContain("Choose who carries the register.")
 })
 
 it("keeps creation failures recoverable without exposing internal messages", async () => {

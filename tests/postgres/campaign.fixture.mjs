@@ -10,6 +10,7 @@ import {
   pauseGameSession,
   resumeGameSession,
 } from "@/app/actions/game-actions"
+import { listCampaignLibrary } from "@/app/actions/campaign-library-actions"
 import { createCharacter } from "@/app/actions/character-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
@@ -605,6 +606,13 @@ if (cluster) {
         [original, other].includes(entry.id),
       )
       expect(shelf).toHaveLength(2)
+      const cards = await listCampaignLibrary()
+      expect(cards.find((card) => card.sessionId === original)).toMatchObject({
+        characterName: "Mira", status: "paused", voyageLead: expect.stringContaining("Wakeglass"),
+      })
+      expect(cards.find((card) => card.sessionId === other)).toMatchObject({
+        characterName: "Orchid", status: "paused", voyageLead: expect.stringContaining("Seal of the Ninth Bell"),
+      })
       expect(shelf.every((entry) => entry.status === "paused")).toBe(true)
       await expect(choose(1, "align")).rejects.toThrow("UNAVAILABLE")
       await resumeGameSession(original)

@@ -1,0 +1,61 @@
+import { test, expect } from "./local"
+
+test("a returning phone player reads chapter outcomes and finds the witnesses and places", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.goto("/dev/thread-preview")
+  await page.getByRole("button", { name: /Open menu/ }).press("Enter")
+  const menu = page.getByRole("tablist", { name: "Game menu" })
+  await menu.getByRole("tab", { name: "Story" }).press("Enter")
+  const voyage = page.getByRole("region", { name: "Voyage through Llerivalen" })
+  await expect(voyage.getByText(/winter duet with Orren/)).toBeInViewport()
+  await expect(page.getByRole("tabpanel", { name: "Quests" }).getByText("Keep your name on the ledger", { exact: true })).toBeVisible()
+  await expect(voyage.getByText("The Salt Archive")).toHaveCount(0)
+  await voyage.locator("summary").filter({ hasText: "The Bell Below" }).press("Enter")
+  await expect(voyage.getByText(/owe the harbor/)).toBeVisible()
+  await page.getByRole("tab", { name: "People", exact: true }).press("Enter")
+  await expect(page.getByText("Neris Reed", { exact: true })).toBeVisible()
+  await page.getByRole("tab", { name: "World", exact: true }).press("Enter")
+  await expect(page.getByText("Moon Garden", { exact: true })).toBeVisible()
+  await expect(page.getByText(/owe the harbor/)).toBeVisible()
+  expect(await menu.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test("the keyboard search shortcut still opens the journal directly", async ({ page }) => {
+  await page.goto("/dev/thread-preview")
+  await expect(page.getByRole("button", { name: /Open menu/ })).toBeVisible()
+  await page.keyboard.press("Control+k")
+  await expect(page.getByRole("tab", { name: "Story", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  )
+  await expect(page.locator("[data-story-search=true]:visible")).toBeFocused()
+})
+
+test("the journal changes its lead after a reload and groups choices by chapter", async ({
+  page,
+}) => {
+  await page.goto("/dev/tideglass-preview")
+  const play = async (name: RegExp) => page.getByRole("button", { name }).press("Enter")
+  await play(/^Journal$/)
+  await expect(page.getByText("Choose who carries the register.")).toBeVisible()
+  await play(/^Story$/)
+  for (const choice of [
+    /Cast off/,
+    /Align the tide/,
+    /Swear a witness/,
+    /Hide the proof/,
+    /Follow the bell/,
+  ])
+    await play(choice)
+  await page.reload()
+  await play(/^Journal$/)
+  const voyage = page.getByRole("region", { name: "Voyage through Llerivalen" })
+  await expect(voyage.getByText(/Dive for the clapper/)).toBeVisible()
+  await expect(voyage.getByText("In progress")).toBeVisible()
+  await voyage.locator("summary").filter({ hasText: "Tideglass" }).press("Enter")
+  await expect(voyage.getByText(/You slipped the tide register/)).toBeVisible()
+  await expect(voyage.getByText(/Salt Archive/)).toHaveCount(0)
+})

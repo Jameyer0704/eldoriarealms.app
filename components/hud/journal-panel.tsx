@@ -5,7 +5,8 @@ import { toast } from "sonner"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { ChapterRecapCard } from "@/components/game/chapter-recap-card"
-import { buildAdventureJournal } from "@/lib/game/adventure-journal"
+import { buildReaderJournal } from "@/lib/game/adventure-journal"
+import { VoyageLog } from "@/components/game/voyage-log"
 import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
 import { ChapterTimeline } from "@/components/hud/chapter-timeline"
@@ -59,7 +60,7 @@ export function JournalPanel({
   onOpenStorybook?: () => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const journal = buildAdventureJournal(memory)
+  const journal = buildReaderJournal(memory)
   const timeline = buildChapterTimeline({
     messages: timelineMessages ?? [],
     storyMemory: memory,
@@ -138,7 +139,7 @@ export function JournalPanel({
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border space-y-2">
         <p className="text-sm font-medium">Journal</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
@@ -189,18 +190,6 @@ export function JournalPanel({
           />
         ) : null}
       </div>
-      <PinnedFactsPanel
-        facts={memory?.pinnedFacts ?? []}
-        canEdit={Boolean(canEditPinnedFacts)}
-        sessionId={sessionId}
-        onChange={onPinnedFactsChange}
-      />
-      <PlayerNotesPanel
-        notes={memory?.playerNotes ?? ""}
-        sessionId={sessionId}
-        canEdit={Boolean(canEditPlayerNotes)}
-        onChange={onPlayerNotesChange}
-      />
       <Tabs defaultValue="quests" className="min-w-0 max-w-full overflow-x-hidden">
         <TabsList className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
           <TabsTrigger value="quests" className="min-h-11 min-w-0 px-1 text-xs">
@@ -216,8 +205,9 @@ export function JournalPanel({
             Saved
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
-          {journal.quests.length === 0 ? (
+        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2">
+          {journal.voyage && <VoyageLog voyage={journal.voyage} />}
+          {journal.quests.length === 0 && !journal.voyage ? (
             <p className="text-xs text-muted-foreground">Quests appear as the story unfolds.</p>
           ) : (
             journal.quests.map((q) => (
@@ -338,6 +328,18 @@ export function JournalPanel({
           )}
         </TabsContent>
       </Tabs>
+      <PinnedFactsPanel
+        facts={memory?.pinnedFacts ?? []}
+        canEdit={Boolean(canEditPinnedFacts)}
+        sessionId={sessionId}
+        onChange={onPinnedFactsChange}
+      />
+      <PlayerNotesPanel
+        notes={memory?.playerNotes ?? ""}
+        sessionId={sessionId}
+        canEdit={Boolean(canEditPlayerNotes)}
+        onChange={onPlayerNotesChange}
+      />
     </div>
   )
 }

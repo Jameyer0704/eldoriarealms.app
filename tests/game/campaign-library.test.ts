@@ -54,12 +54,16 @@ describe("campaign library pure helpers", () => {
       lastPlayedAt: "2026-06-01T11:00:00Z", nowMs: Date.parse("2026-06-01T12:00:00Z"),
     }
     const card = toCampaignCard({...input, memory:{tideglass:{version:1,moves:["writ"]}}})
+    expect(card.voyageLead).toContain("Seal of the Ninth Bell")
     expect(card.prologueLabel).toContain("First bell")
     expect(card.turnCount).toBe(0)
     const chapter = toCampaignCard({...input, memory:{tideglass:{version:1,moves:["writ","trade","pact","restore","bell"]}}})
     expect(chapter.prologueLabel).toContain("The Bell Below · High tide")
     const handoff = toCampaignCard({...input, memory:{tideglass:{version:1,moves:["writ","trade","pact","restore","court"]}}})
     expect(handoff.prologueLabel).toContain("First turn at court")
+    expect(handoff.voyageLead).toContain("thirteenth name")
+    const entered = toCampaignCard({...input, turnCount: 3, memory:{tideglass:{version:1,moves:["writ","trade","pact","restore","court"]}}})
+    expect(entered.voyageLead).toBeUndefined()
     const continued = toCampaignCard({...input, memory:{}, turnCount:1})
     expect(continued.lastPlayedLabel).toBe("1 hr ago")
     expect(continued.prologueLabel).toBeUndefined()
