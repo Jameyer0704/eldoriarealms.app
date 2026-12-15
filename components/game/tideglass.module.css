@@ -59,7 +59,7 @@
 .bookmark {
   color: #ffd299;
 }
-.world :is(a, button):focus-visible {
+.world :is(a, button, summary):focus-visible {
   outline: 3px solid #aff4ed;
   outline-offset: -3px;
 }
@@ -200,6 +200,24 @@
   display: block;
   color: #d8d8e2;
   margin-top: 0.25rem;
+}
+.actions .odds {
+  color: #abe1d7;
+  font-weight: 600;
+}
+.rollHelp {
+  font: 0.95rem/1.45 var(--font-outfit), sans-serif;
+  color: #d8d8e2;
+  margin-bottom: 0.5rem;
+}
+.rollHelp summary {
+  min-height: 44px;
+  padding: 0.65rem 0.35rem;
+  cursor: pointer;
+  color: #abe1d7;
+}
+.rollHelp p {
+  padding: 0 0.35rem 0.65rem;
 }
 .journal {
   max-width: 38rem;

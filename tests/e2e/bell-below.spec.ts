@@ -22,6 +22,9 @@ for (const route of ["lanterns", "winter", "song"]) {
       "location",
     )
     await fits()
+    await expect(page.getByRole("button", { name: /Dive through/ })).toContainText(
+      route === "winter" ? "Roll 6 or higher · 75% chance" : "Roll 10 or higher · 55% chance",
+    )
     if (route === "lanterns") await play(/Melt the Wakeglass/)
     else {
       await expect(page.getByRole("button", { name: /Melt/ })).toHaveCount(0)

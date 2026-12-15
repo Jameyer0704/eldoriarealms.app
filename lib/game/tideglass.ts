@@ -1,3 +1,4 @@
+import { tideRoll } from "./tide-roll"
 import { quayLead, type QuayMove } from "./quay-leads"
 import { witnessWatch, type WatchMove } from "./witness-watch"
 import { saltArchive, type ArchiveMove } from "./salt-archive"
@@ -126,8 +127,8 @@ export function tideView(save: TideSave) {
   const rival = tideCast[ferry ? 1 : 0]
   const item = side ? relics[ferry ? "ferry" : "writ"] : undefined
   const bonus = ferry ? 4 : 6
-  const total = save.die ? save.die + bonus : undefined
-  const proof = lens === "trade" || (total !== undefined && total >= 13)
+  const alignment = tideRoll(bonus, save.die)
+  const proof = lens === "trade" || alignment.success
   const canRestore = proof && bond !== "defy"
   const originalTie =
     bond === "dance"
@@ -148,7 +149,7 @@ export function tideView(save: TideSave) {
     journal.push(
       lens === "trade"
         ? `The lens took your ${item?.name} in exchange for a perfect copy of the missing names.`
-        : `You rolled ${save.die} + ${bonus} = ${total} against 13. ${proof ? "Twelve names bloom in the lens." : "The lens cracks. Only the minister’s signature survives."}`,
+        : `${alignment.result} ${proof ? "Twelve names bloom in the lens." : "The lens cracks. Only the minister’s signature survives."}`,
     )
   if (bond)
     journal.push(
@@ -218,7 +219,7 @@ export function tideView(save: TideSave) {
         {
           id: "align",
           label: "Align the tide lens",
-          stake: `Roll d20 + ${bonus} against 13. Keep your relic. A miss costs the names.`,
+          stake: `Keep your relic (+ ${bonus}). A miss costs the names.`,
         },
         {
           id: "trade",
@@ -378,7 +379,8 @@ export function tideView(save: TideSave) {
               ? `Watch ${step - 4} of 3`
               : `Watch ${step + 1} of 4`,
     bonus,
-    total,
+    total: alignment.total,
+    roll: step === 1 ? alignment : step === 5 ? bell.roll : undefined,
     proof,
     canRestore,
     tie: bell.tie,

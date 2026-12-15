@@ -144,6 +144,13 @@ try {
   check("first choice and d20")
   await tap(/Cast off/)
   await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
+  await expect(button(/Align the tide lens/)).toContainText("Roll 9 or higher · 60% chance")
+  const help = page.getByText("How does this roll work?")
+  await help.press("Enter")
+  await expect(page.getByText(/A d20 is a 20-sided die/)).toBeVisible()
+  await fits()
+  await help.tap()
+  await expect(page.getByText(/A d20 is a 20-sided die/)).toBeHidden()
   await button(/Align the tide lens/).press("Enter")
   await expect(button(/Swear a witness pact/)).toBeVisible()
   const snapshot = async () =>
@@ -151,7 +158,7 @@ try {
   const rolled = await snapshot()
   assert.deepEqual(rolled.moves, ["ferry", "align"])
   assert(rolled.die >= 1 && rolled.die <= 20)
-  const math = `${rolled.die} + 4 = ${rolled.die + 4} against 13`
+  const math = `${rolled.die >= 9 ? "Success" : "Miss"} · You rolled ${rolled.die} + 4 = ${rolled.die + 4} against 13`
   await expect(page.getByText(math)).toBeVisible()
   await fits()
   check("save, lobby, resume and reload")

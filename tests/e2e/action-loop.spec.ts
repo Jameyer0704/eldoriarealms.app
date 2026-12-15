@@ -16,8 +16,16 @@ for (const ferry of [true, false]) {
     await page.getByRole("link", { name: "Save & exit" }).click()
     await expect(page.getByRole("heading", { name: "Eldoria", exact: true })).toBeVisible()
     await page.goto("/dev/tideglass-preview")
+    const help = page.getByText("How does this roll work?")
+    await help.press("Enter")
+    await expect(page.getByText(/A d20 is a 20-sided die/)).toBeVisible()
+    await expect(page.getByRole("button", { name: /Align the tide lens/ })).toContainText(
+      ferry ? "Roll 9 or higher · 60% chance" : "Roll 7 or higher · 70% chance",
+    )
     await play(/Align the tide lens/)
     await expect(page.getByText(ferry ? /8 \+ 4 = 12/ : /8 \+ 6 = 14/)).toBeVisible()
+    await expect(help).toHaveCount(0)
+    await expect(page.getByText(ferry ? /Miss · You rolled/ : /Success · You rolled/)).toBeVisible()
     await play(/Ask for a dance/)
     await expect(page.getByText(ferry ? /empty berths/ : /twelve are still waiting/)).toBeVisible()
     await page.reload()

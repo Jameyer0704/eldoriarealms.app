@@ -1,3 +1,4 @@
+import { tideRoll } from "./tide-roll"
 import type { TideOption, TideSave } from "./tideglass"
 
 export const keeper = {
@@ -29,8 +30,8 @@ const tides = {
 export function bellBelow(save: TideSave, name: string, relic: string, originalTie: string) {
   const [side, lens, bond, ending, invitation, salvage, answer, toll] = save.moves
   const tide = tides[ending as keyof typeof tides]
-  const total = save.diveDie === undefined ? undefined : save.diveDie + tide.bonus
-  const silver = salvage === "melt" || (total !== undefined && total >= 13)
+  const roll = tide && tideRoll(tide.bonus, save.diveDie)
+  const silver = salvage === "melt" || !!roll?.success
   const together = answer === "share"
   const tie = !answer
     ? originalTie
@@ -57,7 +58,7 @@ export function bellBelow(save: TideSave, name: string, relic: string, originalT
           ? side === "ferry"
             ? "Wakeglass dissolves into a pocket of air. Inside it you catch the silver clapper."
             : "The seal melts into the teeth of a key. The bell cage opens and you take the silver clapper."
-          : `You rolled ${save.diveDie} + ${tide.bonus} = ${total} against 13. ${silver ? "You bring up the silver clapper." : "The clapper slips through your fingers. You surface humming one last note."}`,
+          : `${roll.result} ${silver ? "You bring up the silver clapper." : "The clapper slips through your fingers. You surface humming one last note."}`,
       )
     if (answer)
       journal.push(
@@ -92,7 +93,7 @@ export function bellBelow(save: TideSave, name: string, relic: string, originalT
         choices.push({
           id: "dive",
           label: "Dive through the bell cage",
-          stake: `Roll d20 + ${tide.bonus} against 13. ${lens !== "trade" ? "Keep your relic. " : ""}A miss leaves the clapper below.`,
+          stake: `Your route adds + ${tide.bonus}. ${lens !== "trade" ? "Keep your relic. " : ""}A miss leaves the clapper below.`,
         })
         break
       case 6:
@@ -160,5 +161,5 @@ export function bellBelow(save: TideSave, name: string, relic: string, originalT
           "A palace skiff noses up to the steps. Seraphine’s invitation is still warm in your pocket."
     }
   }
-  return { scene, dialogue, choices, journal, tie, silver, total }
+  return { scene, dialogue, choices, journal, tie, silver, total: roll?.total, roll }
 }

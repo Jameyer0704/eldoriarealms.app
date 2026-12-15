@@ -396,6 +396,12 @@ export function Tideglass({
                   </div>
                 )}
                 <div ref={decisions}>
+                  {view.roll && (
+                    <details className={styles.rollHelp}>
+                      <summary>How does this roll work?</summary>
+                      <p>{view.roll.help}</p>
+                    </details>
+                  )}
                   {view.step === 9 ? (
                     <ArchivePress
                       order={order}
@@ -419,6 +425,9 @@ export function Tideglass({
                               {unconfirmed === option.id ? "Retry · " : ""}
                               {option.label}
                             </strong>
+                            {view.roll && (option.id === "align" || option.id === "dive") && (
+                              <small className={styles.odds}>{view.roll.odds}</small>
+                            )}
                             <small>{option.stake}</small>
                           </span>
                           {option.id === "align" || option.id === "dive" ? (
