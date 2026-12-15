@@ -1,3 +1,4 @@
+import { quayLead, type QuayMove } from "./quay-leads"
 import { witnessWatch, type WatchMove } from "./witness-watch"
 import { saltArchive, type ArchiveMove } from "./salt-archive"
 import { bellBelow } from "./bell-below"
@@ -26,9 +27,10 @@ export type TideAction =
   | "pay"
   | ArchiveMove
   | WatchMove
+  | QuayMove
 export type TideSave = { version: 1; moves: TideAction[]; die?: number; diveDie?: number }
 export const isTideComplete = (save: TideSave) => save.moves.at(-1) === "court"
-export const lastTideStep = 13
+export const lastTideStep = 14
 export const tideStart = (): TideSave => ({ version: 1, moves: [] })
 export const tidePlaces = [
   "Lantern Quay",
@@ -44,6 +46,7 @@ export const tidePlaces = [
   "Hall of Echoes",
   "Lantern Quay",
   "Witness chambers",
+  "Lantern Quay",
   "Lantern Quay",
   "The Sunken Court",
 ]
@@ -62,6 +65,7 @@ export const watches = [
   "The next crossing",
   "The first watch",
   "Before sunrise",
+  "First light",
   "Next night",
 ]
 export const tideCast = [
@@ -173,6 +177,9 @@ export function tideView(save: TideSave) {
   if (archive) journal.push(...archive.journal)
   const watch = witnessWatch(save, ally.name, !!archive?.correct)
   if (watch) journal.push(...watch.journal)
+  const lead = watch?.decision && quayLead(save)
+  const evidence = lead?.evidence
+  if (evidence) journal.push(evidence.record)
   const writKept =
     !!archive?.correct && archive.decision !== "mirror" && watch?.decision !== "exchange"
   const pledged = archive?.decision === "pledge"
@@ -309,9 +316,9 @@ export function tideView(save: TideSave) {
               : "Decide how to share a season of service.",
           })
       } else if (watch) {
-        scene = watch.scene
-        dialogue = watch.dialogue
-        choices = watch.decision ? [court] : watch.choices
+        scene = evidence?.scene ?? watch.scene
+        dialogue = evidence?.dialogue ?? watch.dialogue
+        choices = lead ? (evidence ? [court] : [lead.option, court]) : watch.choices
       } else choices = archive?.choices ?? bell.choices
   }
   const complete = isTideComplete(save)
@@ -324,6 +331,8 @@ export function tideView(save: TideSave) {
     choices: complete ? [] : choices,
     journal,
     witnessWatch: watch,
+    quayHint: evidence ? evidence.record : lead?.hint,
+    evidence,
     writKept,
     ally,
     rival,
@@ -360,7 +369,9 @@ export function tideView(save: TideSave) {
       step === 4 || step === 8 || step === 11 || step === lastTideStep
         ? "Epilogue"
         : watch
-          ? "A season of service"
+          ? lead
+            ? "A lead on the quay"
+            : "A season of service"
           : archive
             ? `Watch ${step - 8} of 2`
             : second
@@ -415,7 +426,7 @@ export function courtThreads(save: TideSave): string[] {
           ? `I send ${name} a pressed pear blossom and ask for another dance.`
           : `I ask ${name} to stand with me and testify about the register.`,
   ]
-  const lead = view.witnessWatch?.draft ?? view.archive?.draft
+  const lead = view.evidence?.draft ?? view.witnessWatch?.draft ?? view.archive?.draft
   if (lead) {
     threads.unshift(lead)
     if (view.archive?.decision === "witness") threads.pop()
@@ -431,5 +442,10 @@ export function courtThreads(save: TideSave): string[] {
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   if (view.step < 4) return ""
-  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${view.archive?.decision ? ` ${view.witnessWatch?.decision ? view.journal[12] : view.journal[10]}${view.writKept ? " Kept the mirror writ." : ""}` : ""}`
+  const verdict = view.witnessWatch?.decision ? view.journal[12] : view.journal[10]
+  const archive = view.archive?.decision
+    ? ` ${verdict}${view.writKept ? " Kept the mirror writ." : ""}`
+    : ""
+  const evidence = view.evidence ? ` ${view.evidence.record}` : ""
+  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${archive}${evidence}`
 }

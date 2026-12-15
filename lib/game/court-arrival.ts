@@ -20,7 +20,7 @@ export function courtArrival(save: TideSave | undefined) {
               : "A wet rope trails from the secret ferry into the Sunken Court. The minister’s boots are drying beside it."
   const view = tideView(save)
   const courtLine = view.witnessWatch?.courtLine ?? view.archive?.courtLine
-  const arrival = courtLine ? `${sign} ${courtLine}` : sign
+  const arrival = [sign, courtLine, view.evidence?.record].filter(Boolean).join(" ")
   const choices = courtThreads(save)
   return {
     cue: `Open with this consequence of the voyage: ${arrival} Do not undo the saved decisions at Lantern Quay.`,

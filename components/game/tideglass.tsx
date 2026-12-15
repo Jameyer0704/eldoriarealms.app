@@ -76,6 +76,13 @@ export function TideJournal({
       <h3>
         <Gem aria-hidden /> Relics
       </h3>
+      {view.evidence && (
+        <p>
+          <strong>{view.evidence.item} · Evidence</strong>
+          <br />
+          {view.evidence.record}
+        </p>
+      )}
       {view.archive?.correct && (
         <p>
           <strong>
@@ -280,14 +287,27 @@ export function Tideglass({
                 ) : view.step === 9 || view.step === 10 ? (
                   <ArchiveMap hall={view.step === 10} />
                 ) : (
-                  <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
+                  <TideMap
+                    key={view.step}
+                    step={view.step}
+                    outcome={save.moves[7]}
+                    quayHint={view.quayHint}
+                  />
                 )}
                 <div className={styles.caption}>
                   <span className="truncate">
                     {hero} · {view.watch}
                   </span>
                 </div>
-                {view.archive?.correct ? (
+                {view.evidence ? (
+                  <div className={styles.relic} key="evidence">
+                    <Gem aria-hidden size={24} />
+                    <div>
+                      <strong>{view.evidence.item}</strong>
+                      <p>Bring to the Sunken Court</p>
+                    </div>
+                  </div>
+                ) : view.archive?.correct ? (
                   <div className={styles.relic} key={view.writKept ? "writ" : "sealed"}>
                     <ScrollText aria-hidden size={24} />
                     <div>

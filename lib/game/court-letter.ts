@@ -4,7 +4,7 @@ import { isTideComplete, tideView, type TideSave } from "./tideglass"
 // or generated prose. Replies are suggestions until the player sends a turn.
 export function courtLetter(save: TideSave) {
   if (!isTideComplete(save)) return
-  const { ally, archive, witnessWatch: watch } = tideView(save)
+  const { ally, archive, evidence, witnessWatch: watch } = tideView(save)
   const [side, , bond, , , , answer, toll] = save.moves
   const captain = side === "ferry"
   const name = ally.name
@@ -41,6 +41,16 @@ export function courtLetter(save: TideSave) {
   const defer = `I write to ${name} asking for time to think and leave the letter with a trusted courier.`
   if (watch?.decision) {
     const signed = { name, seal, news, defer }
+    if (evidence)
+      return {
+        ...signed,
+        heading: "A note with the evidence",
+        opening: captain
+          ? "Word travels fast on this river. The fishmonger had the whole story before I’d finished my tea."
+          : "The clerk’s report was still wet when I read it. The dates make sense if I run the tide clock backwards.",
+        question: evidence.question,
+        reply: evidence.reply,
+      }
     if (watch.decision === "exchange")
       return {
         ...signed,

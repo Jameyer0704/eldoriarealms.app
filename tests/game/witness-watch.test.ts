@@ -79,3 +79,34 @@ describe("The Witness Watch", () => {
     expect(tideView(done).writKept).toBe(false)
   })
 })
+
+it.each([
+  ["exchange", "trace", "Copper signature plate", "signature last winter", "other eleven"],
+  ["rota", "match", "Wax key impression", "private door", "leave a boat"],
+  ["signal", "answer", "Blue glass lens", "which harbor", "on the water"],
+])(
+  "allows only the lead earned by %s and remembers it at court",
+  (decision, action, item, draft, question) => {
+    const path = [...hearing(), "witness", "loft", decision]
+    const quay = replay(path)
+    expect(tideView(quay).choices.map((c) => c.id)).toEqual([action, "court"])
+    expect(tideView(quay).evidence).toBeUndefined()
+    for (const wrong of ["match", "trace", "answer"].filter((id) => id !== action)) {
+      expect(readTide({ ...quay, moves: [...path, wrong] })).toBeUndefined()
+    }
+    const found = replay([...path, action])
+    expect(tideView(found).choices.map((c) => c.id)).toEqual(["court"])
+    const done = replay([...found.moves, "court"])
+    const evidence = tideView(done).evidence!
+    expect(evidence.item).toBe(item)
+    expect(voyageJournal(done).chapters.at(-1)?.entries.at(-1)?.text).toBe(evidence.record)
+    expect(voyageJournal(done).goal).toBe(evidence.goal)
+    expect(tideSummary(done)).toContain(evidence.record)
+    expect(courtArrival(done)?.cue).toContain(evidence.record)
+    expect(courtThreads(done)[0]).toContain(draft)
+    expect(courtLetter(done)?.question).toContain(question)
+    const skipped = replay([...path, "court"])
+    expect(tideView(skipped).evidence).toBeUndefined()
+    expect(courtArrival(skipped)?.cue).not.toContain(evidence.record)
+  },
+)

@@ -10,19 +10,28 @@ const landmarks = [
   "The pear trees flower only at midnight. Both witnesses come here when the bells fall silent.",
 ]
 
-export function TideMap({ step, outcome }: { step: number; outcome?: string }) {
+export function TideMap({
+  step,
+  outcome,
+  quayHint,
+}: {
+  step: number
+  outcome?: string
+  quayHint?: string
+}) {
   const current = tidePlaces.indexOf(tidePlaces[step])
   const notes =
     step < 5
       ? landmarks
       : [
-          outcome === "break"
-            ? "Lantern keepers guide the ferry through the fog."
-            : outcome === "sing"
-              ? "Two voices call the ferry through the winter snow."
-              : outcome === "pay"
-                ? "The thirteenth line awaits another name."
-                : "The memory toll comes due at ebb tide.",
+          quayHint ??
+            (outcome === "break"
+              ? "Lantern keepers guide the ferry through the fog."
+              : outcome === "sing"
+                ? "Two voices call the ferry through the winter snow."
+                : outcome === "pay"
+                  ? "The thirteenth line awaits another name."
+                  : "The memory toll comes due at ebb tide."),
           "The flooded stairs lead to the drowned bell. Neris has kept its watch for years.",
           "The trees hold a melody after the singer forgets it. Listen for a second voice.",
         ]
@@ -179,7 +188,15 @@ export function TideMap({ step, outcome }: { step: number; outcome?: string }) {
             onClick={() => setInspect(inspect === i ? null : i)}
           >
             {tidePlaces[i]}
-            <span>{current === i ? "Here" : i <= step ? "Visited" : "Explore"}</span>
+            <span>
+              {i === 0 && quayHint
+                ? "Here · Clue"
+                : current === i
+                  ? "Here"
+                  : i <= step
+                    ? "Visited"
+                    : "Explore"}
+            </span>
           </button>
         ))}
       </div>

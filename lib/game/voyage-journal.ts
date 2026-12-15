@@ -7,11 +7,12 @@ const sections = [
   { name: "Tideglass", start: 0, end: 4 },
   { name: "The Bell Below", start: 4, end: 8 },
   { name: "The Salt Archive", start: 8, end: 11 },
-  { name: "The Witness Watch", start: 11, end: 13 },
+  { name: "The Witness Watch", start: 11, end: 13, optional: true },
 ]
 
 export function voyageGoal(save: TideSave) {
   const view = tideView(save)
+  if (view.evidence) return view.evidence.goal
   if (view.witnessWatch) return view.witnessWatch.goal
   if (view.complete) {
     switch (view.archive?.decision) {
@@ -71,9 +72,9 @@ export function voyageGoal(save: TideSave) {
 
 export function voyageJournal(save: TideSave) {
   const view = tideView(save)
-  const chapters = sections.flatMap(({ name, start, end }) => {
+  const chapters = sections.flatMap(({ name, start, end, optional }) => {
     if (start && view.journal.length <= start) return []
-    const entries = view.journal.slice(start, end).map((text, i) => ({
+    const entries = view.journal.slice(start, optional ? undefined : end).map((text, i) => ({
       watch: watches[start + i],
       place: tidePlaces[start + i],
       text,
