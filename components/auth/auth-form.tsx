@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import { SIGNUP_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/signup-consent-copy"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -88,15 +89,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         className="mt-1"
       />
       <label htmlFor="legal-terms" className="text-base text-muted-foreground leading-snug cursor-pointer">
-        I agree to the{" "}
-        <Link href="/terms" className="text-primary underline">
-          Terms of Service
-        </Link>{" "}
-        and{" "}
-        <Link href="/privacy" className="text-primary underline">
-          Privacy Policy
-        </Link>
-        .
+        {SIGNUP_LEGAL_CHECKBOX_TEXT}
       </label>
     </div>
   )

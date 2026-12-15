@@ -6,6 +6,7 @@ import { logger } from "@/lib/logger"
 import { isCheckoutPlanReady } from "@/lib/billing/stripe-prices"
 import { stripePriceIdForCheckoutPlan } from "@/lib/billing/stripe-prices"
 import {
+  attachCheckoutConsentStripeSession,
   logCheckoutConsent,
   validateCheckoutConsent,
   type CheckoutConsentInput,
@@ -65,6 +66,23 @@ export async function POST(req: Request) {
 
   const priceId = stripePriceIdForCheckoutPlan(plan)
 
+  let consentLogId: string
+  try {
+    consentLogId = await logCheckoutConsent({
+      req,
+      userId: session.user.id,
+      offerKey: plan,
+      priceLabel: priceId || plan,
+      ctx: consent.ctx,
+      stripeSessionId: null,
+    })
+  } catch (logErr) {
+    logger.error("checkout_consent_log_failed", {
+      err: logErr instanceof Error ? logErr.message : String(logErr),
+    })
+    return NextResponse.json({ error: "Could not record checkout consent" }, { status: 502 })
+  }
+
   try {
     const result = await auth.api.upgradeSubscription({
       body: {
@@ -77,19 +95,15 @@ export async function POST(req: Request) {
     })
 
     const stripeSessionId = stripeSessionIdFromUpgradeResult(result)
-    try {
-      await logCheckoutConsent({
-        req,
-        userId: session.user.id,
-        offerKey: plan,
-        priceLabel: priceId || plan,
-        ctx: consent.ctx,
-        stripeSessionId,
-      })
-    } catch (logErr) {
-      logger.error("checkout_consent_log_failed", {
-        err: logErr instanceof Error ? logErr.message : String(logErr),
-      })
+    if (stripeSessionId) {
+      try {
+        await attachCheckoutConsentStripeSession(consentLogId, stripeSessionId)
+      } catch (logErr) {
+        logger.error("checkout_consent_session_attach_failed", {
+          err: logErr instanceof Error ? logErr.message : String(logErr),
+        })
+        return NextResponse.json({ error: "Could not record checkout consent" }, { status: 502 })
+      }
     }
 
     if (result && typeof result === "object" && "url" in result && typeof result.url === "string") {

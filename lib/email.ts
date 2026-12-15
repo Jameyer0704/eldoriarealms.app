@@ -1,5 +1,12 @@
 import "server-only"
+import { siteOriginFromEnv } from "@/lib/seo/default-origin"
 import { logger } from "@/lib/logger"
+
+export type SubscriptionPurchaseEmailDetails = {
+  planName: string
+  priceLabel: string
+  interval: "month" | "year"
+}
 
 /**
  * Transactional email via Resend (env-gated). Without RESEND_API_KEY the
@@ -89,6 +96,7 @@ export type LifecycleKind =
 export function lifecycleEmailHtml(
   kind: LifecycleKind,
   origin: string,
+  details?: { subscriptionPurchase?: SubscriptionPurchaseEmailDetails },
 ): { subject: string; html: string } {
   const base = origin.replace(/\/$/, "")
   switch (kind) {
@@ -127,11 +135,15 @@ export function lifecycleEmailHtml(
       }
     case "subscription_purchase": {
       const refunds = `${base}/refunds`
+      const sub = details?.subscriptionPurchase
+      const planLine = sub
+        ? `Plan: ${sub.planName}. Price: ${sub.priceLabel} per ${sub.interval}. `
+        : ""
       return {
         subject: "Your Eldoria subscription",
         html: lifecycleShell(
           "Your Eldoria subscription",
-          `Your subscription is active. It renews automatically at the price and interval shown at checkout until you cancel. Cancel any time on your Account page. All sales are final except where the law requires a refund — see our Refund Policy (${refunds}). Questions? Email support@validatedhire.com.`,
+          `${planLine}Your subscription is active. It renews automatically at the price and interval shown at checkout until you cancel. Cancel any time on your Account page. Terms of Service: ${base}/terms. All sales are final except where the law requires a refund — see our Refund Policy (${refunds}). Questions? Email support@validatedhire.com.`,
           `${base}/account`,
           "Manage account",
           base,
@@ -153,10 +165,14 @@ export function lifecycleEmailHtml(
 }
 
 export function lifecycleOrigin(): string {
-  return (process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app").replace(/\/$/, "")
+  return siteOriginFromEnv()
 }
 
-export async function sendLifecycleEmail(kind: LifecycleKind, to: string): Promise<boolean> {
-  const mail = lifecycleEmailHtml(kind, lifecycleOrigin())
+export async function sendLifecycleEmail(
+  kind: LifecycleKind,
+  to: string,
+  details?: { subscriptionPurchase?: SubscriptionPurchaseEmailDetails },
+): Promise<boolean> {
+  const mail = lifecycleEmailHtml(kind, lifecycleOrigin(), details)
   return sendEmail({ to, subject: mail.subject, html: mail.html })
 }

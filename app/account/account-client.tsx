@@ -22,7 +22,18 @@ import { setDateOfBirth } from "@/app/actions/auth-actions"
 import { TermsReacceptDialog } from "@/components/legal/terms-reaccept-dialog"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { toast } from "sonner"
-import { Cake, Crown, KeyRound, Loader2, LogOut, MonitorSmartphone, Skull, Sparkles, UserRound } from "lucide-react"
+import {
+  Cake,
+  Crown,
+  Gem,
+  KeyRound,
+  Loader2,
+  LogOut,
+  MonitorSmartphone,
+  Skull,
+  Sparkles,
+  UserRound,
+} from "lucide-react"
 import { InviteFriendCard } from "@/components/growth/invite-friend-card"
 import { MilestonesStrip } from "@/components/hud/milestones-strip"
 import type { MilestoneStatus } from "@/lib/game/milestones"
@@ -349,6 +360,20 @@ export function AccountClient({
             </Button>
           </div>
         )}
+      </section>
+
+      <section className="panel-ornate p-5 reveal reveal-3">
+        <div className="flex items-center gap-2 mb-2">
+          <Gem className="size-4 text-primary" aria-hidden />
+          <h2 className="font-display text-sm tracking-wide">Keepsakes</h2>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+          Cosmetic portrait, journal, and hero accents. Owned packs appear on your hero in the Items bag while you
+          play.
+        </p>
+        <Button asChild variant="outline" size="sm" className="min-h-11 w-full btn-rune border-0">
+          <Link href="/pricing#keepsakes">Browse keepsake packs</Link>
+        </Button>
       </section>
 
       <InviteFriendCard variant="account" />

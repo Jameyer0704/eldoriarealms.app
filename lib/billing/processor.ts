@@ -2,7 +2,14 @@ import "server-only"
 import { and, eq, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
 import { billingEvents, packPurchases, subscription, user } from "@/lib/db/schema"
-import { sendEmail, actionEmailHtml, sendLifecycleEmail } from "@/lib/email"
+import {
+  sendEmail,
+  actionEmailHtml,
+  sendLifecycleEmail,
+  type SubscriptionPurchaseEmailDetails,
+} from "@/lib/email"
+import { getPlan } from "@/lib/billing/plans"
+import { tierIdFromSubscriptionPlan } from "@/lib/billing/plan-ids"
 import { logger } from "@/lib/logger"
 import {
   keepsakeGrantFromCheckout,
@@ -136,6 +143,34 @@ async function dispatchBillingEvent(
   )
 }
 
+function subscriptionPurchaseEmailDetails(
+  object: Record<string, unknown>,
+): SubscriptionPurchaseEmailDetails | undefined {
+  const metadata =
+    object.metadata && typeof object.metadata === "object"
+      ? (object.metadata as Record<string, unknown>)
+      : null
+  const checkoutPlan =
+    typeof metadata?.checkoutPlan === "string" ? metadata.checkoutPlan.trim() : ""
+  const tierId = checkoutPlan ? tierIdFromSubscriptionPlan(checkoutPlan) : null
+  const planMeta = tierId ? getPlan(tierId) : null
+  const annual = checkoutPlan.endsWith("_annual")
+  const interval: "month" | "year" = annual ? "year" : "month"
+  const priceUsd =
+    planMeta != null
+      ? annual
+        ? planMeta.annualPriceUsd
+        : planMeta.priceUsd
+      : typeof object.amount_total === "number"
+        ? object.amount_total / 100
+        : null
+  if (priceUsd == null) return undefined
+  const digits = Number.isInteger(priceUsd) ? 0 : 2
+  const priceLabel = `$${priceUsd.toFixed(digits)}`
+  const planName = planMeta?.name ?? (checkoutPlan || "Eldoria plan")
+  return { planName, priceLabel, interval }
+}
+
 async function sendSubscriptionPurchaseConfirmation(
   object: Record<string, unknown> | undefined,
 ): Promise<void> {
@@ -155,8 +190,11 @@ async function sendSubscriptionPurchaseConfirmation(
       ? object.customer_email.trim()
       : null)
   if (!customerEmail) return
+  const subscriptionPurchase = subscriptionPurchaseEmailDetails(object)
   try {
-    await sendLifecycleEmail("subscription_purchase", customerEmail)
+    await sendLifecycleEmail("subscription_purchase", customerEmail, {
+      subscriptionPurchase,
+    })
   } catch (err) {
     logger.error("lifecycle_subscription_purchase_failed", { err: String(err) })
   }

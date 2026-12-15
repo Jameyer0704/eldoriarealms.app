@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { MilestonesStrip } from "@/components/hud/milestones-strip"
 import type { MilestoneStatus } from "@/lib/game/milestones"
 import { HeroCardShare } from "@/components/game/hero-card-share"
+import { KeepsakesPanel } from "@/components/hud/keepsakes-panel"
 import type { HeroCardData } from "@/lib/game/hero-card"
 
 export function CharacterSheet({
@@ -56,6 +57,8 @@ export function CharacterSheet({
       </div>
 
       <MilestonesStrip milestones={milestones} />
+
+      <KeepsakesPanel conditions={player.conditions} />
 
       <CharacterPanel
         player={player}
