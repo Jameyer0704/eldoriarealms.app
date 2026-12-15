@@ -15,7 +15,7 @@ export function resolveAdultGateStatus(params: {
 }): AdultGateStatus {
   if (!params.userId) return { kind: "sign_in_required" }
   if (!params.dateOfBirth) return { kind: "needs_dob" }
-  if (!isAtLeastAge(params.dateOfBirth, params.minAge ?? MATURE_MIN_AGE)) {
+  if (!isAtLeastAge(params.dateOfBirth, Math.max(MATURE_MIN_AGE, params.minAge ?? MATURE_MIN_AGE))) {
     return { kind: "underage" }
   }
   return { kind: "verified_adult" }

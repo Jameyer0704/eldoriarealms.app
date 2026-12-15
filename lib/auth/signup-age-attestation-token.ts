@@ -51,7 +51,7 @@ export function encodeSignupAgeAttestationCookie(
   nowMs: number = Date.now(),
   maxAgeSec: number,
 ): string | null {
-  const dob = parseSignupDateOfBirth(dobIso)
+  const dob = parseSignupDateOfBirth(dobIso, new Date(nowMs))
   if (!dob || isUnder13(dob, new Date(nowMs))) return null
   const exp = nowMs + maxAgeSec * 1000
   const payload = signupAgeAttestationPayload(dob, exp)

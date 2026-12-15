@@ -59,16 +59,7 @@ export const FICTION_ABSOLUTE_LIMITS = `## ABSOLUTE LIMITS (never break, any mod
 - No one under 18 in any sexual or romantic scenario. Every participant must read clearly as an adult in an adult body (no minors, no childlike bodies, no "aged up" children).
 - No real people — no celebrities, public figures, or likenesses of actual humans. Fiction and original characters only.`
 
-export function isAtLeastAge(dob: Date, years: number, now: Date = new Date()): boolean {
-  if (!(dob instanceof Date) || Number.isNaN(dob.getTime())) return false
-  const birth = new Date(dob.getTime())
-  birth.setHours(0, 0, 0, 0)
-  const today = new Date(now.getTime())
-  today.setHours(0, 0, 0, 0)
-  const threshold = new Date(today.getTime())
-  threshold.setFullYear(threshold.getFullYear() - years)
-  return birth.getTime() <= threshold.getTime()
-}
+export { isAtLeastAge } from "@/lib/auth/calendar-age"
 
 export function resolveEffectiveContentMode(input: {
   sessionContentMode: string | null | undefined

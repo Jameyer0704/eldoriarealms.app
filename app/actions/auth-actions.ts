@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { eq } from "drizzle-orm"
-import { z } from "zod"
+import { parseBirthday } from "@/lib/auth/calendar-age"
 import { db } from "@/lib/db/index"
 import { gameSessions, players, aiAuditLog, user } from "@/lib/db/schema"
 import { getAuthSession, getAnonUserId, clearAnonCookies, isAdultAccount } from "@/lib/auth"
@@ -67,10 +67,8 @@ export async function setDateOfBirth(dobIso: string): Promise<{ adult: boolean }
   const session = await getAuthSession()
   if (!session?.user?.id) throw new Error("Sign in to attest your date of birth")
 
-  const dob = z.coerce.date().parse(dobIso)
-  const now = new Date()
-  const oldest = new Date(now.getFullYear() - 120, 0, 1)
-  if (dob > now || dob < oldest) throw new Error("Enter a valid date of birth")
+  const dob = parseBirthday(dobIso)
+  if (!dob) throw new Error("Enter a valid date of birth")
 
   const [existing] = await db
     .select({ dateOfBirth: user.dateOfBirth })
