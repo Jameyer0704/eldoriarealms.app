@@ -53,10 +53,24 @@ export async function openLocalCluster({ browser = false } = {}) {
     if (started || existsSync(join(data, "postmaster.pid")))
       run("pg_ctl", ["-D", data, "-m", "fast", "-w", "stop"])
     // Only the directory just created by this process, and only after shutdown.
-    if (dirname(directory) !== scratch || realpathSync(directory) !== resolve(directory)) {
-      throw new Error("Unexpected temporary PostgreSQL directory")
+    // Windows can briefly retain a handle even after pg_ctl confirms shutdown.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (!existsSync(directory)) return
+      if (
+        dirname(directory) !== scratch ||
+        realpathSync(directory) !== resolve(directory) ||
+        existsSync(join(data, "postmaster.pid"))
+      ) {
+        throw new Error("Unexpected temporary PostgreSQL directory or active database")
+      }
+      try {
+        rmSync(directory, { recursive: true, maxRetries: 3, retryDelay: 100 })
+        return
+      } catch (error) {
+        if (attempt === 3 || !["EPERM", "EBUSY", "ENOTEMPTY"].includes(error.code)) throw error
+        await delay(250 * (attempt + 1))
+      }
     }
-    rmSync(directory, { recursive: true, maxRetries: 3, retryDelay: 100 })
   }
   try {
     const seed = join(directory, "temporary-seed")
