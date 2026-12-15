@@ -166,11 +166,13 @@ it.each([pack, keepsake])(
 )
 
 it("does not confirm a pending subscription before the delayed payment succeeds", async () => {
-  const subscription = { ...pack, mode: "subscription", metadata: {} }
+  const subscription = { ...pack, mode: "subscription", metadata: { checkoutPlan: "basic_annual" } }
   await deliver("pending", "completed", { ...subscription, payment_status: "unpaid" })
   expect(fixture.mail).not.toHaveBeenCalled()
   await deliver("confirmed", "async_payment_succeeded", subscription)
-  expect(fixture.mail).toHaveBeenCalledExactlyOnceWith("subscription_purchase", pack.customer_email)
+  expect(fixture.mail).toHaveBeenCalledExactlyOnceWith("subscription_purchase", pack.customer_email, {
+    subscriptionPurchase: expect.objectContaining({ interval: "year", priceLabel: expect.any(String) }),
+  })
   expect(fixture.credits).not.toHaveBeenCalled()
 })
 
@@ -181,7 +183,9 @@ it("preserves confirmation when the subscription requires no initial payment", a
     metadata: {},
     payment_status: "no_payment_required",
   })
-  expect(fixture.mail).toHaveBeenCalledExactlyOnceWith("subscription_purchase", pack.customer_email)
+  expect(fixture.mail).toHaveBeenCalledExactlyOnceWith("subscription_purchase", pack.customer_email, {
+    subscriptionPurchase: undefined,
+  })
   expect(fixture.credits).not.toHaveBeenCalled()
 })
 

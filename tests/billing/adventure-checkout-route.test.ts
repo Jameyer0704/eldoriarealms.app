@@ -8,6 +8,7 @@ const fixture = vi.hoisted(() => ({
   session: vi.fn(),
   create: vi.fn(),
   consent: vi.fn(),
+  attach: vi.fn(),
   select: vi.fn(),
   write: vi.fn(),
 }))
@@ -39,6 +40,7 @@ vi.mock("stripe", () => ({
 vi.mock("@/lib/billing/checkout-consent", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/billing/checkout-consent")>()),
   logCheckoutConsent: fixture.consent,
+  attachCheckoutConsentStripeSession: fixture.attach,
 }))
 
 const origin = "http://127.0.0.1:3196"
@@ -52,6 +54,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "fixture-public")
   vi.stubEnv("BETTER_AUTH_URL", origin)
   fixture.session.mockResolvedValue({ user: hero })
+  fixture.consent.mockResolvedValue("fixture-consent")
   fixture.select.mockReturnValue({
     from: () => ({ where: async () => [{ stripeCustomerId: "fixture-customer" }] }),
   })
@@ -121,10 +124,32 @@ describe.each([
       expect.objectContaining({
         userId: hero.id,
         offerKey: key,
-        stripeSessionId: "fixture-session",
+        stripeSessionId: null,
         ctx: expect.objectContaining({ ipCountry: "US", pageUrl: returnUrl }),
       }),
     )
+    expect(fixture.consent).toHaveBeenCalledBefore(fixture.create)
+    expect(fixture.create).toHaveBeenCalledBefore(fixture.attach)
+    expect(fixture.attach).toHaveBeenCalledExactlyOnceWith("fixture-consent", "fixture-session")
+    expect(fixture.write).not.toHaveBeenCalled()
+  })
+
+  it("requires a saved agreement before issuing a checkout", async () => {
+    fixture.consent.mockRejectedValueOnce(new Error("Fixture unavailable"))
+    const response = await start(offer)
+    expect(response.status).toBe(502)
+    expect(fixture.create).not.toHaveBeenCalled()
+    expect(fixture.attach).not.toHaveBeenCalled()
+    expect(await response.json()).not.toHaveProperty("clientSecret")
+  })
+
+  it("withholds checkout when the agreement cannot be linked", async () => {
+    fixture.attach.mockRejectedValueOnce(new Error("Fixture unavailable"))
+    const response = await start(offer)
+    expect(response.status).toBe(502)
+    expect(fixture.create).toHaveBeenCalledOnce()
+    expect(fixture.attach).toHaveBeenCalledOnce()
+    expect(await response.json()).toEqual({ error: "Could not record checkout consent" })
     expect(fixture.write).not.toHaveBeenCalled()
   })
 
@@ -133,7 +158,8 @@ describe.each([
     const response = await start(offer)
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ error: "Could not start checkout" })
-    expect(fixture.consent).not.toHaveBeenCalled()
+    expect(fixture.consent).toHaveBeenCalledOnce()
+    expect(fixture.attach).not.toHaveBeenCalled()
     expect(fixture.write).not.toHaveBeenCalled()
   })
 })

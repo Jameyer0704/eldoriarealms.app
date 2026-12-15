@@ -40,6 +40,7 @@ export async function sendDueAnnualRenewalNotices(now: Date = new Date()): Promi
     .where(
       and(
         eq(subscription.status, "active"),
+        eq(subscription.cancelAtPeriodEnd, false),
         gte(subscription.periodEnd, start),
         lte(subscription.periodEnd, end),
       ),
@@ -66,37 +67,35 @@ export async function sendDueAnnualRenewalNotices(now: Date = new Date()): Promi
     }
 
     const eventId = annualRenewalNoticeEventId(row.stripeSubscriptionId, row.periodEnd)
-    const [existing] = await db
-      .select({ id: billingEvents.id })
-      .from(billingEvents)
-      .where(eq(billingEvents.id, eventId))
-    if (existing) {
-      skipped += 1
-      continue
-    }
-
     const mail = annualRenewalNoticeEmail({
       origin,
       planName: planMeta.name,
       priceUsd: planMeta.annualPriceUsd,
       renewalDate: row.periodEnd,
     })
-    const ok = await sendEmail({
-      to: row.email.trim(),
-      subject: mail.subject,
-      html: mail.html,
-    })
-    if (!ok) {
+    // Reserve the subscription and period before delivery so overlapping
+    // runs cannot both send while waiting on the mailer.
+    const [claim] = await db
+      .insert(billingEvents)
+      .values({ id: eventId, type: "annual_renewal_notice", processor: "eldoria" })
+      .onConflictDoNothing()
+      .returning({ id: billingEvents.id })
+    if (!claim) {
       skipped += 1
       continue
     }
-
-    await db.insert(billingEvents).values({
-      id: eventId,
-      type: "annual_renewal_notice",
-      processor: "eldoria",
-    })
-    sent += 1
+    let delivered = false
+    try {
+      delivered = await sendEmail({
+        to: row.email.trim(),
+        subject: mail.subject,
+        html: mail.html,
+      })
+    } finally {
+      if (!delivered) await db.delete(billingEvents).where(eq(billingEvents.id, eventId))
+    }
+    if (delivered) sent += 1
+    else skipped += 1
   }
 
   if (sent > 0) {
