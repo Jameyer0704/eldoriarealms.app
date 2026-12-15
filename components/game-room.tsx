@@ -70,6 +70,7 @@ export function GameRoom({
       <CharacterCreator
         key={session.id}
         sessionId={session.id}
+        tideglassOpening={authored && tide?.moves.length === 0}
         recommendedId={
           typeof scenarioId === "string" ? starterScenarioById(scenarioId)?.archetypeId : undefined
         }

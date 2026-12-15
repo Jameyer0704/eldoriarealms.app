@@ -129,7 +129,8 @@ export function toCampaignCard(input: {
     characterName: input.characterName?.trim() ? input.characterName.trim() : null,
     portraitUrl,
     portraitAssetKey: portraitUrl ? null : input.portraitAssetKey,
-    location: input.location?.trim() || "Rivervale",
+    location: tide && !tide.complete && party === "solo" && memory?.starterScenarioId === "sunken-court"
+      ? tide.place : input.location?.trim() || "Rivervale",
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,

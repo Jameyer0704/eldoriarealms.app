@@ -55,6 +55,9 @@ describe("campaign library pure helpers", () => {
     }
     const card = toCampaignCard({...input, memory:{tideglass:{version:1,moves:["writ"]}}})
     expect(card.voyageLead).toContain("Seal of the Ninth Bell")
+    const quay = { starterScenarioId: "sunken-court", tideglass:{version:1,moves:["writ"]} }
+    expect(toCampaignCard({...input, location:"Rivervale", memory:quay}).location).toBe("Tide Observatory")
+    expect(toCampaignCard({...input, location:"Rivervale", memory:quay, maxPlayers:3}).location).toBe("Rivervale")
     expect(card.prologueLabel).toContain("First bell")
     expect(card.turnCount).toBe(0)
     const chapter = toCampaignCard({...input, memory:{tideglass:{version:1,moves:["writ","trade","pact","restore","bell"]}}})

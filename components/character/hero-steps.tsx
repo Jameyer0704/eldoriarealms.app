@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
 import { CachedArtImage } from "@/components/art/cached-art-image"
+import { TideMap } from "@/components/game/tide-map"
 import { ArchetypeSigil } from "@/components/character/archetype-sigil"
 import { Shuffle, SlidersHorizontal } from "lucide-react"
 import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
@@ -164,6 +165,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   onAdvanced,
   onBegin,
   recommendedId,
+  tideglassOpening = false,
   initialStep = 1,
   initialName = "",
   startRandomized = false,
@@ -175,6 +177,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   onBegin: (archetype: T, name: string, meta: CharacterMeta) => void
   portraitSlot?: React.ReactNode
   recommendedId?: string
+  tideglassOpening?: boolean
   initialStep?: number
   initialName?: string
   startRandomized?: boolean
@@ -189,6 +192,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const heading = useRef<HTMLHeadingElement>(null)
   const [editingReview, setEditingReview] = useState(false)
   const [quickReview, setQuickReview] = useState(false)
+  const [allHeroes, setAllHeroes] = useState(false)
   const previousStep = useRef(step)
   // Focus before paint. A delayed frame can steal the player's next keystroke
   // after Back or Edit brings a text field into view.
@@ -336,13 +340,22 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
             ))}
           </div>
         </div>
-        <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mt-1 mb-4">{STEP_TITLES[step - 1]}</h1>
+        <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mt-1 mb-4">{tideglassOpening && step === 1 ? "Choose your hero" : STEP_TITLES[step - 1]}</h1>
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden space-y-4 pb-4">
           {step === 1 && (
             <>
-              <div className="space-y-2">
-                {archetypes.map((row) => (
+              {tideglassOpening && (
+                <div className="overflow-hidden rounded-2xl border border-amber-200/30 bg-[#101b29]">
+                  <TideMap step={0} sceneryOnly />
+                  <div className="p-4 text-base leading-relaxed text-stone-100">
+                    <p className="mb-1 font-display text-xl text-amber-200">Lantern Quay · Dusk</p>
+                    The last ferry waits. Any hero can help the captain sail or stay to prove a forgery.
+                  </div>
+                </div>
+              )}
+              <div id="hero-presets" className="space-y-2">
+                {(tideglassOpening && !allHeroes ? [archetype] : archetypes).map((row) => (
                   <button
                     key={row.id}
                     type="button"
@@ -375,6 +388,13 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   </button>
                 ))}
               </div>
+              {tideglassOpening && (
+                <button type="button" className="min-h-11 px-1 text-base text-primary underline underline-offset-4"
+                  aria-expanded={allHeroes} aria-controls="hero-presets"
+                  onClick={() => setAllHeroes((open) => !open)}>
+                  {allHeroes ? "Show selected hero" : `See all ${archetypes.length} heroes`}
+                </button>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={randomizeAll}>
                   <Shuffle className="size-4" />
@@ -853,6 +873,17 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 
           {step === 6 && (
             <>
+              {tideglassOpening && (
+                <section aria-label="First scene" className="rounded-2xl border border-amber-200/35 bg-gradient-to-br from-slate-950 to-teal-950 p-4 text-stone-100">
+                  <div className="flex items-center gap-3 text-sm text-teal-100">
+                    <span>Lantern Quay · Dusk</span>
+                    <span aria-hidden className="h-px flex-1 bg-teal-100/30" />
+                    <span>Line 13</span>
+                  </div>
+                  <p className="my-2 break-words font-display text-2xl text-amber-200">{name.trim()}</p>
+                  <p>Twelve names fade from the register. Yours is still wet. At the quay you’ll decide who gets the book.</p>
+                </section>
+              )}
               <section className="rounded-2xl border border-primary/30 bg-card p-4">
                 <h2 className="font-display text-xl text-primary">{archetype.title}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Check your choices before saving this hero to your tale.</p>
@@ -874,7 +905,12 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 </div>
               )}
               {nameError ? <p className="text-destructive text-base">{nameError}</p> : null}
-              <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
+              {tideglassOpening ? (
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-3 text-primary">Optional portrait</summary>
+                  <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />
+                </details>
+              ) : <CharacterPortraitPreview look={portraitLook} onPortraitUrl={setPortraitUrl} />}
             </>
           )}
         </div>
@@ -882,7 +918,9 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
         {step === 2 && !editingReview && (
           <div className="rounded-2xl border border-primary/30 bg-card p-4">
             <p className="text-sm text-muted-foreground">
-              Keep your current look, traits and kit for {archetype.title}, or choose Next to customize them.
+              {tideglassOpening
+                ? `Keep the look, traits and kit for ${archetype.title}, or customize them first.`
+                : `Keep your current look, traits and kit for ${archetype.title}, or choose Next to customize them.`}
             </p>
             <button
               type="button"
@@ -928,7 +966,10 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               else begin()
             }}
           >
-            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : "Begin") : editingReview ? "Return to review" : "Next"}
+            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : tideglassOpening ? "Begin at Lantern Quay" : "Begin")
+              : editingReview ? "Return to review"
+              : tideglassOpening && step === 2 ? "Customize"
+              : "Next"}
           </PrimaryAction>
         </div>
       </div>

@@ -436,8 +436,8 @@ export function GameLobby({
                   <h3 className="font-display text-3xl">Tideglass</h3>
                   <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
                   <p className="text-sm text-stone-300">
-                    Name your hero, then choose who gets the register. Four decisions take you to dawn.
-                    Enter court or stay on the quay to follow the drowned bell and solve the Salt Archive.
+                    Name your hero. Help Ysra get twelve passengers across or keep the ferry at the quay
+                    so Orren can prove a forgery. Four decisions take you to dawn.
                   </p>
                   <p className="text-sm text-teal-100">
                     Autosaves after each choice · Optional romance · No AI turns until court

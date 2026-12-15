@@ -229,6 +229,7 @@ const PALETTE_COLORS: Record<(typeof PALETTE_OPTIONS)[number], string> = {
 
 interface CharacterCreatorProps {
   sessionId: string
+  tideglassOpening?: boolean
   recommendedId?: string
   onComplete: (player: Player) => void
 }
@@ -423,7 +424,7 @@ function metaFromArchetype(archetype: StoryArchetype): CharacterMeta {
   }
 }
 
-export function CharacterCreator({ sessionId, recommendedId, onComplete }: CharacterCreatorProps) {
+export function CharacterCreator({ sessionId, recommendedId, tideglassOpening, onComplete }: CharacterCreatorProps) {
   const [mode, setMode] = useState<CreatorMode>("guided")
   const [guidedStep, setGuidedStep] = useState<"archetype" | "studio">("archetype")
   const [studioMeta, setStudioMeta] = useState<CharacterMeta | null>(null)
@@ -702,6 +703,7 @@ export function CharacterCreator({ sessionId, recommendedId, onComplete }: Chara
     return (
       <HeroSteps
         archetypes={STORY_ARCHETYPES}
+        tideglassOpening={tideglassOpening}
         recommendedId={recommendedId}
         submitting={isCreating}
         saveFailed={saveFailed}

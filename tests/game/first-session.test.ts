@@ -112,7 +112,18 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
     ),
   )
   expect(button("Suggested for this tale").getAttribute("aria-pressed")).toBe("true")
+  // The setup panorama is decorative. Map controls belong to the playable scene.
+  expect(document.body.textContent).toContain("Lantern Quay · Dusk")
+  expect(document.querySelector('[aria-label="Map of Llerivalen"]')).toBeNull()
+  expect(button("See all").getAttribute("aria-expanded")).toBe("false")
+  await click("See all")
+  expect(button("Show selected hero").getAttribute("aria-expanded")).toBe("true")
+  await click("The Knight")
+  await click("Show selected hero")
+  expect(button("The Knight").getAttribute("aria-pressed")).toBe("true")
   await click("Next")
+  expect(document.activeElement?.textContent).toBe("Your name")
+  expect(button("Review preset and play").disabled).toBe(true)
   const field = document.querySelector('input[aria-label="Hero name"]')!
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
@@ -122,18 +133,43 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
     field.dispatchEvent(new Event("input", { bubbles: true }))
   })
   await click("Review preset and play")
-  await click("Begin")
+  const preview = () => document.querySelector('[aria-label="First scene"]')?.textContent
+  expect(preview()).toContain("Mira Vale")
+  expect(preview()).toContain("Line 13")
+  expect(document.querySelector("h2")?.textContent).toBe("The Knight")
+  expect(f.turn).not.toHaveBeenCalled()
+  await click("Begin at Lantern Quay")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(
     "Your choices are still here",
   )
   expect(document.body.textContent).not.toContain("private fixture detail")
+  expect(preview()).toContain("Mira Vale")
+  expect(f.turn).not.toHaveBeenCalled()
   await click("Retry save")
   expect(f.hero).toHaveBeenCalledTimes(2)
   expect(f.hero).toHaveBeenCalledWith(
     expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),
   )
   expect(document.querySelector("h1")?.textContent).toBe("Lantern Quay")
-  expect(button("Cast off with Ysra")).toBeTruthy()
+  expect(document.activeElement).toBe(document.querySelector("h1"))
+  expect(preview()).toBeUndefined()
+  expect(button("Cast off with Ysra").textContent).toContain("adds 4 to the lens roll")
+  expect(button("Trust Orren").textContent).toContain("adds 6 to the lens roll")
+  expect(f.turn).not.toHaveBeenCalled()
+})
+
+it("keeps the full hero picker outside the authored solo opening", async () => {
+  const seat = { ...hero, character_name: null }
+  const direct = { ...session, story_memory: { starterScenarioId: "sunken-court" } }
+  await act(async () =>
+    root.render(
+      React.createElement(GameRoom, { session: direct, currentPlayer: seat, allPlayers: [seat] }),
+    ),
+  )
+  expect(document.querySelectorAll("button[aria-pressed]")).toHaveLength(6)
+  expect(document.body.textContent).not.toContain("The last ferry")
+  expect(document.body.textContent).not.toContain("See all")
+  expect(f.hero).not.toHaveBeenCalled()
 })
 
 it("recovers a timed out decision using the same revision without presenting an unconfirmed save as current", async () => {
@@ -154,10 +190,35 @@ it("recovers a timed out decision using the same revision without presenting an 
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t confirm")
   expect(document.querySelector("header a")?.textContent).toBe("Exit")
   expect(button("Trust Orren").disabled).toBe(true)
+  expect(document.body.textContent).not.toContain("Read saved scenes")
+  await click("Journal")
+  expect(document.body.textContent).toContain("Your first choice will be recorded here")
+  expect(document.body.textContent).not.toContain("You slipped the tide register")
+  await click("Story")
   await click("Retry · Cast off")
   expect(f.turn.mock.calls[0]).toEqual(f.turn.mock.calls[1])
   expect(document.querySelector("h1")?.textContent).toBe("Tide Observatory")
   expect(document.body.textContent).toContain("latest saved choice")
+  await click("Read saved scenes")
+  expect(document.body.textContent).toContain("You slipped the tide register to Ysra")
+  expect(f.turn).toHaveBeenCalledTimes(2)
+})
+
+it("shows only the winning route when another tab has already saved the first choice", async () => {
+  f.turn.mockResolvedValueOnce({ save: { version: 1, moves: ["writ"] }, stale: true })
+  await act(async () =>
+    root.render(
+      React.createElement(GameRoom, { session, currentPlayer: hero, allPlayers: [hero] }),
+    ),
+  )
+  await click("Cast off")
+  expect(document.body.textContent).toContain("latest saved choice")
+  await click("Read saved scenes")
+  const log = document.querySelector('[aria-label="Voyage through Llerivalen"]')
+  expect(log?.textContent).toContain("You gave Orren the register")
+  expect(log?.textContent).toContain("Seal of the Ninth Bell")
+  expect(log?.textContent).not.toMatch(/Wakeglass|register to Ysra/)
+  expect(f.turn).toHaveBeenCalledTimes(1)
 })
 
 it("offers a retry on a paused chapter without advancing it", async () => {
@@ -222,7 +283,9 @@ it("resumes the active saved hero without depending on a recap", async () => {
     "Resume adventure",
   )
   expect(document.querySelector("header")?.textContent).toContain("0 of 4 decisions")
-  expect(document.querySelector("header")?.textContent).toContain("Choose who carries the register.")
+  expect(document.querySelector("header")?.textContent).toContain(
+    "Choose who carries the register.",
+  )
 })
 
 it("keeps creation failures recoverable without exposing internal messages", async () => {

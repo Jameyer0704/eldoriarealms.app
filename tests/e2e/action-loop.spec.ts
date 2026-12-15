@@ -6,6 +6,9 @@ for (const ferry of [true, false]) {
   }) => {
     const play = async (name: RegExp) => page.getByRole("button", { name }).press("Enter")
     await page.goto("/dev/tideglass-preview")
+    await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+    await expect(page.getByRole("heading", { name: "Who gets the register?" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Read saved scenes" })).toHaveCount(0)
     await play(/Moon Garden/)
     await expect(page.getByText(/pear trees flower/)).toBeVisible()
     await play(ferry ? /Cast off/ : /Trust Orren/)
@@ -16,6 +19,32 @@ for (const ferry of [true, false]) {
     await page.getByRole("link", { name: "Save & exit" }).click()
     await expect(page.getByRole("heading", { name: "Eldoria", exact: true })).toBeVisible()
     await page.goto("/dev/tideglass-preview")
+    const quay = page.getByRole("button", { name: /Lantern Quay/ })
+    await quay.press("Space")
+    await expect(quay).toHaveAttribute("aria-expanded", "true")
+    await expect(
+      page.getByText(ferry ? /Twelve lanterns crossed/ : /Twelve lanterns stayed/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(ferry ? /Twelve lanterns stayed/ : /Twelve lanterns crossed/),
+    ).toHaveCount(0)
+    await quay.press("Enter")
+    const saved = page.getByRole("button", { name: "Read saved scenes" })
+    const back = page.getByRole("button", { name: "Back to choices" })
+    await saved.press("Space")
+    await expect(page.getByRole("heading", { name: "Saved scenes" })).toBeFocused()
+    const log = page.getByRole("region", { name: "Voyage through Llerivalen" })
+    await expect(log).toContainText(ferry ? "register to Ysra" : "gave Orren the register")
+    await expect(log).toContainText(
+      ferry ? "trade your Wakeglass" : "trade your Seal of the Ninth Bell",
+    )
+    await expect(log).not.toContainText(ferry ? "gave Orren the register" : "register to Ysra")
+    await page.keyboard.press("Tab")
+    await expect(back).toBeFocused()
+    await back.press("Enter")
+    const align = page.getByRole("button", { name: /Align the tide lens/ })
+    await expect(align).toBeFocused()
+    await expect(align).toBeInViewport()
     const help = page.getByText("How does this roll work?")
     await help.press("Enter")
     await expect(page.getByText(/A d20 is a 20-sided die/)).toBeVisible()
@@ -30,6 +59,21 @@ for (const ferry of [true, false]) {
     await expect(page.getByText(ferry ? /empty berths/ : /twelve are still waiting/)).toBeVisible()
     await page.reload()
     await expect(page.getByText(ferry ? /empty berths/ : /twelve are still waiting/)).toBeVisible()
+    const beforeMara = await page.evaluate(() => sessionStorage.getItem("dev-tideglass-fixture"))
+    const bell = page.getByText("A note beneath the quay bell")
+    await bell.press("Enter")
+    await play(/Ask Mara about the ferry/)
+    await expect(
+      page.getByText(
+        ferry ? /Mara counted twelve empty berths/ : /Mara remembers twelve passengers/,
+      ),
+    ).toBeVisible()
+    await play(/Ask Mara about the register/)
+    await expect(page.getByText(ferry ? /ferry cleat/ : /red sealing wax/)).toBeVisible()
+    await bell.press("Space")
+    expect(await page.evaluate(() => sessionStorage.getItem("dev-tideglass-fixture"))).toBe(
+      beforeMara,
+    )
     await expect(page.getByRole("button", { name: /Sign the joint/ })).toHaveCount(ferry ? 0 : 1)
     await play(/^Journal$/)
     await expect(page.getByText(/Courting/)).toBeVisible()
@@ -43,6 +87,45 @@ for (const ferry of [true, false]) {
     ).toBe(0)
   })
 }
+
+test("a narrow phone reopens a version 1 trade at the garden without spending another choice", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 580 })
+  const old = JSON.stringify({ version: 1, moves: ["writ", "trade"] })
+  await page.addInitScript((save) => {
+    if (location.pathname === "/dev/tideglass-preview")
+      sessionStorage.setItem("dev-tideglass-fixture", save)
+  }, old)
+  await page.goto("/dev/tideglass-preview")
+  await expect(page.getByRole("heading", { name: "Moon Garden" })).toBeVisible()
+  const saved = page.getByRole("button", { name: "Read saved scenes" })
+  await expect(saved).toBeVisible()
+  expect((await saved.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await saved.click()
+  const log = page.getByRole("region", { name: "Voyage through Llerivalen" })
+  await expect(log).toContainText("Meet Orren Vale under the pear trees")
+  await expect(log).toContainText("The lens took your Seal of the Ninth Bell")
+  await expect(log).not.toContainText("You rolled")
+  const summary = log.locator("summary").first()
+  expect((await summary.boundingBox())?.height).toBeGreaterThanOrEqual(48)
+  await summary.press("Space")
+  await expect(summary).toBeFocused()
+  await expect(log.locator("ol")).toBeHidden()
+  await summary.press("Enter")
+  await expect(log.locator("ol")).toBeVisible()
+  const back = page.getByRole("button", { name: "Back to choices" })
+  expect((await back.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await back.click()
+  const first = page
+    .getByRole("group", { name: "Choose your next move" })
+    .getByRole("button")
+    .first()
+  await expect(first).toBeFocused()
+  await expect(first).toBeInViewport()
+  expect(await page.evaluate(() => sessionStorage.getItem("dev-tideglass-fixture"))).toBe(old)
+})
 
 test("court journal drafts the saved outcome without sending or replacing existing text", async ({
   page,

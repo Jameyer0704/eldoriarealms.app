@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 import { tidePlaces } from "@/lib/game/tideglass"
 import styles from "./tideglass.module.css"
+import visit from "./tide-map-visits.module.css"
 
 const landmarks = [
   "A ferry crosses the drowned district at dusk. At low tide, the quay becomes a public court.",
@@ -10,12 +11,54 @@ const landmarks = [
   "The pear trees flower only at midnight. Both witnesses come here when the bells fall silent.",
 ]
 
+function DuskAtTheQuay({ sailing }: { sailing: boolean }) {
+  return (
+    <div className={visit.memory}>
+      <svg aria-hidden="true" viewBox="0 0 260 64" strokeLinejoin="round">
+        <rect width="260" height="64" rx="7" fill="#2d3050" />
+        <circle cx="218" cy="18" r="12" fill="#ffdfac" />
+        <path d="M0 25 28 9 53 26 94 15 123 29 177 13 222 33 260 14V64H0Z" fill="#172438" />
+        <path d="M0 38H260V64H0Z" fill="#1e4457" />
+        <path d="M8 52h22m6 4h34m13-7h22m-12 11h25m12-5h48m9 5h21m15-9h31" stroke="#628898" />
+        <path d="M0 30H113V36H105V46H100V36H50V46H45V36H0Z" fill="#100f24" />
+        <path d="M0 30H113M109 36V24" stroke="#c78c69" strokeWidth="2" />
+        <g className={sailing ? visit.departure : undefined}>
+          <path d="M126 36Q175 41 247 35L236 46H138Z" fill="#101a2d" stroke="#e9b179" />
+          <path d="M182 37V6L147 30H182M186 11L210 29H186Z" fill="#e3b083" stroke="#f9d49b" />
+          <path d="M134 48h108m-102 4h44" stroke="#9bcbc3" />
+          {sailing && <path d="M101 48h29m-19 4h22m-46-3h7" stroke="#c8f4e6" />}
+        </g>
+        {!sailing && <path d="M109 26q8 18 21 11" stroke="#ffd591" fill="none" />}
+        <g className={sailing ? visit.departure : undefined}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <g key={i} transform={`translate(${sailing ? 142 + i * 8 : 6 + i * 8} ${sailing ? 34 : 25})`}>
+              <circle r="5" fill="#ffcc84" opacity=".25" />
+              <rect x="-2" y="-3" width="4" height="6" rx="1" fill="#ffe6a7" />
+              <path d={sailing ? "M0 16v4" : "M0 16v6"} stroke="#ffce94" opacity=".65" />
+            </g>
+          ))}
+        </g>
+      </svg>
+      <strong>Dusk · {sailing ? "The last ferry" : "The sealed register"}</strong>
+      <p>
+        {sailing
+          ? "Ysra cut the rope. Twelve lanterns crossed the water, one for each passenger you freed."
+          : "Twelve lanterns stayed on the pier. The passengers waited under guard while Orren copied the forged seals."}
+      </p>
+    </div>
+  )
+}
+
 export function TideMap({
   step,
+  firstChoice,
+  sceneryOnly = false,
   outcome,
   quayHint,
 }: {
   step: number
+  firstChoice?: string
+  sceneryOnly?: boolean
   outcome?: string
   quayHint?: string
 }) {
@@ -37,8 +80,7 @@ export function TideMap({
         ]
   const [inspect, setInspect] = useState<number | null>(null)
   const id = useId().replace(/:/g, "")
-  return (
-    <section aria-label="Map of Llerivalen" className={styles.map}>
+  const panorama = (
       <svg viewBox="0 0 600 208" aria-hidden="true" className="w-full">
         <defs>
           <linearGradient id={id + "sky"} x2="0" y2="1">
@@ -177,12 +219,18 @@ export function TideMap({
           fill="none"
         />
       </svg>
+  )
+  if (sceneryOnly) return panorama
+  return (
+    <section aria-label="Map of Llerivalen" className={styles.map}>
+      {panorama}
       <div className="grid grid-cols-3">
         {notes.map((note, i) => (
           <button
             type="button"
             key={note}
             aria-expanded={inspect === i}
+            aria-controls={id + "landmark"}
             aria-current={current === i ? "location" : undefined}
             className={styles.landmark}
             onClick={() => setInspect(inspect === i ? null : i)}
@@ -200,11 +248,16 @@ export function TideMap({
           </button>
         ))}
       </div>
-      {inspect !== null && (
-        <p className="p-4 text-sm" aria-live="polite">
-          {notes[inspect]}
-        </p>
-      )}
+      <div id={id + "landmark"} aria-live="polite" aria-atomic="true">
+        {inspect !== null && (
+          <div className="p-4 text-sm">
+            {inspect === 0 && step > 0 && (firstChoice === "ferry" || firstChoice === "writ") && (
+              <DuskAtTheQuay sailing={firstChoice === "ferry"} />
+            )}
+            <p>{notes[inspect]}</p>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

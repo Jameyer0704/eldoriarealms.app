@@ -192,19 +192,19 @@ export function tideView(save: TideSave) {
   switch (step) {
     case 0:
       scene =
-        "The ferry is one rope away from leaving when a ledger washes against your boot. Twelve names are fading from its pages. On the thirteenth line, the ink is still wet. It spells your name."
+        "Twelve names fade from the register in your hands. Yours is next."
       dialogue =
-        "“Give it here,” says Ysra, holding the ferry against the tide. Orren blocks the gangway. “If that book sails, the man who did this walks.”"
+        "“Throw it here!” Ysra calls from the ferry. “Wait,” says Orren. “That book proves the forgery.”"
       choices = [
         {
           id: "ferry",
           label: "Cast off with Ysra",
-          stake: "Free the passengers now. Earn Wakeglass (+4).",
+          stake: "Free the twelve now. Wakeglass adds 4 to the lens roll.",
         },
         {
           id: "writ",
           label: "Trust Orren with the book",
-          stake: "Hold the ferry for evidence. Earn the Ninth Bell seal (+6).",
+          stake: "Hold the ferry for evidence. His seal adds 6 to the lens roll.",
         },
       ]
       break

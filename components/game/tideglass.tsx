@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import {
   ArrowDown,
   Bell,
@@ -22,6 +22,7 @@ import { isTideComplete, tideView, type TideSave } from "@/lib/game/tideglass"
 import { ArchiveMap, ArchivePress } from "./archive-press"
 import { WitnessWindow } from "./witness-window"
 import { TideMap } from "./tide-map"
+import { QuayInterlude } from "./quay-interlude"
 import styles from "./tideglass.module.css"
 
 export function CourtNote({
@@ -240,7 +241,21 @@ export function Tideglass({
   const [order, setOrder] = useState("")
   const lock = useRef(false)
   const title = useRef<HTMLHeadingElement>(null)
+  const journalTitle = useRef<HTMLHeadingElement>(null)
   const view = tideView(save)
+  const focusChoices = () => {
+    const panel = decisions.current
+    panel?.querySelector<HTMLButtonElement>("button:enabled")?.focus({ preventScroll: true })
+    panel?.scrollIntoView({ block: "center" })
+  }
+  // The hero builder can finish a long way down the page. Start at the quay
+  // while preserving normal browser scroll restoration for returning readers.
+  useLayoutEffect(() => {
+    if (!initial.moves.length) {
+      title.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    }
+  }, [initial.moves.length])
   useEffect(() => {
     if (!sessionId || !readSave || lock.current) return
     const action = pendingChoice(sessionId, initial)
@@ -335,6 +350,20 @@ export function Tideglass({
         <div id="tide-journal" hidden={!journal}>
           {journal && (
             <>
+              {view.step > 0 && view.step <= 4 && (
+                <div className={styles.resume}>
+                  <h2 tabIndex={-1} ref={journalTitle}>Saved scenes</h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setJournal(false)
+                      requestAnimationFrame(focusChoices)
+                    }}
+                  >
+                    Back to choices <ArrowRight aria-hidden size={17} />
+                  </button>
+                </div>
+              )}
               <TideJournal save={save} />
               <button
                 className={styles.back}
@@ -376,13 +405,7 @@ export function Tideglass({
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => {
-                  const panel = decisions.current
-                  panel
-                    ?.querySelector<HTMLButtonElement>("button:enabled")
-                    ?.focus({ preventScroll: true })
-                  panel?.scrollIntoView({ block: "center" })
-                }}
+                onClick={focusChoices}
               >
                 {view.step === 9 ? "Seals" : "Choices"} <ArrowDown size={16} aria-hidden />
               </button>
@@ -397,6 +420,7 @@ export function Tideglass({
                   <TideMap
                     key={view.step}
                     step={view.step}
+                    firstChoice={save.moves[0]}
                     outcome={save.moves[7]}
                     quayHint={view.quayHint}
                   />
@@ -462,7 +486,7 @@ export function Tideglass({
                   </div>
                 )}
               </aside>
-              <article className={styles.story} key={view.step}>
+              <article className={styles.story} key={view.step} data-opening={view.step === 0}>
                 <p className={styles.kicker}>
                   {folded ? view.watch : "Llerivalen"} · {view.progress}
                 </p>
@@ -477,11 +501,32 @@ export function Tideglass({
                     {(view.step === 2 && save.die) || (view.step === 6 && save.diveDie) ? (
                       <Dices aria-hidden />
                     ) : null}
-                    {view.journal[view.step - 1]}
+                    <div>
+                      {view.step <= 4 && (
+                        <button
+                          className={styles.saved}
+                          type="button"
+                          disabled={pending}
+                          aria-controls="tide-journal"
+                          onClick={() => {
+                            setJournal(true)
+                            requestAnimationFrame(() => {
+                              journalTitle.current?.focus({ preventScroll: true })
+                              window.scrollTo(0, 0)
+                            })
+                          }}
+                        >
+                          <BookOpen aria-hidden size={17} /> Read saved scenes
+                        </button>
+                      )}
+                      {view.journal[view.step - 1]}
+                      {view.step === 1 && folded && <p>{view.item?.name} · {view.itemNote}</p>}
+                    </div>
                   </div>
                 )}
                 <p>{view.scene}</p>
                 <p>{view.dialogue}</p>
+                {view.step === 3 && <QuayInterlude save={save} />}
                 {view.step === 3 && !view.canRestore && (
                   <p className={styles.result}>
                     {view.proof
@@ -520,6 +565,9 @@ export function Tideglass({
                     />
                   ) : (
                     <div className={styles.actions} aria-label="Choose your next move" role="group">
+                      {view.step === 0 && (
+                        <h2 className={styles.dilemma}>Who gets the register?</h2>
+                      )}
                       {view.choices.map((option) => (
                         <button
                           key={option.id}

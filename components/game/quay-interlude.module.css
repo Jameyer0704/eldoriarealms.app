@@ -1,0 +1,129 @@
+.encounter {
+  overflow: hidden;
+  margin-block: 1.25rem;
+  border: 1px solid rgb(215 185 135 / 35%);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgb(30 38 46 / 88%), rgb(19 27 34 / 96%));
+  color: #f6ecd9;
+  box-shadow: 0 12px 35px rgb(0 0 0 / 18%);
+}
+
+.illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 8rem;
+}
+
+.sky {
+  fill: #243443;
+}
+.water {
+  fill: #345761;
+}
+.pier {
+  fill: #725943;
+}
+.rope {
+  stroke: #cab891;
+  stroke-width: 2;
+}
+.bell {
+  fill: #d7ae68;
+  stroke: #f4d898;
+  stroke-width: 1.5;
+}
+.light {
+  fill: #fff0bd;
+}
+.glow {
+  fill: #f1c86d;
+  opacity: 0.22;
+}
+
+.details > summary {
+  min-height: 2.75rem;
+  padding: 0.8rem 1rem;
+  color: #ffe2a4;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.details > summary:focus-visible,
+.actions button:focus-visible,
+.replay:focus-visible {
+  outline: 3px solid #ffdb84;
+  outline-offset: 3px;
+}
+
+.body {
+  padding: 0 1rem 1rem;
+  max-width: 48rem;
+}
+
+.body h2 {
+  margin: 0.1rem 0 0.45rem;
+  font-size: 1rem;
+}
+
+.body p {
+  margin: 0.45rem 0 0.8rem;
+  color: #e3dac8;
+  line-height: 1.65;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.actions button,
+.replay {
+  min-height: 2.75rem;
+  border: 1px solid rgb(237 203 143 / 50%);
+  border-radius: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  background: rgb(255 255 255 / 4%);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.actions button:hover,
+.actions button[aria-pressed="true"],
+.replay:hover {
+  border-color: #f1ca79;
+  background: rgb(241 202 121 / 12%);
+}
+
+.answer {
+  margin-top: 0.8rem;
+  border-left: 2px solid #e3bd72;
+  padding: 0.15rem 0.8rem;
+}
+
+.replay {
+  width: auto;
+  color: #ffe2a4;
+  text-decoration: underline;
+}
+
+@media (max-width: 38rem) {
+  .actions {
+    grid-template-columns: 1fr;
+  }
+  .body {
+    padding-inline: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions button,
+  .replay {
+    transition: none;
+  }
+}
