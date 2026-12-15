@@ -67,3 +67,22 @@ test("fixture board shows a playable narration and keyboard save exit", async ({
   await page.getByRole("button", { name: "Save and exit to lobby" }).press("Enter")
   await expect(page.getByRole("heading", { name: "Eldoria", exact: true })).toBeVisible()
 })
+
+test("reading controls move focus without spending a choice or losing the map", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 580 })
+  await page.goto("/dev/tideglass-preview")
+  const button = (name: RegExp) => page.getByRole("button", { name })
+  await button(/^Fold map$/).press("Enter")
+  await expect(button(/Moon Garden/)).toHaveCount(0)
+  await button(/^Choices$/).press("Enter")
+  await expect(button(/Cast off/)).toBeFocused()
+  await expect(button(/Cast off/)).toBeInViewport()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
+  await expect(button(/^Show map$/)).toBeVisible()
+  await button(/^Show map$/).press("Enter")
+  await expect(button(/Moon Garden/)).toBeVisible()
+  await expect(page.getByText("Wakeglass", { exact: true })).toBeVisible()
+})

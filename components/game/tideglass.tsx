@@ -1,7 +1,17 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Bell, HeartHandshake, ArrowRight, BookOpen, Dices, Gem, ScrollText } from "lucide-react"
+import {
+  ArrowDown,
+  Bell,
+  HeartHandshake,
+  ArrowRight,
+  BookOpen,
+  Dices,
+  Gem,
+  Map as MapIcon,
+  ScrollText,
+} from "lucide-react"
 import { keeper } from "@/lib/game/bell-below"
 import {
   isTideComplete,
@@ -145,6 +155,8 @@ export function Tideglass({
   const warning = useRef<HTMLDivElement>(null)
   const [stale, setStale] = useState(false)
   const [journal, setJournal] = useState(false)
+  const [folded, setFolded] = useState(false)
+  const decisions = useRef<HTMLDivElement>(null)
   const [order, setOrder] = useState("")
   const lock = useRef(false)
   const title = useRef<HTMLHeadingElement>(null)
@@ -223,144 +235,175 @@ export function Tideglass({
           )}
         </div>
         {!journal && (
-          <div className={styles.spread}>
-            <aside className="min-w-0">
-              {view.step === 9 || view.step === 10 ? (
-                <ArchiveMap hall={view.step === 10} />
-              ) : (
-                <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
-              )}
-              <div className={styles.caption}>
-                <span className="truncate">
-                  {hero} · {view.watch}
-                </span>
-                <span role="status">
-                  {unconfirmed
-                    ? "Check save"
-                    : pending
-                      ? "Pending"
-                      : view.step
-                        ? "Saved"
-                        : "Autosave on"}
-                </span>
-              </div>
-              {view.archive?.correct ? (
-                <div className={styles.relic} key="writ">
-                  <ScrollText aria-hidden size={24} />
-                  <div>
-                    <strong>Mirror writ</strong>
-                    <p>
-                      {view.archive.decision === "mirror"
-                        ? "Filed · Ferry routes redacted"
-                        : view.archive.decision
-                          ? "Kept in your satchel"
-                          : "File at the hearing to protect the routes."}
-                    </p>
-                  </div>
+          <>
+            <nav aria-label="Reading controls" className={styles.reading}>
+              <button
+                type="button"
+                aria-expanded={!folded}
+                aria-controls="tide-atlas"
+                onClick={() => setFolded(!folded)}
+              >
+                <MapIcon size={17} aria-hidden />
+                {folded ? "Show map" : "Fold map"}
+              </button>
+              <span role="status">
+                {unconfirmed
+                  ? "Check save"
+                  : pending
+                    ? "Pending"
+                    : view.step
+                      ? "Saved"
+                      : "Autosave on"}
+              </span>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  const panel = decisions.current
+                  panel
+                    ?.querySelector<HTMLButtonElement>("button:enabled")
+                    ?.focus({ preventScroll: true })
+                  panel?.scrollIntoView({ block: "center" })
+                }}
+              >
+                {view.step === 9 ? "Seals" : "Choices"} <ArrowDown size={16} aria-hidden />
+              </button>
+            </nav>
+            <div className={folded ? styles.readingPage : styles.spread}>
+              <aside className="min-w-0" id="tide-atlas" hidden={folded}>
+                {view.step === 9 || view.step === 10 ? (
+                  <ArchiveMap hall={view.step === 10} />
+                ) : (
+                  <TideMap key={view.step} step={view.step} outcome={save.moves[7]} />
+                )}
+                <div className={styles.caption}>
+                  <span className="truncate">
+                    {hero} · {view.watch}
+                  </span>
                 </div>
-              ) : (
-                view.item && (
-                  <div className={styles.relic} key={view.silver ? "silver" : view.item.name}>
-                    {view.silver ? <Bell aria-hidden size={24} /> : <Gem aria-hidden size={24} />}
+                {view.archive?.correct ? (
+                  <div className={styles.relic} key="writ">
+                    <ScrollText aria-hidden size={24} />
                     <div>
-                      <strong>{view.silver ? "Silver clapper" : view.item.name}</strong>
+                      <strong>Mirror writ</strong>
                       <p>
-                        {view.silverPledged
-                          ? "Deposited at the hearing"
-                          : view.broken
-                            ? "Broken · The toll has ended"
-                            : view.silver
-                              ? view.step < 8
-                                ? "Break at the quay to end the toll."
-                                : view.step <= 10
-                                  ? "Can secure a hearing in the archive."
-                                  : "Kept as a memento."
-                              : view.itemNote}
+                        {view.archive.decision === "mirror"
+                          ? "Filed · Ferry routes redacted"
+                          : view.archive.decision
+                            ? "Kept in your satchel"
+                            : "File at the hearing to protect the routes."}
                       </p>
                     </div>
                   </div>
-                )
-              )}
-              {view.step >= 3 && (
-                <div className={styles.bond}>
-                  <HeartHandshake aria-hidden size={20} />
-                  {view.ally.name} · {view.tie}
-                </div>
-              )}
-            </aside>
-            <article className={styles.story} key={view.step}>
-              <p className={styles.kicker}>Llerivalen · {view.progress}</p>
-              <h1 ref={title} tabIndex={-1}>
-                {view.place}
-              </h1>
-              {stale && (
-                <p role="status">This tale already moved on. Showing the latest saved choice.</p>
-              )}
-              {view.step > 0 && (
-                <div className={styles.result}>
-                  {(view.step === 2 && save.die) || (view.step === 6 && save.diveDie) ? (
-                    <Dices aria-hidden />
-                  ) : null}
-                  {view.journal[view.step - 1]}
-                </div>
-              )}
-              <p>{view.scene}</p>
-              <p>{view.dialogue}</p>
-              {view.step === 3 && !view.canRestore && (
-                <p className={styles.result}>
-                  {view.proof
-                    ? "A rival won’t sign a joint petition."
-                    : "The petition needs all twelve names."}
+                ) : (
+                  view.item && (
+                    <div className={styles.relic} key={view.silver ? "silver" : view.item.name}>
+                      {view.silver ? <Bell aria-hidden size={24} /> : <Gem aria-hidden size={24} />}
+                      <div>
+                        <strong>{view.silver ? "Silver clapper" : view.item.name}</strong>
+                        <p>
+                          {view.silverPledged
+                            ? "Deposited at the hearing"
+                            : view.broken
+                              ? "Broken · The toll has ended"
+                              : view.silver
+                                ? view.step < 8
+                                  ? "Break at the quay to end the toll."
+                                  : view.step <= 10
+                                    ? "Can secure a hearing in the archive."
+                                    : "Kept as a memento."
+                                : view.itemNote}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                )}
+                {view.step >= 3 && (
+                  <div className={styles.bond}>
+                    <HeartHandshake aria-hidden size={20} />
+                    {view.ally.name} · {view.tie}
+                  </div>
+                )}
+              </aside>
+              <article className={styles.story} key={view.step}>
+                <p className={styles.kicker}>
+                  {folded ? view.watch : "Llerivalen"} · {view.progress}
                 </p>
-              )}
-              {unconfirmed && (
-                <div role="alert" ref={warning} tabIndex={-1} className={styles.result}>
-                  Couldn’t confirm that choice. Reopen to check your save or retry the same choice.
-                  <button
-                    type="button"
-                    className="min-h-11 underline"
-                    onClick={() => window.location.reload()}
-                  >
-                    Reopen
-                  </button>
-                </div>
-              )}
-              {view.step === 9 ? (
-                <ArchivePress
-                  order={order}
-                  setOrder={setOrder}
-                  options={view.choices}
-                  pending={pending}
-                  retry={!!unconfirmed}
-                  choose={(choice) => void choose(choice)}
-                />
-              ) : (
-                <div className={styles.actions} aria-label="Choose your next move" role="group">
-                  {view.choices.map((option) => (
+                <h1 ref={title} tabIndex={-1}>
+                  {view.place}
+                </h1>
+                {stale && (
+                  <p role="status">This tale already moved on. Showing the latest saved choice.</p>
+                )}
+                {view.step > 0 && (
+                  <div className={styles.result}>
+                    {(view.step === 2 && save.die) || (view.step === 6 && save.diveDie) ? (
+                      <Dices aria-hidden />
+                    ) : null}
+                    {view.journal[view.step - 1]}
+                  </div>
+                )}
+                <p>{view.scene}</p>
+                <p>{view.dialogue}</p>
+                {view.step === 3 && !view.canRestore && (
+                  <p className={styles.result}>
+                    {view.proof
+                      ? "A rival won’t sign a joint petition."
+                      : "The petition needs all twelve names."}
+                  </p>
+                )}
+                {unconfirmed && (
+                  <div role="alert" ref={warning} tabIndex={-1} className={styles.result}>
+                    Couldn’t confirm that choice. Reopen to check your save or retry the same
+                    choice.
                     <button
-                      key={option.id}
                       type="button"
-                      disabled={pending || (!!unconfirmed && unconfirmed !== option.id)}
-                      onClick={() => void choose(option.id)}
+                      className="min-h-11 underline"
+                      onClick={() => window.location.reload()}
                     >
-                      <span>
-                        <strong>
-                          {unconfirmed === option.id ? "Retry · " : ""}
-                          {option.label}
-                        </strong>
-                        <small>{option.stake}</small>
-                      </span>
-                      {option.id === "align" || option.id === "dive" ? (
-                        <Dices aria-hidden />
-                      ) : (
-                        <ArrowRight aria-hidden />
-                      )}
+                      Reopen
                     </button>
-                  ))}
+                  </div>
+                )}
+                <div ref={decisions}>
+                  {view.step === 9 ? (
+                    <ArchivePress
+                      order={order}
+                      setOrder={setOrder}
+                      options={view.choices}
+                      pending={pending}
+                      retry={!!unconfirmed}
+                      choose={(choice) => void choose(choice)}
+                    />
+                  ) : (
+                    <div className={styles.actions} aria-label="Choose your next move" role="group">
+                      {view.choices.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          disabled={pending || (!!unconfirmed && unconfirmed !== option.id)}
+                          onClick={() => void choose(option.id)}
+                        >
+                          <span>
+                            <strong>
+                              {unconfirmed === option.id ? "Retry · " : ""}
+                              {option.label}
+                            </strong>
+                            <small>{option.stake}</small>
+                          </span>
+                          {option.id === "align" || option.id === "dive" ? (
+                            <Dices aria-hidden />
+                          ) : (
+                            <ArrowRight aria-hidden />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </article>
-          </div>
+              </article>
+            </div>
+          </>
         )}
       </div>
     </main>
