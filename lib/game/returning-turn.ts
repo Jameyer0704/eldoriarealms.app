@@ -2,6 +2,20 @@ import type { GameEvent } from "@/lib/types"
 import { parseStakedChoice } from "./dm-choices"
 import { formatPlayerActionMessage } from "./events"
 
+// A player action may be the only retained conversation while the narrator
+// finishes. Derive the panel anew from the current rows on every render.
+export function storyPanel(state: {
+  initializing: boolean
+  hasNarration: boolean
+  stream: string | null
+  courtStage?: string
+}) {
+  if (state.stream || state.hasNarration) return "story"
+  if (state.initializing) return "loading"
+  if (state.courtStage && state.courtStage !== "invited") return "return"
+  return "retry"
+}
+
 type Anchor = { after: string; started: number }
 
 // Scope to this tab. The existing draft is the only copy of the player's words.

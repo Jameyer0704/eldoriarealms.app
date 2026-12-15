@@ -1,8 +1,23 @@
 import { afterEach, expect, it, vi } from "vitest"
 import type { GameEvent } from "@/lib/types"
-import { markTurn, readTurn, returningTurn } from "@/lib/game/returning-turn"
+import { markTurn, readTurn, returningTurn, storyPanel } from "@/lib/game/returning-turn"
 import { checkChoice, rememberChoice, pendingChoice } from "@/lib/game/tide-recovery"
 import { readTide, tideStart } from "@/lib/game/tideglass"
+
+it("switches from the saved court to a late reply without offering a new opening", () => {
+  const waiting = { initializing: false, hasNarration: false, stream: null, courtStage: "answered" }
+  expect(storyPanel(waiting)).toBe("return")
+  expect(storyPanel({ ...waiting, stream: "The pilots" })).toBe("story")
+  expect(storyPanel({ ...waiting, hasNarration: true })).toBe("story")
+})
+
+it("offers retry for an empty opening only after loading ends", () => {
+  const empty = { initializing: false, hasNarration: false, stream: null }
+  expect(storyPanel({ ...empty, initializing: true })).toBe("loading")
+  expect(storyPanel({ ...empty, courtStage: "invited" })).toBe("retry")
+  expect(storyPanel(empty)).toBe("retry")
+  expect(storyPanel({ ...empty, hasNarration: true })).toBe("story")
+})
 
 const draft = "I read the ledger."
 const anchor = { after: "opening", started: 500 }

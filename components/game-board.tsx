@@ -70,7 +70,7 @@ import {
   STORY_INIT_FAILED,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { markTurn, readTurn, returningTurn } from "@/lib/game/returning-turn"
+import { markTurn, readTurn, returningTurn, storyPanel } from "@/lib/game/returning-turn"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -240,7 +240,6 @@ export function GameBoard({
   const devThreadFixture =
     process.env.NODE_ENV !== "production" && initialSession.id === DEV_THREAD_FIXTURE_ID
   const [isInitializing, setIsInitializing] = useState(!devThreadFixture)
-  const [storyStartFailed, setStoryStartFailed] = useState(false)
   // Multiplayer turn (from SSE sync); null = unclaimed / solo.
   const [currentTurnPlayerId, setCurrentTurnPlayerId] = useState<string | null>(
     initialSession.current_turn_player_id ?? null,
@@ -508,14 +507,12 @@ export function GameBoard({
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       setStreamingNarration(null)
       const message = err instanceof Error ? err.message : ""
-      if (message === STORY_INIT_FAILED) setStoryStartFailed(true)
-      else setError("The Dungeon Master is catching their breath — tap Start to try again.")
+      if (message !== STORY_INIT_FAILED) setError("The Dungeon Master is catching their breath — tap Start to try again.")
     }
   }, [events, initialSession.id, loadGameData])
 
   const startOrRetryStory = useCallback(async () => {
     setIsInitializing(true)
-    setStoryStartFailed(false)
     setError(null)
     initAttempted.current = true
     try {
@@ -528,9 +525,7 @@ export function GameBoard({
     } catch (err) {
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       const message = err instanceof Error ? err.message : ""
-      if (message === STORY_INIT_FAILED) {
-        setStoryStartFailed(true)
-      } else {
+      if (message !== STORY_INIT_FAILED) {
         setError("Couldn't start the story right now — tap Start to try again.")
       }
     } finally {
@@ -581,9 +576,7 @@ export function GameBoard({
       } catch (err) {
         if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
         const message = err instanceof Error ? err.message : ""
-        if (message === STORY_INIT_FAILED) {
-          setStoryStartFailed(true)
-        } else {
+        if (message !== STORY_INIT_FAILED) {
           setError("Couldn't start the adventure — tap Start to try again.")
         }
       } finally {
@@ -593,20 +586,12 @@ export function GameBoard({
     initGame()
   }, [devThreadFixture, initialSession.id, initialSession.status, initialSession.story_memory, soloCourt, loadGameData, streamOpening])
 
-  useEffect(() => {
-    if (isInitializing || hasOpeningNarration) return
-    const hasStoryBlockingSystem = events.some(
-      (e) =>
-        e.event_type === "system" &&
-        /story|opening|dungeon master prepares|STORY_INIT/i.test(e.message),
-    )
-    if (events.length > 0 && !hasStoryBlockingSystem) {
-      const onlyBenignSystem = events.every(
-        (e) => e.event_type === "system" || e.event_type === "dice_roll",
-      )
-      if (!onlyBenignSystem) setStoryStartFailed(true)
-    }
-  }, [isInitializing, hasOpeningNarration, events])
+  const panel = storyPanel({
+    initializing: isInitializing,
+    hasNarration: hasOpeningNarration,
+    stream: streamingNarration,
+    courtStage: storyMemory?.courtRecord?.stage,
+  })
 
   // Real-time updates via SSE (replaces the old 5s poll). The stream pushes
   // new game events and change-only sync frames; each triggers a data refresh
@@ -1726,7 +1711,7 @@ export function GameBoard({
               </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 min-h-0 p-0 relative">
-              {isInitializing && !streamingNarration ? (
+              {panel === "loading" ? (
                 <div className="p-2 space-y-3 overflow-y-auto max-h-full">
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-full" />
@@ -1736,13 +1721,13 @@ export function GameBoard({
                     Summoning your first scene…
                   </div>
                 </div>
-              ) : !hasOpeningNarration && !streamingNarration && storyMemory?.courtRecord && storyMemory.courtRecord.stage !== "invited" ? (
+              ) : panel === "return" ? (
                 <CourtReturn
                   blocked={courtBlocked || !!playerAction}
                   draft={draftCourt}
                   onReturn={returnToStory}
                 />
-              ) : storyStartFailed || (!hasOpeningNarration && !streamingNarration && !isInitializing) ? (
+              ) : panel === "retry" ? (
                 <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
                   <p className="text-sm text-muted-foreground max-w-xs">
                     The opening scene didn&apos;t load. Your campaign is ready — tap below to summon the Dungeon Master again.
