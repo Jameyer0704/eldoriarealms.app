@@ -197,19 +197,19 @@ export function tideView(save: TideSave) {
   switch (step) {
     case 0:
       scene =
-        "Twelve names fade from the register in your hands. Yours is next."
+        "At Lantern Quay, the city docks, Captain Ysra Venn hands you the ferry’s passenger list. You need your name on it to cross the river. As you sign, twelve other names fade from the page."
       dialogue =
-        "“Throw it here!” Ysra calls from the ferry. “Wait,” says Orren. “That book proves the forgery.”"
+        "“Give me the book and I’ll take everyone across,” Ysra says. Orren, the royal astronomer, points to a false seal. “Hold the ferry. I can prove who changed the list.”"
       choices = [
         {
           id: "ferry",
           label: "Cast off with Ysra",
-          stake: "Free the twelve now. Wakeglass adds 4 to the lens roll.",
+          stake: "Get all twelve passengers across now. Ysra gives you a charm for the next check (+4).",
         },
         {
           id: "writ",
           label: "Trust Orren with the book",
-          stake: "Hold the ferry for evidence. His seal adds 6 to the lens roll.",
+          stake: "Keep the passengers ashore while he copies the evidence. His seal helps with the next check (+6).",
         },
       ]
       break

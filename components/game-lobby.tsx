@@ -357,10 +357,10 @@ export function GameLobby({
                       Tideglass · Solo adventure
                     </p>
                     <h3 className="font-display text-3xl">The Sunken Court</h3>
-                    <p>Twelve names are vanishing from the ferry register. Yours is next.</p>
+                    <p>The last ferry leaves the city docks at dusk. The next crossing is at dawn.</p>
                     <p className="text-stone-200">
-                      Type any action from the first turn. Help Ysra sail, investigate a forgery with Orren,
-                      or head straight to the tavern. Quest &amp; map offers a guided route that uses no AI turns.
+                      Type anything you want to say or do. For a guided story that uses no AI turns,
+                      open Options and choose Quest.
                     </p>
                     <p className="text-sm text-teal-100">
                       The AI narrator starts at PG-13. Eligible players can opt into a different mode

@@ -629,23 +629,40 @@ async function callDungeonMasterAI(
   const harbor = checked && !isTideComplete(checked) ? tideView(checked) : undefined
   const firstPage = harbor?.step === 0 ? arrivalAt(player.location) : undefined
   const page = firstPage ?? (harbor && player.location === harbor.place ? harbor : undefined)
-  const stage = page && !recentEvents.some(event => event.event_type === "narration")
-    ? `\nCurrent scene already shown to the player: ${firstPage?.companion ?? ""} ${page.scene} ${page.dialogue} Continue from here.`
+  const starting = !recentEvents.some(event => event.event_type === "narration")
+  const arrival = starting && firstPage
+  const stage = page && starting
+    ? `\nThe player has already read this scene: ${page.scene} ${page.dialogue}
+Continue with the direct consequence of the player's words or action. Use only the people and objects here unless the player seeks someone or travels. Answer simple questions plainly. No new named characters, unrelated mysteries or quest introductions. Keep the three suggestions specific to what just happened.`
     : ""
+  // The solo template also seeds a future court scene. It must not
+  // introduce its cast, quest or location as facts about the first page.
+  // Project only for this model call. The campaign itself stays intact.
+  const promptMemory: StoryMemory = arrival ? {
+    ...storyMemory,
+    scene: { ...storyMemory.scene, where: arrival.location, present: [arrival.companion], timeOfDay: "dusk" },
+    places: [arrival.location],
+    companions: storyMemory.companions.filter(c => c.name === arrival.companion),
+    npcs: storyMemory.npcs.filter(n => n.name === arrival.companion),
+    quests: storyMemory.quests.filter(q => q.id !== "quest_sunken-court"),
+    threads: storyMemory.threads.filter(t => t.id !== "scenario_sunken-court"),
+    hook: undefined,
+    tideglass: undefined,
+  } : storyMemory
   const courtContext = !isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && storyMemory.courtRecord
     ? courtGuidance(savedPostscript(storyMemory.tideglass, storyMemory.courtRecord), action)
     : ""
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
     loveInterest,
-    memory: storyMemory,
+    memory: promptMemory,
     storySummary,
     memoryBudget: storyMemoryChars,
     partyInfo,
     sessionName: sanitizeField(session?.name) || "Adventure",
     location: sanitizeField(player.location) || "Rivervale",
     identityLine: `${identityLine} | HP ${player.hit_points}/${player.max_hit_points} AC ${player.armor_class} | Spell slots: ${spellSlotsStr}`,
-    companionCue: companionCueFromMeta(activeMetaForPrompt),
+    companionCue: arrival ? `${arrival.companion}, the only person speaking to the hero in the opening.` : companionCueFromMeta(activeMetaForPrompt),
     craft: nsfwMode ? (storyMemory.player.craft ?? DEFAULT_MATURE_CRAFT) : undefined,
     mechanics: {
       skillBlock,
