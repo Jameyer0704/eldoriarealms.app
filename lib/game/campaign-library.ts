@@ -120,7 +120,11 @@ export function toCampaignCard(input: {
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
-    ...(tide && !tide.complete ? { prologueLabel: `${tide.chapter} · ${tide.watch} · ${tide.second ? tide.progress : `${tide.step} of 4 decisions`}` } : {}),
+    ...(tide && !tide.complete
+      ? { prologueLabel: `${tide.chapter} · ${tide.watch} · ${tide.second ? tide.progress : `${tide.step} of 4 decisions`}` }
+      : tide && turns === 0
+        ? { prologueLabel: "Tideglass complete · First turn at court" }
+        : {}),
     lastPlayedLabel: formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
     party,
     createdAt,

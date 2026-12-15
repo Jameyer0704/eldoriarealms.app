@@ -14,13 +14,17 @@ const f = vi.hoisted(() => ({
   push: vi.fn(),
   hero: vi.fn(),
   turn: vi.fn(),
+  resume: vi.fn(),
   query: new URLSearchParams(),
 }))
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: f.push }),
   useSearchParams: () => f.query,
 }))
-vi.mock("@/app/actions/game-actions", () => ({ createGameWithEmptyPlayer: f.create }))
+vi.mock("@/app/actions/game-actions", () => ({
+  createGameWithEmptyPlayer: f.create,
+  resumeGameSession: f.resume,
+}))
 vi.mock("@/app/actions/character-actions", () => ({ createCharacter: f.hero }))
 vi.mock("@/app/actions/tideglass-actions", () => ({ chooseTide: f.turn }))
 vi.mock("@/components/game-board", () => ({ GameBoard: () => null }))
@@ -58,6 +62,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount())
   document.body.replaceChildren()
+  vi.useRealTimers()
   vi.clearAllMocks()
   vi.unstubAllGlobals()
 })
@@ -118,7 +123,9 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   })
   await click("Review preset and play")
   await click("Begin")
-  expect(document.querySelector('[role="alert"]')?.textContent).toContain("Your choices are still here")
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+    "Your choices are still here",
+  )
   expect(document.body.textContent).not.toContain("private fixture detail")
   await click("Retry save")
   expect(f.hero).toHaveBeenCalledTimes(2)
@@ -127,6 +134,63 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   )
   expect(document.querySelector("h1")?.textContent).toBe("Lantern Quay")
   expect(button("Cast off with Ysra")).toBeTruthy()
+})
+
+it("recovers a timed out decision using the same revision without presenting an unconfirmed save as current", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+  f.turn
+    .mockImplementationOnce(() => new Promise(() => {}))
+    .mockResolvedValueOnce({ save: { version: 1, moves: ["ferry"] }, stale: true })
+  await act(async () =>
+    root.render(
+      React.createElement(GameRoom, { session, currentPlayer: hero, allPlayers: [hero] }),
+    ),
+  )
+  await click("Cast off")
+  expect(button("Trust Orren").disabled).toBe(true)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(12001)
+  })
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t confirm")
+  expect(document.querySelector("header a")?.textContent).toBe("Exit")
+  expect(button("Trust Orren").disabled).toBe(true)
+  await click("Retry · Cast off")
+  expect(f.turn.mock.calls[0]).toEqual(f.turn.mock.calls[1])
+  expect(document.querySelector("h1")?.textContent).toBe("Tide Observatory")
+  expect(document.body.textContent).toContain("latest saved choice")
+})
+
+it("offers a retry on a paused chapter without advancing it", async () => {
+  f.resume.mockRejectedValueOnce(new Error("fixture"))
+  await act(async () =>
+    root.render(
+      React.createElement(GameRoom, {
+        session: { ...session, status: "paused" },
+        currentPlayer: hero,
+        allPlayers: [hero],
+      }),
+    ),
+  )
+  await click("Resume Tideglass")
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t resume")
+  expect(f.turn).not.toHaveBeenCalled()
+  expect(button("Resume Tideglass").disabled).toBe(false)
+})
+
+it("keeps a malformed chapter away from both the narrator and the hero builder", async () => {
+  const seat = { ...hero, character_name: null }
+  const damaged = {
+    ...session,
+    story_memory: { ...session.story_memory, tideglass: { version: 1, moves: ["dive"] } },
+  }
+  await act(async () =>
+    root.render(
+      React.createElement(GameRoom, { session: damaged, currentPlayer: seat, allPlayers: [seat] }),
+    ),
+  )
+  expect(document.querySelector("h1")?.textContent).toContain("Couldn’t read")
+  expect(document.querySelector("a")?.getAttribute("href")).toBe("/")
+  expect(f.turn).not.toHaveBeenCalled()
 })
 
 it("resumes the active saved hero without depending on a recap", async () => {

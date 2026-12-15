@@ -120,7 +120,8 @@ export function Tideglass({
 }) {
   const [save, setSave] = useState(initial)
   const [pending, setPending] = useState(false)
-  const [failure, setFailure] = useState(false)
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
+  const warning = useRef<HTMLDivElement>(null)
   const [stale, setStale] = useState(false)
   const [journal, setJournal] = useState(false)
   const lock = useRef(false)
@@ -130,9 +131,15 @@ export function Tideglass({
     if (lock.current) return
     lock.current = true
     setPending(true)
-    setFailure(false)
+    setUnconfirmed(null)
+    let timer: number | undefined
     try {
-      const next = await onChoose(view.step, action)
+      const next = await Promise.race([
+        onChoose(view.step, action),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error("Unconfirmed save")), 12_000)
+        }),
+      ])
       if (isTideComplete(next.save)) {
         onCourt()
         return
@@ -144,7 +151,10 @@ export function Tideglass({
         window.scrollTo(0, 0)
       })
     } catch {
-      setFailure(true)
+      setUnconfirmed(action)
+      requestAnimationFrame(() => warning.current?.focus())
+    } finally {
+      window.clearTimeout(timer)
     }
     lock.current = false
     setPending(false)
@@ -156,6 +166,7 @@ export function Tideglass({
           <span className="truncate font-display text-xl">{view.chapter}</span>
           <button
             type="button"
+            disabled={pending}
             aria-expanded={journal}
             aria-controls="tide-journal"
             onClick={() => setJournal(!journal)}
@@ -163,7 +174,11 @@ export function Tideglass({
             <BookOpen aria-hidden size={17} />
             {journal ? "Story" : "Journal"}
           </button>
-          {pending ? <span role="status">Saving…</span> : <a href={exitHref}>Save & exit</a>}
+          {pending ? (
+            <span role="status">Saving…</span>
+          ) : (
+            <a href={exitHref}>{unconfirmed ? "Exit" : "Save & exit"}</a>
+          )}
         </header>
         <div id="tide-journal" hidden={!journal}>
           {journal && (
@@ -193,7 +208,15 @@ export function Tideglass({
                 <span className="truncate">
                   {hero} · {view.watch}
                 </span>
-                <span role="status">{view.step ? "Saved" : "Autosave on"}</span>
+                <span role="status">
+                  {unconfirmed
+                    ? "Check save"
+                    : pending
+                      ? "Pending"
+                      : view.step
+                        ? "Saved"
+                        : "Autosave on"}
+                </span>
               </div>
               {view.item && (
                 <div className={styles.relic} key={view.silver ? "silver" : view.item.name}>
@@ -225,7 +248,7 @@ export function Tideglass({
                 {view.place}
               </h1>
               {stale && (
-                <p role="status">Another tab already saved that choice. Showing the latest page.</p>
+                <p role="status">This tale already moved on. Showing the latest saved choice.</p>
               )}
               {view.step > 0 && (
                 <div className={styles.result}>
@@ -244,10 +267,9 @@ export function Tideglass({
                     : "The petition needs all twelve names."}
                 </p>
               )}
-              {failure && (
-                <div role="alert" className={styles.result}>
-                  Couldn’t confirm that choice. Reopen to check the last save, or retry your choice
-                  below.
+              {unconfirmed && (
+                <div role="alert" ref={warning} tabIndex={-1} className={styles.result}>
+                  Couldn’t confirm that choice. Reopen to check your save or retry the same choice.
                   <button
                     type="button"
                     className="min-h-11 underline"
@@ -262,11 +284,14 @@ export function Tideglass({
                   <button
                     key={option.id}
                     type="button"
-                    disabled={pending}
+                    disabled={pending || (!!unconfirmed && unconfirmed !== option.id)}
                     onClick={() => void choose(option.id)}
                   >
                     <span>
-                      <strong>{option.label}</strong>
+                      <strong>
+                        {unconfirmed === option.id ? "Retry · " : ""}
+                        {option.label}
+                      </strong>
                       <small>{option.stake}</small>
                     </span>
                     {option.id === "align" || option.id === "dive" ? (

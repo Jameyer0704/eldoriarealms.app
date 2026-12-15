@@ -149,7 +149,7 @@ function AdventureCard({
             {card.prologueLabel ?? `${card.turnCount} turns · ${card.lastPlayedLabel}`}
           </p>
         </div>
-        {!card.archivedAt ? (
+        {!card.archivedAt && card.party === "coop" && card.status !== "finished" ? (
           <Button
             type="button"
             variant="ghost"
@@ -174,7 +174,7 @@ function AdventureCard({
         disabled={pendingId === card.sessionId}
         onClick={() => onResume(card)}
       >
-        {primary ? "Continue" : "Resume"}
+        {card.archivedAt ? "Restore and open" : !card.characterName ? "Finish your hero" : card.status === "waiting" ? "Return to party" : primary ? "Continue" : "Resume"}
       </Button>
 
       <div className="flex flex-wrap gap-2 min-w-0">

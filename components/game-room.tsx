@@ -5,6 +5,7 @@ import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
 import { Tideglass } from "./game/tideglass"
 import { isTideComplete, readTide } from "@/lib/game/tideglass"
+import { resumeGameSession } from "@/app/actions/game-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
@@ -31,6 +32,28 @@ export function GameRoom({
   const saved =
     created?.id === currentPlayer.id && created.session_id === session.id ? created : null
   const player = currentPlayer.character_name ? currentPlayer : saved
+  const memory = session.story_memory
+  const tide = readTide(memory?.tideglass)
+  const authored =
+    memory?.starterScenarioId === "sunken-court" &&
+    session.max_players === 1 &&
+    memory.tideglass != null
+  if (authored && (!tide || !isTideComplete(tide))) {
+    if (
+      !tide ||
+      memory.archivedAt ||
+      session.status === "finished" ||
+      session.status === "paused"
+    ) {
+      return (
+        <SavedTaleGate
+          key={session.id}
+          sessionId={session.id}
+          reason={!tide ? "unreadable" : memory.archivedAt ? "archived" : session.status}
+        />
+      )
+    }
+  }
   if (!player) {
     const scenarioId = session.story_memory?.starterScenarioId
     return (
@@ -53,13 +76,7 @@ export function GameRoom({
     return <WaitingRoom session={session} currentPlayer={player} allPlayers={party} />
   }
 
-  const tide = readTide(session.story_memory?.tideglass)
-  if (
-    session.story_memory?.starterScenarioId === "sunken-court" &&
-    session.max_players === 1 &&
-    tide &&
-    !isTideComplete(tide)
-  ) {
+  if (authored && tide && !isTideComplete(tide)) {
     return (
       <Tideglass
         key={session.id}
@@ -81,5 +98,65 @@ export function GameRoom({
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
     />
+  )
+}
+
+function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle")
+  const paused = reason === "paused"
+  async function resume() {
+    if (state === "busy") return
+    setState("busy")
+    try {
+      await resumeGameSession(sessionId)
+      window.location.reload()
+    } catch {
+      setState("failed")
+    }
+  }
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+      <h1 className="font-display text-3xl text-primary">
+        {paused
+          ? "Tideglass is paused"
+          : reason === "archived"
+            ? "This tale is archived"
+            : reason === "finished"
+              ? "This tale has ended"
+              : "Couldn’t read your saved chapter"}
+      </h1>
+      <p>
+        {paused
+          ? "Continue from your last saved choice."
+          : reason === "archived"
+            ? "Restore this tale in My Adventures to continue."
+            : "Your original save has been left in place."}
+      </p>
+      {state === "failed" && (
+        <p role="alert">Couldn’t resume. Check your connection and try again.</p>
+      )}
+      {paused && (
+        <button
+          type="button"
+          className="min-h-12 rounded-xl bg-primary text-primary-foreground"
+          disabled={state === "busy"}
+          onClick={() => void resume()}
+        >
+          {state === "busy" ? "Reopening…" : "Resume Tideglass"}
+        </button>
+      )}
+      {reason === "unreadable" && (
+        <button
+          type="button"
+          className="min-h-11 underline"
+          onClick={() => window.location.reload()}
+        >
+          Check again
+        </button>
+      )}
+      <a href="/" className="min-h-11 text-center underline">
+        Back to My Adventures
+      </a>
+    </main>
   )
 }
