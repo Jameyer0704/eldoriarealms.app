@@ -56,7 +56,7 @@ describe("approach hints", () => {
     expect(route).toMatch(/approach:\s*body\.approach/)
     const rollCall = route.match(/await resolvePendingRoll\([^)]+\)/)?.[0] ?? ""
     expect(rollCall).not.toMatch(/approach/)
-    const actionCall = route.match(/await sendPlayerAction\([\s\S]*?\)\n/)?.[0] ?? ""
+    const actionCall = route.match(/await sendPlayerAction\([\s\S]*?\)\r?\n/)?.[0] ?? ""
     expect(actionCall).toMatch(/approach/)
   })
 })

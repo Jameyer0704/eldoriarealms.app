@@ -1,0 +1,98 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { gameSessions, players } from "@/lib/db/schema"
+import { chooseTide } from "@/app/actions/tideglass-actions"
+import { tideStart, tideView } from "@/lib/game/tideglass"
+
+const fixture = vi.hoisted(() => ({
+  session: {} as Record<string, unknown>,
+  hero: {} as Record<string, unknown>,
+  writes: vi.fn(),
+  lock: vi.fn(),
+}))
+vi.mock("@/lib/auth", () => ({ requireSignedInAccount: async () => ({ id: "fixture" }) }))
+vi.mock("@/lib/security/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }))
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("@/lib/db", () => ({
+  db: {
+    transaction: async (run: (tx: unknown) => Promise<unknown>) =>
+      run({
+        select: () => ({
+          from: (table: unknown) => ({
+            where: () =>
+              table === gameSessions
+                ? {
+                    for: (mode: string) => {
+                      fixture.lock(mode)
+                      return [structuredClone(fixture.session)]
+                    },
+                  }
+                : [structuredClone(fixture.hero)],
+          }),
+        }),
+        update: (table: unknown) => ({
+          set: (data: object) => ({
+            where: () => {
+              fixture.writes()
+              Object.assign(
+                table === players ? fixture.hero : fixture.session,
+                structuredClone(data),
+              )
+            },
+          }),
+        }),
+      }),
+  },
+}))
+
+const sessionId = "56c5f789-a68a-4d33-a76b-b1a89d622fe4"
+const choose = (step: number, action: string) => chooseTide({ sessionId, step, action })
+
+describe("Tideglass action with synthetic session rows", () => {
+  beforeEach(() => {
+    fixture.writes.mockClear()
+    fixture.lock.mockClear()
+    fixture.session = {
+      status: "playing",
+      max_players: 1,
+      story_memory: {
+        starterScenarioId: "sunken-court",
+        tideglass: tideStart(),
+        playerNotes: "owner notes",
+      },
+    }
+    fixture.hero = { id: "hero", character_name: "Mira" }
+  })
+  it("locks, updates the save and seat, and returns a stable roll after a lost response", async () => {
+    await choose(0, "ferry")
+    expect(fixture.hero.location).toBe("Tide Observatory")
+    const rolled = await choose(1, "align")
+    fixture.session = JSON.parse(JSON.stringify(fixture.session))
+    const retry = await choose(1, "align")
+    expect(rolled.save.die).toBeGreaterThanOrEqual(1)
+    expect(retry).toEqual({ ...rolled, stale: true })
+    expect(fixture.lock).toHaveBeenCalledWith("update")
+    expect(fixture.writes).toHaveBeenCalledTimes(4)
+    const back = await choose(2, "defy")
+    expect(fixture.hero.location).toBe("Lantern Quay")
+    expect(tideView(back.save).scene).toContain("empty berths")
+    expect(fixture.session.story_memory).toMatchObject({ playerNotes: "owner notes" })
+    expect(JSON.stringify(back)).not.toContain("owner notes")
+    await choose(3, "publish")
+    await choose(4, "court")
+    expect(fixture.hero.location).toBe("The Sunken Court")
+  })
+  it.each([{ status: "finished" }, { status: "paused" }, { max_players: 4 }, { story_memory: {} }])(
+    "rejects an unavailable table %#",
+    async (change) => {
+      Object.assign(fixture.session, change)
+      await expect(choose(0, "writ")).rejects.toThrow("UNAVAILABLE")
+      expect(fixture.writes).not.toHaveBeenCalled()
+    },
+  )
+  it("requires a completed hero and a choice from the current page", async () => {
+    await expect(choose(0, "restore")).rejects.toThrow("INVALID_CHOICE")
+    fixture.hero.character_name = null
+    await expect(choose(0, "writ")).rejects.toThrow("HERO_REQUIRED")
+    expect(fixture.writes).not.toHaveBeenCalled()
+  })
+})

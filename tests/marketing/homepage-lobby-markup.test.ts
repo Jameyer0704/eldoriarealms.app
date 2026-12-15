@@ -60,7 +60,8 @@ describe("homepage lobby redesign", () => {
     expect(gallerySrc).toMatch(/line-clamp-2/)
 
     const home = read("components/home-page-client.tsx")
-    expect(home).toMatch(/max-w-5xl/)
+    expect(home).toMatch(/<GameLobby/)
+    expect(home).not.toContain("setIsLoading")
     expect(home).not.toMatch(/max-w-lg/)
 
     const warning = read("components/content-warning.tsx")

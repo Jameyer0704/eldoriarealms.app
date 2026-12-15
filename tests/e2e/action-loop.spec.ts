@@ -1,113 +1,52 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "./local"
 
-/**
- * Full solo loop — extends coverage beyond core-loop.spec.ts to verify that
- * after the opening narration loads, the player can submit an action and
- * receive a DM response (either narrative text or a dice-roll request).
- *
- * Selectors use getByRole / getByPlaceholder / getByText so they are
- * resilient to CSS class changes from the parallel UI-polish pass.
- *
- * NOTE: This spec is NOT CI-gating (e2e tests are excluded from CI).
- */
-test("solo loop: submit action → DM responds or requests a roll", async ({ page }) => {
-  // ── 1. Bypass onboarding ────────────────────────────────────────────────────
-  await page.addInitScript(() => localStorage.setItem("eldoria_onboarding_complete", "true"))
+for (const ferry of [true, false]) {
+  test(`Tideglass · ${ferry ? "ferry" : "writ"} → relic → reopen → d20 → return to a changed quay`, async ({
+    page,
+  }) => {
+    const play = async (name: RegExp) => page.getByRole("button", { name }).press("Enter")
+    await page.goto("/dev/tideglass-preview")
+    await play(/Moon Garden/)
+    await expect(page.getByText(/pear trees flower/)).toBeVisible()
+    await play(ferry ? /Cast off/ : /Trust Orren/)
+    await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
+    await expect(
+      page.getByText(ferry ? "Wakeglass" : "Seal of the Ninth Bell", { exact: true }),
+    ).toBeVisible()
+    await page.getByRole("link", { name: "Save & exit" }).click()
+    await expect(page.getByRole("heading", { name: "Eldoria", exact: true })).toBeVisible()
+    await page.goto("/dev/tideglass-preview")
+    await play(/Align the tide lens/)
+    await expect(page.getByText(ferry ? /8 \+ 4 = 12/ : /8 \+ 6 = 14/)).toBeVisible()
+    await play(/Ask for a dance/)
+    await expect(page.getByText(ferry ? /empty berths/ : /twelve are still waiting/)).toBeVisible()
+    await page.reload()
+    await expect(page.getByText(ferry ? /empty berths/ : /twelve are still waiting/)).toBeVisible()
+    await expect(page.getByRole("button", { name: /Sign the joint/ })).toHaveCount(ferry ? 0 : 1)
+    await play(/^Journal$/)
+    await expect(page.getByText(/Courting/)).toBeVisible()
+    await play(/^Story$/)
+    await play(ferry ? /Post the minister/ : /Sign the joint/)
+    await expect(page.getByText(/Seraphine DuMont/)).toBeVisible()
+    await expect(page.getByRole("button", { name: /Enter the Sunken Court/ })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    expect(
+      await page.locator("main").evaluate((node) => node.getAnimations({ subtree: true }).length),
+    ).toBe(0)
+  })
+}
 
-  await page.goto("/")
-
-  // ── 2. Lobby → enter name → Start Adventure ─────────────────────────────────
-  await page.getByPlaceholder(/enter your name/i).fill("E2E Hero")
-  await page.getByRole("button", { name: /start adventure/i }).click()
-
-  // ── 3. Character creator — choose screen ────────────────────────────────────
-  await expect(page.getByText(/your hero awaits/i)).toBeVisible({ timeout: 25_000 })
-  await page.getByRole("button", { name: /quick start/i }).click()
-
-  // ── 4. Quick-start grid — pick Ser Roland ───────────────────────────────────
-  await expect(page.getByText(/choose your hero/i)).toBeVisible({ timeout: 10_000 })
-  await page.getByText("Ser Roland").click()
-
-  // ── 5. Opening narration must appear ────────────────────────────────────────
-  await expect(
-    page.getByText(/Rivervale|Eldoria|tavern|adventure|begins|journey/i).first(),
-  ).toBeVisible({ timeout: 60_000 })
-
-  // ── 6. Find the action input and submit a simple action ─────────────────────
-  // The game board renders a text input for player actions. We target it by
-  // placeholder text which is stable across refactors.
-  const actionInput = page
-    .getByPlaceholder(/what do you do|your action|describe your action/i)
-    .first()
-
-  await actionInput.fill("I look around the room carefully.")
-
-  // Submit using the send button (role=button with "send" label or Enter key).
-  // Try the button first; fall back to pressing Enter.
-  const sendButton = page.getByRole("button", { name: /send/i }).first()
-  const hasSendButton = await sendButton.isVisible().catch(() => false)
-  if (hasSendButton) {
-    await sendButton.click()
-  } else {
-    await actionInput.press("Enter")
-  }
-
-  // ── 7. DM must respond: either narration text or a dice-roll request ─────────
-  // After submission the DM either narrates a continuation or asks for a roll
-  // (🎲 ROLL: …). Both appear in the events feed. We accept any of these signals.
-  await expect(
-    page
-      .getByText(/roll|you look|survey|the room|perception|narrat|adventure|Rivervale|dungeon/i)
-      .first(),
-  ).toBeVisible({ timeout: 60_000 })
-})
-
-test("solo loop: dice-roll request shows roll UI", async ({ page }) => {
-  // A shorter, focused test: if the DM requests a roll (🎲 ROLL: …), the
-  // dice-roller UI must become visible and the player can dismiss/roll it.
-  // This test is best-effort — it only runs to completion when the AI actually
-  // produces a roll request, so we use a generous timeout and soft assertions.
-
-  await page.addInitScript(() => localStorage.setItem("eldoria_onboarding_complete", "true"))
-  await page.goto("/")
-
-  await page.getByPlaceholder(/enter your name/i).fill("Roll Tester")
-  await page.getByRole("button", { name: /start adventure/i }).click()
-
-  await expect(page.getByText(/your hero awaits/i)).toBeVisible({ timeout: 25_000 })
-  await page.getByRole("button", { name: /quick start/i }).click()
-
-  await expect(page.getByText(/choose your hero/i)).toBeVisible({ timeout: 10_000 })
-  await page.getByText("Ser Roland").click()
-
-  // Wait for narration.
-  await expect(
-    page.getByText(/Rivervale|Eldoria|tavern|adventure|begins|journey/i).first(),
-  ).toBeVisible({ timeout: 60_000 })
-
-  // Submit an action likely to trigger a skill check.
-  const actionInput = page
-    .getByPlaceholder(/what do you do|your action|describe your action/i)
-    .first()
-  await actionInput.fill("I try to sneak past the guards unseen.")
-
-  const sendButton = page.getByRole("button", { name: /send/i }).first()
-  const hasSendButton = await sendButton.isVisible().catch(() => false)
-  if (hasSendButton) {
-    await sendButton.click()
-  } else {
-    await actionInput.press("Enter")
-  }
-
-  // If a roll is requested, the "Roll Required!" banner or a roll button should appear.
-  // Use a soft check: if the roll UI doesn't appear within 60 s it just means the AI
-  // narrated without requesting a roll this time — that's acceptable.
-  const rollBanner = page.getByText(/roll required/i).first()
-  const rollAppeared = await rollBanner.isVisible({ timeout: 60_000 }).catch(() => false)
-
-  if (rollAppeared) {
-    // Verify there's a button to perform the roll.
-    await expect(page.getByRole("button", { name: /roll|auto.roll/i }).first()).toBeVisible()
-  }
-  // If no roll was requested, the test still passes (non-deterministic AI).
+test("fixture board shows a playable narration and keyboard save exit", async ({ page }) => {
+  await page.goto("/dev/thread-preview")
+  await expect(page.getByText(/stair lights one lamp/).first()).toBeVisible()
+  await expect(page.getByText(/stair lights one lamp/).first()).toBeInViewport()
+  await expect(page.getByRole("textbox", { name: "Player action" })).toBeInViewport()
+  await page.getByRole("button", { name: "Approach & kit" }).click()
+  await page.getByRole("button", { name: "Tender", exact: true }).click()
+  await expect(page.getByRole("textbox", { name: "Player action" })).toBeFocused()
+  await page.getByRole("button", { name: "Dice", exact: true }).click()
+  await expect(page.getByRole("dialog", { name: "Dice Roller" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Save and exit to lobby" }).press("Enter")
+  await expect(page.getByRole("heading", { name: "Eldoria", exact: true })).toBeVisible()
 })
