@@ -8,7 +8,10 @@ type Anchor = { after: string; started: number }
 export function markTurn(session: string, events?: GameEvent[]) {
   try {
     const key = "eldoria:turn:" + session
-    const after = events?.filter((event) => event.event_type === "narration").at(-1)?.id
+    // After transcript expiry the board may still have system entries. Anchor
+    // after the last visible row so earlier repeated actions cannot count.
+    const after =
+      events?.filter((event) => event.event_type === "narration").at(-1)?.id ?? events?.at(-1)?.id
     if (after) sessionStorage.setItem(key, JSON.stringify({ after, started: Date.now() }))
     else sessionStorage.removeItem(key)
   } catch {

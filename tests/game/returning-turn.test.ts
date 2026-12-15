@@ -104,3 +104,25 @@ it("stops after a bounded set of reads and drops a late result on unmount", asyn
   controller.abort()
   expect(await pending).toBeUndefined()
 })
+
+it("recovers from the last retained event after chat expiry without trusting an empty log", () => {
+  const storage = new Map<string, string>()
+  vi.stubGlobal("sessionStorage", {
+    setItem: (key: string, value: string) => storage.set(key, value),
+    getItem: (key: string) => storage.get(key),
+    removeItem: (key: string) => storage.delete(key),
+  })
+  const system = row("watch", "system", "The watch changes.")
+  markTurn("tale", [system])
+  const anchor = readTurn("tale")!
+  expect(anchor.after).toBe("watch")
+  const check = (rows: GameEvent[], text = draft) =>
+    returningTurn(rows, anchor, "mira", "Mira", text, anchor.started + 2000)
+  expect(check([system, action])).toBe("waiting")
+  expect(check([system, action, reply])).toBe("answered")
+  expect(check([system, action, reply], "My new draft.")).toBe("unknown")
+  expect(check([action, reply, system])).toBe("checking")
+  expect(check([action, reply])).toBe("checking")
+  markTurn("tale", [])
+  expect(readTurn("tale")).toBeNull()
+})
