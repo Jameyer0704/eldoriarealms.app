@@ -1,7 +1,9 @@
 import { test, expect } from "./local"
 
 for (const cutOff of [true, false]) {
-  test(`narrator recovery · ${cutOff ? "missing confirmation" : "explicit interruption"}`, async ({ page }) => {
+  test(`narrator recovery · ${cutOff ? "missing confirmation" : "explicit interruption"}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 320, height: 720 })
     const sent: string[] = []
     await page.route("**/api/dm/stream", (route) => {
@@ -9,7 +11,8 @@ for (const cutOff of [true, false]) {
       return route.fulfill({
         status: 200,
         contentType: "text/event-stream",
-        body: 'data: {"type":"delta","text":"An unfinished reply"}\n\n' +
+        body:
+          'data: {"type":"delta","text":"An unfinished reply"}\n\n' +
           (cutOff ? "" : 'data: {"type":"error","code":"DM_UNAVAILABLE"}\n\n'),
       })
     })

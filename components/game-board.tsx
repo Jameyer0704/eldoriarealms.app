@@ -1208,8 +1208,9 @@ export function GameBoard({
   const handleUseItem = useCallback(
     async (itemId: string) => {
       try {
-        const { message } = await consumeInventoryItem(initialSession.id, itemId)
-        toast.success(message)
+        const { message, used } = await consumeInventoryItem(initialSession.id, itemId)
+        if (used) toast.success(message)
+        else toast.info(message)
         await loadGameData()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Could not use item")

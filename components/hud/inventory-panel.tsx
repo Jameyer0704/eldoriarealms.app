@@ -1,5 +1,6 @@
 "use client"
 
+import { bagEffect } from "@/lib/game/bag-effect"
 import { DropItemButton } from "./drop-item-button"
 import { useState } from "react"
 import type { InventoryItem } from "@/lib/types"
@@ -145,6 +146,8 @@ function InventoryItemRow({
   onDropItem?: (itemId: string) => void
 }) {
   const [expanded, setExpanded] = useState(false)
+  const [using, setUsing] = useState(false)
+  const effect = bagEffect(item)
   const Icon = ITEM_TYPE_ICONS[item.item_type.toLowerCase()] || Package
   const iconColor = ITEM_TYPE_COLORS[item.item_type.toLowerCase()] || "text-muted-foreground"
   const rarityClass = item.rarity ? (RARITY_COLORS[item.rarity] ?? RARITY_COLORS.common) : null
@@ -225,13 +228,35 @@ function InventoryItemRow({
               {item.is_equipped ? "Unequip" : "Equip"}
             </Button>
           )}
-          {onUseItem && (item.item_type === "potion" || item.item_type === "consumable") && (
-            <Button variant="secondary" size="sm" className="min-h-11 px-2 text-xs" onClick={() => onUseItem(item.id)}>
-              Use
+          {onUseItem && effect?.formula && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={using}
+              className="min-h-11 px-2 text-sm"
+              onClick={async () => {
+                setUsing(true)
+                try {
+                  await onUseItem(item.id)
+                } finally {
+                  setUsing(false)
+                }
+              }}
+            >
+              {using ? "Using…" : "Use"}
             </Button>
           )}
-          {onDropItem && <DropItemButton item={item} onDrop={onDropItem} />}
+          {onDropItem && !using && <DropItemButton item={item} onDrop={onDropItem} />}
         </div>
+        {effect && (
+          <p className="text-sm leading-relaxed text-foreground">
+            {effect.detail}{" "}
+            <span className="text-muted-foreground">
+              {effect.formula ? "Kept at full health." : "Describe its use in your next action."}
+            </span>
+          </p>
+        )}
       </div>
 
       {/* Expandable detail section */}

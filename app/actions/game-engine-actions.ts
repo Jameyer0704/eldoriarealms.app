@@ -1824,7 +1824,7 @@ async function persistStoryMemoryAfterTurn(
       )
       const before = new Set([...heldBefore, ...(freshMemory.heldItemIds ?? [])])
       const additions = (updated.heldItemIds ?? []).filter((id) => !before.has(id))
-      if (freshMemory.heldItemIds || additions.length) {
+      if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {
         updated.heldItemIds = [...(freshMemory.heldItemIds ?? []), ...additions].slice(-24)
       }
       await tx.update(gameSessions)

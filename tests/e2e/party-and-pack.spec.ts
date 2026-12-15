@@ -52,3 +52,18 @@ test("a party member can recover from clipboard denial without sharing anything"
   await page.getByRole("button", { name: "Refresh party" }).press("Enter")
   await expect(page.getByRole("button", { name: "Refresh party" })).toBeEnabled()
 })
+
+test("the bag distinguishes a healing dose from a climbing aid on a narrow phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto("/dev/thread-preview?panel=potions")
+  await expect(page.getByText(/climbing speed/)).toBeVisible()
+  await expect(page.getByText(/4d4\+4/)).toBeVisible()
+  const use = page.getByRole("button", { name: "Use", exact: true })
+  await expect(use).toHaveCount(1)
+  await use.press("Enter")
+  await expect(use).toHaveCount(0)
+  await expect(page.getByText("Potion of Climbing", { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})

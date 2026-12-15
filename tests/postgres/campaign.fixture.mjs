@@ -6,8 +6,13 @@ import { createGameWithEmptyPlayer } from "@/app/actions/game-actions"
 import { createCharacter } from "@/app/actions/character-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
+import { useInventoryItem, dropInventoryItem } from "@/app/actions/inventory-actions"
 import { rewindLastTurn } from "@/app/actions/rewind-actions"
-import { sendPlayerAction, prepareGameStoryOpening, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
+import {
+  sendPlayerAction,
+  prepareGameStoryOpening,
+  streamGameStoryOpening,
+} from "@/app/actions/game-engine-actions"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { tideView } from "@/lib/game/tideglass"
 
@@ -330,7 +335,13 @@ it("commits one impression, resumes the hearing, and sends its verdict to the sa
 
 const memoryUpdate = {
   text: JSON.stringify({
-    scene: { where: "Salt Gallery", present: ["Seraphine"], timeOfDay: "night", tension: 2, beat: "quiet" },
+    scene: {
+      where: "Salt Gallery",
+      present: ["Seraphine"],
+      timeOfDay: "night",
+      tension: 2,
+      beat: "quiet",
+    },
     facts: ["Winter fares are waived."],
     npcs: [],
     threads: [],
@@ -340,42 +351,55 @@ const memoryUpdate = {
 
 function streamFare(withGift) {
   const gift = withGift ? " [ITEM_GAINED: Potion of Climbing, type:potion, value:5]" : ""
-  const text = "Seraphine returns your winter fare. [GOLD_GAINED: 3]" + gift + "\n[CHOICES]\n" + options.join("\n")
+  const text =
+    "Seraphine returns your winter fare. [GOLD_GAINED: 3]" +
+    gift +
+    "\n[CHOICES]\n" +
+    options.join("\n")
   narrator.stream.mockImplementationOnce(() => ({
-    textStream: (async function* () { yield text })(),
+    textStream: (async function* () {
+      yield text
+    })(),
     text: Promise.resolve(text),
     usage: Promise.resolve({ inputTokens: 0, outputTokens: 0 }),
   }))
 }
 
-it.each([false, true])("rewinds a staked court action exactly once with a tagged gift = %s", async (withGift) => {
-  const chapter = await reachCourt()
-  streamFixture()
-  await streamGameStoryOpening(sessionId)
-  const before = await seat()
-  const gear = await kit()
-  streamFare(withGift)
-  narrator.memory.mockResolvedValueOnce(memoryUpdate)
-  await sendPlayerAction(sessionId, "wit: Ask about the winter fare.")
-  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
-  const memory = await saved()
-  expect(narrator.memory.mock.calls[0][0].prompt).not.toContain("PRIVATE_MARGIN")
-  expect(memory.lastTurn?.player.gold).toBe(before.gold)
-  expect(memory.lastChoice?.stake).toBe("wit")
-  expect((await seat()).gold).toBe(before.gold + 3)
-  expect(await kit()).toHaveLength(gear.length + Number(withGift))
-  if (withGift) expect(memory.heldItemIds).toContain("potion_of_climbing")
-  await db.update(gameSessions)
-    .set({ story_memory: { ...memory, playerNotes: "New margin" } }).where(eq(gameSessions.id, sessionId))
-  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
-  expect((await saved()).playerNotes).toBe("New margin")
-  expect((await seat()).gold).toBe(before.gold)
-  expect(await kit()).toHaveLength(gear.length)
-  expect(await eventsForSeat()).toHaveLength(1)
-  expect((await saved()).tideglass).toEqual(chapter)
-  expect((await saved()).lastChoice).toBeUndefined()
-  expect(await rewindLastTurn(sessionId)).toEqual({ ok: false, code: "NO_TURN" })
-})
+it.each([false, true])(
+  "rewinds a staked court action exactly once with a tagged gift = %s",
+  async (withGift) => {
+    const chapter = await reachCourt()
+    streamFixture()
+    await streamGameStoryOpening(sessionId)
+    const before = await seat()
+    const gear = await kit()
+    streamFare(withGift)
+    narrator.memory.mockResolvedValueOnce(memoryUpdate)
+    await sendPlayerAction(sessionId, "wit: Ask about the winter fare.")
+    await vi.waitFor(async () =>
+      expect((await saved()).facts).toContain("Winter fares are waived."),
+    )
+    const memory = await saved()
+    expect(narrator.memory.mock.calls[0][0].prompt).not.toContain("PRIVATE_MARGIN")
+    expect(memory.lastTurn?.player.gold).toBe(before.gold)
+    expect(memory.lastChoice?.stake).toBe("wit")
+    expect((await seat()).gold).toBe(before.gold + 3)
+    expect(await kit()).toHaveLength(gear.length + Number(withGift))
+    if (withGift) expect(memory.heldItemIds).toContain("potion_of_climbing")
+    await db
+      .update(gameSessions)
+      .set({ story_memory: { ...memory, playerNotes: "New margin" } })
+      .where(eq(gameSessions.id, sessionId))
+    expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+    expect((await saved()).playerNotes).toBe("New margin")
+    expect((await seat()).gold).toBe(before.gold)
+    expect(await kit()).toHaveLength(gear.length)
+    expect(await eventsForSeat()).toHaveLength(1)
+    expect((await saved()).tideglass).toEqual(chapter)
+    expect((await saved()).lastChoice).toBeUndefined()
+    expect(await rewindLastTurn(sessionId)).toEqual({ ok: false, code: "NO_TURN" })
+  },
+)
 
 it("discards delayed facts and item grants when the player has already rewound", async () => {
   const chapter = await reachCourt()
@@ -383,7 +407,9 @@ it("discards delayed facts and item grants when the player has already rewound",
   await streamGameStoryOpening(sessionId)
   const gear = await kit()
   let finish
-  const pending = new Promise((resolve) => { finish = resolve })
+  const pending = new Promise((resolve) => {
+    finish = resolve
+  })
   narrator.memory.mockReturnValueOnce(pending)
   streamFare(true)
   await sendPlayerAction(sessionId, "heart: Let Seraphine decide.")
@@ -391,7 +417,9 @@ it("discards delayed facts and item grants when the player has already rewound",
   expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
   finish(memoryUpdate)
   await vi.waitFor(() =>
-    expect(narrator.audit).toHaveBeenCalledWith(expect.objectContaining({ kind: "memory", sessionId })),
+    expect(narrator.audit).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "memory", sessionId }),
+    ),
   )
   expect(await kit()).toHaveLength(gear.length)
   const memory = await saved()
@@ -409,8 +437,9 @@ it("reopens after a cut-off player turn, with one complete reply and one reward 
   const action = "risk: Walk into the winter gallery."
   streamFixture(true)
   const ready = vi.fn()
-  await expect(sendPlayerAction(sessionId, action, false, { onNarrationReady: ready }))
-    .rejects.toThrow("DM_UNAVAILABLE")
+  await expect(
+    sendPlayerAction(sessionId, action, false, { onNarrationReady: ready }),
+  ).rejects.toThrow("DM_UNAVAILABLE")
   expect(ready).not.toHaveBeenCalled()
   expect(narrator.memory).not.toHaveBeenCalled()
   expect((await eventsForSeat()).filter((row) => row.event_type === "narration")).toHaveLength(1)
@@ -424,4 +453,85 @@ it("reopens after a cut-off player turn, with one complete reply and one reward 
   expect(ready).toHaveBeenCalledOnce()
   expect((await seat()).gold).toBe(before.gold + 3)
   expect((await eventsForSeat()).filter((row) => row.event_type === "narration")).toHaveLength(2)
+})
+
+async function bottles(quantity = 1, name = "Potion of Greater Healing") {
+  const player = await hero()
+  const [bottle] = await db
+    .insert(inventory)
+    .values({
+      player_id: player.id,
+      item_name: name,
+      item_type: "supply",
+      quantity,
+    })
+    .returning()
+  return bottle.id
+}
+
+it("keeps full-health doses, applies actual healing once and retains the remaining stack", async () => {
+  const id = await bottles(2)
+  const before = await seat()
+  expect(await useInventoryItem(sessionId, id)).toMatchObject({ used: false })
+  expect((await kit()).find((item) => item.id === id).quantity).toBe(2)
+  await db
+    .update(players)
+    .set({ hit_points: before.max_hit_points - 1 })
+    .where(eq(players.id, before.id))
+  const replies = await Promise.all([
+    useInventoryItem(sessionId, id),
+    useInventoryItem(sessionId, id),
+  ])
+  expect(replies.filter((r) => r.used)).toHaveLength(1)
+  expect(replies.find((r) => r.used).message).toMatch(/4d4\+4 rolled \d+\. Restored 1 HP/)
+  expect((await seat()).hit_points).toBe(before.max_hit_points)
+  expect((await kit()).find((item) => item.id === id).quantity).toBe(1)
+})
+
+it("never consumes a climbing aid as healing or removes another player's item", async () => {
+  const id = await bottles(1, "Potion of Climbing")
+  await expect(useInventoryItem(sessionId, id)).rejects.toThrow("no healing effect")
+  actor.id = "different-fixture"
+  await expect(dropInventoryItem(sessionId, id)).rejects.toThrow("Player not found")
+  expect((await kit()).some((item) => item.id === id)).toBe(true)
+})
+
+it("removes the catalog reference only after the last copy is gone", async () => {
+  const id = await bottles()
+  const second = await bottles()
+  const memory = await saved()
+  await db
+    .update(gameSessions)
+    .set({
+      story_memory: { ...memory, heldItemIds: ["potion_of_greater_healing", "lute"] },
+    })
+    .where(eq(gameSessions.id, sessionId))
+  await dropInventoryItem(sessionId, second)
+  expect((await saved()).heldItemIds).toContain("potion_of_greater_healing")
+  await db
+    .update(players)
+    .set({ hit_points: 1 })
+    .where(eq(players.id, (await seat()).id))
+  expect(await useInventoryItem(sessionId, id)).toMatchObject({ used: true })
+  expect((await saved()).heldItemIds).toEqual(["lute"])
+  expect((await saved()).tideglass).toEqual(memory.tideglass)
+  await expect(useInventoryItem(sessionId, id)).rejects.toThrow("Item not found")
+})
+
+it("rolls healing back when the stack cannot be decremented", async () => {
+  const id = await bottles(2)
+  await db
+    .update(players)
+    .set({ hit_points: 1 })
+    .where(eq(players.id, (await seat()).id))
+  await engine.exec(
+    "ALTER TABLE inventory ADD CONSTRAINT fixture_stack CHECK (quantity <> 1) NOT VALID",
+  )
+  try {
+    await expect(useInventoryItem(sessionId, id)).rejects.toThrow()
+    expect((await seat()).hit_points).toBe(1)
+    expect((await kit()).find((item) => item.id === id).quantity).toBe(2)
+  } finally {
+    await engine.exec("ALTER TABLE inventory DROP CONSTRAINT fixture_stack")
+  }
 })

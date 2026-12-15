@@ -1,11 +1,13 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, inventory } from "@/lib/db/schema"
+import { players, inventory, gameSessions } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import type { InventoryItem } from "@/lib/types"
-import { eq, and, asc } from "drizzle-orm"
-import { lookupItem } from "@/lib/content/items"
+import { eq, and, asc, sql } from "drizzle-orm"
+import { lookupItem, ITEM_BY_NAME } from "@/lib/content/items"
+import { bagEffect } from "@/lib/game/bag-effect"
+import { roll } from "@/lib/game/dice"
 
 /** Resolve the player row for the current user in the given session.
  *  Throws if no match — every action calls this before touching inventory. */
@@ -128,39 +130,66 @@ export async function setItemEquipped(
   return toInventoryItem(updated)
 }
 
-export async function useInventoryItem(session_id: string, itemId: string): Promise<{ message: string }> {
-  const player = await getOwnedPlayer(session_id)
-  const [row] = await db
-    .select()
-    .from(inventory)
-    .where(and(eq(inventory.id, itemId), eq(inventory.player_id, player.id)))
-  if (!row) throw new Error("Item not found")
 
-  const type = (row.item_type ?? "misc").toLowerCase()
-  if (type !== "potion" && type !== "consumable") {
-    throw new Error("This item can't be used from the inventory panel yet")
-  }
+// Follow the same lock order as rewind. A consumed dose and its effect must
+// commit together, including removal of the last copy from the narrator's bag.
+async function spendFromBag(sessionId: string, itemId: string, mode: "use" | "drop") {
+  const userId = await getUserId()
+  return db.transaction(async (tx) => {
+    const [session] = await tx.select({ memory: gameSessions.story_memory })
+      .from(gameSessions).where(eq(gameSessions.id, sessionId)).for("update")
+    const [player] = await tx.select().from(players)
+      .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId))).for("update")
+    if (!session || !player) throw new Error("Player not found in this session")
+    const [row] = await tx.select().from(inventory)
+      .where(and(eq(inventory.id, itemId), eq(inventory.player_id, player.id))).for("update")
+    if (!row || (row.quantity ?? 1) < 1) throw new Error("Item not found")
+    let message = ""
+    if (mode === "use") {
+      const effect = bagEffect(row)
+      if (!effect?.formula) throw new Error("This item has no healing effect.")
+      if (player.is_dying || player.hit_points <= 0) {
+        return { message: "Resolve the current encounter before using this item.", used: false }
+      }
+      const missing = player.max_hit_points - player.hit_points
+      if (missing <= 0) return { message: "Already at full health. Item kept.", used: false }
+      const result = roll({ expression: effect.formula, rollType: "generic" })
+      const healed = Math.min(missing, result.total)
+      await tx.update(players)
+        .set({ hit_points: player.hit_points + healed, updated_at: new Date() })
+        .where(eq(players.id, player.id))
+      message = `${row.item_name} · ${effect.formula} rolled ${result.total}. Restored ${healed} HP.`
+    }
 
-  const heal = Math.floor(Math.random() * 4) + Math.floor(Math.random() * 4) + 3
-  const newHp = Math.min(player.max_hit_points, player.hit_points + heal)
-  await db.update(players).set({ hit_points: newHp, updated_at: new Date() }).where(eq(players.id, player.id))
+    if (mode === "use" && (row.quantity ?? 1) > 1) {
+      await tx.update(inventory).set({ quantity: (row.quantity ?? 1) - 1 }).where(eq(inventory.id, itemId))
+    } else {
+      await tx.delete(inventory).where(eq(inventory.id, itemId))
+      const catalog = ITEM_BY_NAME[row.item_name.trim().toLowerCase()]
+      const held = session.memory?.heldItemIds
+      if (catalog && Array.isArray(held) && held.includes(catalog.id)) {
+        const [other] = await tx.select({ id: inventory.id }).from(inventory)
+          .innerJoin(players, eq(inventory.player_id, players.id))
+          .where(and(
+            eq(players.session_id, sessionId),
+            sql`lower(trim(${inventory.item_name})) = ${catalog.name.toLowerCase()}`,
+          )).limit(1)
+        if (!other) {
+          await tx.update(gameSessions).set({
+            story_memory: { ...session.memory, heldItemIds: held.filter((id) => id !== catalog.id) },
+            updated_at: new Date(),
+          }).where(eq(gameSessions.id, sessionId))
+        }
+      }
+    }
+    return { message, used: mode === "use" }
+  })
+}
 
-  const qty = (row.quantity ?? 1) - 1
-  if (qty <= 0) {
-    await db.delete(inventory).where(eq(inventory.id, itemId))
-  } else {
-    await db.update(inventory).set({ quantity: qty }).where(eq(inventory.id, itemId))
-  }
-
-  return { message: `You drink ${row.item_name} and restore ${heal} HP.` }
+export async function useInventoryItem(session_id: string, itemId: string) {
+  return spendFromBag(session_id, itemId, "use")
 }
 
 export async function dropInventoryItem(session_id: string, itemId: string): Promise<void> {
-  const player = await getOwnedPlayer(session_id)
-  const [row] = await db
-    .select()
-    .from(inventory)
-    .where(and(eq(inventory.id, itemId), eq(inventory.player_id, player.id)))
-  if (!row) throw new Error("Item not found")
-  await db.delete(inventory).where(eq(inventory.id, itemId))
+  await spendFromBag(session_id, itemId, "drop")
 }

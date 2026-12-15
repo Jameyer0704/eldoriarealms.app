@@ -24,13 +24,32 @@ const fruit: InventoryItem = {
 }
 
 // Local component state only. No inventory actions or accounts.
-export function BagFixture() {
+export function BagFixture({ potions = false }: { potions?: boolean }) {
+  const [used, setUsed] = useState(false)
+  const extras = [
+    {
+      ...fruit,
+      id: "amber",
+      quantity: 1,
+      item_type: "supply",
+      item_name: "Potion of Climbing",
+      description: "Amber.",
+    },
+    {
+      ...fruit,
+      id: "rose",
+      quantity: 1,
+      item_type: "supply",
+      item_name: "Potion of Greater Healing",
+      description: "Crimson.",
+    },
+  ].filter((row) => !used || row.id !== "rose")
   const [count, setCount] = useState(fruit.quantity)
   return (
     <InventoryPanel
-      items={count > 0 ? [{ ...fruit, quantity: count }] : []}
-      onUseItem={() => setCount((n) => n - 1)}
-      onDropItem={() => setCount(0)}
+      items={potions ? extras : count > 0 ? [{ ...fruit, quantity: count }] : []}
+      onUseItem={potions ? () => setUsed(true) : () => setCount((n) => n - 1)}
+      onDropItem={potions ? undefined : () => setCount(0)}
     />
   )
 }

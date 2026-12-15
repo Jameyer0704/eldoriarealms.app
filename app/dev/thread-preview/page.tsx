@@ -14,6 +14,7 @@ export default async function DevThreadPreviewPage({
   if (process.env.NODE_ENV === "production") notFound()
   const player = devThreadFixturePlayer()
   const { panel } = await searchParams
+  if (panel === "potions") return <BagFixture potions />
   if (panel === "bag") return <BagFixture />
   if (panel === "party")
     return (
