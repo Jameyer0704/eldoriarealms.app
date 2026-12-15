@@ -46,18 +46,18 @@ failed webhook deliveries.
 Optional OAuth providers are enabled only when **both** client id and secret env
 vars are set (whitespace-only values count as unset).
 
-| Provider | Env vars | OAuth redirect URI (production) |
-|----------|----------|----------------------------------|
-| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/callback/google` |
-| Apple | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, optional `APPLE_APP_BUNDLE_IDENTIFIER` | `https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/callback/apple` |
+| Provider | Env vars | Callback path |
+|----------|----------|---------------|
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `/api/auth/callback/google` |
+| Apple | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, optional `APPLE_APP_BUNDLE_IDENTIFIER` | `/api/auth/callback/apple` |
 
-1. Register those callback URLs in the Google Cloud Console and Apple Developer
-   “Sign in with Apple” service configuration. Local dev uses
-   `http://localhost:3000/api/auth/callback/{google,apple}` with matching
-   `BETTER_AUTH_URL`.
-2. Set the vars in Vercel (Production + Preview as needed) and redeploy. Until
-   they are present, login/signup hide the corresponding buttons; email/password
-   auth is unchanged.
+1. Check the [callback host inventory](RELEASE-HOSTS.md) before any change to
+   deployment protection. Confirm each registered host against the effective
+   `BETTER_AUTH_URL` for its environment. A generated project alias in an old
+   runbook does not establish the current production registration.
+2. Local development uses `localhost:3000` with the corresponding callback
+   path and a matching `BETTER_AUTH_URL`. Login and signup hide providers
+   without credentials. Email and password authentication remain available.
 3. Apple’s `form_post` flow posts from `https://appleid.apple.com` — the app adds
    that origin to Better Auth `trustedOrigins` automatically when Apple creds are
    configured. Keep `BETTER_AUTH_URL` (and `NEXT_PUBLIC_APP_URL` if used) aligned
