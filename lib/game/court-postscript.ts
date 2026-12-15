@@ -220,7 +220,13 @@ export function courtPostscript(
 export type CourtPostscript = ReturnType<typeof courtPostscript>
 
 export function courtGuidance(note: CourtPostscript, action: string) {
-  if (!note || note.deferred) return ""
+  if (!note) return ""
+  if (note.deferred)
+    return action === note.draft
+      ? "\nThe player is returning to the open invitation from " + note.name + "."
+      : "\n" +
+          note.name +
+          " agreed to wait for a reply. Leave the invitation open without pressing the player."
   const fact = note.crossing
     ? crossingGuidance(note.crossing, action)
     : note.lead && action === note.draft
@@ -229,13 +235,15 @@ export function courtGuidance(note: CourtPostscript, action: string) {
   return (
     "\nCourt letter already answered. Preserve these story facts without repeating the scene: " +
     fact +
-    (note.returnLetter && !note.returnLetter.answered
-      ? " Latest message from " +
-        note.name +
-        ": " +
-        note.returnLetter.news +
-        " " +
-        note.returnLetter.reply
-      : "")
+    (note.returnLetter?.answered
+      ? " The morning reply to " + note.name + " was delivered. Do not repeat the invitation."
+      : note.returnLetter
+        ? " Latest message from " +
+          note.name +
+          ": " +
+          note.returnLetter.news +
+          " " +
+          note.returnLetter.reply
+        : "")
   )
 }

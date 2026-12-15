@@ -1,4 +1,5 @@
 import { expect, it } from "vitest"
+import { toCampaignCard } from "@/lib/game/campaign-library"
 import { courtLetter } from "@/lib/game/court-letter"
 import { crossings } from "@/lib/game/court-crossing"
 import { beginCourt, readCourtRecord } from "@/lib/game/court-record"
@@ -82,4 +83,64 @@ it("drops extraneous fields and never reconstructs a missing legacy choice from 
       "Mira",
     ),
   ).toEqual(blank)
+})
+
+const cardInput = {
+  sessionId: "fixture",
+  name: "Test",
+  status: "paused" as const,
+  ownerUserId: "owner",
+  viewerUserId: "owner",
+  characterName: "Sable",
+  location: "The Sunken Court",
+  portraitUrl: null,
+  portraitAssetKey: null,
+  scenarioLabel: null,
+  turnCount: 0,
+  lastPlayedAt: null,
+  nowMs: 0,
+}
+
+it.each(crossings)(
+  "shows the next $id goal on the owner's shelf with and without chat",
+  (route) => {
+    const saved = {
+      ...memory,
+      playerNotes: "PRIVATE_MARGIN",
+      courtRecord: { ...blank, stage: "held", route: route.id },
+    }
+    const card = toCampaignCard({ ...cardInput, memory: saved })
+    expect(card.prologueLabel).toContain("In progress")
+    expect(card.lastPlayedLabel).toBe("Saved at court")
+    expect(card.voyageLead).toContain(route.item)
+    expect(JSON.stringify(card)).not.toContain("PRIVATE_MARGIN")
+    const ready = toCampaignCard({ ...cardInput, turnCount: 100, memory: saved })
+    expect(ready.voyageLead).toBe(card.voyageLead)
+    expect(ready.prologueLabel).toBeUndefined()
+    expect(
+      toCampaignCard({ ...cardInput, viewerUserId: "other", turnCount: 3, memory: saved })
+        .voyageLead,
+    ).toBeUndefined()
+    expect(
+      toCampaignCard({ ...cardInput, maxPlayers: 2, turnCount: 3, memory: saved }).voyageLead,
+    ).toBeUndefined()
+    saved.courtRecord.stage = "spent"
+    const spent = toCampaignCard({ ...cardInput, memory: saved })
+    expect(spent.prologueLabel).toContain("Complete")
+    expect(spent.voyageLead).toContain("morning letter")
+    saved.courtRecord.stage = "answered"
+    expect(toCampaignCard({ ...cardInput, memory: saved }).voyageLead).not.toContain(
+      "morning letter",
+    )
+  },
+)
+
+it("carries a deferred invitation without pressuring the companion or losing the way back", () => {
+  const later = advanceCourt(save, blank, letter.defer)
+  const note = savedPostscript(save, later)
+  expect(courtGuidance(note, "I wait.")).toContain("agreed to wait")
+  expect(courtGuidance(note, letter.reply)).toContain("returning to the open invitation")
+  expect(
+    toCampaignCard({ ...cardInput, memory: { ...memory, courtRecord: later } }).voyageLead,
+  ).toContain("when you’re ready")
 })

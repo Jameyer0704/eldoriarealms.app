@@ -23,6 +23,7 @@ import type { Tier } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { advanceCourt, courtGuidance, savedPostscript } from "@/lib/game/court-postscript"
+import { readCourtRecord } from "@/lib/game/court-record"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide } from "@/lib/game/tideglass"
 import { eq, and, desc, gt, lt, or, sql as sqlOp } from "drizzle-orm"
@@ -988,7 +989,9 @@ async function processPlayerAction(
   const tide = session.max_players === 1 && session.story_memory?.starterScenarioId === "sunken-court"
     ? readTide(session.story_memory.tideglass) : undefined
   const atCourt = !!tide && isTideComplete(tide)
-  if (atCourt && !isDiceResult && !session.story_memory?.courtRecord) await restoreCourtRecord(session_id)
+  if (atCourt && !isDiceResult && !readCourtRecord(session.story_memory?.courtRecord, tide)) {
+    await restoreCourtRecord(session_id)
+  }
 
   // Subscription quota: each DM turn consumes one AI turn for the acting user.
   // Dice-result follow-ups ride on the original action's turn. Guests fail

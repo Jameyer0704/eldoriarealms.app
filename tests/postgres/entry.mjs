@@ -389,7 +389,16 @@ try {
     retired += await narrationCount()
     // Only the disposable local cluster created for this synthetic journey.
     await cluster.exec("DELETE FROM game_events WHERE event_type IN ('player_action','narration')")
-    await page.goto(url)
+    if (label.includes("Spent")) {
+      await page.goto(origin)
+      await expect(page.getByText("The borrowed hour · Complete").first()).toBeVisible()
+      await expect(page.getByText(/Read the morning letter from Ysra Venn/).first()).toBeVisible()
+      await expect(page.getByText(/First turn at court/)).toHaveCount(0)
+      await fits()
+      await link("Resume adventure").first().press("Enter")
+    } else {
+      await page.goto(url)
+    }
     const saved = page.getByRole("region", { name: "Saved court story" })
     await expect(saved).toContainText(label)
     await expect(button(/Start story/)).toHaveCount(0)

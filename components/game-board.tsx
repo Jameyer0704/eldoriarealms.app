@@ -1731,7 +1731,7 @@ export function GameBoard({
                     Summoning your first scene…
                   </div>
                 </div>
-              ) : !hasOpeningNarration && !streamingNarration && !isSending && storyMemory?.courtRecord && storyMemory.courtRecord.stage !== "invited" ? (
+              ) : !hasOpeningNarration && !streamingNarration && storyMemory?.courtRecord && storyMemory.courtRecord.stage !== "invited" ? (
                 <CourtReturn blocked={courtBlocked || !!playerAction} draft={draftCourt} />
               ) : storyStartFailed || (!hasOpeningNarration && !streamingNarration && !isInitializing) ? (
                 <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">

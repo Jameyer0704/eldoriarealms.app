@@ -571,7 +571,8 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
 
   const sceneLine = `Scene: ${memory.scene.where} (${memory.scene.timeOfDay}, tension ${memory.scene.tension}/5, ${memory.scene.beat}). Present: ${memory.scene.present.join(", ") || "unknown"}.`
   const world = parseCustomWorld(memory.customWorld)
-  const letter = (!memory.courtRecord || memory.courtRecord.stage === "invited" || memory.courtRecord.stage === "deferred") && memory.tideglass && courtLetter(memory.tideglass)
+  const letter = (!memory.courtRecord || memory.courtRecord.stage === "invited") &&
+    memory.tideglass && courtLetter(memory.tideglass)
   const worldBlock = world
     ? `### World seed\n${world.settingLabel}. Companion: ${world.companionLabel}. ${world.premise ?? ""}`.trim()
     : ""

@@ -1,4 +1,6 @@
-import { voyageGoal } from "@/lib/game/voyage-journal"
+import { readCourtRecord } from "./court-record"
+import { savedPostscript } from "./court-postscript"
+import { voyageGoal, voyageJournal } from "@/lib/game/voyage-journal"
 import { readTide, tideView } from "@/lib/game/tideglass"
 import { sanitizeField } from "@/lib/ai/sanitize"
 
@@ -94,7 +96,8 @@ export function toCampaignCard(input: {
       ? (input.memory as { archivedAt?: unknown }).archivedAt
       : undefined,
   )
-  const history = readTide((input.memory as {tideglass?:unknown} | null)?.tideglass)
+  const memory = input.memory as { tideglass?: unknown; courtRecord?: unknown; starterScenarioId?: unknown } | null
+  const history = readTide(memory?.tideglass)
   const tide = history && tideView(history)
   const turns = Number.isFinite(input.turnCount) ? Math.max(0, Math.floor(input.turnCount)) : 0
   const lastPlayed = typeof input.lastPlayedAt === "string" ? new Date(input.lastPlayedAt) : input.lastPlayedAt
@@ -102,6 +105,14 @@ export function toCampaignCard(input: {
   const portraitUrl = input.portraitUrl?.trim() ? input.portraitUrl.trim() : null
   const maxPlayers = input.maxPlayers ?? 1
   const party: CampaignLibraryCard["party"] = maxPlayers <= 1 ? "solo" : "coop"
+  // A retained chat count of zero is compatible with a finished crossing.
+  // Only the solo owner gets a lead. Never forward the letter or chat text.
+  const progress = party === "solo" && input.viewerUserId === input.ownerUserId &&
+    memory?.starterScenarioId === "sunken-court" && !archivedAt && input.status !== "finished"
+    ? readCourtRecord(memory.courtRecord, history) : undefined
+  const note = history && progress && savedPostscript(history, progress)
+  const lead = history && note ? voyageJournal(history, note).goal
+    : history && tide && (!tide.complete || !turns) ? voyageGoal(history) : undefined
   let createdAt = ""
   if (input.createdAt instanceof Date && !Number.isNaN(input.createdAt.getTime())) {
     createdAt = input.createdAt.toISOString()
@@ -122,13 +133,15 @@ export function toCampaignCard(input: {
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
-    ...(history && tide && (!tide.complete || !turns) ? { voyageLead: voyageGoal(history) } : {}),
+    ...(lead ? { voyageLead: lead } : {}),
     ...(tide && !tide.complete
       ? { prologueLabel: `${tide.chapter} · ${tide.watch} · ${tide.second ? tide.progress : `${tide.step} of 4 decisions`}` }
       : tide && turns === 0
-        ? { prologueLabel: `${tide.chapter} complete · First turn at court` }
+        ? { prologueLabel: note
+            ? note.crossing?.spent ? "The borrowed hour · Complete" : "Court letters · In progress"
+            : `${tide.chapter} complete · First turn at court` }
         : {}),
-    lastPlayedLabel: formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
+    lastPlayedLabel: note && !turns ? "Saved at court" : formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
     party,
     createdAt,
   }
