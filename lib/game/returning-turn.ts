@@ -18,14 +18,19 @@ export function storyPanel(state: {
 
 type Anchor = { after: string; started: number }
 
+function isNarratorFailure(event: GameEvent) {
+  return event.event_type === "system" && /momentarily unavailable|isn't connected yet/.test(event.message)
+}
+
 // Scope to this tab. The existing draft is the only copy of the player's words.
 export function markTurn(session: string, events?: GameEvent[]) {
   try {
     const key = "eldoria:turn:" + session
-    // After transcript expiry the board may still have system entries. Anchor
-    // after the last visible row so earlier repeated actions cannot count.
+    // A reported failure ends an attempt, even if the player retries with
+    // identical words. An unconfirmed action alone is not a new boundary.
     const after =
-      events?.filter((event) => event.event_type === "narration").at(-1)?.id ?? events?.at(-1)?.id
+      events?.findLast((event) => event.event_type === "narration" || isNarratorFailure(event))?.id ??
+      events?.at(-1)?.id
     if (after) sessionStorage.setItem(key, JSON.stringify({ after, started: Date.now() }))
     else sessionStorage.removeItem(key)
   } catch {
@@ -69,11 +74,7 @@ export function returningTurn(
     return "unknown"
   for (const event of later.slice(action + 1)) {
     if (event.event_type === "player_action") return "unknown"
-    if (
-      event.event_type === "system" &&
-      /momentarily unavailable|isn't connected yet/.test(event.message)
-    )
-      return "failed"
+    if (isNarratorFailure(event)) return "failed"
     if (event.event_type === "narration" && event.player_id === playerId && event.message.trim())
       return "answered"
   }
