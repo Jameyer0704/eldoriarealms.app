@@ -83,6 +83,7 @@ import { logDmTtft } from "@/lib/ai/ttft"
 import { cachedTokensFromUsage } from "@/lib/ai/usage-cache"
 import { grantLibraryItem } from "@/app/actions/inventory-actions"
 import { ITEM_BY_NAME } from "@/lib/content/items"
+import { courtArrival } from "@/lib/game/court-arrival"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
   applyStarterScenario,
@@ -1993,13 +1994,14 @@ async function ensureGameStoryInitialized(
   )
   const openingScenario = starterScenarioById(sanitizeStarterScenarioId(openingMemory.starterScenarioId))
   const openingWorld = openingScenario ? undefined : parseCustomWorld(openingMemory.customWorld)
+  const arrival = openingScenario?.id === "sunken-court" ? courtArrival(openingMemory.tideglass) : undefined
   const sceneLine = openingScenario
-    ? openingSceneLine(openingScenario)
+    ? [openingSceneLine(openingScenario), arrival?.cue].filter(Boolean).join(" ")
     : openingWorld
       ? customWorldSceneLine(openingWorld)
       : openingSceneLine(undefined)
   const fallbackNarration = openingScenario
-    ? openingFallbackFor(openingScenario)
+    ? arrival?.fallback ?? openingFallbackFor(openingScenario)
     : openingWorld
       ? customWorldFallback(openingWorld)
       : openingFallbackFor(undefined)

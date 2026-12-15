@@ -6,8 +6,35 @@ import { createGameWithEmptyPlayer } from "@/app/actions/game-actions"
 import { createCharacter } from "@/app/actions/character-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
+import { prepareGameStoryOpening, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
+import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { tideView } from "@/lib/game/tideglass"
 
+const narrator = vi.hoisted(() => ({
+  configured: true,
+  stream: vi.fn(),
+  audit: vi.fn(),
+  errors: vi.fn(),
+}))
+vi.mock("ai", () => ({ streamText: narrator.stream, generateText: vi.fn() }))
+vi.mock("@/lib/ai/provider", () => ({
+  getTextModelId: () => "local-fixture",
+  hasDmNarrationConfigured: () => narrator.configured,
+  hasXAI: () => false,
+  resolveNarrationRoute: () => ({ provider: "openrouter", modelName: "local-fixture", model: {} }),
+}))
+vi.mock("@/lib/ai/xai-failover", () => ({ loadXaiFailover: async () => undefined }))
+vi.mock("@/lib/logger", () => ({
+  logger: { error: narrator.errors, info: vi.fn(), warn: vi.fn() },
+}))
+vi.mock("@/lib/billing/ai-cost-rates", () => ({ estimateAiCallCostMicrocents: () => 0 }))
+vi.mock("@/lib/billing/spend-breaker", () => ({
+  evaluateSpendBreaker: async () => ({ allowed: true }),
+}))
+vi.mock("@/lib/billing/quota", () => ({
+  checkAiQuota: async () => ({ allowed: true, creditSpend: 0, tier: "free" }),
+  recordAiCall: narrator.audit,
+}))
 const actor = vi.hoisted(() => ({ id: "fixture-owner" }))
 vi.mock("@/lib/db/index", () => import("./database.mjs"))
 vi.mock("@/lib/db", () => import("./database.mjs"))
@@ -59,6 +86,8 @@ const hero = (name = "Mira") =>
   })
 
 beforeEach(async () => {
+  vi.clearAllMocks()
+  narrator.configured = true
   actor.id = "fixture-owner"
   const session = await createGameWithEmptyPlayer(
     "Fixture",
@@ -143,7 +172,7 @@ it("persists two rolls, ignores duplicate revisions, and reopens the saved outco
   expect(ending.die).toBeGreaterThan(0)
   expect(ending.diveDie).toBeGreaterThan(0)
   expect(tideView(ending).tie).toBe("Partners")
-  expect(await db.select().from(gameEvents)).toHaveLength(0)
+  expect(await eventsForSeat()).toHaveLength(0)
 })
 
 it("reopens the winning move after two requests queued against one revision", async () => {
@@ -165,4 +194,107 @@ it("round trips the birthday as UTC midnight through a PostgreSQL timestamp", as
   expect(row.dob.toISOString()).toBe("2008-12-05T00:00:00.000Z")
   expect(isAtLeastAge(row.dob, 18, before)).toBe(false)
   expect(isAtLeastAge(row.dob, 18, new Date("2026-12-05T00:00:00Z"))).toBe(true)
+})
+
+async function eventsForSeat() {
+  return db.select().from(gameEvents).where(eq(gameEvents.session_id, sessionId))
+}
+async function reachCourt(
+  path = ["writ", "trade", "pact", "restore", "bell", "dive", "share", "sing", "court"],
+) {
+  await hero()
+  for (const [i, action] of path.entries()) await choose(i, action)
+  const memory = await saved()
+  await db
+    .update(gameSessions)
+    .set({ story_memory: { ...memory, playerNotes: "PRIVATE_MARGIN" } })
+    .where(eq(gameSessions.id, sessionId))
+  expect(await prepareGameStoryOpening(sessionId)).toEqual({ heroName: "Mira", hasOpening: false })
+  expect((await saved()).tideglass).toEqual(memory.tideglass)
+  expect((await saved()).playerNotes).toBe("PRIVATE_MARGIN")
+  return memory.tideglass
+}
+
+const opening =
+  "Pear wine stains the ledger in a perfect ring. Seraphine slides it across the desk."
+const options = [
+  "Ask to see the royal seals",
+  "Follow the masked clerk",
+  "Wait in the winter gallery",
+]
+function streamFixture(interrupted = false) {
+  narrator.stream.mockImplementationOnce(() => {
+    const chunks = [opening, " [HE", "AL: 1]", "\n[CHOICES]\n", options.join("\n")]
+    return {
+      textStream: (async function* () {
+        for (const chunk of chunks) {
+          yield chunk
+          if (interrupted) throw new Error("Fixture connection closed")
+        }
+      })(),
+      text: Promise.resolve(chunks.join("")),
+      usage: Promise.resolve({ inputTokens: 0, outputTokens: 0 }),
+    }
+  })
+}
+
+it("uses the saved outcome in a synthetic streamed opening, stores its choices once and keeps notes private", async () => {
+  const chapter = await reachCourt()
+  streamFixture()
+  const deltas = []
+  const ready = vi.fn()
+  await streamGameStoryOpening(sessionId, {
+    onDelta: (chunk) => deltas.push(chunk),
+    onNarrationReady: ready,
+  })
+  expect(narrator.errors.mock.calls).toEqual([])
+  expect(narrator.stream).toHaveBeenCalledTimes(1)
+  const prompt = narrator.stream.mock.calls[0][0]
+  expect(prompt.system).toContain("Orren Vale (35), Oathkeepers")
+  expect(prompt.system).toContain("each winter")
+  expect(prompt.messages.at(-1).content).toContain("two cups of pear wine")
+  expect(JSON.stringify(prompt)).not.toContain("PRIVATE_MARGIN")
+  expect(narrator.audit).toHaveBeenCalledWith(expect.objectContaining({ contentMode: "standard" }))
+  expect(deltas.join("")).toContain(opening)
+  expect(deltas.join("").trim()).toBe(opening)
+  expect(ready).toHaveBeenCalledOnce()
+  expect((await prepareGameStoryOpening(sessionId)).hasOpening).toBe(true)
+  await streamGameStoryOpening(sessionId)
+  const events = await eventsForSeat()
+  expect(events).toHaveLength(1)
+  expect(events[0].event_type).toBe("narration")
+  const result = decodeNarrationMessage(events[0].message)
+  expect(result.narration).toContain(opening)
+  expect(result.choices).toEqual(options)
+  expect((await saved()).tideglass).toEqual(chapter)
+  expect(narrator.stream).toHaveBeenCalledTimes(1)
+})
+
+it("recovers an interrupted opening without persisting a fragment or a second opening", async () => {
+  await reachCourt(["ferry", "align", "defy", "hide", "bell", "melt", "share", "break", "court"])
+  streamFixture(true)
+  await streamGameStoryOpening(sessionId)
+  await streamGameStoryOpening(sessionId)
+  expect(narrator.stream).toHaveBeenCalledTimes(1)
+  const rows = await eventsForSeat()
+  expect(rows).toHaveLength(1)
+  const result = decodeNarrationMessage(rows[0].message)
+  expect(result.narration).not.toContain(opening)
+  expect(result.narration).toContain("Seraphine")
+  expect(result.narration).toContain("hand lamps")
+  expect(result.choices[0]).toContain("lantern keepers")
+  expect(result.choices).toHaveLength(3)
+})
+
+it("restores the direct route with zero provider calls when the narrator is unavailable", async () => {
+  const chapter = await reachCourt(["writ", "trade", "dance", "publish", "court"])
+  narrator.configured = false
+  await streamGameStoryOpening(sessionId)
+  const rows = await eventsForSeat()
+  expect(rows.filter((row) => row.event_type === "narration")).toHaveLength(1)
+  expect(rows.every((row) => row.message !== "STORY_INIT_LOCK")).toBe(true)
+  expect(narrator.stream).not.toHaveBeenCalled()
+  expect(narrator.audit).not.toHaveBeenCalled()
+  expect(rows.find((row) => row.event_type === "narration").message).toContain("empty chair")
+  expect((await saved()).tideglass).toEqual(chapter)
 })

@@ -20,6 +20,15 @@ describe("visible narration filter", () => {
     expect(filter.flush()).toBe("")
   })
 
+  it("keeps choices off the live prose line across every split of the marker", () => {
+    const raw = "A winter bell.\n[choices]\nOne\nTwo\nThree"
+    for (let i = 0; i <= raw.length; i++) {
+      const filter = createVisibleNarrationFilter()
+      expect(filter.push(raw.slice(0, i)) + filter.push(raw.slice(i)) + filter.flush())
+        .toBe("A winter bell.\n")
+    }
+  })
+
   it("keeps square brackets that are not engine tags", () => {
     const filter = createVisibleNarrationFilter()
     expect(filter.push("She whispers [quietly] and waits.")).toBe("She whispers [quietly] and waits.")
