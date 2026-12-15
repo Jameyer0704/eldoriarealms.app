@@ -1748,7 +1748,10 @@ export function GameBoard({
                     worldName={heroCard.realmTitle}
                     bondLine={visibleBondLine(storyMemory)}
                   />
-                  <JumpToLatestPill visible={!pinnedToEnd} onJump={jumpToLatest} />
+                  <JumpToLatestPill
+                    visible={!pinnedToEnd && countNarrationEvents(events) > 1}
+                    onJump={jumpToLatest}
+                  />
                 </>
               )}
             </CardContent>
