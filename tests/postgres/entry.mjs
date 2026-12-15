@@ -148,17 +148,58 @@ try {
     'SELECT count(*)::int AS n FROM "user" WHERE "dateOfBirth" IS NOT NULL AND "termsAcceptedAt" IS NOT NULL',
   )
   assert.equal(account.rows[0].n, 1)
+  const capture = async (name) => {
+    if (process.argv.includes("--capture-opening")) {
+      await page.screenshot({ path: "test-results/first-" + name + ".png", fullPage: true })
+    }
+  }
   check("hero preset")
   await tap("Begin Tideglass")
+  await expect(button(/Suggested for this tale/)).toHaveAttribute("aria-pressed", "true")
+  await expect(button("Next")).toBeInViewport()
+  await capture("hero")
+  await button(/See all 6 heroes/).press("Enter")
+  await expect(button(/Show selected hero/)).toHaveAttribute("aria-expanded", "true")
   await tap(/Suggested for this tale/)
+  await tap(/Show selected hero/)
   await tap(/^Next$/)
   await page.getByLabel("Hero name").fill("Mira Vale")
   await fits()
   await button("Review preset and play").press("Enter")
-  await tap(/^Begin$/)
-  check("first choice and d20")
+  const opening = page.getByRole("region", { name: "First scene" })
+  await expect(opening).toContainText("Mira Vale")
+  await expect(opening).toContainText("Line 13")
+  await button("Edit identity").press("Enter")
+  await expect(page.getByLabel("Hero name")).toHaveValue("Mira Vale")
+  await page.getByLabel("Hero name").press("Enter")
+  await expect(opening).toBeVisible()
+  await fits()
+  await capture("review")
+  await tap("Begin at Lantern Quay")
+  check("first choice, saved scene and d20")
+  await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+  await expect(page.getByRole("heading", { name: "Who gets the register?" })).toBeVisible()
+  await expect(button(/Trust Orren/)).toContainText("adds 6 to the lens roll")
+  await expect(button(/Cast off/)).toContainText("adds 4 to the lens roll")
+  await expect(button(/Trust Orren/)).toBeInViewport()
+  await fits()
+  await capture("quay")
+  await button(/^Choices$/).press("Enter")
+  await expect(button(/Cast off/)).toBeFocused()
   await tap(/Cast off/)
   await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
+  await button(/Lantern Quay/).press("Space")
+  await expect(page.getByText(/Twelve lanterns crossed/)).toBeVisible()
+  await capture("relic")
+  await button(/Lantern Quay/).press("Space")
+  await button("Read saved scenes").press("Enter")
+  await expect(page.getByRole("heading", { name: "Saved scenes" })).toBeFocused()
+  const savedLog = page.getByRole("region", { name: "Voyage through Llerivalen" })
+  await expect(savedLog).toContainText("You slipped the tide register to Ysra")
+  await expect(savedLog).toContainText("trade your Wakeglass")
+  await fits()
+  await button("Back to choices").tap()
+  await expect(button(/Align the tide lens/)).toBeFocused()
   await expect(button(/Align the tide lens/)).toContainText("Roll 9 or higher · 60% chance")
   const help = page.getByText("How does this roll work?")
   await help.press("Enter")
@@ -212,6 +253,7 @@ try {
   check("save, lobby, resume and reload")
   await link("Save & exit").tap()
   await expect(link("Resume adventure").first()).toBeVisible()
+  await expect(page.locator("header").first()).toContainText("Moon Garden")
   check("second sign-in from a fresh context")
   await page.context().close()
   page = await phone(true)
@@ -230,6 +272,14 @@ try {
   await fits()
   await tap(/Swear a witness pact/)
   await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+  const bellNote = page.getByText("A note beneath the quay bell")
+  await bellNote.press("Enter")
+  await tap(/Ask Mara about the register/)
+  await expect(page.getByText(/ferry cleat/)).toBeVisible()
+  await fits()
+  await capture("bell")
+  assert.deepEqual((await snapshot()).moves, ["ferry", "align", "pact"])
+  await bellNote.tap()
   await tap(/Hide the proof/)
   check("court opening")
   await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
@@ -312,9 +362,15 @@ try {
   check("borrowed hour opens on confirmed clue")
   let retired = 0
   const send = async (line, count) => {
+    // Radix restores focus as the suggestion sheet closes. Do not send a
+    // keystroke into its closing focus trap, or assume a streamed line is saved.
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(button("Send action")).toBeEnabled()
     await button("Send action").press("Enter")
-    await expect(page.getByText(line).first()).toBeVisible({ timeout: 15000 })
-    await expect.poll(narrationCount).toBe(count - retired)
+    await expect.poll(narrationCount, { timeout: 15000 }).toBe(count - retired)
+    await expect(page.getByText(line).filter({ visible: true }).first()).toBeVisible({
+      timeout: 15000,
+    })
     const composer = page.getByPlaceholder("Type what you do…")
     await expect(composer).toBeEnabled()
     await expect(composer).toHaveValue("")
@@ -389,6 +445,16 @@ try {
   }
   await checkDrawer(false)
   await expect.poll(stageOfSave).toEqual(heldState)
+  // This named sheet can arrive during a reload, after other controls appear.
+  // Dismiss it the same way a keyboard player would, leaving the limit intact.
+  await page.addLocatorHandler(
+    page.getByRole("dialog", { name: "Keep playing" }),
+    async (notice) => {
+      await expect(notice).toContainText(/You have [12] turns? left/)
+      await page.keyboard.press("Escape")
+      await expect(notice).toBeHidden()
+    },
+  )
   const forgetChat = async (label) => {
     check("reopen without any conversation · " + label)
     const url = page.url()
@@ -407,16 +473,7 @@ try {
       await page.goto(url)
     }
     const saved = page.getByRole("region", { name: "Saved court story" })
-    // At the end of this longer journey the regular low-turn notice may
-    // appear on re-entry. Dismiss only that named dialog through its UI.
-    const notice = page.getByRole("dialog", { name: "Keep playing" })
-    await expect(saved.or(notice).first()).toBeVisible()
-    if (await notice.isVisible()) {
-      check("dismiss the low-turn notice on return")
-      await expect(notice).toContainText(/You have [12] turns? left/)
-      await page.keyboard.press("Escape")
-      await expect(notice).toBeHidden()
-    }
+    await expect(saved).toBeVisible()
     await expect(saved).toContainText(label)
     await expect(button(/Start story/)).toHaveCount(0)
     await fits()
@@ -519,7 +576,14 @@ try {
     ).toBeVisible()
     await expect(button("Send action")).toBeDisabled()
     app.send("finish-turn")
-    await expect(page.getByText(/pilots carry the tune/).first()).toBeVisible({ timeout: 15000 })
+    check("show the recovered delivery reply")
+    await expect.poll(narrationCount, { timeout: 15000 }).toBe(1)
+    await expect(
+      page
+        .getByText(/pilots carry the tune/)
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible({ timeout: 15000 })
     await expect(restoredInput).toHaveValue("")
     await expect(restoredInput).toBeEnabled()
     assert.equal(await narrationCount(), 1)
@@ -544,6 +608,13 @@ try {
     if (!empty) await reader.locator("summary").filter({ hasText: "Saved scenes" }).press("Enter")
     await expect(pages).toContainText(landmark)
     await expect(pages).toContainText("The Glass Finch")
+    await expect(pages).toContainText("You slipped the tide register to Ysra")
+    await expect(pages).toContainText("You promised to testify together")
+    await expect(pages).not.toContainText("The Bell Below")
+    await pages.getByRole("button", { name: "Jump to latest saved scene" }).press("Enter")
+    await expect(pages.getByRole("heading", { name: "The Glass Finch" })).toBeFocused()
+    await pages.getByRole("button", { name: "Back to first saved scene" }).tap()
+    await expect(pages.getByRole("heading", { name: "Tideglass · Dusk" })).toBeFocused()
     await expect(reader.getByText("No story pages yet.")).toHaveCount(0)
     await reader.getByRole("button", { name: "Large", exact: true }).tap()
     await expect(reader.locator("article")).toHaveAttribute("data-storybook-size", "large")
@@ -609,7 +680,7 @@ try {
         /strict mode violation|timed out|resolved to \d+ elements|timeout|element\(s\) not found/i,
       )?.[0],
     )
-    if (stage.includes("visit") || stage.includes("delivery")) {
+    if (stage.includes("visit") || stage.includes("delivery") || stage.includes("Glass Finch")) {
       console.error(
         "Finch state",
         await page.evaluate(() => ({
@@ -632,6 +703,29 @@ try {
           .evaluateAll((nodes) => nodes.map((b) => [b.disabled, b.getBoundingClientRect().top])),
         reason: error.message.match(
           /element is not enabled|intercepts pointer events|waiting for locator|outside of the viewport|element is not stable/i,
+        )?.[0],
+      })
+    }
+    if (stage.includes("delivery") || stage.includes("Glass Finch")) {
+      console.error("Delivery diagnostics", {
+        matches: await page.getByText(/pilots carry the tune/).count(),
+        quest: await page.getByText(/whistles once|petition box springs/).count(),
+        questVisible: await page
+          .getByText(/whistles once|petition box springs/)
+          .filter({ visible: true })
+          .count(),
+        visible: await page
+          .getByText(/pilots carry the tune/)
+          .filter({ visible: true })
+          .count(),
+        hasReply: (
+          await cluster.exec(
+            "SELECT count(*)::int AS n FROM game_events WHERE event_type='narration' AND message LIKE '%pilots carry the tune%'",
+          )
+        ).rows[0].n,
+        sheet: await page.getByRole("dialog", { name: "Keep playing" }).count(),
+        timeoutCause: error.message.match(
+          /locator handler|waiting for|strict mode|expected|unexpected|intercepts pointer events/i,
         )?.[0],
       })
     }

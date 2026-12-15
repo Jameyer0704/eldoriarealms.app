@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
+import type { TideSave } from "@/lib/game/tideglass"
 import { courtRecap } from "@/lib/game/court-recap"
 import { useCourtProgress } from "@/components/game/court-progress"
 import {
@@ -17,17 +18,21 @@ export function StorybookReaderModal({
   onOpenChange,
   title,
   messages,
+  voyage,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   messages: readonly StorybookMessage[]
+  voyage?: TideSave
 }) {
   const [face, setFace] = useState<"serif" | "sans">("serif")
   const [size, setSize] = useState<"comfortable" | "large">("comfortable")
   const [chaptersOpen, setChaptersOpen] = useState(false)
   const note = useCourtProgress()
-  const recap = useMemo(() => courtRecap(note), [note])
+  const firstScene = useRef<HTMLHeadingElement>(null)
+  const lastScene = useRef<HTMLHeadingElement>(null)
+  const recap = useMemo(() => courtRecap(note, voyage), [note, voyage])
   const book = useMemo(() => buildStorybook({ title, messages }), [title, messages])
 
   function jump(number: number) {
@@ -104,13 +109,43 @@ export function StorybookReaderModal({
                 <p className="text-sm">
                   From your journal. These pages stay out of the printed transcript.
                 </p>
-                {recap.map((page) => (
+                {recap.length > 1 && (
+                  <button
+                    type="button"
+                    className="min-h-11 text-left text-base text-[#ffdaa1] underline underline-offset-4"
+                    onClick={() => lastScene.current?.focus()}
+                  >
+                    Jump to latest saved scene
+                  </button>
+                )}
+                {recap.map((page, index) => (
                   <section key={page.title} className="space-y-2">
-                    <h2 className="text-xl">{page.title}</h2>
+                    <h2
+                      ref={
+                        index === 0
+                          ? firstScene
+                          : index === recap.length - 1
+                            ? lastScene
+                            : undefined
+                      }
+                      tabIndex={-1}
+                      className="text-xl focus:outline-2 focus:outline-offset-2 focus:outline-[#ffdaa1]"
+                    >
+                      {page.title}
+                    </h2>
                     <p className="italic text-[#ecd0a8]">{page.byline}</p>
                     <p>{page.prose}</p>
                   </section>
                 ))}
+                {recap.length > 1 && (
+                  <button
+                    type="button"
+                    className="min-h-11 text-left text-base text-[#ffdaa1] underline underline-offset-4"
+                    onClick={() => firstScene.current?.focus()}
+                  >
+                    Back to first saved scene
+                  </button>
+                )}
               </section>
             </details>
           )}

@@ -1612,6 +1612,7 @@ export function GameBoard({
           onOpenChange={setStorybookOpen}
           title={initialSession.name || "Eldoria"}
           messages={timelineMessages}
+          voyage={soloCourt ? storyMemory?.tideglass : undefined}
         />
         <AmbienceHost />
 

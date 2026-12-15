@@ -37,3 +37,37 @@ it("keeps the reader insert separate from transcript, drafts, unchosen endings a
     wordCount: 0,
   })
 })
+
+it("opens with the four confirmed choices even before a player answers a court letter", () => {
+  const pages = courtRecap(undefined, save)
+  expect(pages.map((page) => page.byline)).toEqual([
+    "Lantern Quay",
+    "Tide Observatory",
+    "Moon Garden",
+    "Lantern Quay",
+  ])
+  expect(pages[0].title).toBe("Tideglass · Dusk")
+  expect(pages[0].prose).toContain("You slipped the tide register to Ysra")
+  expect(pages[1].prose).toContain("9 + 4 = 13")
+  expect(pages.at(-1)?.prose).toContain("sealed lantern")
+  const note = savedPostscript(save, { ...beginCourt(save), stage: "deferred" })
+  expect(courtRecap(note, save).slice(0, 4)).toEqual(pages)
+  expect(courtRecap(note, save).at(-1)?.title).toEqual(note?.heading)
+  expect(courtRecap(undefined, readTide({ version: 1, moves: ["ferry"] }))).toEqual([])
+})
+
+it("keeps the alternate keeper and longer voyage in order without inventing a roll", () => {
+  const voyage = readTide({
+    version: 1,
+    moves: ["writ", "trade", "pact", "restore", "bell", "dive", "solo", "pay", "court"],
+    diveDie: 17,
+  })
+  expect(voyage).toBeDefined()
+  const pages = courtRecap(undefined, voyage)
+  expect(pages).toHaveLength(8)
+  expect(pages[0].prose).toContain("Orren the register")
+  expect(pages[1].prose).toContain("Seal of the Ninth Bell")
+  expect(pages[1].prose).not.toContain("rolled")
+  expect(pages[4].title).toContain("The Bell Below")
+  expect(JSON.stringify(pages)).not.toMatch(/Salt Archive|Glass Finch/)
+})
