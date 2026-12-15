@@ -12,7 +12,7 @@ import {
   parseMatureCraft,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import {
   applyStarterScenario,
   sanitizeStarterScenarioId,

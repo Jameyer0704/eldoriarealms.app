@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { requireSignedInAccount, requireAuth, isGuest, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { requireSignedInAccount, requireAuth, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
 import {
@@ -105,7 +105,6 @@ import {
   decodeNarrationMessage,
   encodeNarrationMessage,
   parseStakedChoice,
-  splitChoicesFromDmText,
 } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 import { logger } from "@/lib/logger"
@@ -521,7 +520,6 @@ async function callDungeonMasterAI(
 
   const strMod = Math.floor((player.strength - 10) / 2)
   const dexMod = Math.floor((player.dexterity - 10) / 2)
-  const conMod = Math.floor((player.constitution - 10) / 2)
   const intMod = Math.floor((player.intelligence - 10) / 2)
   const wisMod = Math.floor((player.wisdom - 10) / 2)
   const chaMod = Math.floor((player.charisma - 10) / 2)
