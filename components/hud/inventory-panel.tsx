@@ -1,5 +1,6 @@
 "use client"
 
+import { DropItemButton } from "./drop-item-button"
 import { useState } from "react"
 import type { InventoryItem } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -74,17 +75,17 @@ export function InventoryPanel({
           <div className="text-center py-6">
             <Package className="w-8 h-8 mx-auto text-muted-foreground/50 mb-2" />
             <p className="text-xs text-muted-foreground">No items yet</p>
-            <p className="text-[10px] text-muted-foreground/70">
+            <p className="text-xs text-muted-foreground/70">
               Items you find will appear here
             </p>
           </div>
         ) : (
-          <ScrollArea className="h-[200px]">
+          <ScrollArea className="h-[min(48dvh,26rem)] [&_[data-slot=scroll-area-viewport]>div]:!block">
             <div className="space-y-3">
               {/* Equipped Items */}
               {equippedItems.length > 0 && (
                 <div>
-                  <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-1.5">
+                  <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5">
                     Equipped
                   </div>
                   <div className="space-y-1">
@@ -105,7 +106,7 @@ export function InventoryPanel({
               {/* Unequipped Items */}
               {unequippedItems.length > 0 && (
                 <div>
-                  <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-1.5">
+                  <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5">
                     Backpack
                   </div>
                   <div className="space-y-1">
@@ -168,35 +169,32 @@ function InventoryItemRow({
     item.rarity === "rare" && "motion-rarity-rare",
     )}>
       {/* Main row */}
-      <div className="flex items-center justify-between p-2 min-h-11">
+      <div className="space-y-1 p-3 min-h-11">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Icon className={cn("w-3.5 h-3.5 shrink-0", iconColor)} />
           <div className="min-w-0 flex-1">
             <div className="text-base font-medium text-foreground break-words">
               {item.item_name}
               {item.is_equipped && (
-                <span className="ml-1.5 text-[10px] text-primary">(E)</span>
+                <span className="ml-1.5 text-xs text-primary">(E)</span>
               )}
             </div>
-            {item.description ? (
-              <p className="text-sm text-muted-foreground break-words">{item.description}</p>
-            ) : null}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 ml-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {item.damage && (
-            <Badge variant="outline" className="text-[10px] border-destructive/50 text-destructive">
+            <Badge variant="outline" className="text-xs border-destructive/50 text-destructive">
               {item.damage}{item.damage_type ? ` ${item.damage_type}` : ""}
             </Badge>
           )}
           {item.armor_bonus > 0 && (
-            <Badge variant="outline" className="text-[10px] border-chart-5/50 text-chart-5">
+            <Badge variant="outline" className="text-xs border-chart-5/50 text-chart-5">
               {item.armor_bonus >= 10 ? `AC ${item.armor_bonus}` : `+${item.armor_bonus} AC`}
             </Badge>
           )}
           {item.quantity > 1 && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-xs">
               x{item.quantity}
             </Badge>
           )}
@@ -207,7 +205,7 @@ function InventoryItemRow({
               onClick={() => setExpanded((v) => !v)}
               className="min-h-11 min-w-11 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
               aria-expanded={expanded}
-              aria-label={expanded ? "Collapse item details" : "Expand item details"}
+              aria-label={`${expanded ? "Collapse" : "Expand"} item details for ${item.item_name}`}
             >
               {expanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
             </button>
@@ -217,7 +215,7 @@ function InventoryItemRow({
               variant={item.is_equipped ? "default" : "outline"}
               size="sm"
               className={cn(
-                "min-h-11 px-2 text-[10px] leading-none",
+                "min-h-11 px-2 text-xs leading-none",
                 item.is_equipped
                   ? "bg-primary/80 hover:bg-primary text-primary-foreground"
                   : "border-border hover:border-primary/50",
@@ -228,15 +226,11 @@ function InventoryItemRow({
             </Button>
           )}
           {onUseItem && (item.item_type === "potion" || item.item_type === "consumable") && (
-            <Button variant="secondary" size="sm" className="min-h-11 px-2 text-[10px]" onClick={() => onUseItem(item.id)}>
+            <Button variant="secondary" size="sm" className="min-h-11 px-2 text-xs" onClick={() => onUseItem(item.id)}>
               Use
             </Button>
           )}
-          {onDropItem && (
-            <Button variant="ghost" size="sm" className="min-h-11 px-2 text-[10px] text-destructive" onClick={() => onDropItem(item.id)}>
-              Drop
-            </Button>
-          )}
+          {onDropItem && <DropItemButton item={item} onDrop={onDropItem} />}
         </div>
       </div>
 
@@ -245,7 +239,7 @@ function InventoryItemRow({
         <div className="px-3 pb-2.5 space-y-2 border-t border-border/50">
           {/* Description */}
           {item.description && (
-            <p className="text-[10px] text-muted-foreground leading-relaxed pt-2">
+            <p className="text-xs text-muted-foreground leading-relaxed pt-2">
               {item.description}
             </p>
           )}
@@ -253,22 +247,22 @@ function InventoryItemRow({
           {/* Stats chips */}
           <div className="flex flex-wrap gap-1.5 pt-1">
             {rarityClass && item.rarity && (
-              <Badge variant="outline" className={cn("text-[9px] px-1.5", rarityClass)}>
+              <Badge variant="outline" className={cn("text-xs px-1.5", rarityClass)}>
                 {item.rarity.replace("_", " ")}
               </Badge>
             )}
             {item.slot && (
-              <Badge variant="outline" className="text-[9px] px-1.5">
+              <Badge variant="outline" className="text-xs px-1.5">
                 Slot: {item.slot}
               </Badge>
             )}
             {item.value_gp > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-[9px] text-muted-foreground">
+              <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
                 <Coins className="size-2.5" />{item.value_gp} gp
               </span>
             )}
             {item.weight_lb > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-[9px] text-muted-foreground">
+              <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
                 <Weight className="size-2.5" />{item.weight_lb} lb
               </span>
             )}

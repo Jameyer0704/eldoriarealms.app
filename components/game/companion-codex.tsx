@@ -37,7 +37,7 @@ export function CompanionCodex({
                 <p className="text-sm font-medium break-words">{entry.name}</p>
                 <span className="text-xs text-muted-foreground shrink-0">{entry.bondLabel}</span>
               </div>
-              <p className="text-xs text-muted-foreground break-words">{entry.role}</p>
+              <p className="text-sm text-muted-foreground break-words">{entry.role}</p>
               {entry.moments.length > 0 ? (
                 <ul className="text-xs text-muted-foreground space-y-1 break-words">
                   {entry.moments.map((moment) => (
@@ -47,12 +47,12 @@ export function CompanionCodex({
               ) : null}
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[10px] text-muted-foreground w-14 shrink-0">Affection</span>
-                  <Progress value={entry.affectionPercent} className="h-1.5 flex-1" />
+                  <span className="text-xs text-muted-foreground w-14 shrink-0">Affection</span>
+                  <Progress aria-label={`Affection with ${entry.name}`} value={entry.affectionPercent} className="h-1.5 flex-1" />
                 </div>
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[10px] text-muted-foreground w-14 shrink-0">Trust</span>
-                  <Progress value={entry.trustPercent} className="h-1 flex-1" />
+                  <span className="text-xs text-muted-foreground w-14 shrink-0">Trust</span>
+                  <Progress aria-label={`Trust with ${entry.name}`} value={entry.trustPercent} className="h-1 flex-1" />
                 </div>
               </div>
               <Button

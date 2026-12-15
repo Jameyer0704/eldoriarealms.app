@@ -99,6 +99,7 @@ import {
   GameHeader,
   GameSidebar,
   MobileDrawerContent,
+  type DrawerTab,
   ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
@@ -242,7 +243,7 @@ export function GameBoard({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
-  const [mobileDrawerTab, setMobileDrawerTab] = useState<"character" | "inventory" | "party" | "tools">("character")
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<DrawerTab>("character")
   const [storySearchRequest, setStorySearchRequest] = useState(0)
 
   // Game / interaction state
@@ -1017,6 +1018,10 @@ export function GameBoard({
   )
 
   const prefillCompanionPrompt = useCallback((prompt: string) => {
+    if (playerActionRef.current.trim() && playerActionRef.current !== prompt) {
+      toast.message("Your draft is still in the action field. Clear it before choosing a suggestion.")
+      return
+    }
     setToolsOpen(false)
     returnFocusToComposer.current = true
     setPlayerAction(prompt)

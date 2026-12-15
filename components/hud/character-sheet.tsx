@@ -1,5 +1,7 @@
 "use client"
 
+import { DropItemButton } from "./drop-item-button"
+
 import type { Player, InventoryItem } from "@/lib/types"
 import { CharacterPanel } from "@/components/hud/character-panel"
 import { HeroPortrait } from "@/components/game/hero-portrait"
@@ -135,8 +137,8 @@ function GearRow({
   const isConsumable = t === "potion" || t === "consumable"
 
   return (
-    <div className="flex min-h-11 min-w-0 items-center gap-2">
-      <span className="flex-1 truncate text-sm">{item.item_name}</span>
+    <div className="flex flex-wrap min-h-11 min-w-0 items-center gap-2">
+      <span className="basis-full break-words text-base">{item.item_name}{item.quantity > 1 && ` × ${item.quantity}`}</span>
       {onToggleEquip ? (
         <Button
           type="button"
@@ -153,17 +155,7 @@ function GearRow({
           Use
         </Button>
       ) : null}
-      {onDropItem ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="min-h-11 shrink-0 text-destructive"
-          onClick={() => onDropItem(item.id)}
-        >
-          Drop
-        </Button>
-      ) : null}
+      {onDropItem && <DropItemButton item={item} onDrop={onDropItem} />}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import type { Player, InventoryItem } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { Map, BookOpen, Dice6, Package, User, Users } from "lucide-react"
+import { HeartHandshake, Map, BookOpen, Dice6, Package, User, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
@@ -23,11 +23,13 @@ import type { PinnedFact } from "@/lib/game/pinned-facts"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 
+export type DrawerTab = "character" | "inventory" | "party" | "tools" | "bonds"
+
 export interface MobileDrawerContentProps {
   storyMemory?: StoryMemory | null
   recap: ChapterRecap
-  mobileDrawerTab: "character" | "inventory" | "party" | "tools"
-  setMobileDrawerTab: (tab: "character" | "inventory" | "party" | "tools") => void
+  mobileDrawerTab: DrawerTab
+  setMobileDrawerTab: (tab: DrawerTab) => void
   currentPlayer: Player
   inventory: InventoryItem[]
   allPlayers: Player[]
@@ -113,10 +115,10 @@ export function MobileDrawerContent({
   return (
     <Tabs
       value={mobileDrawerTab}
-      onValueChange={(v) => setMobileDrawerTab(v as "character" | "inventory" | "party" | "tools")}
+      onValueChange={(v) => setMobileDrawerTab(v as DrawerTab)}
       className="flex flex-col h-full"
     >
-      <TabsList className="w-full rounded-none border-b border-border h-auto min-h-12 p-1 gap-0.5 shrink-0 bg-muted/30">
+      <TabsList aria-label="Game menu" className="w-full [&_button]:min-w-0 [&_button]:px-0.5 rounded-none border-b border-border h-auto min-h-12 p-1 gap-0.5 shrink-0 bg-muted/30">
         <TabsTrigger value="character" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
           <User className="size-4 shrink-0" />
           <span>Hero</span>
@@ -124,6 +126,10 @@ export function MobileDrawerContent({
         <TabsTrigger value="inventory" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
           <Package className="size-4 shrink-0" />
           <span>Items</span>
+        </TabsTrigger>
+        <TabsTrigger value="bonds" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-xs data-[state=active]:bg-card">
+          <HeartHandshake className="size-4 shrink-0" />
+          <span>Bonds</span>
         </TabsTrigger>
         <TabsTrigger value="party" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-[11px] sm:text-xs data-[state=active]:bg-card">
           <Users className="size-4 shrink-0" />
@@ -168,6 +174,8 @@ export function MobileDrawerContent({
             searchRequest={searchRequest}
             onOpenStorybook={onOpenStorybook}
           />
+        </TabsContent>
+        <TabsContent value="bonds" className="m-0 space-y-3 p-3">
           <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
           <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
         </TabsContent>
