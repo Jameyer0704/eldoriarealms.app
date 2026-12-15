@@ -5,25 +5,29 @@ export const arrivals = {
     location: "Lantern Quay", companion: "Ysra Venn",
     scene: "The last ferry is pulling away when Ysra throws you the mooring line. Twelve names vanish from the register at her feet. Yours is still wet.",
     dialogue: "“Pull me back,” she calls, “or jump.”",
-    ideas: ["Jump aboard", "Read the wet ink", "Ask Ysra who paid my fare"],
+    prompt: "Ysra, who paid my fare?",
+    ideas: ["Jump aboard", "Pull her back", "Read the ink"],
   },
   tower: {
     location: "Tide Observatory", companion: "Orren Vale",
     scene: "Orren takes his hand off the brass telescope. Through the lens, the ferry sinks. Outside the window, it hasn’t left yet.",
     dialogue: "“We have nine minutes,” he says. “Tell me you saw it too.”",
-    ideas: ["Look for survivors", "Ring the harbor bell", "Ask Orren to turn back the lens"],
+    prompt: "Orren, can we stop it?",
+    ideas: ["Find survivors", "Ring the bell", "Turn the lens"],
   },
   garden: {
     location: "Moon Garden", companion: "Mara",
     scene: "Mara cuts a pear from a silver branch. Inside it, folded small as a moth, is a ferry ticket bearing your name.",
     dialogue: "“I buried that ticket with my sister,” she says.",
-    ideas: ["Read the other side", "Offer Mara my hand", "Follow the path to the quay"],
+    prompt: "Mara, what was her name?",
+    ideas: ["Read the back", "Take her hand", "Go to the quay"],
   },
   tavern: {
     location: "The Lantern & Lark", companion: "Miri",
     scene: "Miri sets down a glass of blackberry wine. In the mirror behind the bar, your reflection takes a sip and slips a note under the glass.",
     dialogue: "“Don’t turn around,” Miri whispers. “It can see you now.”",
-    ideas: ["Slide the note to Miri", "Speak to my reflection", "Check the glass"],
+    prompt: "Miri, what can see me?",
+    ideas: ["Pass Miri the note", "Speak to the mirror", "Check the glass"],
   },
 } as const
 

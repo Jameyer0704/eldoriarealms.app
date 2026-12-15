@@ -1416,6 +1416,7 @@ export function GameBoard({
 
   const character = characterMetaFromConditions(currentPlayer.conditions)
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
+  const arriving = !!openingPage && !isInitializing && !check && !inCombat
   const characterLook = character ? formatAppearanceForPrompt(character) : undefined
 
   const suggestions = useMemo(() => {
@@ -1428,6 +1429,37 @@ export function GameBoard({
     }
     return openingPage?.ideas ?? []
   }, [events, openingPage])
+
+  const extraActions = <>
+    {onQuest && harbor ? (
+      <button type="button" className="min-h-11 inline-flex items-center gap-1 text-primary text-sm"
+        disabled={courtBlocked} onClick={() => {
+          saveComposerDraft(draftStorage(), initialSession.id, playerAction)
+          onQuest(playerAction)
+        }}><Map aria-hidden className="size-4" /> Quest</button>
+    ) : storyMemory?.tideglass && (
+      <CourtThreads
+        save={storyMemory.tideglass}
+        blocked={courtBlocked}
+        hasDraft={playerAction.length > 0}
+        onDraft={draftCourt}
+        onReturn={returnToStory}
+      />
+    )}
+    <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm" onClick={() => setRightPanelContent("dice")}>
+      <Dice6 aria-hidden className="size-4"/> Dice
+    </button>
+  </>
+  const actionButtons = !!suggestions.length && !check && !isInitializing && !toolsOpen && (
+    <div role="group" aria-label="Suggested actions" className={play.moves}>
+      {suggestions.map((choice, index) => (
+        <button key={index} type="button" disabled={courtBlocked || isOffline || !!playerAction}
+          onClick={() => void handleSendAction(choice)}>
+          {parseStakedChoice(choice, index).text}
+        </button>
+      ))}
+    </div>
+  )
 
   if (resumeFailed || exitFailed || isExiting) {
     return (
@@ -1454,7 +1486,7 @@ export function GameBoard({
       hero={currentPlayer.character_name ?? null}
       playerId={currentPlayer.id}
     >
-    <div className={cn(play.ink, "flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden")}>
+    <div className={cn(play.ink, arriving ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden")}>
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -1503,7 +1535,7 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           MAIN CONTENT AREA
          ══════════════════════════════════════ */}
-      <main className="flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden">
+      <main className={cn(arriving && play.first, "flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden")}>
         {/* ── Top bar ── */}
         <GameHeader
           sessionName={initialSession.name || ""}
@@ -1689,12 +1721,19 @@ export function GameBoard({
                   </div>
                 </div>
               ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
-                <article className="h-full overflow-y-auto max-w-2xl mx-auto py-3 px-5 leading-relaxed">
-                  <h1 className="font-display text-2xl text-primary">{currentLocation}</h1>
-                  <p className="my-2 font-serif text-lg">{openingPage?.scene ?? (scene.place === "tavern"
-                    ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
-                    : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell.")}</p>
-                  {(openingPage || currentLocation === harbor.place) && <p className="italic text-foreground/90">{openingPage?.dialogue ?? harbor.dialogue}</p>}
+                <article className={play.firstPage} aria-label={currentLocation} tabIndex={0}>
+                  <div>
+                    <h2>{currentLocation}</h2>
+                    <p>{openingPage?.scene ?? (scene.place === "tavern"
+                      ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
+                      : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell.")}</p>
+                    {(openingPage || currentLocation === harbor.place) && (
+                      <blockquote>
+                        {openingPage && <strong>{openingPage.companion}</strong>}
+                        {openingPage?.dialogue ?? harbor.dialogue}
+                      </blockquote>
+                    )}
+                  </div>
                 </article>
               ) : panel === "return" ? (
                 <CourtReturn
@@ -1840,11 +1879,8 @@ export function GameBoard({
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
-            {harbor && !hasOpeningNarration && !isGuest && (
-              <NarratorMode sessionId={initialSession.id} mature={nsfwMode} disabled={isSending || isInitializing}
-                onChange={setNsfwMode} onBusy={setModeBusy} />
-            )}
             <div className={play.tray}>
+              {arriving && <label htmlFor="hero-move" className={play.invitation}>What do you do?</label>}
               <button
                 type="button"
                 className="min-h-11 inline-flex items-center gap-1 text-sm text-primary"
@@ -1853,33 +1889,17 @@ export function GameBoard({
                 onClick={() => setToolsOpen(!toolsOpen)}
               >
                 <ChevronDown aria-hidden className={cn("size-4 shrink-0", toolsOpen && "rotate-180")} />
-                {toolsOpen ? "Hide options" : "Approach & kit"}{approach ? ` · ${approach}` : ""}
+                {toolsOpen ? "Hide options" : arriving ? (nsfwMode ? "Mature · Options" : "PG-13 · Options") : "Approach & kit"}{approach ? ` · ${approach}` : ""}
               </button>
-              {onQuest && harbor ? (
-                <button type="button" className="min-h-11 inline-flex items-center gap-1 text-primary text-sm"
-                  disabled={courtBlocked} onClick={() => {
-                    saveComposerDraft(draftStorage(), initialSession.id, playerAction)
-                    onQuest(playerAction)
-                  }}><Map aria-hidden className="size-4" /> Quest &amp; map</button>
-              ) : storyMemory?.tideglass && (
-                <CourtThreads
-                  save={storyMemory.tideglass}
-                  blocked={courtBlocked}
-                  hasDraft={playerAction.length > 0}
-                  onDraft={draftCourt}
-                  onReturn={returnToStory}
-                />
-              )}
-              <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm" onClick={() => setRightPanelContent("dice")}>
-                <Dice6 aria-hidden className="size-4"/> Dice
-              </button>
+              {!arriving && extraActions}
             </div>
             <div id="move-options" hidden={!toolsOpen} className={play.options}>
-              {hasOpeningNarration && !isGuest && initialSession.max_players === 1 && (
+              {(hasOpeningNarration || harbor) && !isGuest && initialSession.max_players === 1 && (
                 <NarratorMode sessionId={initialSession.id} mature={nsfwMode} disabled={isSending || isInitializing}
                   onChange={setNsfwMode} onBusy={setModeBusy} />
               )}
               <div className="flex flex-wrap items-center gap-x-4 text-sm">
+                {arriving && extraActions}
                 <button
                   type="button"
                   className="inline-flex min-h-11 items-center gap-2"
@@ -1944,25 +1964,17 @@ export function GameBoard({
               </button>
               <button type="button" className="min-h-11 px-3" onClick={() => setJourney(undefined)}>Stay</button>
             </div>
-          ) : !!suggestions.length && !check && !isInitializing && !toolsOpen && (
-            <div role="group" aria-label="Suggested actions" className={play.moves}>
-              {suggestions.map((choice, index) => (
-                <button key={index} type="button" disabled={courtBlocked || isOffline || !!playerAction}
-                  onClick={() => void handleSendAction(choice)}>
-                  {parseStakedChoice(choice, index).text}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2">
+          ) : !arriving && actionButtons}
+          <div className={cn(play.write, "flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2")}>
             <RoleplayInput
+              id="hero-move"
               ref={inputRef}
               placeholder={
                 muted
                   ? "The host has muted you"
                   : isWaitingForRoll
                     ? check?.saved ? "Continue your saved check…" : "Roll dice first…"
-                    : openingPage ? `Say something to ${openingPage.companion.split(" ")[0]} or act…` : "Type what you do…"
+                    : openingPage ? `“${openingPage.prompt}”` : "Type what you do…"
               }
               value={playerAction}
               onChange={(e) => {
@@ -1997,7 +2009,7 @@ export function GameBoard({
               className="flex-1 min-h-12 text-base bg-input border-primary/80 rounded-md touch-manipulation placeholder:text-foreground/80"
               inputMode="text"
               enterKeyHint="send"
-              aria-label="Player action"
+              aria-label={arriving ? "What do you do? Write your own words or action" : "Player action"}
             />
             <Button
               onClick={() => handleSendAction()}
@@ -2009,6 +2021,7 @@ export function GameBoard({
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
             </Button>
           </div>
+          {arriving && (!journey || journey === currentLocation) && actionButtons}
         </div>
       </main>
 

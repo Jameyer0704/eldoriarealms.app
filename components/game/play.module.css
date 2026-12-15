@@ -132,6 +132,109 @@
   border-top: 1px solid #f4bd6e55;
   background-color: #0e2536;
 }
+/* The first page fits the visible keyboard viewport. The common composer
+   translation would otherwise subtract the keyboard a second time. */
+.firstViewport {
+  position: relative;
+  top: var(--app-top, 0px);
+}
+.first {
+  container: first-page / size;
+  overflow: hidden;
+}
+.first .composer {
+  transform: none;
+  will-change: auto;
+  max-height: max(9rem, 48cqh);
+  padding-block: 0 max(.6rem, env(safe-area-inset-bottom));
+  background: #0c2233;
+}
+.first .title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.firstPage {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  margin-inline: auto;
+  max-width: 38rem;
+  padding: clamp(.8rem, 2.8dvh, 2rem) clamp(1rem, 5vw, 2rem);
+  color: #f7ecdc;
+  font: 400 clamp(1.06rem, 2.35dvh, 1.28rem)/1.5 var(--font-fraunces), Georgia, serif;
+  text-wrap: pretty;
+}
+.firstPage > div { margin-block: auto; }
+.firstPage:focus-visible { outline: 2px solid #82cdbc; outline-offset: -3px; }
+.firstPage h2 {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 1.3em;
+  letter-spacing: -.025em;
+  color: #ffd19b;
+  margin-bottom: .38em;
+}
+.firstPage h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,#bf906a99,transparent);
+}
+.firstPage blockquote {
+  border-inline-start: 2px solid #c58681;
+  padding-inline-start: .8rem;
+  margin-top: .85em;
+  font-style: italic;
+  color: #ffdfd1;
+}
+.firstPage strong {
+  display: block;
+  font: 550 .8rem/1.5 var(--font-outfit),sans-serif;
+  color: #f3bcaa;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.invitation {
+  font: 500 clamp(1rem,4.6vw,1.3rem)/1.2 var(--font-fraunces),Georgia,serif;
+  color: #ffe1b9;
+  cursor: text;
+}
+.first .tray > button { color: #bbd7da; font-size: .82rem; }
+.first .write {
+  margin-block: .05rem .42rem;
+  align-items: end;
+  gap: .35rem;
+  border: 1px solid #f3b96d;
+  border-radius: .9rem;
+  background: #071725;
+  padding: .2rem;
+}
+.first .write:focus-within { box-shadow: 0 0 0 2px #ffca86; }
+.first .write textarea {
+  border: 0;
+  outline: none;
+  background: transparent;
+  max-height: max(3rem, 13cqh);
+}
+.first .write button { border-radius: .68rem; }
+.first .moves button { background: #163247; border-color: #517181; color: #ecf4ee; }
+.first .moves button:enabled:is(:hover,:focus-visible) { color: #081929; background: #ffdda5; }
+@container first-page (height < 680px) {
+  .firstPage { padding-block: .65rem; font-size: 1.02rem; line-height: 1.38; }
+  .firstPage blockquote { margin-top: .55rem; }
+}
+@container first-page (height < 510px) {
+  .first .composer:focus-within .moves:has(button:disabled) { display: none; }
+  .first .composer { padding-bottom: .35rem; }
+  .first .write { margin-bottom: 0; }
+  .firstPage h2 { font-size: 1.1em; }
+}
 .moves {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
