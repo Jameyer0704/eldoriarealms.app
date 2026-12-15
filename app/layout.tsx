@@ -6,7 +6,7 @@ import { Fraunces, Outfit } from "next/font/google"
 import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
-import { SEO_DESCRIPTION, siteOriginFromEnv } from "@/lib/seo/public-routes"
+import { SEO_DESCRIPTION, SEO_TITLE, siteOriginFromEnv } from "@/lib/seo/public-routes"
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -20,25 +20,26 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOriginFromEnv()),
-  title: "Eldoria: Living Realms",
+  title: SEO_TITLE,
   description: SEO_DESCRIPTION,
   openGraph: {
-    title: "Eldoria: Living Realms",
+    title: SEO_TITLE,
     description: SEO_DESCRIPTION,
-    siteName: "Eldoria",
+    siteName: "Eldoria: Living Realms",
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Eldoria: Living Realms",
+    images: ["/opengraph-image"],
+    title: SEO_TITLE,
     description: SEO_DESCRIPTION,
   },
   icons: {
     icon: [
-      { url: "/icon-light-32x32.png", media: "(prefers-color-scheme: light)" },
-      { url: "/icon-dark-32x32.png", media: "(prefers-color-scheme: dark)" },
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
     ],
     apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
   },

@@ -2,8 +2,11 @@ import type { Metadata } from "next"
 import { worldRealmPaths } from "@/lib/seo/world-realms"
 import { lorePages } from "@/lib/world/lore-pages"
 
+export const SEO_TITLE = "Eldoria: Living Realms | Fantasy RPG"
+export const PUBLIC_PRODUCTION_ORIGIN = "https://www.eldoriarealms.app"
+
 export const SEO_DESCRIPTION =
-  "Play a free AI fantasy RPG in your browser. You are the hero of Eldoria: make choices, roll dice, and keep a story that remembers you. Twelve turns a day, no download."
+  "Play a free browser-based fantasy RPG. Create a hero, roll dice, and explore a story shaped by your choices. Play solo or with friends. No download."
 
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
@@ -41,6 +44,9 @@ export const ROBOTS_DISALLOW = [
 ] as const
 
 export function siteOriginFromEnv(): string {
+  // Public production metadata is independent of Better Auth’s callback origin.
+  // Keep preview and local behavior unchanged.
+  if (process.env.VERCEL_ENV === "production") return PUBLIC_PRODUCTION_ORIGIN
   return (process.env.BETTER_AUTH_URL?.trim() || "https://eldoria.app").replace(/\/$/, "")
 }
 
@@ -65,12 +71,13 @@ export function publicPageMetadata(input: {
       title: input.title,
       description,
       url: canonical,
-      siteName: "Eldoria",
+      siteName: "Eldoria: Living Realms",
       type: "website",
       locale: "en_US",
     },
     twitter: {
       card: "summary_large_image",
+      images: ["/opengraph-image"],
       title: input.title,
       description,
     },
