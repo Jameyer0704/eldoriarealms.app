@@ -1,6 +1,7 @@
 "use client"
 
 import type { FinchQuest } from "@/lib/game/glass-finch"
+import { NightMarket } from "./night-market"
 import { ReturnVisit } from "./finch-visit"
 import styles from "./glass-finch.module.css"
 
@@ -99,6 +100,14 @@ export function FinchPage({
                     onReturn={onReturn}
                   />
                 )}
+                <details key={chosen.id} className={styles.market}>
+                  <summary>
+                    <span>
+                      <small>Side trip · No turn spent</small>Visit the night market
+                    </span>
+                  </summary>
+                  <NightMarket path={chosen.id} onReturn={onReturn} />
+                </details>
               </>
             ) : (
               <button type="button" disabled={blocked} onClick={() => draft(chosen.finish)}>

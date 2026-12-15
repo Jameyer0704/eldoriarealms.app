@@ -16,6 +16,12 @@ export function VoyageLog({
         <div>
           <b>{voyage.atCourt ? "A lead at court" : "Your next move"}</b>
           <div>{voyage.goal}</div>
+          {voyage.market && (
+            <aside className={styles.market} aria-label="Optional visit">
+              <b>{voyage.market} · No turn spent</b>
+              Open The Glass Finch in the Tideglass journal to meet Edda Noll.
+            </aside>
+          )}
         </div>
       </div>
       {voyage.chapters.map((chapter, index) => {

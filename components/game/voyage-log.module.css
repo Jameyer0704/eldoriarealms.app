@@ -27,6 +27,14 @@
 .goal {
   background: radial-gradient(circle at 0 80%, #36535b, #1a3039);
 }
+.market {
+  margin-top: 0.7rem;
+  border-top: 1px solid #ace0d955;
+  padding-top: 0.65rem;
+}
+.goal .market b {
+  color: var(--gold);
+}
 .goal b,
 .chapter b {
   display: block;

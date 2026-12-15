@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { checkMarket } from "./market-check.mjs"
 import { fork } from "node:child_process"
 import { once } from "node:events"
 import { randomBytes } from "node:crypto"
@@ -198,6 +199,13 @@ try {
   const opening = page.getByRole("region", { name: "First scene" })
   await expect(opening).toContainText("Mira Vale")
   await expect(opening).toContainText("Line 13")
+  const preview = opening.locator("summary").filter({ hasText: "Preview your first choice" })
+  await preview.press("Enter")
+  await expect(opening.getByText(/Wakeglass/).first()).toBeVisible()
+  await expect(opening.locator("dt")).toHaveCount(2)
+  await fits()
+  await preview.press("Space")
+  await expect(opening.locator("dt").first()).toBeHidden()
   await button("Edit identity").press("Enter")
   await expect(page.getByLabel("Hero name")).toHaveValue("Mira Vale")
   await page.getByLabel("Hero name").press("Enter")
@@ -482,6 +490,7 @@ try {
     const keepsake = drawer.getByRole("region", { name: "Tideglass keepsake" })
     await expect(keepsake).toContainText(item + (spent ? " · Spent" : " · In hand"))
     await expect(keepsake.getByRole("button")).toHaveCount(0)
+    await expect(keepsake).toContainText(spent ? "Draft a personal reply" : "Send the draft unchanged")
     await drawer.getByRole("tab", { name: "Story" }).press("Enter")
     const log = drawer.getByRole("region", { name: "Voyage through Llerivalen" })
     await expect(log).toContainText(spent ? "Read the morning letter" : "with the " + item)
@@ -610,6 +619,7 @@ try {
   assert.deepEqual(await readFinch(), { path, delivered: false })
   const next = await forgetChat("One delivery left")
   await expect(next.getByRole("button", { name: first })).toHaveCount(0)
+  await expect(next.getByText("Visit the night market")).toHaveCount(0)
   const delivery = next.getByRole("button", { name: second })
   await expect(delivery).toBeEnabled()
   await delivery.scrollIntoViewIfNeeded()
@@ -698,6 +708,10 @@ try {
   await restoredInput.fill("I keep my own draft.")
   await book.press("Enter")
   const sheet = page.getByRole("dialog", { name: "From the quay to court" })
+  check("night market, companion notes and return with draft")
+  await checkMarket({ page, ferry, sheet, restoredInput, fits })
+  assert.deepEqual(await readFinch(), { path, delivered: true })
+  assert.equal(await narrationCount(), 0)
   const pageVisit = scene(sheet)
   await pageVisit.getByRole("button", { name: interaction }).tap()
   await expect(pageVisit.getByRole("button", { name: /Preview a story turn/ })).toBeDisabled()

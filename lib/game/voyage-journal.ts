@@ -1,5 +1,6 @@
 import type { CourtPostscript } from "./court-postscript"
 import { keeper } from "./bell-below"
+import { nightMarketScene } from "./night-market"
 import { tideCast, tidePlaces, tideView, watches, type TideSave } from "./tideglass"
 
 // The final court move is an exit, never a visit to the next optional chapter.
@@ -111,6 +112,8 @@ export function voyageJournal(save: TideSave, note?: CourtPostscript) {
     chapters.push({ name: "The borrowed hour", entries, complete: !!scene?.spent })
   }
   const finch = view.complete ? note?.finch : undefined
+  // An invitation is neither a visited place nor a completed chapter.
+  const market = finch?.delivered && finch.chosen ? nightMarketScene(finch.chosen.id).place : undefined
   if (finch?.chosen) {
     const { chosen, delivered } = finch
     const entries: { watch: string; place: string; text: string }[] = [
@@ -179,6 +182,7 @@ export function voyageJournal(save: TideSave, note?: CourtPostscript) {
     people,
     places,
     goal,
+    market,
     atCourt: view.complete,
     outcomes: chapters
       .filter((chapter) => chapter.complete)

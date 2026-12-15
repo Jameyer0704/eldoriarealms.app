@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet"
 import { courtThreads, type TideSave } from "@/lib/game/tideglass"
 import { useCourtProgress } from "./court-progress"
+import { WitnessInterlude } from "./witness-interlude"
 import { FinchPage } from "./glass-finch"
 import { CourtNote, TideJournal } from "./tideglass"
 
@@ -97,6 +98,7 @@ export function CourtThreads({
             />
           )}
           {note && <CourtNote note={note} blocked={blocked || hasDraft} draft={draft} />}
+          {note?.returnLetter?.answered && <WitnessInterlude save={save} />}
           <div className="grid gap-2 pb-4">
             {prompts.map((prompt) => (
               <button
