@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, useMemo, type ReactNode } from "react"
+import { FinchPage } from "./glass-finch"
 import type { GameEvent } from "@/lib/types"
 import type { TideSave } from "@/lib/game/tideglass"
 import type { CourtRecord } from "@/lib/game/court-record"
@@ -63,6 +64,9 @@ export function CourtReturn({
     <section aria-label="Saved court story" className="h-full overflow-y-auto p-5">
       <div className="mx-auto max-w-lg space-y-4">
         <p className="text-sm text-teal-200">Saved at court · {note.name}</p>
+        {note.finch && (morning?.answered || note.finch.chosen) && (
+          <FinchPage quest={note.finch} blocked={blocked} draft={draft} expanded />
+        )}
         <h2 className="font-display text-2xl text-amber-200">
           {route ? (scene?.spent ? route.after : route.landmark) : note.heading}
         </h2>

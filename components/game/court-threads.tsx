@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet"
 import { courtThreads, type TideSave } from "@/lib/game/tideglass"
 import { useCourtProgress } from "./court-progress"
+import { FinchPage } from "./glass-finch"
 import { CourtNote, TideJournal } from "./tideglass"
 
 export function CourtThreads({
@@ -30,15 +31,20 @@ export function CourtThreads({
   const prompts = courtThreads(save)
   const note = useCourtProgress()
   const scene = note?.crossing
-  const status = scene?.route
-    ? scene.spent
-      ? note?.returnLetter?.answered
-        ? "Crossing recorded"
-        : "Morning letter"
-      : scene.route.item
-    : scene
-      ? "New crossing"
-      : "Postscript"
+  const quest = note?.finch
+  const ready = !!note?.returnLetter?.answered || !!quest?.chosen
+  const status =
+    quest && ready
+      ? quest.delivered
+        ? "Finch delivered"
+        : "Glass Finch"
+      : scene?.route
+        ? scene.spent
+          ? "Morning letter"
+          : scene.route.item
+        : scene
+          ? "New crossing"
+          : "Postscript"
   function draft(prompt: string) {
     if (blocked || hasDraft) return
     requested.current = prompt
@@ -74,6 +80,9 @@ export function CourtThreads({
                   : "Choose a thought to edit in the action field. You decide when to send it."}
             </SheetDescription>
           </SheetHeader>
+          {quest && (
+            <FinchPage quest={quest} blocked={blocked || hasDraft} draft={draft} expanded={ready} />
+          )}
           {note && <CourtNote note={note} blocked={blocked || hasDraft} draft={draft} />}
           <div className="grid gap-2 pb-4">
             {prompts.map((prompt) => (

@@ -110,7 +110,24 @@ export function voyageJournal(save: TideSave, note?: CourtPostscript) {
     }
     chapters.push({ name: "The borrowed hour", entries, complete: !!scene?.spent })
   }
+  const finch = view.complete ? note?.finch : undefined
+  if (finch?.chosen) {
+    const { chosen, delivered } = finch
+    const entries: { watch: string; place: string; text: string }[] = [
+      { watch: "One winding", place: finch.place, text: chosen.result },
+    ]
+    if (delivered) entries.push({ watch: "Return", place: chosen.landmark, text: chosen.ending })
+    chapters.push({ name: "The Glass Finch", entries, complete: delivered })
+    goal = delivered
+      ? note?.returnLetter?.answered
+        ? `Return to ${chosen.landmark.replace(/^The /, "the ")} to see what changed.`
+        : `Your letter from ${finch.name} is still open.`
+      : chosen.next + " in The Glass Finch."
+  } else if (finch && note?.returnLetter?.answered) {
+    goal = `Open The Glass Finch at ${finch.place} and choose how to wind the bird.`
+  }
   const places = [...new Set([...tidePlaces.slice(0, view.journal.length), view.place])]
+  if (finch?.chosen && finch.delivered) places.push(finch.chosen.landmark)
   const watch = Math.min(view.second ? 8 : 4, view.step)
   const people: Array<{
     name: string

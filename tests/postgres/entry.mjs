@@ -400,6 +400,16 @@ try {
       await page.goto(url)
     }
     const saved = page.getByRole("region", { name: "Saved court story" })
+    // At the end of this longer journey the regular low-turn notice may
+    // appear on re-entry. Dismiss only that named dialog through its UI.
+    const notice = page.getByRole("dialog", { name: "Keep playing" })
+    await expect(saved.or(notice).first()).toBeVisible()
+    if (await notice.isVisible()) {
+      check("dismiss the low-turn notice on return")
+      await expect(notice).toContainText(/You have [12] turns? left/)
+      await page.keyboard.press("Escape")
+      await expect(notice).toBeHidden()
+    }
     await expect(saved).toContainText(label)
     await expect(button(/Start story/)).toHaveCount(0)
     await fits()
@@ -452,12 +462,50 @@ try {
   await send(/folds the reply into a paper boat/, 7)
   assert.deepEqual(await stageOfSave(), { ...heldState, stage: "answered", prior: "spent" })
   await forgetChat("Your morning reply was delivered")
-  await openClock("Crossing recorded")
+  await openClock("Glass Finch")
   await expect(page.getByText(/Reply delivered/)).toBeVisible()
   await expect(button(/Draft a personal reply/)).toHaveCount(0)
   await page.keyboard.press("Escape")
   await page.getByPlaceholder("Type what you do…").fill("I return to the quay.")
   await send(/clock keeps ordinary time/, 8)
+  check("confirm one Glass Finch route and preserve the draft")
+  const book = button(/Tideglass journal/)
+  await book.press("Enter")
+  const quest = page.getByRole("region", { name: "The Glass Finch" })
+  await expect(quest).toBeVisible()
+  await expect(quest).toContainText("words of our oath")
+  const first = ferry ? /Teach it a private call/ : /Read the deeds aloud/
+  const second = ferry ? /Pass the call to the pilots/ : /Return the six berths/
+  await expect(quest).toContainText(ferry ? "Only boats that know" : "public record")
+  await fits()
+  await quest.getByRole("button", { name: first }).press("Enter")
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue(
+    ferry ? /quiet call for the hidden landing/ : /read the missing deeds aloud/,
+  )
+  const readFinch = async () =>
+    (await cluster.exec("SELECT story_memory->'courtRecord'->'finch' AS finch FROM game_sessions"))
+      .rows[0].finch
+  assert.equal(await readFinch(), null)
+  await book.tap()
+  await expect(quest.getByRole("button", { name: first })).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await send(ferry ? /whistles once/ : /petition box springs/, 9)
+  const path = ferry ? "bond" : "town"
+  assert.deepEqual(await readFinch(), { path, delivered: false })
+  const next = await forgetChat("One delivery left")
+  await expect(next.getByRole("button", { name: first })).toHaveCount(0)
+  await next.getByRole("button", { name: second }).tap()
+  await expect(restoredInput).toBeFocused()
+  await send(ferry ? /pilots carry the tune/ : /first crew ties/, 10)
+  assert.deepEqual(await readFinch(), { path, delivered: true })
+  const landmark = ferry ? "The pilots’ roost" : "The free pier"
+  const returned = await forgetChat(landmark)
+  await expect(returned.getByRole("button", { name: second })).toHaveCount(0)
+  await expect(returned).toContainText(ferry ? "Two witness marks" : "Rent collectors turn back")
+  await expect(book).toContainText("Finch delivered")
+  await restoredInput.fill("I revisit the finch’s work.")
+  await send(/seed of blue glass/, 11)
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
   await fits()
@@ -470,6 +518,13 @@ try {
         /strict mode violation|timed out|resolved to \d+ elements|timeout|element\(s\) not found/i,
       )?.[0],
     )
+    if (stage.includes("without any conversation")) {
+      console.error("Court return", {
+        saved: await page.locator('[aria-label="Saved court story"]').count(),
+        finch: await page.locator('[aria-label="The Glass Finch"]').count(),
+        dialogs: await page.getByRole("dialog").count(),
+      })
+    }
     const matches = page.getByText(/You rolled/)
     console.error(
       "Roll rows",

@@ -886,15 +886,13 @@ it("recovers an older checkpoint from this hero once, including the pre-turn sta
   const clue = savedPostscript(save, { ...record, stage: "postscript" })
   for (const [i, text] of [letter.reply, clue.draft].entries()) {
     for (const [k, type] of ["player_action", "narration"].entries()) {
-      await db
-        .insert(gameEvents)
-        .values({
-          session_id: sessionId,
-          player_id: actorSeat.id,
-          event_type: type,
-          message: k === 0 ? "**Mira:** " + text : "A courier arrives.",
-          created_at: new Date(1600000000000 + i * 1000 + k),
-        })
+      await db.insert(gameEvents).values({
+        session_id: sessionId,
+        player_id: actorSeat.id,
+        event_type: type,
+        message: k === 0 ? "**Mira:** " + text : "A courier arrives.",
+        created_at: new Date(1600000000000 + i * 1000 + k),
+      })
     }
   }
   streamFare(false)
@@ -916,3 +914,42 @@ it("recovers an older checkpoint from this hero once, including the pre-turn sta
   expect((await saved()).courtRecord).toEqual(record)
   expect((await saved()).playerNotes).toBe("PRIVATE_MARGIN")
 })
+
+it.each(crossings)(
+  "keeps $id Finch choices atomic on failure, retry, chat expiry and rewind",
+  async (route) => {
+    const { save, record } = await savedClock()
+    const old = { ...record, stage: "spent", route: route.id }
+    await db
+      .update(gameSessions)
+      .set({ story_memory: { ...(await saved()), courtRecord: old } })
+      .where(eq(gameSessions.id, sessionId))
+    const offer = savedPostscript(save, old).finch.options[1]
+    streamFixture(true)
+    await expect(sendPlayerAction(sessionId, offer.draft)).rejects.toThrow("DM_UNAVAILABLE")
+    expect((await saved()).courtRecord).toEqual(old)
+    streamFare(false)
+    narrator.memory.mockResolvedValueOnce(memoryUpdate)
+    await sendPlayerAction(sessionId, offer.draft)
+    await vi.waitFor(async () =>
+      expect((await saved()).facts).toContain("Winter fares are waived."),
+    )
+    const winding = { ...old, finch: { path: "bond", delivered: false } }
+    expect((await saved()).courtRecord).toEqual(winding)
+    await db.delete(gameEvents).where(eq(gameEvents.session_id, sessionId))
+    streamFare(false)
+    narrator.memory.mockResolvedValueOnce(memoryUpdate)
+    await sendPlayerAction(sessionId, offer.finish)
+    await vi.waitFor(() =>
+      expect(narrator.audit.mock.calls.filter(([call]) => call.kind === "memory")).toHaveLength(2),
+    )
+    const finished = await saved()
+    expect(finished.courtRecord.finch.delivered).toBe(true)
+    expect(finished.lastTurn.memory.courtRecord).toEqual(winding)
+    expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+    const restored = await saved()
+    expect(restored.courtRecord).toEqual(winding)
+    expect(savedPostscript(save, restored.courtRecord).returnLetter.answered).toBe(false)
+    expect(restored.playerNotes).toBe("PRIVATE_MARGIN")
+  },
+)

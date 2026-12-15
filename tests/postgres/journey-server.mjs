@@ -48,6 +48,31 @@ globalThis.fetch = async (input, init) => {
     .join("\n")
   const crossing = [
     [
+      "read the missing deeds aloud",
+      "silver paper curls",
+      "The petition box springs open at the clerk’s touch.",
+    ],
+    [
+      "quiet call for the hidden landing",
+      "boat appears beneath",
+      "The bird whistles once into the sleeve of your coat.",
+    ],
+    [
+      "return the six berths",
+      "six mooring posts",
+      "The first crew ties a blue ribbon around its post.",
+    ],
+    [
+      "two notes to the night pilots",
+      "landing stays off the charts",
+      "The pilots carry the tune home in their pockets.",
+    ],
+    [
+      "I revisit the finch’s work.",
+      process.env.HOLD_TURN === "yes" ? "Two witness marks" : "Rent collectors turn back",
+      "Tavia has left a seed of blue glass on the sill.",
+    ],
+    [
       "moment the clock stopped",
       process.env.HOLD_TURN === "yes" ? "two pairs of wet shoes" : "teaching the clerks",
       "Ysra folds the reply into a paper boat.",

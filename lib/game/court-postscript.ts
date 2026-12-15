@@ -1,4 +1,5 @@
 import { crossings, crossingGuidance, dilemma, type CrossingRoute } from "./court-crossing"
+import { glassFinch, finchGuidance } from "./glass-finch"
 import { beginCourt, type CourtRecord } from "./court-record"
 import { courtLetter } from "./court-letter"
 import { formatPlayerActionMessage } from "./events"
@@ -150,12 +151,25 @@ export function advanceCourt(save: TideSave, record: CourtRecord, action: string
       break
     }
     case "held":
-    case "spent": {
+    case "spent":
+    case "answered": {
       const option = crossings.find((c) => c.id === record.route)
       if (!option) break
       if (record.stage === "held" && action === option.spend) return { ...record, stage: "spent" }
       if (record.stage === "spent" && action === returnLetter(save, option, letter.name).draft)
         return { ...record, stage: "answered" }
+      const quest = glassFinch(save, record, letter.name)
+      if (quest && !record.finch) {
+        const chosen = quest.options.find((item) => item.draft === action)
+        if (chosen) return { ...record, finch: { path: chosen.id, delivered: false } }
+      } else if (
+        quest?.chosen &&
+        record.finch &&
+        !record.finch.delivered &&
+        action === quest.chosen.finish
+      ) {
+        return { ...record, finch: { ...record.finch, delivered: true } }
+      }
     }
   }
   return record
@@ -171,6 +185,7 @@ export function savedPostscript(save: TideSave, record: CourtRecord) {
   return {
     ...note,
     followed,
+    finch: glassFinch(save, record, letter.name),
     returnLetter:
       spent && route
         ? { ...returnLetter(save, route, letter.name), answered: record.stage === "answered" }
@@ -235,6 +250,7 @@ export function courtGuidance(note: CourtPostscript, action: string) {
   return (
     "\nCourt letter already answered. Preserve these story facts without repeating the scene: " +
     fact +
+    finchGuidance(note.finch, action) +
     (note.returnLetter?.answered
       ? " The morning reply to " + note.name + " was delivered. Do not repeat the invitation."
       : note.returnLetter

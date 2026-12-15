@@ -138,7 +138,9 @@ export function toCampaignCard(input: {
       ? { prologueLabel: `${tide.chapter} · ${tide.watch} · ${tide.second ? tide.progress : `${tide.step} of 4 decisions`}` }
       : tide && turns === 0
         ? { prologueLabel: note
-            ? note.crossing?.spent ? "The borrowed hour · Complete" : "Court letters · In progress"
+            ? note.finch?.chosen
+              ? note.finch.delivered ? "The Glass Finch · Complete" : "The Glass Finch · In progress"
+              : note.crossing?.spent ? "The borrowed hour · Complete" : "Court letters · In progress"
             : `${tide.chapter} complete · First turn at court` }
         : {}),
     lastPlayedLabel: note && !turns ? "Saved at court" : formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
