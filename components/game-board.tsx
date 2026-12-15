@@ -870,7 +870,7 @@ export function GameBoard({
     setUpgradeOpen(true)
   }, [quotaView, initialSession.id])
 
-  const applyTurnError = (err: unknown, restore?: string) => {
+  const applyTurnError = useCallback((err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
     if (message === "CHARACTER_DEATH") {
@@ -912,7 +912,7 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }
+  }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer])
 
   const streamTurn = useCallback(async (
     body: { action?: string; roll?: boolean; approach?: ApproachId },
@@ -973,7 +973,7 @@ export function GameBoard({
         setIsSending(false)
       }
     }
-  }, [events, initialSession.id, loadGameData, refreshQuota])
+  }, [applyTurnError, events, initialSession.id, loadGameData, refreshQuota])
 
   const dismissPendingRollPanel = useCallback(() => {
     setPendingDiceRoll(null)
@@ -1919,6 +1919,7 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DrawerContent
+          aria-describedby={undefined}
           className="h-[75dvh] flex flex-col"
           onCloseAutoFocus={(event) => {
             if (returnFocusToComposer.current) {

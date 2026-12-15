@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
@@ -185,17 +185,19 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const opening = seeded?.selection ?? selectionForPreset(firstId)
   const openingLook = seeded ? randomAppearance(() => 0.42) : presetAppearance(firstId)
   const openingLegacy = presetLegacyLook(firstId)
-  const [step, setCurrentStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
+  const [step, setStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
   const heading = useRef<HTMLHeadingElement>(null)
   const [editingReview, setEditingReview] = useState(false)
   const [quickReview, setQuickReview] = useState(false)
-  const setStep = (next: number) => {
-    setCurrentStep(next)
-    requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true })
-      window.scrollTo(0, 0)
-    })
-  }
+  const previousStep = useRef(step)
+  // Focus before paint. A delayed frame can steal the player's next keystroke
+  // after Back or Edit brings a text field into view.
+  useLayoutEffect(() => {
+    if (previousStep.current === step) return
+    previousStep.current = step
+    heading.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [step])
   const [archetypeId, setArchetypeId] = useState(firstId)
   const [selection, setSelection] = useState<HeroSelection>(opening)
   const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
@@ -394,7 +396,11 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 aria-invalid={Boolean(name.trim() && nameBlocked)}
                 value={name}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing && !nameBlocked) { setStep(editingReview ? 6 : 3); setEditingReview(false) }
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing && !nameBlocked) {
+                    event.preventDefault()
+                    setStep(editingReview ? 6 : 3)
+                    setEditingReview(false)
+                  }
                 }}
                 onChange={(e) => {
                   setName(e.target.value)
