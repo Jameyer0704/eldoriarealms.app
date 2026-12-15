@@ -1,3 +1,4 @@
+import { placeLabel, savedPlace } from "@/lib/game/place-label"
 import { expect, it } from "vitest"
 import { arrivalAt, arrivals, firstPort } from "@/lib/game/arrival"
 import { encodeNarrationMessage, playableNarration, splitChoicesFromDmText } from "@/lib/game/dm-choices"
@@ -14,6 +15,13 @@ it("uses class and ancestry to preview a saved scene, not cosmetics", () => {
     expect(backdropFor(scene.location)).toBe(port)
     expect(scene.ideas).toHaveLength(3)
   }
+})
+
+it("displays Harbor Docks while keeping existing seats and route keys", () => {
+  expect(placeLabel(arrivals.quay.location)).toBe("Harbor Docks")
+  expect(arrivalAt("Harbor Docks")).toBe(arrivalAt("Lantern Quay"))
+  expect(savedPlace("Harbor Docks")).toBe("Lantern Quay")
+  expect(savedPlace("Harbor Docks Inn")).toBe("Harbor Docks Inn")
 })
 
 it.each(STARTER_SCENARIOS)("travels to $id without a new character", realm => {

@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import type { FinchQuest } from "@/lib/game/glass-finch"
 import { NightMarket } from "./night-market"
 import { HarborReturn } from "./harbor-return"
@@ -67,7 +68,7 @@ export function FinchPage({
         {quest.homecoming && (
           <HarborReturn scene={quest.homecoming} blocked={blocked} draft={draft} />
         )}
-        <strong>{delivered && chosen ? chosen.landmark : quest.place}</strong>
+        <strong>{placeLabel(delivered && chosen ? chosen.landmark : quest.place)}</strong>
         {!chosen ? (
           <>
             <p>{quest.opening}</p>

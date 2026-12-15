@@ -1,5 +1,6 @@
 "use server"
 
+import { placeLabel, savedPlace } from "@/lib/game/place-label"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { requireSignedInAccount, requireAuth, isAdultAccount, isAdultUserId } from "@/lib/auth"
@@ -535,7 +536,7 @@ async function callDungeonMasterAI(
       const condStr = conditionsArr.length > 0 ? ` Conditions: ${conditionsArr.join(", ")}` : ""
       return `- ${sanitizeField(p.character_name) || "Unnamed"}: Level ${p.level} ${p.character_race} ${p.character_class} (${p.background || "Unknown"} background, ${p.alignment || "Neutral"})
   HP: ${p.hit_points}/${p.max_hit_points}${dyingStr}, Gold: ${p.gold}
-  Location: ${sanitizeField(p.location) || "Rivervale"}
+  Location: ${placeLabel(sanitizeField(p.location) || "Rivervale")}
   AC: ${p.armor_class}, Initiative Modifier: +${Math.floor((p.dexterity - 10) / 2)}
   Stats: STR ${p.strength}, DEX ${p.dexterity}, CON ${p.constitution}, INT ${p.intelligence}, WIS ${p.wisdom}, CHA ${p.charisma}
   ${spellList.length > 0 ? `Known Spells: ${spellList.join(", ")}` : ""}${condStr}`
@@ -640,8 +641,8 @@ Continue with the direct consequence of the player's words or action. Use only t
   // Project only for this model call. The campaign itself stays intact.
   const promptMemory: StoryMemory = arrival ? {
     ...storyMemory,
-    scene: { ...storyMemory.scene, where: arrival.location, present: [arrival.companion], timeOfDay: "dusk" },
-    places: [arrival.location],
+    scene: { ...storyMemory.scene, where: placeLabel(arrival.location), present: [arrival.companion], timeOfDay: "dusk" },
+    places: [placeLabel(arrival.location)],
     companions: storyMemory.companions.filter(c => c.name === arrival.companion),
     npcs: storyMemory.npcs.filter(n => n.name === arrival.companion),
     quests: storyMemory.quests.filter(q => q.id !== "quest_sunken-court"),
@@ -660,7 +661,7 @@ Continue with the direct consequence of the player's words or action. Use only t
     memoryBudget: storyMemoryChars,
     partyInfo,
     sessionName: sanitizeField(session?.name) || "Adventure",
-    location: sanitizeField(player.location) || "Rivervale",
+    location: placeLabel(sanitizeField(player.location) || "Rivervale"),
     identityLine: `${identityLine} | HP ${player.hit_points}/${player.max_hit_points} AC ${player.armor_class} | Spell slots: ${spellSlotsStr}`,
     companionCue: arrival ? `${arrival.companion}, the only person speaking to the hero in the opening.` : companionCueFromMeta(activeMetaForPrompt),
     craft: nsfwMode ? (storyMemory.player.craft ?? DEFAULT_MATURE_CRAFT) : undefined,
@@ -1203,7 +1204,7 @@ async function processPlayerAction(
 
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
-  const arrival = parsed.newLocation
+  const arrival = parsed.newLocation && savedPlace(parsed.newLocation)
   const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
     if (arrival) await tx.update(players).set({ location: arrival, updated_at: new Date() })
       .where(eq(players.id, player.id))

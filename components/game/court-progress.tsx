@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
 import { FinchPage } from "./glass-finch"
 import type { GameEvent } from "@/lib/types"
@@ -80,7 +81,7 @@ export function CourtReturn({
           />
         )}
         <h2 className="font-display text-2xl text-amber-200">
-          {route ? (scene?.spent ? route.after : route.landmark) : note.heading}
+          {route ? placeLabel(scene?.spent ? route.after : route.landmark) : note.heading}
         </h2>
         <p className="text-base leading-relaxed">
           {route ? (scene?.spent ? route.ending : route.outcome) : (scene?.lead ?? note.message)}

@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
@@ -261,7 +262,7 @@ export function JournalPanel({
                         key={pl.name}
                         className="inline-flex max-w-full break-words rounded-md border border-border/60 bg-muted/30 px-2 py-1 text-xs"
                       >
-                        {pl.name}
+                        {placeLabel(pl.name)}
                       </span>
                     ))}
                   </div>

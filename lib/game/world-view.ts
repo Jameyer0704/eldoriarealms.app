@@ -1,3 +1,4 @@
+import { placeLabel } from "@/lib/game/place-label"
 import type { Enemy, GameEvent } from "@/lib/types"
 import type { StoryMemory } from "./story-memory"
 import { playableNarration } from "./dm-choices"
@@ -33,10 +34,10 @@ export function requestedStop(text: string): Place | undefined {
   const command = text.trim().toLowerCase().replace(/[.!]+$/, "").trim()
   const verb = /^(?:(?:please |i |we |let['’]s |i want to |i would like to |i['’]d like to |take me |can we |i['’]ll )?)(?:go|head|walk|make my way|run|travel|return|ride|sail|move|step|enter|visit|take me)(?: back)?(?: to| into| towards?| over to| inside)? (?:the |a |an |nearest )?/
   const destination = command.replace(verb, "")
-  if (destination === command && !/^(bar|pub|tavern|inn|garden|quay|tower|observatory)$/.test(command)) return
+  if (destination === command && !/^(bar|pub|tavern|inn|garden|quay|harbou?r docks?|docks?|tower|observatory)$/.test(command)) return
   if (/^(?:local |nearest |harbou?r )?(?:tavern|pub|bar|taproom|inn|alehouse|lantern (?:&|and) lark)$/.test(destination)) return "tavern"
   if (/^(?:moon )?garden$/.test(destination)) return "garden"
-  if (/^(?:lantern )?(?:quay|harbou?r|docks?|pier)$/.test(destination)) return "quay"
+  if (/^(?:harbou?r docks?|(?:lantern )?quay|harbou?r|docks?|pier)$/.test(destination)) return "quay"
   if (/^(?:tide )?(?:tower|observatory)$/.test(destination)) return "tower"
   if (/^(?:sunken )?court$/.test(destination)) return "court"
   if (/^(?:salt )?archive$/.test(destination)) return "ruins"
@@ -60,7 +61,7 @@ export function travelGuidance(action: string) {
     return `\nJourney within the same world. Keep the hero, history, companions and inventory. If reachable, narrate the transition and emit [LOCATION: ${realm.location}]. If blocked, stay put. Local contact: ${npc?.name ?? "a local"}. First-visit inspiration only: ${realm.openingHook} Never restart a resolved thread.`
   }
   const stop = requestedStop(action)
-  return stop ? "\nThis is a travel request. If reachable, describe the arrival at " + stops[stop] +
+  return stop ? "\nThis is a travel request. If reachable, describe the arrival at " + placeLabel(stops[stop]) +
     " and emit [LOCATION: " + stops[stop] + "]. If blocked or awaiting a roll, keep the current location and describe the obstacle." : ""
 }
 

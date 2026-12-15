@@ -1,3 +1,4 @@
+import { placeLabel } from "@/lib/game/place-label"
 import { Check, ChevronDown, Compass, Diamond, Flag, MapPin } from "lucide-react"
 import { lookupQuest } from "@/lib/content/quests"
 import type { JournalQuest } from "@/lib/game/adventure-journal"
@@ -206,7 +207,7 @@ export function HarborTrail({ save }: { save: TideSave }) {
           <strong>
             {trip.at === "story"
               ? "Back from the harbor"
-              : stops[trip.at === "garden" && promise ? promise.place : trip.at]}
+              : placeLabel(stops[trip.at === "garden" && promise ? promise.place : trip.at])}
           </strong>
         </div>
       </div>
@@ -263,7 +264,7 @@ export function HarborTrail({ save }: { save: TideSave }) {
       {trip.at !== "story" && (
         <div className={styles.waiting}>
           <MapPin size={16} aria-hidden />
-          Quest waiting at {view.place}
+          Quest waiting at {placeLabel(view.place)}
         </div>
       )}
     </section>

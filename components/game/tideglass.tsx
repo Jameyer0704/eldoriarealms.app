@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
   ArrowDown,
@@ -111,7 +112,7 @@ export function TideJournal({
       <HarborTrail save={save} />
       <p className={styles.bookmark}>
         {view.place === "Salt Archive" ? "" : view.chapter + " · "}
-        {view.place} · {view.watch}
+        {placeLabel(view.place)} · {view.watch}
       </p>
       {letter && (
         <details className={styles.letter}>
@@ -191,7 +192,7 @@ export function TideJournal({
             : view.silverPledged
               ? "Held as surety at court."
               : watch < 8
-                ? "Break at Lantern Quay to end the toll."
+                ? "Break at Harbor Docks to end the toll."
                 : !view.complete && view.step <= 10 && !view.archive?.correct
                   ? "Can secure a hearing in the archive."
                   : "A keepsake from the drowned bell."}
@@ -219,7 +220,7 @@ export function TideJournal({
           <br />
           {person.detail}
           <br />
-          <span>{person.whereabouts}</span>
+          <span>{placeLabel(person.whereabouts)}</span>
         </p>
       ))}
     </div>
@@ -453,7 +454,7 @@ export function Tideglass({
               <TideJournal save={save} />
               {!phoneOpening && (
                 <button className={styles.back} type="button" onClick={returnToStory}>
-                  Return to {view.place} <ArrowRight aria-hidden size={18} />
+                  Return to {placeLabel(view.place)} <ArrowRight aria-hidden size={18} />
                 </button>
               )}
             </>
@@ -522,7 +523,7 @@ export function Tideglass({
                 )}
                 {!mobile && view.step <= 4 && <HarborCommand {...commandProps} />}
                 {view.step > 4 && !showingClue && (
-                  <WorldScene place={backdropFor(view.place)} location={view.place}
+                  <WorldScene place={backdropFor(view.place)} location={placeLabel(view.place)}
                     hero={hero} ancestry={ancestry} look={look} beat={String(view.step)}
                     companion={view.step === 6 ? "Neris" : view.ally.name}
                     item={view.evidence?.item ?? (view.silver && !view.broken && !view.silverPledged ? "Silver clapper" : undefined)} />
@@ -622,7 +623,7 @@ export function Tideglass({
                   {phoneOpening && <span role="status"> · {saveStatus}</span>}
                 </p>
                 <h1 ref={title} tabIndex={-1}>
-                  {view.place}
+                  {placeLabel(view.place)}
                 </h1>
                 {stale && (
                   <p role="status">This tale already moved on. Showing the latest saved choice.</p>

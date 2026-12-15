@@ -9,7 +9,7 @@ import styles from "./harbor-stage.module.css"
 type Speaker = "ysra" | "orren" | "mara"
 type Point = { x: number; y: number }
 
-const quay = { name: "Lantern Quay", x: 130, y: 294 }
+const quay = { name: "Harbor Docks", x: 130, y: 294 }
 const itinerary = [
   quay,
   { name: "Tide Observatory", x: 374, y: 126 },

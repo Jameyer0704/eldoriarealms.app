@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useState } from "react"
 import { ArrowRight } from "lucide-react"
 import { charm, activeTrial, outingInstruction, ward, type OutingAction } from "@/lib/game/harbor-outing"
@@ -55,7 +56,7 @@ export function HarborCommand({ save, pending, act, meet, narrate, decide }: Pro
         return
       } else {
         setError(activeTrial(here) ? "Try “spark”, “guard” or “back”." :
-          "Try “go to the bar”, “visit Moon Garden” or “walk to the quay”. Choose Back to resume your quest.")
+          "Try “go to the bar”, “visit Moon Garden” or “walk to Harbor Docks”. Choose Back to resume your quest.")
         return
       }
       setText("")
@@ -105,14 +106,14 @@ export function HarborWalk({save, hero, look, ancestry, pending, act, narrate}: 
     <div className={styles.date}>
       <HarborDate hero={hero} look={look} ancestry={ancestry} ally={ally.name}
         decision={trip.date} choose={act} pending={pending} />
-      {button("story", "Back to " + place)}
+      {button("story", "Back to " + placeLabel(place))}
       {routes}
       <HarborCommand save={save} pending={pending} act={act} narrate={narrate} />
     </div>
   )
   return (
     <div className={styles.walk}>
-      <WorldScene location={stops[at]} place={at} hero={hero} look={look} ancestry={ancestry}
+      <WorldScene location={placeLabel(stops[at])} place={at} hero={hero} look={look} ancestry={ancestry}
         companion={duel ? undefined : companion} together={dancing}
         beat={String(trip.revision)}
         item={inBar && won ? charm : dancing && trip.danced ? "Pear blossom" : undefined}
@@ -123,7 +124,7 @@ export function HarborWalk({save, hero, look, ancestry, pending, act, narrate}: 
         } : undefined} />
       <article>
         <small>Tideglass Harbor · {pending ? "Saving…" : "Saved"}</small>
-        <h1 tabIndex={-1}>{stops[at]}</h1>
+        <h1 tabIndex={-1}>{placeLabel(stops[at])}</h1>
         <div aria-live="polite">
           {duel && trial ? <>
             <strong>Your light {trial.light}/5 · {ward} {trial.foe}/8{trial.die > 0 && " · d20 rolled " + trial.die}</strong>
@@ -151,7 +152,7 @@ export function HarborWalk({save, hero, look, ancestry, pending, act, narrate}: 
           {!won && button("duel", lost ? "Relight the lantern" : "Challenge the Undertow", "A lantern duel · No AI turn or hero health spent")}
           {won && button("garden", "Follow the starling to Moon Garden")}
         </> : dancing && !trip.danced ? button("dance", "Take the offered hand") : button("tavern", "Go to the bar")}
-        {button("story", "Back to " + place, activeTrial(trip) ? "Leave this lantern duel and reset the trial." : undefined)}
+        {button("story", "Back to " + placeLabel(place), activeTrial(trip) ? "Leave this lantern duel and reset the trial." : undefined)}
         {routes}
         <HarborCommand save={save} pending={pending} act={act} narrate={narrate} />
       </article>

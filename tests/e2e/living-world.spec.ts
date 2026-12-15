@@ -55,11 +55,11 @@ for (const phone of [true, false]) {
       const routes = page.getByRole("navigation", { name: "Harbor destinations" })
       await activate(routes.getByRole("button", { name: "Tower" }))
       await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeVisible()
-      await choose(/^Back to Lantern Quay/)
+      await choose(/^Back to Harbor Docks/)
 
       await travel("Tide Observatory", /Cast off/)
       await travel("Moon Garden", /Offer the Wakeglass/)
-      await travel("Lantern Quay", /Ask for a dance/)
+      await travel("Harbor Docks", /Ask for a dance/)
       await command("Visit Moon Garden")
       await choose(/^Take the offered hand/)
       const date = page.getByRole("region", { name: "A second dance" })

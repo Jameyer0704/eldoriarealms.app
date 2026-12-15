@@ -1,3 +1,4 @@
+import { placeLabel } from "@/lib/game/place-label"
 import { tideRoll } from "./tide-roll"
 import { readOuting, takeOuting, type Outing } from "./harbor-outing"
 import { dateMemory } from "./harbor-date"
@@ -197,7 +198,7 @@ export function tideView(save: TideSave) {
   switch (step) {
     case 0:
       scene =
-        "At Lantern Quay, the city docks, Captain Ysra Venn hands you the ferry’s passenger list. You need your name on it to cross the river. As you sign, twelve other names fade from the page."
+        "At Harbor Docks, Captain Ysra Venn hands you the ferry’s passenger list. You need your name on it to cross the river. As you sign, twelve other names fade from the page."
       dialogue =
         "“Give me the book and I’ll take everyone across,” Ysra says. Orren, the royal astronomer, points to a false seal. “Hold the ferry. I can prove who changed the list.”"
       choices = [
@@ -461,7 +462,7 @@ export function courtThreads(save: TideSave): string[] {
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   const thread = !view.complete
-    ? `Open world. Follow the player's own words, including departures from the optional quest. ${view.step ? "Last quest checkpoint: " + view.place + ". " : ""}Ysra Venn is 31, Orren Vale is 35, Miri is the adult keeper of the Lantern & Lark. Honor the current location and the conversation over the checkpoint. Do not force a menu choice. `
+    ? `Open world. Follow the player's own words, including departures from the optional quest. ${view.step ? "Last quest checkpoint: " + placeLabel(view.place) + ". " : ""}Ysra Venn is 31, Orren Vale is 35, Miri is the adult keeper of the Lantern & Lark. Honor the current location and the conversation over the checkpoint. Do not force a menu choice. `
     : ""
   const verdict = view.witnessWatch?.decision ? view.journal[12] : view.journal[10]
   const archive = view.archive?.decision
@@ -472,5 +473,5 @@ export function tideSummary(save: TideSave): string {
     (save.outing?.date ? " " + dateMemory(view.ally.name, save.outing.date) :
       save.outing?.danced ? ` Shared a second dance with ${view.ally.name} in Moon Garden.` : "")
   if (view.step < 4) return thread + view.journal.slice(0, view.step).join(" ") + evidence
-  return thread + `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${archive}${evidence}`
+  return thread + `Harbor Docks: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${archive}${evidence}`
 }

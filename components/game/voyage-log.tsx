@@ -1,3 +1,4 @@
+import { placeLabel } from "@/lib/game/place-label"
 import { BookOpen, Check, ChevronDown, Compass } from "lucide-react"
 import type { VoyageJournal } from "@/lib/game/voyage-journal"
 import styles from "./voyage-log.module.css"
@@ -15,7 +16,7 @@ export function VoyageLog({
         <Compass size={20} aria-hidden />
         <div>
           <b>{voyage.atCourt ? "A lead at court" : "Your next move"}</b>
-          <div>{voyage.goal}</div>
+          <div>{placeLabel(voyage.goal)}</div>
           {voyage.market && (
             <aside className={styles.market} aria-label="Optional visit">
               <b>{voyage.market} · No turn spent</b>
@@ -44,7 +45,7 @@ export function VoyageLog({
               {chapter.entries.map((entry) => (
                 <li key={entry.watch}>
                   <b>
-                    {entry.watch} · {entry.place}
+                    {entry.watch} · {placeLabel(entry.place)}
                   </b>
                   {entry.text}
                 </li>

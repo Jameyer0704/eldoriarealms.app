@@ -116,7 +116,7 @@ it("keeps the promised destination and keepsake after returning from the garden"
   const garden = trip(opening, "garden", "dance")
   expect(page(garden)).toContain("Choose a promise")
   const voyage = trip(garden, "voyage")
-  expect(page(voyage)).toContain("Lantern Quay")
+  expect(page(voyage)).toContain("Harbor Docks")
   const reopened = readTide(trip(voyage, "story"))!
   expect(page(reopened)).toContain("Cove map")
   expect(page(reopened)).not.toContain("Choose a promise")

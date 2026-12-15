@@ -14,7 +14,7 @@ export function starlingVerse(save: TideSave) {
   const ysra = save.moves[0] === "ferry"
   const name = ally.name.split(" ")[0]
   if (!step)
-    return "Two notes, two ways out. Back at Lantern Quay, cast off with Ysra to free the twelve or trust Orren to keep the evidence."
+    return "Two notes, two ways out. Back at Harbor Docks, cast off with Ysra to free the twelve or trust Orren to keep the evidence."
   if (save.moves[2] === "dance" && !trip.date)
     return trip.danced
       ? `That’s half a duet. Follow the starling to Moon Garden and tell ${name} what you want after the dance.`

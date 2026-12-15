@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
@@ -388,12 +389,12 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
         <div className={styles.edition}>
           <div className={styles.scene} aria-hidden="true">
             <WorldBackdrop place={port} />
-            <span>{arrival.location} · Dusk</span>
+            <span>{placeLabel(arrival.location)} · Dusk</span>
           </div>
           <div className={styles.entry}>
             <p className={styles.kicker}>Eldoria · Your first evening</p>
             <h1 ref={heading} tabIndex={-1}>Name your hero</h1>
-            <p aria-live="polite">You’ll begin at {arrival.location} with {arrival.companion}. Keep this hero or make your own.</p>
+            <p aria-live="polite">You’ll begin at {placeLabel(arrival.location)} with {arrival.companion}. Keep this hero or make your own.</p>
             <details className={styles.origin}>
               <summary>
                 <span>
@@ -489,7 +490,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               {nameFeedback && <p id="tide-name-feedback" role="alert">{nameFeedback}</p>}
               {saveFailed && <p role="alert">We couldn’t confirm your save. Retry to check for your hero before creating one.</p>}
               <PrimaryAction type="submit" disabled={submitting || nameBlocked}>
-                {submitting ? "Saving hero…" : saveFailed ? "Retry save" : `Begin at ${arrival.location}`}
+                {submitting ? "Saving hero…" : saveFailed ? "Retry save" : `Begin at ${placeLabel(arrival.location)}`}
               </PrimaryAction>
               <button type="button" disabled={submitting} onClick={() => setQuickStart(false)}>
                 Customize your hero
@@ -521,7 +522,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 <div className="overflow-hidden rounded-2xl border border-amber-200/30 bg-[#101b29]">
                   <WorldBackdrop place={port} />
                   <div className="p-4 text-base leading-relaxed text-stone-100">
-                    <p className="mb-1 font-display text-xl text-amber-200">{arrival.location} · Dusk</p>
+                    <p className="mb-1 font-display text-xl text-amber-200">{placeLabel(arrival.location)} · Dusk</p>
                     {arrival.scene}
                   </div>
                 </div>
@@ -1043,7 +1044,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               {tideglassOpening && (
                 <section aria-label="First scene" className="rounded-2xl border border-amber-200/35 bg-gradient-to-br from-slate-950 to-teal-950 p-4 text-stone-100">
                   <div className="flex items-center gap-3 text-sm text-teal-100">
-                    <span>{arrival.location} · Dusk</span>
+                    <span>{placeLabel(arrival.location)} · Dusk</span>
                     <span aria-hidden className="h-px flex-1 bg-teal-100/30" />
                     <span>{arrival.companion}</span>
                   </div>
@@ -1141,7 +1142,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               else begin()
             }}
           >
-            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : tideglassOpening ? `Begin at ${arrival.location}` : "Begin")
+            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : tideglassOpening ? `Begin at ${placeLabel(arrival.location)}` : "Begin")
               : editingReview ? "Return to review"
               : tideglassOpening && step === 2 ? "Customize"
               : "Next"}

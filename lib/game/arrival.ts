@@ -1,9 +1,11 @@
+import { savedPlace } from "@/lib/game/place-label"
+
 // The creator, first page and narrator all use the same fixed edition.
 // Only a new empty seat receives an origin. Subsequent visits use players.location.
 export const arrivals = {
   quay: {
     location: "Lantern Quay", companion: "Ysra Venn",
-    scene: "Lantern Quay is the city’s ferry dock. Ysra Venn, the captain, holds the gangplank steady for you. You’ve come to cross the river. Miss this boat and you’ll have to wait until dawn.",
+    scene: "You’re at Harbor Docks, where the city’s ferries leave. Ysra Venn, the captain, holds the gangplank steady for you. You’ve come to cross the river. Miss this boat and you’ll have to wait until dawn.",
     dialogue: "“Last crossing,” she calls. “Coming aboard?”",
     prompt: "Ysra, how much for a ticket?",
     ideas: ["Step aboard", "Ask the fare", "Stay ashore"],
@@ -52,5 +54,6 @@ export function firstPort(role: string, lineage: string): Port {
 }
 
 export function arrivalAt(location: string | null | undefined) {
-  return Object.values(arrivals).find(place => place.location === location)
+  const key = savedPlace(location ?? "")
+  return Object.values(arrivals).find(place => place.location === key)
 }

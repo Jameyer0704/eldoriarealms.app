@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
@@ -1249,7 +1250,7 @@ export function GameBoard({
   )
 
   const handleTravel = (locationName: string) => {
-    handleSendAction(`I travel to ${locationName}`)
+    handleSendAction(`I travel to ${placeLabel(locationName)}`)
     setRightPanelContent(null)
   }
 
@@ -1683,7 +1684,7 @@ export function GameBoard({
 
         {(hasOpeningNarration || harbor) && !isInitializing && (
           <StoryStage
-            travel={initialSession.max_players === 1 && initialSession.story_memory?.starterScenarioId
+            travel={initialSession.max_players === 1
               ? destination => draftCourt("I travel to " + destination) : undefined}
             blocked={courtBlocked || !!playerAction}
             location={scene.location}
@@ -1721,9 +1722,9 @@ export function GameBoard({
                   </div>
                 </div>
               ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
-                <article className={play.firstPage} aria-label={currentLocation} tabIndex={0}>
+                <article className={play.firstPage} aria-label={placeLabel(currentLocation)} tabIndex={0}>
                   <div>
-                    <h2>{currentLocation}</h2>
+                    <h2>{placeLabel(currentLocation)}</h2>
                     <p>{openingPage?.scene ?? (scene.place === "tavern"
                       ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
                       : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell.")}</p>

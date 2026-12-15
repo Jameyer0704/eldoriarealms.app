@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import Image from "next/image"
 import { HarborPortrait } from "@/components/character/harbor-sprite"
 import Link from "next/link"
@@ -145,7 +146,7 @@ function AdventureCard({
             <p className="break-words font-display text-xl font-medium">{card.name}</p>
           )}
           <p className="text-sm text-muted-foreground break-words">
-            {card.location}
+            {placeLabel(card.location)}
             {card.scenarioLabel ? ` · ${card.scenarioLabel}` : ""}
             {" · "}
             {statusLabel(card.status)}

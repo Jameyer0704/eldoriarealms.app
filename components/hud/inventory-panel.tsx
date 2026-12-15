@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useId, useRef, useState } from "react"
 import { useCourtProgress, useTideSave } from "@/components/game/court-progress"
 import { WorldItem } from "@/components/game/world-props"
@@ -125,7 +126,7 @@ export function InventoryPanel({
             <WorldItem name={crossing.title} size={42} />
             {crossing.title}
           </h4>
-          <strong>{crossing.location}</strong>
+          <strong>{placeLabel(crossing.location)}</strong>
           <p>{crossing.effect}</p>
           {crossing.guidance && <p>{crossing.guidance}</p>}
         </section>

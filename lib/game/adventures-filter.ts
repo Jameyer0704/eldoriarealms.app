@@ -1,3 +1,4 @@
+import { placeLabel } from "@/lib/game/place-label"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
 
 export const ADVENTURE_PINS_KEY = "eldoria:adventure-pins"
@@ -87,7 +88,7 @@ function matchesQuery(card: CampaignLibraryCard, rawQuery: string): boolean {
   const sliced = trimmed.slice(0, 80)
   const needle = sliced.toLowerCase()
   if (needle.length !== sliced.length) return false
-  const haystack = [card.name, card.characterName ?? "", card.location, card.scenarioLabel ?? ""]
+  const haystack = [card.name, card.characterName ?? "", card.location, placeLabel(card.location), card.scenarioLabel ?? ""]
     .join("\n")
     .toLowerCase()
   return haystack.indexOf(needle) !== -1

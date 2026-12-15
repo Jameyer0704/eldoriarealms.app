@@ -25,6 +25,9 @@ describe("harbor navigation", () => {
     ["take me to the nearest pub", "tavern"],
     ["Go back to Moon Garden.", "garden"],
     ["We sail to the harbour", "quay"],
+    ["I travel to Harbor Docks", "quay"],
+    ["Go back to the Harbour Docks", "quay"],
+    ["Visit Lantern Quay", "quay"],
     ["observatory", "tower"],
     ["I’d like to visit the Sunken Court", "court"],
     ["Please enter the Salt Archive", "ruins"],
@@ -37,6 +40,8 @@ describe("harbor navigation", () => {
 
   it.each([
     "Do not go to the tavern",
+    "Don't go to Harbor Docks",
+    "Where are Harbor Docks?",
     "I won't enter the garden",
     "I walk to the quay, not the garden",
     "Instead of going to the bar, I wait",

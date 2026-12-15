@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useEffect, useId, useRef } from "react"
 import { tideView, type TideSave } from "@/lib/game/tideglass"
 import { backdropFor } from "@/lib/game/world-view"
@@ -9,11 +10,11 @@ import styles from "./harbor-meeting.module.css"
 
 export type HarborVisit = "ysra" | "orren" | "mara" | "travel"
 
-const routes = ["Tide Observatory", "Moon Garden", "Lantern Quay"]
+const routes = ["Tide Observatory", "Moon Garden", "Harbor Docks"]
 const prompts = [
   "The stairs and the ferry both reach the tower. Who carries the register?",
   "The garden gate opens when the lens turns. Risk a roll or trade your relic for the twelve names.",
-  "The path leads back to Lantern Quay. Who will stand with you when the ferry returns?",
+  "The path leads back to Harbor Docks. Who will stand with you when the ferry returns?",
 ]
 
 function encounter(save: TideSave, actor: HarborVisit) {
@@ -81,7 +82,7 @@ export function HarborMeeting({ actor, save, hero = "You", look, ancestry, onDis
         </div>
       )}
       <header>
-        <small>{actor === "travel" && view.place + " · "}{view.watch}</small>
+        <small>{actor === "travel" && placeLabel(view.place) + " · "}{view.watch}</small>
         <h2 tabIndex={-1} id={title}>{meeting.name}{"role" in meeting && " · " + meeting.role}</h2>
       </header>
       <p id={description}>{meeting.line}</p>

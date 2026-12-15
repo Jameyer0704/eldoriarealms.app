@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useId, useState } from "react"
 import { tidePlaces } from "@/lib/game/tideglass"
 import styles from "./tideglass.module.css"
@@ -235,7 +236,7 @@ export function TideMap({
             className={styles.landmark}
             onClick={() => setInspect(inspect === i ? null : i)}
           >
-            {tidePlaces[i]}
+            {placeLabel(tidePlaces[i])}
             <span>
               {i === 0 && quayHint
                 ? "Here · Clue"

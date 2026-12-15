@@ -6,7 +6,7 @@ const landmarks = [
   { id: "tavern", name: "Tavern", x: 50, y: 69 },
   { id: "tower", name: "Tower", x: 150, y: 52 },
   { id: "garden", name: "Garden", x: 250, y: 64 },
-  { id: "quay", name: "Quay", x: 350, y: 77 },
+  { id: "quay", name: "Harbor Docks", x: 350, y: 77 },
 ] as const
 
 type Stop = (typeof landmarks)[number]["id"]

@@ -7,6 +7,8 @@ import { WorldBackdrop } from "./world-backdrop"
 import { WorldBattle } from "./world-battle"
 import { HarborRoutes } from "./harbor-routes"
 import { stops } from "@/lib/game/world-view"
+import { placeLabel, savedPlace } from "@/lib/game/place-label"
+import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { STARTER_SCENARIOS } from "@/lib/game/starter-scenarios"
 import type { BattleBeat, Place } from "@/lib/game/world-view"
 import styles from "./world-scene.module.css"
@@ -33,7 +35,7 @@ export interface WorldSceneProps {
 export function WorldScene(props: WorldSceneProps) {
   const { place, location, hero, look, ancestry, companion, together, item, beat, battle } = props
   return (
-    <figure className={styles.view} aria-label={location} data-place={place}>
+    <figure className={styles.view} aria-label={placeLabel(location)} data-place={place}>
       <div className={styles.art}><WorldBackdrop place={place} /></div>
       {battle ? (
         <WorldBattle {...battle} hero={hero} look={look} ancestry={ancestry} beat={beat} />
@@ -56,7 +58,7 @@ export function WorldScene(props: WorldSceneProps) {
       </div>}
       <figcaption className={styles.caption}>
         <span>{hero}</span>
-        <span>{location}</span>
+        <span>{placeLabel(location)}</span>
         {(companion || battle) && <span>{battle?.enemy ?? companion}</span>}
       </figcaption>
     </figure>
@@ -71,8 +73,9 @@ export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
   const [folded, setFolded] = useState(false)
   const full = useRef<HTMLDialogElement>(null)
   const chart = useRef<HTMLDialogElement>(null)
+  const [showRoads, setShowRoads] = useState(false)
   const { place, location } = props
-  const stop = location === stops[place] && (place === "tower" || place === "garden" || place === "quay" || place === "tavern")
+  const stop = savedPlace(location) === stops[place] && (place === "tower" || place === "garden" || place === "quay" || place === "tavern")
     ? place : undefined
   return (
     <section className={styles.dock} data-folded={folded} aria-label="Living scene">
@@ -83,27 +86,42 @@ export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
         onClick={() => full.current?.showModal()}><span aria-hidden>⛶</span></button>}
       {travel && <>
         <button type="button" className={styles.mapButton} aria-haspopup="dialog"
-          onClick={() => chart.current?.showModal()}>Map</button>
+          onClick={() => {
+            setShowRoads(STARTER_SCENARIOS.some(realm => realm.location === location))
+            chart.current?.showModal()
+            chart.current?.scrollTo(0, 0)
+          }}>Map</button>
         <dialog ref={chart} aria-label="Eldoria travel map" className={styles.map}>
           <h2>Where to next?</h2>
-          <p>{props.hero} · {location}</p>
+          <p>{props.hero} · {placeLabel(location)}</p>
           <HarborRoutes at={stop} look={props.look} ancestry={props.ancestry} pending={!!blocked} travel={id => {
             if (blocked) return
             chart.current?.close()
-            travel(stops[id])
+            travel(placeLabel(stops[id]))
           }} />
           <p>{blocked ? "Finish your current move or clear your draft to travel."
             : "Choose a destination to prepare your move. Send it when ready."}</p>
-          <details className={styles.roads}>
+          <details className={styles.roads} open={showRoads} onToggle={e => setShowRoads(e.currentTarget.open)}>
             <summary>Beyond the harbor</summary>
-            {STARTER_SCENARIOS.map(realm => (
-              <button key={realm.id} type="button" disabled={blocked || location === realm.location}
-                aria-current={location === realm.location ? "location" : undefined}
-                onClick={() => { chart.current?.close(); travel(realm.location) }}>
-                {realm.location}
-                <small>{location === realm.location ? "You’re here" : realm.tagline}</small>
-              </button>
-            ))}
+            {showRoads && STARTER_SCENARIOS.map(realm => {
+              const contact = npcDefinitionById(realm.companionId)
+              const here = location === realm.location
+              return (
+                <button key={realm.id} type="button" disabled={blocked || here}
+                  aria-current={here ? "location" : undefined}
+                  onClick={() => { chart.current?.close(); travel(realm.location) }}>
+                  <span className={styles.seal} aria-hidden>
+                    {here ? <HarborSprite actor="hero" look={props.look} ancestry={props.ancestry} size={48} />
+                      : contact ? <WorldCompanion name={contact.name} size={48} /> : <WorldItem name="Map" />}
+                  </span>
+                  <span>
+                    <strong>{realm.location}</strong>
+                    <small>{here ? "You’re here" : realm.tagline}</small>
+                    {contact && <span className={styles.contact}>Local contact · {contact.name}</span>}
+                  </span>
+                </button>
+              )
+            })}
           </details>
           <button type="button" onClick={() => chart.current?.close()}>Back to story</button>
         </dialog>

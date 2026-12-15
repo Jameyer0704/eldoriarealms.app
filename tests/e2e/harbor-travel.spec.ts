@@ -2,7 +2,7 @@ import type { Locator } from "@playwright/test"
 import { test, expect } from "./local"
 
 const landmarks = {
-  "Lantern Quay": [130, 294],
+  "Harbor Docks": [130, 294],
   "Tide Observatory": [374, 126],
   "Moon Garden": [590, 273],
 } as const
@@ -76,7 +76,7 @@ for (const phone of [true, false]) {
           expect(await saved()).toBe(before)
         }
 
-        await arrive("Lantern Quay")
+        await arrive("Harbor Docks")
         expect(await saved()).toBeNull()
         // Hear the other witness out first. Opening either conversation is free.
         if (phone) await preview("Talk to Orren", /Orren Vale/, /minister’s seal/)
@@ -126,17 +126,17 @@ for (const phone of [true, false]) {
         if (phone) await preview("Talk to Ysra", /Ysra Venn/, /first pear/)
         else await preview("Talk to Orren", /Orren Vale/, /steps of every planet/)
         await dismiss()
-        await preview("Travel to Lantern Quay", /^Lantern Quay$/, /Who will stand with you/)
+        await preview("Travel to Harbor Docks", /^Harbor Docks$/, /Who will stand with you/)
         await activate(
           dialog.getByRole("button", { name: phone ? /Swear a witness pact/ : /Ask for a dance/ }),
         )
-        await arrive("Lantern Quay")
+        await arrive("Harbor Docks")
         expect(await moves()).toEqual(
           phone ? ["ferry", "trade", "pact"] : ["writ", "align", "dance"],
         )
         const confirmed = await saved()
         await page.reload()
-        await arrive("Lantern Quay")
+        await arrive("Harbor Docks")
         await expect(harbor.getByRole("button", { name: /^Travel to/ })).toHaveCount(0)
         await preview("Talk to Mara", /Bell keeper/, phone ? /ferry cleat/ : /red sealing wax/)
         await dismiss()

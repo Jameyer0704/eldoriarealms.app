@@ -143,11 +143,11 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
       React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] }),
     ),
   )
-  expect(button("Begin at Lantern Quay").disabled).toBe(true)
+  expect(button("Begin at Harbor Docks").disabled).toBe(true)
   await click("Customize your hero")
   expect(button("Suggested for this tale").getAttribute("aria-pressed")).toBe("true")
   // The setup panorama is decorative. Map controls belong to the playable scene.
-  expect(document.body.textContent).toContain("Lantern Quay · Dusk")
+  expect(document.body.textContent).toContain("Harbor Docks · Dusk")
   expect(document.querySelector('[aria-label="Map of Llerivalen"]')).toBeNull()
   expect(button("See all").getAttribute("aria-expanded")).toBe("false")
   await click("See all")
@@ -172,7 +172,7 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expect(preview()).toContain("Line 13")
   expect(document.querySelector("h2")?.textContent).toBe("The Knight")
   expect(f.turn).not.toHaveBeenCalled()
-  await click("Begin at Lantern Quay")
+  await click("Begin at Harbor Docks")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(
     "Your choices are still here",
   )
@@ -187,7 +187,7 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expectBoard()
   expectNoAutomaticTurn()
   await click("Quest & map")
-  expect(document.querySelector("h1")?.textContent).toBe("Lantern Quay")
+  expect(document.querySelector("h1")?.textContent).toBe("Harbor Docks")
   expect(document.activeElement).toBe(document.querySelector("h1"))
   expect(preview()).toBeUndefined()
   expect(button("Cast off with Ysra").textContent).toContain("adds 4 to the lens roll")
@@ -202,7 +202,7 @@ it("opens the AI story after naming the suggested hero and keeps the guided choi
     root.render(React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] })),
   )
   const field = document.querySelector<HTMLInputElement>("#tide-hero-name")!
-  expect(button("Begin at Lantern Quay").disabled).toBe(true)
+  expect(button("Begin at Harbor Docks").disabled).toBe(true)
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Mira Vale")
     field.dispatchEvent(new Event("input", { bubbles: true }))
@@ -210,7 +210,7 @@ it("opens the AI story after naming the suggested hero and keeps the guided choi
   await click("Customize your hero")
   await click("Back")
   expect(document.querySelector<HTMLInputElement>("#tide-hero-name")?.value).toBe("Mira Vale")
-  await click("Begin at Lantern Quay")
+  await click("Begin at Harbor Docks")
   expect(f.hero).toHaveBeenCalledTimes(1)
   expect(f.hero).toHaveBeenCalledWith(
     expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),

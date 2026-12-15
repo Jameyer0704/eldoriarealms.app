@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useEffect, useRef, useState } from "react"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
@@ -285,7 +286,7 @@ export function GameLobby({
                 )}
                 <div>
                   <p className={styles.summary}>
-                    {active.characterName ?? "Hero in progress"} · {active.location}
+                    {active.characterName ?? "Hero in progress"} · {placeLabel(active.location)}
                   </p>
                   <p className={styles.fine}>
                     {active.prologueLabel ??
