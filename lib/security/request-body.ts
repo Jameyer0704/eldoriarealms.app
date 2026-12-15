@@ -75,6 +75,7 @@ export interface DmStreamBody {
   sessionId: string
   action?: string
   roll?: boolean
+  requestId?: string
   opening?: boolean
   approach?: string
 }
@@ -105,6 +106,11 @@ export function parseDmStreamFields(
   if (value.roll !== undefined) {
     if (typeof value.roll !== "boolean") return { ok: false, status: 400, error: "Invalid request" }
     body.roll = value.roll
+  }
+  if (value.requestId !== undefined) {
+    if (typeof value.requestId !== "string" || !value.requestId || value.requestId.length > 128)
+      return { ok: false, status: 400, error: "Invalid request" }
+    body.requestId = value.requestId
   }
   if (value.opening !== undefined) {
     if (typeof value.opening !== "boolean") return { ok: false, status: 400, error: "Invalid request" }

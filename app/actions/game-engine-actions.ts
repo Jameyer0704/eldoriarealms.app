@@ -25,8 +25,9 @@ import { checkRateLimit } from "@/lib/security/rate-limit"
 import { advanceCourt, courtGuidance, savedPostscript } from "@/lib/game/court-postscript"
 import { readCourtRecord } from "@/lib/game/court-record"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
-import { isTideComplete, readTide } from "@/lib/game/tideglass"
-import { eq, and, desc, gt, lt, or, sql as sqlOp } from "drizzle-orm"
+import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
+import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
+import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
 import type { DiceRoll } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -623,6 +624,11 @@ async function callDungeonMasterAI(
 
   const classFeatures = getClassFeaturesSummary(player.character_class || "Fighter", player.level)
   const isOpeningBeat = action.startsWith("BEGIN THE ADVENTURE")
+  const checked = !isOpeningBeat && session?.max_players === 1 ? readTide(storyMemory.tideglass) : undefined
+  const harbor = checked && !isTideComplete(checked) ? tideView(checked) : undefined
+  const stage = harbor && player.location === harbor.place && !recentEvents.some(event => event.event_type === "narration")
+    ? `\nCurrent scene already shown to the player: ${harbor.scene} ${harbor.dialogue} Continue from here.`
+    : ""
   const courtContext = !isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && storyMemory.courtRecord
     ? courtGuidance(savedPostscript(storyMemory.tideglass, storyMemory.courtRecord), action)
     : ""
@@ -646,7 +652,7 @@ async function callDungeonMasterAI(
       dexMod,
       playerDying: player.is_dying,
     },
-    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${courtContext}${travelGuidance(action)}${isOpeningBeat ? `\n${((): string => {
+    extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${courtContext}${stage}${travelGuidance(action)}${isOpeningBeat ? `\n${((): string => {
       const heroOpening = activeMetaForPrompt?.hero
         ? "The hero card under STORY MEMORY is the only description of this hero. Let the kit and the fear change the first sentence. Do not recite the card.\n"
         : ""
@@ -695,7 +701,7 @@ async function callDungeonMasterAI(
         messages: [...chatHistory, { role: "user", content: userMessage }],
         maxOutputTokens: isOpeningBeat ? 320 : 360,
         ...(world ? { maxRetries: 0 } : {}),
-        temperature: 0.85,
+        temperature: isTrustedDiceResult ? 0.45 : 0.7,
         abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
         providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
       })
@@ -887,6 +893,7 @@ export async function sendPlayerAction(
 interface ProcessActionOpts {
   /** Set only by resolvePendingRoll: the action is a server-built roll result. */
   trustedDiceResult?: boolean
+  claim?: RollClaim
   /** Death-save state already applied server-side — ignore DM DEATH_SAVE tags. */
   suppressDeathSaveTags?: boolean
   /** Called with each visible narration chunk as the model produces it. */
@@ -1141,8 +1148,21 @@ async function processPlayerAction(
   }
 
   // Parse structured tags before persisting anything
+  // A model can echo the just-completed check verbatim. Never save that
+  // echo as another required roll or count an empty reply as a resolution.
+  if (opts.claim && !opts.suppressDeathSaveTags) {
+    rawNarration = rawNarration.split("\n").filter(line => {
+      const echo = parseRollRequest(line)
+      return !echo || !action.startsWith(`[DICE ROLL RESULT] ${echo.purpose}:`)
+    }).join("\n")
+  }
   const recovered = recoverDmOutput(rawNarration)
   const parsed = recovered.parsed
+  if (opts.claim && (!rawNarration.trim() || recovered.narration === "The scene holds." ||
+      (parsed.diceRollRequested && !opts.suppressDeathSaveTags &&
+       !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim()))) {
+    throw new Error("DM_UNAVAILABLE")
+  }
 
   // Parser misses desync state silently — log every suspected-but-unparsed tag.
   if (parsed.unparsedTags.length > 0) {
@@ -1163,7 +1183,23 @@ async function processPlayerAction(
 
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
-  if (turnStamp && (tagged.length || tide)) {
+  const arrival = parsed.newLocation
+  const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
+    if (arrival) await tx.update(players).set({ location: arrival, updated_at: new Date() })
+      .where(eq(players.id, player.id))
+  }
+  if (opts.claim) {
+    const claim = opts.claim
+    await db.transaction(async tx => {
+      const { turn } = await lockedCheck(tx, session_id)
+      if (!claimMatches(turn, claim)) throw new Error("ROLL_ALREADY_RESOLVED")
+      await saveArrival(tx)
+      await tx.insert(gameEvents).values({
+        id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
+      })
+    })
+    revalidatePath(`/game/${session_id}`)
+  } else if (turnStamp && (tagged.length || tide)) {
     // Confirm the court decision and any explicit catalog reward in the
     // same transaction as narration, independently of slow memory updates.
     await db.transaction(async (tx) => {
@@ -1176,6 +1212,7 @@ async function processPlayerAction(
         .for("update")
       if (!current) throw new Error("TURN_UNCONFIRMED")
       const currentMemory = campaignMemoryFromSession(current)
+      await saveArrival(tx)
       const { tideglass, courtRecord } = currentMemory
       if (tide && JSON.stringify(tide) !== JSON.stringify(tideglass)) throw new Error("TURN_UNCONFIRMED")
       if (atCourt && (!tideglass || !courtRecord)) throw new Error("TURN_UNCONFIRMED")
@@ -1195,6 +1232,14 @@ async function processPlayerAction(
           updated_at: new Date(),
         }).where(eq(gameSessions.id, session_id))
       }
+      await tx.insert(gameEvents).values({
+        id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
+      })
+    })
+    revalidatePath(`/game/${session_id}`)
+  } else if (arrival) {
+    await db.transaction(async tx => {
+      await saveArrival(tx)
       await tx.insert(gameEvents).values({
         id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
       })
@@ -1428,13 +1473,6 @@ async function processPlayerAction(
     const newGold = Math.max(0, livePlayer.gold + netGold)
     await db.update(players)
       .set({ gold: newGold, updated_at: new Date() })
-      .where(eq(players.id, livePlayer.id))
-  }
-
-  // Location
-  if (parsed.newLocation) {
-    await db.update(players)
-      .set({ location: parsed.newLocation, updated_at: new Date() })
       .where(eq(players.id, livePlayer.id))
   }
 
@@ -2294,63 +2332,19 @@ ${sceneLine}${loveHint} ${
   }
 }
 
-/**
- * Server-authoritative roll resolution. The pending roll request is re-derived
- * from the latest DM narration (never trusted from the client), rolled with
- * crypto RNG, recorded as a dice_roll event, and the result message the DM
- * sees is constructed here. Death saving throws are applied to character state
- * directly (nat 20 = back up with 1 HP, nat 1 = two failures) and the DM is
- * told not to re-apply them.
- */
-export async function resolvePendingRoll(
-  session_id: string,
-  opts?: {
-    onDelta?: (text: string) => void
-    onNarrationReady?: () => void
-    onRollResolved?: (roll: DiceRoll) => void
-  },
-): Promise<DiceRoll> {
-  const { id: userId } = await requireSignedInAccount()
+// Hold the session lock only for the claim and final insert, never for model I/O.
+async function lockedCheck(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], sessionId: string) {
+  const [session] = await tx.select({ status: gameSessions.status, turn: gameSessions.current_turn_player_id,
+    memory: gameSessions.story_memory }).from(gameSessions).where(eq(gameSessions.id, sessionId)).for("update")
+  if (!session || session.status !== "playing") throw new Error("NO_PENDING_ROLL")
+  const rows = await tx.select().from(gameEvents).where(and(
+    eq(gameEvents.session_id, sessionId),
+    inArray(gameEvents.event_type, ["narration", "player_action", "dice_roll"]),
+  )).orderBy(desc(gameEvents.created_at), desc(gameEvents.id)).limit(2)
+  return { session, turn: rollTurn(rows.reverse()) }
+}
 
-  const [player] = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, session_id),
-      eq(players.user_id, userId)
-    ))
-
-  if (!player) {
-    throw new Error("You are not a player in this game session")
-  }
-
-  // Source of truth: the most recent narration event for this session.
-  const [lastNarration] = await db.select().from(gameEvents)
-    .where(and(
-      eq(gameEvents.session_id, session_id),
-      eq(gameEvents.event_type, "narration"),
-    ))
-    .orderBy(desc(gameEvents.created_at))
-    .limit(1)
-
-  const request = lastNarration ? parseRollRequest(lastNarration.message) : null
-  if (!request) {
-    throw new Error("NO_PENDING_ROLL")
-  }
-
-  const [alreadyRolled] = await db
-    .select({ id: gameEvents.id })
-    .from(gameEvents)
-    .where(
-      and(
-        eq(gameEvents.session_id, session_id),
-        eq(gameEvents.event_type, "dice_roll"),
-        gt(gameEvents.created_at, lastNarration!.created_at),
-      ),
-    )
-    .limit(1)
-  if (alreadyRolled) {
-    throw new Error("ROLL_ALREADY_RESOLVED")
-  }
-
+function throwCheck(request: NonNullable<ReturnType<typeof parseRollRequest>>): DiceRoll {
   const advantage = request.advantage === true && request.disadvantage !== true
   const disadvantage = request.disadvantage === true && request.advantage !== true
   const rollResult = rollDiceRoll({
@@ -2381,71 +2375,113 @@ export async function resolvePendingRoll(
     ...(disadvantage ? { disadvantage: true } : {}),
     ...(dropped.length > 0 ? { dropped } : {}),
   }
+  return rollData
+}
 
-  const rollMessage = formatPlainDiceSummary(rollData)
+export async function resolvePendingRoll(
+  session_id: string,
+  opts?: {
+    requestId?: string
+    onDelta?: (text: string) => void
+    onNarrationReady?: () => void
+    onRollResolved?: (roll: DiceRoll) => void
+  },
+): Promise<DiceRoll> {
+  const { id: userId } = await requireSignedInAccount()
+  const [player] = await db.select().from(players)
+    .where(and(eq(players.session_id, session_id), eq(players.user_id, userId)))
+  if (!player) throw new Error("You are not a player in this game session")
 
-  opts?.onRollResolved?.(rollData)
-  await addGameEvent(session_id, "dice_roll", rollMessage, player.id, rollData)
-
-  // Re-check dying state from the database (the narration could be stale).
-  const [freshPlayer] = await db.select().from(players).where(eq(players.id, player.id))
-  const isDeathSave = /death\s*sav/i.test(request.purpose) && (freshPlayer?.is_dying ?? false)
-  if (isDeathSave) {
-    const [sessionRow] = await db
-      .select({ story_memory: gameSessions.story_memory })
-      .from(gameSessions)
-      .where(eq(gameSessions.id, session_id))
-      .limit(1)
-    const rollMemory = campaignMemoryFromSession(sessionRow ?? { story_memory: null })
-  // Apply the death save authoritatively. Nat 20: back on your feet with
-  // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
-    let dmNote: string
-    if (rawDie === 20 && request.sides === 20) {
-      await db.update(players)
-        .set({
-          is_dying: false,
-          hit_points: 1,
-          death_save_successes: 0,
-          death_save_failures: 0,
-          updated_at: new Date(),
-        })
-        .where(eq(players.id, player.id))
-      await addGameEvent(session_id, "system", `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`)
-      dmNote = "NATURAL 20 — the character regains 1 HP and is conscious again."
+  const { request, claim, rollData, resumed } = await db.transaction(async tx => {
+    const { session, turn } = await lockedCheck(tx, session_id)
+    if (!turn || (opts?.requestId && turn.requestId !== opts.requestId)) throw new Error("NO_PENDING_ROLL")
+    if (session.turn && session.turn !== player.id) throw new Error("NOT_YOUR_TURN")
+    if (isKicked(parsePartyGate(session.memory?.partyGate), userId)) throw new Error("PARTY_KICKED")
+    const { saved, request, requestId } = turn
+    if (saved && saved.player !== player.id) throw new Error("NOT_YOUR_TURN")
+    if (saved?.data.expires && saved.data.expires > Date.now()) throw new Error("ROLL_IN_PROGRESS")
+    const claim = { id: saved?.id ?? randomUUID(), requestId, attempt: randomUUID() }
+    // Freeze the original dice and retry only the unanswered narration. A
+    // terminated stream can be reclaimed after the route's 60s maximum.
+    const rollData: DiceRoll = saved?.data ?? throwCheck(request)
+    const data: SavedCheck = { ...rollData, requestId, attempt: claim.attempt, expires: Date.now() + 65000 }
+    if (saved) {
+      await tx.update(gameEvents).set({ dice_data: data }).where(eq(gameEvents.id, saved.id))
     } else {
-      const result = rawDie === 1 ? "failure" : total >= (dc ?? 10) ? "success" : "failure"
-      const count = rawDie === 1 ? 2 : 1
-      const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2, {
-        mode: parseDifficultyMode(rollMemory.player.difficulty),
-        rescuesUsed: rollMemory.player.rescuesUsed ?? 0,
-      })
-      if (outcome) {
-        await addGameEvent(session_id, "system", outcome.message)
-        if (outcome.rescuesUsed !== undefined) {
-          await persistPlayerRescuesUsed(session_id, outcome.rescuesUsed)
-        }
-        dmNote = outcome.message.replace(/\*\*/g, "")
-      } else {
-        dmNote = "The character is no longer dying."
-      }
+      await tx.insert(gameEvents).values({ id: claim.id, session_id, event_type: "dice_roll",
+        message: formatPlainDiceSummary(rollData), player_id: player.id, dice_data: data })
     }
-    // Content mode is read from the session inside processPlayerAction.
-    await processPlayerAction(
-      session_id,
-      `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,
-      true,
-      { trustedDiceResult: true, suppressDeathSaveTags: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady },
-    )
-  } else {
-    const outcomeStr = success !== undefined ? (success ? "SUCCESS" : "FAILURE") : `${total}`
-    await processPlayerAction(
-      session_id,
-      `[DICE ROLL RESULT] I rolled ${request.dice} and got ${rollResult.total}${request.modifier !== 0 ? ` + ${request.modifier} = ${total}` : ""} for ${request.purpose}${dc ? ` (DC ${dc}): ${outcomeStr}` : ""}. What happens?`,
-      true,
-      { trustedDiceResult: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady },
-    )
+    return { request, claim, rollData, resumed: !!saved }
+  })
+  try {
+    if (!resumed) opts?.onRollResolved?.(rollData)
+    const { dc, total, success } = rollData
+    const rawDie = rollData.results[0]!
+    const followUp = { claim, trustedDiceResult: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady }
+    // Re-check dying state from the database (the narration could be stale).
+    const [freshPlayer] = await db.select().from(players).where(eq(players.id, player.id))
+    const isDeathSave = /death\s*sav/i.test(request.purpose) && (freshPlayer?.is_dying ?? false)
+    if (isDeathSave && !resumed) {
+      const [sessionRow] = await db
+        .select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(eq(gameSessions.id, session_id))
+        .limit(1)
+      const rollMemory = campaignMemoryFromSession(sessionRow ?? { story_memory: null })
+    // Apply the death save authoritatively. Nat 20: back on your feet with
+    // 1 HP (RAW). Nat 1: two failures. Otherwise DC 10.
+      let dmNote: string
+      if (rawDie === 20 && request.sides === 20) {
+        await db.update(players)
+          .set({
+            is_dying: false,
+            hit_points: 1,
+            death_save_successes: 0,
+            death_save_failures: 0,
+            updated_at: new Date(),
+          })
+          .where(eq(players.id, player.id))
+        await addGameEvent(session_id, "system", `**Natural 20! ${player.character_name} surges back to consciousness with 1 HP!**`)
+        dmNote = "NATURAL 20 — the character regains 1 HP and is conscious again."
+      } else {
+        const result = rawDie === 1 ? "failure" : total >= (dc ?? 10) ? "success" : "failure"
+        const count = rawDie === 1 ? 2 : 1
+        const outcome = await applyDeathSave(player.id, result as "success" | "failure", count as 1 | 2, {
+          mode: parseDifficultyMode(rollMemory.player.difficulty),
+          rescuesUsed: rollMemory.player.rescuesUsed ?? 0,
+        })
+        if (outcome) {
+          await addGameEvent(session_id, "system", outcome.message)
+          if (outcome.rescuesUsed !== undefined) {
+            await persistPlayerRescuesUsed(session_id, outcome.rescuesUsed)
+          }
+          dmNote = outcome.message.replace(/\*\*/g, "")
+        } else {
+          dmNote = "The character is no longer dying."
+        }
+      }
+      // Content mode is read from the session inside processPlayerAction.
+      await processPlayerAction(
+        session_id,
+        `[DICE ROLL RESULT] Death saving throw: rolled ${rawDie} on d20. ${dmNote} (State already applied — do NOT emit DEATH_SAVE, HEAL, or DAMAGE tags for this save.) Continue the story.`,
+        true,
+        { ...followUp, suppressDeathSaveTags: true },
+      )
+    } else {
+      const death = /death\s*sav/i.test(request.purpose) && resumed
+      const outcome = success === undefined ? "" : success ? "SUCCESS" : "FAILURE"
+      const state = death ? "Use current saved health. Do not apply this death save again or emit HEAL, DAMAGE or DEATH_SAVE tags." : ""
+      await processPlayerAction(session_id,
+        `[DICE ROLL RESULT] ${request.purpose}: ${request.dice}, total ${total}${dc !== undefined ? " vs DC " + dc : ""}. ${outcome} ${state}`,
+        true, { ...followUp, suppressDeathSaveTags: death })
+    }
+  } catch (error) {
+    // Release only our own lease. Never clear a newer retry or replay a save.
+    await db.update(gameEvents).set({ dice_data: { ...rollData, requestId: claim.requestId, expires: 0 } })
+      .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
+      .catch(() => {})
+    throw error
   }
-
   revalidatePath(`/game/${session_id}`)
   return rollData
 }

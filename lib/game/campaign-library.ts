@@ -17,6 +17,7 @@ export interface CampaignLibraryCard {
   traveler?: { look: string; ancestry?: string }
   location: string
   scenarioLabel: string | null
+  scenarioId?: string
   turnCount: number
   lastPlayedAt: string | null
   lastPlayedLabel: string
@@ -172,6 +173,7 @@ export function toCampaignCard(input: {
     ...(input.traveler && input.characterName?.trim() ? { traveler: input.traveler } : {}),
     location,
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
+    ...(soloOwner && typeof memory?.starterScenarioId === "string" ? { scenarioId: memory.starterScenarioId } : {}),
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
     ...(lead ? { voyageLead: lead } : {}),

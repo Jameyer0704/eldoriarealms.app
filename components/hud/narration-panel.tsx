@@ -14,7 +14,6 @@ import { computeReadingProgress } from "@/lib/game/reading-progress"
 import { ReadingProgressBar } from "@/components/game/reading-progress-bar"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
-import { useTypingReveal } from "@/hooks/useTypingReveal"
 import type { ReactNode } from "react"
 import { SceneImage } from "@/components/scene-image"
 import { SceneHeaderArt } from "@/components/game/scene-header-art"
@@ -56,7 +55,6 @@ interface NarrationPanelProps {
   bookmarks?: StoryBookmark[]
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   onChoiceSelect?: (choice: string) => void
-  onStreamingReveal?: (visible: string) => void
   highlightedMessageId?: string | null
   canReact?: boolean
   turnReactions?: TurnReactions
@@ -128,7 +126,6 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     bookmarks = [],
     onBookmarksChange,
     onChoiceSelect,
-    onStreamingReveal,
     highlightedMessageId = null,
     canReact = false,
     turnReactions,
@@ -145,11 +142,11 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     const [progress, setProgress] = useState(0)
     const narrationNumbers = useMemo(() => narrationTurnNumbers(events), [events])
 
-    function setScrollRoot(node: HTMLDivElement | null) {
+    const setScrollRoot = useCallback((node: HTMLDivElement | null) => {
       scrollRootRef.current = node
       if (typeof ref === "function") ref(node)
       else if (ref) ref.current = node
-    }
+    }, [ref])
 
     useEffect(() => {
       const root = scrollRootRef.current
@@ -160,20 +157,16 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
       }
       update()
       viewport.addEventListener("scroll", update, { passive: true })
-      return () => viewport.removeEventListener("scroll", update)
-    }, [events.length, streamingText])
+      const resize = new ResizeObserver(update)
+      if (viewport.firstElementChild) resize.observe(viewport.firstElementChild)
+      return () => {
+        resize.disconnect()
+        viewport.removeEventListener("scroll", update)
+      }
+    }, [])
 
     // Auto-speak latest narration event
     const latestNarration = events.filter((e) => e.event_type === "narration").at(-1)
-    const { visible: revealedStream, skip: skipStreamingReveal } = useTypingReveal(
-      streamingText,
-      Boolean(streamingText),
-    )
-
-    useEffect(() => {
-      if (streamingText && revealedStream) onStreamingReveal?.(revealedStream)
-    }, [streamingText, revealedStream, onStreamingReveal])
-    
     const handleVoiceToggle = useCallback(() => {
       if (!latestNarration) return
       
@@ -289,29 +282,16 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
           })}
 
           {streamingText ? (
-            <div
-              className="story-narration-page my-3 p-4 sm:p-5 animate-in fade-in duration-300 cursor-pointer touch-manipulation"
-              role="button"
-              tabIndex={0}
-              onClick={skipStreamingReveal}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  skipStreamingReveal()
-                }
-              }}
-              aria-label="Show full narration (skip typing effect)"
-            >
+            <div className="story-narration-page my-3 p-4 sm:p-5" aria-busy="true">
               <p className="text-xs font-display tracking-[0.12em] uppercase text-primary/90 mb-2">Now writing…</p>
               <div
                 className="story-prose whitespace-pre-wrap break-words"
                 data-reader-size={prefs.fontSize}
                 data-reader-leading={prefs.lineComfort}
               >
-                <StreamingInkText text={revealedStream} />
+                <StreamingInkText text={streamingText} />
                 <span className="inline-block w-0.5 h-[1.1em] ml-0.5 bg-primary/80 motion-safe:animate-pulse align-text-bottom" aria-hidden />
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2">Tap to show all text</p>
             </div>
           ) : null}
 

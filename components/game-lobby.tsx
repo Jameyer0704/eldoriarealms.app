@@ -67,11 +67,13 @@ export function GameLobby({
   const [coachNonce, setCoachNonce] = useState(0)
   const [campaigns, setCampaigns] = useState(initialCampaigns)
   const hasAdventures = campaigns.length > 0
+  const requested = starterScenarioById(searchParams.get("scenario"))
   const active = signedIn
-    ? campaigns.find((card) => !card.archivedAt && card.status !== "finished")
+    ? campaigns.find((card) => !card.archivedAt && card.status !== "finished" &&
+      (!requested || card.scenarioId === requested.id))
     : undefined
   const hasContinue =
-    active && !active.prologueLabel && recap?.continueAdventure?.sessionId === active.sessionId
+    !!active && !active.prologueLabel && recap?.continueAdventure?.sessionId === active.sessionId
 
   useEffect(() => {
     try {
@@ -91,15 +93,12 @@ export function GameLobby({
   const [showMultiplayer, setShowMultiplayer] = useState(false)
   const [inviteCode, setInviteCode] = useState("")
   const [legalResolved, setLegalResolved] = useState(legalStatus !== "required")
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null)
   const [taleSheetOpen, setTaleSheetOpen] = useState(false)
-  const [focusedIntro, setFocusedIntro] = useState(false)
-  const selectedHeading = useRef<HTMLHeadingElement>(null)
-  const selected = starterScenarioById(selectedScenarioId)
+  const selected = requested
   // Authentication returns to the same cover. A saved Tideglass story takes
   // precedence over starting a duplicate when someone signs in to continue.
-  const tideEntry = signedIn && searchParams.get("scenario") === "sunken-court" &&
-    (!active || !!active.voyageLead || !!active.prologueLabel)
+  const tideEntry = requested?.id === "sunken-court"
+  const realm = tideEntry ? undefined : requested
   const signupHref = signupRedirect(selected ? `/?scenario=${selected.id}` : "/")
   const busy = isCreating || joiningSessionId !== null
   const pending = useRef(false)
@@ -114,14 +113,6 @@ export function GameLobby({
   useEffect(() => {
     trackFunnel("landing")
   }, [])
-
-  useEffect(() => {
-    const fromUrl = starterScenarioById(searchParams.get("scenario"))
-    if (!fromUrl || !legalResolved || tideEntry) return
-    setFocusedIntro(fromUrl.id === "sunken-court")
-    setSelectedScenarioId(fromUrl.id)
-    setTaleSheetOpen(true)
-  }, [searchParams, legalResolved, tideEntry])
 
   const replayLobbyCoach = () => {
     try {
@@ -303,6 +294,12 @@ export function GameLobby({
                 <p className={styles.lead}>{active.voyageLead}</p>
               )}
             </>
+          ) : realm ? (
+            <>
+              <p className={styles.overline}>{realm.location}</p>
+              <h2 className={styles.title}>{realm.title}</h2>
+              <p className={styles.summary}>{realm.tagline}</p>
+            </>
           ) : (
             <>
               <p className={styles.overline}>{tideEntry ? "Tideglass · The Sunken Court" : "A living fantasy RPG"}</p>
@@ -319,10 +316,18 @@ export function GameLobby({
           <div className={styles.actions}>
             {active ? (
               <a className="w-full sm:w-auto" href={`/game/${active.sessionId}`}>
-                Continue<ArrowRight size={18} aria-hidden />
+                {requested ? `Continue ${requested.title}` : "Continue"}<ArrowRight size={18} aria-hidden />
               </a>
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>
+            ) : realm ? (
+              signedIn ? (
+                <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startSolo(realm.id)}>
+                  {isCreating ? "Opening your tale…" : "Choose your hero"}<ArrowRight size={18} aria-hidden />
+                </PrimaryAction>
+              ) : (
+                <PrimaryAction href={signupHref}>Play {realm.title}<ArrowRight size={18} aria-hidden /></PrimaryAction>
+              )
             ) : signedIn ? (
               <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startTideglass()}>
                 {isCreating ? "Opening your tale…" : tideEntry ? "Begin Tideglass" : "Play Tideglass"}<ArrowRight size={18} aria-hidden />
@@ -334,22 +339,14 @@ export function GameLobby({
             )}
             <DisclosureSheet
               trigger={<>{signedIn ? active ? "My adventures & new tale" : "More options" : "More options"}<ChevronDown size={16} aria-hidden /></>}
-              title={focusedIntro ? "Tideglass" : "More options"}
+              title="More options"
               open={taleSheetOpen}
-              onOpenChange={(open) => {
-                setFocusedIntro(false)
-                setTaleSheetOpen(open)
-                if (!open && searchParams.has("scenario")) {
-                  const url = new URL(window.location.href)
-                  url.searchParams.delete("scenario")
-                  window.history.replaceState(null, "", url)
-                }
-              }}
+              onOpenChange={setTaleSheetOpen}
             >
               <div className="mx-auto max-w-3xl space-y-5 px-3 pt-2">
                 <ContentWarning />
                 {failureNotice}
-                {(focusedIntro || ((active || libraryFailed) && (!selected || selected.id === "sunken-court"))) && (
+                {(active || libraryFailed) && (!selected || selected.id === "sunken-court") && (
                   <section className={styles.prologue}>
                     <p className="text-xs uppercase tracking-[0.18em] text-amber-200">
                       Tideglass · Solo adventure
@@ -375,21 +372,9 @@ export function GameLobby({
                     )}
                   </section>
                 )}
-                {focusedIntro ? (
-                  <button
-                    type="button"
-                    className="inline-flex min-h-11 items-center gap-2 text-muted-foreground"
-                    onClick={() => {
-                      setFocusedIntro(false)
-                      requestAnimationFrame(() => selectedHeading.current?.focus())
-                    }}
-                  >
-                    More options<ChevronDown size={16} aria-hidden />
-                  </button>
-                ) : (
                   <>
                     <div className={`mx-auto w-full space-y-3 ${hasAdventures ? "mb-10 max-w-3xl" : "max-w-xl"}`}>
-                      {hasContinue && recap?.continueAdventure && active.characterName ? (
+                      {hasContinue && recap?.continueAdventure && active?.characterName ? (
                         <ContinueAdventureCard view={recap.continueAdventure} signedIn={signedIn} />
                       ) : null}
                       {hasContinue && recap ? <StreakRecapCard recap={recap} /> : null}
@@ -401,7 +386,7 @@ export function GameLobby({
                       <p className="eyebrow">
                         {selected ? "Selected realm · Direct start" : "Solo adventure"}
                       </p>
-                      <h3 ref={selectedHeading} tabIndex={-1} className="font-display text-2xl text-primary">
+                      <h3 className="font-display text-2xl text-primary">
                         {selected?.title ?? "Rivervale"}
                       </h3>
                       <p className="text-base">
@@ -529,7 +514,6 @@ export function GameLobby({
                     <LobbyPricingTeaser />
                     {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
                   </>
-                )}
               </div>
             </DisclosureSheet>
           </div>

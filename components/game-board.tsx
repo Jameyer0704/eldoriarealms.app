@@ -41,7 +41,7 @@ import {
 } from "@/lib/billing/spend-breaker-math"
 import { showLatestScene, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
-import { parseRollRequest } from "@/lib/game/roll-request"
+import { rollTurn } from "@/lib/game/roll-turn"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { useGameData } from "@/hooks/useGameData"
 import {
@@ -268,10 +268,6 @@ export function GameBoard({
 
   // Desktop sidebar state
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
-  const [streamingRevealTick, setStreamingRevealTick] = useState(0)
-  const handleStreamingReveal = useCallback(() => {
-    setStreamingRevealTick((n) => n + 1)
-  }, [])
   const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
@@ -285,13 +281,9 @@ export function GameBoard({
   // Sync nsfwMode with game settings context
   const nsfwMode = gameSettings.matureMode
   const setNsfwMode = gameSettings.setMatureMode
-  const [pendingDiceRoll, setPendingDiceRoll] = useState<{
-    dice: string
-    modifier: number
-    purpose: string
-    dc?: number
-  } | null>(null)
-  const [isWaitingForRoll, setIsWaitingForRoll] = useState(false)
+  const check = useMemo(() => rollTurn(events), [events])
+  const pendingDiceRoll = check && !check.saved ? check.request : null
+  const isWaitingForRoll = !!check
   const [bossIntro, setBossIntro] = useState<{ title: string; subtitle?: string } | null>(null)
   const [bossIntroActive, setBossIntroActive] = useState(false)
   const lastBossIntroEventId = useRef<string | null>(null)
@@ -373,7 +365,7 @@ export function GameBoard({
   }, [isInitializing, milestoneStatuses, prefs.sfxEnabled])
 
   // Refs for scroll, init guard, and input focus.
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const [logRoot, setLogRoot] = useState<HTMLDivElement | null>(null)
   const initAttempted = useRef(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const returnFocusToComposer = useRef(false)
@@ -675,21 +667,34 @@ export function GameBoard({
     return () => clearInterval(interval)
   }, [devThreadFixture, isInitializing, isExiting, sseConnected, loadGameDataRef])
 
-  // Follow new narration only while the reader is at the bottom; never yank them down while reading.
+  // The reader may first mount after the prologue. Follow height changes
+  // only while pinned, never because sending or a typing frame changed.
   const stickToEndRef = useRef(true)
+  const firstSceneShown = useRef(false)
   useEffect(() => {
-    return onStoryLogScroll(scrollRef.current, () => {
-      const atEnd = isStoryLogNearEnd(scrollRef.current)
+    if (!logRoot) return
+    const viewport = logRoot.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? logRoot
+    if (!firstSceneShown.current && hasOpeningNarration) {
+      if (stickToEndRef.current && narrationBaseline.current === null) {
+        showLatestScene(logRoot)
+        stickToEndRef.current = isStoryLogNearEnd(logRoot)
+        setPinnedToEnd(stickToEndRef.current)
+      }
+      firstSceneShown.current = true
+    }
+    const off = onStoryLogScroll(logRoot, () => {
+      const atEnd = isStoryLogNearEnd(logRoot)
+      if (stickToEndRef.current === atEnd) return
       stickToEndRef.current = atEnd
       setPinnedToEnd(atEnd)
     })
-  }, [isInitializing])
-  useEffect(() => {
-    if (turnBusy) {
-      stickToEndRef.current = true
-      setPinnedToEnd(true)
-    }
-  }, [turnBusy])
+    const observer = new ResizeObserver(() => {
+      if (stickToEndRef.current && !isStoryLogNearEnd(logRoot, 1)) scrollStoryLogToEnd(logRoot)
+    })
+    observer.observe(viewport)
+    if (viewport.firstElementChild) observer.observe(viewport.firstElementChild)
+    return () => { off(); observer.disconnect() }
+  }, [logRoot, hasOpeningNarration])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -729,9 +734,8 @@ export function GameBoard({
   const jumpToLatest = useCallback(() => {
     stickToEndRef.current = true
     setPinnedToEnd(true)
-    scrollStoryLogToEnd(scrollRef.current)
-    requestAnimationFrame(() => scrollStoryLogToEnd(scrollRef.current))
-  }, [])
+    scrollStoryLogToEnd(logRoot)
+  }, [logRoot])
   useEffect(() => {
     if (seenSfxIds.current === null) {
       seenSfxIds.current = new Set(events.map((event) => event.id))
@@ -769,23 +773,6 @@ export function GameBoard({
     setStoryMemory((prev) => (prev ? applyFreshTurnReactions(prev, turnReactions ?? null) : prev))
   }, [])
   const canReact = initialSession.owner_user_id === currentPlayer.user_id
-  const firstSceneShown = useRef(false)
-  useEffect(() => {
-    if (isInitializing) return
-    if (!firstSceneShown.current && hasOpeningNarration && !streamingNarration) {
-      if (showLatestScene(scrollRef.current)) {
-        firstSceneShown.current = true
-        stickToEndRef.current = isStoryLogNearEnd(scrollRef.current)
-        setPinnedToEnd(stickToEndRef.current)
-        return
-      }
-    }
-    if (!stickToEndRef.current) return
-    scrollStoryLogToEnd(scrollRef.current)
-    requestAnimationFrame(() => {
-      if (stickToEndRef.current) scrollStoryLogToEnd(scrollRef.current)
-    })
-  }, [events, streamingNarration, streamingRevealTick, isSending, hasOpeningNarration, isInitializing])
 
   const scene = useMemo(() => worldView(events, currentLocation, storyMemory, currentPlayer.id),
     [events, currentLocation, storyMemory, currentPlayer.id])
@@ -828,34 +815,6 @@ export function GameBoard({
     setLevelUpReward({ ...base, level, hp_gain: hpGain })
   }, [events, currentPlayer.character_class])
 
-  // Dice roll detection. Reads `isWaitingForRoll` to decide whether to clear a
-  // stale pending roll; intentionally keyed on `events` only so it runs once per
-  // feed change (re-running on isWaitingForRoll would fight its own updates).
-  useEffect(() => {
-    const lastNarration = [...events].reverse().find((e) => e.event_type === "narration")
-    if (!lastNarration) return
-    const rollReq = parseRollRequest(lastNarration.message)
-    if (rollReq) {
-      const { dice, modifier, purpose, dc } = rollReq
-      const rollResultExists = events.some(
-        (e) => e.event_type === "dice_roll" && e.message.includes(purpose) && e.created_at > lastNarration.created_at,
-      )
-      if (!rollResultExists) {
-        setPendingDiceRoll({ dice, modifier, purpose, dc })
-        setIsWaitingForRoll(true)
-        setRightPanelContent("dice")
-      } else {
-        setPendingDiceRoll(null)
-        setIsWaitingForRoll(false)
-      }
-    } else if (isWaitingForRoll) {
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
-    }
-    // `isWaitingForRoll` is read but deliberately excluded: this effect is the
-    // sole writer of that flag and must only react to new feed events.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events])
 
   /**
    * The narration row is saved before the HTTP call returns. A follow-up
@@ -957,11 +916,10 @@ export function GameBoard({
       setError("The Dungeon Master is catching their breath — tap Send to try again.")
     } else if (message === "AI_NOT_CONFIGURED") {
       setError(contentModeErrorMessage("AI_NOT_CONFIGURED") ?? "AI narration isn't configured.")
-    } else if (message === "NO_PENDING_ROLL") {
-      setError("There's no roll waiting.")
-    } else if (message === "ROLL_ALREADY_RESOLVED") {
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
+    } else if (message === "ROLL_IN_PROGRESS") {
+      setError("Your roll is saved. The narrator is still responding. If interrupted, continue in a minute.")
+    } else if (message === "NO_PENDING_ROLL" || message === "ROLL_ALREADY_RESOLVED") {
+      setError("This check has changed. The latest scene is loading.")
       setRightPanelContent(null)
       setMobileDrawerOpen(false)
     } else {
@@ -970,7 +928,7 @@ export function GameBoard({
   }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer])
 
   const streamTurn = useCallback(async (
-    body: { action?: string; roll?: boolean; approach?: ApproachId },
+    body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId },
     restore?: string,
     opts?: { onRoll?: (roll: DiceRoll) => void },
   ) => {
@@ -983,6 +941,16 @@ export function GameBoard({
     dmStreamAbortRef.current?.abort()
     const abort = new AbortController()
     dmStreamAbortRef.current = abort
+    let queued = ""
+    let paint: number | undefined
+    const showText = (text: string) => {
+      queued = text
+      if (paint !== undefined) return
+      paint = window.setTimeout(() => {
+        paint = undefined
+        if (!abort.signal.aborted && narrationBaseline.current !== null) setStreamingNarration(queued)
+      }, 75)
+    }
     try {
       const response = await fetch("/api/dm/stream", {
         method: "POST",
@@ -992,14 +960,16 @@ export function GameBoard({
       })
       await readDmStream(
         response,
-        (text) => setStreamingNarration(text),
+        showText,
         undefined,
         (roll) => {
           if (d20BannerModel(roll)) setLiveRoll(roll)
           opts?.onRoll?.(roll)
         },
       )
-      await loadGameData()
+      const loaded = await loadGameData()
+      window.clearTimeout(paint)
+      if (!loaded) setError("Your turn was saved. Reload to read the reply.")
       setStreamingNarration(null)
       setOptimisticAction(null)
       pendingTurnRef.current = null
@@ -1020,6 +990,13 @@ export function GameBoard({
       narrationBaseline.current = null
       setIsSending(false)
       const message = err instanceof Error ? err.message : ""
+      if (body.roll) {
+        await loadGameData()
+        if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
+          setError("Narration paused. Continue the saved check or reload to sync.")
+          return
+        }
+      }
       if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
       if (restore && isTransportTurnFailure(message)) {
         setPlayerAction(restore)
@@ -1028,6 +1005,7 @@ export function GameBoard({
         applyTurnError(err, restore)
       }
     } finally {
+      window.clearTimeout(paint)
       if (dmStreamAbortRef.current === abort) {
         dmStreamAbortRef.current = null
       }
@@ -1038,39 +1016,25 @@ export function GameBoard({
   }, [applyTurnError, events, initialSession.id, loadGameData, refreshQuota])
 
   const dismissPendingRollPanel = useCallback(() => {
-    setPendingDiceRoll(null)
-    setIsWaitingForRoll(false)
-    setRightPanelContent(null)
-    setMobileDrawerOpen(false)
+    setRightPanelContent(panel => panel === "dice" ? null : panel)
   }, [])
 
-  const executePendingRoll = useCallback((): Promise<DiceRoll> => {
-    if (!pendingDiceRoll || isSending || rollInFlightRef.current) {
-      return Promise.reject(new Error("BUSY"))
-    }
-    if (prefs.sfxEnabled) unlockSfx()
+  const continueCheck = useCallback(async (onRoll?: (roll: DiceRoll) => void) => {
+    if (!check || isSending || rollInFlightRef.current || sendInFlightRef.current) return
+    if (!check.saved && prefs.sfxEnabled) unlockSfx()
     rollInFlightRef.current = true
-    setIsWaitingForRoll(false)
-    let gotRoll = false
-    return new Promise<DiceRoll>((resolve, reject) => {
-      void streamTurn(
-        { roll: true },
-        undefined,
-        {
-          onRoll: (roll) => {
-            gotRoll = true
-            resolve(roll)
-          },
-        },
-      )
-        .catch((err) => {
-          if (!gotRoll) reject(err instanceof Error ? err : new Error(String(err)))
-        })
-        .finally(() => {
-          rollInFlightRef.current = false
-        })
-    })
-  }, [pendingDiceRoll, isSending, streamTurn, prefs.sfxEnabled])
+    try {
+      await streamTurn({ roll: true, requestId: check.requestId }, undefined, { onRoll })
+    } finally {
+      rollInFlightRef.current = false
+      dismissPendingRollPanel()
+    }
+  }, [check, isSending, prefs.sfxEnabled, streamTurn, dismissPendingRollPanel])
+
+  const executePendingRoll = useCallback(() => new Promise<DiceRoll>((resolve, reject) => {
+    // An error before the first roll event must also stop the animation.
+    void continueCheck(resolve).then(() => reject(new Error("NO_ROLL")), reject)
+  }), [continueCheck])
 
   const handleDiceRoll = useCallback(
     async (_result?: { expression: string; dice: { value: number }[]; total: number }) => {
@@ -1151,8 +1115,7 @@ export function GameBoard({
         return
       }
       if (isWaitingForRoll) {
-        setError("Complete the dice roll first — or tap \"🎲 Auto-Roll & Continue\" in the dice panel.")
-        setRightPanelContent("dice")
+        setError("Finish the check above to continue your story.")
         return
       }
       const action = (actionText || playerAction).trim()
@@ -1210,8 +1173,6 @@ export function GameBoard({
   const handleRewound = useCallback(
     async (removedEventIds: string[]) => {
       setEvents((prev) => prev.filter((e) => !removedEventIds.includes(e.id)))
-      setPendingDiceRoll(null)
-      setIsWaitingForRoll(false)
       await reloadFromScratch()
       const raw = await getSessionStoryMemory(initialSession.id)
       setStoryMemory(parseStoryMemory(raw) ?? null)
@@ -1615,31 +1576,17 @@ export function GameBoard({
         )}
 
         {/* ── Roll Required Banner ── */}
-        {isWaitingForRoll && pendingDiceRoll && (
-          <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center justify-between gap-2 animate-pulse shrink-0">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="size-4 text-destructive shrink-0" />
-              <span className="text-xs text-destructive font-medium">
-                Roll <span className="font-mono font-bold">{pendingDiceRoll.dice}</span>
-                {pendingDiceRoll.modifier !== 0 && (
-                  <span className="text-primary">
-                    {pendingDiceRoll.modifier > 0 ? "+" : ""}
-                    {pendingDiceRoll.modifier}
-                  </span>
-                )}{" "}
-                for <span className="text-foreground">{pendingDiceRoll.purpose}</span>
-                {pendingDiceRoll.dc && (
-                  <span className="text-muted-foreground"> · DC {pendingDiceRoll.dc}</span>
-                )}
-              </span>
-            </div>
-            <Button
-              size="sm"
-              variant="destructive"
-              className="min-h-11 h-11 text-xs shrink-0 px-4"
-              onClick={() => { setRightPanelContent("dice"); setMobileDrawerOpen(false) }}
-            >
-              Roll dice
+        {check && (
+          <div className="mx-3 mt-2 flex shrink-0 items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1">
+            <span className="min-w-0 text-sm break-words" role="status">
+              {check.saved ? `Saved · ${check.saved.data.total}` : check.request.dice +
+                (check.request.modifier ? (check.request.modifier > 0 ? "+" : "") + check.request.modifier : "")}
+              {check.request.dc != null && ` vs DC ${check.request.dc}`}
+              <span className="line-clamp-2 text-xs">{check.request.purpose}</span>
+            </span>
+            <Button size="sm" disabled={isSending || !isMyTurn || !!(check.saved && check.saved.player !== currentPlayer.id)}
+              className="min-h-11 shrink-0" onClick={() => void continueCheck()}>
+              {isSending ? "Resolving…" : check.saved ? "Continue story" : "Roll & continue"}
             </Button>
           </div>
         )}
@@ -1763,7 +1710,7 @@ export function GameBoard({
                     events={displayEvents}
                     isLoading={turnBusy && !streamingNarration}
                     streamingText={streamingNarration}
-                    ref={scrollRef}
+                    ref={setLogRoot}
                     enableVoice={gameSettings.enableVoice}
                     enableImages={gameSettings.enableImages}
                     characterLook={characterLook}
@@ -1780,7 +1727,6 @@ export function GameBoard({
                       }
                       void handleSendAction(choice)
                     }}
-                    onStreamingReveal={handleStreamingReveal}
                     highlightedMessageId={transcriptJump?.id ?? null}
                     canReact={canReact}
                     turnReactions={storyMemory?.turnReactions}
@@ -1792,7 +1738,7 @@ export function GameBoard({
                       ? null : visibleBondLine(storyMemory)}
                   />
                   <JumpToLatestPill
-                    visible={!pinnedToEnd && countNarrationEvents(events) > 1}
+                    visible={!pinnedToEnd}
                     onJump={jumpToLatest}
                   />
                 </>
@@ -1994,7 +1940,7 @@ export function GameBoard({
                 muted
                   ? "The host has muted you"
                   : isWaitingForRoll
-                    ? "Roll dice first…"
+                    ? check?.saved ? "Continue your saved check…" : "Roll dice first…"
                     : "Type what you do…"
               }
               value={playerAction}
