@@ -1,3 +1,4 @@
+import { saltArchive, type ArchiveMove } from "./salt-archive"
 import { bellBelow } from "./bell-below"
 
 // Only action ids and the server dice are stored. Replay derives every reward,
@@ -22,9 +23,10 @@ export type TideAction =
   | "break"
   | "sing"
   | "pay"
+  | ArchiveMove
 export type TideSave = { version: 1; moves: TideAction[]; die?: number; diveDie?: number }
 export const isTideComplete = (save: TideSave) => save.moves.at(-1) === "court"
-export const lastTideStep = 8
+export const lastTideStep = 11
 export const tideStart = (): TideSave => ({ version: 1, moves: [] })
 export const tidePlaces = [
   "Lantern Quay",
@@ -35,6 +37,9 @@ export const tidePlaces = [
   "Tide Observatory",
   "Moon Garden",
   "Lantern Quay",
+  "Lantern Quay",
+  "Salt Archive",
+  "Hall of Echoes",
   "Lantern Quay",
   "The Sunken Court",
 ]
@@ -48,6 +53,9 @@ export const watches = [
   "Second midnight",
   "Ebb tide",
   "Homecoming",
+  "Under the pier",
+  "Flood tide",
+  "The next crossing",
   "Next night",
 ]
 export const tideCast = [
@@ -153,6 +161,11 @@ export function tideView(save: TideSave) {
   let choices: TideOption[] = []
   const bell = bellBelow(save, ally.name, item?.name ?? "", originalTie)
   journal.push(...bell.journal)
+  const heldRelic = lens !== "trade" && save.moves[5] !== "melt"
+  const heldSilver = bell.silver && save.moves[7] !== "break"
+  const archive = saltArchive(save, ally.name, heldRelic ? item?.name : undefined, heldSilver)
+  if (archive) journal.push(...archive.journal)
+  const pledged = archive?.decision === "pledge"
   const court: TideOption = {
     id: "court",
     label: "Enter the Sunken Court",
@@ -264,13 +277,22 @@ export function tideView(save: TideSave) {
       ]
       break
     default:
-      scene = bell.scene
-      dialogue = bell.dialogue
-      choices = step === lastTideStep ? [court] : bell.choices
+      scene = archive?.scene ?? bell.scene
+      dialogue = archive?.dialogue ?? bell.dialogue
+      if (step === 8)
+        choices = [
+          {
+            id: "archive",
+            label: "Take the tide stairs",
+            stake: "Open the Salt Archive. Solve a seal puzzle and decide who keeps your name.",
+          },
+          court,
+        ]
+      else choices = step === lastTideStep ? [court] : (archive?.choices ?? bell.choices)
   }
   const complete = isTideComplete(save)
   const second = save.moves[4] === "bell"
-  const spent = lens === "trade" || save.moves[5] === "melt"
+  const spent = !heldRelic || (pledged && !heldSilver)
   return {
     step,
     scene,
@@ -284,24 +306,32 @@ export function tideView(save: TideSave) {
     itemNote:
       lens === "trade"
         ? "Offered to the lens"
-        : spent
+        : save.moves[5] === "melt"
           ? "Melted for the silver clapper"
-          : step <= 1
-            ? item?.effect
-            : !complete && step <= 5
-              ? "Can be melted to recover the silver clapper."
-              : "Kept as a memento.",
+          : pledged && !heldSilver
+            ? "Deposited at the hearing"
+            : step <= 1
+              ? item?.effect
+              : !complete && step <= 5
+                ? "Can be melted to recover the silver clapper."
+                : !complete && step <= 10 && !heldSilver && !archive?.correct
+                  ? "Can secure a hearing in the archive."
+                  : "Kept as a memento.",
+    archive,
+    silverPledged: pledged && heldSilver,
     second,
     complete,
     silver: bell.silver,
     broken: save.moves[7] === "break",
-    chapter: second ? "The Bell Below" : "Tideglass",
+    chapter: archive ? "The Salt Archive" : second ? "The Bell Below" : "Tideglass",
     progress:
-      step === 4 || step === lastTideStep
+      step === 4 || step === 8 || step === lastTideStep
         ? "Epilogue"
-        : second
-          ? `Watch ${step - 4} of 3`
-          : `Watch ${step + 1} of 4`,
+        : archive
+          ? `Watch ${step - 8} of 2`
+          : second
+            ? `Watch ${step - 4} of 3`
+            : `Watch ${step + 1} of 4`,
     bonus,
     total,
     proof,
@@ -351,7 +381,14 @@ export function courtThreads(save: TideSave): string[] {
           ? `I send ${name} a pressed pear blossom and ask for another dance.`
           : `I ask ${name} to stand with me and testify about the register.`,
   ]
-  if (view.silver && !view.broken) threads.push("I hold up the silver clapper and ask who cast it.")
+  if (view.archive?.draft) {
+    threads.unshift(view.archive.draft)
+    if (view.archive.decision === "witness") threads.pop()
+  }
+  if (view.archive?.correct && view.archive.decision !== "mirror")
+    threads.push("I show Seraphine the mirror writ and ask for a private reading.")
+  else if (view.silver && !view.broken && !view.silverPledged)
+    threads.push("I hold up the silver clapper and ask who cast it.")
   else if (!view.spent)
     threads.push(`I show the court jeweler my ${view.item?.name} and ask where it was made.`)
   return threads
@@ -360,5 +397,5 @@ export function courtThreads(save: TideSave): string[] {
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
   if (view.step < 4) return ""
-  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken ? "Carries the silver clapper." : ""}` : ""}`
+  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${view.archive?.decision ? ` ${view.journal[10]}${view.archive.correct && view.archive.decision !== "mirror" ? " Kept the mirror writ." : ""}` : ""}`
 }

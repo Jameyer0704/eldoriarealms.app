@@ -1,4 +1,4 @@
-import { courtThreads, isTideComplete, type TideSave } from "./tideglass"
+import { courtThreads, isTideComplete, tideView, type TideSave } from "./tideglass"
 
 // Only authored text derived from a validated chapter goes to the narrator.
 // The same arrival is available when the opening stream cannot finish.
@@ -18,14 +18,14 @@ export function courtArrival(save: TideSave | undefined) {
             : ending === "publish"
               ? "The minister’s empty chair has been carried down to the Sunken Court. Copies of his signature paper its gilded back."
               : "A wet rope trails from the secret ferry into the Sunken Court. The minister’s boots are drying beside it."
+  const courtLine = tideView(save).archive?.courtLine
+  const arrival = courtLine ? `${sign} ${courtLine}` : sign
   const choices = courtThreads(save)
   return {
-    cue: `Open with this consequence of the voyage: ${sign} Do not undo the saved decisions at Lantern Quay.`,
-    fallback: `${sign}
+    cue: `Open with this consequence of the voyage: ${arrival} Do not undo the saved decisions at Lantern Quay.`,
+    fallback: `${arrival}
 
-Seraphine DuMont eases a dripping ledger out of a masked clerk’s hands. “You were the thirteenth name. Now look who signed for you.”
-
-Your signature twists into a hand you have never seen.
+${courtLine ? "Seraphine DuMont catches your eye. “There is a fourteenth line now.” The masked clerk holds up a ledger still dripping with seawater." : "Seraphine DuMont eases a dripping ledger out of a masked clerk’s hands. “You were the thirteenth name. Now look who signed for you.” Your signature twists into a hand you have never seen."}
 
 [CHOICES]
 ${choices[0]}

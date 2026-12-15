@@ -298,3 +298,28 @@ it("restores the direct route with zero provider calls when the narrator is unav
   expect(rows.find((row) => row.event_type === "narration").message).toContain("empty chair")
   expect((await saved()).tideglass).toEqual(chapter)
 })
+
+it("commits one impression, resumes the hearing, and sends its verdict to the saved Court fallback", async () => {
+  await hero()
+  const path = ["ferry", "align", "pact", "hide", "bell", "melt", "share", "break", "archive"]
+  for (const [i, action] of path.entries()) await choose(i, action)
+  expect((await seat()).location).toBe("Salt Archive")
+  await expect(choose(9, "lll")).rejects.toThrow("INVALID_CHOICE")
+  const pressed = await choose(9, "lbm")
+  expect(await choose(9, "bml")).toEqual({ ...pressed, stale: true })
+  const reopened = parseStoryMemory(await saved()).tideglass
+  expect(tideView(reopened).archive.correct).toBe(true)
+  expect((await seat()).location).toBe("Hall of Echoes")
+  await choose(10, "mirror")
+  expect((await seat()).location).toBe("Lantern Quay")
+  await choose(11, "court")
+  narrator.configured = false
+  await prepareGameStoryOpening(sessionId)
+  await streamGameStoryOpening(sessionId)
+  const row = (await eventsForSeat()).find((row) => row.event_type === "narration")
+  const { narration, choices } = decodeNarrationMessage(row.message)
+  expect(narration).toContain("redacted verdict")
+  expect(choices[0]).toContain("paper verdict")
+  expect(choices).toHaveLength(3)
+  expect((await saved()).tideglass.moves).toHaveLength(12)
+})
