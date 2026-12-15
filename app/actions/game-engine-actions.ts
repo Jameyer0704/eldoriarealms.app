@@ -678,13 +678,14 @@ async function callDungeonMasterAI(
   // PG-13 stays on xAI until credits run out. A credit failure before the
   // first token switches this same request onto OpenRouter.
   await loadXaiFailover()
-  let route: NarrationRoute = resolveNarrationRoute(nsfwMode, { preferFast: isOpeningBeat && !nsfwMode })
+  const world = !!storyMemory.tideglass && session?.max_players === 1
+  let route: NarrationRoute = resolveNarrationRoute(nsfwMode, { world, preferFast: isOpeningBeat && !nsfwMode })
   let usedMatureFallback = false
   let triedMatureXai = false
 
   // Retry budget: at most 2 retries with linear backoff + jitter on transient
   // errors. More retries silently multiplies token spend.
-  const maxAttempts = 3
+  const maxAttempts = world ? 2 : 3
   let streamedToClient = false
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
@@ -693,6 +694,7 @@ async function callDungeonMasterAI(
         system: systemPrompt,
         messages: [...chatHistory, { role: "user", content: userMessage }],
         maxOutputTokens: isOpeningBeat ? 320 : 360,
+        ...(world ? { maxRetries: 0 } : {}),
         temperature: 0.85,
         abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
         providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
@@ -753,7 +755,7 @@ async function callDungeonMasterAI(
       }
       if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
         usedMatureFallback = true
-        route = resolveMatureFallbackRoute()
+        route = resolveMatureFallbackRoute(world)
         logger.warn("dm_mature_fallback", {
           sessionId: session_id,
           model: route.modelName,
@@ -762,7 +764,7 @@ async function callDungeonMasterAI(
         })
         continue
       }
-      if (nsfwMode && route.provider !== "xai" && !triedMatureXai && hasXAI() && !shouldSkipXai()) {
+      if (!world && nsfwMode && route.provider !== "xai" && !triedMatureXai && hasXAI() && !shouldSkipXai()) {
         triedMatureXai = true
         route = resolveMatureXaiRoute()
         logger.warn("dm_mature_xai_fallback", {
@@ -818,7 +820,8 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
       .slice(0, 12000)
 
     await loadXaiFailover()
-    let utility = resolveUtilityRoute()
+    const boundedWorld = session.max_players === 1 && !!session.story_memory?.tideglass
+    let utility = resolveUtilityRoute(boundedWorld)
     let text: string
     try {
       text = (
@@ -828,6 +831,7 @@ async function maybeUpdateStorySummary(session_id: string): Promise<void> {
             `You maintain a running summary of a D&D campaign. Merge the existing summary with the new events into a single dense summary under 350 words. Keep: active quests, named NPCs and their dispositions, key items, locations visited, unresolved threads, party status. Drop: dice mechanics, small talk. ${FICTION_ABSOLUTE_LIMITS}`,
           prompt: `EXISTING SUMMARY:\n${session.story_summary ?? "(none)"}\n\nNEW EVENTS:\n${chunk}`,
           maxOutputTokens: 500,
+          ...(boundedWorld ? { maxRetries: 0 } : {}),
           abortSignal: AbortSignal.timeout(20000),
           providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
         })

@@ -68,6 +68,16 @@
 .dock .fold,.dock .expand {position:absolute; top:0; padding-inline:.6rem; background:#071826c9; }
 .fold { left:0; }
 .expand {right:0}
+.mapButton {position:absolute;top:0;right:46px;background:#071826e6;padding-inline:.55rem}
+.map {width:min(96%,36rem);margin:auto;padding:1rem;background:#0b2031;border:1px solid #b58b56;color:#ffedcc;}
+.map h2 {font:1.8rem/1.2 var(--font-fraunces),Georgia,serif;margin-bottom:.6rem}
+.map::backdrop {background:#03101de0}
+.map > button {width:100%;border:1px solid #b58b56;margin-top:.7rem}
+.dock[data-folded="true"] .mapButton {right:0}
+.suggestions {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}
+.suggestions button {font:500 .94rem/1.25 var(--font-outfit),sans-serif;min-height:44px;padding:.5rem .65rem;background:#153047;color:#ffdeab;border:1px solid #8a805f;border-radius:.5rem}
+.suggestions button:hover,.suggestions button:focus-visible {background:#ffdf9a;color:#0a2334}
+.suggestions button:disabled {opacity:.65}
 .expand span {font-size:1.35rem}
 .dock button:focus-visible { outline:2px solid #ffe4ae; outline-offset:-2px; }
 .viewer { width:min(100%,88rem); max-width:100%; margin:auto; background:#081929; text-align:center; }

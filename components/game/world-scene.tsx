@@ -5,6 +5,8 @@ import { HarborSprite } from "../character/harbor-sprite"
 import { WorldCompanion, WorldItem } from "./world-props"
 import { WorldBackdrop } from "./world-backdrop"
 import { WorldBattle } from "./world-battle"
+import { HarborRoutes } from "./harbor-routes"
+import { stops } from "@/lib/game/world-view"
 import type { BattleBeat, Place } from "@/lib/game/world-view"
 import styles from "./world-scene.module.css"
 
@@ -61,9 +63,16 @@ export function WorldScene(props: WorldSceneProps) {
 }
 
 // Opening the reader never submits an action or replays a completed strike.
-export function StoryStage(props: WorldSceneProps) {
+export function StoryStage({travel, blocked, ...props}: WorldSceneProps & {
+  travel?: (location: string) => void
+  blocked?: boolean
+}) {
   const [folded, setFolded] = useState(false)
   const full = useRef<HTMLDialogElement>(null)
+  const chart = useRef<HTMLDialogElement>(null)
+  const { place, location } = props
+  const stop = place === "tower" || place === "garden" || place === "quay" || place === "tavern"
+    ? place : undefined
   return (
     <section className={styles.dock} data-folded={folded} aria-label="Living scene">
       {!folded && <WorldScene {...props} />}
@@ -71,6 +80,21 @@ export function StoryStage(props: WorldSceneProps) {
         onClick={() => setFolded(!folded)}>{folded ? "Show scene" : "Hide scene"}</button>
       {!folded && <button type="button" className={styles.expand} aria-label="Enlarge scene"
         onClick={() => full.current?.showModal()}><span aria-hidden>⛶</span></button>}
+      {travel && <>
+        <button type="button" className={styles.mapButton} aria-haspopup="dialog"
+          onClick={() => chart.current?.showModal()}>Map</button>
+        <dialog ref={chart} aria-label="Tideglass travel map" className={styles.map}>
+          <h2>Where to next?</h2>
+          <p>You’re at {location}. Choose a destination to prepare your move. Send it when ready.</p>
+          <HarborRoutes at={stop} pending={!!blocked} travel={id => {
+            if (blocked) return
+            chart.current?.close()
+            travel(stops[id])
+          }} />
+          {blocked && <p>Finish your current move or clear your draft to travel.</p>}
+          <button type="button" onClick={() => chart.current?.close()}>Back to story</button>
+        </dialog>
+      </>}
       <dialog ref={full} aria-label="Scene viewer" className={styles.viewer}>
         <WorldScene {...props} />
         <button type="button" onClick={() => full.current?.close()}>Return to story</button>

@@ -15,7 +15,7 @@ export function HarborRoutes({
   travel,
   pending,
 }: {
-  at: Stop
+  at?: Stop
   travel: (place: Stop) => void
   pending: boolean
 }) {

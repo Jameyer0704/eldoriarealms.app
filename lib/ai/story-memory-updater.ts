@@ -229,6 +229,7 @@ async function runMemoryModel(
       system,
       prompt,
       maxOutputTokens: 700,
+      maxRetries: 0,
       abortSignal: AbortSignal.timeout(18000),
       providerOptions: utility.provider === "xai" ? textProviderOptions(utility.modelName) : undefined,
     })
@@ -310,7 +311,7 @@ Update scene, facts, npc affection/disposition, and quest threads. Optional libr
 
   try {
     await loadXaiFailover()
-    let utility = resolveMemoryRoute()
+    let utility = resolveMemoryRoute(!!input.memory.tideglass)
     let run = await runMemoryModel(utility, system, prompt)
     attempts.push(run.attempt)
 

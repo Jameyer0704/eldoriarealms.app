@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { getImageProps } from "next/image"
 import styles from "@/components/marketing/tide-cover.module.css"
-import { HomeExpanse } from "@/components/marketing/home-expanse"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -37,11 +36,8 @@ import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
-import { ScenarioGallery } from "@/components/game/scenario-gallery"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
-import { DailyChronicleCard } from "@/components/game/daily-chronicle-card"
-import { SampleTurnPreview } from "@/components/marketing/sample-turn-preview"
-import { chronicleSeed, type DailyChronicleView } from "@/lib/game/daily-chronicle"
+import type { DailyChronicleView } from "@/lib/game/daily-chronicle"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
@@ -61,7 +57,6 @@ export function GameLobby({
   libraryFailed,
   legalStatus,
   recap,
-  chronicle,
   signedIn,
 }: GameLobbyProps) {
   const router = useRouter()
@@ -162,18 +157,6 @@ export function GameLobby({
     }
   }
 
-  const startChronicle = (view: DailyChronicleView) =>
-    openTale(() =>
-      createGameWithEmptyPlayer(
-        view.title,
-        true,
-        false,
-        difficulty,
-        undefined,
-        chronicleSeed(view),
-      ),
-    )
-
   const startCustomWorld = (seed: {
     settingId: CustomSettingId
     companionId: CustomCompanionId
@@ -190,15 +173,6 @@ export function GameLobby({
         seed,
       ),
     )
-  }
-
-  const selectPreviewScenario = (id: string) => {
-    const scenario = starterScenarioById(id)
-    if (!scenario) return
-    setSelectedScenarioId(scenario.id)
-    setFocusedIntro(false)
-    setTaleSheetOpen(true)
-    requestAnimationFrame(() => selectedHeading.current?.focus())
   }
 
   const startSolo = (scenarioId?: string) => {
@@ -323,22 +297,16 @@ export function GameLobby({
             <>
               <p className={styles.overline}>{tideEntry ? "Tideglass · The Sunken Court" : "A living fantasy RPG"}</p>
               <h2 className={styles.title}>
-                {tideEntry ? <>The ferry <em>is waiting.</em></> : <>Where will your <em>story begin?</em></>}
+                {tideEntry ? <>The ferry <em>is waiting.</em></> : <>The harbor <em>is yours.</em></>}
               </h2>
               <p className={styles.summary}>
                 {tideEntry
                   ? "Name your hero, then type your first move for the AI narrator. Open Quest & map anytime for a guided story."
-                  : "Explore a realm, build your own world, or meet someone at the tavern. Type your next move in your own words."}
+                  : "Follow the lamps to a moonlit tavern, court the ferry captain, or write your own first move."}
               </p>
             </>
           )}
           <div className={styles.actions}>
-            {!active && !tideEntry && !libraryFailed && (signedIn ?
-              <PrimaryAction disabled={busy || !legalResolved} onClick={() => setTaleSheetOpen(true)}>
-                Begin a tale<ArrowRight size={18} aria-hidden />
-              </PrimaryAction> :
-              <PrimaryAction href={signupRedirect("/")}>Create your free account</PrimaryAction>
-            )}
             {active ? (
               <a className="w-full sm:w-auto" href={`/game/${active.sessionId}`}>
                 Continue<ArrowRight size={18} aria-hidden />
@@ -355,7 +323,7 @@ export function GameLobby({
               </PrimaryAction>
             )}
             <DisclosureSheet
-              trigger={<>{signedIn ? active ? "My adventures & new tale" : "Choose a world" : "More options"}<ChevronDown size={16} aria-hidden /></>}
+              trigger={<>{signedIn ? active ? "My adventures & new tale" : "More options" : "More options"}<ChevronDown size={16} aria-hidden /></>}
               title={focusedIntro ? "Tideglass" : "More options"}
               open={taleSheetOpen}
               onOpenChange={(open) => {
@@ -419,12 +387,6 @@ export function GameLobby({
                         <CampaignLibrary initialCards={campaigns} onCardsChange={setCampaigns} />
                       ) : null}
                     </div>
-                    <details className={styles.extras}>
-                      <summary>Try a sample turn</summary>
-                      <section id="sample-turn" aria-label="Sample turn">
-                        <SampleTurnPreview onSelectScenario={selectPreviewScenario} />
-                      </section>
-                    </details>
                     <div className="space-y-3 rounded-2xl border border-primary/35 bg-card p-4">
                       <p className="eyebrow">
                         {selected ? "Selected realm · Direct start" : "Solo adventure"}
@@ -456,13 +418,6 @@ export function GameLobby({
                     </div>
                     {signedIn && (
                       <>
-                        <DailyChronicleCard
-                          view={chronicle}
-                          disabled={busy}
-                          onPlay={(view) => {
-                            void startChronicle(view)
-                          }}
-                        />
                         <div className="grid grid-cols-1 gap-2">
                           <button
                             type="button"
@@ -552,13 +507,6 @@ export function GameLobby({
                         <IosInstallPrompt />
                       </>
                     )}
-                    <ScenarioGallery
-                      selectedId={selectedScenarioId}
-                      onSelect={selectPreviewScenario}
-                      onPlay={(id) => void startSolo(id)}
-                      disabled={busy}
-                      onClearSelection={() => setSelectedScenarioId(null)}
-                    />
                     <Button
                       type="button"
                       variant="ghost"
@@ -570,14 +518,6 @@ export function GameLobby({
                     </Button>
                     <LobbyPricingTeaser />
                     {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
-                    <details className={styles.extras}>
-                      <summary>Browse the atlas</summary>
-                      <HomeExpanse
-                        playHref={(scenarioId) =>
-                          signedIn ? `/?scenario=${scenarioId}` : signupRedirect(`/?scenario=${scenarioId}`)
-                        }
-                      />
-                    </details>
                   </>
                 )}
               </div>

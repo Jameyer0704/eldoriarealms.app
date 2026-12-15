@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
 import { StoryStage } from "@/components/game/world-scene"
+import sceneStyles from "./game/world-scene.module.css"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { RoleplayInput } from "./game/roleplay-input"
@@ -1688,6 +1689,8 @@ export function GameBoard({
 
         {(hasOpeningNarration || harbor) && !isInitializing && (
           <StoryStage
+            travel={soloCourt ? destination => draftCourt("I travel to " + destination) : undefined}
+            blocked={courtBlocked || !!playerAction}
             location={scene.location}
             place={scene.place}
             hero={currentPlayer.character_name || "Hero"}
@@ -1729,7 +1732,15 @@ export function GameBoard({
                     ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
                     : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell."}</p>
                   {currentLocation === harbor.place && <p className="italic text-foreground/90">{harbor.dialogue}</p>}
-                  <p className="mt-3 text-sm text-muted-foreground">Say or do anything. The narrator follows your lead. Open the map for guided quests.</p>
+                  <p className="mt-3 text-sm text-muted-foreground">Write your own move below or start with an idea.</p>
+                  <div role="group" aria-label="Ideas for your first move" className={sceneStyles.suggestions}>
+                    {(scene.place === "tavern" ? ["Talk to Miri", "Inspect the mirror", "Return to Lantern Quay"] :
+                      harbor.step === 0 && scene.place === "quay" ?
+                        ["Ask Ysra to dance", "Examine the register", "Go to the bar"] :
+                        ["Look around", "Ask who is here", "Go to the bar"]).map(line =>
+                      <button type="button" key={line} disabled={courtBlocked || !!playerAction}
+                        onClick={() => draftCourt(line)}>{line}</button>)}
+                  </div>
                 </article>
               ) : panel === "return" ? (
                 <CourtReturn
