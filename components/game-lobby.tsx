@@ -310,7 +310,7 @@ export function GameLobby({
                         onClick={() => setShowMultiplayer((open) => !open)}
                       >
                         <Users className="mr-2 inline size-4" />
-                        {showMultiplayer ? "Hide party invites" : "Party invites"}
+                        {showMultiplayer ? "Hide party options" : "Join or host a party"}
                       </button>
                     </div>
                     {showMultiplayer ? (
@@ -344,7 +344,7 @@ export function GameLobby({
                             </div>
                           </CardContent>
                         </Card>
-                        {active && <Card>
+                        <Card>
                           <CardContent className="p-4 space-y-3">
                             <div className="flex items-center gap-2">
                               <Plus className="size-4 text-primary" />
@@ -359,17 +359,17 @@ export function GameLobby({
                               placeholder="Name your party…"
                               value={newGameName}
                               onChange={(e) => setNewGameName(e.target.value)}
-                              disabled={busy}
+                              disabled={busy || !legalResolved}
                             />
                             <Button
                               className="w-full"
                               onClick={handleCreateGame}
-                              disabled={busy || !newGameName.trim()}
+                              disabled={busy || !legalResolved || !newGameName.trim()}
                             >
-                              {isCreating ? "Forging..." : "Create & invite friends"}
+                              {isCreating ? "Creating party…" : "Create & invite friends"}
                             </Button>
                           </CardContent>
-                        </Card>}
+                        </Card>
                       </div>
                     ) : null}
                     <IosInstallPrompt />

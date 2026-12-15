@@ -120,6 +120,29 @@ function expectBoard(save = session.story_memory.tideglass, draft?: string) {
   expect(button("Quest & map").disabled).toBe(false)
 }
 
+it("lets a first-time host invite friends from Options without opening a solo save", async () => {
+  f.create.mockResolvedValueOnce({ ...session, status: "waiting", max_players: 4 })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
+  )
+  expect(button("Play Eldoria").disabled).toBe(false)
+  expect(document.body.textContent).not.toContain("Host a party")
+  await click("Options")
+  await click("Join or host a party")
+  expect(document.querySelector('[aria-label="Invite code"]')).toBeTruthy()
+  const name = document.querySelector<HTMLInputElement>('[aria-label="Party name"]')!
+  expect(button("Create & invite friends").disabled).toBe(true)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "  Harbor friends  ")
+    name.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  expect(f.create).not.toHaveBeenCalled()
+  await click("Create & invite friends")
+  expect(f.create).toHaveBeenCalledExactlyOnceWith("Harbor friends", false, false, expect.any(String))
+  expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
+  expectNoAutomaticTurn()
+})
+
 it("starts the selected solo prologue, saves a named preset and reaches its playable opening", async () => {
   f.create.mockResolvedValue(session)
   f.hero.mockRejectedValueOnce(new Error("private fixture detail")).mockResolvedValue(hero)
