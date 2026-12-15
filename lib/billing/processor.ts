@@ -140,6 +140,8 @@ async function sendSubscriptionPurchaseConfirmation(
   object: Record<string, unknown> | undefined,
 ): Promise<void> {
   if (!object || object.mode !== "subscription") return
+  // Delayed payment methods can complete checkout before payment settles.
+  if (object.payment_status !== "paid" && object.payment_status !== "no_payment_required") return
   const details = object.customer_details
   const fromDetails =
     details &&
@@ -211,12 +213,22 @@ async function onSubscriptionChanged(
   })
 }
 
+// Legacy checkouts can have only one identifier. When both are present,
+// leave contradictory paid orders retryable instead of choosing an owner.
+function checkPurchaseOwner(checkout: CheckoutSnapshot, userId: string) {
+  if (checkout.client_reference_id && checkout.client_reference_id !== userId) {
+    throw new Error("Conflicting checkout ownership")
+  }
+}
+
 async function grantKeepsakeFromCheckout(
   object: Record<string, unknown> | undefined,
 ): Promise<void> {
   if (!object) return
-  const grant = keepsakeGrantFromCheckout(object as CheckoutSnapshot)
+  const checkout = object as CheckoutSnapshot
+  const grant = keepsakeGrantFromCheckout(checkout)
   if (!grant) return
+  checkPurchaseOwner(checkout, grant.userId)
 
   const products = keepsakeProductsForMarker(grant.markerTurns)
   if (products.length === 0) {
@@ -248,13 +260,15 @@ async function grantTurnPackFromCheckout(
   object: Record<string, unknown> | undefined,
 ): Promise<void> {
   if (!object) return
-  const grant = turnPackGrantFromCheckout(object as CheckoutSnapshot)
+  const checkout = object as CheckoutSnapshot
+  const grant = turnPackGrantFromCheckout(checkout)
   if (!grant) return
+  checkPurchaseOwner(checkout, grant.userId)
   if (!grant.paymentIntentId) {
     logger.warn("turn_pack_missing_payment_intent", { session: grant.checkoutSessionId })
   }
 
-  await db.transaction(async (tx) => {
+  const granted = await db.transaction(async (tx) => {
     const inserted = await tx
       .insert(packPurchases)
       .values({
@@ -267,17 +281,17 @@ async function grantTurnPackFromCheckout(
       .returning({ id: packPurchases.id })
     if (inserted.length === 0) {
       logger.info("turn_pack_already_granted", { session: grant.checkoutSessionId })
-      return
+      return false
     }
     await tx
       .update(user)
       .set({ turnCredits: sql`${user.turnCredits} + ${grant.turns}` })
       .where(eq(user.id, grant.userId))
     logger.info("turn_pack_granted", { userId: grant.userId, turns: grant.turns })
+    return true
   })
 
-  const mode = typeof object.mode === "string" ? object.mode : undefined
-  if (mode === "subscription") return
+  if (!granted) return
 
   const detailsEmail =
     object.customer_details &&
