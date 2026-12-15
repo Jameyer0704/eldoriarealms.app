@@ -1,5 +1,6 @@
 "use client"
 
+import { useCourtProgress } from "@/components/game/court-progress"
 import { bagEffect } from "@/lib/game/bag-effect"
 import { DropItemButton } from "./drop-item-button"
 import { useState } from "react"
@@ -53,6 +54,7 @@ export function InventoryPanel({
   onUseItem,
   onDropItem,
 }: InventoryPanelProps) {
+  const scene = useCourtProgress()?.crossing
   const arriveSet = new Set(arriveItemIds ?? [])
   const equippedItems = items.filter(item => item.is_equipped)
   const unequippedItems = items.filter(item => !item.is_equipped)
@@ -72,7 +74,16 @@ export function InventoryPanel({
       </CardHeader>
 
       <CardContent className="px-3 pb-3">
-        {items.length === 0 ? (
+        {scene?.route && (
+          <section aria-label="Tideglass keepsake" className="mb-3 space-y-1 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm leading-relaxed">
+            <h3 className="font-semibold text-primary">
+              {scene.route.item} · {scene.spent ? "Spent" : "In hand"}
+            </h3>
+            <p>{scene.spent ? scene.route.after : scene.route.effect}</p>
+            {!scene.spent && <p>Open your Tideglass journal and choose “{scene.route.use}” in the postscript.</p>}
+          </section>
+        )}
+        {items.length === 0 ? scene?.route ? null : (
           <div className="text-center py-6">
             <Package className="w-8 h-8 mx-auto text-muted-foreground/50 mb-2" />
             <p className="text-xs text-muted-foreground">No items yet</p>

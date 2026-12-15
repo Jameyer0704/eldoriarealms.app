@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { BookOpen } from "lucide-react"
 import {
   Sheet,
@@ -11,23 +11,16 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { courtThreads, type TideSave } from "@/lib/game/tideglass"
-import type { GameEvent } from "@/lib/types"
-import { courtPostscript } from "@/lib/game/court-postscript"
+import { useCourtProgress } from "./court-progress"
 import { CourtNote, TideJournal } from "./tideglass"
 
 export function CourtThreads({
   save,
-  events,
-  hero,
-  playerId,
   blocked,
   hasDraft,
   onDraft,
 }: {
   save: TideSave
-  events: GameEvent[]
-  hero: string | null
-  playerId: string
   blocked: boolean
   hasDraft: boolean
   onDraft: (text: string) => void
@@ -35,14 +28,17 @@ export function CourtThreads({
   const [open, setOpen] = useState(false)
   const requested = useRef<string | null>(null)
   const prompts = courtThreads(save)
-  const note = useMemo(
-    () => courtPostscript(save, events, playerId, hero),
-    [save, events, playerId, hero],
-  )
+  const note = useCourtProgress()
   const scene = note?.crossing
   const status = scene?.route
-    ? scene.spent ? "Crossing recorded" : scene.route.item
-    : scene ? "New crossing" : "Postscript"
+    ? scene.spent
+      ? note?.returnLetter?.answered
+        ? "Crossing recorded"
+        : "Morning letter"
+      : scene.route.item
+    : scene
+      ? "New crossing"
+      : "Postscript"
   function draft(prompt: string) {
     if (blocked || hasDraft) return
     requested.current = prompt
@@ -94,6 +90,7 @@ export function CourtThreads({
           </div>
           <TideJournal
             save={save}
+            note={note}
             onReply={note ? undefined : draft}
             blocked={blocked || hasDraft}
           />

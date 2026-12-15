@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { ChapterRecapCard } from "@/components/game/chapter-recap-card"
+import { useCourtProgress } from "@/components/game/court-progress"
 import { buildReaderJournal } from "@/lib/game/adventure-journal"
 import { VoyageLog } from "@/components/game/voyage-log"
 import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
@@ -60,7 +61,7 @@ export function JournalPanel({
   onOpenStorybook?: () => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const journal = buildReaderJournal(memory)
+  const journal = buildReaderJournal(memory, useCourtProgress())
   const timeline = buildChapterTimeline({
     messages: timelineMessages ?? [],
     storyMemory: memory,

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { CourtProgress } from "@/components/game/court-progress"
 import { CourtThreads } from "@/components/game/court-threads"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -1467,6 +1468,12 @@ export function GameBoard({
   }
 
   return (
+    <CourtProgress
+      save={storyMemory?.tideglass}
+      events={events}
+      hero={currentPlayer.character_name ?? null}
+      playerId={currentPlayer.id}
+    >
     <div className="flex h-[var(--app-height,100dvh)] min-h-dvh max-w-[100vw] overflow-hidden overflow-x-hidden bg-background bg-[radial-gradient(125%_110%_at_50%_0%,oklch(0.18_0.03_35)_0%,oklch(0.13_0.015_55)_45%,oklch(0.11_0.012_55)_100%)]">
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
@@ -1572,9 +1579,6 @@ export function GameBoard({
         {storyMemory?.tideglass && (
           <CourtThreads
             save={storyMemory.tideglass}
-            events={events}
-            hero={currentPlayer.character_name ?? null}
-            playerId={currentPlayer.id}
             blocked={travelPrefillDisabled || !isMyTurn || streamingNarration !== null}
             hasDraft={playerAction.length > 0}
             onDraft={(prompt) => {
@@ -2157,6 +2161,7 @@ export function GameBoard({
         />
       )}
     </div>
+    </CourtProgress>
   )
 }
 

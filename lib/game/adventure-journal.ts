@@ -1,4 +1,5 @@
 import type { StoryMemory, StoryMemoryNpc, StoryMemoryQuest } from "@/lib/game/story-memory"
+import type { CourtPostscript } from "./court-postscript"
 import { voyageJournal } from "@/lib/game/voyage-journal"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { ELDORIA_FACTIONS } from "@/lib/world/eldoria-bible"
@@ -184,9 +185,9 @@ export function buildAdventureJournal(memory: StoryMemory | null | undefined): A
 }
 // Keep the private reader view separate from public exports, automatic
 // milestone counts and the narrator's own active quest list.
-export function buildReaderJournal(memory: StoryMemory | null | undefined) {
+export function buildReaderJournal(memory: StoryMemory | null | undefined, note?: CourtPostscript) {
   const journal = buildAdventureJournal(memory)
-  const voyage = memory?.tideglass ? voyageJournal(memory.tideglass) : null
+  const voyage = memory?.tideglass ? voyageJournal(memory.tideglass, note) : null
   if (voyage) {
     for (const witness of voyage.people) {
       const existing = journal.people.find((person) => person.name.toLowerCase() === witness.name.toLowerCase())

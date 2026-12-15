@@ -1,3 +1,4 @@
+import type { CourtPostscript } from "./court-postscript"
 import { keeper } from "./bell-below"
 import { tideCast, tidePlaces, tideView, watches, type TideSave } from "./tideglass"
 
@@ -70,7 +71,7 @@ export function voyageGoal(save: TideSave) {
   }
 }
 
-export function voyageJournal(save: TideSave) {
+export function voyageJournal(save: TideSave, note?: CourtPostscript) {
   const view = tideView(save)
   const chapters = sections.flatMap(({ name, start, end, optional }) => {
     if (start && view.journal.length <= start) return []
@@ -81,6 +82,34 @@ export function voyageJournal(save: TideSave) {
     }))
     return [{ name, entries, complete: view.journal.length >= end }]
   })
+  let goal = voyageGoal(save)
+  if (view.complete && note) {
+    const scene = note.crossing
+    const route = scene?.route
+    const entries: { watch: string; place: string; text: string }[] = [
+      { watch: "Postscript", place: note.name, text: note.heading },
+    ]
+    goal = note.deferred
+      ? `Reply to ${note.name} when you’re ready.`
+      : `Follow the clue in the postscript from ${note.name}.`
+    if (scene) {
+      entries.push({ watch: "Thirteenth hour", place: "Lantern Quay", text: scene.lead })
+      goal = "Give the borrowed hour to the stairs or the ferry in your postscript."
+    }
+    if (route) {
+      entries.push({ watch: route.item, place: route.landmark, text: route.outcome })
+      goal = `${route.use} with the ${route.item} in your postscript.`
+      if (scene?.spent && note.returnLetter) {
+        entries.push({ watch: "Next morning", place: route.after, text: route.ending })
+        goal = note.returnLetter.answered
+          ? route.id === "stairs"
+            ? "Visit the morning hearings to learn who comes forward next."
+            : "Look for the lamp under the pear tree on your next visit."
+          : `Read the morning letter from ${note.name} in your postscript.`
+      }
+    }
+    chapters.push({ name: "The borrowed hour", entries, complete: !!scene?.spent })
+  }
   const places = [...new Set([...tidePlaces.slice(0, view.journal.length), view.place])]
   const watch = Math.min(view.second ? 8 : 4, view.step)
   const people: Array<{
@@ -104,17 +133,19 @@ export function voyageJournal(save: TideSave) {
       age: person.age,
       whereabouts: `${place} · ${bond}`,
       detail:
-        chosen && view.witnessWatch?.decision
-          ? view.journal[12]
-          : chosen && watch >= 7
-            ? view.journal[6]
-            : chosen && watch >= 3
-              ? view.journal[2]
-              : watch < 4
-                ? person.aim
-                : person === tideCast[0]
-                  ? "Keep the channel open through the fog."
-                  : "Chart the drowned passages under the city.",
+        chosen && note?.returnLetter
+          ? note.returnLetter.news
+          : chosen && view.witnessWatch?.decision
+            ? view.journal[12]
+            : chosen && watch >= 7
+              ? view.journal[6]
+              : chosen && watch >= 3
+                ? view.journal[2]
+                : watch < 4
+                  ? person.aim
+                  : person === tideCast[0]
+                    ? "Keep the channel open through the fog."
+                    : "Chart the drowned passages under the city.",
     }
   })
   if (view.second) {
@@ -130,7 +161,7 @@ export function voyageJournal(save: TideSave) {
     chapters,
     people,
     places,
-    goal: voyageGoal(save),
+    goal,
     atCourt: view.complete,
     outcomes: chapters
       .filter((chapter) => chapter.complete)

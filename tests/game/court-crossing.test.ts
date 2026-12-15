@@ -2,6 +2,8 @@ import { it, expect } from "vitest"
 import { courtLetter } from "@/lib/game/court-letter"
 import { crossings } from "@/lib/game/court-crossing"
 import { courtGuidance, courtPostscript } from "@/lib/game/court-postscript"
+import { buildReaderJournal, buildAdventureJournal } from "@/lib/game/adventure-journal"
+import { createEmptyStoryMemory } from "@/lib/game/story-memory"
 import { readTide } from "@/lib/game/tideglass"
 
 const sent = (text: string) => ({
@@ -22,7 +24,7 @@ function fixture(side = "ferry", bond = "pact", extra: string[] = []) {
   const invited = turn(letter.reply)
   const follow = read(invited).draft
   const opened = [...invited, ...turn(follow)]
-  return { read, invited, follow, opened, letter }
+  return { save, read, invited, follow, opened, letter }
 }
 it.each(crossings)(
   "persists $id once and rewinds use, award and discovery independently",
@@ -98,4 +100,54 @@ it("remembers the archive evidence and route after long free play", () => {
   ])
   expect(note.crossing?.lead).toContain("seal")
   expect(note.crossing?.route?.item).toBe("Pearl fare")
+})
+
+it.each(crossings)(
+  "keeps the $id objective and world decision in the private reader after reload",
+  (route) => {
+    const { read, opened, save } = fixture()
+    const memory = {
+      ...createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" }),
+      tideglass: save,
+      playerNotes: "DO_NOT_SHARE",
+    }
+    const initial = buildAdventureJournal(memory)
+    const chosen = [...opened, ...turn(route.draft)]
+    const held = buildReaderJournal(memory, read(chosen))
+    expect(held.voyage?.goal).toContain(route.item)
+    expect(held.voyage?.chapters.at(-1)?.complete).toBe(false)
+    expect(held.decisions.map((d) => d.text)).not.toContain(route.ending)
+    const spent = [...chosen, ...turn(route.spend)]
+    const journal = buildReaderJournal(memory, read(spent))
+    expect(journal.voyage?.goal).toContain("morning letter")
+    expect(journal.voyage?.chapters.at(-1)?.complete).toBe(true)
+    expect(journal.decisions.map((d) => d.text)).toContain(route.ending)
+    expect(JSON.stringify(journal)).not.toContain("DO_NOT_SHARE")
+    expect(buildAdventureJournal(memory)).toEqual(initial)
+    expect(buildReaderJournal(memory, read(spent.slice(0, -1)))).toEqual(held)
+  },
+)
+it.each([
+  ["ferry", "pact", "afraid", "wet shoes"],
+  ["writ", "dance", "three beats", "Twins"],
+  ["writ", "defy", "breakfast", "Twins"],
+  ["ferry", "dance", "one small thing", "wet shoes"],
+])("honors the %s %s bond and only files a confirmed answer", (side, bond, tone, news) => {
+  const { read, opened } = fixture(
+    side,
+    bond,
+    tone === "one small thing" ? ["bell", "melt", "solo", "break"] : [],
+  )
+  const route = crossings[1]
+  const spent = [...opened, ...turn(route.draft), ...turn(route.spend)]
+  expect(read(spent.slice(0, -1)).returnLetter).toBeUndefined()
+  const morning = read(spent).returnLetter!
+  expect(morning.news).toContain(news)
+  expect(morning.reply).toContain(tone)
+  expect(courtGuidance(read(spent), morning.draft)).toContain(news)
+  expect(read([...spent, ...turn(morning.draft + " Maybe.")]).returnLetter?.answered).toBe(false)
+  expect(read([...spent, sent(morning.draft)]).returnLetter?.answered).toBe(false)
+  const done = read([...spent, ...turn(morning.draft)])
+  expect(done.returnLetter?.answered).toBe(true)
+  expect(courtGuidance(done, "Continue.")).not.toContain(news)
 })

@@ -33,6 +33,7 @@ export function CourtNote({
   blocked: boolean
   draft: (text: string) => void
 }) {
+  const morning = note.returnLetter
   return (
     <details className={styles.letter}>
       <summary>Postscript from {note.name}{note.crossing && " · The borrowed hour"}</summary>
@@ -54,6 +55,22 @@ export function CourtNote({
             </button>
           </div>
         )}
+        {morning && (
+          <div className={styles.actions}>
+            <span>Next morning · {note.name}</span>
+            <p>{morning.news} {morning.reply}</p>
+            {morning.answered ? (
+              <small>Reply delivered · The borrowed hour is complete.</small>
+            ) : (
+              <button type="button" disabled={blocked} onClick={() => draft(morning.draft)}>
+                <span>
+                  <strong>Draft a personal reply</strong>
+                  <small>{morning.draft}</small>
+                </span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </details>
   )
@@ -61,17 +78,19 @@ export function CourtNote({
 
 export function TideJournal({
   save,
+  note,
   onReply,
   blocked,
 }: {
   save: TideSave
+  note?: CourtPostscript
   onReply?: (text: string) => void
   blocked?: boolean
 }) {
   const letter = courtLetter(save)
   const view = tideView(save)
   const watch = Math.min(view.second ? 8 : 4, view.step)
-  const voyage = voyageJournal(save)
+  const voyage = voyageJournal(save, note)
   return (
     <div className={styles.journal}>
       <p className={styles.bookmark}>

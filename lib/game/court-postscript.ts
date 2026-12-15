@@ -92,6 +92,43 @@ function noteFor(save: TideSave, deferred: boolean) {
       }
 }
 
+// A letter can cross the water even if the companion chose to stay behind.
+function returnLetter(save: TideSave, route: CrossingRoute, name: string) {
+  const publicWay = route.id === "stairs"
+  const captain = save.moves[0] === "ferry"
+  const news = publicWay
+    ? captain
+      ? "The fishmonger’s daughter wrote. Her mother is teaching the clerks to count by the dozen."
+      : "I’ve seen the first twelve signatures. Someone has drawn a little staircase where the royal seal should be."
+    : captain
+      ? "Someone left two pairs of wet shoes under the pear tree. By morning there was a boot scraper there too."
+      : "A light has appeared below the constellation of the Twins. I’ve left it off my chart."
+  if (save.moves[6] === "solo")
+    return {
+      news,
+      reply: "I like the life I’m making here. Tell me one small thing about yours.",
+      draft: `I write to ${name} about the first ordinary morning since the crossing.`,
+    }
+  if (save.moves[2] === "dance")
+    return {
+      news,
+      reply: "I still count three beats when I hear your name. May I send you the next verse?",
+      draft: `I send ${name} the opening bars of our waltz and leave space for a second hand.`,
+    }
+  if (save.moves[2] === "defy")
+    return {
+      news,
+      reply: "My account of that night is a page shorter than yours. Care to argue over breakfast?",
+      draft: `I send ${name} my account with the last page folded shut and ask for theirs first.`,
+    }
+  return {
+    news,
+    reply:
+      "I swore to tell you the truth. I was afraid of what we’d change. Was there a moment you were too?",
+    draft: `I write to ${name} about the moment the clock stopped and ask what frightened them most.`,
+  }
+}
+
 // Rebuild from completed turns so rewinding a reply also rewinds its letter.
 // Free-form edits belong to the narrator. Never infer a relationship choice.
 export function courtPostscript(
@@ -109,6 +146,8 @@ export function courtPostscript(
   let followed = false
   let route: CrossingRoute | undefined
   let spent = false
+  let morning: ReturnType<typeof returnLetter> | undefined
+  let answered = false
   for (const event of events) {
     if (event.event_type === "player_action") {
       pending = event.player_id === playerId ? event.message : undefined
@@ -121,7 +160,12 @@ export function courtPostscript(
     if (note?.draft) {
       if (!followed) followed = matches(action, note.draft)
       else if (!route) route = crossings.find((option) => matches(action, option.draft))
-      else if (matches(action, route.spend)) spent = true
+      else if (morning) {
+        if (matches(action, morning.draft)) answered = true
+      } else if (matches(action, route.spend)) {
+        spent = true
+        morning = returnLetter(save, route, letter.name)
+      }
     } else if (matches(action, letter.reply)) note = noteFor(save, false)
     else if (matches(action, letter.defer)) note = noteFor(save, true)
   }
@@ -129,6 +173,7 @@ export function courtPostscript(
   return {
     ...note,
     followed,
+    returnLetter: morning ? { ...morning, answered } : undefined,
     crossing: followed && note.lead ? { lead: note.lead, route, spent } : undefined,
     name: letter.name,
     draft: note.draft ?? letter.reply,
@@ -147,6 +192,14 @@ export function courtGuidance(note: CourtPostscript, action: string) {
       : note.message
   return (
     "\nCourt letter already answered. Preserve these story facts without repeating the scene: " +
-    fact
+    fact +
+    (note.returnLetter && !note.returnLetter.answered
+      ? " Latest message from " +
+        note.name +
+        ": " +
+        note.returnLetter.news +
+        " " +
+        note.returnLetter.reply
+      : "")
   )
 }

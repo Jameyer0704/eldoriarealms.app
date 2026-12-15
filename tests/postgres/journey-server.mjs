@@ -48,6 +48,11 @@ globalThis.fetch = async (input, init) => {
     .join("\n")
   const crossing = [
     [
+      "moment the clock stopped",
+      process.env.HOLD_TURN === "yes" ? "two pairs of wet shoes" : "teaching the clerks",
+      "Ysra folds the reply into a paper boat.",
+    ],
+    [
       "Linet and the sealed purse",
       "silver hand ticks",
       "Linet hands you the cog. The quay clock shivers.",
