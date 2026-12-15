@@ -65,6 +65,7 @@ export function JournalPanel({
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildReaderJournal(memory, useCourtProgress())
+  const here = placeLabel(memory?.scene?.where?.trim() ?? "")
   const toolsId = useId()
   const searchButton = useRef<HTMLButtonElement>(null)
   const [reading, setReading] = useState<"tools" | "recap" | "search" | "chapters" | null>(null)
@@ -260,9 +261,10 @@ export function JournalPanel({
                     {journal.places.map((pl) => (
                       <span
                         key={pl.name}
-                        className="inline-flex max-w-full break-words rounded-md border border-border/60 bg-muted/30 px-2 py-1 text-xs"
+                        aria-current={pl.name === here ? "location" : undefined}
+                        className="inline-block max-w-full break-words rounded-md border border-border/60 bg-muted/30 px-2 py-1 text-xs aria-[current=location]:border-amber-300 aria-[current=location]:text-amber-200"
                       >
-                        {placeLabel(pl.name)}
+                        {pl.name === here ? "Here · " : ""}{pl.name}
                       </span>
                     ))}
                   </div>

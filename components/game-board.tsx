@@ -1,6 +1,7 @@
 "use client"
 
 import { placeLabel } from "@/lib/game/place-label"
+import { savedScene } from "@/lib/game/saved-scene"
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
@@ -305,6 +306,9 @@ export function GameBoard({
   const [storyMemory, setStoryMemory] = useState<StoryMemory | null>(() =>
     parseStoryMemory(initialSession.story_memory) ?? null,
   )
+  const readerMemory = useMemo(() => storyMemory
+    ? savedScene(storyMemory, currentPlayer.location, initialSession.max_players)
+    : null, [storyMemory, currentPlayer.location, initialSession.max_players])
   const [bondDeltas, setBondDeltas] = useState<AffectionDelta[]>([])
   const bondSnapshotReady = useRef(false)
   const prevStoryMemoryRef = useRef<StoryMemory | null>(null)
@@ -1250,8 +1254,8 @@ export function GameBoard({
   )
 
   const discoveredLocations = useMemo(
-    () => buildDiscoveredLocations({ memory: storyMemory, playerLocation: currentLocation }),
-    [storyMemory, currentLocation],
+    () => buildDiscoveredLocations({ memory: readerMemory, playerLocation: currentLocation }),
+    [readerMemory, currentLocation],
   )
 
   const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
@@ -1508,7 +1512,7 @@ export function GameBoard({
         onClose={() => setLeftSidebarOpen(false)}
         onSelectPanel={handleSelectPanel}
         onToggleEquip={handleToggleEquip}
-        storyMemory={storyMemory}
+        storyMemory={readerMemory}
         recap={chapterRecap}
         sessionId={initialSession.id}
         milestones={milestoneStatuses}
@@ -2102,7 +2106,7 @@ export function GameBoard({
           </DrawerDescription>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
-            storyMemory={storyMemory}
+            storyMemory={readerMemory}
             recap={chapterRecap}
             setMobileDrawerTab={setMobileDrawerTab}
             currentPlayer={currentPlayer}

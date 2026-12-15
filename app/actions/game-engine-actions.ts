@@ -1,6 +1,7 @@
 "use server"
 
 import { placeLabel, savedPlace } from "@/lib/game/place-label"
+import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import { requireSignedInAccount, requireAuth, isAdultAccount, isAdultUserId } from "@/lib/auth"
@@ -649,7 +650,7 @@ Continue with the direct consequence of the player's words or action. Use only t
     threads: storyMemory.threads.filter(t => t.id !== "scenario_sunken-court"),
     hook: undefined,
     tideglass: undefined,
-  } : storyMemory
+  } : savedScene(storyMemory, player.location, session?.max_players)
   const courtContext = !isOpeningBeat && session?.max_players === 1 && storyMemory.tideglass && storyMemory.courtRecord
     ? courtGuidance(savedPostscript(storyMemory.tideglass, storyMemory.courtRecord), action)
     : ""
