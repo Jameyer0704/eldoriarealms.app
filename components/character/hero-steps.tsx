@@ -6,6 +6,7 @@ import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { TideMap } from "@/components/game/tide-map"
+import { tideStart, tideView } from "@/lib/game/tideglass"
 import { ArchetypeSigil } from "@/components/character/archetype-sigil"
 import { Shuffle, SlidersHorizontal } from "lucide-react"
 import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
@@ -882,6 +883,22 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   </div>
                   <p className="my-2 break-words font-display text-2xl text-amber-200">{name.trim()}</p>
                   <p>Twelve names fade from the register. Yours is still wet. At the quay you’ll decide who gets the book.</p>
+                  <details className="mt-2 border-t border-teal-100/25">
+                    <summary className="min-h-11 cursor-pointer rounded-md py-3 font-medium text-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200">
+                      Preview your first choice
+                    </summary>
+                    <dl className="space-y-3 leading-relaxed">
+                      {tideView(tideStart()).choices.map(({ id, label, stake }) => (
+                        <div key={id}>
+                          <dt className="font-medium text-amber-200">{label}</dt>
+                          <dd>{stake}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="mt-3 text-sm leading-relaxed text-teal-100">
+                      Either route is open to every hero. You choose after saving.
+                    </p>
+                  </details>
                 </section>
               )}
               <section className="rounded-2xl border border-primary/30 bg-card p-4">
