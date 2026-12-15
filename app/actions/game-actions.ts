@@ -24,6 +24,7 @@ import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
 import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
+import { tideStart, tidePlaces } from "@/lib/game/tideglass"
 import { randomUUID } from "crypto"
 import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
@@ -44,6 +45,7 @@ const createGameWithEmptyPlayerSchema = z.object({
   difficulty: z.enum(["story", "standard", "hard"]).optional(),
   scenarioId: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   customWorld: z.unknown().optional(),
+  tideglass: z.boolean().optional(),
 })
 
 const joinSessionSchema = z.object({
@@ -108,6 +110,7 @@ export async function createGameWithEmptyPlayer(
   difficulty?: DifficultyMode,
   scenarioId?: string,
   customWorldRaw?: unknown,
+  tideglass = false,
 ): Promise<GameSession> {
   const input = createGameWithEmptyPlayerSchema.parse({
     sessionName,
@@ -116,6 +119,7 @@ export async function createGameWithEmptyPlayer(
     difficulty,
     scenarioId,
     customWorld: customWorldRaw,
+    tideglass,
   })
   const { id: userId } = await requireSignedInAccount()
   if (input.matureMode) await assertMatureAllowed()
@@ -145,6 +149,10 @@ export async function createGameWithEmptyPlayer(
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
 
+  if (input.tideglass && scenario?.id === "sunken-court" && input.isSinglePlayer && !input.matureMode) {
+    memory.tideglass = tideStart()
+  }
+
   // Session + empty player are one atomic unit: a half-created game (session
   // without the owner's player row) renders as a broken /join redirect.
   const session = await db.transaction(async (tx) => {
@@ -165,7 +173,7 @@ export async function createGameWithEmptyPlayer(
     await tx.insert(players).values({
       user_id: userId,
       session_id: sessionId,
-      ...(scenario ? { location: scenario.location } : custom ? { location: custom.location } : {}),
+      ...(scenario ? { location: memory.tideglass ? tidePlaces[0] : scenario.location } : custom ? { location: custom.location } : {}),
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })

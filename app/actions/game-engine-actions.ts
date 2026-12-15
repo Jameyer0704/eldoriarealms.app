@@ -1604,6 +1604,7 @@ export async function prepareGameStoryOpening(
   const base: StoryMemory = {
     ...seedMemory,
     journal: previous.journal,
+    ...(previous.tideglass ? { tideglass: previous.tideglass } : {}),
     player: {
       ...seedMemory.player,
       difficulty: previous.player.difficulty ?? seedMemory.player.difficulty,
