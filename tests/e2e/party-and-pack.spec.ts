@@ -5,6 +5,9 @@ test("a phone player can read a saved witness, switch tabs and draft a companion
 }) => {
   await page.goto("/dev/thread-preview")
   await page.getByRole("button", { name: /Open menu/ }).press("Enter")
+  await expect(page.getByRole("dialog", { name: "Character & Tools" })).toHaveAccessibleDescription(
+    /Story for your journal, Items for keepsakes, or Bonds for companions/,
+  )
   const tabs = page.getByRole("tablist", { name: "Game menu" })
   await tabs.getByRole("tab", { name: "Bonds" }).press("Enter")
   await expect(page.getByText("Orren Vale · Oathkeepers")).toBeVisible()

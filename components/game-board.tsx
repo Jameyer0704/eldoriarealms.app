@@ -10,8 +10,8 @@ import type { GameSession, Player, GameEvent, Enemy, LevelUpReward, DiceRoll } f
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import {
   Sparkles,
   Send,
@@ -2041,7 +2041,6 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DrawerContent
-          aria-describedby={undefined}
           className="h-[75dvh] flex flex-col"
           onCloseAutoFocus={(event) => {
             if (returnFocusToComposer.current) {
@@ -2057,6 +2056,9 @@ export function GameBoard({
           }}
         >
           <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
+          <DrawerDescription className="sr-only">
+            Open Story for your journal, Items for keepsakes, or Bonds for companions.
+          </DrawerDescription>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
             storyMemory={storyMemory}
@@ -2116,6 +2118,13 @@ export function GameBoard({
           <SheetTitle className="sr-only">
             {rightPanelContent === "dice" ? "Dice Roller" : rightPanelContent === "map" ? "World Map" : "Spellbook"}
           </SheetTitle>
+          <SheetDescription className="sr-only">
+            {rightPanelContent === "dice"
+              ? "Review the requested check or choose a die to roll."
+              : rightPanelContent === "map"
+                ? "Review discovered places and choose a destination."
+                : "Review your spells and choose one to cast."}
+          </SheetDescription>
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
               {rightPanelContent === "dice" && <Dice6 className="size-4 text-chart-3" />}
