@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, inventory, players } from "@/lib/db/schema"
+import { applyFreshPlayerNotes } from "@/lib/game/player-notes"
 import { getUserId } from "@/lib/auth"
 import { parseStoryMemory, createEmptyStoryMemory } from "@/lib/game/story-memory"
 import {
@@ -76,7 +77,9 @@ export async function rewindLastTurn(
         await tx
           .update(gameSessions)
           .set({
-            story_memory: markRewindSpent(memoryToSave) as unknown as Record<string, unknown>,
+            story_memory: markRewindSpent(
+              applyFreshPlayerNotes(memoryToSave, parsed?.playerNotes),
+            ) as unknown as Record<string, unknown>,
             updated_at: new Date(),
           })
           .where(eq(gameSessions.id, sessionId))

@@ -6,18 +6,22 @@ import { createGameWithEmptyPlayer } from "@/app/actions/game-actions"
 import { createCharacter } from "@/app/actions/character-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
-import { prepareGameStoryOpening, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
+import { rewindLastTurn } from "@/app/actions/rewind-actions"
+import { sendPlayerAction, prepareGameStoryOpening, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { tideView } from "@/lib/game/tideglass"
 
 const narrator = vi.hoisted(() => ({
   configured: true,
   stream: vi.fn(),
+  memory: vi.fn(),
   audit: vi.fn(),
   errors: vi.fn(),
 }))
-vi.mock("ai", () => ({ streamText: narrator.stream, generateText: vi.fn() }))
+vi.mock("ai", () => ({ streamText: narrator.stream, generateText: narrator.memory }))
+vi.mock("@/lib/growth/player-referral", () => ({ maybeGrantPlayerReferralOnFirstTurn: vi.fn() }))
 vi.mock("@/lib/ai/provider", () => ({
+  resolveMemoryRoute: () => ({ provider: "openrouter", modelName: "local-fixture", model: {} }),
   getTextModelId: () => "local-fixture",
   hasDmNarrationConfigured: () => narrator.configured,
   hasXAI: () => false,
@@ -322,4 +326,102 @@ it("commits one impression, resumes the hearing, and sends its verdict to the sa
   expect(choices[0]).toContain("paper verdict")
   expect(choices).toHaveLength(3)
   expect((await saved()).tideglass.moves).toHaveLength(12)
+})
+
+const memoryUpdate = {
+  text: JSON.stringify({
+    scene: { where: "Salt Gallery", present: ["Seraphine"], timeOfDay: "night", tension: 2, beat: "quiet" },
+    facts: ["Winter fares are waived."],
+    npcs: [],
+    threads: [],
+  }),
+  usage: { inputTokens: 0, outputTokens: 0 },
+}
+
+function streamFare(withGift) {
+  const gift = withGift ? " [ITEM_GAINED: Potion of Climbing, type:potion, value:5]" : ""
+  const text = "Seraphine returns your winter fare. [GOLD_GAINED: 3]" + gift + "\n[CHOICES]\n" + options.join("\n")
+  narrator.stream.mockImplementationOnce(() => ({
+    textStream: (async function* () { yield text })(),
+    text: Promise.resolve(text),
+    usage: Promise.resolve({ inputTokens: 0, outputTokens: 0 }),
+  }))
+}
+
+it.each([false, true])("rewinds a staked court action exactly once with a tagged gift = %s", async (withGift) => {
+  const chapter = await reachCourt()
+  streamFixture()
+  await streamGameStoryOpening(sessionId)
+  const before = await seat()
+  const gear = await kit()
+  streamFare(withGift)
+  narrator.memory.mockResolvedValueOnce(memoryUpdate)
+  await sendPlayerAction(sessionId, "wit: Ask about the winter fare.")
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  const memory = await saved()
+  expect(narrator.memory.mock.calls[0][0].prompt).not.toContain("PRIVATE_MARGIN")
+  expect(memory.lastTurn?.player.gold).toBe(before.gold)
+  expect(memory.lastChoice?.stake).toBe("wit")
+  expect((await seat()).gold).toBe(before.gold + 3)
+  expect(await kit()).toHaveLength(gear.length + Number(withGift))
+  if (withGift) expect(memory.heldItemIds).toContain("potion_of_climbing")
+  await db.update(gameSessions)
+    .set({ story_memory: { ...memory, playerNotes: "New margin" } }).where(eq(gameSessions.id, sessionId))
+  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+  expect((await saved()).playerNotes).toBe("New margin")
+  expect((await seat()).gold).toBe(before.gold)
+  expect(await kit()).toHaveLength(gear.length)
+  expect(await eventsForSeat()).toHaveLength(1)
+  expect((await saved()).tideglass).toEqual(chapter)
+  expect((await saved()).lastChoice).toBeUndefined()
+  expect(await rewindLastTurn(sessionId)).toEqual({ ok: false, code: "NO_TURN" })
+})
+
+it("discards delayed facts and item grants when the player has already rewound", async () => {
+  const chapter = await reachCourt()
+  streamFixture()
+  await streamGameStoryOpening(sessionId)
+  const gear = await kit()
+  let finish
+  const pending = new Promise((resolve) => { finish = resolve })
+  narrator.memory.mockReturnValueOnce(pending)
+  streamFare(true)
+  await sendPlayerAction(sessionId, "heart: Let Seraphine decide.")
+  await vi.waitFor(() => expect(narrator.memory).toHaveBeenCalledOnce())
+  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+  finish(memoryUpdate)
+  await vi.waitFor(() =>
+    expect(narrator.audit).toHaveBeenCalledWith(expect.objectContaining({ kind: "memory", sessionId })),
+  )
+  expect(await kit()).toHaveLength(gear.length)
+  const memory = await saved()
+  expect(memory.tideglass).toEqual(chapter)
+  expect(memory.facts).not.toContain("Winter fares are waived.")
+  expect(memory.lastTurn).toBeUndefined()
+  expect(memory.lastChoice).toBeUndefined()
+})
+
+it("reopens after a cut-off player turn, with one complete reply and one reward on retry", async () => {
+  const chapter = await reachCourt()
+  streamFixture()
+  await streamGameStoryOpening(sessionId)
+  const before = await seat()
+  const action = "risk: Walk into the winter gallery."
+  streamFixture(true)
+  const ready = vi.fn()
+  await expect(sendPlayerAction(sessionId, action, false, { onNarrationReady: ready }))
+    .rejects.toThrow("DM_UNAVAILABLE")
+  expect(ready).not.toHaveBeenCalled()
+  expect(narrator.memory).not.toHaveBeenCalled()
+  expect((await eventsForSeat()).filter((row) => row.event_type === "narration")).toHaveLength(1)
+  expect((await seat()).gold).toBe(before.gold)
+  expect(await prepareGameStoryOpening(sessionId)).toEqual({ heroName: "Mira", hasOpening: true })
+  expect((await saved()).tideglass).toEqual(chapter)
+  streamFare(false)
+  narrator.memory.mockResolvedValueOnce(memoryUpdate)
+  await sendPlayerAction(sessionId, action, false, { onNarrationReady: ready })
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  expect(ready).toHaveBeenCalledOnce()
+  expect((await seat()).gold).toBe(before.gold + 3)
+  expect((await eventsForSeat()).filter((row) => row.event_type === "narration")).toHaveLength(2)
 })

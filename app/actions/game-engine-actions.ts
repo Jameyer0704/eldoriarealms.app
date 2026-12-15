@@ -81,8 +81,7 @@ import {
 } from "@/lib/game/story-init-lock"
 import { logDmTtft } from "@/lib/ai/ttft"
 import { cachedTokensFromUsage } from "@/lib/ai/usage-cache"
-import { grantLibraryItem } from "@/app/actions/inventory-actions"
-import { ITEM_BY_NAME } from "@/lib/content/items"
+import { ITEM_BY_NAME, lookupItem } from "@/lib/content/items"
 import { courtArrival } from "@/lib/game/court-arrival"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
@@ -371,7 +370,11 @@ function campaignMemoryFromSession(session: {
   return storyMemoryFromDb(session.story_memory, fallback)
 }
 
-async function captureTurnSnapshot(session_id: string, playerId: string): Promise<void> {
+async function captureTurnSnapshot(
+  session_id: string,
+  playerId: string,
+  choice?: StoryMemory["lastChoice"],
+): Promise<string | undefined> {
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
   if (!session) return
   const [player] = await db.select().from(players).where(eq(players.id, playerId))
@@ -448,11 +451,14 @@ async function captureTurnSnapshot(session_id: string, playerId: string): Promis
     ),
     freshMemory.turnReactions,
   )
+  // Attach the choice to this turn, leaving the nested pre-choice memory intact.
+  if (choice) next.lastChoice = choice
 
   await db
     .update(gameSessions)
     .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
     .where(eq(gameSessions.id, session_id))
+  return next.lastTurn?.capturedAt
 }
 
 interface DMCallResult {
@@ -1008,29 +1014,10 @@ async function processPlayerAction(
     if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
-  if (!isDiceResult) {
-    await captureTurnSnapshot(session_id, player.id)
-  }
-
-  let actionForDm = a
-  if (!isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a)) {
-    const staked = parseStakedChoice(a, 0)
-    if (staked.text) {
-      actionForDm = staked.text
-      const memory = campaignMemoryFromSession(session)
-      const withStake: StoryMemory = {
-        ...memory,
-        lastChoice: { stake: staked.stake, text: staked.text },
-      }
-      await db
-        .update(gameSessions)
-        .set({
-          story_memory: withStake as unknown as Record<string, unknown>,
-          updated_at: new Date(),
-        })
-        .where(eq(gameSessions.id, session_id))
-    }
-  }
+  const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a) ? parseStakedChoice(a, 0) : null
+  const choice = staked?.text ? { stake: staked.stake, text: staked.text } : undefined
+  const actionForDm = choice?.text ?? a
+  const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice)
 
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
@@ -1153,13 +1140,6 @@ async function processPlayerAction(
     } catch (err) {
       logger.warn("player_referral_grant_failed", { err: String(err) })
     }
-    void persistStoryMemoryAfterTurn(
-      session_id,
-      a,
-      recovered.narration,
-      effectiveNsfw,
-      catalogIdsFromItemTags(rawNarration),
-    )
   }
 
   // ── Apply parsed state changes ──────────────────────────────────────────
@@ -1492,38 +1472,43 @@ async function processPlayerAction(
     }).filter((row): row is NonNullable<typeof row> => row !== null)
 
     if (itemRows.length > 0) {
-    await db.insert(inventory).values(itemRows)
+      await db.insert(inventory).values(itemRows)
 
-    const rarityRank: Record<string, number> = {
-      common: 0,
-      uncommon: 1,
-      rare: 2,
-      very_rare: 3,
-      legendary: 4,
-    }
-    let bestRarity = "common"
-    for (const row of itemRows) {
-      const r = (row.rarity ?? "common") as string
-      if ((rarityRank[r] ?? 0) > (rarityRank[bestRarity] ?? 0)) bestRarity = r
-    }
-    const itemNames = itemRows.map((i) => i.item_name).join(", ")
-    const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
-    await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
-    const tagged = catalogIdsFromItemTags(rawNarration)
-    if (tagged.length > 0) {
-      const held = [...(campaignMemory.heldItemIds ?? [])]
-      for (const id of tagged) {
-        if (!held.includes(id)) held.push(id)
+      const rarityRank: Record<string, number> = {
+        common: 0,
+        uncommon: 1,
+        rare: 2,
+        very_rare: 3,
+        legendary: 4,
       }
-      await db
-        .update(gameSessions)
-        .set({
-          story_memory: { ...campaignMemory, heldItemIds: held.slice(-24) } as unknown as Record<string, unknown>,
-          updated_at: new Date(),
+      let bestRarity = "common"
+      for (const row of itemRows) {
+        const r = (row.rarity ?? "common") as string
+        if ((rarityRank[r] ?? 0) > (rarityRank[bestRarity] ?? 0)) bestRarity = r
+      }
+      const itemNames = itemRows.map((i) => i.item_name).join(", ")
+      const lootMessage = `${bestRarity.replace("_", " ")} ${itemNames}`
+      await addGameEvent(session_id, "loot", lootMessage, livePlayer.id)
+      const tagged = catalogIdsFromItemTags(rawNarration)
+      if (tagged.length > 0) {
+        await db.transaction(async (tx) => {
+          const [current] = await tx.select({ story_memory: gameSessions.story_memory })
+            .from(gameSessions).where(eq(gameSessions.id, session_id)).for("update")
+          if (!current) return
+          const memory = campaignMemoryFromSession(current)
+          const heldItemIds = [...new Set([...(memory.heldItemIds ?? []), ...tagged])].slice(-24)
+          await tx.update(gameSessions)
+            .set({ story_memory: { ...current.story_memory, heldItemIds }, updated_at: new Date() })
+            .where(eq(gameSessions.id, session_id))
         })
-        .where(eq(gameSessions.id, session_id))
+      }
     }
-    }
+  }
+
+  if (turnStamp) {
+    void persistStoryMemoryAfterTurn(
+      session_id, a, recovered.narration, effectiveNsfw, player.id, turnStamp, catalogIdsFromItemTags(rawNarration),
+    )
   }
 
   // Context budget: fold older events into the rolling summary when enough
@@ -1764,12 +1749,16 @@ async function persistStoryMemoryAfterTurn(
   playerAction: string,
   dmNarration: string,
   mature: boolean,
-  taggedItemIds: string[] = [],
+  actorId: string,
+  turnStamp: string,
+  taggedItemIds: string[],
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
     if (!session) return
-    const [actor] = await db.select().from(players).where(eq(players.session_id, session_id)).limit(1)
+    const [actor] = await db.select().from(players)
+      .where(and(eq(players.session_id, session_id), eq(players.id, actorId))).limit(1)
+    if (!actor) return
     const meta = characterMetaFromConditions(Array.isArray(actor?.conditions) ? actor.conditions : [])
     const seed = memorySeedFromMeta(meta, {
       pronouns: meta?.pronouns ?? "she/her",
@@ -1782,15 +1771,11 @@ async function persistStoryMemoryAfterTurn(
       ...(heroFields.pacingNote ? { pacingNote: heroFields.pacingNote } : {}),
     })
     let base = storyMemoryFromDb(session.story_memory, fallback)
-    const heldBefore = [...(base.heldItemIds ?? [])]
-    if (taggedItemIds.length > 0) {
-      const held = [...heldBefore]
-      for (const id of taggedItemIds) {
-        if (!held.includes(id)) held.push(id)
-      }
-      base = { ...base, heldItemIds: held.slice(-24) }
+    if (base.lastTurn?.capturedAt !== turnStamp) return
+    const heldBefore = base.heldItemIds ?? []
+    if (taggedItemIds.length) {
+      base = { ...base, heldItemIds: [...new Set([...heldBefore, ...taggedItemIds])].slice(-24) }
     }
-    const seen = base.lastTurn?.capturedAt ?? null
     if (!base.lookVibe && heroFields.lookVibe) {
       base = { ...base, lookVibe: heroFields.lookVibe }
     }
@@ -1814,46 +1799,50 @@ async function persistStoryMemoryAfterTurn(
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
     updated = consumePresentedCues(base, updated)
-    const [freshRow] = await db
-      .select({ story_memory: gameSessions.story_memory })
-      .from(gameSessions)
-      .where(eq(gameSessions.id, session_id))
-      .limit(1)
-    const freshMemory = storyMemoryFromDb(freshRow?.story_memory, fallback)
-    updated = replaceBookmarks(updated, freshMemory.bookmarks)
-    updated = applyFreshTurnReactions(
-      applyFreshPlayerNotes(
-        applyFreshDmLength(
-          applyFreshPinnedFacts(
-            applyFreshPacingNote(updated, freshMemory.pacingNote),
-            freshMemory.pinnedFacts,
+    await db.transaction(async (tx) => {
+      const [freshRow] = await tx
+        .select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(eq(gameSessions.id, session_id))
+        .for("update")
+      const freshMemory = storyMemoryFromDb(freshRow?.story_memory, fallback)
+      // Rewind and later turns supersede delayed narrator results, including grants.
+      if (freshMemory.lastTurn?.capturedAt !== turnStamp) return
+      updated = replaceBookmarks(updated, freshMemory.bookmarks)
+      updated = applyFreshTurnReactions(
+        applyFreshPlayerNotes(
+          applyFreshDmLength(
+            applyFreshPinnedFacts(
+              applyFreshPacingNote(updated, freshMemory.pacingNote),
+              freshMemory.pinnedFacts,
+            ),
+            freshMemory.dmLength,
           ),
-          freshMemory.dmLength,
+          freshMemory.playerNotes,
         ),
-        freshMemory.playerNotes,
-      ),
-      freshMemory.turnReactions,
-    )
-    await db
-      .update(gameSessions)
-      .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
-      .where(
-        and(
-          eq(gameSessions.id, session_id),
-          sqlOp`coalesce(${gameSessions.story_memory}->'lastTurn'->>'capturedAt', '') = ${seen ?? ""}`,
-        ),
+        freshMemory.turnReactions,
       )
-
-    const heldAfter = updated.heldItemIds ?? []
-    const beforeSet = new Set(heldBefore)
-    for (const itemId of heldAfter) {
-      if (beforeSet.has(itemId)) continue
-      try {
-        await grantLibraryItem(session_id, itemId)
-      } catch (grantErr) {
-        logger.warn("library_grant_inventory_failed", { sessionId: session_id, itemId, err: String(grantErr) })
+      const before = new Set([...heldBefore, ...(freshMemory.heldItemIds ?? [])])
+      const additions = (updated.heldItemIds ?? []).filter((id) => !before.has(id))
+      if (freshMemory.heldItemIds || additions.length) {
+        updated.heldItemIds = [...(freshMemory.heldItemIds ?? []), ...additions].slice(-24)
       }
-    }
+      await tx.update(gameSessions)
+        .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
+        .where(eq(gameSessions.id, session_id))
+      for (const itemId of additions) {
+        const item = lookupItem(itemId)
+        if (!item) continue
+        await tx.insert(inventory).values({
+          player_id: actor.id,
+          item_name: item.name,
+          item_type: item.itemType,
+          description: item.sensory,
+          quantity: 1,
+          is_equipped: false,
+        })
+      }
+    })
 
     const ownerId = session.owner_user_id
     const contentMode = mature ? "mature" : "standard"
