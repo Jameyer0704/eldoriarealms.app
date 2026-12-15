@@ -318,9 +318,11 @@ try {
     const composer = page.getByPlaceholder("Type what you do…")
     await expect(composer).toBeEnabled()
     await expect(composer).toHaveValue("")
-    await expect.poll(() =>
-      page.evaluate(() => Object.keys(sessionStorage).some((k) => k.startsWith("eldoria:turn:")))
-    ).toBe(false)
+    await expect
+      .poll(() =>
+        page.evaluate(() => Object.keys(sessionStorage).some((k) => k.startsWith("eldoria:turn:"))),
+      )
+      .toBe(false)
   }
   await send(/Linet hands you the cog/, 4)
   await page.reload()
@@ -505,7 +507,25 @@ try {
   await delivery.scrollIntoViewIfNeeded()
   await delivery.tap()
   await expect(restoredInput).toBeFocused()
-  await send(ferry ? /pilots carry the tune/ : /first crew ties/, 10)
+  if (ferry) {
+    check("reload during delivery with only system rows as an anchor")
+    const saved = once(app, "message", { signal: AbortSignal.timeout(12000) })
+    await button("Send action").press("Enter")
+    assert.equal((await saved)[0], "delivery-saved")
+    await page.reload()
+    await expect(restoredInput).toHaveValue(/two notes to the night pilots/)
+    await expect(
+      page.getByText(/Waiting for the saved reply/).filter({ visible: true }),
+    ).toBeVisible()
+    await expect(button("Send action")).toBeDisabled()
+    app.send("finish-turn")
+    await expect(page.getByText(/pilots carry the tune/).first()).toBeVisible({ timeout: 15000 })
+    await expect(restoredInput).toHaveValue("")
+    await expect(restoredInput).toBeEnabled()
+    assert.equal(await narrationCount(), 1)
+  } else {
+    await send(/first crew ties/, 10)
+  }
   assert.deepEqual(await readFinch(), { path, delivered: true })
   const landmark = ferry ? "The pilots’ roost" : "The free pier"
   const returned = await forgetChat(landmark)
@@ -542,8 +562,40 @@ try {
     await expect(drawer).toBeHidden()
   }
   await readScenes(true)
-  await restoredInput.fill("I revisit the finch’s work.")
+  check("return visit without chat and back to an existing draft")
+  const interaction = ferry ? /Answer with the two notes/ : /Lift the toll bowl/
+  const proof = ferry ? "One hull slips under" : "A shore crab"
+  const scene = (scope) => scope.getByRole("region", { name: "Return visit" })
+  const visit = scene(returned)
+  await expect(visit.getByText(new RegExp(proof))).toBeHidden()
+  await visit.getByRole("button", { name: interaction }).press("Enter")
+  await expect(visit.getByText(new RegExp(proof))).toBeVisible()
+  await visit.getByRole("button", { name: "Back to story" }).tap()
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue("")
+  await restoredInput.fill("I keep my own draft.")
+  await book.press("Enter")
+  const sheet = page.getByRole("dialog", { name: "From the quay to court" })
+  const pageVisit = scene(sheet)
+  await pageVisit.getByRole("button", { name: interaction }).tap()
+  await expect(pageVisit.getByRole("button", { name: /Preview a story turn/ })).toBeDisabled()
+  await pageVisit.getByRole("button", { name: "Back to story" }).press("Enter")
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue("I keep my own draft.")
+  await restoredInput.fill("")
+  await book.tap()
+  await pageVisit.getByRole("button", { name: interaction }).press("Space")
+  await expect(pageVisit.getByText(new RegExp(proof))).toBeVisible()
+  await fits()
+  await pageVisit.getByRole("button", { name: /Preview a story turn/ }).press("Enter")
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue(ferry ? /Tavia’s line/ : /brass token/)
+  assert.equal(await narrationCount(), 0)
+  assert.deepEqual(await readFinch(), { path, delivered: true })
+  check("confirm the visit as an ordinary narrated turn")
+
   await send(/seed of blue glass/, 11)
+  assert.deepEqual(await readFinch(), { path, delivered: true })
   await readScenes(false)
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
@@ -557,15 +609,30 @@ try {
         /strict mode violation|timed out|resolved to \d+ elements|timeout|element\(s\) not found/i,
       )?.[0],
     )
+    if (stage.includes("visit") || stage.includes("delivery")) {
+      console.error(
+        "Finch state",
+        await page.evaluate(() => ({
+          draftLength: document.querySelector('[placeholder="Type what you do…"]')?.value.length,
+          pending: Object.keys(sessionStorage).some((key) => key.startsWith("eldoria:turn:")),
+          savedDraft: Object.keys(localStorage).some((key) =>
+            key.startsWith("eldoria:composer-draft:"),
+          ),
+          dialogs: document.querySelectorAll('[role="dialog"]').length,
+        })),
+      )
+    }
     if (stage.includes("without any conversation")) {
       console.error("Court return", {
         saved: await page.locator('[aria-label="Saved court story"]').count(),
         finch: await page.locator('[aria-label="The Glass Finch"]').count(),
         dialogs: await page.getByRole("dialog").count(),
-        buttons: await page.locator('[aria-label="The Glass Finch"] button').evaluateAll((nodes) =>
-          nodes.map((b) => [b.disabled, b.getBoundingClientRect().top]),
-        ),
-        reason: error.message.match(/element is not enabled|intercepts pointer events|waiting for locator|outside of the viewport|element is not stable/i)?.[0],
+        buttons: await page
+          .locator('[aria-label="The Glass Finch"] button')
+          .evaluateAll((nodes) => nodes.map((b) => [b.disabled, b.getBoundingClientRect().top])),
+        reason: error.message.match(
+          /element is not enabled|intercepts pointer events|waiting for locator|outside of the viewport|element is not stable/i,
+        )?.[0],
       })
     }
     const matches = page.getByText(/You rolled/)

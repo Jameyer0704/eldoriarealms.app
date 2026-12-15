@@ -20,14 +20,16 @@ export function CourtThreads({
   blocked,
   hasDraft,
   onDraft,
+  onReturn,
 }: {
   save: TideSave
   blocked: boolean
   hasDraft: boolean
   onDraft: (text: string) => void
+  onReturn: () => void
 }) {
   const [open, setOpen] = useState(false)
-  const requested = useRef<string | null>(null)
+  const requested = useRef<{ prompt?: string } | null>(null)
   const prompts = courtThreads(save)
   const note = useCourtProgress()
   const scene = note?.crossing
@@ -36,7 +38,7 @@ export function CourtThreads({
   const status =
     quest && ready
       ? quest.delivered
-        ? "Finch delivered"
+        ? "Finch delivered · Revisit"
         : "Glass Finch"
       : scene?.route
         ? scene.spent
@@ -47,7 +49,7 @@ export function CourtThreads({
           : "Postscript"
   function draft(prompt: string) {
     if (blocked || hasDraft) return
-    requested.current = prompt
+    requested.current = { prompt }
     setOpen(false)
   }
   return (
@@ -60,11 +62,13 @@ export function CourtThreads({
         side="bottom"
         className="max-h-[92dvh] overflow-y-auto bg-[#10141f] text-stone-100"
         onCloseAutoFocus={(event) => {
-          const prompt = requested.current
+          const request = requested.current
           requested.current = null
-          if (!prompt || blocked || hasDraft) return
+          if (!request || blocked || (request.prompt && hasDraft)) return
+          const { prompt } = request
           event.preventDefault()
-          onDraft(prompt)
+          if (prompt) onDraft(prompt)
+          else onReturn()
         }}
       >
         <div className="mx-auto w-full max-w-[38rem] px-4 pb-6">
@@ -81,7 +85,16 @@ export function CourtThreads({
             </SheetDescription>
           </SheetHeader>
           {quest && (
-            <FinchPage quest={quest} blocked={blocked || hasDraft} draft={draft} expanded={ready} />
+            <FinchPage
+              quest={quest}
+              blocked={blocked || hasDraft}
+              draft={draft}
+              expanded={ready}
+              onReturn={() => {
+                requested.current = {}
+                setOpen(false)
+              }}
+            />
           )}
           {note && <CourtNote note={note} blocked={blocked || hasDraft} draft={draft} />}
           <div className="grid gap-2 pb-4">

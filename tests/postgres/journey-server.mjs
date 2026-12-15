@@ -68,8 +68,8 @@ globalThis.fetch = async (input, init) => {
       "The pilots carry the tune home in their pockets.",
     ],
     [
-      "I revisit the finch’s work.",
-      process.env.HOLD_TURN === "yes" ? "Two witness marks" : "Rent collectors turn back",
+      process.env.HOLD_TURN === "yes" ? "I take Tavia’s line" : "I draw a brass token",
+      process.env.HOLD_TURN === "yes" ? "One hull slips under" : "A shore crab",
       "Tavia has left a seed of blue glass on the sill.",
     ],
     [
@@ -101,7 +101,8 @@ globalThis.fetch = async (input, init) => {
   // A successful scene must include the actual saved consequence in the prompt.
   if (!crossing && !letter && !turn && !action.includes("wet rope trails from the secret ferry"))
     return new Response(null, { status: 400 })
-  if (turn && process.env.HOLD_TURN === "yes") {
+  const heldFinch = action.includes("two notes to the night pilots")
+  if ((turn || heldFinch) && process.env.HOLD_TURN === "yes") {
     await new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(Error("Timed out waiting for test reload")), 15000)
       process.once("message", (message) => {
@@ -109,7 +110,7 @@ globalThis.fetch = async (input, init) => {
         if (message === "finish-turn") resolve()
         else reject(Error("Unexpected fixture signal"))
       })
-      process.send("turn-saved")
+      process.send(heldFinch ? "delivery-saved" : "turn-saved")
     })
   }
   const text = crossing

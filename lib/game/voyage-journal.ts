@@ -119,8 +119,8 @@ export function voyageJournal(save: TideSave, note?: CourtPostscript) {
     if (delivered) entries.push({ watch: "Return", place: chosen.landmark, text: chosen.ending })
     chapters.push({ name: "The Glass Finch", entries, complete: delivered })
     goal = delivered
-      ? note?.returnLetter?.answered
-        ? `Return to ${chosen.landmark.replace(/^The /, "the ")} to see what changed.`
+      ? note?.returnLetter?.answered && finch.visit
+        ? `Return to ${chosen.landmark.replace(/^The /, "the ")} in the Tideglass journal. ${finch.visit.action}.`
         : `Your letter from ${finch.name} is still open.`
       : chosen.next + " in The Glass Finch."
   } else if (finch && note?.returnLetter?.answered) {

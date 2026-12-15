@@ -42,9 +42,11 @@ export const useCourtProgress = () => useContext(Progress)
 export function CourtReturn({
   blocked,
   draft,
+  onReturn,
 }: {
   blocked: boolean
   draft: (prompt: string) => void
+  onReturn: () => void
 }) {
   const note = useCourtProgress()
   if (!note) return null
@@ -65,7 +67,13 @@ export function CourtReturn({
       <div className="mx-auto max-w-lg space-y-4">
         <p className="text-sm text-teal-200">Saved at court · {note.name}</p>
         {note.finch && (morning?.answered || note.finch.chosen) && (
-          <FinchPage quest={note.finch} blocked={blocked} draft={draft} expanded />
+          <FinchPage
+            quest={note.finch}
+            blocked={blocked}
+            draft={draft}
+            onReturn={onReturn}
+            expanded
+          />
         )}
         <h2 className="font-display text-2xl text-amber-200">
           {route ? (scene?.spent ? route.after : route.landmark) : note.heading}

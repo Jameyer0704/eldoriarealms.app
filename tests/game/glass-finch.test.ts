@@ -114,3 +114,47 @@ it("rejects inconsistent checkpoints, unknown branches and one crossing’s draf
     finch,
   )
 })
+
+it.each([
+  ["stairs", "town", "pier", "shore crab"],
+  ["stairs", "bond", "loft", "seventh circle"],
+  ["ferry", "town", "reef", "watchman’s chart"],
+  ["ferry", "bond", "roost", "other keeps circling"],
+] as const)(
+  "opens only the earned %s/%s visit from an existing v1 delivery",
+  (route, path, place, proof) => {
+    const base = old(route, "spent")
+    const incomplete = reopen({ ...base, finch: { path, delivered: false } })
+    const done = reopen({ ...base, finch: { path, delivered: true } })
+    const note = savedPostscript(save, done)!
+    const visit = note.finch!.visit!
+    expect(visit.place).toBe(place)
+    expect(visit.reveal).toContain(proof)
+    expect(note.returnLetter?.answered).toBe(false)
+    expect(voyageJournal(save, note).goal).toContain("letter")
+    const answered = reopen(advanceCourt(save, done, note.returnLetter!.draft))
+    const after = savedPostscript(save, answered)!
+    expect(after.finch!.visit).toEqual(visit)
+    expect(voyageJournal(save, after).goal).toContain(visit.action)
+    for (const earlier of [base, incomplete]) {
+      const before = savedPostscript(save, earlier)!
+      expect(before.finch!.visit).toBeUndefined()
+      expect(courtGuidance(before, visit.question)).not.toContain(proof)
+    }
+    const other = savedPostscript(
+      save,
+      reopen({
+        ...base,
+        finch: { path: path === "town" ? "bond" : "town", delivered: true },
+      }),
+    )!.finch!.visit!
+    expect(courtGuidance(note, other.question)).not.toContain(other.reveal)
+    expect(courtGuidance(note, visit.question + " Or maybe not.")).not.toContain(proof)
+    const prompt = courtGuidance(note, visit.question)
+    expect(prompt).toContain(visit.line)
+    expect(prompt).toContain(proof)
+    expect(prompt).not.toContain(other.reveal)
+    expect(advanceCourt(save, done, visit.question)).toEqual(done)
+    expect(reopen(done)).toEqual(done)
+  },
+)

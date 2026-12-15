@@ -1450,10 +1450,13 @@ export function GameBoard({
     : null
   const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
   const courtBlocked = travelPrefillDisabled || !isMyTurn || streamingNarration !== null
+  function returnToStory() {
+    requestAnimationFrame(() => inputRef.current?.focus())
+  }
   function draftCourt(prompt: string) {
     if (courtBlocked || playerAction) return
     setPlayerAction(prompt)
-    requestAnimationFrame(() => inputRef.current?.focus())
+    returnToStory()
   }
 
   const characterLook = (() => {
@@ -1600,6 +1603,7 @@ export function GameBoard({
             blocked={courtBlocked}
             hasDraft={playerAction.length > 0}
             onDraft={draftCourt}
+            onReturn={returnToStory}
           />
         )}
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
@@ -1732,7 +1736,11 @@ export function GameBoard({
                   </div>
                 </div>
               ) : !hasOpeningNarration && !streamingNarration && storyMemory?.courtRecord && storyMemory.courtRecord.stage !== "invited" ? (
-                <CourtReturn blocked={courtBlocked || !!playerAction} draft={draftCourt} />
+                <CourtReturn
+                  blocked={courtBlocked || !!playerAction}
+                  draft={draftCourt}
+                  onReturn={returnToStory}
+                />
               ) : storyStartFailed || (!hasOpeningNarration && !streamingNarration && !isInitializing) ? (
                 <div className="flex flex-col items-center justify-center gap-4 p-8 h-full min-h-[12rem] text-center">
                   <p className="text-sm text-muted-foreground max-w-xs">

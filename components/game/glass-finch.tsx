@@ -1,6 +1,7 @@
 "use client"
 
 import type { FinchQuest } from "@/lib/game/glass-finch"
+import { ReturnVisit } from "./finch-visit"
 import styles from "./glass-finch.module.css"
 
 function GlassBird({ flown }: { flown: boolean }) {
@@ -42,11 +43,13 @@ export function FinchPage({
   blocked,
   draft,
   expanded,
+  onReturn,
 }: {
   quest: FinchQuest
   blocked: boolean
   draft: (text: string) => void
   expanded: boolean
+  onReturn: () => void
 }) {
   const { chosen, delivered } = quest
   return (
@@ -85,7 +88,18 @@ export function FinchPage({
             <p>{chosen.result}</p>
             {!delivered && <small>{chosen.cost}</small>}
             {delivered ? (
-              <p>{chosen.ending}</p>
+              <>
+                <p>{chosen.ending}</p>
+                {quest.visit && (
+                  <ReturnVisit
+                    key={quest.visit.place}
+                    visit={quest.visit}
+                    blocked={blocked}
+                    draft={draft}
+                    onReturn={onReturn}
+                  />
+                )}
+              </>
             ) : (
               <button type="button" disabled={blocked} onClick={() => draft(chosen.finish)}>
                 <strong>{chosen.next}</strong>
