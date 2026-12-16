@@ -1,4 +1,5 @@
 import { tideView, type TideSave } from "./tideglass"
+import { parseOutingAction } from "./harbor-outing"
 
 // Only an unresolved choice ID and its step survive a reload in this tab.
 // The server remains the only source of moves, rewards and dice.
@@ -19,7 +20,9 @@ export function pendingChoice(session: string, initial: TideSave): string | unde
     if (!marker) return
     if (
       marker.step === initial.moves.length &&
-      tideView(initial).choices.some((c) => c.id === marker.action)
+      (tideView(initial).choices.some((c) => c.id === marker.action) ||
+        (typeof marker.action === "string" &&
+          parseOutingAction(marker.action)?.revision === (initial.outing?.revision ?? 0)))
     )
       return marker.action
     rememberChoice(session, 0)
@@ -38,6 +41,7 @@ export async function checkChoice(
     if (signal.aborted) return
     const current = await read()
     if (signal.aborted || !current) return
-    if (current.moves.length > initial.moves.length) return current
+    if (current.moves.length > initial.moves.length ||
+      (current.outing?.revision ?? 0) > (initial.outing?.revision ?? 0)) return current
   }
 }

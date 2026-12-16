@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useMemo, useRef, useState } from "react"
 import type { TideSave } from "@/lib/game/tideglass"
 import { courtRecap } from "@/lib/game/court-recap"
@@ -133,7 +134,7 @@ export function StorybookReaderModal({
                     >
                       {page.title}
                     </h2>
-                    <p className="italic text-[#ecd0a8]">{page.byline}</p>
+                    <p className="italic text-[#ecd0a8]">{placeLabel(page.byline)}</p>
                     <p>{page.prose}</p>
                   </section>
                 ))}

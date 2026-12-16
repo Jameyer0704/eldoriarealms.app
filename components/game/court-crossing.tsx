@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { crossings, dilemma, type Crossing } from "@/lib/game/court-crossing"
 import styles from "./court-crossing.module.css"
 
@@ -45,7 +46,7 @@ function HarborChart({ route, spent }: Crossing) {
         </g>
       </svg>
       <figcaption>
-        {route ? (spent ? route.after : route.landmark) : "Tide stairs · Quay clock · Night ferry"}
+        {route ? placeLabel(spent ? route.after : route.landmark) : "Tide stairs · Quay clock · Night ferry"}
       </figcaption>
     </figure>
   )

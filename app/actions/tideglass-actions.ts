@@ -1,6 +1,8 @@
 "use server"
 
-import { randomInt } from "node:crypto"
+import { randomInt, randomUUID } from "node:crypto"
+import { courtArrival } from "@/lib/game/court-arrival"
+import { encodeNarrationMessage } from "@/lib/game/dm-choices"
 import { and, eq, inArray, or, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
@@ -12,12 +14,14 @@ import { recoverCourt } from "@/lib/game/court-postscript"
 import { sanitizeTurnSnapshot } from "@/lib/game/turn-snapshot"
 import { moveTide, readTide, tideView, lastTideStep, isTideComplete } from "@/lib/game/tideglass"
 import { checkRateLimit } from "@/lib/security/rate-limit"
+import { parseOutingAction } from "@/lib/game/harbor-outing"
+import { stops } from "@/lib/game/world-view"
 
 const inputSchema = z
   .object({
     sessionId: z.string().uuid(),
     step: z.number().int().min(0).max(lastTideStep),
-    action: z.string().max(12),
+    action: z.string().max(20),
   })
   .strict()
 
@@ -51,6 +55,9 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
     if (!hero?.character_name) throw new Error("HERO_REQUIRED")
     // A retry following a lost acknowledgement must never roll a second die.
     if (step !== current.moves.length) return { stale: true, save: current }
+    const visit = parseOutingAction(action)
+    if (visit ? visit.revision !== (current.outing?.revision ?? 0) :
+        current.outing && current.outing.at !== "story") return { stale: true, save: current }
     const save = moveTide(current, action, () => randomInt(1, 21))
     if (!save) throw new Error("INVALID_CHOICE")
     const now = new Date()
@@ -59,6 +66,7 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
       .set({
         story_memory: {
           ...raw,
+          ...(raw?.lastTurn ? { lastTurn: undefined, rewindSpent: true } : {}),
           tideglass: save,
           ...(isTideComplete(save) ? { courtRecord: beginCourt(save) } : {}),
         },
@@ -67,8 +75,29 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
       .where(eq(gameSessions.id, sessionId))
     await tx
       .update(players)
-      .set({ location: tideView(save).place, updated_at: now })
+      .set({ location: save.outing && save.outing.at !== "story" ? stops[save.outing.at] : tideView(save).place, updated_at: now })
       .where(eq(players.id, hero.id))
+    // An existing free-play conversation suppresses the normal opening stream.
+    // Add the saved arrival once without erasing the conversation or billing a turn.
+    const arrival = isTideComplete(save) && courtArrival(save)
+    if (raw?.lastTurn && !arrival) {
+      const location = save.outing && save.outing.at !== "story" ? stops[save.outing.at] : tideView(save).place
+      await tx.insert(gameEvents).values({
+        id: randomUUID(), session_id: sessionId, player_id: hero.id, event_type: "system",
+        message: "Tideglass quest resumed · " + location,
+      })
+    }
+    if (arrival) {
+      const [prior] = await tx.select({ id: gameEvents.id }).from(gameEvents)
+        .where(and(eq(gameEvents.session_id, sessionId), eq(gameEvents.event_type, "narration"))).limit(1)
+      if (prior) {
+        const [scene, options] = arrival.fallback.split("[CHOICES]")
+        await tx.insert(gameEvents).values({
+          id: randomUUID(), session_id: sessionId, player_id: hero.id, event_type: "narration",
+          message: encodeNarrationMessage(scene.trim(), options?.trim().split("\n") ?? []),
+        })
+      }
+    }
     return { stale: false, save }
   })
   revalidatePath("/")

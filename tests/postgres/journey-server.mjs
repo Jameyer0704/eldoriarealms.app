@@ -60,6 +60,41 @@ globalThis.fetch = async (input, init) => {
     .join("\n")
   const crossing = [
     [
+      "I invite Ysra to watch the meteor shower with me",
+      "## MATURE MODE",
+      "Ysra Venn takes your hand as the first meteor crosses the bay.",
+    ],
+    [
+      "I ask Miri to name a constellation",
+      "## STANDARD MODE (PG-13)",
+      "Miri points out the seven stars in the shape of a heron.",
+    ],
+    [
+      "I want to go to the bar",
+      "[LOCATION: The Lantern & Lark]",
+      "You reach the bar. Miri sets a lantern on the counter.\n[LOCATION: The Lantern & Lark]",
+    ],
+    [
+      "I lift the lantern",
+      "The Lantern & Lark",
+      "A shadow steps out of the glass. Tide Queen (AC 16, HP 15/15)",
+    ],
+    [
+      "I cast a spell of sunlight",
+      "The Lantern & Lark",
+      "The mirror cracks. Tide Queen (AC 16, HP 4/15)",
+    ],
+    [
+      "keeper of the kettle",
+      "Harbor signal at The room above the arcade",
+      "The kettle sings as Edda pulls up a third chair.",
+    ],
+    [
+      "nameless berth",
+      "Harbor signal at The nameless berth",
+      "The pilot folds a chart into a ferry ticket.",
+    ],
+    [
       "read the missing deeds aloud",
       "silver paper curls",
       "The petition box springs open at the clerk’s touch.",

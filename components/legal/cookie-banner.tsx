@@ -54,17 +54,17 @@ export function CookieBanner() {
     <>
       {!hideBar ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/30 bg-background pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]"
           role="region"
           aria-label="Cookie consent"
         >
-          <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2 sm:gap-5">
-            <p className="min-w-0 flex-1 break-words text-[.8125rem] leading-snug text-secondary-foreground sm:text-sm">
+          <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
+            <p className="min-w-0 flex-1 break-words text-sm leading-snug text-foreground">
               Essential cookies keep you signed in. Analytics stay off unless you allow them.
             </p>
             <button
               type="button"
-              className="min-h-11 shrink-0 rounded-md border border-primary/60 text-primary px-3 hover:bg-primary hover:text-primary-foreground text-sm font-medium"
+              className="min-h-11 shrink-0 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground"
               onClick={onAccept}
             >
               Accept

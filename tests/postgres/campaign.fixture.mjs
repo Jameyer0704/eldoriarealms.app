@@ -953,3 +953,107 @@ it.each(crossings)(
     expect(restored.playerNotes).toBe("PRIVATE_MARGIN")
   },
 )
+
+const quietCraft = { heat: "slow-burn", violence: "low", tone: "romantasy", fadeToBlack: true }
+async function changeCraft(craft) {
+  const memory = await saved()
+  await db.update(gameSessions)
+    .set({ story_memory: { ...memory, player: { ...memory.player, craft } } })
+    .where(eq(gameSessions.id, sessionId))
+}
+
+it("keeps a freeform Tideglass visit in place when preparing the narrator", async () => {
+  await hero()
+  await choose(0, "@0:tavern")
+  await changeCraft(quietCraft)
+  const before = await saved()
+  await prepareGameStoryOpening(sessionId)
+  expect(await saved()).toEqual(before)
+  expect((await seat()).location).toBe("The Lantern & Lark")
+  expect(narrator.stream).not.toHaveBeenCalled()
+})
+
+it("retains the latest reader preferences across court seed, delayed memory and rewind in standard mode", async () => {
+  await hero()
+  for (const [step, action] of ["writ", "trade", "pact", "restore", "court"].entries()) {
+    await choose(step, action)
+  }
+  await changeCraft({ ...quietCraft, tone: "epic-adventure" })
+  await prepareGameStoryOpening(sessionId)
+  expect((await saved()).player.craft.tone).toBe("epic-adventure")
+  streamFixture()
+  await streamGameStoryOpening(sessionId)
+  let finish
+  narrator.memory.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+  streamFare(false)
+  await sendPlayerAction(sessionId, "Ask about the winter fare.")
+  await vi.waitFor(() => expect(narrator.memory).toHaveBeenCalledOnce())
+  await changeCraft(quietCraft)
+  finish(memoryUpdate)
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  expect((await saved()).player.craft).toEqual(quietCraft)
+  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+  expect((await saved()).player.craft).toEqual(quietCraft)
+  expect((await getGameSession(sessionId)).content_mode).toBe("standard")
+  expect(narrator.audit).not.toHaveBeenCalledWith(expect.objectContaining({contentMode:"mature"}))
+})
+
+it("blocks a stale legacy rewind across a newer authored choice before touching gear or the transcript", async () => {
+  await hero()
+  streamFare(true)
+  narrator.memory.mockResolvedValueOnce(memoryUpdate)
+  await sendPlayerAction(sessionId, "Ask about the ferryman.")
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  const { lastTurn } = await saved()
+  await choose(0, "ferry")
+  // Recreate a previous client's stale marker after the authored move.
+  const memory = { ...(await saved()), lastTurn }
+  await db.update(gameSessions).set({ story_memory: memory }).where(eq(gameSessions.id, sessionId))
+  const before = [await seat(), await kit(), await eventsForSeat()]
+  expect(await rewindLastTurn(sessionId)).toEqual({ ok: false, code: "STALE" })
+  expect([await seat(), await kit(), await eventsForSeat()]).toEqual(before)
+  expect(await saved()).toEqual(memory)
+})
+
+it("rejects a late untagged narration if the player has moved the quest in another tab", async () => {
+  await hero()
+  let finish
+  const held = new Promise(resolve => { finish = resolve })
+  narrator.stream.mockImplementationOnce(() => ({
+    textStream: (async function* () { yield await held })(),
+    text: held,
+    usage: Promise.resolve({ inputTokens: 0, outputTokens: 0 }),
+  }))
+  const turn = sendPlayerAction(sessionId, "Who lights the lamps?")
+  await vi.waitFor(() => expect(narrator.stream).toHaveBeenCalledOnce())
+  await choose(0, "writ")
+  finish(opening + "\n[CHOICES]\n" + options.join("\n"))
+  await expect(turn).rejects.toThrow("TURN_UNCONFIRMED")
+  expect((await saved()).tideglass.moves).toEqual(["writ"])
+  expect((await seat()).location).toBe("Tide Observatory")
+  expect((await eventsForSeat()).some(event => event.event_type === "narration")).toBe(false)
+})
+
+it("drops delayed narrator facts and grants after an outing even with the old turn stamp", async () => {
+  await hero()
+  const gear = await kit()
+  let finish
+  narrator.memory.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+  streamFare(false)
+  await sendPlayerAction(sessionId, "Who lights the lamps?")
+  await vi.waitFor(() => expect(narrator.memory).toHaveBeenCalledOnce())
+  const { lastTurn } = await saved()
+  await choose(0, "@0:tavern")
+  await db.update(gameSessions)
+    .set({ story_memory: { ...(await saved()), lastTurn } })
+    .where(eq(gameSessions.id, sessionId))
+  const patch = JSON.parse(memoryUpdate.text)
+  patch.grants = [{ kind: "item", id: "potion_of_climbing" }]
+  finish({ ...memoryUpdate, text: JSON.stringify(patch) })
+  await vi.waitFor(() => expect(narrator.audit).toHaveBeenCalledWith(
+    expect.objectContaining({kind:"memory", sessionId}),
+  ))
+  expect((await saved()).facts).not.toContain("Winter fares are waived.")
+  expect((await saved()).tideglass.outing.at).toBe("tavern")
+  expect(await kit()).toEqual(gear)
+})

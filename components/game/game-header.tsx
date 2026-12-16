@@ -1,5 +1,6 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Menu, DoorOpen, Loader2, Flame, CircleHelp } from "lucide-react"
@@ -11,11 +12,17 @@ import type { MatureCraft } from "@/lib/ai/content-mode"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import type { DmLength } from "@/lib/game/dm-length"
 
+// A resumed board can paint before the drawer has an event handler.
+const subscribe = () => () => {}
+const ready = () => true
+const starting = () => false
+
 export interface GameHeaderProps {
   sessionName: string
   currentPlayer: Player
   hpPercent: number
   leftSidebarOpen: boolean
+  mobileDrawerOpen: boolean
   isExiting: boolean
   onOpenSidebar: () => void
   onOpenMobileDrawer: () => void
@@ -48,6 +55,7 @@ export function GameHeader({
   currentPlayer,
   hpPercent,
   leftSidebarOpen,
+  mobileDrawerOpen,
   isExiting,
   onOpenSidebar,
   onOpenMobileDrawer,
@@ -69,6 +77,7 @@ export function GameHeader({
   canEditDmLength,
   onOpenGuide,
 }: GameHeaderProps) {
+  const interactive = useSyncExternalStore(subscribe, ready, starting)
   return (
     <header
       className={cn(
@@ -88,23 +97,17 @@ export function GameHeader({
             <Menu className="size-4" />
           </Button>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onOpenMobileDrawer}
-          className="flex md:hidden min-h-11 min-w-11 size-11 shrink-0"
-          aria-label="Open menu — character, quests, and tools"
-        >
-          <Menu className="size-5" />
-        </Button>
-
         <button
           type="button"
+          disabled={!interactive}
+          aria-haspopup="dialog"
+          aria-expanded={mobileDrawerOpen}
           onClick={onOpenMobileDrawer}
-          className="flex sm:hidden min-h-11 min-w-11 items-center justify-center shrink-0 rounded-full"
-          aria-label="Open character"
+          className="flex md:hidden min-h-11 min-w-11 items-center justify-center gap-1.5 px-1 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
+          aria-label="Open menu — character, quests, and tools"
         >
-          <HeroPortrait player={currentPlayer} size={36} />
+          <Menu aria-hidden className="size-5" />
+          <HeroPortrait player={currentPlayer} size={36} className="sm:hidden" />
         </button>
         <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block shrink-0" />
 

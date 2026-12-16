@@ -1,0 +1,46 @@
+.backdrop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 24 / 11;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .petals {
+    animation: drift 4.8s ease-in-out;
+  }
+  .flicker {
+    animation: pulse 1.2s ease-in-out 4 alternate;
+  }
+  .glitter {
+    animation: pulse 2.4s ease-in-out 2 alternate;
+  }
+  .flame {
+    animation: kindle 0.8s ease-in-out 6 alternate;
+  }
+}
+
+@keyframes drift {
+  from {
+    opacity: 0;
+    transform: translate(-13px, -41px);
+  }
+  57% {
+    opacity: 1;
+    transform: translate(15px, -17px);
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.33;
+  }
+}
+
+@keyframes kindle {
+  to {
+    transform: scale(0.92, 0.76) skewX(-4deg);
+  }
+}

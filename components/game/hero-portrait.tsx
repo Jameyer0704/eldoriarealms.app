@@ -4,6 +4,7 @@ import Image from "next/image"
 import { User } from "lucide-react"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { ArchetypeSigil } from "@/components/character/archetype-sigil"
+import { HarborSprite } from "@/components/character/harbor-sprite"
 import { heroPortraitAssetKey } from "@/lib/game/hero-portrait-key"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import type { Player } from "@/lib/types"
@@ -35,6 +36,19 @@ export function HeroPortrait({
           className="object-cover object-top"
           unoptimized
         />
+      </div>
+    )
+  }
+
+  if (meta?.harborLook) {
+    return (
+      <div
+        className={cn("relative flex justify-center rounded-full bg-[#102d43] border border-[#f4bd6e88] shrink-0", className)}
+        style={{ width: size, height: size }}
+        role="img"
+        aria-label={player.character_name ?? "Hero"}
+      >
+        <HarborSprite actor="hero" size={size - 2} look={meta.harborLook} ancestry={meta.appearance?.lineage} />
       </div>
     )
   }

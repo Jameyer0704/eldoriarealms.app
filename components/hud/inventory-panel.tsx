@@ -1,15 +1,20 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useId, useRef, useState } from "react"
-import { useCourtProgress } from "@/components/game/court-progress"
+import { useCourtProgress, useTideSave } from "@/components/game/court-progress"
+import { WorldItem } from "@/components/game/world-props"
 import { bagEffect } from "@/lib/game/bag-effect"
+import { dateMemory } from "@/lib/game/harbor-date"
 import { keepsakeHint } from "@/lib/game/keepsake-hint"
+import { isTideComplete, tideView } from "@/lib/game/tideglass"
 import { DropItemButton } from "./drop-item-button"
 import type { InventoryItem } from "@/lib/types"
 import { Button } from "@/components/ui/button"
-import { Package, Sword, Shield, Sparkles, FlaskRound, ChevronDown, Coins } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import styles from "./reader-ledger.module.css"
+import art from "./inventory-items.module.css"
 
 interface InventoryPanelProps {
   items: InventoryItem[]
@@ -20,13 +25,6 @@ interface InventoryPanelProps {
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
   onDropItem?: (itemId: string) => void
-}
-
-const ITEM_TYPE_ICONS: Record<string, typeof Sword> = {
-  weapon: Sword,
-  armor: Shield,
-  potion: FlaskRound,
-  misc: Sparkles,
 }
 
 function countItems(items: InventoryItem[]) {
@@ -43,14 +41,40 @@ export function InventoryPanel({
   onDropItem,
 }: InventoryPanelProps) {
   const keepsake = keepsakeHint(useCourtProgress())
+  const save = useTideSave()
   const arriveSet = new Set(arriveItemIds ?? [])
   const [query, setQuery] = useState("")
   const search = useRef<HTMLInputElement>(null)
   const filter = query.trim().toLowerCase()
-  const visible = filter
-    ? items.filter((item) => item.item_name.toLowerCase().includes(filter))
-    : items
-  const count = countItems(visible)
+  const matches = (name: string) => name.toLowerCase().includes(filter)
+  const visible = filter ? items.filter((item) => matches(item.item_name)) : items
+  // These are saved story outcomes, separate from usable and droppable stacks.
+  const crossing = keepsake && matches(keepsake.title) ? keepsake : undefined
+  const promise = save?.outing?.date ? dateMemory(tideView(save).ally.name, save.outing.date) : ""
+  const canVisit = save && !isTideComplete(save)
+  const souvenirs = [
+    {
+      name: "Starling charm",
+      earned: save?.outing?.trial?.foe === 0,
+      origin: "The Lantern & Lark",
+      memory: canVisit
+        ? "You beat the Undertow in Miri’s lantern duel. At the bar you can follow the glass bird to Moon Garden."
+        : "You beat the Undertow in Miri’s lantern duel. A glass bird folded its wings in your palm.",
+    },
+    {
+      name: "Pear blossom",
+      earned: save?.outing?.danced,
+      origin: "Moon Garden",
+      memory:
+        "You kept your promise of a second dance beneath the pear trees. " +
+        (promise ||
+          (canVisit
+            ? "Return to Moon Garden to choose what happens next."
+            : "The blossom holds the memory of that dance.")),
+    },
+  ].filter(({ earned }) => earned)
+  const memories = souvenirs.filter(({ name }) => matches(name))
+  const count = countItems(visible) + memories.length + (crossing ? 1 : 0)
   const groups = [
     { title: "Equipped", rows: visible.filter((item) => item.is_equipped) },
     { title: "Backpack", rows: visible.filter((item) => !item.is_equipped) },
@@ -61,20 +85,10 @@ export function InventoryPanel({
       <div className={styles.heading}>
         <h3>Inventory</h3>
         <span className={styles.gold}>
-          <Coins aria-hidden size={17} /> {gold} gold
+          <WorldItem name="Gold coin" size={24} /> {gold} gold
         </span>
       </div>
-      {keepsake && (
-        <section aria-label="Tideglass keepsake" className={styles.keepsake}>
-          <h4 aria-live="polite" aria-atomic="true">
-            {keepsake.title}
-          </h4>
-          <strong>{keepsake.location}</strong>
-          <p>{keepsake.effect}</p>
-          {keepsake.guidance && <p>{keepsake.guidance}</p>}
-        </section>
-      )}
-      {(items.length >= 6 || query) && (
+      {(items.length + souvenirs.length + (keepsake ? 1 : 0) >= 6 || query) && (
         <div className={styles.lookup}>
           <input
             ref={search}
@@ -100,15 +114,44 @@ export function InventoryPanel({
       <div
         role="status"
         aria-atomic="true"
-        className={filter && visible.length === 0 ? styles.empty : "sr-only"}
+        className={filter && count === 0 ? styles.empty : "sr-only"}
       >
-        {filter && visible.length === 0
+        {filter && count === 0
           ? "No matching items. Try a shorter name."
           : `${count} ${filter ? "matching" : "total"} ${count === 1 ? "item" : "items"}`}
       </div>
-      {!items.length && !keepsake && !filter && (
+      {crossing && (
+        <section aria-label="Tideglass keepsake" className={cn(styles.keepsake, art.crossing)}>
+          <h4 aria-live="polite" aria-atomic="true">
+            <WorldItem name={crossing.title} size={42} />
+            {crossing.title}
+          </h4>
+          <strong>{placeLabel(crossing.location)}</strong>
+          <p>{crossing.effect}</p>
+          {crossing.guidance && <p>{crossing.guidance}</p>}
+        </section>
+      )}
+      {memories.length > 0 && (
+        <section aria-label="Harbor keepsakes" className={styles.group}>
+          <h4 className={styles.kicker}>Harbor keepsakes · {memories.length}</h4>
+          {memories.map(({ name, origin, memory }) => (
+            <details key={name} className={art.memory}>
+              <summary>
+                <WorldItem name={name} size={40} />
+                <span>
+                  <strong>{name}</strong>
+                  <small>{origin}</small>
+                </span>
+                <ChevronDown size={18} aria-hidden />
+              </summary>
+              <p>{memory}</p>
+            </details>
+          ))}
+        </section>
+      )}
+      {!items.length && !keepsake && !souvenirs.length && !filter && (
         <div className={styles.empty}>
-          <Package aria-hidden size={24} />
+          <WorldItem name="Backpack" size={56} />
           <strong>No items yet</strong>
           <p>Gear and supplies you find on your travels will appear here.</p>
         </div>
@@ -151,7 +194,6 @@ function InventoryItemRow({
   const [using, setUsing] = useState(false)
   const id = useId()
   const effect = bagEffect(item)
-  const Icon = ITEM_TYPE_ICONS[item.item_type?.toLowerCase()] || Package
   const hasRichDetail =
     item.description ||
     item.damage_type ||
@@ -161,7 +203,7 @@ function InventoryItemRow({
     item.slot
   const name = (
     <>
-      <Icon size={18} aria-hidden />
+      <WorldItem name={item.item_name} size={40} />
       <span id={id}>{item.item_name}</span>
       {item.quantity > 1 && !effect?.formula && <b>×{item.quantity}</b>}
     </>
@@ -183,7 +225,7 @@ function InventoryItemRow({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className={styles.itemName}
+          className={cn(styles.itemName, art.label)}
           aria-expanded={expanded}
           aria-controls={id + "-details"}
           aria-label={`${expanded ? "Collapse" : "Expand"} item details for ${item.item_name}`}
@@ -192,13 +234,14 @@ function InventoryItemRow({
           <ChevronDown size={18} aria-hidden />
         </button>
       ) : (
-        <div className={styles.itemName}>{name}</div>
+        <div className={cn(styles.itemName, art.label)}>{name}</div>
       )}
-      {(item.damage || item.armor_bonus > 0) && (
+      {(item.damage || item.armor_bonus > 0 || item.is_equipped) && (
         <div className={styles.facts}>
+          {item.is_equipped && <span>Equipped</span>}
           {item.damage && (
             <span>
-              {item.damage} {item.damage_type}
+              {item.damage} {item.damage_type} damage
             </span>
           )}
           {item.armor_bonus > 0 && (
@@ -209,9 +252,9 @@ function InventoryItemRow({
         </div>
       )}
       {effect && (
-        <p className={styles.effect} id={id + "-effect"}>
+        <p className={cn(styles.effect, art.effect)} id={id + "-effect"}>
           {effect.formula && (
-            <strong className={styles.gold}>
+            <strong className={styles.gold} aria-live="polite" aria-atomic="true">
               {item.quantity} {item.quantity === 1 ? "use" : "uses"} left
             </strong>
           )}
@@ -222,13 +265,14 @@ function InventoryItemRow({
         </p>
       )}
       {hasRichDetail && (
-        <div id={id + "-details"} hidden={!expanded} className={styles.details}>
+        <div id={id + "-details"} hidden={!expanded} className={cn(styles.details, art.inspection)}>
           {item.description && <p>{item.description}</p>}
           <div className={styles.facts}>
+            {item.item_type && <span>{item.item_type.replaceAll("_", " ")}</span>}
             {item.rarity && <span>{item.rarity.replaceAll("_", " ")}</span>}
             {item.slot && <span>Slot · {item.slot}</span>}
-            {item.value_gp > 0 && <span>{item.value_gp} gp</span>}
-            {item.weight_lb > 0 && <span>{item.weight_lb} lb</span>}
+            {item.value_gp > 0 && <span>Value · {item.value_gp} gp</span>}
+            {item.weight_lb > 0 && <span>Weight · {item.weight_lb} lb</span>}
           </div>
         </div>
       )}

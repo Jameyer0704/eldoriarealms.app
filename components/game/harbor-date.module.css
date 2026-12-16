@@ -1,0 +1,172 @@
+.date {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin-inline: auto;
+  max-width: 44rem;
+  color: #fff0cf;
+  overflow-wrap: anywhere;
+  font:
+    1rem/1.45 var(--font-outfit),
+    system-ui,
+    sans-serif;
+}
+.vignette {
+  position: relative;
+  align-self: start;
+  isolation: isolate;
+  min-width: 0;
+}
+.petals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: #ffcec6;
+  filter: drop-shadow(0 0 4px #ffb170);
+}
+.petals path:nth-child(2) {
+  fill: #ffefc7;
+}
+.date .page {
+  width: 100%;
+  max-width: 35rem;
+  margin: 0 auto;
+  min-width: 0;
+}
+.page > small {
+  display: block;
+  letter-spacing: 0.1em;
+  font-size: 0.79rem;
+  text-transform: uppercase;
+  color: #f4bd6e;
+}
+.date h1 {
+  margin: 0.35rem 0 0.75rem;
+  font:
+    500 clamp(1.95rem, 4.4vw, 2.75rem)/1.06 var(--font-fraunces),
+    Georgia,
+    serif;
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+.date .page p,
+.date blockquote {
+  color: #fff0cf;
+  margin: 0.65rem 0;
+  font:
+    1.075rem/1.51 var(--font-fraunces),
+    Georgia,
+    serif;
+}
+.date blockquote {
+  padding-left: 0.85rem;
+  border-left: 2px solid #db9e84;
+  font-style: italic;
+  color: #fbd2c2;
+}
+.choices,
+.keepsake {
+  margin-top: 1.2rem;
+  border-top: 1px solid #edc48655;
+  padding-top: 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem;
+  min-height: 48px;
+  color: #102638;
+  background: #fae8c4;
+  border: 1px solid #dfac6f;
+  border-radius: 0.25rem;
+  text-align: left;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.choices svg {
+  color: #845028;
+  flex-shrink: 0;
+}
+.choices b {
+  display: block;
+  font:
+    600 1.07rem/1.25 var(--font-fraunces),
+    Georgia,
+    serif;
+}
+.choices small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.94rem;
+  line-height: 1.35;
+  color: #39424a;
+}
+.date .choices button:focus-visible {
+  outline: 3px solid #aff4ed;
+  outline-offset: 3px;
+}
+.choices button:enabled:hover {
+  background: #fff3d8;
+  border-color: #fff0cf;
+}
+.choices button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+.keepsake {
+  gap: 0.2rem;
+  color: #bedbd6;
+}
+.date .keepsake strong {
+  color: #f4bd6e;
+  font:
+    1.3rem/1.3 var(--font-fraunces),
+    Georgia,
+    serif;
+}
+@media (min-width: 960px) {
+  .date {
+    max-width: 74rem;
+    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .vignette {
+    position: sticky;
+    top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .petals path {
+    animation: flutter 4.5s ease-in-out both;
+    transform-origin: center;
+  }
+  .petals path:nth-child(2) {
+    animation-delay: 0.45s;
+  }
+  .petals path:nth-child(3) {
+    animation-delay: 0.9s;
+  }
+}
+@keyframes flutter {
+  0% {
+    transform: translateY(-6%) rotate(-5deg);
+    opacity: 0;
+  }
+  23% {
+    opacity: 0.95;
+  }
+  68% {
+    transform: translate(5%, 19%) rotate(3deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-1%, 39%) rotate(-3deg);
+    opacity: 0;
+  }
+}

@@ -46,17 +46,49 @@ export async function checkMarket({ page, ferry, sheet, restoredInput, fits }) {
     const viewport = page.viewportSize()
     try {
       const height = await market.evaluate((el) => Math.ceil(el.scrollHeight / 0.92) + 120)
-      await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, height) })
+      await page.setViewportSize({
+        width: viewport.width,
+        height: Math.max(viewport.height, height),
+      })
       await market.screenshot({ path: `test-results/market-${ferry ? "bond" : "town"}.png` })
     } finally {
       await page.setViewportSize(viewport)
     }
   }
+  async function lightBeacon() {
+    await market.locator("summary").filter({ hasText: "Light the harbor signal" }).press("Enter")
+    const lamp = market.getByRole("region", { name: "Harbor signal" })
+    const shutter = (name) => lamp.getByRole("button", { name, exact: true })
+    await shutter("Boat").press("Space")
+    await expect(lamp).toContainText("Try again")
+    await shutter(ferry ? "Wave" : "Star").tap()
+    await shutter("Boat").press("Enter")
+    await shutter(ferry ? "Star" : "Wave").tap()
+    await expect(lamp).toContainText("Signal received")
+    await expect(lamp).toContainText(ferry ? "two empty cups" : "empty berth")
+    await fits()
+    await expect.poll(() => sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    return market.getByRole("button", { name: /Preview a follow-up/ })
+  }
+  const protectedDraft = await lightBeacon()
+  await expect(protectedDraft).toBeDisabled()
   await market.getByRole("button", { name: "Return to the story" }).press("Enter")
   await expect(sheet).toBeHidden()
   await expect(restoredInput).toBeFocused()
   await expect(restoredInput).toHaveValue("I keep my own draft.")
+  await restoredInput.fill("")
+  await page.getByRole("button", { name: /Tideglass journal/ }).tap()
+  await sheet.locator("summary").filter({ hasText: "Visit the night market" }).press("Enter")
+  await trade.press("Space")
+  const followUp = await lightBeacon()
+  await followUp.press("Enter")
+  await expect(sheet).toBeHidden()
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue(ferry ? /keeper of the kettle/ : /nameless berth/)
+  const signalDraft = await restoredInput.inputValue()
+  await restoredInput.fill("I keep my own draft.")
   await page.getByRole("button", { name: /Tideglass journal/ }).tap()
   await expect(sheet).toBeVisible()
   await expect(market).toBeHidden()
+  return signalDraft
 }

@@ -92,52 +92,11 @@
 .atlas {
   min-width: 0;
 }
-.frontispiece {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  aspect-ratio: 1.12;
-  padding: clamp(1.15rem, 2.2vw, 1.75rem);
-  border: 1px solid var(--rule);
-  background: #0f2637 url("/tidebound.webp") 72% 47% / cover;
-  text-shadow:
-    0 1px 4px #061421,
-    0 0 12px #061421;
-}
-.frontispiece span {
-  color: #ffce87;
-  font-size: 0.77rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.frontispiece strong {
-  max-width: 60%;
-  overflow-wrap: anywhere;
-  font:
-    500 1.65rem/1.2 var(--font-fraunces),
-    Georgia,
-    serif;
-}
-.frontispiece::before {
-  content: "";
-  position: absolute;
-  inset: 0.55rem;
-  border: 1px solid #f9cf8570;
-  pointer-events: none;
-}
 .map {
   background: #0e2638;
   border: 1px solid #eec29755;
   border-radius: 0.35rem;
   overflow: hidden;
-}
-.atlas[data-opening="true"] .map {
-  border-radius: 0;
-  border-top: 0;
-}
-.atlas[data-opening="true"] .map > svg {
-  display: none;
 }
 .landmark {
   min-height: 56px;
@@ -219,6 +178,27 @@
 }
 .relic p {
   color: #d3d6dc;
+}
+.lensGift {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.94rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--sun);
+}
+.miniature {
+  width: clamp(3rem, 17vw, 5rem);
+  flex-shrink: 0;
+}
+.lensGift span {
+  color: #b7e1da;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.lensGift svg {
+  flex-shrink: 0;
 }
 .story {
   min-width: 0;
@@ -434,18 +414,8 @@
   .reading {
     margin-bottom: 0.2rem;
   }
-  .frontispiece {
-    min-height: clamp(6rem, 17dvh, 11rem);
-    aspect-ratio: auto;
-    background-image: url("/tidebound-small.webp");
-    background-position: 72% 39%;
-  }
-  .frontispiece strong {
-    max-width: 52%;
-    font-size: 1.28rem;
-  }
   .atlas[data-opening="true"] {
-    margin-bottom: 1rem;
+    margin-block: .45rem .5rem;
   }
   .story h1 {
     margin: 0.35rem 0 0.75rem;
@@ -474,9 +444,54 @@
   }
 }
 @media (max-width: 767px) {
+  .story:is([data-opening="true"], [data-lens="true"]) h1 {
+    font-size: clamp(1.8rem, 8.5vw, 2.35rem);
+  }
+  .story:is([data-opening="true"], [data-lens="true"]) .actions[role="group"] {
+    padding-top: .5rem;
+  }
+  .story .kicker {
+    font-size: .73rem;
+    letter-spacing: .12em;
+    gap: .5rem;
+  }
+  .story .rollHelp { margin-bottom: .2rem; }
   /* Match the mobile atlas before hydration so the choices stay in place. */
-  .defaultMap {
+  .defaultMap,
+  .reading[data-opening="true"] > :not(.jump) {
     display: none;
+  }
+  .reading[data-opening="true"] {
+    margin: 0;
+    position: relative;
+  }
+  .reading[data-opening="true"] .jump {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: #081929;
+    padding-inline: 1rem;
+  }
+  .reading[data-opening="true"] .jump:not(:focus) {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bar[data-opening-journal="true"] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #081929;
+  }
+  .journalMap {
+    margin-top: 0.75rem;
+  }
+  .journalMap button {
+    scroll-margin-top: 5rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -709,18 +724,18 @@
 }
 
 @media (max-width: 839px) {
-  .story[data-opening="true"] {
+  .story:is([data-opening="true"], [data-lens="true"]) {
     font-size: 1.04rem;
     line-height: 1.45;
   }
-  .story[data-opening="true"] > p:not(.kicker),
-  .story[data-opening="true"] h1 {
+  .story:is([data-opening="true"], [data-lens="true"]) > p:not(.kicker),
+  .story:is([data-opening="true"], [data-lens="true"]) h1 {
     margin-bottom: 0.55rem;
   }
-  .story[data-opening="true"] .actions {
+  .story:is([data-opening="true"], [data-lens="true"]) .actions {
     gap: 0.5rem;
   }
-  .story[data-opening="true"] .actions button {
+  .story:is([data-opening="true"], [data-lens="true"]) .actions button {
     padding: 0.62rem 0.8rem;
   }
 }

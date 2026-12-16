@@ -19,7 +19,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
           </Link>
           <div className={styles.caption} aria-hidden="true">
             <span>Tideglass</span>
-            Lantern Quay
+            Harbor Docks
           </div>
         </div>
         <div className={styles.paper}>

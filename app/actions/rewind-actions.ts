@@ -72,8 +72,15 @@ export async function rewindLastTurn(
 
     if (snap && selection.ok) {
       const restored = parseStoryMemory(memoryWithoutTurnSnapshot(snap.memory))
+      // A narrator rewind cannot undo an intervening authored choice, outing,
+      // or dice result. Fail before changing the sheet, inventory or events.
+      if (JSON.stringify(parsed?.tideglass) !== JSON.stringify(restored?.tideglass)) {
+        return { ok: false as const, code: "STALE" as const }
+      }
       const memoryToSave = restored ?? (parsed ? memoryWithoutTurnSnapshot(parsed) : null)
       if (memoryToSave) {
+        // Reader preferences (including fade-to-black) are not story effects.
+        memoryToSave.player = { ...memoryToSave.player, craft: parsed?.player.craft }
         await tx
           .update(gameSessions)
           .set({

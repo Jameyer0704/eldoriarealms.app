@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -103,8 +104,8 @@ export function WorldMap({
   const currentLoc = WORLD_LOCATIONS.find((l) => l.id === currentLocation?.toLowerCase().replace(/\s+/g, "_"))
 
   return (
-    <Card className="h-full flex flex-col bg-stone-900 border-stone-800">
-      <CardHeader className="pb-2 flex-row justify-between items-center border-b border-stone-800">
+    <Card className="flex flex-col bg-stone-900 border-stone-800">
+      <CardHeader className="pb-2 flex-row flex-wrap justify-between items-center border-b border-stone-800">
         <div>
           <CardTitle className="flex items-center gap-2 text-amber-100">
             <MapPin className="w-5 h-5 text-amber-500" />
@@ -156,6 +157,7 @@ export function WorldMap({
               type="button"
               className="rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-11"
               onClick={() => onLocationSelect?.(region.name)}
+              disabled={travelDisabled || !onLocationSelect}
               title={region.mood}
             >
               {region.name}
@@ -234,7 +236,7 @@ export function WorldMap({
                           : "border-stone-700 bg-stone-800/50 hover:border-stone-600",
                     )}
                   >
-                    <span className="font-medium text-stone-200 text-base block">{place.name}</span>
+                    <span className="font-medium text-stone-200 text-base block">{placeLabel(place.name)}</span>
                     <span className="text-xs text-stone-400">{place.mood}</span>
                   </button>
                 )
@@ -277,7 +279,7 @@ export function WorldMap({
 
         {selectedPlace && !selectedLocation ? (
           <div className="p-3 rounded-lg border border-stone-700 bg-stone-800/50">
-            <p className="font-semibold text-stone-200 text-base break-words">{selectedPlace.name}</p>
+            <p className="font-semibold text-stone-200 text-base break-words">{placeLabel(selectedPlace.name)}</p>
             <p className="text-stone-400 mt-1 break-words">{selectedPlace.mood}</p>
             {onLocationSelect && currentLocation?.toLowerCase() !== selectedPlace.name.toLowerCase() ? (
               <button
@@ -286,7 +288,7 @@ export function WorldMap({
                 onClick={() => onLocationSelect(selectedPlace.name)}
                 className="mt-3 min-h-11 w-full rounded-lg bg-amber-600 px-3 text-base text-white disabled:opacity-50"
               >
-                Travel to {selectedPlace.name}
+                Travel to {placeLabel(selectedPlace.name)}
               </button>
             ) : null}
           </div>
@@ -312,6 +314,7 @@ export function WorldMap({
               <Button
                 size="sm"
                 onClick={() => onLocationSelect(selectedLocation.name)}
+                disabled={travelDisabled}
                 className="w-full bg-amber-600 hover:bg-amber-700"
               >
                 <Navigation className="w-4 h-4 mr-2" />
@@ -337,7 +340,7 @@ export function WorldMap({
                     className="rounded-lg border border-stone-700 bg-stone-800/40 p-3 min-w-0"
                   >
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <span className="font-medium text-stone-200 break-words min-w-0">{place.name}</span>
+                      <span className="font-medium text-stone-200 break-words min-w-0">{placeLabel(place.name)}</span>
                       {place.current ? (
                         <Badge className="bg-emerald-500/20 text-emerald-300 text-[10px] shrink-0">Here</Badge>
                       ) : null}
@@ -353,9 +356,9 @@ export function WorldMap({
                         type="button"
                         disabled={travelDisabled}
                         className="mt-2 min-h-[44px] w-full min-w-0 whitespace-normal break-words text-base rounded-lg bg-amber-600/90 text-stone-50 px-3 py-2 hover:bg-amber-600 disabled:opacity-50"
-                        onClick={() => onPrefillTravel(place.name)}
+                        onClick={() => onPrefillTravel(placeLabel(place.name))}
                       >
-                        Travel to {place.name}
+                        Travel to {placeLabel(place.name)}
                       </button>
                     ) : null}
                   </li>

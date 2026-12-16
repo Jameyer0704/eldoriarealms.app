@@ -6,7 +6,6 @@ import { getRelatedContentForPlay } from "@/lib/seo/related-links"
 import { playLandingBySlug } from "@/lib/seo/play-landings"
 import type { PlayBodySection, PlayLandingPage } from "@/lib/seo/play-landings"
 import { RelatedGuides } from "@/components/marketing/related-guides"
-import { PrimaryAction } from "@/components/ui/primary-action"
 import { signupRedirect } from "@/lib/auth-return-path"
 
 export function PlayLanding({
@@ -19,9 +18,7 @@ export function PlayLanding({
   relatedSlugs,
   faqs,
   jsonLd,
-  scenarioId,
   signedIn,
-  primaryCtaLabel,
   footerTagline,
 }: {
   slug: string
@@ -38,9 +35,9 @@ export function PlayLanding({
   primaryCtaLabel?: string
   footerTagline?: string
 }) {
-  const playPath = `/?scenario=${scenarioId}`
+  const playPath = "/"
   const primaryHref = signedIn ? playPath : signupRedirect(playPath)
-  const primaryLabel = primaryCtaLabel ?? "Play this tale"
+  const primaryLabel = "Play Eldoria"
   const organic = Boolean(sections?.length)
   const kicker = organic ? "Start your story free in the browser" : "Play free in the browser"
 
@@ -103,12 +100,6 @@ export function PlayLanding({
           ))}
         </section>
       ))}
-      {organic ? (
-        <nav aria-label="Start playing" className="min-w-0 space-y-3 rounded-xl border border-border bg-card/40 p-4">
-          <p className="text-base font-medium text-foreground break-words">Ready to roll?</p>
-          <MotionSafeLinks signedIn={signedIn} playPath={playPath} primaryLabel={primaryLabel} />
-        </nav>
-      ) : null}
       <div className="min-w-0 divide-y divide-border/60">
         {faqs.map((faq) => (
           <details key={faq.question} className="min-w-0">
@@ -121,7 +112,7 @@ export function PlayLanding({
       </div>
       {organic && relatedPlayLinks.length > 0 ? (
         <section className="min-w-0 space-y-3">
-          <h2 className="font-display text-lg tracking-wide break-words">More ways to play</h2>
+          <h2 className="font-display text-lg tracking-wide break-words">Further reading</h2>
           <ul className="space-y-2">
             {relatedPlayLinks.map((page) => (
               <li key={page.slug}>
@@ -141,42 +132,10 @@ export function PlayLanding({
                 Plans and pricing
               </Link>
             </li>
-            <li>
-              <Link
-                href={signupRedirect(playPath)}
-                className="inline-flex min-h-11 items-center text-base text-primary hover:underline"
-              >
-                Sign up free
-              </Link>
-            </li>
           </ul>
         </section>
       ) : null}
-      {organic ? <PrimaryAction href={primaryHref}>{primaryLabel}</PrimaryAction> : null}
       <RelatedGuides content={getRelatedContentForPlay(slug)} />
     </PublicShell>
-  )
-}
-
-function MotionSafeLinks({
-  signedIn,
-  playPath,
-  primaryLabel,
-}: {
-  signedIn: boolean
-  playPath: string
-  primaryLabel: string
-}) {
-  const href = signedIn ? playPath : signupRedirect(playPath)
-  return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-      <PrimaryAction href={href}>{primaryLabel}</PrimaryAction>
-      <Link
-        href="/pricing"
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border px-4 text-base font-medium hover:bg-muted/40 sm:w-auto"
-      >
-        View pricing
-      </Link>
-    </div>
   )
 }

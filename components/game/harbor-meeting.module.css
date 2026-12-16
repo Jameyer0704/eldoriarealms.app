@@ -1,0 +1,40 @@
+.meeting {
+  --inset: clamp(1rem,4vw,1.6rem);
+  background: #0b2132;
+  color: #fff0cf;
+  margin: auto;
+  width: min(28rem, calc(100% - 1.4rem));
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--inset);
+  border: 3px double #dfac6f;
+  font: 1rem/1.4 var(--font-outfit), sans-serif;
+}
+.meeting::backdrop { background: #030d1bd9; }
+.scene { margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) .85rem; }
+.meeting h2 { font: 1.4rem/1.16 var(--font-fraunces), Georgia, serif; margin-top: .25rem; }
+.meeting p { font: 1.1rem/1.5 var(--font-fraunces), Georgia, serif; margin: 1rem 0; }
+.meeting small { color: #a4dfdb; text-transform: uppercase; letter-spacing: .1em; font-size: .76rem; }
+.meeting button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  margin-top: .55rem;
+  padding: .65rem .8rem;
+  background: #f9e8c6;
+  color: #102639;
+  border-radius: .2rem;
+}
+.meeting button > * { display: block; }
+.meeting button b { color: #15554d; }
+.meeting button:last-child { background: transparent; color: #ffce87; text-align: center; }
+.meeting button:focus-visible { outline: 3px solid #afe9eb; outline-offset: 2px; }
+.meeting button:hover { box-shadow: inset 0 0 0 2px #cb9653; }
+@media (max-height: 820px) {
+  .meeting { --inset: 1rem; max-height: 96dvh; }
+  .scene { margin-bottom: .55rem; }
+  .meeting p { margin: .6rem 0; font-size: 1rem; line-height: 1.4; }
+  .meeting button { padding: .5rem .7rem; margin-top: .4rem; }
+}

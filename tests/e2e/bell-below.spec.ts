@@ -42,8 +42,8 @@ for (const route of ["lanterns", "winter", "song"]) {
       page.getByText(route === "winter" ? /Partners/ : route === "song" ? /Rivals/ : /Reconciled/),
     ).toBeVisible()
     await fits()
-    await play(/Return to Lantern Quay/)
-    await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+    await play(/Return to Harbor Docks/)
+    await expect(page.getByRole("heading", { name: "Harbor Docks" })).toBeFocused()
     await play(
       route === "song" ? /Give the bell/ : route === "winter" ? /Sing with/ : /Break the silver/,
     )

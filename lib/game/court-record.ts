@@ -1,10 +1,11 @@
 import { isTideComplete, type TideSave } from "./tideglass"
+import type { FinchPath, MarketChoice } from "./night-market"
 
 // One bounded checkpoint per solo voyage. Neither draft copy nor player text is a save key.
 export type CourtRecord = {
   version: 1
   voyage: string
-  finch?: { path: "town" | "bond"; delivered: boolean }
+  finch?: { path: FinchPath; delivered: boolean; signal?: MarketChoice }
 } & (
   | { stage: "invited" | "deferred" | "postscript" | "clock"; route?: never }
   | { stage: "held" | "spent" | "answered"; route: "stairs" | "ferry" }
@@ -26,8 +27,11 @@ export function readCourtRecord(raw: unknown, save?: TideSave): CourtRecord | un
     if (route !== "stairs" && route !== "ferry") return
     if (finch === undefined) return { version, voyage, stage, route }
     if (!finch || typeof finch !== "object" || Array.isArray(finch)) return
-    const { path, delivered } = finch as Record<string, unknown>
-    if ((path === "town" || path === "bond") && typeof delivered === "boolean")
+    const { path, delivered, signal } = finch as Record<string, unknown>
+    if ((path === "town" || path === "bond") && typeof delivered === "boolean") {
+      if (delivered && (signal === "listen" || signal === "trade"))
+        return { version, voyage, stage, route, finch: { path, delivered, signal } }
       return { version, voyage, stage, route, finch: { path, delivered } }
+    }
   }
 }

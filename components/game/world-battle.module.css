@@ -1,0 +1,360 @@
+.battle {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  color: #fff0cf;
+  text-shadow: 0 1px 3px #040e1a;
+  font:
+    500 0.86rem/1.2 var(--font-outfit),
+    system-ui,
+    sans-serif;
+}
+.field,
+.player,
+.opponent,
+.cast {
+  position: absolute;
+  inset: 0;
+}
+.hero,
+.creature {
+  position: absolute;
+  bottom: 15%;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+  isolation: isolate;
+}
+.hero {
+  left: 30%;
+  height: 44%;
+}
+.creature {
+  left: 72%;
+  height: 46%;
+}
+.hero > svg,
+.creature > svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  filter: drop-shadow(0 2px 2px #021325c9);
+}
+.hero > svg path {
+  animation: none;
+}
+.hero::before,
+.creature::before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  bottom: -4%;
+  left: 7%;
+  width: 86%;
+  height: 14%;
+  background: #071222ab;
+  border: 1px solid #ffa778;
+  border-radius: 50%;
+  box-shadow: 0 0 0.6rem #d15b3680;
+}
+.hero::before {
+  border-color: #94ffed;
+  box-shadow: 0 0 0.6rem #1bc5ab9c;
+}
+.battle[data-boss="true"] .creature {
+  height: 58%;
+}
+.battle[data-boss="true"] .creature::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed #ffe195;
+  outline: 1px solid #ef8945;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 1.6rem #ff691988,
+    inset 0 0 1rem #ff6919aa;
+}
+.arc,
+.flash,
+.blessing {
+  opacity: 0;
+  position: absolute;
+  width: auto;
+  height: 50%;
+  color: #73e6ed;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.arc {
+  left: 43%;
+  bottom: 14%;
+}
+.flash {
+  left: 63%;
+  height: 32%;
+  bottom: 24%;
+  color: #ffb947;
+}
+.blessing {
+  left: 17%;
+  bottom: 10%;
+  height: 58%;
+  color: #8bffd2;
+}
+.labels {
+  position: absolute;
+  top: 0;
+  left: max(6rem, 31%);
+  right: max(3rem, 31%);
+  max-width: 14rem;
+  margin-inline: auto;
+  padding: 0.18rem 0.45rem;
+  background: #05121fe8;
+  border: 1px solid #eac68980;
+  border-top: none;
+  border-radius: 0 0 0.3rem 0.3rem;
+  font-size: clamp(0.7rem, 2.45cqw, 0.95rem);
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+}
+.battle[data-boss="true"] .status {
+  color: #ffcf81;
+}
+.health {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  font-size: clamp(0.75rem, 2.5cqw, 0.96rem);
+  font-variant-numeric: tabular-nums;
+  color: #fff0cf;
+}
+.health > i {
+  background: #210f20;
+  height: clamp(5px, 1.3cqw, 8px);
+  flex: 1;
+  border: 1px solid #ffc67a8c;
+  box-sizing: content-box;
+}
+.health > i > i {
+  background: #ff956c;
+  display: block;
+  height: 100%;
+}
+.caption {
+  font-weight: 600;
+  color: #ffdf96;
+}
+@container (width < 320px) {
+  .labels {
+    right: 3rem;
+  }
+}
+.battle[data-event="heal"] .caption {
+  color: #8bffd2;
+}
+.battle:is([data-event="hurt"], [data-event="defeat"]) .caption {
+  color: #ff9e8d;
+}
+.battle[data-event="victory"] .opponent,
+.battle[data-event="defeat"] .player {
+  opacity: 0.42;
+  filter: grayscale(0.8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field:is([data-motion="attack"], [data-motion="hit"], [data-motion="miss"]) .player {
+    animation: advance 780ms ease-in-out both;
+  }
+  .field:is([data-motion="attack"], [data-motion="hit"], [data-motion="miss"], [data-motion="hurt"])
+    .arc {
+    animation: sweep 780ms ease-in-out both;
+  }
+  .field[data-motion="attack"] .cast {
+    transform: translateX(-5%);
+  }
+  .field[data-motion="hit"] .opponent {
+    animation: recoil 440ms 320ms ease-out both;
+  }
+  .field:is([data-motion="hit"], [data-motion="hurt"]) .flash {
+    animation: flare 315ms 310ms ease-out both;
+  }
+  .field[data-motion="miss"] .opponent {
+    animation: evade 780ms ease-in-out both;
+  }
+  .field[data-motion="hurt"] .cast {
+    transform: scaleX(-1);
+  }
+  .field[data-motion="hurt"] .arc {
+    color: #ff586c;
+  }
+  .field[data-motion="hurt"] .flash {
+    color: #ff8175;
+    left: 25%;
+  }
+  .field[data-motion="hurt"] .opponent {
+    animation: rush 780ms ease-in-out both;
+  }
+  .field[data-motion="hurt"] .player {
+    animation: stagger 440ms 320ms ease-out both;
+  }
+  .field[data-motion="heal"] .blessing {
+    animation: restore 1050ms ease-out both;
+  }
+  .field[data-motion="victory"] .player {
+    animation: cheer 600ms ease-out both;
+  }
+  .field[data-motion="victory"] .opponent,
+  .field[data-motion="defeat"] .player {
+    animation: fade 720ms ease-out both;
+  }
+}
+@keyframes advance {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: translate(-3%, 1%);
+  }
+  37% {
+    transform: translate(16%, -4%);
+  }
+  46%,
+  58% {
+    transform: translateX(20%);
+  }
+  78% {
+    transform: translate(8%, -5%);
+  }
+}
+@keyframes sweep {
+  0%,
+  23% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-85deg);
+  }
+  39% {
+    opacity: 1;
+    transform: scale(1) rotate(-14deg);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12) rotate(64deg);
+  }
+}
+@keyframes recoil {
+  0%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translate(6%, -4%);
+  }
+  56% {
+    transform: translateX(4%);
+  }
+}
+@keyframes evade {
+  0%,
+  20%,
+  100% {
+    transform: none;
+  }
+  42% {
+    transform: translate(6%, -10%);
+  }
+  62% {
+    transform: translateX(5%);
+  }
+}
+@keyframes rush {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(2%);
+  }
+  40%,
+  50% {
+    transform: translate(-20%, -2%);
+  }
+  72% {
+    transform: translate(-8%, -5%);
+  }
+}
+@keyframes stagger {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translate(-6%, -2%);
+  }
+  58% {
+    transform: translateX(-4%);
+  }
+}
+@keyframes flare {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.75) rotate(30deg);
+  }
+}
+@keyframes restore {
+  0% {
+    opacity: 0;
+    transform: translateY(9%) scale(0.65);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20%);
+  }
+}
+@keyframes cheer {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-10%);
+  }
+  65% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-3%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 1;
+    filter: grayscale(0);
+  }
+}

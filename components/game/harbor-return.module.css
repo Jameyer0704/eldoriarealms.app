@@ -1,0 +1,102 @@
+.return {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  border-top: 1px solid #edc48675;
+  padding-block: 1rem 0.25rem;
+  overflow-wrap: anywhere;
+  color: #fff0cf;
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+.return header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.return header svg {
+  flex: 0 0 auto;
+  width: min(32%, 6rem);
+  height: auto;
+}
+.return header h3 {
+  font:
+    500 clamp(1.28rem, 4vw, 1.6rem) / 1.15 var(--font-fraunces),
+    Georgia,
+    serif;
+  text-wrap: balance;
+  color: #f4bd6e;
+  margin: 0;
+}
+.return p.detail {
+  color: #b4dfde;
+  font-size: 1rem;
+  font-style: italic;
+  padding-left: 0.8rem;
+  border-left: 2px solid #77b7b9;
+}
+.return > button[type="button"] {
+  display: grid;
+  width: 100%;
+  gap: 0.2rem;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  border: 1px solid #edc486;
+  border-radius: 0.2rem;
+  color: #081929;
+  background: #f9e8c6;
+  font:
+    500 1.08rem/1.3 var(--font-fraunces),
+    Georgia,
+    serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.return > button[type="button"] span {
+  color: #69491f;
+  font:
+    600 0.74rem/1.4 var(--font-outfit),
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.return > button[type="button"]:enabled:hover {
+  background: #fff3d8;
+  border-color: #ffe1aa;
+}
+.return > button[type="button"]:focus-visible {
+  outline: 3px solid #aff4ed;
+  outline-offset: 3px;
+}
+.return > button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light {
+    animation: glint 1.6s ease-in-out 2;
+  }
+  .drift {
+    animation: drift 2s ease-in-out 2;
+  }
+  .steam {
+    animation: lift 2s ease-in-out 2;
+  }
+}
+@keyframes glint {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translate(-2px, 1.5px);
+  }
+}
+@keyframes lift {
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.42;
+  }
+}

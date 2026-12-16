@@ -8,6 +8,28 @@ import { BookOpen, X, Sparkles, Zap, Clock, Crosshair, Timer, FlaskConical } fro
 import { lookupSpell } from "@/lib/game/content"
 import type { CanonicalSpell } from "@/lib/game/content"
 
+const marks: Record<string, [string, string]> = {
+  abjuration: ["#99dffd", "M12 4 19 7V12Q19 17 12 21Q5 17 5 12V7ZM9 12l2 2 4-5"],
+  conjuration: ["#ffc27d", "M5 17 12 4 19 17ZM5 9 12 21 19 9Z"],
+  divination: ["#eacfff", "M3 12Q12 1 21 12Q12 23 3 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"],
+  enchantment: ["#ffaec5", "M12 20 5 13C0 5 10 3 12 9C14 3 24 5 19 13Z"],
+  evocation: ["#ffaf86", "M14 3 5 14H11L9 21 19 10H13Z"],
+  illusion: ["#c8acff", "M14 4A8 8 0 1 0 20 15Q9 17 14 4ZM18 5V10M15.5 7.5H20.5"],
+  necromancy: ["#a6e1b6", "M12 20V9M12 16Q3 14 5 7Q12 7 12 16ZM12 12Q13 4 19 5Q20 11 12 12Z"],
+  transmutation: ["#f7d98f", "M4 12Q5 3 17 6L14 3M17 6 14 9M20 12Q19 21 7 18L10 21M7 18 10 15"],
+}
+
+function SchoolSeal({ school }: { school: string }) {
+  const mark = marks[school.toLowerCase()]
+  if (!Array.isArray(mark)) return null
+  return (
+    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" className="shrink-0">
+      <circle cx="12" cy="12" r="11.5" fill="#102338" stroke={mark[0]} />
+      <path d={mark[1]} stroke={mark[0]} strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
+
 interface SpellbookProps {
   spells: string[]
   characterClass: string
@@ -68,7 +90,7 @@ function SpellCard({
           <Button
             size="sm"
             variant="outline"
-            className="w-full h-7 text-xs"
+            className="w-full min-h-11 text-sm"
             onClick={() => onCastSpell(name)}
           >
             Cast {name}
@@ -81,8 +103,9 @@ function SpellCard({
   return (
     <div className="p-3 rounded-lg border bg-card space-y-2">
       {/* Header row */}
-      <div className="flex items-start justify-between gap-2">
-        <span className="font-medium text-sm leading-tight">{canonical.name}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <SchoolSeal school={canonical.school} />
+        <span className="flex-1 min-w-24 break-words font-medium text-base leading-tight">{canonical.name}</span>
         <div className="flex items-center gap-1 shrink-0">
           {canonical.concentration && (
             <Badge variant="outline" className="text-[9px] border-chart-3/50 text-chart-3 px-1 py-0">
@@ -96,7 +119,7 @@ function SpellCard({
       </div>
 
       {/* Description */}
-      <p className="text-xs text-muted-foreground leading-relaxed">{canonical.description}</p>
+      <p className="text-sm text-muted-foreground leading-relaxed">{canonical.description}</p>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">
@@ -152,7 +175,7 @@ function SpellCard({
         <Button
           size="sm"
           variant="outline"
-          className="w-full h-7 text-xs mt-1"
+          className="w-full min-h-11 text-sm mt-1"
           onClick={() => onCastSpell(name)}
         >
           Cast {canonical.name}

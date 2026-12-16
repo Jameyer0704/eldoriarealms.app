@@ -28,7 +28,7 @@ export function QuayInterlude({ save }: { save: TideSave }) {
   const [answer, setAnswer] = useState<QuayQuestion>()
 
   return (
-    <section className={styles.encounter} aria-label="Optional Lantern Quay encounter">
+    <section className={styles.encounter} aria-label="Optional Harbor Docks encounter">
       <details className={styles.details}>
         <summary>A note beneath the quay bell</summary>
         <svg

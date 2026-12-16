@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
 import { FinchPage } from "./glass-finch"
 import type { GameEvent } from "@/lib/types"
@@ -8,6 +9,8 @@ import type { CourtRecord } from "@/lib/game/court-record"
 import { courtPostscript, savedPostscript, type CourtPostscript } from "@/lib/game/court-postscript"
 
 const Progress = createContext<CourtPostscript>(undefined)
+const SavedVoyage = createContext<TideSave | undefined>(undefined)
+export const useTideSave = () => useContext(SavedVoyage)
 
 // Share one replay across the action sheet, private journal and inventory.
 // The provider belongs to a single game board and has no storage of its own.
@@ -32,7 +35,9 @@ export function CourtProgress({
       (record ? savedPostscript(save, record) : courtPostscript(save, events, playerId, hero)),
     [save, record, events, playerId, hero],
   )
-  return <Progress.Provider value={note}>{children}</Progress.Provider>
+  return <SavedVoyage.Provider value={save}>
+    <Progress.Provider value={note}>{children}</Progress.Provider>
+  </SavedVoyage.Provider>
 }
 
 export const useCourtProgress = () => useContext(Progress)
@@ -76,7 +81,7 @@ export function CourtReturn({
           />
         )}
         <h2 className="font-display text-2xl text-amber-200">
-          {route ? (scene?.spent ? route.after : route.landmark) : note.heading}
+          {route ? placeLabel(scene?.spent ? route.after : route.landmark) : note.heading}
         </h2>
         <p className="text-base leading-relaxed">
           {route ? (scene?.spent ? route.ending : route.outcome) : (scene?.lead ?? note.message)}

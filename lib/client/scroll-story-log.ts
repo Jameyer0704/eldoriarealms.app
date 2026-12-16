@@ -10,7 +10,7 @@ export function scrollStoryLogToEnd(root: HTMLDivElement | null): void {
 }
 
 /** True when the reader is already at (or near) the bottom of the log. */
-export function isStoryLogNearEnd(root: HTMLDivElement | null, threshold = 120): boolean {
+export function isStoryLogNearEnd(root: HTMLDivElement | null, threshold = 5): boolean {
   const viewport = getViewport(root)
   if (!viewport) return true
   return viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= threshold

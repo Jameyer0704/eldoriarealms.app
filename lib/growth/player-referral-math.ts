@@ -6,7 +6,11 @@ export const PLAYER_REFERRAL_MONTHLY_CAP = 3
 export const PLAYER_INVITE_COOKIE = "eld_play_invite"
 export const PLAYER_INVITE_MAX_AGE_SECONDS = 14 * 24 * 60 * 60
 
-export { INVITE_CARD_BODY, INVITE_CARD_TITLE, INVITE_SHARE_TEXT } from "./invite-copy"
+export const INVITE_CARD_TITLE = "Invite a friend (+5 turns)"
+export const INVITE_CARD_BODY =
+  "When a friend signs up and finishes their first turn, you each get 5 bonus turns. Up to 3 friends each month."
+export const INVITE_SHARE_TEXT =
+  "Play Eldoria with me. We both get 5 bonus turns when you finish your first turn."
 
 export function pendingBillingEventId(referredUserId: string): string {
   return `player-invite-pending:${referredUserId}`

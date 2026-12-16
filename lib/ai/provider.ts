@@ -166,12 +166,29 @@ export interface NarrationRoute {
   declineNsfw: boolean
 }
 
-function openRouterModel(modelId: string): LanguageModel {
+// Keep these limits on the server, including fallback requests. OpenRouter's
+// prompt and completion rates are USD per million tokens.
+export function limitWorldRequest(body: unknown): string {
+  if (typeof body !== "string" || new TextEncoder().encode(body).length > 65536)
+    throw new Error("WORLD_CONTEXT_LIMIT")
+  const request = JSON.parse(body)
+  const output = request.max_completion_tokens ?? request.max_tokens
+  if (!Array.isArray(request.messages) || !Number.isInteger(output) || output < 1 || output > 700)
+    throw new Error("WORLD_OUTPUT_LIMIT")
+  return JSON.stringify({
+    ...request,
+    provider: { sort: "price", max_price: { prompt: 0.5, completion: 1, request: 0 } },
+  })
+}
+
+function openRouterModel(modelId: string, bounded = false): LanguageModel {
   const key = process.env.OPENROUTER_API_KEY?.trim()
   if (!key) throw new Error(AI_NOT_CONFIGURED)
   const openrouter = createOpenAI({
     apiKey: key,
     baseURL: OPENROUTER_BASE_URL,
+    ...(bounded ? { fetch: (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+      fetch(input, { ...init, body: limitWorldRequest(init?.body) }) } : {}),
     headers: {
       "HTTP-Referer": process.env.BETTER_AUTH_URL || "http://localhost:3000",
       "X-Title": "Eldoria",
@@ -180,9 +197,9 @@ function openRouterModel(modelId: string): LanguageModel {
   return openrouter.chat(modelId)
 }
 
-function openRouterRoute(modelName: string): NarrationRoute {
+function openRouterRoute(modelName: string, bounded = false): NarrationRoute {
   return {
-    model: openRouterModel(modelName),
+    model: openRouterModel(modelName, bounded),
     modelName,
     provider: "openrouter",
     declineNsfw: false,
@@ -194,7 +211,10 @@ function openRouterRoute(modelName: string): NarrationRoute {
  * FORCE_OPENROUTER is set, or credits were exhausted in the last hour.
  * Mature turns keep their own OpenRouter model.
  */
-export function resolveNarrationRoute(mature: boolean, opts?: { preferFast?: boolean }): NarrationRoute {
+export function resolveNarrationRoute(mature: boolean, opts?: { preferFast?: boolean; world?: boolean }): NarrationRoute {
+  if (opts?.world) {
+    return openRouterRoute(mature ? getMatureModelId() : getPg13FallbackModelId(), true)
+  }
   if (mature && hasOpenRouter()) {
     return openRouterRoute(getMatureModelId())
   }
@@ -212,7 +232,8 @@ export function resolveNarrationRoute(mature: boolean, opts?: { preferFast?: boo
 }
 
 /** Memory update — Llama on OpenRouter when configured, else utility route. */
-export function resolveMemoryRoute(): NarrationRoute {
+export function resolveMemoryRoute(world = false): NarrationRoute {
+  if (world) return openRouterRoute(getSummaryFallbackModelId(), true)
   if (hasOpenRouter()) {
     return openRouterRoute(DEFAULT_SUMMARY_FALLBACK_MODEL)
   }
@@ -220,7 +241,8 @@ export function resolveMemoryRoute(): NarrationRoute {
 }
 
 /** Story summaries. Cheap OpenRouter model when xAI is being skipped. */
-export function resolveUtilityRoute(): NarrationRoute {
+export function resolveUtilityRoute(world = false): NarrationRoute {
+  if (world) return openRouterRoute(getSummaryFallbackModelId(), true)
   if (shouldSkipXai()) {
     if (!hasOpenRouter()) throw new Error(AI_NOT_CONFIGURED)
     return openRouterRoute(getSummaryFallbackModelId())
@@ -235,10 +257,10 @@ export function resolveUtilityRoute(): NarrationRoute {
 }
 
 /** Second OpenRouter model if the primary mature model fails before any tokens. */
-export function resolveMatureFallbackRoute(): NarrationRoute {
+export function resolveMatureFallbackRoute(bounded = false): NarrationRoute {
   const modelName = getMatureFallbackModelId()
   return {
-    model: openRouterModel(modelName),
+    model: openRouterModel(modelName, bounded),
     modelName,
     provider: "openrouter",
     declineNsfw: false,

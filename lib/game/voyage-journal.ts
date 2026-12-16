@@ -131,6 +131,16 @@ export function voyageJournal(save: TideSave, note?: CourtPostscript) {
   }
   const places = [...new Set([...tidePlaces.slice(0, view.journal.length), view.place])]
   if (finch?.chosen && finch.delivered) places.push(finch.chosen.landmark)
+  if (finch?.homecoming && market) {
+    const { place, change, invitation } = finch.homecoming
+    chapters.push({
+      name: "Harbor signal",
+      complete: true,
+      entries: [{ watch: "Homecoming", place, text: change }],
+    })
+    places.push(market, place)
+    goal = `${invitation} in the Tideglass journal.`
+  }
   const watch = Math.min(view.second ? 8 : 4, view.step)
   const people: Array<{
     name: string
@@ -182,7 +192,7 @@ export function voyageJournal(save: TideSave, note?: CourtPostscript) {
     people,
     places,
     goal,
-    market,
+    market: finch?.homecoming ? undefined : market,
     atCourt: view.complete,
     outcomes: chapters
       .filter((chapter) => chapter.complete)

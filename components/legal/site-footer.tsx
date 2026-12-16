@@ -2,8 +2,6 @@ import Link from "next/link"
 import { CookiePreferencesButton } from "./cookie-preferences-button"
 
 const EXPLORE = [
-  { href: "/worlds", label: "Worlds" },
-  { href: "/world", label: "World" },
   { href: "/guides", label: "Guides" },
   { href: "/pricing", label: "Pricing" },
 ] as const

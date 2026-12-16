@@ -2,6 +2,8 @@
 
 import { db } from "@/lib/db/index"
 import { players, inventory, gameSessions } from "@/lib/db/schema"
+import { arrivals, firstPort } from "@/lib/game/arrival"
+import { readTide } from "@/lib/game/tideglass"
 import { requireSignedInAccount } from "@/lib/auth"
 import type { Player, CharacterClass, CharacterRace, CharacterBackground, CharacterAlignment } from "@/lib/types"
 import { revalidatePath } from "next/cache"
@@ -79,6 +81,12 @@ async function createHeroInSeat(
   // ------------------------------------------------------------------
   const classKey = data.character_class.toLowerCase()
   const appearanceLineage = data.character_meta?.appearance?.lineage
+  const [campaign] = await tx.select({ memory: gameSessions.story_memory, seats: gameSessions.max_players })
+    .from(gameSessions).where(eq(gameSessions.id, data.session_id))
+  const tide = campaign?.seats === 1 && campaign.memory?.starterScenarioId === "sunken-court"
+    ? readTide(campaign.memory.tideglass) : undefined
+  const origin = tide && !tide.moves.length && !tide.outing && !campaign.memory?.lastTurn
+    ? arrivals[firstPort(classKey, appearanceLineage ?? "")] : undefined
   const resolvedRace =
     appearanceLineage ? lineageToCharacterRace(appearanceLineage) : data.character_race
   const raceKey = resolvedRace.toLowerCase().replace(/[\s-]/g, "_")
@@ -268,6 +276,7 @@ async function createHeroInSeat(
   const [updatedPlayer] = await tx.update(players)
     .set({
       character_name: data.character_name,
+      ...(origin ? { location: origin.location } : {}),
       character_class: data.character_class,
       character_race: resolvedRace,
       background: metaBg ?? data.background ?? "Folk Hero",

@@ -79,6 +79,9 @@ export async function listCampaignLibrary(): Promise<CampaignLibraryCard[]> {
       location: seat?.location ?? null,
       portraitUrl: meta?.portraitUrl ?? null,
       portraitAssetKey: meta ? heroPortraitAssetKey(meta) : null,
+      traveler: meta?.harborLook
+        ? { look: meta.harborLook, ancestry: meta.appearance?.lineage }
+        : undefined,
       scenarioLabel,
       turnCount: turns?.n ?? 0,
       lastPlayedAt: turns?.last ?? null,

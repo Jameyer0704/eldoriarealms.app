@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { gameSessions, players } from "@/lib/db/schema"
+import { gameEvents, gameSessions, players } from "@/lib/db/schema"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { tideStart, tideView } from "@/lib/game/tideglass"
 
@@ -7,6 +7,8 @@ const fixture = vi.hoisted(() => ({
   session: {} as Record<string, unknown>,
   hero: {} as Record<string, unknown>,
   writes: vi.fn(),
+  narration: vi.fn(),
+  played: false,
   lock: vi.fn(),
 }))
 vi.mock("@/lib/auth", () => ({ requireSignedInAccount: async () => ({ id: "fixture" }) }))
@@ -26,9 +28,12 @@ vi.mock("@/lib/db", () => ({
                       return [structuredClone(fixture.session)]
                     },
                   }
-                : [structuredClone(fixture.hero)],
+                : table === gameEvents
+                  ? { limit: () => fixture.played ? [{ id: "prior" }] : [] }
+                  : [structuredClone(fixture.hero)],
           }),
         }),
+        insert: () => ({ values: fixture.narration }),
         update: (table: unknown) => ({
           set: (data: object) => ({
             where: () => {
@@ -50,6 +55,8 @@ const choose = (step: number, action: string) => chooseTide({ sessionId, step, a
 describe("Tideglass action with synthetic session rows", () => {
   beforeEach(() => {
     fixture.writes.mockClear()
+    fixture.narration.mockClear()
+    fixture.played = false
     fixture.lock.mockClear()
     fixture.session = {
       status: "playing",
@@ -61,6 +68,22 @@ describe("Tideglass action with synthetic session rows", () => {
       },
     }
     fixture.hero = { id: "hero", character_name: "Mira" }
+  })
+  it("keeps free chat and adds one court arrival when a guided choice finishes after narration", async () => {
+    fixture.played = true
+    Object.assign(fixture.session.story_memory as object, { lastTurn: { capturedAt: "fixture" } })
+    for (const [step, move] of ["writ", "trade", "pact", "restore", "court"].entries())
+      await choose(step, move)
+    expect(fixture.session.story_memory).toMatchObject({ rewindSpent: true, playerNotes: "owner notes" })
+    expect(fixture.session.story_memory).not.toHaveProperty("lastTurn", expect.anything())
+    expect((await choose(4, "court")).stale).toBe(true)
+    expect(fixture.narration).toHaveBeenCalledTimes(2)
+    expect(fixture.narration).toHaveBeenCalledWith(expect.objectContaining({
+      event_type: "system", message: "Tideglass quest resumed · Tide Observatory",
+    }))
+    expect(fixture.narration).toHaveBeenCalledWith(expect.objectContaining({
+      event_type: "narration", message: expect.stringContaining("One lamp still burns"),
+    }))
   })
   it("locks, updates the save and seat, and returns a stable roll after a lost response", async () => {
     await choose(0, "ferry")

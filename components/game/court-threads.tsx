@@ -36,8 +36,9 @@ export function CourtThreads({
   const scene = note?.crossing
   const quest = note?.finch
   const ready = !!note?.returnLetter?.answered || !!quest?.chosen
-  const status =
-    quest && ready
+  const status = quest?.homecoming
+    ? "Harbor signal"
+    : quest && ready
       ? quest.delivered
         ? "Finch delivered · Revisit"
         : "Glass Finch"

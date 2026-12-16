@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic"
 export const revalidate = 0
 
 export const metadata = publicPageMetadata({
-  title: "Eldoria: Living Realms",
+  title: "Eldoria",
   path: "/",
 })
 

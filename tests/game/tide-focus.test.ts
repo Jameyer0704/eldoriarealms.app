@@ -51,7 +51,7 @@ it("preserves restored scroll and focuses the replacement scene only when the pa
   await React.act(async () => button("Swear a witness pact").click())
   const heading = document.querySelector("h1")
   expect(heading).not.toBe(oldHeading)
-  expect(heading?.textContent).toBe("Lantern Quay")
+  expect(heading?.textContent).toBe("Harbor Docks")
   expect(document.activeElement).toBe(heading)
   expect(scroll).toHaveBeenCalledTimes(1)
   const map = button("Fold map")
@@ -66,7 +66,7 @@ it("focuses the committed scene on late confirmation without resubmitting", asyn
   const choose = vi.fn()
   await render(choose, true)
   expect(choose).not.toHaveBeenCalled()
-  expect(document.activeElement?.textContent).toBe("Lantern Quay")
+  expect(document.activeElement?.textContent).toBe("Harbor Docks")
   expect(document.activeElement?.tagName).toBe("H1")
 })
 
