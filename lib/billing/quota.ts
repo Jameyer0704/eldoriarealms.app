@@ -19,6 +19,7 @@ import {
   type AiProvider,
 } from "./ai-cost-rates"
 import { postgresErrorCode } from "@/lib/security/postgres-error"
+import { isOwnerUser } from "./owner-access"
 
 export interface QuotaStatus {
   allowed: boolean
@@ -63,6 +64,7 @@ export async function getUserTier(userId: string): Promise<Tier> {
         inArray(subscription.status, ["active", "trialing"]),
       ),
     )
+  if (await isOwnerUser(userId)) return "max"
   return resolveTier(rows)
 }
 
