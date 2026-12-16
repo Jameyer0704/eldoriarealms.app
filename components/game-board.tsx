@@ -1445,16 +1445,20 @@ export function GameBoard({
   />
   const characterLook = character ? formatAppearanceForPrompt(character) : undefined
 
-  const suggestions = useMemo(() => {
-    // Loot and system notes can follow the DM. A newer player action,
-    // check or combat beat retires the previous decision immediately.
-    for (let i = events.length - 1; i >= 0; i--) {
-      const row = events[i]
-      if (row.event_type === "narration") return playableNarration(row.message).choices
-      if (["player_action", "dice_roll", "combat"].includes(row.event_type)) return []
+  // Loot and system notes can follow the DM. A newer player action,
+  // check or combat beat retires the previous decision immediately.
+  let suggestions: readonly string[] = openingPage?.ideas ?? []
+  for (let i = events.length - 1; i >= 0; i--) {
+    const row = events[i]
+    if (row.event_type === "narration") {
+      suggestions = playableNarration(row.message).choices
+      break
     }
-    return openingPage?.ideas ?? []
-  }, [events, openingPage])
+    if (["player_action", "dice_roll", "combat"].includes(row.event_type)) {
+      suggestions = []
+      break
+    }
+  }
 
   const extraActions = <>
     {onQuest && harbor ? (

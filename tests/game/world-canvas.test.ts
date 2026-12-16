@@ -1,7 +1,8 @@
+import { readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 import { PLACES } from "@/lib/content/places"
-import { canvasPosition, harborPoints, localChart, localMapPaintings, worldPoints } from "@/lib/game/world-canvas"
+import { canvasPosition, harborPoints, localChart, localMapPaintings, spriteShift, worldPoints } from "@/lib/game/world-canvas"
 import { travelPrefill } from "@/lib/game/world-map-log"
 import { resolveMapArrival, travelGuidance } from "@/lib/game/world-view"
 import { parseDMResponse } from "@/lib/game/response-parser"
@@ -62,5 +63,41 @@ it("does not move the map on a pending roll, a conditional or a mere mention", (
   expect(resolveMapArrival(act, "If you reach the Iron Gate, announce your party.", undefined, false)).toBeUndefined()
   expect(resolveMapArrival(act, "You see the Iron Gate in the distance.", undefined, false)).toBeUndefined()
   expect(resolveMapArrival(act, "You reach the road to the Iron Gate.", undefined, false)).toBeUndefined()
+  expect(resolveMapArrival(act, "You walk into the tavern to ask about the Iron Gate.", undefined, false)).toBeUndefined()
   expect(resolveMapArrival(act, "You reach the Iron Gate.", "Silkwood", false)).toBe("Silkwood")
+})
+
+it("keeps the play map styled, including the tavern door", () => {
+  const css = readFileSync("components/game/world-canvas.module.css", "utf8")
+  expect(css.startsWith(".stage")).toBe(true)
+  expect(css).toMatch(/\.pin \{/)
+  expect(css).toMatch(/\.chart \{/)
+  expect(css).toMatch(/\.interior \{/)
+  expect(css).toMatch(/\.door \{/)
+  expect(css).not.toMatch(/^undefined/m)
+})
+
+it("puts the hero on the landmark when a regional label still names that place", () => {
+  expect(canvasPosition("Llerivalen — The Masked Gallery")).toEqual({
+    area: "llerivalen",
+    id: "llerivalen.masked-gallery",
+  })
+  expect(canvasPosition("The road to the Iron Gate")).toBeUndefined()
+  expect(canvasPosition("Llerivalen — the Sunken Court")?.id).toBe("llerivalen")
+})
+
+it("scales the walk into screen pixels so the hero stays on the chart", () => {
+  expect(spriteShift(-244, 168, 0.5, 0.5)).toBe("translate(-122px,84px)")
+})
+
+it("moves the hero when the narrator walks them into the tapped place without a location tag", () => {
+  const act = travelPrefill("The Masked Gallery")
+  const location = resolveMapArrival(
+    act,
+    "You follow the flooded lamps and walk into the Masked Gallery, and it is not empty.",
+    undefined,
+    false,
+  )
+  expect(location).toBe("The Masked Gallery")
+  expect(canvasPosition(location!)).toEqual({ area: "llerivalen", id: "llerivalen.masked-gallery" })
 })
