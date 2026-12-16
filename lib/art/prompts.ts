@@ -11,7 +11,7 @@ export function pgArt(desc: string): string {
 export function characterShotPrompt(id: string, shot: "portrait" | "mood" | "scene"): string {
   const shotLine =
     shot === "portrait"
-      ? "waist-up portrait card, soft rim light, ornamental filigree frame"
+      ? "waist-up portrait, lifelike facial proportions, subtle skin texture, soft light on the eyes, visible fabric weave, quiet background"
       : shot === "mood"
         ? "cinematic mood shot, atmospheric environment, character in three-quarter view"
         : "story scene tableau, mid-action frozen moment, cinematic depth"
@@ -19,11 +19,11 @@ export function characterShotPrompt(id: string, shot: "portrait" | "mood" | "sce
 }
 
 export function regionPrompt(name: string, mood: string): string {
-  return pgArt(`wide landscape environment of ${name}, ${mood}, empty of characters, cinematic depth, golden hour jewel tones`)
+  return pgArt(`wide landscape environment of ${name}, ${mood}, empty of characters, a clear foreground path, a distinctive middle-distance landmark and distant terrain softened by haze, honor the specified time of day`)
 }
 
 export function locationInteriorPrompt(name: string, description: string): string {
-  return pgArt(`interior or landmark of ${name}: ${description}, wide establishing shot, no characters`)
+  return pgArt(`interior or landmark of ${name}: ${description}, wide establishing shot, tangible architecture with worn edges, soft reflected light and a clear sense of scale, no characters`)
 }
 
 export function momentPrompt(desc: string): string {

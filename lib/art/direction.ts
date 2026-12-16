@@ -1,7 +1,7 @@
 /** Shared romantasy art direction for OpenRouter image models. */
 
 export const ROMANTASY_ART_PREFIX =
-  "romantasy digital painting, jeweled candlelight palette, parchment-on-night mood, painterly book-cover quality, elegant fantasy, adult characters clearly 21+, no text, no UI, no watermark"
+  "detailed romantasy oil and gouache painting, fine brushwork over translucent glazes, soft amber light fading into muted teal shadows with wine accents, tactile materials and atmospheric depth, preserve specified local colors, no comic outlines, anime, cel shading or pixel art, any people clearly adult 21+, PG-13, no nudity, text, UI or watermark"
 
 export function landingHeroPrompt(): string {
   return `${ROMANTASY_ART_PREFIX}, panoramic view of elven spires and river lanterns at dusk, heroine silhouette on a bridge, roses and mist, gold leaf ornaments`
@@ -20,9 +20,9 @@ export function archetypeArtPrompt(archetypeId: string, title: string): string {
 }
 
 export function regionBackgroundPrompt(regionId: string, name: string): string {
-  return `${ROMANTASY_ART_PREFIX}, wide environment background for ${name}, cinematic depth, no characters in foreground`
+  return `${ROMANTASY_ART_PREFIX}, wide environment background for ${name}, layered terrain and weathered architecture at human scale, no characters in foreground`
 }
 
 export function npcPortraitPrompt(npcId: string, name: string, role: string): string {
-  return `${ROMANTASY_ART_PREFIX}, portrait of ${name}, ${role}, shoulders and face, distinctive fantasy fashion, soft rim light`
+  return `${ROMANTASY_ART_PREFIX}, portrait of ${name}, ${role}, shoulders and face, natural proportions, expressive eyes, individually painted hair and fabric, reflected light`
 }
