@@ -26,6 +26,8 @@ export interface CharacterMeta {
   storyHeart?: StoryHeart
   appearance?: CharacterAppearance
   hero?: HeroSelection
+  /** Optional walking sprite palette, in skin / hair / cloak order. */
+  harborLook?: string
 }
 
 export type { CharacterAppearance } from "@/lib/game/appearance"
@@ -57,7 +59,12 @@ export function genderDisplayLabel(gender: CharacterGender | undefined): string 
 
 export function encodeCharacterMeta(conditions: string[] | undefined, meta: CharacterMeta): string[] {
   const rest = (conditions ?? []).filter((entry) => !entry.startsWith(CHARACTER_META_PREFIX))
-  return [...rest, `${CHARACTER_META_PREFIX}${JSON.stringify(meta)}`]
+  const safe = { ...meta, harborLook: parseHarborLook(meta.harborLook) }
+  return [...rest, `${CHARACTER_META_PREFIX}${JSON.stringify(safe)}`]
+}
+
+function parseHarborLook(raw: unknown): string | undefined {
+  return typeof raw === "string" && /^[0-3]{3}(?:[0-3]{9})?$/.test(raw) ? raw : undefined
 }
 
 export function characterMetaFromConditions(conditions: string[] | undefined): CharacterMeta | null {
@@ -84,6 +91,8 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
       storyHeart: parsed.storyHeart,
     }
     if (appearance) meta.appearance = appearance
+    const look = parseHarborLook(parsed.harborLook)
+    if (look) meta.harborLook = look
     const hero = parseHeroSelection(parsed.hero)
     if (hero) meta.hero = hero
     return meta

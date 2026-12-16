@@ -1,0 +1,29 @@
+.date {margin:1rem auto;max-width:45rem}
+.routes {margin:.6rem auto 0;max-width:36rem;color:#bddfdc}
+.routes summary {min-height:44px;line-height:44px;cursor:pointer}
+.routes summary:focus-visible,.walk button:focus-visible,.date button:focus-visible {outline:2px solid #8ef2e2;outline-offset:3px}
+.date > button {width:100%;min-height:48px;color:#ffd993;border:1px solid #b18f60;margin-top:1rem;border-radius:.3rem}
+.walk {max-width:44rem;margin:1rem auto;color:#fff0cf}
+.walk article {max-width:34rem;margin:1rem auto;}
+.walk h1 {font:500 clamp(1.9rem,5vw,2.6rem)/1.12 var(--font-fraunces),Georgia,serif; margin:.3rem 0 .8rem}
+.walk article p {font:1.08rem/1.48 var(--font-fraunces),Georgia,serif; margin:.6rem 0 1rem}
+.walk article > small {color:#ffce87;letter-spacing:.12em;text-transform:uppercase}
+.walk strong {color:#a7e4df}
+.walk article > button {display:block;width:100%;min-height:48px;margin-top:.55rem;background:#fae8c4;color:#082036;text-align:left;padding:.75rem 1rem;border-radius:.25rem;font-weight:600}
+.walk article > button:last-of-type {color:#f6c67f;background:transparent;border:1px solid #a69068}
+.walk button small {display:block;font-size:.9rem;font-weight:400}
+.walk button:disabled,.command button:disabled {opacity:.6}
+.command {margin:.65rem auto 1rem;font:1rem/1.4 var(--font-outfit),sans-serif}
+.command > div {display:flex;border:1px solid #6a8793;background:#0d2435;border-radius:.4rem}
+.command input {width:100%;min-width:0;min-height:44px;font-size:1rem;padding:.55rem .65rem;color:#fff0cf}
+.command input::placeholder {color:#b8cdd4}
+.command input:focus-visible {outline:2px solid #ade8e1;outline-offset:-2px}
+.command button {display:grid;place-items:center;min-width:44px;min-height:44px;color:#ffce87}
+.command p {color:#b6e0e1;margin:.45rem 0}
+@media(min-width:960px) {
+  .date {max-width:70rem}
+  .date > button,.date > form {display:block;max-width:36rem;margin-inline:auto}
+  .walk {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:2.5rem;max-width:none;align-items:start;margin-top:2rem}
+  .walk > figure {margin:0;position:sticky;top:1rem}
+  .walk article {margin:0}
+}

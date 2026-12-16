@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js"
 import { loadStripe, type Stripe } from "@stripe/stripe-js"
@@ -58,8 +58,6 @@ export function TurnUpgradeSheet({
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
-  const active = useRef<AbortController | null>(null)
-  const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [needsAccount, setNeedsAccount] = useState(false)
   const [packTermsChecked, setPackTermsChecked] = useState(false)
   const [packUsChecked, setPackUsChecked] = useState(false)
@@ -69,10 +67,6 @@ export function TurnUpgradeSheet({
   const sheetPlans = plans.filter((plan) => (SHEET_PLAN_IDS as readonly string[]).includes(plan.id))
 
   const resetCheckout = useCallback(() => {
-    active.current?.abort()
-    active.current = null
-    setCheckoutError(null)
-    setStripe(null)
     setClientSecret(null)
     setBusy(null)
     setPolling(false)
@@ -85,40 +79,26 @@ export function TurnUpgradeSheet({
 
   useEffect(() => {
     if (!open) resetCheckout()
-    return () => active.current?.abort()
   }, [open, resetCheckout])
 
-  // Closing a sheet also retires its pending fulfillment callback. It may
-  // otherwise replay a saved turn after the player returns to the game.
-  const pollStatus = async (signal: AbortSignal) => {
-    if (signal.aborted) return
+  const pollStatus = useCallback(async () => {
     setPolling(true)
-    setCheckoutError(null)
     const deadline = Date.now() + 120_000
-    try {
-      while (!signal.aborted && Date.now() < deadline) {
-        const res = await fetch(
-          `/api/billing/checkout-status?baselineCredits=${baselineCredits}&baselineTier=${encodeURIComponent(baselineTier)}`,
-          { signal },
-        )
-        if (!res.ok) break
-        const data = (await res.json()) as { ready?: boolean }
-        if (signal.aborted) return
-        if (data.ready === true) {
-          resetCheckout()
-          onOpenChange(false)
-          onFulfillment()
-          return
-        }
-        await new Promise((r) => setTimeout(r, 2000))
+    while (Date.now() < deadline) {
+      const res = await fetch(
+        `/api/billing/checkout-status?baselineCredits=${baselineCredits}&baselineTier=${encodeURIComponent(baselineTier)}`,
+      )
+      const data = (await res.json()) as { ready?: boolean }
+      if (data.ready) {
+        onFulfillment()
+        onOpenChange(false)
+        resetCheckout()
+        return
       }
-    } catch {
-      // An interrupted status check says nothing about payment completion.
+      await new Promise((r) => setTimeout(r, 2000))
     }
-    if (signal.aborted) return
     setPolling(false)
-    setCheckoutError("We couldn’t confirm your turns yet. Check again before starting another purchase.")
-  }
+  }, [baselineCredits, baselineTier, onFulfillment, onOpenChange, resetCheckout])
 
   const startCheckout = async (kind: "pack" | { tierId: TierId }) => {
     const subscription = kind !== "pack"
@@ -131,11 +111,6 @@ export function TurnUpgradeSheet({
       toast.error("Check both purchase agreement boxes before checkout.")
       return
     }
-    if (active.current || !usPurchasesAllowed) return
-    const controller = new AbortController()
-    active.current = controller
-    const { signal } = controller
-    setCheckoutError(null)
     trackFunnel("upgrade_click")
     const key = kind === "pack" ? "pack" : `${kind.tierId}-${interval}`
     setBusy(key)
@@ -171,13 +146,10 @@ export function TurnUpgradeSheet({
             }
       const res = await fetch("/api/billing/checkout-session", {
         method: "POST",
-        signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       })
-      if (signal.aborted) return
       if (res.status === 401) {
-        active.current = null
         setNeedsAccount(true)
         setBusy(null)
         return
@@ -190,17 +162,11 @@ export function TurnUpgradeSheet({
       if (!res.ok || !data.clientSecret || !data.publishableKey) {
         throw new Error(data.error ?? "Checkout unavailable")
       }
-      if (signal.aborted) return
       const stripeJs = await loadStripe(data.publishableKey)
-      if (signal.aborted) return
-      if (!stripeJs) throw new Error("Checkout unavailable")
       setStripe(stripeJs)
       setClientSecret(data.clientSecret)
-      void pollStatus(signal)
+      void pollStatus()
     } catch {
-      if (signal.aborted) return
-      active.current = null
-      setCheckoutError("We couldn’t open checkout. Try again or return to your adventure.")
       setBusy(null)
     }
   }
@@ -233,20 +199,6 @@ export function TurnUpgradeSheet({
           </SheetTitle>
           <SheetDescription className="text-sm leading-relaxed">{description}</SheetDescription>
         </SheetHeader>
-
-        {checkoutError && (
-          <div className="space-y-2 rounded-lg border border-amber-300/40 p-3">
-            <p role="alert" className="text-sm leading-relaxed">{checkoutError}</p>
-            {clientSecret && !polling && (
-              <Button type="button" className="min-h-11" onClick={() => {
-                if (active.current) void pollStatus(active.current.signal)
-              }}>Check again</Button>
-            )}
-            <Button type="button" variant="ghost" className="min-h-11" onClick={() => onOpenChange(false)}>
-              Return to adventure
-            </Button>
-          </div>
-        )}
 
         {needsAccount ? (
           <p className="text-sm py-2">

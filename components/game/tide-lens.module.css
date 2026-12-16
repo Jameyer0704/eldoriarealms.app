@@ -1,0 +1,30 @@
+.lens {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3.6;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tide {
+    animation: drift 2.4s ease-in-out alternate 2;
+  }
+
+  .glow {
+    animation: gleam 2s ease-in-out alternate 2;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(18px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes gleam {
+  to {
+    opacity: 0.55;
+  }
+}

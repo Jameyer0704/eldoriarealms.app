@@ -1,5 +1,6 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { CachedArtImage } from "@/components/art/cached-art-image"
@@ -54,7 +55,7 @@ export function ContinueAdventureCard({
           <p className="truncate font-medium font-display">{view.characterName}</p>
           <p className="truncate text-xs text-muted-foreground">{view.sessionName}</p>
           <p className="truncate text-sm">
-            {view.location}
+            {placeLabel(view.location)}
             {view.questTitle ? ` · ${view.questTitle}` : ""}
           </p>
           <p className="text-xs text-muted-foreground">

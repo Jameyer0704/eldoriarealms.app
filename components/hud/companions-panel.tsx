@@ -130,7 +130,7 @@ export function CompanionsPanel({
           <TabsContent value="bonds" className="space-y-2 mt-2">
             {witness && (
               <section className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
-                <p className="text-xs text-muted-foreground">Last meeting · Lantern Quay</p>
+                <p className="text-xs text-muted-foreground">Last meeting · Harbor Docks</p>
                 <h3 className="font-display text-lg text-primary">{witness.ally.name} · {witness.tie}</h3>
                 <p className="text-sm leading-relaxed">{witness.journal[witness.second ? 6 : 2]}</p>
               </section>

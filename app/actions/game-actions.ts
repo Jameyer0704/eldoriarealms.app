@@ -267,19 +267,16 @@ export async function setMatureCraft(
     pronouns: hostMeta?.pronouns ?? "she/her",
     loveInterest: hostMeta?.loveInterest ?? "anyone",
   })
-  const base: StoryMemory = storyMemoryFromDb(session.story_memory, fallback)
-  const next: StoryMemory = {
-    ...base,
-    player: {
-      ...base.player,
-      craft: parsed,
-    },
-  }
-
-  await db
-    .update(gameSessions)
-    .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
-    .where(eq(gameSessions.id, sessionId))
+  await db.transaction(async (tx) => {
+    const [fresh] = await tx.select({ memory: gameSessions.story_memory }).from(gameSessions)
+      .where(and(eq(gameSessions.id, sessionId), eq(gameSessions.owner_user_id, userId))).for("update")
+    if (!fresh) throw new Error("NOT_FOUND")
+    const base = storyMemoryFromDb(fresh.memory, fallback)
+    await tx.update(gameSessions).set({
+      story_memory: { ...base, ...fresh.memory, player: { ...base.player, craft: parsed } },
+      updated_at: new Date(),
+    }).where(eq(gameSessions.id, sessionId))
+  })
 
   revalidatePath(`/game/${sessionId}`)
   return { ok: true }

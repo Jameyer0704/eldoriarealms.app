@@ -1,4 +1,5 @@
 import type { StoryMemory, StoryMemoryNpc, StoryMemoryQuest } from "@/lib/game/story-memory"
+import { placeLabel } from "./place-label"
 import type { CourtPostscript } from "./court-postscript"
 import { voyageJournal } from "@/lib/game/voyage-journal"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
@@ -209,5 +210,10 @@ export function buildReaderJournal(memory: StoryMemory | null | undefined, note?
     journal.decisions = dedupeFacts([...voyage.outcomes, ...journal.decisions.map((entry) => entry.text)])
       .map((text) => ({ text }))
   }
-  return { ...journal, voyage }
+  const current = memory?.scene?.where?.trim()
+  const places = dedupePlaces([
+    ...(current ? [placeLabel(current)] : []),
+    ...journal.places.map(place => placeLabel(place.name)),
+  ]).map(name => ({ name: collapseWS(name, 80) }))
+  return { ...journal, places, voyage }
 }

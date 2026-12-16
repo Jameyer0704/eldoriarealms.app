@@ -101,7 +101,7 @@ export async function POST(req: Request) {
         if (body.opening) {
           await streamGameStoryOpening(sessionId, { onDelta, onNarrationReady })
         } else if (body.roll) {
-          await resolvePendingRoll(sessionId, { onDelta, onNarrationReady, onRollResolved })
+          await resolvePendingRoll(sessionId, { onDelta, onNarrationReady, onRollResolved, requestId: body.requestId })
         } else {
           await sendPlayerAction(sessionId, body.action ?? "", false, {
             onDelta,

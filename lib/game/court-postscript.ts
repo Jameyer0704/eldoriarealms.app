@@ -1,5 +1,6 @@
 import { crossings, crossingGuidance, dilemma, type CrossingRoute } from "./court-crossing"
 import { glassFinch, finchGuidance } from "./glass-finch"
+import { harborAnswer } from "./harbor-draft"
 import { beginCourt, type CourtRecord } from "./court-record"
 import { courtLetter } from "./court-letter"
 import { formatPlayerActionMessage } from "./events"
@@ -169,6 +170,9 @@ export function advanceCourt(save: TideSave, record: CourtRecord, action: string
         action === quest.chosen.finish
       ) {
         return { ...record, finch: { ...record.finch, delivered: true } }
+      } else if (quest?.chosen && record.finch?.delivered && !record.finch.signal) {
+        const signal = harborAnswer(record.finch.path, action)
+        if (signal) return { ...record, finch: { ...record.finch, signal } }
       }
     }
   }

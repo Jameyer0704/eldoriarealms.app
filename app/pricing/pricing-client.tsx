@@ -15,7 +15,7 @@ import { SiteFooter } from "@/components/legal/site-footer"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { PricingCompare } from "@/components/marketing/pricing-compare"
 import { PricingFaq } from "@/components/marketing/pricing-faq"
-import { pricingComparison, type PricingFaqItem } from "@/lib/pricing/faq"
+import type { PricingComparison, PricingFaqItem } from "@/lib/pricing/faq"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { QuietLink } from "@/components/ui/quiet-link"
 import { PageFrame } from "@/components/ui/page-frame"
@@ -81,6 +81,8 @@ interface PricingClientProps {
   keepsakes: KeepsakeView[]
   featuredPlanId: string
   faqs: PricingFaqItem[]
+  /** Built on the server so env-based plan prices match during hydration. */
+  comparison: PricingComparison
   usPurchasesAllowed: boolean
 }
 
@@ -93,6 +95,7 @@ export function PricingClient({
   keepsakes,
   featuredPlanId,
   faqs,
+  comparison,
   usPurchasesAllowed,
 }: PricingClientProps) {
   const router = useRouter()
@@ -473,11 +476,11 @@ export function PricingClient({
             </summary>
             <div className="mt-4 space-y-4">
               {morePlans.map((plan, i) => renderPlanCard(plan, { index: primaryPlans.length + i }))}
-              <PricingCompare model={pricingComparison()} interval={interval} />
+              <PricingCompare model={comparison} interval={interval} />
             </div>
           </details>
         ) : (
-          <PricingCompare model={pricingComparison()} interval={interval} />
+          <PricingCompare model={comparison} interval={interval} />
         )}
 
         <PricingFaq items={faqs} />

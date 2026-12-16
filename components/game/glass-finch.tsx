@@ -1,7 +1,9 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import type { FinchQuest } from "@/lib/game/glass-finch"
 import { NightMarket } from "./night-market"
+import { HarborReturn } from "./harbor-return"
 import { ReturnVisit } from "./finch-visit"
 import styles from "./glass-finch.module.css"
 
@@ -63,7 +65,10 @@ export function FinchPage({
         <GlassBird flown={delivered} />
       </summary>
       <section className={styles.body} aria-label="The Glass Finch">
-        <strong>{delivered && chosen ? chosen.landmark : quest.place}</strong>
+        {quest.homecoming && (
+          <HarborReturn scene={quest.homecoming} blocked={blocked} draft={draft} />
+        )}
+        <strong>{placeLabel(delivered && chosen ? chosen.landmark : quest.place)}</strong>
         {!chosen ? (
           <>
             <p>{quest.opening}</p>
@@ -106,7 +111,13 @@ export function FinchPage({
                       <small>Side trip · No turn spent</small>Visit the night market
                     </span>
                   </summary>
-                  <NightMarket path={chosen.id} onReturn={onReturn} />
+                  <NightMarket
+                    path={chosen.id}
+                    answered={!!quest.homecoming}
+                    onReturn={onReturn}
+                    blocked={blocked}
+                    draft={draft}
+                  />
                 </details>
               </>
             ) : (

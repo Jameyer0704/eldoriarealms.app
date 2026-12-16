@@ -2,6 +2,8 @@
 
 import type { DiceRoll, Player, InventoryItem } from "@/lib/types"
 import { WorldMap } from "@/components/world-map"
+import { TravelGuide } from "@/components/game/world-scene"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { Spellbook } from "@/components/spellbook"
 import { InventoryPanel } from "@/components/hud"
 import { DicePanelContent } from "@/components/game/dice-panel-content"
@@ -58,6 +60,7 @@ export function ToolPanelBody({
   includeInventory = false,
   diceMessages,
 }: ToolPanelBodyProps) {
+  const character = content === "map" ? characterMetaFromConditions(currentPlayer.conditions) : undefined
   return (
     <>
       {content === "dice" && (
@@ -71,14 +74,29 @@ export function ToolPanelBody({
         />
       )}
       {content === "map" && (
-        <WorldMap
-          currentLocation={currentLocation}
-          onLocationSelect={onTravel}
-          onClose={onClose}
-          discovered={discoveredLocations}
-          onPrefillTravel={onPrefillTravel}
-          travelDisabled={travelDisabled}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#0b2031] p-3">
+          <TravelGuide
+            key={currentLocation}
+            hero={currentPlayer.character_name || "Hero"}
+            location={currentLocation}
+            look={character?.harborLook}
+            ancestry={character?.appearance?.lineage}
+            inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
+            blocked={travelDisabled}
+            travel={onTravel}
+          />
+          <details className="mt-2 border-t border-amber-200/30">
+            <summary className="min-h-11 cursor-pointer py-3 text-amber-100">Landmarks & discovered places</summary>
+            <WorldMap
+              currentLocation={currentLocation}
+              onLocationSelect={onTravel}
+              onClose={onClose}
+              discovered={discoveredLocations}
+              onPrefillTravel={onPrefillTravel}
+              travelDisabled={travelDisabled}
+            />
+          </details>
+        </div>
       )}
       {content === "spellbook" && playerSpells.length > 0 && (
         <Spellbook

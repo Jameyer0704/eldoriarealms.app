@@ -9,7 +9,7 @@ for (const route of [
     hint: /peculiar slant/,
     item: "Copper signature plate",
     followUp: /other eleven/,
-    where: /Lantern Quay · Partners/,
+    where: /Harbor Docks · Partners/,
     goal: /signed the release/,
   },
   {
@@ -31,7 +31,7 @@ for (const route of [
     hint: /every key issued/,
     item: "Wax key impression",
     followUp: /leave a boat/,
-    where: /Off duty at Lantern Quay · Oathkeepers/,
+    where: /Off duty at Harbor Docks · Oathkeepers/,
     goal: /Compare both signatures/,
   },
 ]) {
@@ -91,7 +91,7 @@ for (const route of [
         await expect(first).toBeFocused()
         await expect(first).toBeInViewport()
         await play(route.decision)
-        await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
+        await expect(page.getByRole("heading", { name: "Harbor Docks" })).toBeFocused()
         await page.reload()
         await expect(page.getByText(route.result)).toBeVisible()
         await play(/^Journal$/)
@@ -103,7 +103,7 @@ for (const route of [
         if (investigate) {
           // The unanswered quay clue must be visible without reopening the map.
           await expect(button(/^Fold map$/)).toHaveAttribute("aria-expanded", "true")
-          await play(/^Lantern Quay/)
+          await play(/^Harbor Docks/)
           await expect(page.getByText(route.hint)).toBeVisible()
           await play(route.lead)
           await expect(page.getByText(route.item, { exact: true })).toBeVisible()

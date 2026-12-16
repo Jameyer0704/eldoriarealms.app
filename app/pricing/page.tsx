@@ -14,7 +14,7 @@ import { keepsakeCheckoutPriceId, stripePriceId, turnPackPriceId } from "@/lib/b
 import { PricingClient } from "./pricing-client"
 import { publicPageMetadata } from "@/lib/seo/public-routes"
 import { faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
-import { pricingFaqs } from "@/lib/pricing/faq"
+import { pricingComparison, pricingFaqs } from "@/lib/pricing/faq"
 
 export const dynamic = "force-dynamic"
 export const metadata = publicPageMetadata({ title: "Pricing — Eldoria", path: "/pricing" })
@@ -71,6 +71,7 @@ export default async function PricingPage() {
         freeTurns={FREE_DAILY_AI_TURNS}
         featuredPlanId={FEATURED_PLAN_ID}
         faqs={faqs}
+        comparison={pricingComparison()}
         pack={{
           name: turnPack.name,
           turns: turnPack.turns,

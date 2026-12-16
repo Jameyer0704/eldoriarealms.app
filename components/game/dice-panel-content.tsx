@@ -76,9 +76,12 @@ export function DicePanelContent({
           </ul>
         )}
       </section>
-      <div className="p-3">
-        <DiceRoller sessionId={sessionId} onRoll={onRoll} />
-      </div>
+      {!pendingDiceRoll && (
+        <div className="p-3">
+          <p className="text-sm text-muted-foreground">Practice rolls only. Story checks appear above the scene.</p>
+          <DiceRoller sessionId={sessionId} onRoll={onRoll} />
+        </div>
+      )}
     </div>
   )
 }

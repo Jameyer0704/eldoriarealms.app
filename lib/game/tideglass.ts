@@ -1,4 +1,7 @@
+import { placeLabel } from "@/lib/game/place-label"
 import { tideRoll } from "./tide-roll"
+import { readOuting, takeOuting, type Outing } from "./harbor-outing"
+import { dateMemory } from "./harbor-date"
 import { quayLead, type QuayMove } from "./quay-leads"
 import { witnessWatch, type WatchMove } from "./witness-watch"
 import { saltArchive, type ArchiveMove } from "./salt-archive"
@@ -29,7 +32,7 @@ export type TideAction =
   | ArchiveMove
   | WatchMove
   | QuayMove
-export type TideSave = { version: 1; moves: TideAction[]; die?: number; diveDie?: number }
+export type TideSave = { version: 1; moves: TideAction[]; die?: number; diveDie?: number; outing?: Outing }
 export const isTideComplete = (save: TideSave) => save.moves.at(-1) === "court"
 export const lastTideStep = 14
 export const tideStart = (): TideSave => ({ version: 1, moves: [] })
@@ -116,6 +119,9 @@ export function readTide(raw: unknown): TideSave | undefined {
     save.moves.push(id)
   }
   if (save.die !== die || save.diveDie !== diveDie) return
+  const outing = readOuting((raw as TideSave).outing)
+  if (outing && (!outing.danced || save.moves[2] === "dance") &&
+      (!isTideComplete(save) || outing.at === "story")) save.outing = outing
   return save
 }
 
@@ -192,19 +198,19 @@ export function tideView(save: TideSave) {
   switch (step) {
     case 0:
       scene =
-        "Twelve names fade from the register in your hands. Yours is next."
+        "At Harbor Docks, Captain Ysra Venn hands you the ferry’s passenger list. You need your name on it to cross the river. As you sign, twelve other names fade from the page."
       dialogue =
-        "“Throw it here!” Ysra calls from the ferry. “Wait,” says Orren. “That book proves the forgery.”"
+        "“Give me the book and I’ll take everyone across,” Ysra says. Orren, the royal astronomer, points to a false seal. “Hold the ferry. I can prove who changed the list.”"
       choices = [
         {
           id: "ferry",
           label: "Cast off with Ysra",
-          stake: "Free the twelve now. Wakeglass adds 4 to the lens roll.",
+          stake: "Get all twelve passengers across now. Ysra gives you a charm for the next check (+4).",
         },
         {
           id: "writ",
           label: "Trust Orren with the book",
-          stake: "Hold the ferry for evidence. His seal adds 6 to the lens roll.",
+          stake: "Keep the passengers ashore while he copies the evidence. His seal helps with the next check (+6).",
         },
       ]
       break
@@ -251,7 +257,9 @@ export function tideView(save: TideSave) {
         bond === "defy"
           ? `${ally.name} turns away. “Tell the court yourself.” ${rival.name} brings you the evidence.`
           : bond === "dance"
-            ? `${ally.name} catches your hand. “We still have that dance at dawn. First, who gets to know?”`
+            ? save.outing?.danced
+              ? `${ally.name} brushes a last petal from your collar. “You kept the dance for me. Who gets to know about the register?”`
+              : `${ally.name} catches your hand. “We still have that dance at dawn. First, who gets to know?”`
             : `${ally.name} holds up a matching thread. “Whatever you decide, we face them together.”`
       choices = [
         ...(canRestore
@@ -390,6 +398,12 @@ export function tideView(save: TideSave) {
 }
 
 export function moveTide(save: TideSave, action: string, roll: () => number): TideSave | undefined {
+  if (isTideComplete(save)) return
+  if (action.startsWith("@")) {
+    const outing = takeOuting(save.outing, action, save.moves[2] === "dance", roll)
+    return outing ? { ...save, outing } : undefined
+  }
+  if (save.outing && save.outing.at !== "story") return
   const choice = tideView(save).choices.find((option) => option.id === action)
   if (!choice) return
   return readTide({
@@ -438,16 +452,26 @@ export function courtThreads(save: TideSave): string[] {
     threads.push("I hold up the silver clapper and ask who cast it.")
   else if (!view.spent)
     threads.push(`I show the court jeweler my ${view.item?.name} and ask where it was made.`)
+  if (save.outing?.date)
+    threads.push(`I ask ${name} about the promise we made during our second dance in Moon Garden.`)
+  if (save.outing?.trial?.foe === 0)
+    threads.push("I hold the Starling charm to my ear. Can I hear Miri’s mirror from the court?")
   return threads
 }
 
 export function tideSummary(save: TideSave): string {
   const view = tideView(save)
-  if (view.step < 4) return ""
+  const thread = !view.complete
+    ? `Open world. Follow the player's own words, including departures from the optional quest. ${view.step ? "Last quest checkpoint: " + placeLabel(view.place) + ". " : ""}Ysra Venn is 31, Orren Vale is 35, Miri is the adult keeper of the Lantern & Lark. Honor the current location and the conversation over the checkpoint. Do not force a menu choice. `
+    : ""
   const verdict = view.witnessWatch?.decision ? view.journal[12] : view.journal[10]
   const archive = view.archive?.decision
     ? ` ${verdict}${view.writKept ? " Kept the mirror writ." : ""}`
     : ""
-  const evidence = view.evidence ? ` ${view.evidence.record}` : ""
-  return `Lantern Quay: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${archive}${evidence}`
+  const evidence = (view.evidence ? ` ${view.evidence.record}` : "") +
+    (save.outing?.trial?.foe === 0 ? " Won the Starling charm from the Undertow in Miri’s bar, the Lantern & Lark." : "") +
+    (save.outing?.date ? " " + dateMemory(view.ally.name, save.outing.date) :
+      save.outing?.danced ? ` Shared a second dance with ${view.ally.name} in Moon Garden.` : "")
+  if (view.step < 4) return thread + view.journal.slice(0, view.step).join(" ") + evidence
+  return thread + `Harbor Docks: ${view.ally.name} (${view.ally.age}), ${view.tie}. ${view.journal[3]} ${view.spent ? "Spent" : "Kept"} the ${view.item?.name}.${view.second ? ` ${view.journal[7] ?? ""} ${view.silver && !view.broken && !view.silverPledged ? "Carries the silver clapper." : ""}` : ""}${archive}${evidence}`
 }

@@ -1,6 +1,8 @@
 "use client"
 
+import { placeLabel } from "@/lib/game/place-label"
 import Image from "next/image"
+import { HarborPortrait } from "@/components/character/harbor-sprite"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
@@ -98,6 +100,10 @@ function AdventureCard({
               unoptimized
               className="object-cover object-top"
             />
+          ) : card.traveler ? (
+            <div className="grid size-full place-items-center bg-[#18334a]">
+              <HarborPortrait {...card.traveler} width={48} />
+            </div>
           ) : card.portraitAssetKey ? (
             <CachedArtImage
               assetKey={card.portraitAssetKey}
@@ -140,7 +146,7 @@ function AdventureCard({
             <p className="break-words font-display text-xl font-medium">{card.name}</p>
           )}
           <p className="text-sm text-muted-foreground break-words">
-            {card.location}
+            {placeLabel(card.location)}
             {card.scenarioLabel ? ` · ${card.scenarioLabel}` : ""}
             {" · "}
             {statusLabel(card.status)}

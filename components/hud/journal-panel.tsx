@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { placeLabel } from "@/lib/game/place-label"
+import { useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { ChapterRecap } from "@/lib/game/chapter-recap"
 import type { StoryMemory } from "@/lib/game/story-memory"
@@ -12,7 +13,8 @@ import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/ch
 import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
 import { ChapterTimeline } from "@/components/hud/chapter-timeline"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CheckCircle2, Circle } from "lucide-react"
+import { ChevronDown } from "lucide-react"
+import { QuestPath } from "@/components/game/quest-path"
 import styles from "./reader-ledger.module.css"
 import { Button } from "@/components/ui/button"
 import { toggleStoryBookmark } from "@/app/actions/bookmark-actions"
@@ -63,24 +65,26 @@ export function JournalPanel({
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildReaderJournal(memory, useCourtProgress())
-  const timeline = buildChapterTimeline({
+  const here = placeLabel(memory?.scene?.where?.trim() ?? "")
+  const toolsId = useId()
+  const searchButton = useRef<HTMLButtonElement>(null)
+  const [reading, setReading] = useState<"tools" | "recap" | "search" | "chapters" | null>(null)
+  const searchOpen = reading === "search"
+  const canSearch = Boolean(transcriptMessages && onJumpToMessage && currentPlayerId)
+  const timeline = reading === "chapters" ? buildChapterTimeline({
     messages: timelineMessages ?? [],
     storyMemory: memory,
     bookmarks: memory?.bookmarks ?? [],
     reactions: canReact ? memory?.turnReactions : undefined,
-  })
+  }) : null
   const saved = memory?.bookmarks ?? []
   const [shareTarget, setShareTarget] = useState<StoryBookmark | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
-  const [recapOpen, setRecapOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [chaptersOpen, setChaptersOpen] = useState(false)
 
   useEffect(() => {
-    if (!searchRequest) return
-    setSearchOpen(true)
-  }, [searchRequest])
+    if (searchRequest && canSearch) setReading("search")
+  }, [searchRequest, canSearch])
 
   useEffect(() => {
     if (!searchOpen) return
@@ -106,7 +110,8 @@ export function JournalPanel({
       if (shortcut?.id !== "dismiss") return
       event.preventDefault()
       event.stopPropagation()
-      setSearchOpen(false)
+      setReading("tools")
+      searchButton.current?.focus()
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
@@ -141,32 +146,44 @@ export function JournalPanel({
       <QuoteShareCard bookmark={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
       <div className="px-3 py-2 border-b border-border space-y-2">
         <div className={styles.heading}>
-          <h3>Journal</h3>
-          {saved.length > 0 && <span className={styles.gold}>{saved.length} saved</span>}
+          <div>
+            <h3>Journal</h3>
+            {saved.length > 0 && <span className={styles.gold}>{saved.length} saved</span>}
+          </div>
+          <button
+            type="button"
+            className={styles.readingTools}
+            aria-controls={toolsId}
+            aria-expanded={reading !== null}
+            onClick={() => setReading(reading ? null : "tools")}
+          >
+            Reading tools <ChevronDown size={16} aria-hidden />
+          </button>
         </div>
-        <div className={`${styles.toolbar} grid grid-cols-2 gap-2`}>
+        <div id={toolsId} hidden={!reading} className={styles.toolbar}>
           <button
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
-            aria-expanded={recapOpen}
-            onClick={() => setRecapOpen((open) => !open)}
+            aria-expanded={reading === "recap"}
+            onClick={() => setReading(reading === "recap" ? "tools" : "recap")}
           >
             Recap
           </button>
-          <button
+          {canSearch && <button
+            ref={searchButton}
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
             aria-expanded={searchOpen}
             aria-label="Search story"
-            onClick={() => setSearchOpen((open) => !open)}
+            onClick={() => setReading(searchOpen ? "tools" : "search")}
           >
             Search
-          </button>
+          </button>}
           <button
             type="button"
             className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
-            aria-expanded={chaptersOpen}
-            onClick={() => setChaptersOpen((open) => !open)}
+            aria-expanded={reading === "chapters"}
+            onClick={() => setReading(reading === "chapters" ? "tools" : "chapters")}
           >
             Chapters
           </button>
@@ -180,8 +197,8 @@ export function JournalPanel({
             </button>
           ) : null}
         </div>
-        {recapOpen ? <ChapterRecapCard recap={recap} /> : null}
-        {chaptersOpen ? (
+        {reading === "recap" ? <ChapterRecapCard recap={recap} /> : null}
+        {timeline ? (
           <ChapterTimeline timeline={timeline} onJumpToMessage={onJumpToMessage} />
         ) : null}
         {searchOpen && transcriptMessages && onJumpToMessage && currentPlayerId ? (
@@ -212,23 +229,7 @@ export function JournalPanel({
         </TabsList>
         <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2">
           {journal.voyage && <VoyageLog voyage={journal.voyage} />}
-          {journal.quests.length === 0 && !journal.voyage ? (
-            <p className={styles.empty}>No quests yet. Explore a place or talk to someone to find a lead.</p>
-          ) : (
-            journal.quests.map((q) => (
-              <article key={q.id} className={styles.entry} data-active={q.status === "active"}>
-                <div className={styles.kicker}>
-                  {q.status === "active" ? "Active" : "Complete"} · {q.kind === "main" ? "Main" : "Side"}
-                </div>
-                <h4>{q.title}</h4>
-                <p className={styles.objective} data-done={q.objectiveDone}>
-                  {q.objectiveDone ? <CheckCircle2 aria-hidden size={16} /> : <Circle aria-hidden size={16} />}
-                  <span className="sr-only">{q.objectiveDone ? "Done" : "Objective"}</span>
-                  <span>{q.objective}</span>
-                </p>
-              </article>
-            ))
-          )}
+          <QuestPath memory={memory} quests={journal.quests} />
         </TabsContent>
         <TabsContent value="people" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
           {journal.people.length === 0 ? (
@@ -260,9 +261,10 @@ export function JournalPanel({
                     {journal.places.map((pl) => (
                       <span
                         key={pl.name}
-                        className="inline-flex max-w-full break-words rounded-md border border-border/60 bg-muted/30 px-2 py-1 text-xs"
+                        aria-current={pl.name === here ? "location" : undefined}
+                        className="inline-block max-w-full break-words rounded-md border border-border/60 bg-muted/30 px-2 py-1 text-xs aria-[current=location]:border-amber-300 aria-[current=location]:text-amber-200"
                       >
-                        {pl.name}
+                        {pl.name === here ? "Here · " : ""}{pl.name}
                       </span>
                     ))}
                   </div>

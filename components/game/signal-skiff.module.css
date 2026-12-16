@@ -1,0 +1,36 @@
+.sea {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.65rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skiff {
+    animation: drift 1.5s ease-out both;
+  }
+  .flame {
+    animation: answer 0.7s 0.9s ease-in-out 2;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(-42px, -3px);
+    opacity: 0.15;
+  }
+  60% {
+    transform: translate(-9px, 1px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes answer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.38;
+  }
+}

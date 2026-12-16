@@ -12,22 +12,36 @@ import { toCampaignCard } from "@/lib/game/campaign-library"
 const f = vi.hoisted(() => ({
   create: vi.fn(),
   push: vi.fn(),
+  refresh: vi.fn(),
   hero: vi.fn(),
   turn: vi.fn(),
+  board: vi.fn(),
+  opening: vi.fn(),
+  request: vi.fn(),
   resume: vi.fn(),
   query: new URLSearchParams(),
 }))
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: f.push }),
+  useRouter: () => ({ push: f.push, refresh: f.refresh }),
   useSearchParams: () => f.query,
 }))
 vi.mock("@/app/actions/game-actions", () => ({
   createGameWithEmptyPlayer: f.create,
   resumeGameSession: f.resume,
+  prepareGameStoryOpening: f.opening,
 }))
 vi.mock("@/app/actions/character-actions", () => ({ createCharacter: f.hero }))
 vi.mock("@/app/actions/tideglass-actions", () => ({ chooseTide: f.turn }))
-vi.mock("@/components/game-board", () => ({ GameBoard: () => null }))
+vi.mock("@/components/game-board", () => ({
+  GameBoard(props: React.ComponentProps<typeof import("@/components/game-board").GameBoard>) {
+    f.board(props)
+    return React.createElement(
+      "main",
+      { "aria-label": "AI story" },
+      props.onQuest && React.createElement("button", { onClick: () => props.onQuest?.("") }, "Quest & map"),
+    )
+  },
+}))
 vi.mock("@/components/waiting-room", () => ({ WaitingRoom: () => null }))
 vi.mock("@/components/game/campaign-library", () => ({ CampaignLibrary: () => null }))
 vi.mock("@/components/auth/account-menu", () => ({ AccountMenu: () => null }))
@@ -46,6 +60,7 @@ const act = React.act
 beforeEach(() => {
   vi.stubGlobal("React", React)
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+  vi.stubGlobal("fetch", f.request)
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
     cb(0)
     return 1
@@ -87,6 +102,47 @@ function button(text: string) {
 }
 const click = (text: string) => act(async () => button(text).click())
 
+function expectNoAutomaticTurn() {
+  expect(f.turn).not.toHaveBeenCalled()
+  expect(f.opening).not.toHaveBeenCalled()
+  expect(f.request).not.toHaveBeenCalled()
+}
+
+function expectBoard(save = session.story_memory.tideglass, draft?: string) {
+  expect(document.querySelector('[aria-label="AI story"]')).not.toBeNull()
+  expect(document.querySelector('[aria-label="Choose your next move"]')).toBeNull()
+  const props = f.board.mock.calls.at(-1)?.[0]
+  expect(props.session.id).toBe(session.id)
+  expect(props.session.story_memory.tideglass).toEqual(save)
+  expect(props.currentPlayer).toEqual(hero)
+  expect(props.allPlayers).toEqual([hero])
+  expect(props.harborDraft).toBe(draft)
+  expect(button("Quest & map").disabled).toBe(false)
+}
+
+it("lets a first-time host invite friends from Options without opening a solo save", async () => {
+  f.create.mockResolvedValueOnce({ ...session, status: "waiting", max_players: 4 })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
+  )
+  expect(button("Play Eldoria").disabled).toBe(false)
+  expect(document.body.textContent).not.toContain("Host a party")
+  await click("Options")
+  await click("Join or host a party")
+  expect(document.querySelector('[aria-label="Invite code"]')).toBeTruthy()
+  const name = document.querySelector<HTMLInputElement>('[aria-label="Party name"]')!
+  expect(button("Create & invite friends").disabled).toBe(true)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "  Harbor friends  ")
+    name.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  expect(f.create).not.toHaveBeenCalled()
+  await click("Create & invite friends")
+  expect(f.create).toHaveBeenCalledExactlyOnceWith("Harbor friends", false, false, expect.any(String))
+  expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
+  expectNoAutomaticTurn()
+})
+
 it("starts the selected solo prologue, saves a named preset and reaches its playable opening", async () => {
   f.create.mockResolvedValue(session)
   f.hero.mockRejectedValueOnce(new Error("private fixture detail")).mockResolvedValue(hero)
@@ -110,11 +166,11 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
       React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] }),
     ),
   )
-  expect(button("Begin at Lantern Quay").disabled).toBe(true)
+  expect(button("Begin at Harbor Docks").disabled).toBe(true)
   await click("Customize your hero")
   expect(button("Suggested for this tale").getAttribute("aria-pressed")).toBe("true")
   // The setup panorama is decorative. Map controls belong to the playable scene.
-  expect(document.body.textContent).toContain("Lantern Quay · Dusk")
+  expect(document.body.textContent).toContain("Harbor Docks · Dusk")
   expect(document.querySelector('[aria-label="Map of Llerivalen"]')).toBeNull()
   expect(button("See all").getAttribute("aria-expanded")).toBe("false")
   await click("See all")
@@ -139,7 +195,7 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expect(preview()).toContain("Line 13")
   expect(document.querySelector("h2")?.textContent).toBe("The Knight")
   expect(f.turn).not.toHaveBeenCalled()
-  await click("Begin at Lantern Quay")
+  await click("Begin at Harbor Docks")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(
     "Your choices are still here",
   )
@@ -151,7 +207,10 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expect(f.hero).toHaveBeenCalledWith(
     expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),
   )
-  expect(document.querySelector("h1")?.textContent).toBe("Lantern Quay")
+  expectBoard()
+  expectNoAutomaticTurn()
+  await click("Quest & map")
+  expect(document.querySelector("h1")?.textContent).toBe("Harbor Docks")
   expect(document.activeElement).toBe(document.querySelector("h1"))
   expect(preview()).toBeUndefined()
   expect(button("Cast off with Ysra").textContent).toContain("adds 4 to the lens roll")
@@ -159,14 +218,14 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expect(f.turn).not.toHaveBeenCalled()
 })
 
-it("only needs a name to save the suggested hero and reach the two opening choices", async () => {
+it("opens the AI story after naming the suggested hero and keeps the guided choices optional", async () => {
   const seat = { ...hero, character_name: null }
   f.hero.mockResolvedValueOnce(hero)
   await act(async () =>
     root.render(React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] })),
   )
   const field = document.querySelector<HTMLInputElement>("#tide-hero-name")!
-  expect(button("Begin at Lantern Quay").disabled).toBe(true)
+  expect(button("Begin at Harbor Docks").disabled).toBe(true)
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Mira Vale")
     field.dispatchEvent(new Event("input", { bubbles: true }))
@@ -174,13 +233,59 @@ it("only needs a name to save the suggested hero and reach the two opening choic
   await click("Customize your hero")
   await click("Back")
   expect(document.querySelector<HTMLInputElement>("#tide-hero-name")?.value).toBe("Mira Vale")
-  await click("Begin at Lantern Quay")
+  await click("Begin at Harbor Docks")
   expect(f.hero).toHaveBeenCalledTimes(1)
   expect(f.hero).toHaveBeenCalledWith(
     expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),
   )
+  expectBoard()
+  await click("Quest & map")
   expect(document.querySelectorAll('[aria-label="Choose your next move"] button')).toHaveLength(2)
-  expect(f.turn).not.toHaveBeenCalled()
+  await click("Return to AI story")
+  expectBoard(undefined, "")
+  expectNoAutomaticTurn()
+})
+
+it("reopens a legacy guided save at its decision and passes free text back as an unsent draft", async () => {
+  const tideglass = { ...tideStart(), moves: ["ferry" as const] }
+  const prior = { ...session, story_memory: { ...session.story_memory, tideglass } }
+  await act(async () =>
+    root.render(React.createElement(GameRoom, { session: prior, currentPlayer: hero, allPlayers: [hero] })),
+  )
+  expect(f.board).not.toHaveBeenCalled()
+  expect(document.querySelector("h1")?.textContent).toBe("Tide Observatory")
+  expect(button("Offer the Wakeglass").disabled).toBe(false)
+  const input = document.querySelector<HTMLInputElement>('[aria-label="Explore Tideglass"]')!
+  const draft = "I ask the moon to tell me its oldest secret."
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, draft)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  expect(document.body.textContent).toContain("Review it before sending")
+  await act(async () => input.form!.requestSubmit())
+  expectBoard(tideglass, draft)
+  await click("Quest & map")
+  expect(document.querySelector("h1")?.textContent).toBe("Tide Observatory")
+  expectNoAutomaticTurn()
+})
+
+it("resumes the AI story after a free turn without resetting the saved quest", async () => {
+  const tideglass = { ...tideStart(), moves: ["writ" as const] }
+  const lastTurn = {
+    capturedAt: "2026-12-14T00:00:00.000Z",
+    priorEventId: null,
+    memory: { ...session.story_memory, tideglass },
+    player: { ...hero, inventoryIds: [] },
+  }
+  const prior = { ...session, story_memory: { ...session.story_memory, tideglass, lastTurn } }
+  await act(async () =>
+    root.render(React.createElement(GameRoom, { session: prior, currentPlayer: hero, allPlayers: [hero] })),
+  )
+  expectBoard(tideglass)
+  await click("Quest & map")
+  expect(document.querySelector("h1")?.textContent).toBe("Tide Observatory")
+  expect(document.body.textContent).toContain("Seal of the Ninth Bell")
+  expectNoAutomaticTurn()
 })
 
 it("keeps the full hero picker outside the authored solo opening", async () => {
@@ -207,13 +312,16 @@ it("recovers a timed out decision using the same revision without presenting an 
       React.createElement(GameRoom, { session, currentPlayer: hero, allPlayers: [hero] }),
     ),
   )
+  await click("Quest & map")
   await click("Cast off")
+  expect(button("Return to AI story").disabled).toBe(true)
   expect(button("Trust Orren").disabled).toBe(true)
   await act(async () => {
     await vi.advanceTimersByTimeAsync(12001)
   })
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t confirm")
   expect(document.querySelector("header a")?.textContent).toBe("Exit")
+  expect(button("Return to AI story").disabled).toBe(true)
   expect(button("Trust Orren").disabled).toBe(true)
   expect(document.body.textContent).not.toContain("Read saved scenes")
   await click("Journal")
@@ -236,6 +344,7 @@ it("shows only the winning route when another tab has already saved the first ch
       React.createElement(GameRoom, { session, currentPlayer: hero, allPlayers: [hero] }),
     ),
   )
+  await click("Quest & map")
   await click("Cast off")
   expect(document.body.textContent).toContain("latest saved choice")
   await click("Read saved scenes")
@@ -243,6 +352,11 @@ it("shows only the winning route when another tab has already saved the first ch
   expect(log?.textContent).toContain("You gave Orren the register")
   expect(log?.textContent).toContain("Seal of the Ninth Bell")
   expect(log?.textContent).not.toMatch(/Wakeglass|register to Ysra/)
+  await click("Story")
+  await click("Return to AI story")
+  expectBoard({ version: 1, moves: ["writ"] }, "")
+  expect(f.opening).not.toHaveBeenCalled()
+  expect(f.request).not.toHaveBeenCalled()
   expect(f.turn).toHaveBeenCalledTimes(1)
 })
 
@@ -275,11 +389,47 @@ it("keeps a malformed chapter away from both the narrator and the hero builder",
     ),
   )
   expect(document.querySelector("h1")?.textContent).toContain("Couldn’t read")
+  expect(f.board).not.toHaveBeenCalled()
   expect(document.querySelector("a")?.getAttribute("href")).toBe("/")
   expect(f.turn).not.toHaveBeenCalled()
 })
 
-it("resumes the active saved hero without depending on a recap", async () => {
+it("keeps the signed-in Tideglass return on one cover until the player chooses to begin", async () => {
+  f.query.set("scenario", "sunken-court")
+  f.create.mockResolvedValueOnce(session)
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
+  )
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+  expect(f.create).not.toHaveBeenCalled()
+  await click("Begin Tideglass")
+  expect(f.create).toHaveBeenCalledTimes(1)
+  expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
+})
+
+it("keeps consent ahead of the signed-in opening", async () => {
+  f.query.set("scenario", "sunken-court")
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, legalStatus: "required", initialCampaigns: [] })),
+  )
+  expect(button("Begin Tideglass").disabled).toBe(true)
+  await click("Begin Tideglass")
+  expect(f.create).not.toHaveBeenCalled()
+})
+
+it("retries a failed library on return without assuming there are no saves", async () => {
+  f.query.set("scenario", "sunken-court")
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, libraryFailed: true, initialCampaigns: [] })),
+  )
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("saved adventures")
+  await click("Reload saved adventures")
+  expect(f.refresh).toHaveBeenCalledTimes(1)
+  expect(f.create).not.toHaveBeenCalled()
+})
+
+it.each(["", "sunken-court"])("resumes the active saved hero without a recap for scenario %s", async (scenario) => {
+  if (scenario) f.query.set("scenario", scenario)
   const card = toCampaignCard({
     sessionId: session.id,
     name: session.name,
@@ -304,6 +454,8 @@ it("resumes the active saved hero without depending on a recap", async () => {
       }),
     ),
   )
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+  expect(f.create).not.toHaveBeenCalled()
   expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe(
     "Continue",
   )

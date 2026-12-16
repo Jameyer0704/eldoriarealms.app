@@ -227,6 +227,29 @@ button.itemName:hover,
   border-top: none;
 }
 
+.journal .heading {
+  margin: 0;
+}
+.readingTools {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.4rem;
+  color: var(--primary);
+}
+.readingTools[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.readingTools:focus-visible,
+.toolbar button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.toolbar:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
 .toolbar button {
   border-radius: 0.375rem;
   font-size: 0.95rem;

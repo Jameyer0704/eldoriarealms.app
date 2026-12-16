@@ -2,6 +2,8 @@ import { readCourtRecord } from "./court-record"
 import { savedPostscript } from "./court-postscript"
 import { voyageGoal, voyageJournal } from "@/lib/game/voyage-journal"
 import { readTide, tideView } from "@/lib/game/tideglass"
+import { stops } from "@/lib/game/world-view"
+import { arrivalAt } from "./arrival"
 import { sanitizeField } from "@/lib/ai/sanitize"
 
 export interface CampaignLibraryCard {
@@ -13,8 +15,10 @@ export interface CampaignLibraryCard {
   characterName: string | null
   portraitUrl: string | null
   portraitAssetKey: string | null
+  traveler?: { look: string; ancestry?: string }
   location: string
   scenarioLabel: string | null
+  scenarioId?: string
   turnCount: number
   lastPlayedAt: string | null
   lastPlayedLabel: string
@@ -84,6 +88,7 @@ export function toCampaignCard(input: {
   location: string | null
   portraitUrl: string | null
   portraitAssetKey: string | null
+  traveler?: CampaignLibraryCard["traveler"]
   scenarioLabel: string | null
   turnCount: number
   lastPlayedAt: Date | string | null
@@ -96,7 +101,13 @@ export function toCampaignCard(input: {
       ? (input.memory as { archivedAt?: unknown }).archivedAt
       : undefined,
   )
-  const memory = input.memory as { tideglass?: unknown; courtRecord?: unknown; starterScenarioId?: unknown } | null
+  const memory = input.memory as {
+    tideglass?: unknown
+    courtRecord?: unknown
+    starterScenarioId?: unknown
+    lastTurn?: unknown
+    rewindSpent?: unknown
+  } | null
   const history = readTide(memory?.tideglass)
   const tide = history && tideView(history)
   const turns = Number.isFinite(input.turnCount) ? Math.max(0, Math.floor(input.turnCount)) : 0
@@ -105,14 +116,49 @@ export function toCampaignCard(input: {
   const portraitUrl = input.portraitUrl?.trim() ? input.portraitUrl.trim() : null
   const maxPlayers = input.maxPlayers ?? 1
   const party: CampaignLibraryCard["party"] = maxPlayers <= 1 ? "solo" : "coop"
+  const soloOwner = party === "solo" && input.viewerUserId === input.ownerUserId
+  const activeTide = soloOwner && memory?.starterScenarioId === "sunken-court" && tide && !tide.complete
+  const outing = activeTide && history?.outing && history.outing.at !== "story"
+    ? stops[history.outing.at] : undefined
+  // A narrator turn may survive chat expiry. Conversely, taking a quest
+  // action retires its snapshot even while the earlier chat is still visible.
+  const freeplay = activeTide && (!!memory.lastTurn ||
+    (turns > 0 && (memory.rewindSpent !== true || (!tide.step && !history?.outing))))
+  const seat = input.location?.trim()
+  const arrival = activeTide && !tide.step && !outing && !freeplay ? arrivalAt(seat) : undefined
+  const location = activeTide
+    ? arrival?.location || ((freeplay || outing) && seat) || outing || tide.place
+    : seat || "Rivervale"
   // A retained chat count of zero is compatible with a finished crossing.
   // Only the solo owner gets a lead. Never forward the letter or chat text.
-  const progress = party === "solo" && input.viewerUserId === input.ownerUserId &&
-    memory?.starterScenarioId === "sunken-court" && !archivedAt && input.status !== "finished"
+  const showLead = soloOwner && !archivedAt && input.status !== "finished"
+  const progress = showLead && memory?.starterScenarioId === "sunken-court"
     ? readCourtRecord(memory.courtRecord, history) : undefined
   const note = history && progress && savedPostscript(history, progress)
-  const lead = history && note ? voyageJournal(history, note).goal
+  const lead = !showLead || freeplay || outing ? undefined
+    : arrival ? arrival.scene
+    : history && note ? voyageJournal(history, note).goal
     : history && tide && (!tide.complete || !turns) ? voyageGoal(history) : undefined
+  let prologueLabel: string | undefined
+  if (soloOwner && tide) {
+    if (freeplay) {
+      // With a retained turn count the shelf already shows turns and recency.
+      if (!turns) prologueLabel = "Free play · Saved"
+    } else if (arrival) {
+      prologueLabel = "First evening in Eldoria"
+    } else if (outing) {
+      prologueLabel = "Exploring Tideglass Harbor"
+    } else if (!tide.complete) {
+      const progressLabel = tide.second ? tide.progress : `${tide.step} of 4 decisions`
+      prologueLabel = `${tide.chapter} · ${tide.watch} · ${progressLabel}`
+    } else if (!turns) {
+      prologueLabel = !note ? `${tide.chapter} complete · First turn at court`
+        : note.finch?.homecoming ? "Harbor signal · Answered"
+        : note.finch?.chosen
+          ? note.finch.delivered ? "The Glass Finch · Complete" : "The Glass Finch · In progress"
+          : note.crossing?.spent ? "The borrowed hour · Complete" : "Court letters · In progress"
+    }
+  }
   let createdAt = ""
   if (input.createdAt instanceof Date && !Number.isNaN(input.createdAt.getTime())) {
     createdAt = input.createdAt.toISOString()
@@ -129,22 +175,17 @@ export function toCampaignCard(input: {
     characterName: input.characterName?.trim() ? input.characterName.trim() : null,
     portraitUrl,
     portraitAssetKey: portraitUrl ? null : input.portraitAssetKey,
-    location: tide && !tide.complete && party === "solo" && memory?.starterScenarioId === "sunken-court"
-      ? tide.place : input.location?.trim() || "Rivervale",
+    ...(input.traveler && input.characterName?.trim() ? { traveler: input.traveler } : {}),
+    location,
     scenarioLabel: input.scenarioLabel?.trim() ? input.scenarioLabel.trim() : null,
+    ...(soloOwner && typeof memory?.starterScenarioId === "string" ? { scenarioId: memory.starterScenarioId } : {}),
     turnCount: turns,
     lastPlayedAt: turns > 0 ? lastIso : null,
     ...(lead ? { voyageLead: lead } : {}),
-    ...(tide && !tide.complete
-      ? { prologueLabel: `${tide.chapter} · ${tide.watch} · ${tide.second ? tide.progress : `${tide.step} of 4 decisions`}` }
-      : tide && turns === 0
-        ? { prologueLabel: note
-            ? note.finch?.chosen
-              ? note.finch.delivered ? "The Glass Finch · Complete" : "The Glass Finch · In progress"
-              : note.crossing?.spent ? "The borrowed hour · Complete" : "Court letters · In progress"
-            : `${tide.chapter} complete · First turn at court` }
-        : {}),
-    lastPlayedLabel: note && !turns ? "Saved at court" : formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
+    ...(prologueLabel ? { prologueLabel } : {}),
+    lastPlayedLabel: note && !turns ? "Saved at court"
+      : !turns && (freeplay || outing) ? "Saved in Tideglass"
+      : formatLastPlayed(turns > 0 ? lastIso : null, input.nowMs),
     party,
     createdAt,
   }

@@ -205,6 +205,34 @@
   font-size: .925rem;
 }
 
+.returning {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.returning .fine { margin-top: .25rem; }
+
+.medallion {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(4rem, 19vw, 5.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #508488, #13293c 70%);
+  border: 2px solid var(--amber);
+  box-shadow: 0 0 0 3px #102236, 0 0 0 4px #bd955e, 0 6px 14px #07142799;
+}
+
+.medallion svg { width: 100%; height: auto; }
+
+@media screen and (max-width: 50rem) {
+  .returning { justify-content: center; padding-inline: .3rem; }
+}
+
 .extras {
   padding: .5rem .25rem;
   border-block: 1px solid var(--line);

@@ -132,6 +132,138 @@
   border-top: 1px solid #f4bd6e55;
   background-color: #0e2536;
 }
+/* The first page fits the visible keyboard viewport. The common composer
+   translation would otherwise subtract the keyboard a second time. */
+.firstViewport {
+  position: relative;
+  top: var(--app-top, 0px);
+}
+.first {
+  container: first-page / size;
+  overflow: hidden;
+}
+.first .composer {
+  transform: none;
+  will-change: auto;
+  max-height: max(9rem, 48cqh);
+  padding-block: 0 max(.6rem, env(safe-area-inset-bottom));
+  background: #0c2233;
+}
+.first .title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.firstPage {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  margin-inline: auto;
+  max-width: 38rem;
+  padding: clamp(.8rem, 2.8dvh, 2rem) clamp(1rem, 5vw, 2rem);
+  color: #f7ecdc;
+  font: 400 clamp(1.06rem, 2.35dvh, 1.28rem)/1.5 var(--font-fraunces), Georgia, serif;
+  text-wrap: pretty;
+}
+.firstPage > div { margin-block: auto; }
+.firstPage:focus-visible { outline: 2px solid #82cdbc; outline-offset: -3px; }
+.firstPage h2 {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 1.3em;
+  letter-spacing: -.025em;
+  color: #ffd19b;
+  margin-bottom: .38em;
+}
+.firstPage h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,#bf906a99,transparent);
+}
+.firstPage blockquote {
+  border-inline-start: 2px solid #c58681;
+  padding-inline-start: .8rem;
+  margin-top: .85em;
+  font-style: italic;
+  color: #ffdfd1;
+}
+.firstPage strong {
+  display: block;
+  font: 550 .8rem/1.5 var(--font-outfit),sans-serif;
+  color: #f3bcaa;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.invitation {
+  font: 500 clamp(1rem,4.6vw,1.3rem)/1.2 var(--font-fraunces),Georgia,serif;
+  color: #ffe1b9;
+  cursor: text;
+}
+.first .tray > button { color: #bbd7da; font-size: .82rem; }
+.first .write {
+  margin-block: .05rem .42rem;
+  align-items: end;
+  gap: .35rem;
+  border: 1px solid #f3b96d;
+  border-radius: .9rem;
+  background: #071725;
+  padding: .2rem;
+}
+.first .write:focus-within { box-shadow: 0 0 0 2px #ffca86; }
+.first .write textarea {
+  border: 0;
+  outline: none;
+  background: transparent;
+  max-height: max(3rem, 13cqh);
+}
+.first .write button { border-radius: .68rem; }
+.first .moves button { background: #163247; border-color: #517181; color: #ecf4ee; }
+.first .moves button:enabled:is(:hover,:focus-visible) { color: #081929; background: #ffdda5; }
+@container first-page (height < 680px) {
+  .firstPage { padding-block: .65rem; font-size: 1.02rem; line-height: 1.38; }
+  .firstPage blockquote { margin-top: .55rem; }
+}
+@container first-page (height < 510px) {
+  .first .composer:focus-within .moves:has(button:disabled) { display: none; }
+  .first .composer { padding-bottom: .35rem; }
+  .first .write { margin-bottom: 0; }
+  .firstPage h2 { font-size: 1.1em; }
+}
+.moves {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .4rem;
+  margin-inline: auto;
+  max-width: 48rem;
+  max-height: 15dvh;
+  overflow: auto;
+  padding: .2rem;
+}
+.moves button {
+  min-height: 44px;
+  border: 1px solid #dda96199;
+  background: #18354a;
+  color: #ffe5b6;
+  border-radius: .55rem;
+  padding: .4rem .45rem;
+  font: 500 clamp(.86rem, 2vw, 1rem)/1.24 var(--font-outfit), sans-serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.moves button:enabled:hover, .moves button:focus-visible { color: #081929; background: #ffdda5; }
+.moves button:focus-visible { outline: 2px solid #acece1; outline-offset: 1px; }
+.moves button:disabled { opacity: .65; }
+@media (max-height: 520px) {
+  .moves { display:flex; max-height: 4rem; }
+  .moves button { flex: 0 0 45%; }
+}
 .tray {
   display: flex;
   align-items: center;
@@ -173,6 +305,116 @@
 }
 .composer input::placeholder {
   color: #b4ccce;
+}
+
+/* One responsive play surface. The input overlaps only the unmarked edge
+   of the map. Keep the transcript mounted when expanding the reader. */
+.explore {
+  display:grid;
+  flex:1;
+  min-height:0;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) min(30cqh,19rem) auto auto;
+  grid-template-areas:"map" "story" "presence" "write";
+  isolation:isolate;
+  background:#091b2a;
+  overflow:hidden;
+}
+.presence {grid-area:presence;position:relative}
+.storyLeaf {
+  grid-area:story;
+  position:relative;
+  margin:-1.45rem max(.5rem,env(safe-area-inset-right)) 0 max(.5rem,env(safe-area-inset-left));
+  border:1px solid #f3be7a55;
+  border-bottom:0;
+  border-radius:1.25rem 1.25rem 0 0;
+  background:linear-gradient(140deg,#132f40e6,#0a1d30ce);
+  box-shadow:0 -10px 28px #05162540;
+  overflow:hidden;
+}
+.storyLeaf::before {
+  position:absolute;
+  top:0;
+  left:25%;
+  width:50%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#ffe3ac,transparent);
+  content:"";
+}
+.storyLeaf .firstPage {
+  font-size:clamp(1rem,2cqh,1.18rem);
+  line-height:1.38;
+  padding:.85rem 1.05rem;
+}
+.storyLeaf .firstPage h2 {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.storyLeaf .firstPage blockquote {margin-top:.5rem}
+.storyLeaf .firstPage strong {display:inline;margin-right:.5rem;font-size:.75rem}
+.first .explore .composer {
+  grid-area:write;
+  position:relative;
+  border:none;
+  background:linear-gradient(#0e2537d9,#071826ed);
+  box-shadow:0 -5px 22px #0813234d;
+  padding-inline:max(.8rem,env(safe-area-inset-left)) max(.8rem,env(safe-area-inset-right));
+  max-height:min(48cqh,22rem);
+  overscroll-behavior:contain;
+}
+.explore .tray {justify-content:space-between}
+.explore .tray > button {color:#f6d69f;font-size:.91rem}
+.explore .tray > button[aria-expanded=true] {color:#91ede0;text-decoration:underline;text-underline-offset:4px}
+.explore .write {border-radius:1.75rem;background:#061726;box-shadow:0 4px 14px #040f1c70}
+.explore .write textarea {padding-inline:1rem}
+.explore .write button {
+  border-radius:50%;
+  background:linear-gradient(145deg,#ffe8ad,#e7a468);
+  box-shadow:inset 0 0 0 2px #ffd88e;
+}
+.explore .write button:disabled {opacity:.72}
+.explore[data-reading=true] {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto auto;
+  grid-template-areas:"story" "presence" "write";
+}
+.explore[data-reading=true] > section {display:none}
+.explore[data-reading=true] .storyLeaf {margin:0;border-radius:0}
+.explore[data-reading=true] .firstPage h2 {position:static;clip-path:none;width:auto;height:auto}
+@container first-page (width >= 930px) and (height >= 575px) {
+  .explore[data-reading=false] {
+    grid-template-columns:minmax(0,1fr) clamp(19rem,30cqw,29rem);
+    grid-template-rows:minmax(0,1fr) auto auto;
+    grid-template-areas:"map story" "presence story" "write story";
+  }
+  .explore[data-reading=false] .storyLeaf {
+    margin:0;
+    border-radius:0;
+    border:0;
+    border-left:1px solid #cd9e6375;
+    background:linear-gradient(165deg,#183345,#0c1e30 68%);
+  }
+  .explore[data-reading=false] .firstPage {line-height:1.6;padding:1.75rem}
+  .explore[data-reading=false] .firstPage h2 {position:static;clip-path:none;width:auto;height:auto}
+  .explore[data-reading=false] .firstPage strong {display:block;margin-bottom:.45rem}
+  .explore[data-reading=false] .firstPage blockquote {margin-block:1.6rem}
+  .first .explore[data-reading=false] .composer {
+    margin:-1.4rem clamp(.7rem,2vw,2rem) max(.85rem,env(safe-area-inset-bottom));
+    border:1px solid #f1c28450;
+    border-radius:1.5rem;
+    padding-bottom:.25rem;
+  }
+}
+@container first-page (width < 930px) and (height < 660px) {
+  .explore[data-reading=false] {grid-template-rows:minmax(0,1fr) min(24cqh,10rem) auto auto}
+}
+@container first-page (height < 525px) {
+  .explore[data-reading=false] {grid-template-areas:"map" "presence" "write";grid-template-rows:minmax(0,1fr) auto auto}
+  .explore[data-reading=false] .storyLeaf {display:none}
+  .explore .write {margin-bottom:0}
+  .first .explore .composer {margin-top:-1.55rem}
+  .explore[data-reading=true] .composer {margin-top:0}
+}
+@container first-page (width < 365px) {
+  .explore .tray > button {font-size:.8rem}
 }
 @media (prefers-reduced-motion: no-preference) {
   .legend {

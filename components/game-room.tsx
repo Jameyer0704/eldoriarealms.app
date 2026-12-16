@@ -2,15 +2,17 @@
 
 import Link from "next/link"
 import type { GameSession, Player } from "@/lib/types"
+import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { CharacterCreator } from "./character-creator"
 import { WaitingRoom } from "./waiting-room"
 import { Tideglass } from "./game/tideglass"
-import { isTideComplete, readTide } from "@/lib/game/tideglass"
+import { isTideComplete, readTide, type TideSave } from "@/lib/game/tideglass"
 import { getSessionStoryMemory, resumeGameSession } from "@/app/actions/game-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { useState } from "react"
+import { useSearchParams } from "next/navigation"
 
 async function readSavedTide(sessionId: string) {
   const memory = await getSessionStoryMemory(sessionId)
@@ -39,11 +41,14 @@ export function GameRoom({
   usPurchasesAllowed = true,
 }: GameRoomProps) {
   const [created, setCreated] = useState<Player | null>(null)
+  const destination = starterScenarioById(useSearchParams().get("destination"))
+  const [screen, setScreen] = useState<{ session: string; quest: boolean; save: TideSave; draft?: string }>()
   const saved =
     created?.id === currentPlayer.id && created.session_id === session.id ? created : null
   const player = currentPlayer.character_name ? currentPlayer : saved
   const memory = session.story_memory
-  const tide = readTide(memory?.tideglass)
+  const active = screen?.session === session.id ? screen : undefined
+  const tide = readTide(active?.save ?? memory?.tideglass)
   const authored =
     memory?.starterScenarioId === "sunken-court" &&
     session.max_players === 1 &&
@@ -87,12 +92,25 @@ export function GameRoom({
     return <WaitingRoom session={session} currentPlayer={player} allPlayers={party} />
   }
 
-  if (authored && tide && !isTideComplete(tide)) {
+  // Start in the full narrator. Existing unfinished quests reopen at their saved
+  // decision until the player takes a free turn. Neither view spends a turn.
+  const openHarbor = authored && tide && !isTideComplete(tide) ? tide : undefined
+  const inQuest = active?.quest ?? (!destination && !!openHarbor && !memory?.lastTurn &&
+    (openHarbor.moves.length > 0 || !!openHarbor.outing))
+  if (openHarbor && inQuest) {
+    const meta = characterMetaFromConditions(player.conditions)
     return (
       <Tideglass
         key={session.id}
-        initial={tide}
+        initial={openHarbor}
+        onNarrate={(save, draft) => setScreen({
+          session: session.id, quest: false, save,
+          draft: draft && active?.draft && draft !== active.draft
+            ? active.draft + "\n" + draft : draft ?? active?.draft,
+        })}
         hero={player.character_name ?? "Hero"}
+        look={meta?.harborLook}
+        ancestry={meta?.appearance?.lineage}
         onChoose={(step, action) => chooseTide({ sessionId: session.id, step, action })}
         sessionId={session.id}
         readSave={readSavedTide}
@@ -104,7 +122,11 @@ export function GameRoom({
   // Show game board when playing
   return (
     <GameBoard
-      session={session}
+      key={session.id}
+      session={openHarbor && memory ? { ...session, story_memory: { ...memory, tideglass: openHarbor } } : session}
+      onQuest={openHarbor ? draft => setScreen({ session: session.id, quest: true, save: openHarbor, draft }) : undefined}
+      harborDraft={active?.draft}
+      destination={session.max_players === 1 ? destination?.location : undefined}
       currentPlayer={player}
       allPlayers={party}
       isGuest={isGuest}

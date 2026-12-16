@@ -25,6 +25,7 @@ let page
 const errors = []
 // Report only known error categories, never the underlying request or identity.
 function classify(value) {
+  if (value === "Connection closed.") return "Connection closed."
   return (
     value.match(
       /failed to fetch|fetch failed|load failed|networkerror|terminated|aborted|cancelled|invalid state|closed|cannot read properties|is not a function|is not iterable|invalid url|failed to construct|signal is aborted/i,
@@ -107,9 +108,33 @@ try {
       if (location.origin === appOrigin)
         localStorage.setItem("eldoria_cookie_prefs", JSON.stringify({ v: 1, analytics: false }))
     }, origin)
-    page.on("pageerror", (error) =>
-      errors.push("Browser · " + stage + " · " + error.name + " · " + classify(error.message)),
-    )
+    // Only counts survive the synthetic navigation. Never log URLs, payloads
+    // or headers, even when a stream is interrupted by a document change.
+    const inflight = { document: 0, prefetch: 0, rsc: 0, action: 0 }
+    const failed = { ...inflight }
+    const requests = new WeakMap()
+    page.on("request", (request) => {
+      const kind = request.resourceType() === "document" ? "document"
+        : request.headers()["next-router-prefetch"] ? "prefetch"
+        : request.headers()["next-action"] ? "action"
+        : request.headers().rsc ? "rsc" : null
+      if (!kind) return
+      requests.set(request, kind)
+      inflight[kind]++
+    })
+    for (const event of ["requestfinished", "requestfailed"]) {
+      page.on(event, (request) => {
+        const kind = requests.get(request)
+        if (!kind) return
+        inflight[kind]--
+        if (event === "requestfailed") failed[kind]++
+        requests.delete(request)
+      })
+    }
+    page.on("pageerror", (error) => {
+      errors.push("Browser · " + stage + " · " + error.name + " · " + classify(error.message))
+      console.error("Synthetic request counts", JSON.stringify({ inflight, failed }))
+    })
     page.on("response", (r) => {
       if (r.status() >= 400 && !r.url().includes("/api/art/")) errors.push("HTTP " + r.status())
     })
@@ -183,11 +208,63 @@ try {
     }
   }
   check("hero preset")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(button("Begin Tideglass")).toBeInViewport()
+  await fits()
+  await capture("welcome")
   await tap("Begin Tideglass")
   await expect(button("Begin at Lantern Quay")).toBeDisabled()
   await page.getByLabel("Hero name").fill("Mira Vale")
   await expect(button("Begin at Lantern Quay")).toBeInViewport()
   await capture("quick-hero")
+  const identity = page.locator("summary").filter({ hasText: "Edit identity" })
+  await identity.press("Enter")
+  const option = (name) => page.getByRole("radio", { name, exact: true })
+  await option("Nonbinary").press("Space")
+  await expect(option("they/them")).toBeChecked()
+  await option("she/her").press("Space")
+  await option("Man").press("Space")
+  await expect(option("she/her")).toBeChecked()
+  await option("Woman").press("Space")
+  await fits()
+  await identity.press("Space")
+  await expect(page.getByLabel("Hero name")).toHaveValue("Mira Vale")
+  const savedSprite = async () => {
+    const traveler = page.locator("[data-traveler]")
+    await expect(traveler).toHaveAttribute("data-traveler", "332232221132")
+    await expect(traveler).toHaveAttribute("data-ancestry", "tiefling")
+    await expect(traveler.locator("svg")).toBeVisible()
+  }
+  if (!interrupt) {
+    check("independent class, ancestry and twelve appearance controls")
+    const section = (text) => page.locator("summary").filter({ hasText: text }).first()
+    await section("Change appearance").press("Enter")
+    for (const label of ["Deep brown skin", "Silver hair", "Amber cloak"])
+      await option(label).press("Space")
+    for (const [title, fields] of [
+      ["Build and hairstyle", [["Build", "Soft"], ["Hairstyle", "Wild curls"]]],
+      ["Eyes and brows", [["Eye shape", "Upturned"], ["Eye color", "Violet"], ["Brows", "Arched"]]],
+      ["Features and accessories", [["Nose", "High bridge"], ["Marks", "Freckles"], ["Lips", "Deep tint"], ["Accessory", "Circlet"]]],
+    ]) {
+      await section(title).press("Enter")
+      for (const [field, name] of fields) {
+        const input = page.getByRole("group", { name: field, exact: true }).getByRole("radio", { name, exact: true })
+        await input.press("Space")
+        await expect(input).toBeChecked()
+      }
+      await fits()
+    }
+    await section("Change appearance").press("Enter")
+    await section("Ancestry & class").press("Space")
+    await page.getByLabel("Fantasy ancestry").selectOption("tiefling")
+    await page.getByLabel("Adventuring class").selectOption("knight")
+    await expect(page.getByLabel("Fantasy ancestry")).toHaveValue("tiefling")
+    await section("Ancestry & class").press("Space")
+    await section("Change appearance").press("Enter")
+    await expect(option("Silver hair")).toBeChecked()
+    await capture("sprite")
+    await section("Change appearance").press("Enter")
+  }
   if (interrupt) {
     await button("Customize your hero").press("Enter")
     await expect(button(/Suggested for this tale/)).toHaveAttribute("aria-pressed", "true")
@@ -219,25 +296,128 @@ try {
     await capture("review")
   }
   await tap("Begin at Lantern Quay")
+  check("first turn freeform composer and narrator mode")
+  const compose = page.getByRole("textbox", { name: "Player action" })
+  await expect(compose).toBeEditable()
+  await expect(button(/^PG-13$/)).toHaveAttribute("aria-pressed", "true")
+  await expect(button(/^Quest & map$/)).toBeEnabled()
+  await expect(button(/Cast off/)).toHaveCount(0)
+  await capture("freeplay")
+  if (process.argv.includes("--freeplay")) {
+    check("verified synthetic adult opts in, types a new scene, then returns to PG-13")
+    await tap(/^Mature · 18\+$/)
+    await expect(button(/^Mature · 18\+$/)).toHaveAttribute("aria-pressed", "true")
+    await expect(compose).toBeEditable()
+    const mode = async () => (await cluster.exec("SELECT content_mode FROM game_sessions")).rows[0].content_mode
+    assert.equal(await mode(), "mature")
+    await compose.fill("I invite Ysra to watch the meteor shower with me.")
+    await compose.press("Shift+Enter")
+    await compose.pressSequentially("We watch the sky.")
+    await expect(compose).toHaveValue(/me\.\nWe watch/)
+    await compose.press("Enter")
+    await expect(page.getByText(/first meteor crosses/).first()).toBeVisible({ timeout: 15000 })
+    await expect(compose).toBeEditable()
+    await expect(page.locator('[data-dance="true"]').first()).toBeVisible()
+    await capture("stars")
+    await page.reload()
+    await expect(page.getByText(/first meteor crosses/).first()).toBeVisible()
+    await button(/^Approach & kit/).press("Enter")
+    await expect(button(/^Mature · 18\+$/)).toHaveAttribute("aria-pressed", "true")
+    await button(/^PG-13$/).press("Enter")
+    await expect(button(/^PG-13$/)).toHaveAttribute("aria-pressed", "true")
+    assert.equal(await mode(), "standard")
+    await button(/^Hide options/).press("Enter")
+    await compose.fill("I want to go to the bar")
+    await compose.press("Enter")
+    await expect(page.getByText(/Miri sets a lantern/).first()).toBeVisible()
+    await expect(page.locator('[data-place="tavern"]').first()).toBeVisible()
+    await expect(compose).toBeEditable()
+    await compose.fill("I ask Miri to name a constellation.")
+    await compose.press("Enter")
+    await expect(page.getByText(/shape of a heron/).first()).toBeVisible()
+    await expect(compose).toBeEditable()
+    check("free text combat from confirmed narrator output")
+    const scene = page.getByRole("region", { name: "Living scene" })
+    assert.equal((await cluster.exec("SELECT location FROM players")).rows[0].location, "The Lantern & Lark")
+    await compose.fill("I lift the lantern")
+    await compose.press("Enter")
+    await expect(scene.getByRole("img", { name: /Tide Queen.*15 of 15 HP/ })).toBeVisible()
+    await expect(compose).toBeEditable()
+    await compose.fill("I cast a spell of sunlight")
+    await compose.press("Enter")
+    const queen = scene.getByRole("img", { name: /Tide Queen.*4 of 15 HP/ })
+    await expect(queen).toHaveAttribute("data-event", "hit")
+    await expect(compose).toBeEditable()
+    await capture("queen")
+    await page.reload()
+    await expect(queen).toBeVisible()
+    await expect(scene.locator('[data-place="tavern"]').first()).toBeVisible()
+    await tap(/^Quest & map$/)
+    await expect(button(/Cast off/)).toBeVisible()
+    await tap(/Trust Orren/)
+    await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeVisible()
+    await tap("Return to AI story")
+    await expect(page.getByText(/shape of a heron/).first()).toBeVisible()
+    await expect(compose).toBeEditable()
+    await expect(page.locator('[data-place="tower"]').first()).toBeVisible()
+    await expect(queen).toHaveCount(0)
+    await fits()
+    assert.deepEqual(errors, [])
+  } else {
+  await tap(/^Quest & map$/)
   check("first choice, saved scene and d20")
   await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeFocused()
   await expect(page.getByRole("heading", { name: "Who gets the register?" })).toBeVisible()
   await expect(button(/Trust Orren/)).toContainText("adds 6 to the lens roll")
   await expect(button(/Cast off/)).toContainText("adds 4 to the lens roll")
-  await expect(button(/Trust Orren/)).toBeInViewport()
+  await expect(button(/Cast off/)).toBeInViewport()
+  if (!interrupt) {
+    await savedSprite()
+    const role = await cluster.exec("SELECT character_class, character_race FROM players")
+    assert.equal(role.rows[0].character_class, "Fighter")
+    assert.equal(role.rows[0].character_race, "Tiefling")
+  }
   await fits()
   await capture("quay")
+  if (!interrupt) {
+    check("walk to the bar and resume a server-rolled lantern duel")
+    const command = page.getByRole("textbox", { name: "Explore Tideglass" })
+    await command.fill("I want to go to the bar")
+    await command.press("Enter")
+    await expect(page.getByRole("heading", { name: "The Lantern & Lark" })).toBeVisible()
+    await tap("Talk to Miri")
+    await expect(page.getByText(/Miri turns a silver lantern/)).toBeVisible()
+    await capture("tavern")
+    await tap(/Challenge the Undertow/)
+    await button(/Cast spark/).press("Enter")
+    const score = page.getByText(/Your light .*d20 rolled/)
+    await expect(score).toBeVisible()
+    const savedScore = await score.innerText()
+    await capture("duel")
+    await page.reload()
+    await expect(score).toHaveText(savedScore)
+    await tap(/Back to Lantern Quay/)
+    await expect(page.getByRole("heading", { name: "Lantern Quay" })).toBeVisible()
+  }
   await button(/^Choices$/).press("Enter")
   await expect(button(/Cast off/)).toBeFocused()
-  await tap(/Cast off/)
+  if (interrupt) await tap(/Cast off/)
+  else {
+    check("walk from a map conversation to the observatory")
+    await button("Talk to Ysra").tap()
+    const speaker = page.getByRole("dialog", { name: /Ysra Venn/ })
+    await expect(speaker).toBeVisible()
+    await capture("talk")
+    await speaker.getByRole("button", { name: /Cast off/ }).press("Enter")
+  }
   await expect(page.getByRole("heading", { name: "Tide Observatory" })).toBeFocused()
-  if (await button("Show map").isVisible()) await button("Show map").press("Enter")
+  await capture("lens")
+  await button(/^Journal$/).press("Enter")
+  await expect(page.getByRole("heading", { name: "Saved scenes" })).toBeFocused()
   await button(/Lantern Quay/).press("Space")
   await expect(page.getByText(/Twelve lanterns crossed/)).toBeVisible()
   await capture("relic")
   await button(/Lantern Quay/).press("Space")
-  await button("Read saved scenes").press("Enter")
-  await expect(page.getByRole("heading", { name: "Saved scenes" })).toBeFocused()
   const savedLog = page.getByRole("region", { name: "Voyage through Llerivalen" })
   await expect(savedLog).toContainText("You slipped the tide register to Ysra")
   await expect(savedLog).toContainText("trade your Wakeglass")
@@ -321,10 +501,17 @@ try {
   }
   check("second sign-in from a fresh context")
   page = await phone(true)
-  await page.goto(origin + "/login")
+  await page.goto(origin + "/login?next=" + encodeURIComponent("/?scenario=sunken-court"))
   await page.locator("#email").fill("mira@example.test")
   await page.locator("#password").fill(password)
   await button(/^Log in$/).press("Enter")
+  await page.waitForURL(origin + "/?scenario=sunken-court")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(link(/^Continue$/)).toHaveCount(1)
+  await expect(button("Begin Tideglass")).toHaveCount(0)
+  await expect(link(/^Continue$/)).toBeInViewport()
+  await capture("continue")
+  check("continue saved Tideglass from the original entry link")
   await link(/^Continue$/)
     .first()
     .press("Enter")
@@ -333,6 +520,7 @@ try {
   check("reloading the restored roll")
   await page.reload()
   await expect(button(/Swear a witness pact/)).toBeVisible()
+  if (!interrupt) await savedSprite()
   assert.deepEqual(await snapshot(), rolled)
   await expect(page.getByText(math).filter({ visible: true })).toBeVisible()
   await fits()
@@ -467,7 +655,7 @@ try {
   await expect(input).toHaveValue(ferry ? /without a register/ : /raise the tide stairs/)
   assert.equal(await narrationCount(), 4)
   await send(ferry ? /slips a pearl/ : /passes you a warm key/, 5)
-  check("new signed-in context with " + item + " outside recent chat")
+  check("close first court after confirming " + item)
   await page.context().close()
   const stageOfSave = async () =>
     (
@@ -486,18 +674,28 @@ try {
   }
   await cluster.exec(`INSERT INTO game_events (id,session_id,event_type,message)
     SELECT gen_random_uuid()::text, id, 'system', 'The watch changes.' FROM game_sessions CROSS JOIN generate_series(1,21)`)
+  check("new signed-in context with " + item + " outside recent chat")
   page = await phone(true)
   await page.goto(origin + "/login")
   await page.locator("#email").fill("mira@example.test")
   await page.locator("#password").fill(password)
   await button(/^Log in$/).press("Enter")
-  await link(/^Continue$/)
-    .first()
-    .press("Enter")
+  const resume = link(/^Continue$/).first()
+  await expect(resume).toBeVisible()
+  check("continue the court from the signed-in cover")
+  await resume.press("Enter")
+  const openTools = async () => {
+    const menu = button(/Open menu/)
+    await expect(menu).toBeEnabled()
+    await expect(menu).toHaveAttribute("aria-expanded", "false")
+    await menu.press("Enter")
+    const drawer = page.getByRole("dialog", { name: "Character & Tools" })
+    await expect(drawer).toBeVisible()
+    return drawer
+  }
   const checkDrawer = async (spent) => {
     check("mobile story and inventory · " + (spent ? "spent" : "held"))
-    await button(/Open menu/).press("Enter")
-    const drawer = page.getByRole("dialog", { name: "Character & Tools" })
+    const drawer = await openTools()
     await drawer.getByRole("tab", { name: "Items" }).tap()
     const keepsake = drawer.getByRole("region", { name: "Tideglass keepsake" })
     await expect(keepsake).toContainText(item + (spent ? " · Spent" : " · In hand"))
@@ -522,7 +720,7 @@ try {
   await page.addLocatorHandler(
     page.getByRole("dialog", { name: "Keep playing" }),
     async (notice) => {
-      await expect(notice).toContainText(/You have [12] turns? left/)
+      await expect(notice).toContainText(/You have [12] turns? left|No turns left until midnight UTC/)
       await page.keyboard.press("Escape")
       await expect(notice).toBeHidden()
     },
@@ -675,9 +873,9 @@ try {
   await expect(book).toContainText("Finch delivered")
   async function readScenes(empty) {
     check(empty ? "book from saved scenes without chat" : "book with print-only transcript")
-    await button(/Open menu/).press("Enter")
-    const drawer = page.getByRole("dialog", { name: "Character & Tools" })
+    const drawer = await openTools()
     await drawer.getByRole("tab", { name: "Story" }).tap()
+    await drawer.getByRole("button", { name: "Reading tools" }).press("Enter")
     await drawer.getByRole("button", { name: "Read as Book" }).press("Enter")
     const reader = page.getByRole("dialog", { name: "Storybook" })
     await expect(reader).toBeVisible()
@@ -725,7 +923,7 @@ try {
   await book.press("Enter")
   const sheet = page.getByRole("dialog", { name: "From the quay to court" })
   check("night market, companion notes and return with draft")
-  await checkMarket({ page, ferry, sheet, restoredInput, fits })
+  const signalDraft = await checkMarket({ page, ferry, sheet, restoredInput, fits })
   assert.deepEqual(await readFinch(), { path, delivered: true })
   assert.equal(await narrationCount(), 0)
   const pageVisit = scene(sheet)
@@ -749,12 +947,44 @@ try {
   await send(/seed of blue glass/, 11)
   assert.deepEqual(await readFinch(), { path, delivered: true })
   await readScenes(false)
+  check("confirm the solved signal and leave a new place on the map")
+  await restoredInput.fill(signalDraft)
+  await send(ferry ? /kettle sings/ : /pilot folds a chart/, 12)
+  const signal = { path, delivered: true, signal: "trade" }
+  assert.deepEqual(await readFinch(), signal)
+  const place = ferry ? "The room above the arcade" : "The nameless berth"
+  const reopened = await forgetChat(place)
+  const homecoming = reopened.getByRole("region", { name: "Harbor homecoming" })
+  await expect(homecoming.getByRole("heading", { name: place })).toBeVisible()
+  await fits()
+  await homecoming.getByRole("button", { name: /Preview/ }).press("Enter")
+  await expect(restoredInput).toBeFocused()
+  await expect(restoredInput).toHaveValue(ferry ? /pull up a stool/ : /bench beside the pilot/)
+  await book.tap()
+  const remembered = sheet.getByRole("region", { name: "Harbor homecoming" })
+  await expect(remembered.getByRole("button", { name: /Preview/ })).toBeDisabled()
+  await expect(sheet.getByRole("region", { name: "Voyage through Llerivalen" })).toContainText(place)
+  await page.keyboard.press("Escape")
+  assert.equal(await narrationCount(), 0)
+  assert.deepEqual(await readFinch(), signal)
   if (errors.length) console.error("Unexpected diagnostics", errors)
   assert.deepEqual(errors, [])
   await fits()
+  }
 } catch (error) {
   console.error("Failed at", stage, error.name, errors)
   if (page) {
+    if (process.argv.includes("--capture-opening"))
+      await page.screenshot({ path: "test-results/synthetic-failure.png" }).catch(() => {})
+    if (stage === "walk from a map conversation to the observatory") {
+      await page.screenshot({ path: "test-results/harbor-open-error.png" })
+      console.error("Map state", await page.evaluate(() => ({
+        dialogs: document.querySelectorAll("dialog").length,
+        open: document.querySelector("dialog")?.open,
+        title: document.querySelector("dialog h2")?.textContent,
+        focus: document.activeElement?.tagName,
+      })))
+    }
     if (stage === "court opening" && process.argv.includes("--capture-opening")) {
       await page.screenshot({ path: "test-results/court-unavailable.png" })
     }
@@ -873,5 +1103,6 @@ try {
 
 if (!process.exitCode)
   console.log(
-    "PASS: synthetic authenticated entry, save, resume, court reply, crossing, redemption and teardown",
+    process.argv.includes("--freeplay") ? "PASS: free play, narrator mode, typed travel, saved quest and return" :
+      "PASS: synthetic authenticated entry, save, resume, court reply, crossing, redemption and teardown",
   )

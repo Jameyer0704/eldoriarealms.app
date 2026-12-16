@@ -1,0 +1,234 @@
+.sprite {
+  display: block;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.picker {
+  container-type: inline-size;
+  min-width: 0;
+  color: #fff0cf;
+  border-bottom: 1px solid #f4bd6e40;
+  margin-bottom: 0.75rem;
+  font:
+    400 0.95rem/1.4 var(--font-outfit),
+    system-ui,
+    sans-serif;
+}
+
+.preview {
+  display: flex;
+  position: sticky;
+  top: env(safe-area-inset-top, 0);
+  z-index: 2;
+  justify-content: space-evenly;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  background: #10283c;
+  border-block: 1px solid #f4bd6e70;
+  pointer-events: none;
+}
+
+.preview svg {
+  max-width: 54%;
+}
+
+.section {
+  border-top: 1px solid #f4bd6e40;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.875rem, 1fr));
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.picker .presets button[type="button"] {
+  display: grid;
+  place-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  min-width: 0;
+  border: 1px solid #688299;
+  border-radius: 0.375rem;
+  color: #fff0cf;
+  text-decoration: none;
+  font-size: 0.875rem;
+  scroll-margin-block: 8.5rem 1rem;
+}
+
+.picker .presets button[aria-pressed="true"] {
+  background: #21435a;
+  border-color: #f4bd6e;
+  box-shadow: inset 0 -3px #f4bd6e;
+}
+
+.section summary,
+.picker input {
+  scroll-margin-block: calc(8.5rem + env(safe-area-inset-top, 0px)) 1rem;
+}
+
+.picker summary {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  list-style: none;
+  cursor: pointer;
+  color: #f4bd6e;
+  gap: 0.625rem;
+  padding-block: 0.25rem;
+}
+
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.picker summary span {
+  flex: 1;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.picker summary > svg:last-child {
+  flex-shrink: 0;
+}
+
+.picker[open] > summary > svg:last-child,
+.picker details[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.picker summary:focus-visible,
+.picker .presets button:focus-visible,
+.picker input:focus-visible + span {
+  outline: 2px solid #ffdc9f;
+  outline-offset: 2px;
+}
+
+.picker fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0.375rem 0 0.625rem;
+}
+
+.picker legend {
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.picker legend span {
+  color: #bacfd9;
+  font-weight: 400;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.row.traits {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (min-width: 25rem) {
+  .row.traits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 28rem) {
+  .preview {
+    position: static;
+  }
+  .section summary,
+  .picker input {
+    scroll-margin-block: 1rem;
+  }
+}
+
+.row label {
+  display: grid;
+  min-width: 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.row input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.row label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  min-height: 2.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid #688299;
+  background: #112d43;
+  color: #fff0cf;
+  padding: 0.25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.row label > .swatch {
+  border-width: 0.375rem;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px #ffffff20;
+}
+
+.row input:checked + span {
+  background-color: #f4bd6e;
+  color: #081929;
+  font-weight: 600;
+  border-color: #f4bd6e;
+}
+
+.row input:checked + .swatch::before {
+  content: "✓";
+  display: grid;
+  place-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: #081929;
+  color: #fff0cf;
+  border: 1px solid #fff0cf;
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+@media (forced-colors: active) {
+  .row input:checked + span {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: shine 5s ease-in-out infinite;
+  }
+}
+@keyframes shine {
+  0%,
+  80%,
+  100% {
+    fill: #ffd778;
+  }
+  90% {
+    fill: white;
+  }
+}

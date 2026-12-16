@@ -25,13 +25,13 @@ export function PublicShell({
   footerTagline?: string
 }) {
   return (
-    <PageFrame width={title === "Realms" ? "page" : "prose"}>
+    <PageFrame width="prose">
       <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">
-        <QuietLink href="/"><span aria-hidden className="mr-2 size-8 bg-[url(/tide-seal.svg)] bg-contain bg-no-repeat" />Back to Eldoria</QuietLink>
+        <QuietLink href="/">Back to Eldoria</QuietLink>
         {!hidePageHeader ? (
-          <header className="min-w-0 space-y-2 border-b border-primary/35 pb-5">
-            <p className="text-sm text-primary tracking-widest uppercase">{kicker}</p>
-            <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-tight break-words">{title}</h1>
+          <header className="min-w-0 space-y-2">
+            <p className="text-base text-muted-foreground">{kicker}</p>
+            <h1 className="font-display text-3xl font-semibold tracking-wide break-words">{title}</h1>
           </header>
         ) : null}
         {children}

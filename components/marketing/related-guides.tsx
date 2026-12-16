@@ -3,12 +3,11 @@ import type { RelatedContent } from "@/lib/seo/related-links"
 
 export function RelatedGuides({ content }: { content: RelatedContent }) {
   const cards = [
-    ...content.worlds.map((link) => ({ ...link, kicker: "Realm" })),
     ...content.plays.map((link) => ({ ...link, kicker: "Guide" })),
   ]
   return (
-    <section className="min-w-0 max-w-full overflow-x-hidden space-y-3" aria-label="Explore More of Eldoria">
-      <h2 className="font-display text-lg text-gilt break-words">Explore More of Eldoria</h2>
+    <section className="min-w-0 max-w-full overflow-x-hidden space-y-3" aria-label="Related guides">
+      <h2 className="font-display text-lg text-gilt break-words">Related guides</h2>
       <ul className="grid grid-cols-1 gap-3 min-w-0">
         {cards.map((card) => (
           <li key={card.href} className="min-w-0">

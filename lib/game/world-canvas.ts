@@ -1,0 +1,80 @@
+import { ELDORIA_REGIONS, regionIdForLocation } from "@/lib/world/eldoria-bible"
+import { PLACES, placesInRegion, type PlaceRegionId } from "@/lib/content/places"
+import { placeLabel, savedPlace } from "./place-label"
+import { realmJourney, stops, travelDestinations, type Place } from "./world-view"
+
+export type MapPoint = { id: string; name: string; label: string; x: number; y: number; lx: number; ly: number }
+export type MapArea = PlaceRegionId | "harbor"
+
+// All three scales use the same 720 × 480 coordinate system. Detached labels
+// keep the buildings, bridges and the moving hero visible on small displays.
+function point(id: string, name: string, label: string, x: number, y: number, lx = x, ly = y + 45): MapPoint {
+  return { id, name, label, x, y, lx, ly }
+}
+
+export const harborPoints = [
+  point("tavern", stops.tavern, "Tavern", 83, 250, 111, 100),
+  point("tower", stops.tower, "Observatory", 374, 156, 375, 235),
+  point("garden", stops.garden, "Moon Garden", 590, 303, 607, 159),
+  point("quay", placeLabel(stops.quay), "Harbor Docks", 130, 324, 141, 411),
+]
+
+const regions: Record<PlaceRegionId, [number, number, Place]> = {
+  frosthold: [141, 80, "court"],
+  emberforge: [535, 84, "ruins"],
+  silvergale: [107, 220, "garden"],
+  rivervale: [350, 113, "quay"],
+  silkwood: [133, 364, "wilds"],
+  llerivalen: [343, 256, "court"],
+  ashbound_marches: [594, 301, "ruins"],
+}
+
+// Crop the landscape only. The right half of the winter banner depicts a couple
+// who are not necessarily in the player's party.
+export const regionPaintings: Partial<Record<PlaceRegionId, string>> = {
+  frosthold: "/images/hero-desktop-16x9.jpg",
+  llerivalen: "/tidebound.webp",
+}
+
+export const worldPoints = [
+  ...ELDORIA_REGIONS.map(region => {
+    const [x, y] = regions[region.id]
+    const destination = travelDestinations.find(entry => regionIdForLocation(entry.location) === region.id)
+    return point(region.id, destination?.location ?? region.name,
+      region.id === "ashbound_marches" ? "Ashbound Marches" : region.name, x, y)
+  }),
+  point("harbor", placeLabel(stops.quay), "Harbor Docks", 350, 400),
+]
+
+export function localChart(area: MapArea) {
+  if (area === "harbor") return { art: "quay" as const, points: harborPoints }
+  const places = placesInRegion(area)
+  const entry = worldPoints.find(p => p.id === area)!
+  return {
+    art: regions[area][2],
+    points: [
+      point(entry.id, entry.name, entry.label, 360, 356, 360, 425),
+      ...places.map((site, index) => {
+        const x = (index + 1) * 180 - 60 + index * 60
+        return point(site.id, site.name, site.name.replace(/^The /, ""), x, index === 1 ? 204 : 295, x, index === 1 ? 74 : 150)
+      }),
+    ],
+  }
+}
+
+const key = (name: string) => name.trim().toLowerCase().replace(/^the /, "")
+
+// Never infer a move from a draft or a mention in prose. Only the player's
+// confirmed location supplies the marker, including after reload or rewind.
+export function canvasPosition(location: string): { area: MapArea; id: string } | undefined {
+  const name = key(savedPlace(location))
+  const harbor = harborPoints.find(p => key(savedPlace(p.name)) === name || p.id === name)
+  if (harbor) return { area: "harbor", id: harbor.id }
+  if (["bar", "inn", "pub", "lantern and lark"].includes(name)) return { area: "harbor", id: "tavern" }
+  if (["docks", "pier", "quay", "harbour"].includes(name)) return { area: "harbor", id: "quay" }
+  if (name === "observatory") return { area: "harbor", id: "tower" }
+  const place = PLACES.find(p => p.id === name || key(p.name) === name)
+  if (place) return { area: place.regionId, id: place.id }
+  const area = regionIdForLocation(location) ?? regionIdForLocation(realmJourney("travel to " + location)?.location ?? "")
+  return area ? { area, id: area } : undefined
+}

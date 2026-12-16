@@ -1,4 +1,6 @@
 import { finchVisit } from "./finch-visit"
+import { harborAnswer } from "./harbor-draft"
+import { harborConsequence } from "./harbor-consequence"
 import type { TideSave } from "./tideglass"
 import type { CourtRecord } from "./court-record"
 
@@ -111,6 +113,10 @@ export function glassFinch(save: TideSave, record: CourtRecord, name: string) {
     chosen,
     delivered: !!record.finch?.delivered,
     visit: chosen && record.finch?.delivered ? finchVisit(record.route, chosen.id) : undefined,
+    homecoming:
+      chosen && record.finch?.delivered && record.finch.signal
+        ? harborConsequence(chosen.id, record.finch.signal)
+        : undefined,
   }
 }
 
@@ -122,6 +128,8 @@ export function finchGuidance(quest: FinchQuest | undefined, action: string) {
   if (!choice) return ""
   const finished = quest.delivered || (quest.chosen && action === choice.finish)
   const visit = quest.visit
+  const answer = quest.delivered && !quest.homecoming && harborAnswer(choice.id, action)
+  const harbor = quest.homecoming || (answer && harborConsequence(choice.id, answer))
   const followUp =
     visit && action === visit.question
       ? ` At ${choice.landmark}, ${visit.scene} ${visit.reveal} ${visit.speaker} said, “${visit.line}” Continue from the player’s question.`
@@ -135,6 +143,9 @@ export function finchGuidance(quest: FinchQuest | undefined, action: string) {
       ? choice.ending + " The finch has flown. Keep the outcome on return."
       : choice.result + " Leave the final delivery to the player.") +
     " Do not offer another winding." +
-    followUp
+    followUp +
+    (harbor
+      ? ` Harbor signal at ${harbor.place}. ${harbor.change} Keep this change on return. Leave the next action to the player.`
+      : "")
   )
 }

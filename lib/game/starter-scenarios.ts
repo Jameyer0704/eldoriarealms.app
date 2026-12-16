@@ -27,7 +27,7 @@ export interface StarterScenario {
 }
 
 const CHOICE_RULE =
-  "Write 70–110 words only. The first two sentences put the hero in immediate trouble at the named place. One named companion speaks one line. Then [CHOICES] with exactly 3 concrete actions. Do not write the hero's dialogue. Do not decide the hero's feelings. Stay in this place for the opening chapter."
+  "Write 70–110 words. First explain what this place is, who is here and why the hero came. Show one concrete change and one consequence. Give the named companion a short question. Finish with [CHOICES] and exactly 3 actions using people or objects already present, each under six words. Never choose the hero’s words or feelings."
 
 function guidance(place: string, companion: string): string {
   return `OPENING CHAPTER at ${place}. Companion on stage: ${companion}. ${CHOICE_RULE}`
@@ -42,18 +42,16 @@ export const STARTER_SCENARIOS: readonly StarterScenario[] = [
     tone: "court-intrigue",
     location: "Llerivalen — the Sunken Court",
     timeOfDay: "night",
-    openingHook: "The Sunken Court floods a little more each tide, and tonight a ledger lists your name as the next person the palace will forget.",
+    openingHook: "Someone crossed your name off the palace guest list. If the entry is not restored before dawn the guards will turn you away.",
     openingGuidance: guidance("Llerivalen — the Sunken Court", "Seraphine DuMont"),
-    fallbackNarration: `The marble stair under Llerivalen's Sunken Court is slick with tidewater. A masked clerk holds a dripping ledger toward you as the lamps gutter.
+    fallbackNarration: `The Sunken Court is Llerivalen’s palace by the sea. Seraphine DuMont, a royal handmaiden, meets you at the flooded entrance. You’ve come to renew your right to enter the palace. Someone has crossed your name off the guest list.
 
-"Your name is the next line," Seraphine DuMont says. "Sign, or the court forgets you by morning."
-
-Boots echo on the stair above.
+“Without a signature by dawn, the guards will turn you away,” she says. “Do you recognize the handwriting?”
 
 [CHOICES]
-Take the ledger and follow Seraphine into the lower gallery
-Refuse and ask who sent the clerk
-Slip past both of them toward the tide gate`,
+Study the ink
+Ask who changed the list
+Speak to the guards`,
     publicSecret: "Seraphine is cataloguing names the court wants erased.",
     threadTitle: "The forgetting ledger",
     threadStakes: "If your name is blotted out, the court will treat you as a stranger by dawn.",
@@ -70,19 +68,17 @@ Slip past both of them toward the tide gate`,
     tone: "caper",
     location: "Emberforge — Ironspire",
     timeOfDay: "dusk",
-    openingHook: "Ironspire's vault holds a blade that can cut a lie, and the forge bell says the guards rotate before the glass cools.",
+    openingHook: "Daren hired you to recover a stolen blade. His brass brand opens the vault for four minutes while the guards change shifts.",
     openingGuidance: guidance("Emberforge — Ironspire", "Daren Coalhand"),
-    fallbackNarration: `Heat rolls off Emberforge's Ironspire as the shift bell clangs. Daren Coalhand presses a cooling brand into your palm and nods at a side door still swinging.
+    fallbackNarration: `Ironspire is the royal forge in Emberforge. Daren Coalhand, a smith, has hired you to recover a blade stolen from his workshop. He shows you the brass brand that opens the vault and points to a side door. The guards are changing shifts.
 
-"Four minutes," he says. "The blade is on the third hook. Don't let them lock the brand away."
-
-A guard's lantern swings into the hall.
+“Four minutes before the vault seals,” Daren whispers. “Third hook on the left. Ready?”
 
 [CHOICES]
-Take the side door with Daren before the lantern arrives
-Stall the guard and ask what the brand opens
-Climb the gantry and look for the third hook yourself`,
-    publicSecret: "The Ember Pact wants that blade, and Daren does not.",
+Take the side door
+Ask Daren for the brand
+Watch the guards`,
+    publicSecret: "Daren wants the stolen blade out of the vault before the Ember Pact can claim it.",
     threadTitle: "The third hook",
     threadStakes: "The vault seals at the next bell, and the blade leaves with whoever holds the brand.",
     questTitle: "Lift the brand from Ironspire",
@@ -98,18 +94,16 @@ Climb the gantry and look for the third hook yourself`,
     tone: "slow-burn",
     location: "Frosthold — Blackmere Castle",
     timeOfDay: "evening",
-    openingHook: "Blackmere Castle offers you a seat at a winter feast, and the exiled knight beside you is the only person who will not drink to the host.",
+    openingHook: "You came to witness an exiled knight’s pardon. Instead the host is proposing a toast to the lord who banished him.",
     openingGuidance: guidance("Frosthold — Blackmere Castle", "Theron Ashvein"),
-    fallbackNarration: `Snow ticks against the tall windows of Frosthold's Blackmere Castle. A steward sets a second cup at your place. Theron Ashvein does not sit until you do.
+    fallbackNarration: `At Blackmere Castle in Frosthold, the winter feast is about to begin. Theron Ashvein, an exiled knight, pulls out the chair beside him. You’ve been invited to witness his pardon. Instead, the host raises a cup to the man who banished him.
 
-"They will toast the lord who exiled me," he says quietly. "Stay through the cup, or leave before they ask your name."
-
-The hall doors boom once.
+“If you drink, they’ll say you agree with him,” Theron murmurs. “Will you stay beside me?”
 
 [CHOICES]
-Stay and let Theron tell you why he will not drink
-Leave with him before the toast begins
-Ask the steward who wanted you at this table`,
+Set down my cup
+Ask why he was exiled
+Leave with Theron`,
     publicSecret: "Theron refused an order to burn a village, and the host still calls that treason.",
     threadTitle: "The winter toast",
     threadStakes: "Drinking to the host ties you to the exile's accuser. Leaving with Theron makes an enemy of the hall.",
@@ -126,18 +120,16 @@ Ask the steward who wanted you at this table`,
     tone: "campus",
     location: "Silvergale — Starfall Academy",
     timeOfDay: "night",
-    openingHook: "Starfall Academy's new term begins under a cracked moon, and the archivist says the enrollment book has your name in a hand you did not write.",
+    openingHook: "You came to enroll. A forged signature says you graduated ten years ago. At curfew the academy’s records become real.",
     openingGuidance: guidance("Silvergale — Starfall Academy", "Lyra Moonwhisper"),
-    fallbackNarration: `Lanterns drift above Silvergale's Starfall Academy as students cross the frost court. Lyra Moonwhisper closes the enrollment book on your fingers, gentle and sudden.
+    fallbackNarration: `Starfall Academy is Silvergale’s college of memory magic. Lyra Moonwhisper, the archivist, meets you at the admissions desk. You’ve come to enroll, but someone has already signed your name. The book says you graduated ten years ago.
 
-"That is not your handwriting," she says. "Come to the stacks, or the book will finish the signature for you."
-
-A bell for curfew starts to ring.
+“At curfew the book makes its records real,” Lyra says. “Can you show me your handwriting?”
 
 [CHOICES]
-Go with Lyra to the stacks and see the signature
-Stay in the court and ask who else has a forged name
-Hide the book under your cloak before the bell ends`,
+Write on a loose page
+Ask for the old records
+Close the book`,
     publicSecret: "Lyra has seen the hero's bloodline in a record the school insists was never written.",
     threadTitle: "The forged enrollment",
     threadStakes: "If the book finishes the signature, the academy will remember a version of you that you did not live.",
@@ -154,18 +146,16 @@ Hide the book under your cloak before the bell ends`,
     tone: "cozy",
     location: "Rivervale — the Briarwood",
     timeOfDay: "evening",
-    openingHook: "The Briarwood saved a stool for a regular who never came back, and the cider on it is still warm.",
+    openingHook: "A courier vanished before your meeting at the Briarwood. Her cider is still warm and someone is knocking at the back door.",
     openingGuidance: guidance("Rivervale — the Briarwood", "Kael Thornmantle"),
-    fallbackNarration: `Rain beads on the windows of Rivervale's Briarwood. A full cider sits on an empty stool. Kael Thornmantle wipes the bar and will not look at the door.
+    fallbackNarration: `The Briarwood is a riverside tavern in Rivervale. Kael Thornmantle, the smuggler who arranged your meeting, has kept a stool for you. The courier you came to meet left to feed her horse. Her cider is still warm, but her horse is gone.
 
-"She steps out to feed the horse every night," he says. "Tonight the horse is still hungry. Sit, or help me check the yard."
-
-Someone knocks, then thinks better of it.
+Someone knocks at the back door. “Expecting anyone else?” Kael asks.
 
 [CHOICES]
-Check the yard with Kael before the knock returns
-Sit and ask who the cider was poured for
-Watch the door and see who walks away`,
+Call out to the visitor
+Check the stable
+Question Kael`,
     publicSecret: "Kael carries letters he has not delivered, and one of them is about the missing regular.",
     threadTitle: "The warm cider",
     threadStakes: "The missing regular knew something about the letters under the bar.",
@@ -182,18 +172,16 @@ Watch the door and see who walks away`,
     tone: "frontier",
     location: "The Ashbound Marches",
     timeOfDay: "dusk",
-    openingHook: "Ash on the Marches is still warm, the tracks lead two ways, and the storm will erase both before full dark.",
+    openingHook: "You are guiding Commander Venn through a burned pass. Tracks lead east to a village and west to a missing patrol. Rain will erase them soon.",
     openingGuidance: guidance("The Ashbound Marches", "Commander Venn"),
-    fallbackNarration: `Wind scrapes ash across the Ashbound Marches. Commander Venn crouches over two sets of tracks and tosses you a waterskin that is already light.
+    fallbackNarration: `The Ashbound Marches form the kingdom’s southern border. Commander Venn, a mercenary captain, hired you to guide her patrol through the pass. A fire has buried the road in ash. Two sets of footprints lead away from it.
 
-"Village is east. My company is west," she says. "Pick before the storm picks for you."
-
-Thunder answers from the ridge.
+“East goes to the village. West leads to my missing patrol,” she says. “Which way before the rain washes the tracks away?”
 
 [CHOICES]
-Go east with Venn toward the village smoke
-Take the west tracks and ask who her company is hunting
-Shelter in the rocks and wait for the tracks to tell the truth`,
+Head for the village
+Follow the patrol
+Examine the footprints`,
     publicSecret: "Venn has already been paid for a battle that has not started.",
     threadTitle: "Tracks before the storm",
     threadStakes: "The storm will hide who burned the mile, and both roads cost someone their night.",
@@ -281,7 +269,8 @@ export function openingSceneLine(scenario: StarterScenario | undefined): string 
     return "Set the scene in Rivervale at dusk. Use the campaign hook in STORY MEMORY (Hollow Crown mystery). Introduce at least one recurring NPC from the cast with a distinct voice."
   }
   const name = npcDefinitionById(scenario.companionId)?.name ?? "the companion"
-  return `Set the scene at ${scenario.location}. Use this opening hook: ${scenario.openingHook} ${name} speaks one line. Do not move the opening to a different town. The wider realm can wait.`
+  const scene = scenario.fallbackNarration.split("[CHOICES]")[0].trim()
+  return `Set the scene at ${scenario.location}. Keep these opening facts and the immediate dilemma: ${scene} Only ${name} speaks. Keep the hero here until the player acts.`
 }
 
 export function openingFallbackFor(scenario: StarterScenario | undefined): string {

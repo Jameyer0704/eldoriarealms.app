@@ -20,10 +20,10 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOriginFromEnv()),
-  title: "Eldoria: Living Realms",
+  title: "Eldoria",
   description: SEO_DESCRIPTION,
   openGraph: {
-    title: "Eldoria: Living Realms",
+    title: "Eldoria",
     description: SEO_DESCRIPTION,
     siteName: "Eldoria",
     type: "website",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Eldoria: Living Realms",
+    title: "Eldoria",
     description: SEO_DESCRIPTION,
   },
   icons: {

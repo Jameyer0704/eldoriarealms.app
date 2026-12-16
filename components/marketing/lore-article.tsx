@@ -85,7 +85,7 @@ function RegionLoreArticle({
           </div>
         </section>
       ) : null}
-      <PrimaryAction href={beginHref}>Begin your tale</PrimaryAction>
+      <PrimaryAction href={beginHref}>Play Eldoria</PrimaryAction>
     </article>
   )
 }

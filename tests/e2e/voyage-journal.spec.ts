@@ -5,9 +5,21 @@ test("a returning phone player reads chapter outcomes and finds the witnesses an
 }) => {
   await page.setViewportSize({ width: 320, height: 680 })
   await page.goto("/dev/thread-preview")
+  await expect(page.getByRole("button", { name: /Open menu/ })).toBeEnabled()
   await page.getByRole("button", { name: /Open menu/ }).press("Enter")
   const menu = page.getByRole("tablist", { name: "Game menu" })
   await menu.getByRole("tab", { name: "Story" }).press("Enter")
+  const tools = page.getByRole("button", { name: "Reading tools" })
+  const chapters = page.getByRole("button", { name: "Chapters", exact: true })
+  await expect(tools).toHaveAttribute("aria-expanded", "false")
+  await expect(chapters).toHaveCount(0)
+  await tools.press("Enter")
+  await chapters.press("Space")
+  await expect(chapters).toHaveAttribute("aria-expanded", "true")
+  await page.getByRole("button", { name: "Recap", exact: true }).press("Enter")
+  await expect(chapters).toHaveAttribute("aria-expanded", "false")
+  await tools.press("Space")
+  await expect(chapters).toHaveCount(0)
   const voyage = page.getByRole("region", { name: "Voyage through Llerivalen" })
   await expect(voyage.getByText(/winter duet with Orren/)).toBeInViewport()
   await expect(page.getByRole("tabpanel", { name: "Quests" }).getByText("Keep your name on the ledger", { exact: true })).toBeVisible()
@@ -25,13 +37,15 @@ test("a returning phone player reads chapter outcomes and finds the witnesses an
 
 test("the keyboard search shortcut still opens the journal directly", async ({ page }) => {
   await page.goto("/dev/thread-preview")
-  await expect(page.getByRole("button", { name: /Open menu/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Open menu/ })).toBeEnabled()
   await page.keyboard.press("Control+k")
   await expect(page.getByRole("tab", { name: "Story", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   )
   await expect(page.locator("[data-story-search=true]:visible")).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Search story" })).toBeFocused()
 })
 
 test("the journal changes its lead after a reload and groups choices by chapter", async ({

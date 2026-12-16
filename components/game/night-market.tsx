@@ -2,6 +2,9 @@
 
 import { useState } from "react"
 import { MarketLights } from "./market-lights"
+import { HarborSignal } from "./harbor-signal"
+import { SignalSkiff } from "./signal-skiff"
+import { harborDraft } from "@/lib/game/harbor-draft"
 import {
   nightMarketOutcome,
   nightMarketScene,
@@ -9,9 +12,22 @@ import {
   type MarketChoice,
 } from "@/lib/game/night-market"
 
-export function NightMarket({ path, onReturn }: { path: FinchPath; onReturn: () => void }) {
+export function NightMarket({
+  path,
+  onReturn,
+  blocked,
+  draft,
+  answered = false,
+}: {
+  path: FinchPath
+  onReturn: () => void
+  blocked: boolean
+  answered?: boolean
+  draft: (text: string) => void
+}) {
   const scene = nightMarketScene(path)
   const [choice, setChoice] = useState<MarketChoice>()
+  const [solved, setSolved] = useState(false)
 
   return (
     <section
@@ -23,7 +39,11 @@ export function NightMarket({ path, onReturn }: { path: FinchPath; onReturn: () 
         <h2 className="mt-2 text-xl font-semibold text-amber-50 sm:text-2xl">{scene.place}</h2>
       </div>
       <div className="space-y-4 p-3 sm:p-4">
-        <small>Explore both answers here. Your saved story stays the same.</small>
+        <small>
+          {answered
+            ? "Replay the signal here. Your first answer stays in the journal."
+            : "Explore both answers freely. Only a confirmed follow-up changes the harbor."}
+        </small>
         <p className="leading-relaxed text-stone-200">{scene.detail}</p>
         <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
           <p className="text-sm font-semibold text-amber-100">{scene.npc}</p>
@@ -39,7 +59,10 @@ export function NightMarket({ path, onReturn }: { path: FinchPath; onReturn: () 
               key={option.id}
               type="button"
               aria-pressed={choice === option.id}
-              onClick={() => setChoice(option.id)}
+              onClick={() => {
+                if (choice !== option.id) setSolved(false)
+                setChoice(option.id)
+              }}
               className="min-h-11 rounded-xl border border-amber-200/35 bg-white/[.04] p-4 text-left transition-colors aria-pressed:bg-amber-100/15 hover:border-amber-200/70 hover:bg-amber-100/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 motion-reduce:transition-none"
             >
               <span className="block font-semibold text-amber-50">{option.label}</span>
@@ -56,6 +79,28 @@ export function NightMarket({ path, onReturn }: { path: FinchPath; onReturn: () 
             </div>
           )}
         </div>
+        {choice && <HarborSignal path={path} choice={choice} onSolved={setSolved} />}
+        {choice && solved && (
+          <section className="grid gap-3" aria-label="Beyond the market">
+            <SignalSkiff path={path} />
+            {!answered && (
+              <button
+                type="button"
+                disabled={blocked}
+                className="w-full"
+                onClick={() => draft(harborDraft(path, choice))}
+              >
+                <strong>Preview a follow-up</strong>
+                {harborDraft(path, choice)}
+                <small>
+                  {blocked
+                    ? "Finish the turn or clear your current draft first."
+                    : "Send unchanged to save this route after the reply. Only sending uses a turn."}
+                </small>
+              </button>
+            )}
+          </section>
+        )}
         <button
           type="button"
           onClick={onReturn}

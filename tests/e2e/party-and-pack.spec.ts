@@ -4,7 +4,12 @@ test("a phone player can read a saved witness, switch tabs and draft a companion
   page,
 }) => {
   await page.goto("/dev/thread-preview")
-  await page.getByRole("button", { name: /Open menu/ }).press("Enter")
+  const open = page.getByRole("button", { name: /Open menu/ })
+  await expect(open).toBeEnabled()
+  await expect(open).toHaveAttribute("aria-haspopup", "dialog")
+  await expect(page.getByRole("button", { name: "Open character" })).toHaveCount(0)
+  await open.press("Enter")
+  await expect(page.locator('button[aria-label^="Open menu"]')).toHaveAttribute("aria-expanded", "true")
   await expect(page.getByRole("dialog", { name: "Character & Tools" })).toHaveAccessibleDescription(
     /Story for your journal, Items for keepsakes, or Bonds for companions/,
   )

@@ -11,11 +11,13 @@ export function useIosVisualViewport(): void {
       if (!vv) {
         document.documentElement.style.removeProperty("--ios-keyboard-offset")
         document.documentElement.style.removeProperty("--app-height")
+        document.documentElement.style.removeProperty("--app-top")
         return
       }
       const keyboard = iosKeyboardOffsetPx(window.innerHeight, vv.height, vv.offsetTop)
       document.documentElement.style.setProperty("--ios-keyboard-offset", `${keyboard}px`)
       document.documentElement.style.setProperty("--app-height", `${vv.height}px`)
+      document.documentElement.style.setProperty("--app-top", `${vv.offsetTop}px`)
     }
 
     apply()
@@ -29,6 +31,7 @@ export function useIosVisualViewport(): void {
       window.removeEventListener("resize", apply)
       document.documentElement.style.removeProperty("--ios-keyboard-offset")
       document.documentElement.style.removeProperty("--app-height")
+      document.documentElement.style.removeProperty("--app-top")
     }
   }, [])
 }
