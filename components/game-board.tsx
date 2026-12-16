@@ -72,7 +72,7 @@ import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
-import { CombatPanel, QuickActions, NarrationPanel } from "@/components/hud"
+import { CombatPanel, NarrationPanel } from "@/components/hud"
 import { CombatActionBar } from "@/components/hud/combat-action-bar"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import {
@@ -237,7 +237,6 @@ export function GameBoard({
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [reading, setReading] = useState(false)
-  const [ideasOpen, setIdeasOpen] = useState(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
     if (!destination) return
@@ -1434,7 +1433,6 @@ export function GameBoard({
   const travelOnCanvas = (name: string) => {
     if (mapBlocked || isOffline || sendInFlightRef.current) return
     setJourney(undefined)
-    setIdeasOpen(false)
     void handleSendAction(travelPrefill(name))
   }
   const rewindControl = <RewindLastTurnButton
@@ -1476,11 +1474,11 @@ export function GameBoard({
       <Dice6 aria-hidden className="size-4"/> Dice
     </button>
   </>
-  const actionButtons = !!suggestions.length && !check && !isInitializing && !toolsOpen && (
-    <div role="group" aria-label="Suggested actions" className={play.moves}>
+  const actionButtons = !!suggestions.length && !check && !isInitializing && !isSending && streamingNarration === null && !optimisticAction && (
+    <div role="group" aria-label="Scene actions" className={play.moves}>
       {suggestions.map((choice, index) => (
-        <button key={index} type="button" disabled={courtBlocked || isOffline || !!playerAction}
-          onClick={() => void handleSendAction(choice)}>
+        <button key={index} type="button" disabled={courtBlocked || mapBlocked || isOffline}
+          onClick={() => void handleSendAction(parseStakedChoice(choice, index).text)}>
           {parseStakedChoice(choice, index).text}
         </button>
       ))}
@@ -1915,10 +1913,6 @@ export function GameBoard({
                   {reading ? <Map aria-hidden size={15} /> : <BookOpen aria-hidden size={15} />}
                   {reading ? "Back to map" : "Read story"}
                 </button>
-                {!!actionButtons && <button type="button" aria-expanded={ideasOpen}
-                  className="min-h-11" onClick={() => setIdeasOpen(!ideasOpen)}>
-                  {ideasOpen ? "Hide ideas" : "Ideas"}
-                </button>}
               </> : arriving && <label htmlFor="hero-move" className={play.invitation}>What do you do?</label>}
               <button
                 type="button"
@@ -1979,18 +1973,7 @@ export function GameBoard({
                 disabled={isSending || isInitializing || muted || isWaitingForRoll}
                 onPrefill={prefillCompanionPrompt}
               />
-              {suggestions.length === 0 && (
-                <details>
-                  <summary className="cursor-pointer py-2.5 min-h-11 text-sm text-muted-foreground">
-                    Suggested actions
-                  </summary>
-                  <QuickActions
-                    onAction={handleSendAction}
-                    isLoading={isSending || isInitializing || muted}
-                    inCombat={inCombat}
-                  />
-                </details>
-              )}
+              {(!journey || journey === currentLocation) && actionButtons}
             </div>
           </div>
           {journey && journey !== currentLocation && !isInitializing ? (
@@ -2004,7 +1987,7 @@ export function GameBoard({
               </button>
               <button type="button" className="min-h-11 px-3" onClick={() => setJourney(undefined)}>Stay</button>
             </div>
-          ) : (canvas ? ideasOpen : !arriving) && actionButtons}
+          ) : null}
           <div className={cn(play.write, "flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2")}>
             <RoleplayInput
               id="hero-move"
@@ -2061,7 +2044,6 @@ export function GameBoard({
               {isSending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
             </Button>
           </div>
-          {!canvas && arriving && (!journey || journey === currentLocation) && actionButtons}
         </div>
         </div>
       </main>

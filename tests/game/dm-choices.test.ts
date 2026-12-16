@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   decodeNarrationMessage,
+  playableNarration,
   encodeNarrationMessage,
   splitChoicesFromDmText,
 } from "@/lib/game/dm-choices"
@@ -11,13 +12,17 @@ describe("dm choices", () => {
     const { narration, choices } = splitChoicesFromDmText(raw)
     expect(narration).toContain("alley")
     expect(choices.slice(0, 2)).toEqual(["Follow the stranger", "Call for the guard"])
-    expect(choices).toHaveLength(3)
+    expect(choices).toHaveLength(2)
   })
 
-  it("pads a short choice block to three distinct lanes and leaves a missing block empty", () => {
+  it("never adds filler and filters old padding without dropping scene actions", () => {
     const raw = "The door opens.\n\n[CHOICES]\n1. Take the bold risk now"
-    expect(splitChoicesFromDmText(raw).choices).toHaveLength(3)
-    expect(new Set(splitChoicesFromDmText(raw).choices).size).toBe(3)
+    expect(splitChoicesFromDmText(raw).choices).toEqual([])
+    const old = encodeNarrationMessage("The ferry waits.", [
+      "heart: Ask the fare", "wit: Ask the fare", "Show what you feel.",
+    ])
+    expect(playableNarration(old).choices).toEqual(["heart: Ask the fare"])
+    expect(decodeNarrationMessage(old).choices).toHaveLength(3)
     expect(splitChoicesFromDmText("No choices here.").choices).toEqual([])
   })
 
