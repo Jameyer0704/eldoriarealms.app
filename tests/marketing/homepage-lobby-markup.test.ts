@@ -6,16 +6,16 @@ function read(rel: string): string {
 }
 
 describe("homepage lobby redesign", () => {
-  it("leads into Tideglass and keeps other ways to play in the options sheet", () => {
+  it("keeps one Eldoria entry, signed-out signup and saved adventures on the painted cover", () => {
     const lobby = read("components/game-lobby.tsx")
-    const play = lobby.indexOf("Play Tideglass")
+    const play = lobby.indexOf("Play Eldoria")
     const sheet = lobby.indexOf("<DisclosureSheet")
     expect(play).toBeGreaterThan(-1)
     expect(sheet).toBeGreaterThan(play)
-    expect(lobby).toContain('signupRedirect("/?scenario=sunken-court")')
+    expect(lobby).toContain('signupRedirect(requested ? `/?scenario=${requested.id}` : "/")')
     expect(lobby).toContain("More options")
-    expect(lobby).toContain("/tidebound-small.webp")
-    expect(lobby).toContain("/tidebound.webp")
+    expect(lobby).toContain("<PrimaryAction href={signupHref}>")
+    expect(lobby).toContain("/images/eldoria-painted-cover.webp")
     expect(lobby.indexOf("<CampaignLibrary")).toBeGreaterThan(sheet)
     expect(lobby).toMatch(/getImageProps/)
     expect(lobby).toMatch(/\(min-width: 768px\)/)
@@ -25,7 +25,7 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/Continue this tale/)
     expect(lobby).not.toMatch(/<ScenarioGallery|<SampleTurnPreview|<DailyChronicleCard/)
     expect(lobby).toMatch(/max-w-5xl/)
-    expect(lobby).toMatch(/max-w-xl/)
+    expect(lobby).toMatch(/max-w-3xl/)
     expect(lobby).not.toMatch(/id="lobby-player-name"/)
     expect(lobby).toMatch(/min-h-11/)
     expect(lobby).toMatch(/variant="pills"/)
@@ -36,7 +36,7 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/Your story stays in this browser/)
     expect(lobby).toMatch(/signedIn/)
     expect(lobby).toMatch(/signupRedirect/)
-    expect(lobby).toMatch(/href="\/worlds"/)
+    expect(lobby).not.toMatch(/href="\/worlds"/)
     expect(lobby).toMatch(/href="\/pricing"/)
     expect(lobby).toMatch(/hasAdventures[\s\S]{0,200}<CampaignLibrary/)
     expect(lobby).toMatch(/coachNonce > 0[\s\S]{0,80}<Onboarding/)
@@ -52,7 +52,8 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/\breveal\b/)
     expect(lobby).not.toMatch(/No adventures yet/)
     expect(lobby).not.toMatch(/max-w-lg/)
-    expect(lobby).not.toMatch(/mature|nsfw|21\+|18\+|adult|erotica/i)
+    expect(lobby.slice(0, sheet)).not.toMatch(/mature|nsfw|21\+|18\+|adult|erotica/i)
+    expect(lobby.slice(sheet)).toContain("Eligible adults can change their preferences after age confirmation.")
 
     const gallerySrc = read("components/game/scenario-gallery.tsx")
     expect(gallerySrc).toMatch(/grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3/)
