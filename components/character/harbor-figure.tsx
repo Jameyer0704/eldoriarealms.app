@@ -1,4 +1,5 @@
 import { useId } from "react"
+import { PaintedHero } from "./painted-hero"
 import { harborPalette } from "@/lib/game/harbor-palette"
 
 // Small, curved map miniatures, drawn with their feet at the origin.
@@ -12,6 +13,7 @@ export function HarborFigure({ look, ancestry, companion }: {
   companion?: string
 }) {
   const shade = useId()
+  if (!companion) return <PaintedHero look={look} ancestry={ancestry} />
   const first = companion?.trim().toLowerCase().split(/[^a-z]/)[0]
   if (first === "ashfang" || companion?.trim().toLowerCase() === "companion_wolf") return (
     <g fill="#8294b0" stroke="#18243d" strokeWidth="2" strokeLinejoin="round">
@@ -27,8 +29,6 @@ export function HarborFigure({ look, ancestry, companion }: {
   const [,,,build, hair, eyes,, nose, mark, brow,, ornament] = d
   const height = build === 3 ? .91 : 1
   const width = [1, .87, 1.13, 1][build]
-  const ears = !companion && (ancestry === "high-elf" || ancestry === "fae" || ancestry === "half-vampire")
-  const horns = !companion && ancestry === "tiefling"
   const gold = "#c49b62"
   const pigment = (name: string) => `url(#${shade}-${name})`
   return (
@@ -81,12 +81,10 @@ export function HarborFigure({ look, ancestry, companion }: {
             "M-16 6Q-21-12-12-15L-14-21Q18-25 18-6L14 8Z",
             "M-18 18Q-27 15-21 7Q-29 0-21-7Q-23-20-11-19Q-1-27 8-20Q21-22 21-9Q29-3 22 5Q27 17 16 18Z",
           ][hair]} />
-          {ears && <path fill={ink.S} d="M-12 4-24-2Q-20 11-12 10M12 4 24-2Q20 11 12 10" />}
           <path fill={pigment("skin")} d="M-15-4Q-9-20 9-14Q19-9 15 6Q13 14 1 17Q-12 15-15 7Z" />
           <path fill={ink["+"]} opacity=".36" stroke="none" d="M-9-7Q-4-13 10-10L13-3V6Q11 13 1 15Q-10 12-10 4Z" />
           <path fill={pigment("hair")} d="M-17 6Q-23-15-6-20Q14-25 18-9L16 2Q9-2 7-10Q-1-3-12-4L-14 8Z" />
           <path fill="none" stroke={ink["^"]} strokeWidth="2.2" d={hair === 1 ? "M-15-10Q-3-21 13-13" : "M-13-10Q-7-16 1-16"} strokeDasharray={hair === 1 ? "3 3" : undefined} />
-          {horns && <path fill="#ccb28d" d="M-17-10Q-24-17-19-26Q-16-18-9-16ZM17-10Q24-17 19-26Q16-18 9-16Z" />}
           {[-1, 1].map(side => (
             <g key={side} transform={`translate(${side * 7} 3) scale(${side} 1)`}>
               <path stroke={ink.h} fill="none" d={["M-3-5h6","M-3-5q4-3 6 0","M-3-4l6-2","M-3-6l6 2"][brow]} />

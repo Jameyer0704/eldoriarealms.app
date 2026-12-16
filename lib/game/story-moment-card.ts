@@ -1,3 +1,4 @@
+import { PUBLIC_HOST } from "@/lib/seo/default-origin"
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { EXPLICIT_SHARE, quoteShareState } from "@/lib/game/quote-share"
 
@@ -7,7 +8,7 @@ export const STORY_MOMENT_QUOTE_LINES = 8
 export const STORY_MOMENT_QUOTE_CHARS = 28
 export const STORY_MOMENT_ATTR_CHARS = 36
 export const STORY_MOMENT_FILE = "eldoria-story-moment.png"
-export const STORY_MOMENT_PUBLIC_HOST = "v0-dungeons-and-dragons-game-silk.vercel.app"
+export const STORY_MOMENT_PUBLIC_HOST = PUBLIC_HOST
 export const STORY_MOMENT_PUBLIC_URL = `https://${STORY_MOMENT_PUBLIC_HOST}`
 
 export interface StoryMomentInput {

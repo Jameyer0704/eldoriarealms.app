@@ -1,3 +1,4 @@
+import { checkoutReturnUrl } from "@/lib/seo/default-origin"
 import { NextResponse } from "next/server"
 import Stripe from "stripe"
 import { eq } from "drizzle-orm"
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
     .where(eq(user.id, session.user.id))
 
   const stripe = new Stripe(secret)
-  const returnUrl = body.returnUrl?.startsWith("http") ? body.returnUrl : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/game`
+  const returnUrl = checkoutReturnUrl(req.url, body.returnUrl, "/game")
 
   try {
     if (body.kind === "pack") {

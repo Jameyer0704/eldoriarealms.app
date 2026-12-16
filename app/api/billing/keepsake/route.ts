@@ -1,3 +1,4 @@
+import { requestSiteOrigin } from "@/lib/seo/default-origin"
 import { NextResponse } from "next/server"
 import Stripe from "stripe"
 import { eq } from "drizzle-orm"
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
     .from(user)
     .where(eq(user.id, session.user.id))
 
-  const origin = (process.env.BETTER_AUTH_URL || new URL(req.url).origin).replace(/\/$/, "")
+  const origin = requestSiteOrigin(req.url)
   const stripe = new Stripe(secret)
   const markerTurns = KEEPSAKE_TURN_MARKERS[packId]
 

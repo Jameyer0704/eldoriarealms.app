@@ -1,3 +1,4 @@
+import { checkoutReturnUrl } from "@/lib/seo/default-origin"
 import { NextResponse } from "next/server"
 import { getAuthSession } from "@/lib/auth"
 import { auth } from "@/lib/auth-server"
@@ -57,12 +58,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "That plan is not available yet" }, { status: 400 })
   }
 
-  const successUrl = body.successUrl?.startsWith("http")
-    ? body.successUrl
-    : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/account?upgraded=1`
-  const cancelUrl = body.cancelUrl?.startsWith("http")
-    ? body.cancelUrl
-    : `${process.env.BETTER_AUTH_URL ?? new URL(req.url).origin}/pricing`
+  const successUrl = checkoutReturnUrl(req.url, body.successUrl, "/account?upgraded=1")
+  const cancelUrl = checkoutReturnUrl(req.url, body.cancelUrl, "/pricing")
 
   const priceId = stripePriceIdForCheckoutPlan(plan)
 

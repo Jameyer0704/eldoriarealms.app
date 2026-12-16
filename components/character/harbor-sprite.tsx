@@ -44,7 +44,7 @@ export function HarborPortrait({ look, ancestry, width = 132 }: {
   width?: number
 }) {
   return (
-    <svg width={width} height={Math.round(width * 29 / 35)} viewBox="-31 -91 62 52"
+    <svg width={width} height={Math.round(width * 29 / 35)} viewBox="-19 -91 38 32"
       focusable="false" aria-hidden="true">
       <HarborFigure look={look} ancestry={ancestry} />
     </svg>

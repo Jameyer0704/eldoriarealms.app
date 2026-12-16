@@ -1,3 +1,4 @@
+import { PUBLIC_HOST } from "@/lib/seo/default-origin"
 import { CUSTOM_SETTINGS } from "@/lib/game/custom-world"
 import { evaluateMilestones, milestoneInputFromSession, type MilestoneId } from "@/lib/game/milestones"
 import { EXPLICIT_SHARE } from "@/lib/game/quote-share"
@@ -8,7 +9,7 @@ import { WORLD_REALMS } from "@/lib/seo/world-realms"
 
 export const HERO_CARD_WIDTH = 1080
 export const HERO_CARD_HEIGHT = 1350
-export const HERO_CARD_PUBLIC_HOST = "v0-dungeons-and-dragons-game-silk.vercel.app"
+export const HERO_CARD_PUBLIC_HOST = PUBLIC_HOST
 export const HERO_CARD_PUBLIC_URL = `https://${HERO_CARD_PUBLIC_HOST}`
 
 export const HERO_BADGE_RANK = [

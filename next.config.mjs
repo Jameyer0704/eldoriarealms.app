@@ -4,6 +4,15 @@ import { LAUNCH_SECURITY_HEADERS } from "./lib/security/launch-headers.mjs";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // Redirect old player-facing links, not the legacy OAuth/API callbacks.
+    return ["/game/:path*", "/join/:path*", "/invite/:path*"].map((source) => ({
+      source,
+      has: [{ type: "host", value: "v0-dungeons-and-dragons-game-silk\\.vercel\\.app" }],
+      destination: `https://eldoriarealms.app${source}`,
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {
