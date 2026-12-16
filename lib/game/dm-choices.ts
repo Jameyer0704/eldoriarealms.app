@@ -109,16 +109,17 @@ export function playableNarration(message: string) {
   const cleaned = splitChoicesFromDmText(saved.narration)
   return {
     narration: cleaned.narration,
-    choices: cleaned.choices.length ? cleaned.choices : saved.choices.slice(0, 3),
+    choices: cleaned.choices.length ? cleaned.choices : ensureDistinctChoices(saved.choices),
   }
 }
 
-export const CHOICE_LANE_FALLBACKS = [
+// Old saves may contain generated padding. Hide it without modifying stored messages.
+const legacyPadding = new Set([
   "Take the bold risk now",
   "Show what you feel",
   "Find the clever angle",
   "Hold, then strike",
-] as const
+].map(line => line.toLowerCase()))
 
 function parseChoiceLines(block: string): string[] {
   return ensureDistinctChoices(
@@ -135,22 +136,13 @@ export function ensureDistinctChoices(choices: string[]): string[] {
   for (const raw of choices) {
     const c = raw.trim()
     if (!c) continue
-    const key = c.toLowerCase()
-    if (seen.has(key)) continue
+    const key = c.replace(STAKE_PREFIX, "$2").trim().toLowerCase().replace(/[.!?]+$/, "")
+    if (!key || legacyPadding.has(key) || seen.has(key)) continue
     seen.add(key)
     out.push(c)
     if (out.length >= 3) break
   }
-  if (out.length === 0) return [...CHOICE_LANE_FALLBACKS].slice(0, 3)
-  let i = 0
-  while (out.length < 3 && i < CHOICE_LANE_FALLBACKS.length) {
-    const fb = CHOICE_LANE_FALLBACKS[i++]!
-    if (!seen.has(fb.toLowerCase())) {
-      seen.add(fb.toLowerCase())
-      out.push(fb)
-    }
-  }
-  return out.slice(0, 3)
+  return out
 }
 
 /** Persist choices alongside narration without a schema migration. */

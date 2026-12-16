@@ -208,11 +208,11 @@ export function buildArtManifest(): Record<string, string> {
   }
 
   for (const tier of ["common", "uncommon", "rare", "epic", "legendary"] as const) {
-    m[`rarity.${tier}`] = pgArt(`item rarity emblem icon for ${tier} tier, gem shape, ornamental, centered object`)
+    m[`rarity.${tier}`] = pgArt(`item rarity emblem icon for ${tier} tier, single faceted jewel in worn metal, clear silhouette at small sizes, centered on dark velvet`)
   }
 
   for (const item of LEGENDARY_ITEMS) {
-    m[`item.legendary.${item}`] = pgArt(`legendary magic item still life: ${item.replace(/_/g, " ")}, dramatic rim light`)
+    m[`item.legendary.${item}`] = pgArt(`legendary magic item still life: ${item.replace(/_/g, " ")}, single centered object in full view, grazing light reveals its material and signs of use, soft contact shadow, plain dark ground, legible at icon size`)
   }
 
   for (const id of ["quest", "keepsake", "inventory", "companion", "boss_intro", "affection"]) {

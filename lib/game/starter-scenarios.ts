@@ -27,7 +27,7 @@ export interface StarterScenario {
 }
 
 const CHOICE_RULE =
-  "Write 70–110 words. First explain what this place is, who is here and why the hero came. Show one concrete change and one consequence. Give the named companion a short question. Finish with [CHOICES] and exactly 3 actions using people or objects already present, each under six words. Never choose the hero’s words or feelings."
+  "Write 70–110 words. First explain what this place is, who is here and why the hero came. Show one concrete change and one consequence. Give the named companion a short question. Optionally add [CHOICES] with up to 3 concrete actions grounded in this scene. Omit on rolls or when no action fits. Use only people or objects already present and keep each action under six words. Never choose the hero’s words or feelings."
 
 function guidance(place: string, companion: string): string {
   return `OPENING CHAPTER at ${place}. Companion on stage: ${companion}. ${CHOICE_RULE}`

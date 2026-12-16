@@ -56,7 +56,7 @@ describe("starter scenarios", () => {
       expect(blob).not.toMatch(BANNED)
       expect(scenario.openingGuidance).toMatch(/70–110 words/)
       expect(scenario.openingGuidance).toMatch(/\[CHOICES\]/)
-      expect(scenario.openingGuidance).toMatch(/exactly 3/)
+      expect(scenario.openingGuidance).toMatch(/Optionally add .*up to 3.*Omit on rolls/)
       const { narration, choices } = splitChoicesFromDmText(scenario.fallbackNarration)
       expect(choices).toHaveLength(3)
       expect(new Set(choices.map((c) => c.toLowerCase())).size).toBe(3)

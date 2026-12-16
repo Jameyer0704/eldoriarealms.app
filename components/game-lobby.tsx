@@ -9,6 +9,7 @@ import Link from "next/link"
 import { getImageProps } from "next/image"
 import styles from "@/components/marketing/tide-cover.module.css"
 import { HarborPortrait } from "@/components/character/harbor-sprite"
+import { canvasPosition, localMapPaintings } from "@/lib/game/world-canvas"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -174,8 +175,10 @@ export function GameLobby({
     </div>
   )
 
+  const savedArea = active?.location ? canvasPosition(active.location)?.area : undefined
+  const savedPainting = savedArea ? localMapPaintings[savedArea] : undefined
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
-  const heroAlt = "A moonlit castle rises above sailboats and lanterns in the bay."
+  const heroAlt = "Two travelers lean close beside a lantern overlooking a harbor and hilltop castle at dusk."
   const heroCommon = { alt: heroAlt, sizes: "100vw" }
   const {
     props: { srcSet: heroDesktop },
@@ -198,11 +201,25 @@ export function GameLobby({
   })
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-eldoria-lobby={signedIn ? "signed-in" : undefined}>
       <header className={styles.cover}>
-        <picture className={styles.plate}>
-          <source media="(max-width: 640px)" type="image/webp" srcSet="/tidebound-small.webp" />
-          <source type="image/webp" srcSet="/tidebound.webp" />
+        {signedIn ? (
+          <div className={styles.plate} aria-hidden="true">
+            {savedPainting ? (
+              <svg className={styles.savedSceneArt} data-saved-region={savedArea}
+                viewBox={`${savedPainting.column * 768} ${savedPainting.row * 512} 768 512`}
+                preserveAspectRatio="xMidYMid slice" focusable="false">
+                <image href={savedPainting.src} width="1536" height="1024" />
+              </svg>
+            ) : (
+              <svg className={styles.savedSceneArt} viewBox="0 0 1536 1024"
+                preserveAspectRatio="xMidYMid slice" focusable="false">
+                <image href="/images/eldoria-painted-atlas.webp" width="1536" height="1024" />
+              </svg>
+            )}
+          </div>
+        ) : <picture className={styles.plate}>
+          <source type="image/webp" srcSet="/images/eldoria-painted-cover.webp" />
           <source media="(min-width: 768px)" srcSet={heroDesktop} />
           <img
             {...heroImg}
@@ -211,7 +228,7 @@ export function GameLobby({
             fetchPriority="high"
             className={styles.landmark}
           />
-        </picture>
+        </picture>}
         <div className={styles.masthead}>
           <h1 className={styles.brand}>Eldoria</h1>
           <nav className={styles.navigation} aria-label="Explore">
@@ -277,7 +294,7 @@ export function GameLobby({
               open={taleSheetOpen}
               onOpenChange={setTaleSheetOpen}
             >
-              <div className="mx-auto max-w-3xl space-y-5 px-3 pt-2">
+              <div className={`mx-auto max-w-3xl space-y-5 px-3 pt-2 ${signedIn ? styles.adventureFolio : ""}`}>
                 <ContentWarning />
                 {failureNotice}
                 <p className="text-sm leading-relaxed">

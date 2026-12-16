@@ -13,6 +13,21 @@
   max-width: none;
 }
 
+.item {
+  aspect-ratio: 1;
+  background: url("/images/eldoria-painted-inventory.webp") no-repeat;
+  background-size: 600% 600%;
+  border-radius: 18%;
+}
+
+.painted {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1px solid #e5bd8199;
+  outline-offset: -1px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .glint {
     animation: polish 6s ease-in-out infinite;

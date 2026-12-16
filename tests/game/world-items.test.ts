@@ -4,12 +4,35 @@ import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { CourtProgress } from "@/components/game/court-progress"
-import { WorldItem } from "@/components/game/world-props"
+import { WorldCompanion, WorldItem } from "@/components/game/world-props"
 import { InventoryPanel } from "@/components/hud/inventory-panel"
 import { beginCourt, type CourtRecord } from "@/lib/game/court-record"
 import { moveTide, readTide, type TideSave } from "@/lib/game/tideglass"
 import { outingCode, type OutingAction } from "@/lib/game/harbor-outing"
 import type { InventoryItem } from "@/lib/types"
+
+it("maps painted portraits and all inventory cells while retaining name fallbacks", () => {
+  const render = (component: typeof WorldItem, name: string) =>
+    renderToStaticMarkup(React.createElement(component, { name }))
+  const cast = [["Kael Thornmantle", "kael_rivervale"], ["Seraphine DuMont", "sera_llerivalen"], ["Lyra Moonwhisper", "lyra_silvergale"]]
+  cast.forEach((names, index) => {
+    for (const name of names) expect(render(WorldCompanion, name)).toContain(`viewBox="${index * 512} 0 512 512"`)
+  })
+  const items = [
+    "Bronze bell", "Leaf", "Quill", "Wakeglass", "Seal of the Ninth Bell", "Silver clapper",
+    "Mirror writ", "Signature plate", "Key impression", "Lens", "Dawn key", "Moon key",
+    "Blossom", "Starling charm", "Pearl fare", "Finch", "Healing potion", "Book",
+    "Jewel", "Lantern", "Backpack", "Armor", "Shield", "Blade",
+    "Bow", "Staff", "Hammer", "Cloak", "Rope", "Lute",
+    "Bread", "Teacup", "Mug", "Coin", "Antitoxin", "Vial",
+  ]
+  items.forEach((name, index) => {
+    expect(render(WorldItem, name), name).toContain(`background-position:${(index % 6) * 20}% ${Math.floor(index / 6) * 20}%`)
+  })
+  expect(render(WorldItem, "Wax seal")).toEqual(render(WorldItem, items[4]))
+  expect(render(WorldItem, "Uncatalogued curiosity")).toEqual(render(WorldItem, "Backpack"))
+  expect(render(WorldCompanion, "Kael Rivers")).not.toContain("<image")
+})
 
 let root: ReturnType<typeof createRoot>
 beforeEach(() => {

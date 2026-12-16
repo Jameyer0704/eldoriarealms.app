@@ -87,7 +87,7 @@ function AdventureCard({
   const isRenaming = renamingId === card.sessionId
 
   return (
-    <article className="min-w-0 overflow-hidden border-t border-primary/30 py-5 space-y-3">
+    <article data-adventure-card className="min-w-0 overflow-hidden border-t border-primary/30 py-5 space-y-3">
       <div className="flex gap-3 min-w-0 items-start">
         <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
           {card.portraitUrl ? (

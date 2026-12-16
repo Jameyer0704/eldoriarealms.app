@@ -34,6 +34,6 @@ export function recoverDmOutput(raw: unknown): RecoveredDmOutput {
   const distinct = new Set(choices.map((choice) => choice.toLowerCase())).size === choices.length
   const recovered =
     !LEFTOVER.test(narration) &&
-    (roll ? choices.length === 0 : choices.length >= 3 && distinct)
+    (roll ? choices.length === 0 : distinct)
   return { narration, choices, parsed: { ...parsed, narration }, recovered }
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import type { D20BannerModel } from "@/lib/game/dice-summary"
+import { PaintedDie } from "@/components/game/painted-die"
 
 export function D20RollBanner({ model, onDismiss }: { model: D20BannerModel; onDismiss: () => void }) {
   return (
@@ -11,11 +12,12 @@ export function D20RollBanner({ model, onDismiss }: { model: D20BannerModel; onD
       aria-label={model.aria}
       className="max-w-3xl mx-auto w-full min-w-0 mb-2 rounded-xl border border-chart-3/30 bg-chart-3/10 px-3 py-2 text-sm"
     >
-      <p className="font-medium">
-        Natural {model.natural}
+      <p className="flex flex-wrap items-center gap-1 font-medium">
+        <PaintedDie size={20} />
+        <span>Natural {model.natural}
         {model.modifier >= 0 ? ` + ${model.modifier}` : ` − ${Math.abs(model.modifier)}`}
         {` = ${model.total}`}
-        {model.dc != null ? ` vs DC ${model.dc}` : ""}
+        {model.dc != null ? ` vs DC ${model.dc}` : ""}</span>
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         {model.mode === "advantage" ? (

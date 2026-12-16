@@ -6,6 +6,22 @@ import { realmJourney, stops, travelDestinations, type Place } from "./world-vie
 export type MapPoint = { id: string; name: string; label: string; x: number; y: number; lx: number; ly: number }
 export type MapArea = PlaceRegionId | "harbor"
 
+type LocalMapPainting = {src: string; column: 0 | 1; row: 0 | 1}
+const platesA = "/images/eldoria-regional-plates-a.webp"
+const platesB = "/images/eldoria-regional-plates-b.webp"
+
+/** The position of each 3:2 scene in its 2×2 painting sheet. */
+export const localMapPaintings = {
+  rivervale: {src: platesA, column: 0, row: 0},
+  silvergale: {src: platesA, column: 1, row: 0},
+  silkwood: {src: platesA, column: 0, row: 1},
+  ashbound_marches: {src: platesA, column: 1, row: 1},
+  frosthold: {src: platesB, column: 0, row: 0},
+  emberforge: {src: platesB, column: 1, row: 0},
+  llerivalen: {src: platesB, column: 0, row: 1},
+  harbor: {src: platesB, column: 1, row: 1},
+} satisfies Record<MapArea, LocalMapPainting>
+
 // All three scales use the same 720 × 480 coordinate system. Detached labels
 // keep the buildings, bridges and the moving hero visible on small displays.
 function point(id: string, name: string, label: string, x: number, y: number, lx = x, ly = y + 45): MapPoint {

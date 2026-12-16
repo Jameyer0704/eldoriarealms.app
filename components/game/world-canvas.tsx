@@ -7,7 +7,7 @@ import { HarborFigure } from "../character/harbor-figure"
 import { HarborLandscape, harborRoutes } from "./harbor-landscape"
 import { WorldBackdrop } from "./world-backdrop"
 import { companionLook, WorldItem } from "./world-props"
-import { localChart, regionPaintings, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
+import { localChart, localMapPaintings, regionPaintings, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
 import { placeLabel } from "@/lib/game/place-label"
 import styles from "./world-canvas.module.css"
 
@@ -31,8 +31,20 @@ function find(points: MapPoint[], id: string) {
 }
 
 const Artwork = memo(function Artwork({ area, atlas, id }: { area: MapArea; atlas: boolean; id: string }) {
+  const [fallback, setFallback] = useState(false)
+  const [failedLocal, setFailedLocal] = useState<string | null>(null)
   if (atlas) return (
-    <Image alt="" src="/images/world-map.png" fill sizes="(min-width: 1000px) 70vw, 100vw" className={styles.painting} />
+    <Image alt="" src={fallback ? "/images/world-map.png" : "/images/eldoria-painted-atlas.webp"}
+      fill unoptimized={!fallback} sizes="(min-width: 1000px) 70vw, 100vw" className={styles.painting}
+      onError={fallback ? undefined : () => setFallback(true)} />
+  )
+  const scene = localMapPaintings[area]
+  if (failedLocal !== scene.src) return (
+    <div className={styles.localPainting} data-painted-region={area} aria-hidden="true">
+      <Image alt="" src={scene.src} width={1536} height={1024} unoptimized
+        style={{ left: -100 * scene.column + "%", top: -100 * scene.row + "%" }}
+        onError={() => setFailedLocal(scene.src)} />
+    </div>
   )
   if (area === "harbor") return (
     <div className={styles.bay}>

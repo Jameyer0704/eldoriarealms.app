@@ -6,24 +6,24 @@
 /* Tidebound. Shared inks keep portal dialogs and campaign tools on the same palette. */
 :root,
 .dark {
-  --background: #081929;
+  --background: #121c25;
   --foreground: #fff0cf;
-  --card: #10273a;
+  --card: #202731;
   --card-foreground: var(--foreground);
-  --popover: #0b2032;
+  --popover: #1a232c;
   --popover-foreground: var(--foreground);
   --primary: #f4bd6e;
-  --primary-foreground: #081929;
-  --secondary: #19394c;
+  --primary-foreground: #171c23;
+  --secondary: #274348;
   --secondary-foreground: #edf4ed;
-  --muted: #153044;
+  --muted: #26363b;
   --muted-foreground: #b8cbd2;
   --accent: #f4bd6e;
-  --accent-foreground: #081929;
+  --accent-foreground: #171c23;
   --destructive: #ec756d;
   --destructive-foreground: #180d13;
-  --border: #415464;
-  --input: #1b374a;
+  --border: #657674;
+  --input: #294044;
   --ring: #ffce87;
   --gold: var(--primary);
   --gold-bright: #ffe4a8;
@@ -96,6 +96,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: radial-gradient(ellipse at 82% 0%, #46303a38 0%, transparent 36rem),
+      radial-gradient(ellipse at 0% 24rem, #31545738 0%, transparent 43rem);
   }
 
   /* iOS Safari: prevent focus-zoom on inputs; 16px+ matches HIG. */
@@ -174,8 +176,8 @@
     min-height: 5.5rem;
     padding: 0.75rem 1rem;
     border-radius: 1rem;
-    background: linear-gradient(145deg, oklch(0.22 0.04 280), oklch(0.14 0.02 55));
-    border: 1px solid oklch(0.45 0.08 280 / 0.45);
+    background: radial-gradient(ellipse at 30% 12%, #3d514b, #28212f 65%, #1a1822);
+    border: 1px solid #a982518c;
     color: oklch(0.95 0.02 90);
     transform-style: preserve-3d;
     perspective: 480px;

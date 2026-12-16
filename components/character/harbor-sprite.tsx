@@ -1,92 +1,13 @@
 "use client"
 
-import { useId, useMemo } from "react"
+import { useId } from "react"
 import { ChevronDown } from "lucide-react"
 import styles from "./harbor-sprite.module.css"
+import { normalize, palette, swatches } from "@/lib/game/harbor-palette"
+import { HarborFigure } from "./harbor-figure"
+export { defaultHarborLook, harborPalette } from "@/lib/game/harbor-palette"
 
 type Actor = "hero" | "ysra" | "orren" | "mara"
-type Shade = readonly [name: string, shadow: string, mid: string, light: string]
-
-// Saved in skin, hair, cloak order. Keep the four indices stable across editions.
-export const defaultHarborLook = "110"
-const swatches = [
-  {
-    label: "Skin",
-    colors: [
-      ["Fair", "#c98172", "#f2b994", "#ffdbb8"],
-      ["Bronze", "#a65746", "#d58359", "#ffb97c"],
-      ["Umber", "#763732", "#a9593d", "#e99862"],
-      ["Deep brown", "#47232b", "#794036", "#bb7552"],
-    ],
-  },
-  {
-    label: "Hair",
-    colors: [
-      ["Black", "#151525", "#312843", "#70607a"],
-      ["Copper", "#622237", "#b64531", "#ff9543"],
-      ["Honey", "#864829", "#df8c37", "#ffda80"],
-      ["Silver", "#384467", "#8fabc3", "#e2f2fb"],
-    ],
-  },
-  {
-    label: "Cloak",
-    colors: [
-      ["Tide teal", "#064255", "#088888", "#5ae5bf"],
-      ["Amethyst", "#361f5d", "#764ba8", "#cfa4f3"],
-      ["Amber", "#823824", "#cf681f", "#ffbf54"],
-      ["Rose", "#611e40", "#ae385c", "#ff8982"],
-    ],
-  },
-] as const satisfies readonly { label: string; colors: readonly Shade[] }[]
-
-function normalize(value?: string) {
-  return typeof value === "string" && /^(?:[0-3]{3}|[0-3]{12})$/.test(value)
-    ? value
-    : defaultHarborLook
-}
-
-// The illustrated map and the older sprite picker share the same saved swatches.
-export function harborPalette(value?: string) {
-  const look = normalize(value).padEnd(12, "0")
-  return { ink: palette(look), details: look.split("").map(Number) }
-}
-
-function palette(look: string): Record<string, string> {
-  const [, s, S, face] = swatches[0].colors[Number(look[0])]
-  const [, h, H, hair] = swatches[1].colors[Number(look[1])]
-  const [, c, C, silk] = swatches[2].colors[Number(look[2])]
-  return {
-    s,
-    S,
-    "+": face,
-    h,
-    H,
-    "^": hair,
-    c,
-    C,
-    "*": silk,
-    "#": "#080e21",
-    ":": "#162339",
-    n: "#274263",
-    N: "#527894",
-    b: "#582c32",
-    B: "#a15a39",
-    o: "#9f612a",
-    g: "#f8b64e",
-    G: "#ffe19a",
-    w: "#cfb995",
-    W: "#fff2ce",
-    r: "#9a2e3e",
-    R: "#ff5a40",
-    u: "#51caca",
-    U: "#aef6f0",
-    "!": "#ffffff",
-    e: ["#38b782", "#ffac1d", "#bd6cff", "#79bde9"][Number(look[6] ?? 0)],
-    l: ["#9e463e", "#bd4f48", "#ae424b", "#67203b"][Number(look[10] ?? 0)],
-    L: "#ffaaa0",
-  }
-}
-
 // Each plate is placed at its own origin on a 32 × 42 transparent grid.
 type Plate = readonly [x: number, y: number, rows: string]
 
@@ -187,257 +108,6 @@ const face: Plate = [
 
 // The hero's head is engraved at twice the body resolution. Both previews
 // use this plate, so little details survive in the enlarged portrait.
-const portrait: Plate = [
-  4,
-  3,
-  `
-......############....
-....##hhhhhhhhhhhh##..
-...#hhHHHHHHHHHHHhhh#.
-..#hhHHHHH^^^HHHHHHhh#
-..#hHHHhhhSSSSShhHHhh#
-..#HHHhsSS++++++SSshh#
-..#HHhsSS++++++++SSSs#
-..#HhsSSS++++++++SSSs#
-..#hhSSSS++++++++SSSs#
-..#hsSSSS++++++++SSSs#
-.##hsSSSSS++++++SSSSs#
-#sSsSSSSSS++++++SSSSs#
-#s+SSSSSSSSS+++SSSSSs#
-#ssSSSSSSSSS+++SSSSSs#
-.#ssSSSSSSSS+++SSSSSs#
-..##sSSSSSSSSSSSSSSs#.
-...#sSSSSSSS+++SSSSs#.
-...#ssSSSSSSSSSSSSs#..
-....#ssSSSSSSSSSSss#..
-.....#ssSSSSS++Sss#...
-......##ssSSSSSs##....
-........##sssss#......
-........#sssSSs#......`,
-]
-
-const hairstyles: Plate[] = [
-  [
-    0,
-    0,
-    `
-............#########.........
-..........##HH^^^^HHH##.......
-........##H^^^^HHH^^HHH##.....
-.......#H^^HHHHHHHHH^^HHH#....
-......#HHHHHHHhhhhHHHH^^HH#...
-....##HHhhHHH^^^^HHhhHHHHH#...
-...#H^^hhhHHHHHHHHh..hhHHHh#..
-..#HHHHhHHH^^HHHhh.....hHHh#..
-..#HhhHHH^^HHhhh........hhH#..
-..##hhHHHHHhh............#h#..
-...#hHHH^Hh...............##..
-...#hHH^Hhh...................
-..#hHHHHhh....................
-..#hHhHhh.....................
-..#hhHHh......................
-..#hHHh.......................
-.#HH^h........................
-#HHHhh........................
-#hhHhh........................
-.#hHHh........................
-..#hHHh.......................
-..#hHhh.......................
-.#HHhh#.......................
-#H^Hh#........................
-#HHh#.........................
-.###..........................`,
-  ],
-  [
-    2,
-    0,
-    `
-.........#########........
-......###^^HH^^HHH##......
-....##H^^HHHhHH^^hHH##....
-...#HhHHHhhHHHhhHHHHHH#...
-..#^HHhhh^^hhHHH^HHhhHH#..
-..#HHhgHHHHhhHHhhHHHggHh#.
-..#hggHH^HHHhhHHHHggHHHh#.
-..#HHHHHHHHgggggggHHHHHh#.
-..#H^HHhhhh..........hhh#.
-..#HHhhh..................
-..#hHHh...................
-..#HHhh...................
-..#hHhh...................
-..#hhh....................
-..#hH#....................
-..#Hh#....................
-..#hh#....................
-.#H^H#....................
-.#HHh#....................
-..#hh#....................
-.#H^H#....................
-.#HHh#....................
-..#hh#....................
-..#gg#....................
-..#Hh#....................
-...##.....................`,
-  ],
-  [
-    5,
-    1,
-    `
-......###########......
-....##HH^^HHH^^HH##....
-..##^HHH^HHHHHHHHHH##..
-.#HHHhHH^HH^HHHHHHHHH#.
-.#HHhhhHHHHHHHhhhHHHH#.
-#HHhhhHHHHhhhhh..hhhH#
-#HHhhHhhh..........#h#
-#hhHHhh.............##
-#HHHhh................
-#hHhh.................
-#hh#..................
-#hh#..................
-.##...................`,
-  ],
-  [
-    0,
-    0,
-    `
-.......####..####.#####.......
-.....##H^^H##HHHH#H^^HH##.....
-....#HHHHHHHHH^^HHHHHHHHH#....
-...#H^^HhhhHHHHHHHHhhhHHh###..
-...#HHhhHHHhHHHhh^^HHHHhhH^H#.
-.##hHHH^HHHHHhhHHHHHhhHHHHHH#.
-#H^HHhHHHhhhHHHHHHhhHHHHhhHh#.
-#HHHhhHHHhHHHHhhHhHHhhHHHHHh#.
-.##H^HHHhhHhHHh.hhHHh.hHHhH##.
-.#HHHHhhHHHh.hh....h.....hHH#.
-.#HHhHHHHhh..............#Hh#.
-.##hH^^Hhh...............#h#..
-#H^HHHHhh................#h#..
-#HHhhHHh.................##...
-.##HhHh.......................
-..#H^H#.......................
-.##HHh#.......................
-.HHhhh#.......................
-#HhhHHh#......................
-##hH^HH#......................
-..#HHh#.......................
-...###........................`,
-  ],
-]
-
-const eyes: Plate[] = [
-  [
-    9,
-    13,
-    `..####....###..
-.WW#ee#..W#ee#.
-..W#ee....#ee..
-...ss.....ss...`,
-  ],
-  [
-    9,
-    13,
-    `.####.....###..
-#WW!ee#..W!ee#.
-#WW#ee#..W#ee#.
-.WW#ee...W#ee..
-..sss.....ss...`,
-  ],
-  [
-    8,
-    13,
-    `##.............##
-.#####.....####..
-..WW#ee#..W#ee...
-....#ee....#ee...`,
-  ],
-  [
-    9,
-    13,
-    `.eeeee...eeeee.
-eWW!!ee.eW!!ee.
-.eeWWe...eWWe..
-..eee.....ee...`,
-  ],
-]
-const brows: Plate[] = [
-  [9, 11, "hhhhhh....hhhh."],
-  [9, 10, ".hhh.......hh..\nh...hh....h..h."],
-  [9, 10, "hhhhhh....hhhhh\nhhhhhhh...hhhhh"],
-  [9, 10, "hhh..........hh\n..hh......hh...\n....hh...hh...."],
-]
-const noses: Plate[] = [
-  [16, 15, "s+..\ns+..\ns++s\n.ss."],
-  [15, 16, ".s++..\ns+++Ss\n.ssSs."],
-  [16, 14, "s+...\ns++..\nsS+..\nsS++s\n.sss."],
-  [16, 16, "..++\nss++\n.sss"],
-]
-const mouths: Plate[] = [
-  [14, 20, ".blllb.\n..Lll.."],
-  [14, 19, ".ll.ll.\nlllllll\n.bLLlb."],
-  [14, 19, "b.....b\n.llWll.\n..lll.."],
-  [14, 19, "..l.ll.\nblllllb\n.llLll."],
-]
-const marks: Plate[] = [
-  [0, 0, ""],
-  [9, 17, "b.b..b.....b.b.\n.b.b.b.b.b..b.."],
-  [9, 11, "...L\n...L\n..L.\n..L.\n.L..\n.L..\nL...\nL..."],
-  [8, 16, "..U...........U.\n.uUu.........uUu\n..U...........U.\n.U...........U.."],
-]
-const ornaments: Plate[] = [
-  [0, 0, ""],
-  [3, 16, "..GG..\n.ggog.\nGG..gg\ngG..go\nog..go\n.gggg."],
-  [
-    6,
-    6,
-    "g.................g.\n.Gggg.........gggG..\n.....gGggGggGg......\n........g!g.........\n.........G..........",
-  ],
-  [
-    6,
-    12,
-    "..gggGgggg..ggggGgg.\nggg......g..g.....g.\n..g......gggg.....g.\n..g......g..g.....g.\n..o......o..o.....o.\n...ogggoo....oggoo..",
-  ],
-]
-const ears: Plate = [
-  0,
-  10,
-  `##...........................##
-#+##.......................##+#
-.#++##...................##++#.
-.#S+++##................#++S#..
-..#SSssS................sSS#...
-...#ssSS................ss#....
-....###..................#.....`,
-]
-const ancestryPlates: Record<string, Plate[]> = {
-  "high-elf": [ears],
-  "half-vampire": [ears, [15, 20, "W...W"]],
-  fae: [ears, [12, 7, "U....U\n.u..u.\n..UU.."]],
-  tiefling: [
-    [
-      1,
-      0,
-      `..##....................##..
-.#o#....................#o#.
-#Gg#....................#gG#
-#ggg#..................#ggg#
-.#gog#................#gog#.
-.#oogG##............##Ggoo#.
-..##oggg#..........#gggo##..
-....####............####....`,
-    ],
-  ],
-  shadowborn: [[14, 6, "..u..\n.uUu.\nuU!Uu\n.uUu.\n..u.."]],
-  celestial: [
-    [
-      3,
-      0,
-      "....gGGGG!GGGG!GGGGg....\n.ggGo..............oGgg.\ngG....................Gg\n.ogggGgGggggggGgGgggggo.",
-    ],
-  ],
-}
-
 const captain: Plate = [
   5,
   1,
@@ -601,26 +271,6 @@ function paint(paths: ReturnType<typeof engrave>, ink: Record<string, string>) {
   ))
 }
 
-function HeroFace({ look, ancestry }: { look: string; ancestry?: string }) {
-  const layers = useMemo(() => {
-    const digit = look.padEnd(12, "0").split("").map(Number)
-    const heritage =
-      ancestry && Object.hasOwn(ancestryPlates, ancestry) ? ancestryPlates[ancestry] : []
-    return engrave(
-      portrait,
-      hairstyles[digit[4]],
-      eyes[digit[5]],
-      noses[digit[7]],
-      marks[digit[8]],
-      brows[digit[9]],
-      mouths[digit[10]],
-      ...heritage,
-      ornaments[digit[11]],
-    )
-  }, [look, ancestry])
-  return <>{paint(layers, palette(look))}</>
-}
-
 const bodies = [
   "translate(0 0)",
   "translate(3 0) scale(.8 1)",
@@ -634,9 +284,9 @@ export function HarborPortrait({ look, ancestry, width = 132 }: {
   width?: number
 }) {
   return (
-    <svg width={width} height={Math.round(width * 29 / 35)} viewBox="-2 -1 35 29"
-      shapeRendering="crispEdges" focusable="false" aria-hidden="true">
-      <HeroFace look={normalize(look)} ancestry={ancestry} />
+    <svg width={width} height={Math.round(width * 29 / 35)} viewBox="-31 -91 62 52"
+      focusable="false" aria-hidden="true">
+      <HarborFigure look={look} ancestry={ancestry} />
     </svg>
   )
 }
@@ -660,17 +310,14 @@ export function HarborSprite({
       viewBox="0 0 32 42"
       width={(size * 32) / 42}
       height={size}
-      shapeRendering="crispEdges"
+      shapeRendering={actor === "hero" ? "geometricPrecision" : "crispEdges"}
       aria-hidden="true"
       focusable="false"
     >
-      <g transform={bodies[silhouette]}>{paint(portraits[actor], palette(style))}</g>
-      {actor === "hero" && (
-        <g
-          transform={`translate(${silhouette === 2 ? 9 : 8} ${silhouette === 3 ? 5 : 1}) scale(.5)`}
-        >
-          <HeroFace look={style} ancestry={ancestry} />
-        </g>
+      {actor === "hero" ? (
+        <g transform="translate(16 40) scale(.44)"><HarborFigure look={style} ancestry={ancestry} /></g>
+      ) : (
+        <g transform={bodies[silhouette]}>{paint(portraits[actor], palette(style))}</g>
       )}
     </svg>
   )

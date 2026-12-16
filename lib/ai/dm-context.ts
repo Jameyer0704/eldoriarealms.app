@@ -44,8 +44,8 @@ export interface ChatTurn {
   content: string
 }
 
-const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
-End every non-roll response with exactly 3 choices under [CHOICES], one per line, each starting with risk:, heart:, or wit: (lowercase, colon, then a space). Max 9 words after the prefix. Provide exactly one risk, one heart, and one wit option. Never include [CHOICES] on a roll-only response.`
+const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — OPTIONAL (omit on rolls)
+Only when the current scene supports a concrete action, optionally end with [CHOICES] and up to 3 distinct actions, one per line. Ground each in a person, object or opportunity already present. Never invent an exit, goal, relationship or player feeling. Omit generic prompts and filler. Never include [CHOICES] on a roll-only response.`
 
 const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
 Only in combat, show each opponent on its own line as Name (AC 12, HP 8/10), using actual values and updating HP after each exchange. Show 0 HP on defeat. Name the person speaking in a shared scene.

@@ -1,3 +1,4 @@
+import { ROMANTASY_ART_PREFIX } from "@/lib/art/direction"
 import { createHash } from "node:crypto"
 import type { CharacterGender } from "@/lib/game/character-meta"
 import { formatGenderForPortrait } from "@/lib/game/character-meta"
@@ -89,7 +90,7 @@ export function buildPlayerPortraitPrompt(look: PortraitPromptInput): string {
     .filter(Boolean)
     .join(", ")
 
-  let painted = `${genderFrame}, head and shoulders, soft jewel tones, painterly book-cover quality, warm candlelight, elegant expression, neutral blurred background, ${traitParts.join(", ")}, ${lookLine}, fictional adult, original character, not a real person`
+  let painted = `${genderFrame}, head and shoulders, natural facial proportions, subtle skin texture, catchlights in the eyes, quiet background, ${traitParts.join(", ")}, ${lookLine}, fictional adult, original character, not a real person, ${ROMANTASY_ART_PREFIX}`
   if (painted.length > 1500) painted = painted.slice(0, 1500)
   return painted
 }

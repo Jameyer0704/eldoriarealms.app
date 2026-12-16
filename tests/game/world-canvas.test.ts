@@ -1,7 +1,7 @@
 import { expect, it } from "vitest"
 import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 import { PLACES } from "@/lib/content/places"
-import { canvasPosition, harborPoints, localChart, worldPoints } from "@/lib/game/world-canvas"
+import { canvasPosition, harborPoints, localChart, localMapPaintings, worldPoints } from "@/lib/game/world-canvas"
 import { travelPrefill } from "@/lib/game/world-map-log"
 import { travelGuidance } from "@/lib/game/world-view"
 import { parseDMResponse } from "@/lib/game/response-parser"
@@ -31,4 +31,17 @@ it("does not put a custom location at the default town", () => {
   expect(canvasPosition("High Meridian Library")).toBeUndefined()
   expect(canvasPosition("Lantern Quay")).toEqual(canvasPosition("Harbor Docks"))
   expect(travelGuidance("I want to go to the bar")).toBe(travelGuidance(travelPrefill("The Lantern & Lark")))
+})
+
+
+it("assigns each region and Harbor Docks a distinct painted panel", () => {
+  const areas = ["harbor", ...ELDORIA_REGIONS.map(region => region.id)] as const
+  const frames = areas.map(area => {
+    const { src, column, row } = localMapPaintings[area]
+    expect(src).toMatch(/^\/images\/eldoria-regional-plates-[ab]\.webp$/)
+    expect([0, 1]).toContain(column)
+    expect([0, 1]).toContain(row)
+    return [src, column, row].join(":")
+  })
+  expect(new Set(frames).size).toBe(8)
 })

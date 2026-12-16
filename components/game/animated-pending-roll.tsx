@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { AlertCircle } from "lucide-react"
+import { PaintedDie } from "@/components/game/painted-die"
 import { cn } from "@/lib/utils"
 import type { DiceRoll } from "@/lib/types"
 import { formatDiceBreakdown } from "@/lib/game/dice-summary"
@@ -115,7 +116,10 @@ export function AnimatedPendingRoll({ pending, onRoll, onFinished }: AnimatedPen
             )}
             aria-live="polite"
           >
-            <span className="text-3xl font-bold font-mono tabular-nums">{face}</span>
+            <span className="relative inline-grid place-items-center">
+              <span className="opacity-70"><PaintedDie sides={sides} size={48} /></span>
+              <span className="absolute inset-0 grid place-items-center text-xl font-bold tabular-nums text-white [text-shadow:0_1px_4px_#140f1b]">{face}</span>
+            </span>
             {pending.modifier !== 0 && (
               <span className="text-sm text-white/80">
                 → {result.total}
@@ -138,8 +142,9 @@ export function AnimatedPendingRoll({ pending, onRoll, onFinished }: AnimatedPen
               )}
               aria-hidden={phase === "idle"}
             >
-              <span className="text-3xl font-bold font-mono tabular-nums">
-                {face ?? "…"}
+              <span className="relative inline-grid place-items-center">
+                <span className="opacity-70"><PaintedDie sides={sides} size={48} /></span>
+                <span className="absolute inset-0 grid place-items-center text-xl font-bold tabular-nums text-white [text-shadow:0_1px_4px_#140f1b]">{face ?? "…"}</span>
               </span>
             </div>
           )}
@@ -151,7 +156,8 @@ export function AnimatedPendingRoll({ pending, onRoll, onFinished }: AnimatedPen
             disabled={phase !== "idle" || busy}
             onClick={() => void runRoll()}
           >
-            {phase === "rolling" ? "Rolling…" : "🎲 Roll & Continue"}
+            <PaintedDie sides={sides} size={19} />
+            {phase === "rolling" ? "Rolling…" : "Roll & Continue"}
           </Button>
         </div>
       )}

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { performRoll } from "@/app/actions/dice-actions"
 import { DICE_CONFIG, formatRollResult, type DiceRollResult } from "@/lib/game/dice"
 import { Loader2 } from "lucide-react"
+import { PaintedDie } from "@/components/game/painted-die"
 
 interface DiceRollerProps {
   sessionId?: string
@@ -76,11 +77,6 @@ export function DiceRoller({
     }
   }, [sessionId, onRoll, rolling])
 
-  const getDiceColor = (diceName: string): string => {
-    const config = DICE_CONFIG[diceName as keyof typeof DICE_CONFIG]
-    return config?.color || "from-gray-500 to-gray-700"
-  }
-
   return (
     <div className={cn("space-y-3", className)}>
       <div className="text-xs font-medium text-muted-foreground text-center mb-2">
@@ -105,8 +101,7 @@ export function DiceRoller({
             className={cn(
               "relative rounded-lg text-white font-bold motion-safe:transition-all min-h-11 min-w-11",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-              "bg-gradient-to-br shadow-lg border border-white/10",
-              config.color,
+              "bg-[#28212b] shadow-sm border border-[#a98251]/55",
               "motion-safe:hover:scale-105 hover:shadow-xl hover:brightness-110",
               "motion-safe:active:scale-95",
               rolling === diceName && "motion-safe:animate-bounce motion-safe:scale-110",
@@ -115,9 +110,7 @@ export function DiceRoller({
               compact ? "aspect-square p-1" : "aspect-square p-2",
             )}
           >
-            <span className={cn("opacity-30", compact ? "text-lg" : "text-2xl")}>
-              {config.icon}
-            </span>
+            <PaintedDie sides={config.sides} size={compact ? 22 : 34} />
             <span className={cn("font-bold", compact ? "text-[10px]" : "text-xs")}>
               {diceName}
             </span>
@@ -147,8 +140,7 @@ export function DiceRoller({
         <div
           className={cn(
             "text-center p-4 rounded-lg motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in motion-safe:duration-300",
-            "bg-gradient-to-br border border-white/10",
-            getDiceColor(lastRoll.expression),
+            "bg-[#28212b] border border-[#a98251]/55",
           )}
         >
           <div className="text-xs text-white/70 mb-1">
