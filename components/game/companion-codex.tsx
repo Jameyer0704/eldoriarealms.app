@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users } from "lucide-react"
+import { WorldCompanion } from "./world-props"
 
 export function CompanionCodex({
   memory,
@@ -34,7 +35,10 @@ export function CompanionCodex({
               className="min-w-0 rounded-md border border-border/60 px-2.5 py-2 space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                <p className="text-sm font-medium break-words">{entry.name}</p>
+                <div className="flex min-w-0 items-center gap-2">
+                  <WorldCompanion name={entry.name} size={42} />
+                  <p className="text-sm font-medium break-words">{entry.name}</p>
+                </div>
                 <span className="text-xs text-muted-foreground shrink-0">{entry.bondLabel}</span>
               </div>
               <p className="text-sm text-muted-foreground break-words">{entry.role}</p>

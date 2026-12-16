@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { tideView } from "@/lib/game/tideglass"
 import { Users, Heart } from "lucide-react"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
+import { WorldCompanion } from "@/components/game/world-props"
 function milestoneLabel(m: BondMilestone): string | null {
   switch (m) {
     case "warm":
@@ -67,7 +68,10 @@ export function CompanionsPanel({
         className="text-sm rounded-xl border border-border/60 px-3 py-3 min-h-11 min-w-0 flex flex-col justify-center"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium break-words min-w-0">{name}</span>
+          <div className="flex min-w-0 items-center gap-2">
+            <WorldCompanion name={name} size={42} />
+            <span className="font-medium break-words min-w-0">{name}</span>
+          </div>
           <div className="flex items-center gap-1.5">
             {milestone && (
               <Badge variant="secondary" className="text-xs h-5">

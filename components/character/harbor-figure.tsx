@@ -3,7 +3,7 @@ import { harborPalette } from "@/lib/game/harbor-palette"
 
 // Small, curved map miniatures, drawn with their feet at the origin.
 const cast: Record<string, string> = {
-  ysra: "200011001211", orren: "031120202003", mara: "332232131222", miri: "113303211121",
+  ysra: "200011001211", orren: "031120202003", mara: "332232131222",
 }
 
 export function HarborFigure({ look, ancestry, companion }: {
@@ -12,8 +12,8 @@ export function HarborFigure({ look, ancestry, companion }: {
   companion?: string
 }) {
   const shade = useId()
-  const first = companion?.split(" ")[0]?.toLowerCase()
-  if (first === "ashfang" || first === "companion_wolf") return (
+  const first = companion?.trim().toLowerCase().split(/[^a-z]/)[0]
+  if (first === "ashfang" || companion?.trim().toLowerCase() === "companion_wolf") return (
     <g fill="#8294b0" stroke="#18243d" strokeWidth="2" strokeLinejoin="round">
       <path d="M-8-22Q-28-34-33-12Q-23-18-9-6Z" />
       <path d="M-13-25Q-20-9-14 0H-6L-3-12 2 0H10L13-28Z"/>
@@ -60,6 +60,18 @@ export function HarborFigure({ look, ancestry, companion }: {
           <path fill={gold} d="M0-30 4-26 0-22-4-26Z" />
           <path fill={pigment("cloth")} stroke={gold} d="M-16-40Q-6-51 12-42L16-36Q5-31-16-40Z" />
           <path fill="none" opacity=".43" stroke={gold} strokeWidth=".68" d="M-12-39q-10 13-6 29m30-29q10 13 6 29M-6-24q-2 7-2 13m13-13q2 7 3 13" />
+          {first === "mara" && <path fill="#e9d0a6" stroke={gold} opacity=".95" d="M-8-30Q0-27 8-30l4 19Q0-7-12-11Z" />}
+          {first === "orren" && (
+            <g data-costume="compass" transform="translate(13 -24)" fill="#173e45" stroke={gold}>
+              <circle r="5.3" /><circle r="3.5" fill="none" />
+              <path d="m1-4 1 4-3 4-1-4Z" fill="#f6dfa6" />
+            </g>
+          )}
+          {first === "mara" && (
+            <g data-costume="bell" transform="translate(12 -21)" fill={gold}>
+              <path d="M-4 2Q-2 0-2-4q2-4 4 0q0 4 2 6Z" /><circle cy="3.5" r="1.2" />
+            </g>
+          )}
           <path fill={pigment("skin")} d="M-17-24q-3 8 4 6l2-5Zm29 1q2 9 6 4v-5Z" />
         </g>
         <g transform="translate(0 -56) scale(.82 .94)">
@@ -78,8 +90,8 @@ export function HarborFigure({ look, ancestry, companion }: {
           {[-1, 1].map(side => (
             <g key={side} transform={`translate(${side * 7} 3) scale(${side} 1)`}>
               <path stroke={ink.h} fill="none" d={["M-3-5h6","M-3-5q4-3 6 0","M-3-4l6-2","M-3-6l6 2"][brow]} />
-              <ellipse rx="2.7" ry={eyes === 1 ? 4 : 3.2} fill={eyes === 3 ? ink.e : "#20172b"} />
-              <path stroke={ink.e} d="M-1 1.7h2" /><circle cx="-.8" cy="-1" r="1" fill="#fff" stroke="none" />
+              <ellipse rx="2.5" ry={eyes === 1 ? 2.8 : 2.1} fill={eyes === 3 ? ink.e : "#20172b"} />
+              <path stroke={ink.e} d="M-1 1.7h2" /><circle cx="-.8" cy="-.65" r=".65" fill="#fff2db" stroke="none" />
               {eyes === 2 && <path d="M1-2l3-2" />}
               {mark === 1 && <path d="M-2 5h.2M1 4h.2M3 5h.2" stroke={ink.s} />}
               {ornament === 1 && <ellipse cx="9" cy="8" rx="2" ry="3" fill="none" stroke={gold} />}
@@ -91,6 +103,7 @@ export function HarborFigure({ look, ancestry, companion }: {
           {mark === 2 && <path d="M9 5l-3 5" stroke={ink.s} />}
           {mark === 3 && <path d="M-11 6l2 3 2-3" stroke="#f2efff" fill="none" />}
           {ornament === 2 && <path d="M-15-10L0-4 15-10M0-8v6" stroke={gold} fill="none" />}
+          {first === "orren" && <path fill="none" stroke={gold} d="M-11 3q4-6 8 0q-4 6-8 0m14 0q4-6 8 0q-4 6-8 0m-6 0h6" />}
           {first === "ysra" && <path fill="#233856" stroke={gold} d="M-18-9-20-21-10-18Q0-32 10-18L20-21 18-9Q0-16-18-9Z" />}
         </g>
       </g>

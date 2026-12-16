@@ -18,8 +18,8 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
             Eldoria
           </Link>
           <div className={styles.caption} aria-hidden="true">
-            <span>Tideglass</span>
-            Harbor Docks
+            <span>An illustrated fantasy romance</span>
+            The world of Eldoria
           </div>
         </div>
         <div className={styles.paper}>

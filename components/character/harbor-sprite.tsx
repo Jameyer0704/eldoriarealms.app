@@ -3,232 +3,13 @@
 import { useId } from "react"
 import { ChevronDown } from "lucide-react"
 import styles from "./harbor-sprite.module.css"
-import { normalize, palette, swatches } from "@/lib/game/harbor-palette"
+import { normalize, swatches } from "@/lib/game/harbor-palette"
 import { HarborFigure } from "./harbor-figure"
 export { defaultHarborLook, harborPalette } from "@/lib/game/harbor-palette"
 
 type Actor = "hero" | "ysra" | "orren" | "mara"
 // Each plate is placed at its own origin on a 32 × 42 transparent grid.
 type Plate = readonly [x: number, y: number, rows: string]
-
-const boots: Plate = [
-  7,
-  28,
-  `
-...#######.######.
-...#nnn::##:nnN:#.
-...#Nnn::##::nn:#.
-...#nnn::#.#:nnN:#
-...#:nn:#..#:nnN:#
-..##BBbb#..##BBbb#
-..#Bgobb#...#bgob#
-..#bBb:#....#bBb:#
-..#bBb:#....#bbB:#
-..#:bb:#....#:bB:#
-..#n:::##...#::n:##
-..#::nnnB#..#:::nnB#
-..########..########`,
-]
-
-const cape: Plate = [
-  1,
-  12,
-  `
-..........#########
-.........#C******CC#
-........#**CCCCCCcCc#
-.......#*CCCccccccccc#
-.......#CCccccccccccc#
-......#*CccccccccccccC#
-......#CCccccccccccccC#
-.....#*CCccccccccccccC#
-.....#CCcccccccccccccC#
-....#*CCccccccccccccccC#
-....#CCCccccccccccccccC#
-...#*CCcccccccccccccccC#
-...#CCcCccccccccccccccC#
-..#*CCcCccccccccccccccC#
-..#CCcCCccccccccccccccC#
-.#*CCcCCcccccccccccccccC#
-.#CCcCCccccccccccccccccC#
-#*CCcCCccccccccccccccccC#
-#*CcCCccccccccccccccccccC#
-.#GCCccCCCccccccccccccccg#
-..#oGCCccCCCCccccCCcccgG#
-...##oGGGCCCCccCCCggGG##
-.....###oGGGGGGGGo####
-........##########`,
-]
-
-const coat: Plate = [
-  7,
-  12,
-  `
-......######....
-....##CS+Ssc##..
-...#*CCCwwCC*C#.
-..#*CCccGgCCCC*#
-..#CC*Cg!GG*CCc##
-.#CCcCCngonCCccC#
-.#Ccn#C:wWnCc#nC#
-.#nn:#c:nwnCc#nn#
-.#Nn:#::ngBn:#nnN#
-.#Nn:#:nBBwn:#:nn#
-#:nn:#BBbnwn:#:nN#
-#BbgB#n::nWn:#Bgb#
-#:bB:#bBBgGbb#bbB#
-#sSS+#goBGoGB#s+S#
-.#sS##C:nwWn:##sS#
-..###*CnnwWnnC####
-....#CC:nwwn:cC#
-...#*Cc:nwWn:cC#
-...#CCcnnwWnncCC#
-...#CCcnw##wnccC#
-...#gcCw#..#wcCg#
-....#gg#....#gg#`,
-]
-
-const face: Plate = [
-  10,
-  3,
-  `
-...#######...
-..#hHHH^^H#..
-.#hHH^^HHHH#.
-.#hHHHs+HHHh#
-.#hHHs++S+SH#
-.#hHhS++S+SS#
-.#hhS##SSS#S#
-.#sHSW#S+S#S#
-.#ssSSSS++SS#
-..#hsSSSbbS#.
-...#hsSS+S#..
-.....#sss#...`,
-]
-
-// The hero's head is engraved at twice the body resolution. Both previews
-// use this plate, so little details survive in the enlarged portrait.
-const captain: Plate = [
-  5,
-  1,
-  `
-.........######.....
-.......##Nnnnn:##...
-......#Nnn:::g:::###
-..###.##n::gG!g:ngG#
-..#Gg###NNn:Gg:nGo#
-...#oGGggggGGGGg:#
-....##:::nnn::::##
-.....#hHhh........
-....#hHHh.........
-....#hHh..........
-...#h^Hh.G........
-...#hH#h.g........
-....#gh...Rr......
-...#hHh#rRRRRrrr..
-...#hHh##rRRrRRr..
-....#G#..rrr.......
-....#H#..r.........`,
-]
-
-const astronomer: Plate = [
-  9,
-  1,
-  `
-......###......
-....##H^^###...
-...#^HHH^^HH#..
-..#^^HHHHHH^^#.
-..#HhhHHhHHHh#.
-..#^HHhh....h#.
-..#Hhh.......#.
-..#^H..........
-..#H.ogggg.ggg.
-..#H.g.#.ggg#g.
-...hh.ggg..gg..
-...#hHh....h#..
-....#hHHhhHH#..
-.....#hH^^H#...
-......##Hh#....
-........##.....`,
-]
-
-const astrolabe: Plate = [
-  21,
-  17,
-  `
-....!....
-...gGg...
-..g.G.g..
-.G..G..g.
-gGGG!GGGg
-.g..G..g.
-..g.G.G..
-...gGg...
-...#o#...
-..#S+S#..
-..#sSs#..`,
-]
-
-const keeper: Plate = [
-  8,
-  0,
-  `
-....####........
-...#H^^H#.......
-..#H^^HHh###....
-..#HHhggGg^^#...
-...#gGH^^HHHH#..
-..#hH^HHhHH^^h#.
-..#HHHh...hHHH#
-..#^Hh......hH#
-..#^H.........#
-..#Hh..........
-..#hh..........
-..#H.G.........
-..#h.o.........
-...#...........`,
-]
-
-const apron: Plate = [
-  7,
-  17,
-  `
-.....wWWw.wW....
-.....wWwwwwW....
-.....wWWwwWw....
-.....wwWWWww....
-.....wWwwWww....
-.....wwwwwwW....
-.....bBbgGgB....
-.....BbBggoB....
-.....wWwwWWw....
-....wwWwWWwww...
-....wWWwbBBbw...
-....wWwwbggbw...
-...wwWwwbbbbww..
-...wWWwwwwwwwW..
-...wwwwWWWwwww..
-...CcCcCCCcCcCC.
-..CccCcCCCcCccCC
-..gggoggGGgggggg`,
-]
-
-const handbell: Plate = [
-  2,
-  24,
-  `
-....#g#..
-....#G#..
-....#o#..
-...#gGg#.
-..#oG!gg#
-..#ogGgo#
-.#ogGgggo#
-.#GGGGGGG#
-..###o###.
-....#g#...`,
-]
 
 // Collapse horizontal runs into one path per ink once, even on a busy map.
 export function engrave(...layers: Plate[]) {
@@ -257,27 +38,6 @@ export function engrave(...layers: Plate[]) {
   return Object.entries(inks)
 }
 
-const portraits = {
-  hero: engrave(cape, boots, coat),
-  ysra: engrave(cape, boots, coat, face, captain),
-  orren: engrave(cape, boots, coat, face, astronomer, astrolabe),
-  mara: engrave(cape, boots, coat, face, keeper, apron, handbell),
-}
-const uniforms = { ysra: "200", orren: "031", mara: "332" }
-
-function paint(paths: ReturnType<typeof engrave>, ink: Record<string, string>) {
-  return paths.map(([key, path]) => (
-    <path key={key} d={path} fill={ink[key]} className={key === "!" ? styles.glint : undefined} />
-  ))
-}
-
-const bodies = [
-  "translate(0 0)",
-  "translate(3 0) scale(.8 1)",
-  "translate(-1 0) scale(1.14 1)",
-  "translate(0 5.33) scale(1 .87)",
-]
-
 export function HarborPortrait({ look, ancestry, width = 132 }: {
   look: string
   ancestry?: string
@@ -302,23 +62,19 @@ export function HarborSprite({
   ancestry?: string
   size?: number
 }) {
-  const style = actor === "hero" ? normalize(look) : uniforms[actor]
-  const silhouette = Number(style[3] ?? 0)
   return (
     <svg
       className={styles.sprite}
       viewBox="0 0 32 42"
       width={(size * 32) / 42}
       height={size}
-      shapeRendering={actor === "hero" ? "geometricPrecision" : "crispEdges"}
+      shapeRendering="geometricPrecision"
       aria-hidden="true"
       focusable="false"
     >
-      {actor === "hero" ? (
-        <g transform="translate(16 40) scale(.44)"><HarborFigure look={style} ancestry={ancestry} /></g>
-      ) : (
-        <g transform={bodies[silhouette]}>{paint(portraits[actor], palette(style))}</g>
-      )}
+      <g transform="translate(16 40) scale(.44)">
+        <HarborFigure look={look} ancestry={ancestry} companion={actor === "hero" ? undefined : actor} />
+      </g>
     </svg>
   )
 }

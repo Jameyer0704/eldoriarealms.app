@@ -6,13 +6,6 @@
   pointer-events: none;
 }
 
-/* Nested art is measured in the parent sprite's coordinate system. */
-.art > .actor > svg {
-  width: 32px;
-  height: 42px;
-  max-width: none;
-}
-
 .item {
   aspect-ratio: 1;
   background: url("/images/eldoria-painted-inventory.webp") no-repeat;
@@ -28,22 +21,3 @@
   outline-offset: -1px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .glint {
-    animation: polish 6s ease-in-out infinite;
-  }
-}
-
-@keyframes polish {
-  0%,
-  70%,
-  100% {
-    fill: #fff2b7;
-  }
-  78% {
-    fill: #fff;
-  }
-  88% {
-    fill: #ffcc6e;
-  }
-}

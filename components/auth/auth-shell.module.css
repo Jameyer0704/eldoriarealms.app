@@ -22,11 +22,11 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  min-height: clamp(6rem, 18svh, 11rem);
+  min-height: clamp(8rem, 22svh, 13rem);
   padding: max(1rem, env(safe-area-inset-top)) 1.25rem 1rem;
   background:
-    linear-gradient(105deg, #031423ed, #03142380 41%, transparent 70%),
-    url("/tidebound.webp") 72% 47% / cover no-repeat;
+    linear-gradient(105deg, #181b2ce6, #241d3591 36%, transparent 74%),
+    url("/images/eldoria-painted-cover.webp") 54% 47% / cover no-repeat;
 }
 
 .brand {
@@ -55,18 +55,18 @@
   --card: #fffaf0;
   --foreground: #081929;
   --muted-foreground: #495357;
-  --primary: #103b4c;
+  --primary: #622e4a;
   --primary-foreground: #fff0cf;
   --accent: #f4dbac;
   --accent-foreground: #081929;
   --input: #86765d;
   --border: #927953;
   --destructive: #902423;
-  --ring: #105575;
+  --ring: #783750;
   --radius: 0.625rem;
   color-scheme: light;
   color: var(--foreground);
-  background: #fff1d6;
+  background: radial-gradient(ellipse at 54% 12%, #fffaf0 0%, #f7e7ce 68%, #f2dcc6 100%);
   border-top: 3px double #ad7830;
   display: grid;
   justify-items: center;
@@ -145,16 +145,16 @@
 }
 
 .page [type="submit"] {
-  background: #09263b;
+  background: #4a253d;
   color: var(--primary-foreground);
   box-shadow:
-    inset 0 0 0 3px #09263b,
+    inset 0 0 0 3px #4a253d,
     inset 0 0 0 4px #f4bd6e8c;
   font-size: 1.0625rem;
 }
 
 .page [type="submit"]:hover {
-  background: #123f52;
+  background: #642f4f;
 }
 
 .page a:not([data-slot="button"]) {
@@ -204,8 +204,8 @@
     position: relative;
     padding: clamp(2.75rem, 5vw, 6rem);
     background:
-      linear-gradient(180deg, #061926c9, transparent 30%, transparent 61%, #061926f0),
-      url("/tidebound.webp") 79% 47% / cover no-repeat;
+      linear-gradient(180deg, #191827e6, transparent 28%, transparent 66%, #211827ed),
+      url("/images/eldoria-painted-cover.webp") 56% 46% / cover no-repeat;
   }
 
   .cover::before {
