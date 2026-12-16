@@ -2187,7 +2187,7 @@ ${sceneLine}${loveHint} ${
     mature
       ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
-  } End with [CHOICES] and exactly 3 options. Never speak my dialogue or decide my feelings.`
+  } Optionally add [CHOICES] with up to 3 concrete actions grounded in this scene. Omit on rolls or when no action fits. Never speak my dialogue or decide my feelings.`
 
   let narration: string
   let aiUnconfigured = false

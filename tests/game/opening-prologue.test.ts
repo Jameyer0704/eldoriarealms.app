@@ -7,10 +7,10 @@ function wordCount(text: string): number {
 }
 
 describe("opening prologue", () => {
-  it("asks for a short beat that ends on three choices", () => {
+  it("allows a short opening with no suggested actions", () => {
     expect(OPENING_DM_WORD_CAP).toMatch(/70–110 words/)
     expect(OPENING_DM_WORD_CAP).toMatch(/\[CHOICES\]/)
-    expect(OPENING_DM_WORD_CAP).toMatch(/exactly 3/)
+    expect(OPENING_DM_WORD_CAP).toMatch(/Optionally add .*up to 3.*Omit on rolls/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/150–250/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/mature|21\+/i)
   })

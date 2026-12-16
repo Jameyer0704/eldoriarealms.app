@@ -152,6 +152,6 @@ export function buildStoryHeartGuidance(meta: CharacterMeta | null, player: Play
   return `
 ### STORY HEART — ${pick.label.toUpperCase()}
 ${pick.effect}
-When you write the hidden [CHOICES] block, shape 2–4 options to match this heart (still offer real D&D risk).
+If the scene supports optional [CHOICES], let this tone guide the wording. Never add actions just to match the tone.
 `
 }

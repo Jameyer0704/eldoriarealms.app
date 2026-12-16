@@ -44,7 +44,7 @@ export interface ChatTurn {
   content: string
 }
 
-const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — MANDATORY (when NOT emitting 🎲 ROLL)
+const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — OPTIONAL (omit on rolls)
 Only when the current scene supports a concrete action, optionally end with [CHOICES] and up to 3 distinct actions, one per line. Ground each in a person, object or opportunity already present. Never invent an exit, goal, relationship or player feeling. Omit generic prompts and filler. Never include [CHOICES] on a roll-only response.`
 
 const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
