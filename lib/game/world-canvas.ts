@@ -80,6 +80,29 @@ export function localChart(area: MapArea) {
 
 const key = (name: string) => name.trim().toLowerCase().replace(/^the /, "")
 
+// CSS transforms on an SVG figure are screen pixels. Chart paths are user
+// units, so an unscaled shift walks the hero off the map and leaves travel locked.
+export function spriteShift(dx: number, dy: number, scaleX: number, scaleY: number) {
+  return `translate(${dx * scaleX}px,${dy * scaleY}px)`
+}
+
+// "Llerivalen — The Masked Gallery" still names one landmark. A road toward
+// that landmark does not.
+function placeNamedIn(location: string) {
+  if (/\b(?:road|trail|path|bridge|roadside|roadway|turnoff)\s+(?:to|towards?|toward)\b/i.test(location)) return
+  const hay = location.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ")
+  let best: (typeof PLACES)[number] | undefined
+  for (const place of PLACES) {
+    const phrase = place.name.toLowerCase().replace(/[’‘]/g, "'")
+    const pattern = new RegExp(
+      `(?:^|[^\\p{L}\\p{N}'-])${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}'-])`,
+      "u",
+    )
+    if (pattern.test(hay) && (!best || place.name.length > best.name.length)) best = place
+  }
+  return best
+}
+
 // Never infer a move from a draft or a mention in prose. Only the player's
 // confirmed location supplies the marker, including after reload or rewind.
 export function canvasPosition(location: string): { area: MapArea; id: string } | undefined {
@@ -89,7 +112,7 @@ export function canvasPosition(location: string): { area: MapArea; id: string } 
   if (["bar", "inn", "pub", "lantern and lark"].includes(name)) return { area: "harbor", id: "tavern" }
   if (["docks", "pier", "quay", "harbour"].includes(name)) return { area: "harbor", id: "quay" }
   if (name === "observatory") return { area: "harbor", id: "tower" }
-  const place = PLACES.find(p => p.id === name || key(p.name) === name)
+  const place = PLACES.find(p => p.id === name || key(p.name) === name) ?? placeNamedIn(location)
   if (place) return { area: place.regionId, id: place.id }
   const area = regionIdForLocation(location) ?? regionIdForLocation(realmJourney("travel to " + location)?.location ?? "")
   return area ? { area, id: area } : undefined

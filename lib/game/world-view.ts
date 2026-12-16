@@ -115,8 +115,12 @@ export function resolveMapArrival(
   const aliases = [arrived, placeLabel(arrived), ...arrived.split(" — ")]
     .map(name => normal(name).replace(/^the /, ""))
   for (const sentence of normal(narration).split(/[.!?]+\s+|\n+/)) {
-    if (/\b(?:if|unless|until|when|once|before|would|could|might|never|not|blocked|cannot|can't|unable|prevented|turned back)\b/.test(sentence)) continue
-    const match = sentence.match(/\byou (?:finally |at last |safely )?(?:(?:arrive|have arrived) (?:at|in)|reach|step (?:into|inside)|enter) (?:the )?(.+)$/)
+    // Arrival prose says "it is not empty" and "when night falls". Only a
+    // leading conditional or a real refusal keeps the hero where they are.
+    if (/^(?:if|unless|until|when|once|before)\b/.test(sentence)) continue
+    if (/\b(?:would|could|might|never|blocked|cannot|can't|unable|prevented|turned back|do not|don't|not yet)\b/.test(sentence)) continue
+    if (/\b(?:in the distance|ahead of you|on the horizon)\b/.test(sentence)) continue
+    const match = sentence.match(/\byou\b(?:[\s\S]{0,80}?)\b(?:arrive|have arrived|reach|enter|walk|step|go|head|slip|wade|cross|come)\b(?:\s+(?:at|in|into|inside|through|to))?\s+(?:the\s+)?(.+)$/)
     const described = match?.[1]
     if (described && aliases.some(name =>
       described.startsWith(name) && !/[\p{L}\p{N}'-]/u.test(described[name.length] ?? "") &&

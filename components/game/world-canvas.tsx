@@ -7,7 +7,7 @@ import { HarborFigure } from "../character/harbor-figure"
 import { HarborLandscape, harborRoutes } from "./harbor-landscape"
 import { WorldBackdrop } from "./world-backdrop"
 import { companionLook, WorldItem } from "./world-props"
-import { localChart, localMapPaintings, regionPaintings, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
+import { localChart, localMapPaintings, regionPaintings, spriteShift, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
 import { placeLabel } from "@/lib/game/place-label"
 import styles from "./world-canvas.module.css"
 
@@ -115,25 +115,51 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
       setInspected(null)
     }
     const start = points.find(p => p.id === (crossing ? last.area : last.id))
-    if (!start || start.id === current.id || !media?.matches || !line?.getTotalLength || !layer?.animate) {
+    const screen = line?.ownerSVGElement?.getScreenCTM()
+    if (!start || start.id === current.id || !media?.matches || !line?.getTotalLength || !layer?.animate ||
+      !screen?.a || !screen.d) {
       finish()
       return
     }
     const route = road(start, current)
     line.setAttribute("d", route.path)
     line.setAttribute("transform", `translate(0 ${route.offset})`)
-    const length = line.getTotalLength()
-    const frames = Array.from({ length: 49 }, (_, i) => {
-      const pos = line.getPointAtLength(length * (route.reverse ? 1 - i / 48 : i / 48))
-      const lift = Math.abs(Math.sin(i * Math.PI / 6)) * 3
-      return { transform: `translate(${pos.x - current.x}px,${pos.y + route.offset - current.y - lift}px)` }
-    })
-    const walk = layer.animate(frames, { duration: Math.max(650, Math.min(length * 3, 1450)), easing: "ease-in-out" })
-    walk.onfinish = finish
+    let walk: Animation | undefined
+    let timer = 0
+    try {
+      const length = line.getTotalLength()
+      const frames = Array.from({ length: 49 }, (_, i) => {
+        const pos = line.getPointAtLength(length * (route.reverse ? 1 - i / 48 : i / 48))
+        const lift = Math.abs(Math.sin(i * Math.PI / 6)) * 3
+        return {
+          transform: spriteShift(pos.x - current.x, pos.y + route.offset - current.y - lift, screen.a, screen.d),
+        }
+      })
+      const duration = Math.max(650, Math.min(length * 3, 1450))
+      walk = layer.animate(frames, { duration, easing: "ease-in-out" })
+      // A walk that never finishes locks every pin on "Arriving…" and hides
+      // the tavern interior, which only opens once the hero has arrived.
+      let settled = false
+      const arrive = () => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(timer)
+        finish()
+      }
+      timer = window.setTimeout(arrive, duration + 80)
+      walk.onfinish = arrive
+    } catch {
+      window.clearTimeout(timer)
+      finish()
+      return
+    }
     media.addEventListener?.("change", finish)
     return () => {
-      walk.onfinish = null
-      walk.cancel()
+      window.clearTimeout(timer)
+      if (walk) {
+        walk.onfinish = null
+        walk.cancel()
+      }
       line.removeAttribute("d")
       media.removeEventListener?.("change", finish)
     }
