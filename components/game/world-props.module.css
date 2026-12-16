@@ -13,6 +13,13 @@
   max-width: none;
 }
 
+.item {
+  aspect-ratio: 1;
+  background: url("/images/eldoria-painted-inventory.webp") no-repeat;
+  background-size: 600% 600%;
+  border-radius: 18%;
+}
+
 .painted {
   overflow: hidden;
   aspect-ratio: 1;

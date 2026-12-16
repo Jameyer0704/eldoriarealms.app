@@ -175,7 +175,7 @@ export function GameLobby({
   )
 
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
-  const heroAlt = "A moonlit castle rises above sailboats and lanterns in the bay."
+  const heroAlt = "Two travelers lean close beside a lantern overlooking a harbor and hilltop castle at dusk."
   const heroCommon = { alt: heroAlt, sizes: "100vw" }
   const {
     props: { srcSet: heroDesktop },
@@ -201,8 +201,7 @@ export function GameLobby({
     <div className={styles.page}>
       <header className={styles.cover}>
         <picture className={styles.plate}>
-          <source media="(max-width: 640px)" type="image/webp" srcSet="/tidebound-small.webp" />
-          <source type="image/webp" srcSet="/tidebound.webp" />
+          <source type="image/webp" srcSet="/images/eldoria-painted-cover.webp" />
           <source media="(min-width: 768px)" srcSet={heroDesktop} />
           <img
             {...heroImg}

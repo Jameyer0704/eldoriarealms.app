@@ -120,6 +120,16 @@ function expectBoard(save = session.story_memory.tideglass, draft?: string) {
   expect(button("Quest & map").disabled).toBe(false)
 }
 
+it("keeps the signed-out painted cover linked to signup", async () => {
+  await act(async () => root.render(React.createElement(GameLobby, { ...lobby, signedIn: false, initialCampaigns: [] })))
+  const cover = document.querySelector("header")!
+  expect(cover.querySelector("picture source")?.getAttribute("srcset")).toBe("/images/eldoria-painted-cover.webp")
+  expect(cover.querySelector("picture img")?.getAttribute("src")).toContain("hero-mobile")
+  const play = Array.from(cover.querySelectorAll("a")).find(link => link.textContent?.includes("Play Eldoria"))
+  expect(play?.getAttribute("href")).toMatch(/^\/signup/)
+  expectNoAutomaticTurn()
+})
+
 it("lets a first-time host invite friends from Options without opening a solo save", async () => {
   f.create.mockResolvedValueOnce({ ...session, status: "waiting", max_players: 4 })
   await act(async () =>
