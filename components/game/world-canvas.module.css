@@ -88,7 +88,7 @@
   box-shadow:inset 0 0 0 1px #e9cb855c,inset 0 0 26px #0814258f;
   pointer-events:none;
 }
-.painting {object-fit:cover; border-radius:inherit; filter:brightness(.74) saturate(.88) blur(1.6px)}
+.painting {object-fit:cover; border-radius:inherit}
 .landscape {position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 .landscape img {object-fit:cover;object-position:right center;transform:scale(1.35);transform-origin:right center}
 [data-art="frosthold"] .landscape img {object-position:left center;transform:scale(2.25);transform-origin:left 35%}
@@ -109,6 +109,11 @@
   background:none;
   text-align:center;
   line-height:1.1;
+}
+.pin[data-stop="harbor"] {max-width:34%}
+@container (width < 350px) {
+  .pin[data-stop="harbor"] span {white-space:nowrap}
+  .pin[data-stop="harbor"] span svg {display:none}
 }
 .pin i {
   position:absolute;

@@ -31,8 +31,11 @@ function find(points: MapPoint[], id: string) {
 }
 
 const Artwork = memo(function Artwork({ area, atlas, id }: { area: MapArea; atlas: boolean; id: string }) {
+  const [fallback, setFallback] = useState(false)
   if (atlas) return (
-    <Image alt="" src="/images/world-map.png" fill sizes="(min-width: 1000px) 70vw, 100vw" className={styles.painting} />
+    <Image alt="" src={fallback ? "/images/world-map.png" : "/images/eldoria-painted-atlas.webp"}
+      fill unoptimized={!fallback} sizes="(min-width: 1000px) 70vw, 100vw" className={styles.painting}
+      onError={fallback ? undefined : () => setFallback(true)} />
   )
   if (area === "harbor") return (
     <div className={styles.bay}>
