@@ -1,6 +1,6 @@
 "use server"
 
-import { placeLabel, savedPlace } from "@/lib/game/place-label"
+import { placeLabel } from "@/lib/game/place-label"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -71,7 +71,7 @@ import {
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
-import { travelGuidance } from "@/lib/game/world-view"
+import { resolveMapArrival, travelGuidance } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
   recoverFromDefeat,
@@ -1205,7 +1205,7 @@ async function processPlayerAction(
 
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
-  const arrival = parsed.newLocation && savedPlace(parsed.newLocation)
+  const arrival = resolveMapArrival(actionForDm, recovered.narration, parsed.newLocation, !!parsed.diceRollRequested)
   const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
     if (arrival) await tx.update(players).set({ location: arrival, updated_at: new Date() })
       .where(eq(players.id, player.id))

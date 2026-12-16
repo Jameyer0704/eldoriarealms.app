@@ -1,4 +1,4 @@
-import { placeLabel } from "@/lib/game/place-label"
+import { placeLabel, savedPlace } from "@/lib/game/place-label"
 import type { Enemy, GameEvent } from "@/lib/types"
 import type { StoryMemory } from "./story-memory"
 import { playableNarration } from "./dm-choices"
@@ -88,6 +88,41 @@ export function travelGuidance(action: string) {
   }
   return stop ? "\nThis is a travel request. If reachable, describe the arrival at " + placeLabel(stops[stop]) +
     " and emit [LOCATION: " + stops[stop] + "]. If blocked or awaiting a roll, keep the current location and describe the obstacle." : ""
+}
+
+/**
+ * Recover a map arrival only when the narrator explicitly says the hero
+ * reached the requested, authored place. Mentions and planned trips are not
+ * movement. Keep structured tags authoritative and do not skip a roll.
+ */
+export function resolveMapArrival(
+  action: string,
+  narration: string,
+  taggedLocation: string | undefined,
+  awaitingRoll: boolean,
+): string | undefined {
+  if (taggedLocation) return savedPlace(taggedLocation)
+  if (awaitingRoll) return
+  const target = travelTarget(action)
+  if (!target) return
+  const landmark = PLACES.find(place => place.name.toLowerCase().replace(/^the /, "") === target)
+  const realm = realmJourney(action)
+  const stop = requestedStop(action)
+  const arrived = landmark?.name ?? realm?.location ?? (stop ? stops[stop] : undefined)
+  if (!arrived) return
+
+  const normal = (value: string) => value.toLowerCase().replace(/[*_]/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim()
+  const aliases = [arrived, placeLabel(arrived), ...arrived.split(" — ")]
+    .map(name => normal(name).replace(/^the /, ""))
+  for (const sentence of normal(narration).split(/[.!?]+\s+|\n+/)) {
+    if (/\b(?:if|unless|until|when|once|before|would|could|might|never|not|blocked|cannot|can't|unable|prevented|turned back)\b/.test(sentence)) continue
+    const match = sentence.match(/\byou (?:finally |at last |safely )?(?:(?:arrive|have arrived) (?:at|in)|reach|step (?:into|inside)|enter) (?:the )?(.+)$/)
+    const described = match?.[1]
+    if (described && aliases.some(name =>
+      described.startsWith(name) && !/[\p{L}\p{N}'-]/u.test(described[name.length] ?? "") &&
+      !/^\s+(?:road|trail|path|bridge|gate|roadside|roadway|turnoff)\s+(?:to|towards?|toward)\b/.test(described.slice(name.length))
+    )) return savedPlace(arrived)
+  }
 }
 
 export function enemiesIn(text: string): Enemy[] {

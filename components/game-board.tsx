@@ -1426,7 +1426,7 @@ export function GameBoard({
   const position = useMemo(() => canvasPosition(currentLocation), [currentLocation])
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
-  const canvas = !isInitializing && (hasOpeningNarration || harbor) && !scene.enemy && position
+  const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
   const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
     scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
       harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)
