@@ -4,12 +4,26 @@ import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { CourtProgress } from "@/components/game/court-progress"
-import { WorldItem } from "@/components/game/world-props"
+import { WorldCompanion, WorldItem } from "@/components/game/world-props"
 import { InventoryPanel } from "@/components/hud/inventory-panel"
 import { beginCourt, type CourtRecord } from "@/lib/game/court-record"
 import { moveTide, readTide, type TideSave } from "@/lib/game/tideglass"
 import { outingCode, type OutingAction } from "@/lib/game/harbor-outing"
 import type { InventoryItem } from "@/lib/types"
+
+it("maps painted portraits and relics without replacing similar names or other items", () => {
+  const render = (component: typeof WorldItem, name: string) =>
+    renderToStaticMarkup(React.createElement(component, { name }))
+  const cast = [["Kael Thornmantle", "kael_rivervale"], ["Seraphine DuMont", "sera_llerivalen"], ["Lyra Moonwhisper", "lyra_silvergale"]]
+  cast.forEach((names, index) => {
+    for (const name of names) expect(render(WorldCompanion, name)).toContain(`viewBox="${index * 512} 0 512 512"`)
+  })
+  const items = ["Seal of the Ninth Bell", "Wakeglass", "Bronze bell"]
+  items.forEach((name, index) => expect(render(WorldItem, name)).toContain(`viewBox="${index * 512} 512 512 512"`))
+  expect(render(WorldItem, "Wax seal")).toEqual(render(WorldItem, items[0]))
+  expect(render(WorldCompanion, "Kael Rivers")).not.toContain("<image")
+  expect(render(WorldItem, "Silver clapper")).not.toContain("<image")
+})
 
 let root: ReturnType<typeof createRoot>
 beforeEach(() => {

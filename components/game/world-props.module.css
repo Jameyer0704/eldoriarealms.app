@@ -13,6 +13,14 @@
   max-width: none;
 }
 
+.painted {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1px solid #e5bd8199;
+  outline-offset: -1px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .glint {
     animation: polish 6s ease-in-out infinite;

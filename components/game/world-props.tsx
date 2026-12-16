@@ -615,9 +615,27 @@ const inventory: [RegExp, IconName, number?][] = [
   [/seal|stamp|wax/, "seal"],
 ]
 
+const portraits = new Map([
+  ["kael thornmantle", 0], ["kael_rivervale", 0],
+  ["seraphine dumont", 1], ["sera_llerivalen", 1],
+  ["lyra moonwhisper", 2], ["lyra_silvergale", 2],
+])
+const relics: Partial<Record<IconName, number>> = { seal: 0, wakeglass: 1, bell: 2 }
+
+function PaintedCell({ column, row, size }: { column: number; row: 0 | 1; size: number }) {
+  return (
+    <svg className={`${styles.art} ${styles.painted}`} width={size} height={size}
+      viewBox={`${column * 512} ${row * 512} 512 512`} aria-hidden focusable="false">
+      <image href="/images/eldoria-painted-portraits-relics.webp" width="1536" height="1024" />
+    </svg>
+  )
+}
+
 export function WorldItem({ name, size = 32 }: { name: string; size?: number }) {
   const key = name.trim().toLowerCase()
   const match = inventory.find(([pattern]) => pattern.test(key))
+  const column = match && relics[match[1]]
+  if (column !== undefined) return <PaintedCell column={column} row={1} size={size} />
   return (
     <svg
       className={styles.art}
@@ -1078,6 +1096,8 @@ function character(name: string) {
 }
 
 export function WorldCompanion({ name, size = 84 }: { name: string; size?: number }) {
+  const column = portraits.get(name.trim().toLowerCase())
+  if (column !== undefined) return <PaintedCell column={column} row={0} size={size} />
   return (
     <svg
       className={styles.art}

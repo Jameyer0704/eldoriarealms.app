@@ -22,6 +22,7 @@
 }
 .actors[data-pair="true"] .traveler {left: 33%}
 .partner {left: 67%; scale:-1 1}
+.partner:has(> svg > image) {scale:1}
 .traveler > svg, .partner > svg { height: 19cqw; width:auto; }
 .actors[data-dance="true"] .traveler { left: 43% }
 .actors[data-dance="true"] .partner { left: 57% }
