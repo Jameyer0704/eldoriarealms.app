@@ -1,6 +1,7 @@
 "use server"
 
 import { placeLabel } from "@/lib/game/place-label"
+import { harborDoorJourney } from "@/lib/game/harbor-door"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -31,7 +32,7 @@ import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
 import { arrivalAt } from "@/lib/game/arrival"
 import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
 import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
-import type { DiceRoll } from "@/lib/types"
+import type { DiceRoll, GameEvent } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
 import { createVisibleNarrationFilter } from "@/lib/ai/visible-stream"
@@ -71,7 +72,7 @@ import {
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
-import { resolveMapArrival, travelGuidance } from "@/lib/game/world-view"
+import { resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
   recoverFromDefeat,
@@ -925,6 +926,65 @@ interface ProcessActionOpts {
   approach?: string
 }
 
+type DoorTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+async function crossHarborDoor(sessionId: string, playerId: string, userId: string, action: string) {
+  return db.transaction(async (tx: DoorTransaction) => {
+    const [session] = await tx.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).for("update")
+    if (!session || session.status !== "playing" || (session.max_players ?? 1) !== 1) return false
+    const [player] = await tx.select().from(players)
+      .where(and(eq(players.id, playerId), eq(players.session_id, sessionId), eq(players.user_id, userId)))
+      .for("update")
+    if (!player) throw new Error("TRAVEL_NOT_READY")
+    const journey = harborDoorJourney(action, player.location ?? "")
+    if (!journey) throw new Error("TRAVEL_NOT_READY")
+    const recent = await tx.select().from(gameEvents)
+      .where(eq(gameEvents.session_id, sessionId))
+      .orderBy(desc(gameEvents.created_at), desc(gameEvents.id)).limit(24)
+    const latest = recent[0]
+    const chronological = [...recent].reverse()
+    const conditions = Array.isArray(player.conditions) ? player.conditions : []
+    const meta = characterMetaFromConditions(conditions)
+    const fallback = createEmptyStoryMemory({ pronouns: meta?.pronouns ?? "she/her", loveInterest: meta?.loveInterest ?? "anyone" })
+    const memory = storyMemoryFromDb(session.story_memory, fallback)
+    const scene = worldView(chronological as unknown as GameEvent[], player.location ?? "", memory, playerId)
+    if (player.is_dying || player.hit_points <= 0 || isPlayerMuted(conditions) ||
+        scene.foes.some(foe => foe.current_hp > 0) || rollTurn(chronological)) {
+      throw new Error("TRAVEL_NOT_READY")
+    }
+    const now = new Date()
+    const latestDecision = recent.find(row => row.event_type === "player_action" || row.event_type === "narration")
+    const captureAt = memory.lastTurn ? Date.parse(memory.lastTurn.capturedAt) : 0
+    const latestDecisionAt = latestDecision?.created_at.getTime() ?? 0
+    if ((latestDecision?.event_type === "player_action" && now.getTime() - latestDecisionAt < 70_000) ||
+        (captureAt > latestDecisionAt && now.getTime() - captureAt < 70_000)) {
+      throw new Error("TRAVEL_NOT_READY")
+    }
+
+    const itemRows = await tx.select({ id: inventory.id }).from(inventory).where(eq(inventory.player_id, playerId))
+    const before = memoryWithoutTurnSnapshot(memory)
+    const sheet: PlayerSheetSnapshot = {
+      hit_points: player.hit_points, max_hit_points: player.max_hit_points,
+      experience_points: player.experience_points, level: player.level, gold: player.gold,
+      location: player.location, spell_slots: { ...(player.spell_slots as Record<string, number> ?? {}) },
+      spell_slots_max: { ...(player.spell_slots_max as Record<string, number> ?? {}) },
+      conditions, is_dying: player.is_dying, death_save_successes: player.death_save_successes,
+      death_save_failures: player.death_save_failures, inventoryIds: itemRows.map(item => item.id),
+    }
+    const next = nestTurnSnapshot(before, { capturedAt: now.toISOString(), priorEventId: latest?.id ?? null, memory: before, player: sheet })
+    next.scene = { ...next.scene, where: journey.to, present: [] }
+    next.places = [...next.places.filter(place => place !== journey.to), journey.to].slice(-36)
+    await tx.update(players).set({ location: journey.to, updated_at: now }).where(eq(players.id, playerId))
+    await tx.update(gameSessions).set({ story_memory: next as unknown as Record<string, unknown>, updated_at: now })
+      .where(eq(gameSessions.id, sessionId))
+    await tx.insert(gameEvents).values([
+      { id: randomUUID(), session_id: sessionId, event_type: "player_action", message: `**${player.character_name}:** ${action}`, player_id: playerId, created_at: now },
+      { id: randomUUID(), session_id: sessionId, event_type: "narration", message: encodeNarrationMessage(journey.narration, []), player_id: playerId, created_at: new Date(now.getTime() + 1) },
+    ])
+    return true
+  })
+}
+
 async function processPlayerAction(
   session_id: string,
   action: string,
@@ -1031,6 +1091,16 @@ async function processPlayerAction(
     await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
     revalidatePath(`/game/${session_id}`, "page")
     return
+  }
+
+  if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorJourney(a, player.location ?? "")) {
+    const doorRate = await checkRateLimit(`harbor-door:${userId}`, { limit: 24, windowSeconds: 60 })
+    if (!doorRate.allowed) throw new Error("RATE_LIMITED")
+    if (await crossHarborDoor(session_id, player.id, userId, a)) {
+      revalidatePath(`/game/${session_id}`)
+      opts.onNarrationReady?.()
+      return
+    }
   }
 
   const tide = session.max_players === 1 && session.story_memory?.starterScenarioId === "sunken-court"

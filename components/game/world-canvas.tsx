@@ -143,6 +143,7 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
 
   const walking = crossing || last.id !== id
   const paired = !!companion && !walking && !exploring
+  const insideTavern = !atlas && !exploring && !walking && area === "harbor" && id === "tavern"
   return (
     <section className={styles.stage} aria-label="Explore Eldoria">
       <div className={styles.terrain}>
@@ -156,7 +157,18 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
         </button>
       </header>
       <div className={styles.bounds}>
-        <nav aria-label={atlas ? "Regions of Eldoria" : "Nearby destinations"} className={styles.chart}
+        {insideTavern ? (
+          <section className={`${styles.chart} ${styles.interior}`} aria-label="Inside the Lantern & Lark">
+            <WorldBackdrop place="tavern" />
+            <svg className={styles.overlay} viewBox="0 0 720 480" aria-hidden="true">
+              <g transform="translate(321 368) scale(1.65)">
+                <HarborFigure look={look} ancestry={ancestry} />
+              </g>
+            </svg>
+            <button className={styles.door} type="button" disabled={blocked || busy}
+              onClick={() => travel("Harbor Docks")}>Back to Harbor Docks</button>
+          </section>
+        ) : <nav aria-label={atlas ? "Regions of Eldoria" : "Nearby destinations"} className={styles.chart}
           data-art={atlas ? "atlas" : displayArea} data-inspecting={!!selected} aria-describedby={tip}>
           <Artwork area={displayArea} atlas={atlas} id={selected?.id ?? id} />
           <svg className={styles.overlay} viewBox="0 0 720 480" aria-hidden="true" focusable="false">
@@ -185,7 +197,7 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
           </svg>
           {points.map(p => {
             const here = !exploring && p.id === current.id
-            const locked = walking || (here && !atlas)
+            const locked = walking || (here && !atlas) || (!atlas && !exploring && p.id === "tavern" && (blocked || busy))
             const inspecting = !here && p.id === selected?.id
             return (
               <button key={p.id} type="button" data-stop={p.id}
@@ -195,10 +207,14 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
                 aria-pressed={!here && !atlas ? inspecting : undefined}
                 aria-disabled={locked}
                 aria-label={here ? `${p.label}, you are here${atlas ? ", open local map" : ""}` :
-                  `Open ${p.label} on the map`}
+                  !atlas && p.id === "tavern" && !exploring ? "Enter the Lantern & Lark" : `Open ${p.label} on the map`}
                 aria-describedby={tip}
                 onClick={() => {
                   if (locked) return
+                  if (!atlas && !exploring && p.id === "tavern") {
+                    if (!blocked && !busy) travel(p.name)
+                    return
+                  }
                   if (atlas) {
                     // Opening a painted region never submits or waits for a turn.
                     setInspected(here ? null : { area: p.id as MapArea, id: p.id === "harbor" ? "quay" : p.id })
@@ -215,7 +231,7 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
               </button>
             )
           })}
-        </nav>
+        </nav>}
       </div>
       {selected ? (
         <footer className={styles.destination}>

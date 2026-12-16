@@ -915,6 +915,8 @@ export function GameBoard({
       }
       setError(null)
       setUpgradeOpen(true)
+    } else if (message === "TRAVEL_NOT_READY") {
+      setError("Finish the current action, fight, or check before using the tavern door.")
     } else if (message === "PARTY_MUTED") {
       setError(PARTY_MUTED_MESSAGE)
     } else if (message === "PARTY_AGE_REQUIRED") {
