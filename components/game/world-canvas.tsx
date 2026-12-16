@@ -91,12 +91,16 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
   busy, blocked, hasDraft, travel, speak }: Props) {
   const tip = useId()
   const [wide, setWide] = useState(false)
+  const [inspected, setInspected] = useState<{ area: MapArea; id: string } | null>(null)
   const [last, setLast] = useState({ area, id })
   const crossing = last.area !== area
   const atlas = wide || crossing
-  const local = localChart(area)
+  const displayArea = !atlas && inspected ? inspected.area : area
+  const exploring = !atlas && displayArea !== area
+  const local = localChart(displayArea)
   const points = atlas ? worldPoints : local.points
-  const current = find(points, atlas ? area : id)
+  const current = find(points, atlas ? area : exploring ? displayArea : id)
+  const selected = !atlas && inspected ? local.points.find(point => point.id === inspected.id) : undefined
   const traveler = useRef<SVGGElement>(null)
   const trail = useRef<SVGPathElement>(null)
 
@@ -108,6 +112,7 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
     const finish = () => {
       setLast({ area, id })
       setWide(false)
+      setInspected(null)
     }
     const start = points.find(p => p.id === (crossing ? last.area : last.id))
     if (!start || start.id === current.id || !media?.matches || !line?.getTotalLength || !layer?.animate) {
@@ -137,23 +142,23 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
   }, [area, id, last])
 
   const walking = crossing || last.id !== id
-  const paired = !!companion && !walking
+  const paired = !!companion && !walking && !exploring
   return (
     <section className={styles.stage} aria-label="Explore Eldoria">
       <div className={styles.terrain}>
       <header className={styles.heading}>
         <div aria-live="polite" aria-atomic="true">
-          <small>{atlas ? "Eldoria" : area === "harbor" ? "Tideglass Harbor" : find(worldPoints, area).label}</small>
-          <strong>{placeLabel(location)}</strong>
+          <small>{atlas ? "Eldoria" : displayArea === "harbor" ? "Tideglass Harbor" : find(worldPoints, displayArea).label}</small>
+          <strong>{selected ? `Preview: ${selected.label}` : placeLabel(location)}</strong>
         </div>
-        <button type="button" disabled={walking} aria-pressed={atlas} onClick={() => setWide(!wide)}>
+        <button type="button" disabled={walking} aria-pressed={atlas} onClick={() => { setInspected(null); setWide(!wide) }}>
           <Compass size={18} aria-hidden />{atlas ? "Local map" : "All regions"}
         </button>
       </header>
       <div className={styles.bounds}>
         <nav aria-label={atlas ? "Regions of Eldoria" : "Nearby destinations"} className={styles.chart}
-          data-art={atlas ? "atlas" : area} aria-describedby={tip}>
-          <Artwork area={area} atlas={atlas} id={id} />
+          data-art={atlas ? "atlas" : displayArea} data-inspecting={!!selected} aria-describedby={tip}>
+          <Artwork area={displayArea} atlas={atlas} id={selected?.id ?? id} />
           <svg className={styles.overlay} viewBox="0 0 720 480" aria-hidden="true" focusable="false">
             {points.map(p => (
               <g key={p.id}>
@@ -165,7 +170,7 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
               </g>
             ))}
             <path ref={trail} fill="none" stroke="#fff0b1" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 12" />
-            <g transform={`translate(${current.x} ${current.y})`}>
+            {!exploring && <g transform={`translate(${current.x} ${current.y})`}>
               <ellipse rx="32" ry="9" stroke="#fff6bd" strokeWidth="3" fill="#75e4ca" fillOpacity=".48" />
               <g ref={traveler}>
                 <g transform={`translate(${paired ? -23 : 0} 0) scale(${atlas ? .84 : 1.17})`}>
@@ -176,24 +181,31 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
                 <HarborFigure companion={companion} look={companionLook(companion)} />
               </g>}
               {paired && together && !atlas && <path className={styles.heart} d="M0-90Q-21-106-10-111Q-4-114 0-108Q5-114 10-111Q21-106 0-90" fill="#ff8eab" stroke="#fff0ce" strokeWidth="2" />}
-            </g>
+            </g>}
           </svg>
           {points.map(p => {
-            const here = p.id === current.id
-            const locked = walking || (here ? !atlas : blocked)
+            const here = !exploring && p.id === current.id
+            const locked = walking || (here && !atlas)
+            const inspecting = !here && p.id === selected?.id
             return (
               <button key={p.id} type="button" data-stop={p.id}
                 className={styles.pin}
                 style={{ left: p.lx / 7.2 + "%", top: p.ly / 4.8 + "%" }}
                 aria-current={here ? "location" : undefined}
+                aria-pressed={!here && !atlas ? inspecting : undefined}
                 aria-disabled={locked}
                 aria-label={here ? `${p.label}, you are here${atlas ? ", open local map" : ""}` :
-                  `Travel to ${p.name}${p.label === p.name ? "" : " (" + p.label + ")"} · sends one action`}
+                  `Open ${p.label} on the map`}
                 aria-describedby={tip}
                 onClick={() => {
                   if (locked) return
-                  if (here) setWide(false)
-                  else travel(p.name)
+                  if (atlas) {
+                    // Opening a painted region never submits or waits for a turn.
+                    setInspected(here ? null : { area: p.id as MapArea, id: p.id === "harbor" ? "quay" : p.id })
+                    setWide(false)
+                  } else {
+                    setInspected({ area: displayArea, id: p.id })
+                  }
                 }}>
                 {!here && <i aria-hidden style={{
                   left: `calc(50% + ${(p.x - p.lx) / 7.2}cqw)`,
@@ -205,15 +217,24 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
           })}
         </nav>
       </div>
-      <footer className={styles.caption}>
+      {selected ? (
+        <footer className={styles.destination}>
+          <button type="button" onClick={() => setInspected(null)}>Back to hero</button>
+          <button type="button" disabled={blocked || busy || walking} onClick={() => travel(selected.name)}>
+            {busy ? "Travel in progress…" : "Travel here"}
+          </button>
+        </footer>
+      ) : <footer className={styles.caption}>
         <span className={styles.traveler}>{hero}</span>
         {item && <span className={styles.reward} key={item} title={item}><WorldItem name={item} size={30} />{item}</span>}
         {companion && <button type="button" disabled={blocked} onClick={() => speak(companion)}
           aria-label={`Write to ${companion}`}><MessageCircle size={15} aria-hidden />{companion}</button>}
-      </footer>
+      </footer>}
       <p id={tip} className={styles.hint} role="status">
         {walking ? "Arriving…" : busy ? "Waiting for the story…" : hasDraft ? "Send or clear your draft to travel."
-          : blocked ? "Travel is paused." : "Choose a place to travel in one turn, or type your move."}
+          : blocked ? "Travel is paused. You can still browse the map."
+          : selected ? `Preview only · your hero is at ${placeLabel(location)}.`
+          : "Tap a place to open it, or type a move."}
       </p>
       </div>
     </section>
