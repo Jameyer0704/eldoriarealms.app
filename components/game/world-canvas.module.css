@@ -213,3 +213,20 @@
   color:#ffdf9e;padding:.35rem .75rem;font-size:clamp(.72rem,2.4cqw,.95rem)
 }
 .door:disabled {opacity:.65}
+
+.roomLede {
+  position:absolute;z-index:1;top:.4rem;left:.5rem;right:.5rem;
+  padding:.32rem .6rem;border-radius:.65rem;background:#171321e8;
+  color:#fff0d2;font:500 clamp(.72rem,2.2cqw,.96rem)/1.28 var(--font-fraunces),Georgia,serif;
+}
+.roomCast {
+  position:absolute;z-index:2;right:.5rem;top:50%;transform:translateY(-36%);
+  display:grid;gap:.3rem;max-width:42%;
+}
+.roomCast button {
+  display:flex;gap:.32rem;align-items:center;padding:.14rem .33rem;
+  min-height:44px;border:1px solid #e9c483;border-radius:.75rem;background:#271b2bee;
+  color:#ffefce;font-size:clamp(.68rem,2.2cqw,.88rem);text-align:left;line-height:1.12;
+}
+.roomCast button > :first-child { flex:none }
+.roomCast button:disabled {opacity:.72}
