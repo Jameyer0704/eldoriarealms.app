@@ -137,8 +137,14 @@ export function SpritePicker({
         <ChevronDown size={17} aria-hidden />
       </summary>
       <div className={styles.preview}>
-        <HarborSprite actor="hero" look={look} ancestry={ancestry} size={105} />
-        <HarborPortrait look={look} ancestry={ancestry} />
+        <figure>
+          <HarborSprite actor="hero" look={look} ancestry={ancestry} size={105} />
+          <figcaption>On the map</figcaption>
+        </figure>
+        <figure>
+          <HarborPortrait look={look} ancestry={ancestry} />
+          <figcaption>Face preview</figcaption>
+        </figure>
       </div>
       <details name={id + "-sections"} className={styles.section}>
         <summary>

@@ -5,10 +5,9 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
-import { CachedArtImage } from "@/components/art/cached-art-image"
 import { WorldBackdrop } from "@/components/game/world-backdrop"
 import { arrivals, firstPort } from "@/lib/game/arrival"
-import { ArchetypeSigil } from "@/components/character/archetype-sigil"
+import { PaintedArchetype } from "./painted-archetype"
 import { HarborSprite, SpritePicker } from "./harbor-sprite"
 import { walkingLook, editWalkingLook } from "@/lib/game/harbor-look"
 import { ChevronDown, Shuffle, SlidersHorizontal } from "lucide-react"
@@ -540,17 +539,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                       archetypeId === row.id ? "border-primary bg-primary/10" : "border-border",
                     )}
                   >
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-primary/45 bg-background">
-                      <ArchetypeSigil archetypeId={row.id} compact className="absolute inset-0" />
-                      <CachedArtImage
-                        assetKey={`archetype.${row.id}`}
-                        alt={row.title}
-                        fill
-                        sizes="56px"
-                        className="object-cover relative z-[1]"
-                        placeholder={<ArchetypeSigil archetypeId={row.id} compact />}
-                      />
-                    </div>
+                    <PaintedArchetype id={row.id} />
                     <span>
                       <span className="font-display block text-primary">{row.title}</span>
                       {recommended?.id === row.id && (

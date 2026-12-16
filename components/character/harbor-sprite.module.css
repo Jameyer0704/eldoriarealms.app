@@ -25,14 +25,29 @@
   justify-content: space-evenly;
   align-items: end;
   gap: 0.5rem;
-  padding: 0.25rem 0;
-  background: #10283c;
-  border-block: 1px solid #f4bd6e70;
+  padding: .45rem .5rem .4rem;
+  background:
+    linear-gradient(105deg, #211a2aec, #352439ed 48%, #121f2be8),
+    url("/images/eldoria-painted-atlas.webp") center 56% / cover no-repeat;
+  border: 1px solid #bc956580;
+  border-radius: .65rem;
   pointer-events: none;
 }
 
+.preview figure {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+}
+.preview figcaption {
+  color: #ecd4a6;
+  font-size: .72rem;
+  margin-top: .15rem;
+}
 .preview svg {
-  max-width: 54%;
+  display: block;
+  max-width: 100%;
 }
 
 .section {

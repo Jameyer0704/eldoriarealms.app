@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { PaintedArchetype } from "./painted-archetype"
 import {
   HERO_ARCHETYPES,
   pickRandomArchetype,
@@ -48,6 +49,7 @@ export function QuickArchetypePicker({
             className="shrink-0 w-[9.5rem] sm:w-auto min-h-[44px] min-w-0 whitespace-normal break-words text-left rounded-xl border border-primary/25 bg-card/50 p-3 transition-colors hover:border-primary/40 disabled:opacity-50"
             onClick={() => onSelect(hero)}
           >
+            <PaintedArchetype id={hero.id} size={40} />
             <span className="font-display text-sm text-primary block">{hero.title}</span>
             <span className="text-xs text-muted-foreground block mt-0.5">{hero.tagline}</span>
             <span className="text-xs text-muted-foreground/80 block mt-1">{hero.characterClass}</span>

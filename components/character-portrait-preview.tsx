@@ -110,9 +110,9 @@ export function CharacterPortraitPreview({
             unoptimized
           />
         ) : (
-          <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground px-4 text-center">
-            <Wand2 className="size-8 text-primary/40" />
-            <p className="text-xs leading-relaxed">Tap Paint portrait when your look feels right.</p>
+          <div className="flex flex-col items-center justify-center h-full gap-2 text-[#f4e5cb] px-4 text-center bg-[linear-gradient(135deg,#231928ef,#1b2531dc),url(/images/eldoria-painted-atlas.webp)] bg-cover bg-center">
+            <Wand2 className="size-7 text-[#d2ad78]" />
+            <p className="text-xs leading-relaxed">Create an oil-style portrait from your chosen features.</p>
           </div>
         )}
         {loading && (

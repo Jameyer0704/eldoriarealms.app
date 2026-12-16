@@ -34,7 +34,7 @@ export interface PortraitPromptInput {
 function traitPayload(look: PortraitPromptInput): Record<string, unknown> {
   const features = [...(look.features ?? [])].sort()
   return {
-    v: 1,
+    v: 2,
     gender: look.gender ?? "woman",
     archetypeTitle: look.archetypeTitle ?? "",
     characterClass: look.characterClass ?? "",
@@ -90,7 +90,7 @@ export function buildPlayerPortraitPrompt(look: PortraitPromptInput): string {
     .filter(Boolean)
     .join(", ")
 
-  let painted = `${genderFrame}, head and shoulders, natural facial proportions, subtle skin texture, catchlights in the eyes, quiet background, ${traitParts.join(", ")}, ${lookLine}, fictional adult, original character, not a real person, ${ROMANTASY_ART_PREFIX}`
+  let painted = `${ROMANTASY_ART_PREFIX}, detailed traditional oil portrait for a fantasy romance novel cover; natural adult anatomy, restrained features, layered glaze, fine canvas texture, subtle shadows, no oversized eyes or head, no flat illustration, head and shoulders, ${genderFrame}, ${traitParts.join(", ")}, ${lookLine}, fictional adult, original character, not a real person`
   if (painted.length > 1500) painted = painted.slice(0, 1500)
   return painted
 }
