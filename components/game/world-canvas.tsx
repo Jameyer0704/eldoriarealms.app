@@ -168,7 +168,8 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
 
   const walking = crossing || last.id !== id
   const paired = !!companion && !walking
-  const room = !atlas && !walking && mapOnlyAt !== sceneKey ? locationScene(area, id) : undefined
+  const confirmedRoom = locationScene(area, id)
+  const room = !atlas && !walking && mapOnlyAt !== sceneKey ? confirmedRoom : undefined
   const insideTavern = area === "harbor" && id === "tavern"
   const contacts = room?.contacts ?? []
   return (
@@ -236,17 +237,19 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
           </svg>
           {points.map(p => {
             const here = p.id === current.id
-            const action = mapPinAction({ atlas, here, blocked: blocked || busy, walking })
+            const action = mapPinAction({ atlas, here, blocked: blocked || busy, walking, roomAvailable: !!confirmedRoom })
             return (
               <button key={p.id} type="button" data-stop={p.id}
                 className={styles.pin}
                 style={{ left: p.lx / 7.2 + "%", top: p.ly / 4.8 + "%" }}
                 aria-current={here ? "location" : undefined}
                 aria-disabled={action === "disabled"}
-                aria-label={here ? `${p.label}, you are here${atlas ? ", open local map" : ""}` :
+                aria-label={action === "enter" ? `Return to ${confirmedRoom?.name ?? p.label}` :
+                  here ? `${p.label}, you are here${atlas ? ", open local map" : ""}` :
                   !atlas && p.id === "tavern" ? "Enter the Lantern & Lark" : `Travel to ${p.label}`}
                 aria-describedby={tip}
                 onClick={() => {
+                  if (action === "enter") setMapOnlyAt(null)
                   if (action === "travel") travel(p.name)
                   if (action === "local") { setMapOnlyAt(sceneKey); setWide(false) }
                 }}>

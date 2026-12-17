@@ -47,10 +47,10 @@ export function locationScene(area: MapArea, id: string): LocationScene | undefi
   }
 }
 
-export function mapPinAction({ atlas, here, blocked, walking }: {
-  atlas: boolean; here: boolean; blocked: boolean; walking: boolean
-}): "local" | "travel" | "disabled" {
+export function mapPinAction({ atlas, here, blocked, walking, roomAvailable = false }: {
+  atlas: boolean; here: boolean; blocked: boolean; walking: boolean; roomAvailable?: boolean
+}): "local" | "enter" | "travel" | "disabled" {
   if (walking) return "disabled"
-  if (here) return atlas ? "local" : "disabled"
+  if (here) return atlas ? "local" : roomAvailable ? "enter" : "disabled"
   return blocked ? "disabled" : "travel"
 }

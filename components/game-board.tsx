@@ -266,7 +266,7 @@ export function GameBoard({
     plans: UpgradePlanCard[]
     pack: UpgradePackCard
   } | null>(null)
-  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string } | null>(null)
+  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string; mapClick?: boolean } | null>(null)
   const turnSheetStorageFailed = useRef(false)
   const devThreadFixture =
     process.env.NODE_ENV !== "production" && initialSession.id === DEV_THREAD_FIXTURE_ID
@@ -949,13 +949,13 @@ export function GameBoard({
   const streamTurn = useCallback(async (
     body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId },
     restore?: string,
-    opts?: { onRoll?: (roll: DiceRoll) => void },
+    opts?: { onRoll?: (roll: DiceRoll) => void; mapClick?: boolean },
   ) => {
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
     setFailedAction(null)
-    pendingTurnRef.current = { body, restore }
+    pendingTurnRef.current = { body, restore, mapClick: opts?.mapClick }
     setStreamingNarration("")
     dmStreamAbortRef.current?.abort()
     const abort = new AbortController()
@@ -1020,6 +1020,12 @@ export function GameBoard({
       if (restore && isTransportTurnFailure(message)) {
         setPlayerAction(restore)
         setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
+      } else if (restore && opts?.mapClick && (message === "AI_QUOTA_EXCEEDED" || message === "RATE_LIMITED")) {
+        // A rejected pin click is not a player draft. Keep quota fulfillment's
+        // explicit retry, but let the player choose a different destination.
+        clearComposerDraft(draftStorage(), initialSession.id)
+        if (message !== "AI_QUOTA_EXCEEDED") pendingTurnRef.current = null
+        applyTurnError(err)
       } else {
         applyTurnError(err, restore)
       }
@@ -1128,7 +1134,7 @@ export function GameBoard({
   }, [transcriptJump, scrollTranscriptMessage])
 
   const handleSendAction = useCallback(
-    async (actionText?: string) => {
+    async (actionText?: string, mapClick = false) => {
       if (muted) {
         setError(PARTY_MUTED_MESSAGE)
         return
@@ -1148,7 +1154,7 @@ export function GameBoard({
       setLiveRoll(null)
       setOptimisticAction(action)
       try {
-        await streamTurn({ action, approach: approach ?? undefined }, action)
+        await streamTurn({ action, approach: approach ?? undefined }, action, { mapClick })
       } finally {
         sendInFlightRef.current = false
       }
@@ -1435,7 +1441,7 @@ export function GameBoard({
   const travelOnCanvas = (name: string) => {
     if (mapBlocked || isOffline || sendInFlightRef.current) return
     setJourney(undefined)
-    void handleSendAction(travelPrefill(name))
+    void handleSendAction(travelPrefill(name), true)
   }
   const rewindControl = <RewindLastTurnButton
     sessionId={initialSession.id}
@@ -2252,7 +2258,9 @@ export function GameBoard({
           onFulfillment={() => {
             void refreshQuota()
             const pending = pendingTurnRef.current
-            if (pending) void streamTurn(pending.body, pending.restore)
+            if (pending && (!pending.mapClick || !playerActionRef.current)) {
+              void streamTurn(pending.body, pending.restore, { mapClick: pending.mapClick })
+            }
           }}
           usPurchasesAllowed={usPurchasesAllowed}
         />
