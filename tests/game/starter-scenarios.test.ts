@@ -106,6 +106,6 @@ describe("starter scenarios", () => {
     expect(openingFallbackFor(undefined)).toBe(OPENING_FALLBACK_NARRATION)
     expect(openingSceneLine(starterScenarioById("blackmere-castle"))).toMatch(/Blackmere Castle/)
     expect(openingSceneLine(starterScenarioById("blackmere-castle"))).not.toMatch(/Set the scene in Rivervale/)
-    expect(OPENING_DM_WORD_CAP).toMatch(/Rivervale at dusk/)
+    expect(OPENING_DM_WORD_CAP).not.toMatch(/Rivervale/)
   })
 })

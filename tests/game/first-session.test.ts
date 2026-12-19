@@ -159,9 +159,9 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
-  await click("Play Tideglass")
+  await click("Play Eldoria")
   expect(f.create).toHaveBeenCalledWith(
-    "Tideglass · The Sunken Court",
+    "Eldoria",
     true,
     false,
     expect.any(String),
@@ -176,41 +176,22 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
       React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] }),
     ),
   )
-  expect(button("Begin at Harbor Docks").disabled).toBe(true)
-  await click("Customize your hero")
-  expect(button("Suggested for this tale").getAttribute("aria-pressed")).toBe("true")
-  // The setup panorama is decorative. Map controls belong to the playable scene.
-  expect(document.body.textContent).toContain("Harbor Docks · Dusk")
-  expect(document.querySelector('[aria-label="Map of Llerivalen"]')).toBeNull()
-  expect(button("See all").getAttribute("aria-expanded")).toBe("false")
-  await click("See all")
-  expect(button("Show selected hero").getAttribute("aria-expanded")).toBe("true")
+  expect(document.body.textContent).toContain("Choose your hero")
+  expect(button("The Enchantress").getAttribute("aria-pressed")).toBe("true")
   await click("The Knight")
-  await click("Show selected hero")
-  expect(button("The Knight").getAttribute("aria-pressed")).toBe("true")
-  await click("Next")
-  expect(document.activeElement?.textContent).toBe("Your name")
-  expect(button("Review preset and play").disabled).toBe(true)
-  const field = document.querySelector('input[aria-label="Hero name"]')!
+  await click("Continue")
+  expect(document.body.textContent).toContain("Name your hero")
+  const field = document.querySelector<HTMLInputElement>("#hero-name-quick")!
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
-      field,
-      "Mira Vale",
-    )
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Mira Vale")
     field.dispatchEvent(new Event("input", { bubbles: true }))
   })
-  await click("Review preset and play")
-  const preview = () => document.querySelector('[aria-label="First scene"]')?.textContent
-  expect(preview()).toContain("Mira Vale")
-  expect(preview()).toContain("Line 13")
-  expect(document.querySelector("h2")?.textContent).toBe("The Knight")
   expect(f.turn).not.toHaveBeenCalled()
-  await click("Begin at Harbor Docks")
+  await click("Begin")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-    "Your choices are still here",
+    "We couldn’t confirm your save",
   )
   expect(document.body.textContent).not.toContain("private fixture detail")
-  expect(preview()).toContain("Mira Vale")
   expect(f.turn).not.toHaveBeenCalled()
   await click("Retry save")
   expect(f.hero).toHaveBeenCalledTimes(2)
@@ -222,9 +203,8 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   await click("Quest & map")
   expect(document.querySelector("h1")?.textContent).toBe("Harbor Docks")
   expect(document.activeElement).toBe(document.querySelector("h1"))
-  expect(preview()).toBeUndefined()
-  expect(button("Cast off with Ysra").textContent).toContain("adds 4 to the lens roll")
-  expect(button("Trust Orren").textContent).toContain("adds 6 to the lens roll")
+  expect(button("Cast off with Ysra").textContent).toContain("(+4)")
+  expect(button("Trust Orren").textContent).toContain("(+6)")
   expect(f.turn).not.toHaveBeenCalled()
 })
 
@@ -234,16 +214,16 @@ it("opens the AI story after naming the suggested hero and keeps the guided choi
   await act(async () =>
     root.render(React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] })),
   )
-  const field = document.querySelector<HTMLInputElement>("#tide-hero-name")!
-  expect(button("Begin at Harbor Docks").disabled).toBe(true)
+  await click("Continue")
+  const field = document.querySelector<HTMLInputElement>("#hero-name-quick")!
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Mira Vale")
     field.dispatchEvent(new Event("input", { bubbles: true }))
   })
-  await click("Customize your hero")
+  await click("Customize")
   await click("Back")
-  expect(document.querySelector<HTMLInputElement>("#tide-hero-name")?.value).toBe("Mira Vale")
-  await click("Begin at Harbor Docks")
+  expect(document.querySelector<HTMLInputElement>("#hero-name-quick")?.value).toBe("Mira Vale")
+  await click("Begin")
   expect(f.hero).toHaveBeenCalledTimes(1)
   expect(f.hero).toHaveBeenCalledWith(
     expect.objectContaining({ character_name: "Mira Vale", session_id: session.id }),
@@ -404,7 +384,7 @@ it("keeps a malformed chapter away from both the narrator and the hero builder",
   expect(f.turn).not.toHaveBeenCalled()
 })
 
-it("keeps the signed-in Tideglass return on one cover until the player chooses to begin", async () => {
+it("keeps the signed-in Harbor return on one cover until the player chooses to begin", async () => {
   f.query.set("scenario", "sunken-court")
   f.create.mockResolvedValueOnce(session)
   await act(async () =>
@@ -412,7 +392,7 @@ it("keeps the signed-in Tideglass return on one cover until the player chooses t
   )
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(f.create).not.toHaveBeenCalled()
-  await click("Begin Tideglass")
+  await click("Play Eldoria")
   expect(f.create).toHaveBeenCalledTimes(1)
   expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
 })
@@ -422,8 +402,8 @@ it("keeps consent ahead of the signed-in opening", async () => {
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, legalStatus: "required", initialCampaigns: [] })),
   )
-  expect(button("Begin Tideglass").disabled).toBe(true)
-  await click("Begin Tideglass")
+  expect(button("Play Eldoria").disabled).toBe(true)
+  await click("Play Eldoria")
   expect(f.create).not.toHaveBeenCalled()
 })
 
@@ -466,13 +446,10 @@ it.each(["", "sunken-court"])("resumes the active saved hero without a recap for
   )
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(f.create).not.toHaveBeenCalled()
-  expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe(
-    "Continue",
-  )
-  expect(document.querySelector("header")?.textContent).toContain("0 of 4 decisions")
-  expect(document.querySelector("header")?.textContent).toContain(
-    "Choose who carries the register.",
-  )
+  expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Resume")
+  expect(document.querySelector("header")?.textContent).toContain("First evening in Eldoria")
+  expect(document.querySelector("header")?.textContent).toContain("Harbor Docks")
+  expect(document.querySelector("header")?.textContent).toContain("You stand at the Harbor Docks")
 })
 
 it("keeps creation failures recoverable without exposing internal messages", async () => {
@@ -480,9 +457,9 @@ it("keeps creation failures recoverable without exposing internal messages", asy
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
-  await click("Play Tideglass")
-  expect(document.querySelector('[role="alert"]')?.textContent).toContain("Check My Adventures")
+  await click("Play Eldoria")
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t confirm your new tale")
   expect(document.body.textContent).not.toContain("Synthetic backend error")
-  expect(button("Play Tideglass").disabled).toBe(false)
+  expect(button("Play Eldoria").disabled).toBe(false)
   expect(f.push).not.toHaveBeenCalled()
 })

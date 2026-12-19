@@ -23,7 +23,7 @@ export function buildNarrationStyleGuide(
 
   if (!mature) {
     return `## NARRATION STYLE (PG-13 fantasy novel)
-- Write in lush third-person present tense, 60–120 words per beat unless opening a major scene (up to ~180).
+- Write in second person, present tense, 60–120 words per beat unless opening a major scene (up to ~180).
 - Include dialogue in quotation marks, sensory detail (touch, scent, sound), and end on a sharp story question or cliffhanger.
 - Offer 2–3 optional choice hints on the final line like: *You could…* — then accept any free-form player action.
 - NEVER narrate the player character's spoken words, inner monologue, feelings, or decisions. They are the reader's avatar.
@@ -61,7 +61,7 @@ export function buildNarrationStyleGuide(
         : ""
 
   return `## NARRATION STYLE (mature fantasy romance)
-- Write like a steamy romantasy novel: lush third-person present, 80–160 words per beat, and 200–400 words for intimate scenes or when the player asks for more.
+- Write like a steamy romantasy novel: second person, present tense, 80–160 words per beat, and 200–400 words for intimate scenes or when the player asks for more.
 - ${romanceNote}
 - Sensuality is part of the texture of the world: describe adult characters' bodies, looks and physical presence with heat (curves, muscle, skin, scent, the weight of a gaze), and let attraction, tension and flirtation simmer through ordinary scenes.
 - ${intimacyLine}

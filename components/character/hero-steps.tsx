@@ -5,12 +5,12 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
-import { WorldBackdrop } from "@/components/game/world-backdrop"
 import { arrivals, firstPort } from "@/lib/game/arrival"
+import { tideStart, tideView } from "@/lib/game/tideglass"
 import { PaintedArchetype } from "./painted-archetype"
 import { HarborSprite, SpritePicker } from "./harbor-sprite"
 import { walkingLook, editWalkingLook } from "@/lib/game/harbor-look"
-import { ChevronDown, Shuffle, SlidersHorizontal } from "lucide-react"
+import { Shuffle, SlidersHorizontal } from "lucide-react"
 import { CharacterPortraitPreview, type PortraitLook } from "@/components/character-portrait-preview"
 import {
   defaultPronounsForGender,
@@ -75,8 +75,6 @@ import {
 } from "@/lib/content/hero"
 import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { cn } from "@/lib/utils"
-import styles from "./tide-hero.module.css"
-
 function LookAccordion({
   title,
   summary,
@@ -162,7 +160,9 @@ function pickTwoTraits(): [typeof TRAITS[number]["id"], typeof TRAITS[number]["i
   return [a.id, b.id]
 }
 
-export function HeroSteps<T extends { id: string; title: string; tagline: string; preset?: { character_class: string } }>({
+type HeroArchetypeRow<T> = T & { preset?: { character_class: string; label?: string } }
+
+export function HeroSteps<T extends { id: string; title: string; tagline: string; preset?: { character_class: string; label?: string } }>({
   archetypes,
   submitting,
   saveFailed = false,
@@ -192,27 +192,21 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const opening = seeded?.selection ?? selectionForPreset(firstId)
   const openingLook = seeded ? randomAppearance(() => 0.42) : presetAppearance(firstId)
   const openingLegacy = presetLegacyLook(firstId)
-  const [step, setStep] = useState(() => Math.min(6, Math.max(1, initialStep)))
-  const [quickStart, setQuickStart] = useState(tideglassOpening && initialStep === 1)
+  const presetNameFor = (id: string) => {
+    const row = archetypes.find((a) => a.id === id) as HeroArchetypeRow<T> | undefined
+    return row?.preset?.label?.trim() ?? ""
+  }
+  const [flow, setFlow] = useState<"archetype" | "name" | "customize">(() => {
+    if (initialStep >= 3) return "customize"
+    if (initialStep === 2) return "name"
+    return "archetype"
+  })
+  const [step, setStep] = useState(() => (initialStep >= 3 ? Math.min(6, Math.max(3, initialStep)) : 3))
   const [spriteDetails, setSpriteDetails] = useState("00000")
-  const quickSheet = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const sheet = quickSheet.current
-    const viewport = window.visualViewport
-    if (!quickStart || !sheet || !viewport) return
-    const updateSpace = () => {
-      const inset = viewport.scale === 1 ? Math.max(0, window.innerHeight - viewport.height) : 0
-      sheet.style.setProperty("--keyboard-room", `${inset}px`)
-    }
-    updateSpace()
-    viewport.addEventListener("resize", updateSpace)
-    return () => viewport.removeEventListener("resize", updateSpace)
-  }, [quickStart])
   const heading = useRef<HTMLHeadingElement>(null)
   const [editingReview, setEditingReview] = useState(false)
   const [quickReview, setQuickReview] = useState(false)
-  const [allHeroes, setAllHeroes] = useState(false)
-  const page = quickStart ? 0 : step
+  const page = flow === "customize" ? step : flow === "name" ? 2 : 1
   const previousStep = useRef(page)
   // Focus before paint. A delayed frame can steal the player's next keystroke
   // after Back or Edit brings a text field into view.
@@ -229,7 +223,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const [gender, setGender] = useState<CharacterGender>("woman")
   const [pronouns, setPronouns] = useState("she/her")
   const [pronounsTouched, setPronounsTouched] = useState(false)
-  const [name, setName] = useState(initialName)
+  const [name, setName] = useState(() => initialName || presetNameFor(firstId))
   const [legacy] = useState(openingLegacy)
   const [hair, setHair] = useState(legacy.hair)
   const [eyes, setEyes] = useState(legacy.eyes)
@@ -377,127 +371,124 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
       ? appearance.features.map((f) => FEATURE_LABELS[f]).join(", ")
       : "None chosen"
 
-  if (quickStart) {
-    const nameFeedback =
-      name && nameBlocked
-        ? name.trim() ? "Choose a different hero name." : "Enter a name with at least one visible character."
-        : nameError
-    const genderLabel = GENDER_OPTIONS.find((option) => option.id === gender)?.label
+  const suggestId = recommended?.id ?? "enchantress"
+
+  if (flow === "archetype") {
     return (
-      <main ref={quickSheet} className={styles.sheet}>
-        <div className={styles.edition}>
-          <div className={styles.scene} aria-hidden="true">
-            <WorldBackdrop place={port} />
-            <span>{placeLabel(arrival.location)} · Dusk</span>
-          </div>
-          <div className={styles.entry}>
-            <p className={styles.kicker}>Eldoria · Your first evening</p>
-            <h1 ref={heading} tabIndex={-1}>Name your hero</h1>
-            <p aria-live="polite">You’ll begin at {placeLabel(arrival.location)} with {arrival.companion}. Keep this hero or make your own.</p>
-            <details className={styles.origin}>
-              <summary>
-                <span>
-                  <span className={styles.suggestion}>Ancestry &amp; class</span>
-                  <strong>{LINEAGE_LABELS[appearance.lineage]} · {archetype.preset?.character_class ?? archetype.title}</strong>
-                </span>
-                <ChevronDown size={17} aria-hidden />
-              </summary>
-              <label>Fantasy ancestry
-                <select value={appearance.lineage} disabled={submitting} onChange={event => {
-                  const lineage = event.currentTarget.value as LineageId
-                  setAppearance(a => ({ ...a, lineage, features: sanitizeFeatures(lineage, a.features) }))
-                }}>
-                  {LINEAGES.map(id => <option key={id} value={id}>{LINEAGE_LABELS[id]}</option>)}
-                </select>
-              </label>
-              <label>Adventuring class
-                <select value={archetypeId} disabled={submitting} onChange={event => changeClass(event.currentTarget.value)}>
-                  {archetypes.map(row => (
-                    <option key={row.id} value={row.id}>{row.preset?.character_class ?? row.title} · {row.tagline}</option>
-                  ))}
-                </select>
-              </label>
-              <p>Ancestry and class shape where you begin. Class sets your skills and gear. Your appearance is yours to change freely.</p>
-            </details>
-            <SpritePicker value={harborLook} ancestry={appearance.lineage} onChange={editSprite} />
-            <details className={styles.identity}>
-              <summary>
-                <span>Edit identity</span>
-                <span>{genderLabel} · {pronouns}</span>
-                <ChevronDown size={17} aria-hidden />
-              </summary>
-              <fieldset disabled={submitting}>
-                <legend>Gender</legend>
-                <div className={styles.options}>
-                  {GENDER_OPTIONS.map(({ id, label }) => (
-                    <label key={id}>
-                      <input
-                        type="radio"
-                        name="tide-gender"
-                        value={id}
-                        checked={gender === id}
-                        onChange={() => chooseGender(id)}
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset disabled={submitting}>
-                <legend>Pronouns</legend>
-                <div className={styles.options}>
-                  {PRONOUN_OPTIONS.map((value) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name="tide-pronouns"
-                        value={value}
-                        checked={pronouns === value}
-                        // Selecting the current default still makes it an explicit choice.
-                        onClick={() => { if (pronouns === value) setPronounsTouched(true) }}
-                        onChange={() => choosePronouns(value)}
-                      />
-                      {value}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </details>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (!submitting && !nameBlocked) begin()
-              }}
-            >
-              <label htmlFor="tide-hero-name">Hero name</label>
-              <Input
-                id="tide-hero-name"
-                required
-                maxLength={60}
-                autoComplete="nickname"
-                enterKeyHint="go"
-                value={name}
-                placeholder="Enter a name"
+      <div className="min-h-[100dvh] overflow-x-hidden bg-background">
+        <div className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mb-4">
+            Choose your hero
+          </h1>
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden space-y-2 pb-4">
+            {archetypes.map((row) => (
+              <button
+                key={row.id}
+                type="button"
+                aria-pressed={archetypeId === row.id}
                 disabled={submitting}
-                aria-invalid={Boolean(nameFeedback)}
-                aria-describedby={nameFeedback ? "tide-name-feedback" : undefined}
-                onChange={(event) => {
-                  setName(event.target.value)
-                  setNameError(null)
+                onClick={() => {
+                  applyPreset(row.id)
+                  const label = presetNameFor(row.id)
+                  if (label) setName(label)
                 }}
-              />
-              {nameFeedback && <p id="tide-name-feedback" role="alert">{nameFeedback}</p>}
-              {saveFailed && <p role="alert">We couldn’t confirm your save. Retry to check for your hero before creating one.</p>}
-              <PrimaryAction type="submit" disabled={submitting || nameBlocked}>
-                {submitting ? "Saving hero…" : saveFailed ? "Retry save" : `Begin at ${placeLabel(arrival.location)}`}
-              </PrimaryAction>
-              <button type="button" disabled={submitting} onClick={() => setQuickStart(false)}>
-                Customize your hero
+                className={cn(
+                  "min-h-11 w-full rounded-2xl border px-3 py-3 text-left text-base flex gap-3 items-center",
+                  archetypeId === row.id ? "border-primary bg-primary/10" : "border-border",
+                )}
+              >
+                <PaintedArchetype id={row.id} />
+                <span className="min-w-0">
+                  <span className="font-display block text-primary">{row.title}</span>
+                  {row.id === suggestId ? (
+                    <span className="block text-sm text-primary">Suggested</span>
+                  ) : null}
+                  <span className="text-muted-foreground text-base">{row.tagline}</span>
+                </span>
               </button>
-            </form>
+            ))}
+          </div>
+          <div className="shrink-0 pt-2 border-t border-border/60">
+            <PrimaryAction disabled={submitting} onClick={() => setFlow("name")}>
+              Continue
+            </PrimaryAction>
           </div>
         </div>
-      </main>
+      </div>
+    )
+  }
+
+  if (flow === "name") {
+    const nameFeedback =
+      name && nameBlocked
+        ? name.trim()
+          ? "Choose a different hero name."
+          : "Enter a name with at least one visible character."
+        : nameError
+    return (
+      <div className="min-h-[100dvh] overflow-x-hidden bg-background">
+        <div className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            className="min-h-11 w-fit text-base text-muted-foreground mb-2"
+            disabled={submitting}
+            onClick={() => setFlow("archetype")}
+          >
+            Back
+          </button>
+          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mb-2">
+            Name your hero
+          </h1>
+          <p className="text-base text-muted-foreground mb-4">
+            {archetype.title} · begins at {placeLabel(arrival.location)}
+          </p>
+          <label htmlFor="hero-name-quick" className="sr-only">
+            Hero name
+          </label>
+          <Input
+            id="hero-name-quick"
+            maxLength={60}
+            autoComplete="nickname"
+            enterKeyHint="go"
+            value={name}
+            disabled={submitting}
+            aria-invalid={Boolean(nameFeedback)}
+            className="text-base min-h-11 mb-2"
+            onChange={(event) => {
+              setName(event.target.value)
+              setNameError(null)
+            }}
+          />
+          {nameFeedback ? <p role="alert">{nameFeedback}</p> : null}
+          {saveFailed ? (
+            <p role="alert" className="mb-2">
+              We couldn’t confirm your save. Retry to check for your hero before creating one.
+            </p>
+          ) : null}
+          <div className="mt-auto shrink-0 flex flex-col gap-2 pt-4 border-t border-border/60">
+            <PrimaryAction
+              disabled={submitting || nameBlocked}
+              onClick={() => {
+                if (!nameBlocked) begin()
+              }}
+            >
+              {submitting ? "Saving hero…" : saveFailed ? "Retry save" : "Begin"}
+            </PrimaryAction>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 w-full"
+              disabled={submitting}
+              onClick={() => {
+                setFlow("customize")
+                setStep(3)
+              }}
+            >
+              Customize
+            </Button>
+          </div>
+        </div>
+      </div>
     )
   }
 
@@ -512,64 +503,11 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
             ))}
           </div>
         </div>
-        <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mt-1 mb-4">{tideglassOpening && step === 1 ? "Choose your hero" : STEP_TITLES[step - 1]}</h1>
+        <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mt-1 mb-4">
+          {STEP_TITLES[step - 1]}
+        </h1>
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden space-y-4 pb-4">
-          {step === 1 && (
-            <>
-              {tideglassOpening && (
-                <div className="overflow-hidden rounded-2xl border border-amber-200/30 bg-[#101b29]">
-                  <WorldBackdrop place={port} />
-                  <div className="p-4 text-base leading-relaxed text-stone-100">
-                    <p className="mb-1 font-display text-xl text-amber-200">{placeLabel(arrival.location)} · Dusk</p>
-                    {arrival.scene}
-                  </div>
-                </div>
-              )}
-              <div id="hero-presets" className="space-y-2">
-                {(tideglassOpening && !allHeroes ? [archetype] : archetypes).map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    aria-pressed={archetypeId === row.id}
-                    disabled={submitting}
-                    onClick={() => applyPreset(row.id)}
-                    className={cn(
-                      "min-h-11 w-full rounded-2xl border px-3 py-2 text-left text-base flex gap-3 items-center",
-                      archetypeId === row.id ? "border-primary bg-primary/10" : "border-border",
-                    )}
-                  >
-                    <PaintedArchetype id={row.id} />
-                    <span>
-                      <span className="font-display block text-primary">{row.title}</span>
-                      {recommended?.id === row.id && (
-                        <span className="block text-sm text-primary">Suggested for this tale</span>
-                      )}
-                      <span className="text-muted-foreground text-base">{row.tagline}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {tideglassOpening && (
-                <button type="button" className="min-h-11 px-1 text-base text-primary underline underline-offset-4"
-                  aria-expanded={allHeroes} aria-controls="hero-presets"
-                  onClick={() => setAllHeroes((open) => !open)}>
-                  {allHeroes ? "Show selected hero" : `See all ${archetypes.length} heroes`}
-                </button>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={randomizeAll}>
-                  <Shuffle className="size-4" />
-                  Randomize
-                </Button>
-                <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={onAdvanced}>
-                  <SlidersHorizontal className="size-4" />
-                  Advanced builder
-                </Button>
-              </div>
-            </>
-          )}
-
           {step === 2 && (
             <>
               <SpritePicker value={harborLook} ancestry={appearance.lineage} onChange={editSprite} />
@@ -632,6 +570,10 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 
           {step === 3 && (
             <div className="space-y-3">
+              <Button type="button" variant="outline" className="min-h-11 w-full" onClick={onAdvanced}>
+                <SlidersHorizontal className="size-4" />
+                Advanced builder
+              </Button>
               <LookAccordion
                 title="Lineage & body"
                 summary={`${LINEAGE_LABELS[appearance.lineage]}, ${PRESENTATION_LABELS[appearance.presentation]}, ${BUILD_LABELS[appearance.build]}, ${HEIGHT_LABELS[appearance.height]}`}
@@ -1043,6 +985,17 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   </div>
                   <p>{arrival.scene}</p>
                   <p className="mt-2 italic">{arrival.dialogue}</p>
+                  <details className="mt-3 text-sm">
+                    <summary className="min-h-11 cursor-pointer text-amber-200">Preview your first choice</summary>
+                    <dl className="mt-2 space-y-2">
+                      {tideView(tideStart()).choices.map((choice) => (
+                        <div key={choice.id}>
+                          <dt className="font-medium text-teal-100">{choice.label}</dt>
+                          <dd className="text-stone-300">{choice.stake}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
                 </section>
               )}
               <section className="rounded-2xl border border-primary/30 bg-card p-4">
@@ -1076,40 +1029,34 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           )}
         </div>
 
-        {step === 2 && !editingReview && (
-          <div className="rounded-2xl border border-primary/30 bg-card p-4">
-            <p className="text-sm text-muted-foreground">
-              {tideglassOpening
-                ? `Keep the look, traits and kit for ${archetype.title}, or customize them first.`
-                : `Keep your current look, traits and kit for ${archetype.title}, or choose Next to customize them.`}
-            </p>
+        <div className="shrink-0 flex gap-3 items-center pt-2 border-t border-border/60">
+          {step === 3 && !editingReview ? (
             <button
               type="button"
-              className="min-h-11 text-left font-medium text-primary underline underline-offset-4 disabled:opacity-50"
-              disabled={submitting || nameBlocked || traits.length !== 2}
-              onClick={() => {
-                setQuickReview(true)
-                setStep(6)
-              }}
+              className="min-h-11 text-base text-muted-foreground px-2"
+              disabled={submitting}
+              onClick={() => setFlow("name")}
             >
-              Review preset and play
-            </button>
-          </div>
-        )}
-        <div className="shrink-0 flex gap-3 items-center pt-2 border-t border-border/60">
-          {step === 1 && tideglassOpening ? (
-            <button type="button" className="min-h-11 px-2 text-muted-foreground" onClick={() => setQuickStart(true)}>
               Back
             </button>
-          ) : step > 1 && !editingReview ? (
+          ) : step > 3 && !editingReview ? (
             <button
               type="button"
               className="min-h-11 text-base text-muted-foreground px-2"
               disabled={submitting}
               onClick={() => {
-                setStep(quickReview ? 2 : step - 1)
+                setStep(quickReview ? 3 : step - 1)
                 setQuickReview(false)
               }}
+            >
+              Back
+            </button>
+          ) : step === 2 && !editingReview ? (
+            <button
+              type="button"
+              className="min-h-11 text-base text-muted-foreground px-2"
+              disabled={submitting}
+              onClick={() => setStep(6)}
             >
               Back
             </button>
@@ -1131,9 +1078,8 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
               else begin()
             }}
           >
-            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : tideglassOpening ? `Begin at ${placeLabel(arrival.location)}` : "Begin")
+            {step === 6 ? (submitting ? "Saving hero…" : saveFailed ? "Retry save" : "Begin")
               : editingReview ? "Return to review"
-              : tideglassOpening && step === 2 ? "Customize"
               : "Next"}
           </PrimaryAction>
         </div>

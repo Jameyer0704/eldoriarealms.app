@@ -198,9 +198,9 @@ export function tideView(save: TideSave) {
   switch (step) {
     case 0:
       scene =
-        "At Harbor Docks, Captain Ysra Venn hands you the ferry’s passenger list. You need your name on it to cross the river. As you sign, twelve other names fade from the page."
+        "At Harbor Docks, the last ferry waits with one lamp lit while twelve names fade from the passenger book in your hands. Captain Ysra Venn holds the gangplank. Orren Vale watches from the observatory stair, one finger on the warning bell."
       dialogue =
-        "“Give me the book and I’ll take everyone across,” Ysra says. Orren, the royal astronomer, points to a false seal. “Hold the ferry. I can prove who changed the list.”"
+        "“Last ferry,” Ysra says. “Those names go with you, or they stay here and vanish.” Orren adds, “Hold the ferry. I can prove who cut the list.”"
       choices = [
         {
           id: "ferry",

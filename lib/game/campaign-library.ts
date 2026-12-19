@@ -6,6 +6,12 @@ import { stops } from "@/lib/game/world-view"
 import { arrivalAt } from "./arrival"
 import { sanitizeField } from "@/lib/ai/sanitize"
 
+function firstVoyageLead(scene: string): string {
+  const trimmed = scene.trim()
+  const match = trimmed.match(/^[^.!?]+[.!?]/)
+  return match ? match[0].trim() : trimmed.slice(0, 140).trim()
+}
+
 export interface CampaignLibraryCard {
   sessionId: string
   name: string
@@ -136,7 +142,7 @@ export function toCampaignCard(input: {
     ? readCourtRecord(memory.courtRecord, history) : undefined
   const note = history && progress && savedPostscript(history, progress)
   const lead = !showLead || freeplay || outing ? undefined
-    : arrival ? arrival.scene
+    : arrival ? firstVoyageLead(arrival.scene)
     : history && note ? voyageJournal(history, note).goal
     : history && tide && (!tide.complete || !turns) ? voyageGoal(history) : undefined
   let prologueLabel: string | undefined
