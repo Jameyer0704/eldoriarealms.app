@@ -1151,7 +1151,8 @@ async function processPlayerAction(
   }
 
   const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a) ? parseStakedChoice(a, 0) : null
-  const choice = staked?.text ? { stake: staked.stake, text: staked.text } : undefined
+  const choice =
+    staked?.text && staked.stake != null ? { stake: staked.stake, text: staked.text } : undefined
   const actionForDm = choice?.text ?? a
   const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, tide)
 

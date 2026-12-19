@@ -9,9 +9,9 @@ describe("turn remaining", () => {
     expect(turnsRemaining({ used: 0, limit: null, credits: 0 })).toBeNull()
   })
 
-  it("offers a refill at two turns or fewer, and never for unlimited", () => {
-    expect(shouldOfferTurnRefill(2)).toBe(true)
+  it("offers a refill only at zero turns, and never for unlimited", () => {
     expect(shouldOfferTurnRefill(0)).toBe(true)
+    expect(shouldOfferTurnRefill(2)).toBe(false)
     expect(shouldOfferTurnRefill(3)).toBe(false)
     expect(shouldOfferTurnRefill(null)).toBe(false)
   })

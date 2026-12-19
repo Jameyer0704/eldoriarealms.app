@@ -16,13 +16,13 @@ export function StoryChoiceCards({
 
   const buttons = choices.map((choice, index) => {
     const { text, stake } = parseStakedChoice(choice, index)
-    const label = stakeDisplayLabel(stake)
+    const ariaLabel = stake !== null ? `${stakeDisplayLabel(stake)}: ${text}` : text
     return (
       <li key={`${choice}-${index}`}>
         <button
           type="button"
           disabled={disabled}
-          aria-label={`${label}: ${text}`}
+          aria-label={ariaLabel}
           onClick={() => onSelect(choice)}
           className={cn(
             "touch-target group w-full text-left flex flex-col gap-1 min-h-11 px-4 py-3 rounded-2xl",
@@ -32,7 +32,9 @@ export function StoryChoiceCards({
             "disabled:opacity-50 disabled:pointer-events-none",
           )}
         >
-          <span className="text-base text-muted-foreground font-sans">{label}</span>
+          {stake !== null ? (
+            <span className="text-base text-muted-foreground font-sans">{stakeDisplayLabel(stake)}</span>
+          ) : null}
           <span className="font-display text-base leading-snug text-foreground">{text}</span>
         </button>
       </li>
