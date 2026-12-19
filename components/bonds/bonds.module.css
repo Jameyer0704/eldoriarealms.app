@@ -1,0 +1,290 @@
+.root {
+  --bonds-rose: #f0a3b5;
+  --bonds-rose-soft: rgba(240, 163, 181, 0.18);
+  --bonds-teal: #7fd1c8;
+  --bonds-danger: #f08a80;
+  --bonds-gold: #f2be72;
+  --bonds-surface: rgba(22, 30, 44, 0.92);
+  --bonds-border: rgba(185, 196, 210, 0.18);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.title {
+  font-family: var(--font-display), "Fraunces", serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bondCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--bonds-border);
+  background: var(--bonds-surface);
+  cursor: pointer;
+}
+
+.bondCard:focus-visible {
+  outline: 2px solid #ffe4a8;
+  outline-offset: 2px;
+}
+
+.cardHeader {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.portrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: rgba(30, 40, 56, 0.9);
+}
+
+.portraitDesktop {
+  width: 64px;
+  height: 64px;
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display), "Fraunces", serif;
+  font-size: 20px;
+  color: var(--bonds-gold);
+  background: linear-gradient(145deg, rgba(38, 50, 74, 0.95), rgba(22, 30, 44, 0.95));
+  border: 1px solid rgba(242, 190, 114, 0.25);
+}
+
+.nameBlock {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display), "Fraunces", serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  word-break: break-word;
+  margin: 0;
+}
+
+.role {
+  font-size: 12px;
+  color: #b9c4d2;
+  margin: 2px 0 0;
+  word-break: break-word;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--bonds-border);
+  font-size: 12px;
+  line-height: 1.35;
+  word-break: break-word;
+  text-align: center;
+}
+
+.stageChip {
+  border-color: rgba(242, 190, 114, 0.45);
+  color: #f6ecdc;
+}
+
+.stageSpark {
+  background: var(--bonds-rose-soft);
+  box-shadow: inset 0 0 0 1px rgba(240, 163, 181, 0.35);
+}
+
+.meterAffinity {
+  color: var(--bonds-rose);
+}
+
+.meterTrust {
+  color: var(--bonds-teal);
+}
+
+.meterTension {
+  color: var(--bonds-danger);
+}
+
+.empty {
+  font-size: 14px;
+  color: #b9c4d2;
+  padding: 8px 4px;
+  word-break: break-word;
+}
+
+.sheetScrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 9, 16, 0.72);
+  z-index: 50;
+  border: none;
+  padding: 0;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: #1e2838;
+  border: 1px solid var(--bonds-border);
+  z-index: 51;
+  min-width: 0;
+}
+
+.sheetHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.closeBtn {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--bonds-border);
+  background: transparent;
+  color: #f6ecdc;
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sectionTitle {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b9c4d2;
+  margin: 16px 0 8px;
+}
+
+.memoryList,
+.giftList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.memoryItem,
+.giftItem {
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: break-word;
+  color: #f6ecdc;
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.noteRise {
+  color: var(--bonds-rose);
+}
+
+.noteFall {
+  color: #b9c4d2;
+}
+
+.milestone {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(240, 163, 181, 0.35);
+  background: rgba(240, 163, 181, 0.08);
+  min-width: 0;
+}
+
+.milestoneLabel {
+  font-family: var(--font-display), "Fraunces", serif;
+  font-size: 18px;
+  margin: 0 0 12px;
+  word-break: break-word;
+}
+
+.milestoneActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.milestoneBtn {
+  min-height: 44px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--bonds-border);
+  background: rgba(38, 50, 74, 0.65);
+  color: #f6ecdc;
+  font-size: 16px;
+  padding: 10px 14px;
+  word-break: break-word;
+}
+
+.milestoneBtnPrimary {
+  border-color: rgba(240, 163, 181, 0.5);
+  background: rgba(240, 163, 181, 0.16);
+}
+
+@media (min-width: 768px) {
+  .portrait {
+    width: 64px;
+    height: 64px;
+  }
+}

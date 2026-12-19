@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { buildDmChatHistory, buildDmSystemPrompt } from "@/lib/ai/dm-context"
+import { buildDmChatHistory, buildDmSystemPrompt, buildDmVolatileTail } from "@/lib/ai/dm-context"
+import { bondContextBlockForNpc } from "@/lib/game/bonds/prompt-context"
 import { createEmptyStoryMemory } from "@/lib/game/story-memory"
 import { syncRelationshipJournal } from "@/lib/game/relationship-arcs"
 
@@ -279,5 +280,53 @@ describe("buildDmSystemPrompt", () => {
     })
     expect(junk).toContain("2–3 vivid paragraphs")
     expect(junk).not.toContain("verbose")
+  })
+
+  it("includes bond tag instruction and weight-3 callback in volatile tail", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
+    const ysra = memory.npcs.find((n) => n.id === "ysra_venn")
+    expect(ysra).toBeTruthy()
+    memory.scene.present = ["ysra_venn"]
+    memory.npcs = memory.npcs.map((n) =>
+      n.id === "ysra_venn"
+        ? {
+            ...n,
+            affection: 3,
+            trust: 2,
+            memory: [
+              {
+                id: "w3",
+                turn: 1,
+                npcId: "ysra_venn",
+                kind: "confided" as const,
+                text: "You told her about the crossing.",
+                weight: 3 as const,
+              },
+            ],
+          }
+        : n,
+    )
+    const tail = buildDmVolatileTail({
+      mature: false,
+      loveInterest: "anyone",
+      memory,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "Harbor Docks",
+      identityLine: "Lyra",
+      mechanics: {
+        skillBlock: "  Stealth: +2",
+        classFeatures: "  - Sneak Attack",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(tail).toContain("[BOND:")
+    expect(bondContextBlockForNpc(memory.npcs.find((n) => n.id === "ysra_venn")!)).toContain(
+      "weight-3 memory",
+    )
   })
 })

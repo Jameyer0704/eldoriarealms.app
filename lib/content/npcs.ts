@@ -1,6 +1,6 @@
 import type { LibraryNpc } from "@/lib/content/library"
 import type { CastNpcDefinition } from "@/lib/world/npc-cast"
-import { ELDORIA_NPC_CAST } from "@/lib/world/npc-cast"
+import { castNpcDefinitions, ELDORIA_NPC_CAST } from "@/lib/world/npc-cast"
 
 /** 40 library NPCs beyond the Eldoria cast. */
 export const NPCS: LibraryNpc[] = [
@@ -496,7 +496,11 @@ export const CAST_SENSORY: Record<string, string> = {
   marrow_silkwood: "Sap-sweet breath fogs their grin when the path demands a price.",
   commander_ash: "March horn resin stains her knuckles before the first salute.",
   prior_aldrin: "Herb steam and tired candle wax scent his travel cloak.",
-  gran_innkeep: "Hearth smoke and tapped cider cling to her apron strings nightly."
+  gran_innkeep: "Hearth smoke and tapped cider cling to her apron strings nightly.",
+  ysra_venn: "Salt spray and ferry rope tar cling to her weathered cuffs.",
+  orren_vale: "Brass polish and cold dome air follow his measured steps.",
+  miri_lark: "Hearth heat and honey steam wrap her apron at the Lantern & Lark.",
+  cael_maren: "Court perfume and manor rain scent his tailored sleeves.",
 }
 
 const CAST_REGION_ID: Record<string, string> = {
@@ -535,6 +539,6 @@ export const CAST_NPC_LIBRARY: LibraryNpc[] = ELDORIA_NPC_CAST.map(libraryNpcFro
 export function lookupNpc(id: string): LibraryNpc | undefined {
   const row = NPCS.find((n) => n.id === id)
   if (row) return row
-  const cast = ELDORIA_NPC_CAST.find((c) => c.id === id)
+  const cast = castNpcDefinitions().find((c) => c.id === id)
   return cast ? libraryNpcFromCast(cast) : undefined
 }

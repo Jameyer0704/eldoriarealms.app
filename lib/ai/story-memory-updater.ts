@@ -113,20 +113,35 @@ function appendUniqueIds(list: string[] | undefined, id: string, cap: number): s
   return [...base, id].slice(-cap)
 }
 
-export function mergeMemory(base: StoryMemory, patch: MemoryUpdate): StoryMemory {
+export interface MergeMemoryOptions {
+  /** NPC/companion ids whose meters were set by bond tags this turn — model deltas are skipped for them. */
+  bondMeterNpcIds?: string[]
+}
+
+export function mergeMemory(
+  base: StoryMemory,
+  patch: MemoryUpdate,
+  options?: MergeMemoryOptions,
+): StoryMemory {
+  const bondSkip = new Set(options?.bondMeterNpcIds?.map((id) => id.toLowerCase()) ?? [])
   const npcMap = new Map(base.npcs.map((n) => [n.id, n]))
   for (const delta of patch.npcs) {
     const prev = npcMap.get(delta.id)
     if (prev) {
+      const skipMeters = bondSkip.has(delta.id.toLowerCase())
       npcMap.set(delta.id, {
         ...prev,
-        affection: clampBond(prev.affection, delta.affection, 2, 1, 10, -3),
-        trust:
-          delta.trust !== undefined
+        affection: skipMeters
+          ? prev.affection
+          : clampBond(prev.affection, delta.affection, 2, 1, 10, -3),
+        trust: skipMeters
+          ? prev.trust
+          : delta.trust !== undefined
             ? clampBond(prev.trust ?? 0, delta.trust, 2, 1, 10)
             : prev.trust,
-        tension:
-          delta.tension !== undefined
+        tension: skipMeters
+          ? prev.tension
+          : delta.tension !== undefined
             ? clampBond(prev.tension ?? 0, delta.tension, 2, 1, 5)
             : prev.tension,
         disposition: delta.disposition,
@@ -140,15 +155,20 @@ export function mergeMemory(base: StoryMemory, patch: MemoryUpdate): StoryMemory
     companions = base.companions.map((c) => {
       const delta = patch.companions!.find((d) => d.id === c.id)
       if (!delta) return c
+      const skipMeters = bondSkip.has(c.id.toLowerCase())
       return {
         ...c,
-        affection: clampBond(c.affection, delta.affection, 2, 1, 10),
-        trust:
-          delta.trust !== undefined
+        affection: skipMeters
+          ? c.affection
+          : clampBond(c.affection, delta.affection, 2, 1, 10),
+        trust: skipMeters
+          ? c.trust
+          : delta.trust !== undefined
             ? clampBond(c.trust ?? 0, delta.trust, 2, 1, 10)
             : c.trust,
-        tension:
-          delta.tension !== undefined
+        tension: skipMeters
+          ? c.tension
+          : delta.tension !== undefined
             ? clampBond(c.tension ?? 0, delta.tension, 2, 1, 5)
             : c.tension,
         recruited: delta.recruited === true ? true : c.recruited,
