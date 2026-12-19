@@ -471,7 +471,9 @@ export function GameLobby({
               difficulty={difficulty}
               onContinue={async (sessionId) => {
                 setGuestGateOpen(false)
-                router.push(`/game/${sessionId}${travelQuery}`)
+                // Full navigation so Set-Cookie from beginGuestSoloPlay is on the request.
+                const path = `/game/${sessionId}${travelQuery}`
+                window.location.assign(path)
               }}
             />
           </div>
