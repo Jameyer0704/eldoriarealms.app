@@ -4,6 +4,7 @@ import { usPurchasesAllowedFromHeaders } from "@/lib/billing/us-purchase"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
 import { isGuest, requirePlayUser, AuthRequiredError, type RequirePlayUserOptions } from "@/lib/auth"
 import { verifyGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
+import { runWithPlayUserBootstrap } from "@/lib/auth/play-user-store"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 import { Suspense } from "react"
@@ -73,6 +74,10 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
     if (guestId) playOpts = { attestedGuestUserId: guestId }
   }
 
+  return runWithPlayUserBootstrap(playOpts, () => gamePageWithPlayGate(sessionId, playOpts))
+}
+
+async function gamePageWithPlayGate(sessionId: string, playOpts: RequirePlayUserOptions | undefined) {
   try {
     await requirePlayUser(playOpts)
   } catch (err) {

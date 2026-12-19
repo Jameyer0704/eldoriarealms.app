@@ -16,6 +16,12 @@ describe("guest play start (P0 regression)", () => {
     expect(fn).toMatch(/encodeGuestPlayTicket/)
   })
 
+  it("propagates guest_play bootstrap through the game request", () => {
+    const page = fs.readFileSync("app/game/[sessionId]/page.tsx", "utf8")
+    expect(page).toMatch(/runWithPlayUserBootstrap/)
+    expect(fs.readFileSync("lib/auth.ts", "utf8")).toMatch(/readPlayUserBootstrap/)
+  })
+
   it("passes the attested guest id into createGame when cookies are not readable yet", () => {
     const auth = fs.readFileSync("lib/auth.ts", "utf8")
     expect(auth).toMatch(/attestedGuestUserId/)
