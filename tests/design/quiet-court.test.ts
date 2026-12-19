@@ -6,12 +6,14 @@ function read(rel: string): string {
 }
 
 describe("Tidebound design system", () => {
-  it("loads Fraunces and Outfit and drops the old display pair", () => {
+  it("loads Cormorant Garamond, Plus Jakarta Sans, and JetBrains Mono", () => {
     const layout = read("app/layout.tsx")
-    expect(layout).toMatch(/Fraunces/)
-    expect(layout).toMatch(/Outfit/)
-    expect(layout).toMatch(/--font-fraunces/)
-    expect(layout).toMatch(/--font-outfit/)
+    expect(layout).toMatch(/Cormorant_Garamond/)
+    expect(layout).toMatch(/Plus_Jakarta_Sans/)
+    expect(layout).toMatch(/JetBrains_Mono/)
+    expect(layout).toMatch(/--font-cormorant/)
+    expect(layout).toMatch(/--font-jakarta/)
+    expect(layout).toMatch(/--font-jetbrains/)
     expect(layout).not.toMatch(/Cinzel|Crimson_Text|Crimson Text/)
     expect(layout).toMatch(/themeColor: "#081929"/)
     expect(layout).not.toMatch(/maximumScale|userScalable/)
@@ -25,8 +27,8 @@ describe("Tidebound design system", () => {
     expect(palette).toContain("--primary: #f4bd6e")
     expect(palette).toContain("--foreground: #fff0cf")
     expect(palette).toContain("--radius: 0.75rem")
-    expect(css).toMatch(/--font-sans:\s*var\(--font-outfit\)/)
-    expect(css).toMatch(/--font-display:\s*var\(--font-fraunces\)/)
+    expect(css).toMatch(/--font-sans:\s*var\(--font-jakarta\)/)
+    expect(css).toMatch(/--font-display:\s*var\(--font-cormorant\)/)
     expect(css).toMatch(/--ease-court:\s*cubic-bezier\(0\.22, 1, 0\.36, 1\)/)
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/)
     expect(css).toMatch(/font-size:\s*max\(16px, 1rem\)/)
