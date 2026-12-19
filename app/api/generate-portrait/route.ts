@@ -17,6 +17,12 @@ import {
   type PortraitPromptInput,
 } from "@/lib/art/portrait-prompt"
 import { fictionLimitViolation } from "@/lib/ai/fiction-limits"
+import { steamyImageEligibilityForUser } from "@/lib/ai/image-eligibility-context"
+import {
+  buildImageTierCacheKey,
+  buildSteamyImagePrompt,
+  planSteamyImageGeneration,
+} from "@/lib/ai/mature-images"
 
 export const maxDuration = 60
 
@@ -31,7 +37,8 @@ export async function POST(req: Request) {
   const userId = session.user.id
 
   try {
-    const look = (await req.json()) as PortraitPromptInput
+    const look = (await req.json()) as PortraitPromptInput & { steamyEligible?: boolean }
+    void look.steamyEligible
 
     if (!hasOpenRouter()) {
       return Response.json(
@@ -40,7 +47,13 @@ export async function POST(req: Request) {
       )
     }
 
-    const key = portraitCacheKey(look)
+    const eligibility = await steamyImageEligibilityForUser(userId)
+    const basePrompt = buildPlayerPortraitPrompt(look)
+    const imagePlan = planSteamyImageGeneration({
+      eligibility,
+      sceneText: basePrompt,
+    })
+    const key = buildImageTierCacheKey(portraitCacheKey(look), imagePlan.artTier)
     const cachedUrl = await peekGeneratedArt(key)
     if (cachedUrl) {
       return Response.json({ imageUrl: cachedUrl, cached: true, fallback: null })
@@ -65,7 +78,9 @@ export async function POST(req: Request) {
       return Response.json({ error: "Portrait limit for now — try again later." }, { status: 429 })
     }
 
-    const prompt = buildPlayerPortraitPrompt(look)
+    const prompt = imagePlan.useSteamyPrompts
+      ? buildSteamyImagePrompt(basePrompt, "character portrait")
+      : basePrompt
     if (fictionLimitViolation(prompt)) {
       return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" })
     }
