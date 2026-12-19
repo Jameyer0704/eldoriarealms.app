@@ -6,7 +6,14 @@ import {
   textProviderOptions,
 } from "@/lib/ai/provider"
 import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
-import { getAuthSession, isAdultAccount } from "@/lib/auth"
+import { getAuthSession } from "@/lib/auth"
+import { steamyImageEligibilityForUser } from "@/lib/ai/image-eligibility-context"
+import {
+  buildSteamyImageNegativePrompt,
+  buildSteamyImagePrompt,
+  planSteamyImageGeneration,
+} from "@/lib/ai/mature-images"
+import { ROMANTASY_ART_NEGATIVE, ROMANTASY_ART_PREFIX } from "@/lib/art/direction"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
@@ -47,8 +54,9 @@ export async function POST(req: Request) {
   const userId = session.user.id
 
   try {
-    const { narration, location, characterClass, characterLook, matureMode = false, sessionId }: ImageGenerationRequest =
-      await req.json()
+    const body = (await req.json()) as ImageGenerationRequest
+    const { narration, location, characterClass, characterLook, sessionId } = body
+    void body.matureMode
 
     if (!narration) {
       return Response.json({ error: "No narration provided" }, { status: 400 })
@@ -99,7 +107,12 @@ export async function POST(req: Request) {
       )
     }
 
-    const effectiveMature = matureMode && (await isAdultAccount())
+    const eligibility = await steamyImageEligibilityForUser(userId, sessionId)
+    const imagePlan = planSteamyImageGeneration({
+      eligibility,
+      sceneText: narration,
+    })
+    const matureArt = imagePlan.artTier === "steamy"
 
     if (quota.creditSpend > 0) {
       const paid = await spendCredits(userId, quota.creditSpend)
@@ -124,7 +137,7 @@ export async function POST(req: Request) {
 Convert the given story narration into a concise image generation prompt (max 100 words).
 Focus on: setting, atmosphere, key characters, lighting, mood.
 Style: "romantasy digital painting, soft jewel tones, dramatic candlelight, painterly, book-cover quality"
-${effectiveMature ? "A romantic mood is allowed: candlelight, longing glances, elegant clothing. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
+${matureArt ? "Suggestive romantic mood is allowed: candlelight, longing glances, elegant or partially draped clothing with intimate areas fully covered. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
 Do NOT include text, UI elements, or player stats. Only describe the visual scene.`
     const artPrompt = `Location: ${location || "Eldoria"}\nHero appearance: ${characterLook || "fantasy romance heroine, elegant adventurer"}\nCharacter archetype: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`
     let promptRoute = resolveNarrationRoute(false)
@@ -163,8 +176,18 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       }
     }
 
-    const painted = `${imagePrompt}, romantasy fantasy artwork, detailed digital painting, dramatic lighting, high quality`
-    const imageResult = await generateOpenRouterImage(painted)
+    const basePainted = `${imagePrompt}, romantasy fantasy artwork, detailed digital painting, dramatic lighting, high quality`
+    const painted = imagePlan.useSteamyPrompts
+      ? buildSteamyImagePrompt(
+          `${ROMANTASY_ART_PREFIX}, ${basePainted}`,
+          "",
+        )
+      : basePainted
+    const negative =
+      imagePlan.useSteamyPrompts
+        ? buildSteamyImageNegativePrompt(ROMANTASY_ART_NEGATIVE)
+        : ROMANTASY_ART_NEGATIVE
+    const imageResult = await generateOpenRouterImage(`${painted}. Negative prompt: ${negative}`)
 
     if (imageResult.imageUrl) {
       await recordAiCall({
@@ -174,7 +197,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
         provider: "openrouter",
         sessionId,
         modelName: imageResult.model,
-        contentMode: effectiveMature ? "mature" : "standard",
+        contentMode: matureArt ? "mature" : "standard",
         status: "ok",
         estimatedCostMicrocents: estimateAiCallCostMicrocents({
           model: imageResult.model,
@@ -192,7 +215,7 @@ Do NOT include text, UI elements, or player stats. Only describe the visual scen
       provider: "openrouter",
       sessionId,
       modelName: imageResult.model,
-      contentMode: effectiveMature ? "mature" : "standard",
+      contentMode: matureArt ? "mature" : "standard",
       status: "error",
       estimatedCostMicrocents: 0,
     })

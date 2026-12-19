@@ -44,6 +44,8 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toMatch(/Hollow Crown/)
     expect(prompt).toMatch(/Never narrate the player/i)
     expect(prompt).toMatch(/Kael Thornmantle/)
+    expect(prompt).toMatch(/HERO AND ROMANCE FRAMING/)
+    expect(prompt).toMatch(/CONTENT MODE: STANDARD \(PG-13 · CLOSED DOOR\)/)
   })
 
   it("puts the hero card in memory once and does not repeat the look", () => {

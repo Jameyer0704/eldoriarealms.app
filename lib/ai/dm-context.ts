@@ -1,4 +1,9 @@
-import { buildContentGuidelines, DEFAULT_MATURE_CRAFT, type MatureCraft } from "@/lib/ai/content-mode"
+import { DEFAULT_MATURE_CRAFT, FICTION_ABSOLUTE_LIMITS, type MatureCraft } from "@/lib/ai/content-mode"
+import { buildNarratorAudienceParityPrompt } from "@/lib/ai/audience-parity"
+import { buildHeatContentGuidelines, type RomanceHeatLevel } from "@/lib/ai/mature-heat"
+import type { RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
+import type { TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
+import { buildConsentRulesSnippet } from "@/lib/ai/mature-consent"
 import { buildNarrationStyleGuide } from "@/lib/ai/narration-style"
 import { formatWorldBibleForPrompt } from "@/lib/world/eldoria-bible"
 import { compactMemoryForPrompt, milestoneCueLines, type StoryMemory } from "@/lib/game/story-memory"
@@ -41,6 +46,11 @@ export interface DmContextInput {
   companionCue?: string
   memoryBudget?: number
   craft?: MatureCraft
+  romanceHeat?: RomanceHeatLevel
+  regionReq?: RegionGateRequest
+  beatCounts?: TaleBeatHeatCounts
+  heroGender?: "woman" | "man" | "nonbinary"
+  heroPronouns?: string
 }
 
 export interface ChatTurn {
@@ -57,11 +67,32 @@ Only in combat, show each opponent on its own line as Name (AC 12, HP 8/10), usi
 Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.`
 
 /** Byte-stable per mature flag: rules, style, choice and tag contracts only. */
-export function buildDmStablePrefix(mature: boolean): string {
+export function buildDmStablePrefix(input: {
+  mature: boolean
+  romanceHeat?: RomanceHeatLevel
+  regionReq?: RegionGateRequest
+  beatCounts?: TaleBeatHeatCounts
+  heroGender?: "woman" | "man" | "nonbinary"
+  heroPronouns?: string
+}): string {
+  const heat: RomanceHeatLevel = input.mature
+    ? (input.romanceHeat ?? "closed-door")
+    : "closed-door"
+  const contentBlock = buildHeatContentGuidelines(heat, input.regionReq, input.beatCounts)
+  const consentBlock =
+    input.mature && heat !== "closed-door" ? `\n${buildConsentRulesSnippet()}\n` : ""
+  const audienceBlock = buildNarratorAudienceParityPrompt({
+    gender: input.heroGender,
+    pronouns: input.heroPronouns ?? "they/them",
+  })
+
   return `You are the Dungeon Master of Eldoria — a romantasy novel the player co-authors. Honor D&D 5e tags and rolls exactly as specified.
 
-${buildContentGuidelines(mature)}
-${buildNarrationStyleGuide(mature, "story-first", DEFAULT_MATURE_CRAFT)}
+${contentBlock}
+${FICTION_ABSOLUTE_LIMITS}
+${consentBlock}
+${audienceBlock}
+${buildNarrationStyleGuide(input.mature, "story-first", DEFAULT_MATURE_CRAFT)}
 
 ${CHOICE_CONTRACT}
 
@@ -204,7 +235,14 @@ ${mechanics.playerDying ? "- Player is DYING: request death save with 🎲 ROLL 
 }
 
 export function buildDmSystemPrompt(input: DmContextInput): string {
-  return `${buildDmStablePrefix(input.mature)}\n\n${buildDmVolatileTail(input)}`
+  return `${buildDmStablePrefix({
+    mature: input.mature,
+    romanceHeat: input.romanceHeat,
+    regionReq: input.regionReq,
+    beatCounts: input.beatCounts,
+    heroGender: input.heroGender,
+    heroPronouns: input.heroPronouns ?? input.memory.player.pronouns,
+  })}\n\n${buildDmVolatileTail(input)}`
 }
 
 const EVENT_TYPES_AS_ROLE: Record<string, "user" | "assistant"> = {

@@ -5,7 +5,13 @@ import { harborDoorJourney } from "@/lib/game/harbor-door"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { requireSignedInAccount, requireAuth, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import {
+  requireSignedInAccount,
+  requireAuth,
+  isAdultAccount,
+  isAdultUserId,
+  isGuest,
+} from "@/lib/auth"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
 import {
@@ -13,7 +19,6 @@ import {
   isPlayerFacingCondition,
   isPlayerMuted,
   parsePartyGate,
-  tableNarrationMode,
 } from "@/lib/game/party-gate"
 import { recoverDmOutput } from "@/lib/game/dm-output"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
@@ -63,8 +68,18 @@ import {
   AI_NOT_CONFIGURED,
   DEFAULT_MATURE_CRAFT,
   FICTION_ABSOLUTE_LIMITS,
+  parseMatureCraft,
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
+import { guardMatureTurn } from "@/lib/ai/mature-prompt-guard"
+import { getMatureTurnMeter } from "@/lib/ai/mature-turn-meter"
+import {
+  resolveNarrationContentContext,
+  type NarrationContentContext,
+} from "@/lib/ai/narration-content-resolve"
+import type { RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
+import { readMatureOptIn } from "@/lib/mature/mature-opt-in"
+import { headers } from "next/headers"
 import {
   buildCurrentUserMessage,
   buildDmChatHistory,
@@ -515,15 +530,52 @@ interface DMCallResult {
   cachedTokens?: number
 }
 
+async function prepareNarrationContentForSession(input: {
+  userId: string
+  sessionId: string
+  sessionContentMode: string | null | undefined
+  actorAdult: boolean
+  everySeatAdult: boolean
+  storyMemory: StoryMemory
+}): Promise<NarrationContentContext> {
+  const meter = getMatureTurnMeter()
+  const [guest, matureOptIn, siteMetrics, beatCounts, headerList] = await Promise.all([
+    isGuest(),
+    readMatureOptIn(input.userId),
+    meter.loadSiteMetrics(),
+    meter.loadTaleBeatCounts(input.sessionId),
+    headers(),
+  ])
+  const regionReq: RegionGateRequest = {
+    headers: headerList,
+    stripeBillingState: null,
+  }
+  const craft = parseMatureCraft(input.storyMemory.player.craft) ?? undefined
+  return resolveNarrationContentContext({
+    isGuest: guest,
+    isAdult: input.actorAdult,
+    accountMatureOptIn: matureOptIn.enabled,
+    hasRecordedMatureAttestation: matureOptIn.attestedAt != null,
+    sessionContentMode: input.sessionContentMode,
+    everySeatAdult: input.everySeatAdult,
+    actorAdult: input.actorAdult,
+    craft,
+    regionReq,
+    beatCounts,
+    siteMetrics,
+  })
+}
+
 async function callDungeonMasterAI(
   session_id: string,
   player_id: string,
   action: string,
-  nsfwMode = false,
+  narration: NarrationContentContext,
   _tier: Tier = "free",
   onDelta?: (text: string) => void,
   approach?: string,
 ): Promise<DMCallResult> {
+  const nsfwMode = narration.contentMode === "mature"
   // One round trip for the context the prompt needs. These used to run one
   // after another, so the model could not start until the slowest of four
   // queries had each paid a database hop.
@@ -673,6 +725,11 @@ Continue with the direct consequence of the player's words or action. Use only t
     : ""
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
+    romanceHeat: narration.romanceHeat,
+    regionReq: narration.regionReq,
+    beatCounts: narration.beatCounts,
+    heroGender: activeMeta?.gender,
+    heroPronouns: activeMeta?.pronouns ?? storyMemory.player.pronouns,
     loveInterest,
     memory: promptMemory,
     storySummary,
@@ -1094,12 +1151,25 @@ async function processPlayerAction(
     throw new Error("PARTY_AGE_REQUIRED")
   }
 
-  const narrationMode = tableNarrationMode({
-    contentMode: session.content_mode,
-    everySeatAdult,
+  const playerMetaForMode = characterMetaFromConditions(
+    Array.isArray(player.conditions) ? player.conditions : [],
+  )
+  const memoryForMode = storyMemoryFromDb(
+    session.story_memory,
+    createEmptyStoryMemory({
+      pronouns: playerMetaForMode?.pronouns ?? "she/her",
+      loveInterest: playerMetaForMode?.loveInterest ?? "anyone",
+    }),
+  )
+  const narrationContent = await prepareNarrationContentForSession({
+    userId,
+    sessionId: session_id,
+    sessionContentMode: session.content_mode,
     actorAdult,
+    everySeatAdult,
+    storyMemory: memoryForMode,
   })
-  const effectiveNsfw = narrationMode === "mature"
+  const effectiveNsfw = narrationContent.contentMode === "mature"
 
   // Reject disallowed fiction before quota, audit, or the model call.
   if (!isDiceResult && fictionLimitViolation(a)) {
@@ -1200,7 +1270,7 @@ async function processPlayerAction(
       session_id,
       player.id,
       actionForDm,
-      effectiveNsfw,
+      narrationContent,
       quota.tier,
       opts.onDelta,
       isDiceResult ? undefined : opts.approach,
@@ -1236,6 +1306,23 @@ async function processPlayerAction(
   let rawNarration = dmResult.text
   if (fictionLimitViolation(rawNarration)) {
     rawNarration = FICTION_SKIP_NARRATION
+  } else if (narrationContent.contentMode === "mature") {
+    const guarded = guardMatureTurn({
+      playerText: actionForDm,
+      modelText: rawNarration,
+      tier: "mature",
+    })
+    if (!guarded.ok) rawNarration = guarded.skip
+  }
+
+  if (narrationContent.heatNotice && !isDiceResult) {
+    await addGameEvent(session_id, "system", narrationContent.heatNotice, player.id)
+  }
+
+  if (!isDiceResult) {
+    await getMatureTurnMeter().recordTurn({
+      explicit: narrationContent.romanceHeat === "explicit",
+    })
   }
 
   if (auditId) {
@@ -2379,13 +2466,6 @@ async function ensureGameStoryInitialized(
       sessionPlayers.map((p) => (p.user_id ? isAdultUserId(p.user_id) : Promise.resolve(false))),
     )
   ).every(Boolean)
-  const mature =
-    tableNarrationMode({
-      contentMode: sessionRow?.content_mode,
-      everySeatAdult,
-      actorAdult,
-    }) === "mature"
-
   const openingMeta = characterMetaFromConditions(
     Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
   )
@@ -2406,17 +2486,28 @@ async function ensureGameStoryInitialized(
           ? " Romance or flirtation may appear with any consenting adult (18+) the story earns—follow chemistry."
           : ""
 
+  let narration: string
+  let aiUnconfigured = false
+  const { id: actorUserId } = await requireSignedInAccount()
+  const openingNarration = await prepareNarrationContentForSession({
+    userId: actorUserId,
+    sessionId: session_id,
+    sessionContentMode: sessionRow?.content_mode,
+    actorAdult,
+    everySeatAdult,
+    storyMemory: openingMemory,
+  })
+  const mature = openingNarration.contentMode === "mature"
+
   const openingAction = `BEGIN THE ADVENTURE — opening chapter of a romantasy novel. I am ${playerIntro}.
 
 ${sceneLine}${loveHint} ${
     mature
-      ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
+      ? openingNarration.romanceHeat === "explicit"
+        ? "Mature mode is on with explicit romance heat permitted for this verified adult campaign. Follow the player's lead; graphic combat violence is allowed."
+        : "Mature mode is on: open-door romance and graphic combat violence for adults 18+. Follow the player's lead; respect the current romance heat ceiling."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
   } Optionally add [CHOICES] with up to 3 concrete actions grounded in this scene. Omit on rolls or when no action fits. Never speak my dialogue or decide my feelings.`
-
-  let narration: string
-  let aiUnconfigured = false
-  const { id: actorUserId } = await requireSignedInAccount()
   const openingUserId = billableUserId({
     actorUserId,
     ownerUserId: sessionRow?.owner_user_id ?? null,
@@ -2497,7 +2588,7 @@ ${sceneLine}${loveHint} ${
         session_id,
         firstPlayer.id,
         openingAction,
-        mature,
+        openingNarration,
         openingTier,
         streamOpts?.onDelta,
       )
