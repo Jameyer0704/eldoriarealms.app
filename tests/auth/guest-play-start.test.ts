@@ -36,7 +36,8 @@ describe("guest play start (P0 regression)", () => {
 
   it("lobby routes guest continue straight into the game session", () => {
     const lobby = fs.readFileSync("components/game-lobby.tsx", "utf8")
-    expect(lobby).toMatch(/router\.push\(`\/game\/\$\{sessionId\}/)
+    expect(lobby).toMatch(/window\.location\.assign\(path\)/)
+    expect(lobby).toMatch(/const path = `\/game\/\$\{sessionId\}/)
     expect(lobby).toMatch(/--eldoria-cookie-banner-height/)
     expect(lobby).toMatch(/dataset\.eldoriaOverlay/)
     expect(lobby).toMatch(/overflow-y-auto/)
