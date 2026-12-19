@@ -1,5 +1,5 @@
 import { resolveEffectiveContentMode } from "@/lib/ai/content-mode"
-import type { TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
+import type { SiteExplicitMetrics, TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
 import { explicitTextAllowed, type RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
 import type { RomanceHeatLevel } from "@/lib/ai/mature-heat"
 import { clampRequestedHeat, resolveEffectiveRomanceHeat } from "@/lib/ai/mature-heat"
@@ -18,6 +18,7 @@ export type MatureAccessInput = {
   fadeToBlack?: boolean
   req?: RegionGateRequest
   beatCounts?: TaleBeatHeatCounts
+  siteMetrics?: SiteExplicitMetrics
 }
 
 /**
@@ -60,7 +61,10 @@ export function resolveStrictEffectiveContentMode(input: {
 export function isExplicitHeatEligible(input: MatureAccessInput): boolean {
   if (!isMatureNarrationEligible(input)) return false
   if (!explicitTextAllowed(input.req)) return false
-  return clampRequestedHeat("explicit", input.req, input.beatCounts) === "explicit"
+  return (
+    clampRequestedHeat("explicit", input.req, input.beatCounts, input.siteMetrics) ===
+    "explicit"
+  )
 }
 
 /**
@@ -78,6 +82,7 @@ export function resolveMatureAccess(input: MatureAccessInput): RomanceHeatLevel 
     fadeToBlack: input.fadeToBlack,
     req: input.req,
     beatCounts: input.beatCounts,
+    siteMetrics: input.siteMetrics,
   })
 }
 
@@ -90,6 +95,7 @@ export function effectiveHeatAfterExplicitGate(
   heat: RomanceHeatLevel,
   req?: RegionGateRequest,
   beatCounts?: TaleBeatHeatCounts,
+  siteMetrics?: SiteExplicitMetrics,
 ): RomanceHeatLevel {
-  return clampRequestedHeat(heat, req, beatCounts)
+  return clampRequestedHeat(heat, req, beatCounts, siteMetrics)
 }

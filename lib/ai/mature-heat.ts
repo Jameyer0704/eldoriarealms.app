@@ -4,7 +4,9 @@ import {
 } from "@/lib/ai/mature-explicit-gate"
 import {
   applyExplicitBeatCap,
+  type SiteExplicitMetrics,
   type TaleBeatHeatCounts,
+  EMPTY_SITE_EXPLICIT_METRICS,
   EMPTY_TALE_BEAT_COUNTS,
 } from "@/lib/ai/mature-cap"
 
@@ -38,11 +40,16 @@ export function clampRequestedHeat(
   raw: RomanceHeatLevel | string | null | undefined,
   req?: RegionGateRequest,
   beatCounts?: TaleBeatHeatCounts,
+  siteMetrics?: SiteExplicitMetrics,
 ): RomanceHeatLevel {
   const normalized = isRomanceHeatLevel(raw) ? raw : "closed-door"
   if (normalized !== "explicit") return normalized
   if (!explicitTextAllowed(req)) return "steamy"
-  return applyExplicitBeatCap("explicit", beatCounts ?? EMPTY_TALE_BEAT_COUNTS)
+  return applyExplicitBeatCap(
+    "explicit",
+    beatCounts ?? EMPTY_TALE_BEAT_COUNTS,
+    siteMetrics ?? EMPTY_SITE_EXPLICIT_METRICS,
+  )
 }
 
 export function resolveEffectiveRomanceHeat(input: {
@@ -54,6 +61,7 @@ export function resolveEffectiveRomanceHeat(input: {
   fadeToBlack?: boolean
   req?: RegionGateRequest
   beatCounts?: TaleBeatHeatCounts
+  siteMetrics?: SiteExplicitMetrics
 }): RomanceHeatLevel {
   const matureSession =
     !input.isGuest &&
@@ -67,7 +75,7 @@ export function resolveEffectiveRomanceHeat(input: {
 
   const base = input.requestedHeat ?? "closed-door"
   const requested = isRomanceHeatLevel(base) ? base : "closed-door"
-  return clampRequestedHeat(requested, input.req, input.beatCounts)
+  return clampRequestedHeat(requested, input.req, input.beatCounts, input.siteMetrics)
 }
 
 const BLOCK_CLOSED_DOOR = `## CONTENT MODE: STANDARD (PG-13 · CLOSED DOOR)

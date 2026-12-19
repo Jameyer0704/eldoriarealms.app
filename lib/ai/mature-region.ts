@@ -2,6 +2,8 @@ import { EXPLICIT_BLOCKED_STATES } from "@/lib/ai/explicit-state-blocklist"
 
 export type RegionGateRequest = {
   headers?: Headers | Readonly<Record<string, string | undefined>>
+  /** Stripe customer billing state (2-letter), when known server-side. */
+  stripeBillingState?: string | null
 }
 
 const COUNTRY_HEADER = "x-vercel-ip-country"
@@ -23,15 +25,23 @@ function readRequestHeader(
   return undefined
 }
 
-function normalizeUsStateCode(raw: string | undefined): string | null {
+function normalizeUsStateCode(raw: string | null | undefined): string | null {
   if (!raw) return null
   const code = raw.trim().toUpperCase()
   if (!/^[A-Z]{2}$/.test(code)) return null
   return code
 }
 
+function stateIsBlocked(
+  code: string | null,
+  blocked: ReadonlySet<string>,
+): boolean {
+  return code !== null && blocked.has(code)
+}
+
 /**
- * Explicit narration is US-only. Requires Vercel geo headers; blocked or unknown US states are ineligible.
+ * Explicit narration is US-only. Blocked if IP geo or Stripe billing state hits the legal list,
+ * or if country / IP region is missing or unknown.
  */
 export function isRegionEligibleForExplicit(
   req?: RegionGateRequest,
@@ -40,19 +50,26 @@ export function isRegionEligibleForExplicit(
   const country = readRequestHeader(req, COUNTRY_HEADER)?.trim().toUpperCase()
   if (!country || country !== "US") return false
 
-  const state = normalizeUsStateCode(readRequestHeader(req, REGION_HEADER))
-  if (!state) return false
-
   const blocked = new Set(blocklist.map((s) => s.trim().toUpperCase()))
-  return !blocked.has(state)
+
+  const ipState = normalizeUsStateCode(readRequestHeader(req, REGION_HEADER))
+  if (!ipState) return false
+  if (stateIsBlocked(ipState, blocked)) return false
+
+  const billingState = normalizeUsStateCode(req?.stripeBillingState)
+  if (billingState && stateIsBlocked(billingState, blocked)) return false
+
+  return true
 }
 
 export function readGeoFromRequest(req?: RegionGateRequest): {
   country: string | null
   region: string | null
+  stripeBillingState: string | null
 } {
   const country =
     readRequestHeader(req, COUNTRY_HEADER)?.trim().toUpperCase() ?? null
   const region = normalizeUsStateCode(readRequestHeader(req, REGION_HEADER))
-  return { country, region }
+  const stripeBillingState = normalizeUsStateCode(req?.stripeBillingState)
+  return { country, region, stripeBillingState }
 }
