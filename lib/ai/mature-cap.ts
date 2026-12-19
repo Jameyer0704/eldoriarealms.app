@@ -11,6 +11,35 @@ export const SITE_EXPLICIT_TURN_THROTTLE_RATIO = 0.1
 export const SITE_EXPLICIT_PAGEVIEW_ALERT_RATIO = 0.08
 export const SITE_EXPLICIT_PAGEVIEW_THROTTLE_RATIO = 0.1
 
+export const MATURE_EXPLICIT_SHARE_WARNING_EVENT = "mature_explicit_share_warning"
+
+export const EXPLICIT_SITE_THROTTLE_USER_NOTICE =
+  "Explicit scenes are resting right now. Your story continues at Steamy."
+
+/** §11.2 — earned explicit beats only after turn 5; never on turns 1–5. */
+export const EXPLICIT_MIN_PLAYER_TURN = 6
+
+/** Minimum player turns between explicit scenes in one tale. */
+export const EXPLICIT_PLAYER_TURNS_BETWEEN_SCENES = 10
+
+/** Per-account explicit scenes allowed per UTC calendar day. */
+export const EXPLICIT_MAX_SCENES_PER_ACCOUNT_UTC_DAY = 2
+
+export const EXPLICIT_MILESTONE_BOND_STAGES = ["confidant", "beloved"] as const
+
+export type ExplicitMilestoneBondStage = (typeof EXPLICIT_MILESTONE_BOND_STAGES)[number]
+
+export type PerTaleExplicitCooldownState = {
+  /** 1-based player turn index in the active tale. */
+  playerTurnNumber: number
+  /** Player turn when the last explicit scene completed, if any. */
+  lastExplicitPlayerTurn: number | null
+  /** Explicit scenes already served for this account on the current UTC day. */
+  accountExplicitScenesUtcToday: number
+  /** Active romance bond stage (lowercase slug). */
+  bondStage: string | null
+}
+
 export type TaleBeatHeatCounts = {
   rollingTotal: number
   rollingExplicit: number
@@ -104,6 +133,45 @@ export function siteExplicitThrottleActive(
   return turns === "throttle" || pageViews === "throttle"
 }
 
+/** Ops alerts when rolling explicit share crosses the 8% warning threshold (§11.2). */
+export function siteExplicitOpsAlertEvents(
+  metrics: SiteExplicitMetrics,
+): readonly string[] {
+  const { turns, pageViews } = evaluateSiteExplicitCaps(metrics)
+  if (turns === "alert" || pageViews === "alert") {
+    return [MATURE_EXPLICIT_SHARE_WARNING_EVENT]
+  }
+  return []
+}
+
+function bondStageAllowsExplicitMilestone(stage: string | null | undefined): boolean {
+  if (!stage) return false
+  const normalized = stage.trim().toLowerCase()
+  return (EXPLICIT_MILESTONE_BOND_STAGES as readonly string[]).includes(normalized)
+}
+
+/** §11.2 per-tale pacing: milestone stage, turn floor, spacing, and daily account cap. */
+export function perTaleExplicitCooldownBlocked(
+  state: PerTaleExplicitCooldownState,
+): boolean {
+  if (state.playerTurnNumber < EXPLICIT_MIN_PLAYER_TURN) return true
+  if (!bondStageAllowsExplicitMilestone(state.bondStage)) return true
+
+  if (
+    state.accountExplicitScenesUtcToday >= EXPLICIT_MAX_SCENES_PER_ACCOUNT_UTC_DAY
+  ) {
+    return true
+  }
+
+  if (state.lastExplicitPlayerTurn !== null) {
+    const turnsSince = state.playerTurnNumber - state.lastExplicitPlayerTurn
+    if (turnsSince <= 0) return true
+    if (turnsSince < EXPLICIT_PLAYER_TURNS_BETWEEN_SCENES) return true
+  }
+
+  return false
+}
+
 function addingExplicitWouldExceedRatio(explicit: number, total: number): boolean {
   if (total < 0 || explicit < 0) return true
   if (total === 0) return false
@@ -122,9 +190,11 @@ export function applyExplicitBeatCap(
   heat: RomanceHeatLevel,
   counts: TaleBeatHeatCounts = EMPTY_TALE_BEAT_COUNTS,
   siteMetrics: SiteExplicitMetrics = EMPTY_SITE_EXPLICIT_METRICS,
+  pacing?: PerTaleExplicitCooldownState,
 ): RomanceHeatLevel {
   if (heat !== "explicit") return heat
   if (siteExplicitThrottleActive(siteMetrics)) return "steamy"
   if (explicitBeatCapExceeded(counts)) return "steamy"
+  if (pacing && perTaleExplicitCooldownBlocked(pacing)) return "steamy"
   return "explicit"
 }

@@ -9,8 +9,11 @@ import {
   evaluateSiteExplicitTurnCap,
   explicitBeatCapExceeded,
   siteExplicitPageViewShare,
+  siteExplicitOpsAlertEvents,
   siteExplicitThrottleActive,
   siteExplicitTurnShare,
+  MATURE_EXPLICIT_SHARE_WARNING_EVENT,
+  perTaleExplicitCooldownBlocked,
 } from "@/lib/ai/mature-cap"
 
 describe("explicit beat cap", () => {
@@ -116,6 +119,19 @@ describe("site-wide explicit caps (rolling 30d turns + monthly page views)", () 
     ).toBe("alert")
   })
 
+  it("emits mature_explicit_share_warning at 8.1% share", () => {
+    const metrics = {
+      rolling30DayTotalTurns: 1000,
+      rolling30DayExplicitTurns: 81,
+      calendarMonthTotalPageViews: 0,
+      calendarMonthExplicitPageViews: 0,
+    }
+    expect(siteExplicitTurnShare(metrics)).toBeCloseTo(0.081)
+    expect(siteExplicitOpsAlertEvents(metrics)).toEqual([
+      MATURE_EXPLICIT_SHARE_WARNING_EVENT,
+    ])
+  })
+
   it("downshifts explicit heat when site throttle is active", () => {
     expect(
       siteExplicitThrottleActive({
@@ -134,6 +150,148 @@ describe("site-wide explicit caps (rolling 30d turns + monthly page views)", () 
           rolling30DayExplicitTurns: 10,
           calendarMonthTotalPageViews: 0,
           calendarMonthExplicitPageViews: 0,
+        },
+      ),
+    ).toBe("steamy")
+  })
+})
+
+describe("per-tale explicit cooldown (§11.2)", () => {
+  const milestone = {
+    playerTurnNumber: 12,
+    lastExplicitPlayerTurn: 1,
+    accountExplicitScenesUtcToday: 0,
+    bondStage: "confidant",
+  }
+
+  it("blocks explicit on turns 1–5 and outside confidant/beloved", () => {
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        playerTurnNumber: 3,
+      }),
+    ).toBe(true)
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        bondStage: "friend",
+      }),
+    ).toBe(true)
+  })
+
+  it("blocks a second explicit scene within 10 player turns", () => {
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        playerTurnNumber: 15,
+        lastExplicitPlayerTurn: 10,
+      }),
+    ).toBe(true)
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        playerTurnNumber: 20,
+        lastExplicitPlayerTurn: 10,
+      }),
+    ).toBe(false)
+  })
+
+  it("blocks more than two explicit scenes per account per UTC day", () => {
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        accountExplicitScenesUtcToday: 2,
+      }),
+    ).toBe(true)
+  })
+
+  it("downshifts when pacing cooldown is active", () => {
+    expect(
+      applyExplicitBeatCap(
+        "explicit",
+        { rollingTotal: 0, rollingExplicit: 0, taleTotal: 0, taleExplicit: 0 },
+        {
+          rolling30DayTotalTurns: 0,
+          rolling30DayExplicitTurns: 0,
+          calendarMonthTotalPageViews: 0,
+          calendarMonthExplicitPageViews: 0,
+        },
+        {
+          playerTurnNumber: 4,
+          lastExplicitPlayerTurn: null,
+          accountExplicitScenesUtcToday: 0,
+          bondStage: "beloved",
+        },
+      ),
+    ).toBe("steamy")
+  })
+})
+
+describe("per-tale explicit cooldown (§11.2)", () => {
+  const milestone = {
+    playerTurnNumber: 12,
+    lastExplicitPlayerTurn: 1,
+    accountExplicitScenesUtcToday: 0,
+    bondStage: "confidant",
+  }
+
+  it("blocks explicit on turns 1–5 and outside confidant/beloved", () => {
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        playerTurnNumber: 3,
+      }),
+    ).toBe(true)
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        bondStage: "friend",
+      }),
+    ).toBe(true)
+  })
+
+  it("blocks a second explicit scene within 10 player turns", () => {
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        playerTurnNumber: 15,
+        lastExplicitPlayerTurn: 10,
+      }),
+    ).toBe(true)
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        playerTurnNumber: 20,
+        lastExplicitPlayerTurn: 10,
+      }),
+    ).toBe(false)
+  })
+
+  it("blocks more than two explicit scenes per account per UTC day", () => {
+    expect(
+      perTaleExplicitCooldownBlocked({
+        ...milestone,
+        accountExplicitScenesUtcToday: 2,
+      }),
+    ).toBe(true)
+  })
+
+  it("downshifts when pacing cooldown is active", () => {
+    expect(
+      applyExplicitBeatCap(
+        "explicit",
+        { rollingTotal: 0, rollingExplicit: 0, taleTotal: 0, taleExplicit: 0 },
+        {
+          rolling30DayTotalTurns: 0,
+          rolling30DayExplicitTurns: 0,
+          calendarMonthTotalPageViews: 0,
+          calendarMonthExplicitPageViews: 0,
+        },
+        {
+          playerTurnNumber: 4,
+          lastExplicitPlayerTurn: null,
+          accountExplicitScenesUtcToday: 0,
+          bondStage: "beloved",
         },
       ),
     ).toBe("steamy")
