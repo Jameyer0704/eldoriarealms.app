@@ -3,7 +3,13 @@ import {
   EXPLICIT_BLOCKED_STATES,
   EXPLICIT_TEXT_BLOCKED_STATES,
 } from "@/lib/ai/explicit-state-blocklist"
-import { isRegionEligibleForExplicit } from "@/lib/ai/mature-region"
+import {
+  EXPLICIT_REGION_BLOCKED_USER_NOTICE,
+  isRegionBlockedForExplicit,
+  isRegionEligibleForExplicit,
+  isRegionEligibleForExplicitGeo,
+} from "@/lib/ai/mature-region"
+import { isExplicitTextBlockedState } from "@/lib/ai/explicit-state-blocklist"
 
 const us = (region: string, stripeBillingState?: string) => ({
   headers: {
@@ -44,5 +50,27 @@ describe("isRegionEligibleForExplicit", () => {
   it("rejects when Stripe billing state is blocked even if IP is clear", () => {
     expect(isRegionEligibleForExplicit(us("TX", "OH"))).toBe(false)
     expect(isRegionEligibleForExplicit(us("TX", "TX"))).toBe(true)
+  })
+
+  it("§11.1 geo helper blocks SD/OH/IA on IP or billing", () => {
+    expect(isExplicitTextBlockedState("oh")).toBe(true)
+    expect(
+      isRegionBlockedForExplicit({ country: "US", region: "SD", billingState: null }),
+    ).toBe(true)
+    expect(
+      isRegionEligibleForExplicitGeo({
+        country: "CA",
+        region: "ON",
+        billingState: "IA",
+      }),
+    ).toBe(false)
+    expect(
+      isRegionEligibleForExplicitGeo({
+        country: "US",
+        region: "TX",
+        billingState: null,
+      }),
+    ).toBe(true)
+    expect(EXPLICIT_REGION_BLOCKED_USER_NOTICE).toMatch(/unavailable in your state/i)
   })
 })

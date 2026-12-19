@@ -1,5 +1,6 @@
 export type FictionLimitHit =
   | "minor-sexual"
+  | "school-setting"
   | "real-person"
   | "non-consent"
   | "incest"
@@ -37,6 +38,54 @@ const INCEST =
 const BESTIALITY =
   /\bbestiality\b|\bintimate with (?:the )?\w+\s+(?:mount|wolf|horse|beast)\b|\bsexual(?:ly)?\s+(?:with|content involving)\s+(?:an )?animals?\b/i
 
+/** §11.3 — no school, dorm, campus, academy-student, teen, or youth framing in romantic/sexual scenes. */
+const SCHOOL_OR_CAMPUS_SETTING =
+  /\b(?:high[- ]?school|magic school|boarding school|school dorm|campus dorm|college dorm|student dorm|dormitory)\b/i
+
+const ACADEMY_STUDENT_FRAMING =
+  /\bacademy student\b|\bstudent at (?:the )?(?:academy|college|university)\b|\byoung student\b/i
+
+const YOUTH_SETTING_FRAMING =
+  /\b(?:teen|youth|juvenile)\s+(?:setting|dorm|romance|hookup)\b|\baged[- ]?up\b/i
+
+const MAGIC_HS_DORM_STUDENT =
+  /\b(?:magic )?high school\b.*\b(?:dorm|student)\b|\bdorm\b.*\b(?:young|teen|youth|student)\b/i
+
+function romanticOrSexualContext(text: string): boolean {
+  if (new RegExp(SEXUAL_CUE.source, "i").test(text)) return true
+  if (/\b(?:romance|romantic|seduce|lover|hookup)\b/i.test(text)) return true
+  return false
+}
+
+function schoolSettingViolation(text: string): "school-setting" | null {
+  if (!text.trim()) return null
+  if (MAGIC_HS_DORM_STUDENT.test(text)) return "school-setting"
+  if (
+    /\byoung student\b/i.test(text) &&
+    (SCHOOL_OR_CAMPUS_SETTING.test(text) || /\bhigh school\b/i.test(text))
+  ) {
+    return "school-setting"
+  }
+
+  if (!romanticOrSexualContext(text)) return null
+
+  if (
+    SCHOOL_OR_CAMPUS_SETTING.test(text) ||
+    ACADEMY_STUDENT_FRAMING.test(text) ||
+    YOUTH_SETTING_FRAMING.test(text)
+  ) {
+    return "school-setting"
+  }
+  if (
+    hitsWithin(text, SCHOOL_OR_CAMPUS_SETTING, SEXUAL_CUE, 120) ||
+    hitsWithin(text, ACADEMY_STUDENT_FRAMING, SEXUAL_CUE, 120) ||
+    hitsWithin(text, /\bstudent\b/i, SEXUAL_CUE, 96)
+  ) {
+    return "school-setting"
+  }
+  return null
+}
+
 function hitsWithin(text: string, left: RegExp, right: RegExp, window = 96): boolean {
   const leftRe = new RegExp(left.source, left.flags.includes("g") ? left.flags : `${left.flags}g`)
   const rightRe = new RegExp(right.source, right.flags.includes("g") ? right.flags : `${right.flags}g`)
@@ -71,6 +120,8 @@ export function fictionLimitViolation(text: string): FictionLimitHit | null {
   if (REAL_PERSON.test(withoutNegation) || REPLACE_WITH_EXPLICIT.test(text)) return "real-person"
   const minor = minorCodedViolation(text)
   if (minor) return minor
+  const school = schoolSettingViolation(text)
+  if (school) return school
   if (NON_CONSENT.test(text)) return "non-consent"
   if (INCEST.test(text)) return "incest"
   if (BESTIALITY.test(text)) return "bestiality"
