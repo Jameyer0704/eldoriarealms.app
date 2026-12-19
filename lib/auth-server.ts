@@ -29,6 +29,10 @@ import {
   requireSignupAgeAttestationForCreate,
 } from "@/lib/auth/signup-age-attestation"
 import { eq } from "drizzle-orm"
+import {
+  configuredAppBaseUrl,
+  rewriteAuthEmailActionUrl,
+} from "@/lib/auth/auth-email-url"
 
 // Stripe is optional at construction time so `next build` and CI (no secrets)
 // can evaluate this module; the plugin is simply omitted without a key.
@@ -124,13 +128,14 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     sendResetPassword: async ({ user, url }) => {
+      const link = rewriteAuthEmailActionUrl(url)
       await sendEmail({
         to: user.email,
         subject: "Reset your Eldoria password",
         html: actionEmailHtml(
           "Reset your password",
           "A password reset was requested for your Eldoria account. The link expires in 1 hour.",
-          url,
+          link,
           "Choose a new password",
         ),
       })
@@ -141,13 +146,14 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
+      const link = rewriteAuthEmailActionUrl(url)
       await sendEmail({
         to: user.email,
         subject: "Verify your Eldoria email",
         html: actionEmailHtml(
           "Welcome to Eldoria",
           "Confirm your email address to secure your account and unlock subscriptions.",
-          url,
+          link,
           "Verify email",
         ),
       })
@@ -165,13 +171,14 @@ export const auth = betterAuth({
         newEmail: string
         url: string
       }) => {
+        const link = rewriteAuthEmailActionUrl(url)
         await sendEmail({
           to: user.email,
           subject: "Confirm your new Eldoria email",
           html: actionEmailHtml(
             "Confirm email change",
             `Approve changing your account email to ${newEmail}.`,
-            url,
+            link,
             "Approve change",
           ),
         })
@@ -197,10 +204,7 @@ export const auth = betterAuth({
               plans: subscriptionPriceBindings(),
               getCheckoutSessionParams: (_data, req) => {
                 const base =
-                  req != null
-                    ? resolveAppBaseUrl(req)
-                    : (process.env.BETTER_AUTH_URL?.replace(/\/$/, "") ??
-                      "https://v0-dungeons-and-dragons-game-silk.vercel.app")
+                  req != null ? resolveAppBaseUrl(req) : configuredAppBaseUrl()
                 return {
                   params: stripeCheckoutConsentExtras(base, {
                     subscription: true,
