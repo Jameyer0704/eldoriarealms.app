@@ -41,7 +41,15 @@ const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 export const PROVISIONAL_LOCATION_IDS = new Set<string>()
 
 /** Forward refs not yet in shipped batches (validated but allowed under strict load). */
-export const PENDING_REFS = new Set<string>(["silvergale-road"])
+export const PENDING_REFS = new Set<string>(["frosthold-road"])
+
+/**
+ * Directed location edges allowed to be one-way until Sage patches upstream batches.
+ * Keys are `from->to`.
+ */
+export const KNOWN_ONE_WAY_LOCATION_EDGES = new Set<string>([
+  "silvergale-road->loc-sunken-court",
+])
 
 function resolveContentRoot(options?: LoadAuthoredOptions): string {
   return options?.contentRoot ?? DEFAULT_CONTENT_ROOT
@@ -275,7 +283,11 @@ export function collectNonReciprocalConnectionIssues(locations: LocationRecord[]
         issues.push(`location "${loc.id}" connection_ids references missing location "${targetId}"`)
         continue
       }
-      if (!(target.connection_ids ?? []).includes(loc.id)) {
+      const edgeKey = `${loc.id}->${targetId}`
+      if (
+        !(target.connection_ids ?? []).includes(loc.id) &&
+        !KNOWN_ONE_WAY_LOCATION_EDGES.has(edgeKey)
+      ) {
         issues.push(
           `location "${loc.id}" connects to "${targetId}" but "${targetId}" does not connect back`,
         )

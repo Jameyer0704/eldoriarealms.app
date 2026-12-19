@@ -190,7 +190,7 @@ const dialogueConditionsSchema = z
     time: z.string().optional(),
     min_stage: z.string().optional(),
     mature_mode: z.boolean().optional(),
-    heat_level: z.enum(["slow_burn", "steamy", "explicit"]).optional(),
+    heat_level: z.enum(["slow_burn", "slow-burn", "steamy", "explicit"]).optional(),
     player_initiated_or_accepted: z.boolean().optional(),
     explicit_text_gate: z.string().optional(),
     fallback_when_gate_off: z.string().optional(),

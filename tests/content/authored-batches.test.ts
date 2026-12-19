@@ -11,6 +11,7 @@ import {
   loadAuthoredDialogue,
   loadAuthoredItems,
   loadAuthoredLocations,
+  KNOWN_ONE_WAY_LOCATION_EDGES,
   loadAuthoredQuests,
   locationBatchSchema,
   PENDING_REFS,
@@ -27,8 +28,10 @@ import {
 
 const CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 
-/** Test-owned mirror of loader pending refs (batch 04 Silvergale road). */
-const TEST_PENDING_REFS = new Set(["silvergale-road"])
+/** Test-owned mirror of loader pending refs (batch 05 Frosthold road). */
+const TEST_PENDING_REFS = new Set(["frosthold-road"])
+
+const TEST_KNOWN_ONE_WAY = new Set(["silvergale-road->loc-sunken-court"])
 
 function readBatchFile<T>(kind: string, fileName: string, schema: { parse: (data: unknown) => T }): T {
   const raw = fs.readFileSync(path.join(CONTENT_ROOT, kind, fileName), "utf8")
@@ -159,18 +162,55 @@ describe("authored JSON batches", () => {
     assertQuestMatureVariantLegalGates(quests)
   })
 
-  it("PENDING_REFS allowlist defers silvergale-road until batch 04", () => {
-    expect(TEST_PENDING_REFS).toEqual(PENDING_REFS)
-    const data = all()
-    const sunkenCourt = data.locations.find((loc) => loc.id === "loc-sunken-court")
-    expect(sunkenCourt).toBeDefined()
+  it("batch-04-silvergale file counts validate", () => {
+    const quests = readBatchFile<QuestRecord[]>(
+      "quests",
+      "batch-04-silvergale.json",
+      questBatchSchema,
+    )
+    const items = readBatchFile<ItemRecord[]>("items", "batch-04-silvergale.json", itemBatchSchema)
+    const locations = readBatchFile<LocationRecord[]>(
+      "locations",
+      "batch-04-silvergale.json",
+      locationBatchSchema,
+    )
+    const dialogue = readBatchFile<DialogueRecord[]>(
+      "dialogue",
+      "batch-04-silvergale.json",
+      dialogueBatchSchema,
+    )
 
+    expect(quests).toHaveLength(9)
+    expect(items).toHaveLength(13)
+    expect(locations).toHaveLength(8)
+    expect(sumRoomSlugs(locations)).toBe(16)
+    expect(locations.some((loc) => loc.id === "silvergale-road")).toBe(true)
+    expect(dialogue).toHaveLength(45)
+
+    const silvergaleMature = dialogue.filter((record) => record.rating === "mature")
+    expect(silvergaleMature).toHaveLength(3)
+    const lyraOptions = dialogue.find((row) => row.id === "lyra-moonwhisper-dialogue-options")
+    expect(lyraOptions?.npc_id).toBe("lyra-moonwhisper")
+    expect(
+      (lyraOptions as { lead_profile?: { repo_id?: string } })?.lead_profile?.repo_id,
+    ).toBe("lyra_silvergale")
+    assertMatureDialogueLegalGates(dialogue)
+  })
+
+  it("PENDING_REFS and one-way allowlists", () => {
+    expect(TEST_PENDING_REFS).toEqual(PENDING_REFS)
+    expect(TEST_KNOWN_ONE_WAY).toEqual(KNOWN_ONE_WAY_LOCATION_EDGES)
+
+    const data = all()
+    expect(data.locations.some((loc) => loc.id === "silvergale-road")).toBe(true)
     expect(
       data.quests.some((q) => (q.rewards?.unlocks ?? []).includes("loc-sunken-court")),
     ).toBe(true)
-
     expect(
       data.quests.some((q) => (q.rewards?.unlocks ?? []).includes("silvergale-road")),
+    ).toBe(true)
+    expect(
+      data.quests.some((q) => (q.rewards?.unlocks ?? []).includes("frosthold-road")),
     ).toBe(true)
     expect(collectStrictCrossRefIssues(data)).toEqual([])
   })
@@ -199,7 +239,7 @@ describe("authored JSON batches", () => {
 
   it("PG-13 filter removes all mature-rated dialogue records across batches", () => {
     const data = all()
-    expect(countMatureRatedRecords(data)).toBe(27)
+    expect(countMatureRatedRecords(data)).toBe(30)
 
     const filtered = [
       ...filterByContentRating(data.quests, false),

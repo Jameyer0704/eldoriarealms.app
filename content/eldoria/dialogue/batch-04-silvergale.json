@@ -1,0 +1,1001 @@
+[
+  {
+    "id": "lyra-moonwhisper-greeting-stranger",
+    "npc_id": "lyra-moonwhisper",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're the one from the harbor. Don't look so surprised. Records travel, even when names don't."
+      },
+      {
+        "speaker": "npc",
+        "text": "I'm Lyra Moonwhisper. I keep the vaults. If you want answers, ask better questions than the Crown's riders do."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-greeting-acquaintance",
+    "npc_id": "lyra-moonwhisper",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again. Most visitors come once and decide the vaults are too quiet for them."
+      },
+      {
+        "speaker": "npc",
+        "text": "You listen when I talk. That's rarer than you'd think among scholars."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-greeting-friend",
+    "npc_id": "lyra-moonwhisper",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I saved you the chair by the window, the one where the light is best."
+      },
+      {
+        "speaker": "npc",
+        "text": "Tell me what you've learned since yesterday. And don't leave out the part where you were clever."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-greeting-spark",
+    "npc_id": "lyra-moonwhisper",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I told myself I wouldn't watch the road for you. I watched it twice."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk with me at dusk? The grove is silver then, and I'd like to see it with you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-greeting-confidant",
+    "npc_id": "lyra-moonwhisper",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You know what I kept from you, and you're still here. I haven't decided what that makes me feel. Something warm."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come closer. I read better when you're near, which is inconvenient and lovely."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-greeting-beloved",
+    "npc_id": "lyra-moonwhisper",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Whatever name the Crown took from you, I know who you are. I chose you, and I'd choose you again."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay tonight. The stars can keep themselves."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-dialogue-options",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Lyra what the cracked vault is whispering",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Lyra why she wants the stolen shard back",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Lyra something true about your missing past",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Lyra about watching the road for you",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Lyra to read an erased line faster than you can",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand between Lyra and the Crown's riders",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Lyra she doesn't have to guard every secret alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Lyra a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-sg-star-pendant",
+        "i-sg-silver-leaf-vow",
+        "i-brass-star-chart"
+      ],
+      "liked": [
+        "i-sg-cedar-ink",
+        "i-sg-star-chart",
+        "i-sg-chime-focus",
+        "i-sg-moonwell-draught",
+        "i-concord-moon-quill"
+      ],
+      "disliked": [
+        "i-ll-spire-champagne",
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-hollow-crown-signet"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "lyra_silvergale",
+      "name": "Lyra Moonwhisper",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 30,
+      "role": "Silver Concord archivist",
+      "voice": "melodic, fierce, old-soul",
+      "want": "Recover the stolen memory-vault shard",
+      "flaw": "Hides what she knows",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-sg-lyra-echoes"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "lyra-moonwhisper-milestone-acquaintance",
+        "lyra-moonwhisper-milestone-friend",
+        "lyra-moonwhisper-milestone-spark",
+        "lyra-moonwhisper-milestone-confidant",
+        "lyra-moonwhisper-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-sg-star-pendant",
+      "schedule": {
+        "dawn": "loc-silvergale-moonwell",
+        "morning": "loc-starfall-academy",
+        "afternoon": "loc-silvergale-archive-stair",
+        "dusk": "loc-silvergale-vow-grove",
+        "night": "loc-starfall-academy"
+      },
+      "portrait_brief": "Lyra Moonwhisper, woman, 30, Silver Concord archivist. Silver pins in dark hair, sleeves pinned back, ink on her fingers, a silver crescent-and-quill pin. Fierce, steady gaze with hidden warmth. Set: star-charts, shard fragments, moon-silver leaves. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-gift-loved",
+    "npc_id": "lyra-moonwhisper",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She turns it over slowly, and the fierceness in her face gives way. \"You remembered. No one remembers what I love.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I'll keep it where I can see it,\" she says softly. \"So I remember that you saw me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-gift-liked",
+    "npc_id": "lyra-moonwhisper",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Useful and thoughtful,\" she says, smiling. \"A rare combination in this place.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-gift-disliked",
+    "npc_id": "lyra-moonwhisper",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Court things,\" she says, setting it aside politely. \"They remind me of people who smile while they lie.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-gift-hated",
+    "npc_id": "lyra-moonwhisper",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She doesn't touch it. \"That seal has cost this grove more names than you know. Take it away, please.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-lyra-lean-in",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "lyra_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in under the silver leaves when Lyra shared her secret.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Under the leaves,\" she says softly. \"I keep thinking about it. Don't let that go to your head.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-lyra-not-yet",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "lyra_not_yet"
+    },
+    "memory": {
+      "text": "You told Lyra not yet under the silver leaves.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" she says, without hurt. \"I can wait. I'm very good at waiting.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-lyra-romance-declined",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "lyra_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Lyra a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" she says warmly. \"Then I'll tell you everything a friend should know.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-vault-truth-reclaim-memory",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "vault_truth:reclaim_memory"
+    },
+    "memory": {
+      "text": "You reclaimed your full erased memory in the cracked Memory-Vault.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You carry all of it now,\" she says, watching you closely. \"Tell me if it grows too heavy. I'll help you hold it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-vault-truth-seal-past",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "vault_truth:seal_past"
+    },
+    "memory": {
+      "text": "You left your past sealed and chose to forge a new identity.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You chose who you are from here,\" she says. \"I think that's braver than remembering.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-frosthold-raven",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "frosthold_raven"
+    },
+    "memory": {
+      "text": "The ash-black ravens brought a summons from Frosthold.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The north is burning,\" she says. \"If you go, don't go alone.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-lyra-defended-partner",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "lyra_defended_partner"
+    },
+    "memory": {
+      "text": "Lyra stood between you and the Crown's riders on the grove path.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Of course I stood there,\" she says. \"Did you think I'd let them take you?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-memory-court-mask-li-favor",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "court_mask:li_favor"
+    },
+    "memory": {
+      "text": "At the Glass Masquerade you wore your love interest's favor ribbon openly.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I heard you wore someone's colors at the masquerade,\" she says. \"Bold. I liked hearing it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-quest-echoes",
+    "npc_id": "lyra-moonwhisper",
+    "context": "quest:q-sg-lyra-echoes",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Twin shards. Cut in pairs, so a record kept in one place could be matched to its twin."
+      },
+      {
+        "speaker": "npc",
+        "text": "Hold yours steady. I'll hold mine. If the light runs between them, we'll know where the missing piece went.",
+        "choices": [
+          {
+            "text": "wit: Steady the shard and match her pace",
+            "bond_delta": 1
+          },
+          {
+            "text": "heart: Tell Lyra you trust her hands more than your own",
+            "bond_delta": 1
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-quest-vault-shard",
+    "npc_id": "lyra-moonwhisper",
+    "context": "quest:q-sg-vault-shard",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Whatever you see in the vault, it is yours. I only kept it safe."
+      },
+      {
+        "speaker": "npc",
+        "text": "And whatever you choose afterward, I'll be here when you open your eyes."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-milestone-acquaintance",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the readers' hall, Lyra slides a chart across the table. \"You read old hands well,\" she says. \"Better than half the fellows here. I noticed.\" She waits to see what you'll say."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-milestone-friend",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the moonwell at dawn, Lyra pins back her sleeves and looks into the water. \"I guard this quiet like a door,\" she says. \"Lately I keep hoping you'll knock.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-milestone-spark",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the archive stair, the shelves lean in until there is no room to pass. Lyra turns sideways, then stops, close enough that you can smell cedar and ink. \"One of us has to yield,\" she murmurs. \"I'm not sure I want to.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-milestone-confidant",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Under the silver leaves, Lyra tells you what she hid. \"I'm not asking for a vow,\" she says. \"Only whether you want me to stay close.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-milestone-beloved",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At night in the Vow Grove, Lyra lays her palm against the bark beside an old promise. \"Vows spoken here bind the soul,\" she says. \"I won't carve anything unless you ask. But I want you to know mine.\" She speaks your name, quietly, as if it were the vow."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-beat-competence",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Concord fellow who doubted you all week sets down his pen. \"You read the erased line,\" he says. \"I couldn't.\" Lyra doesn't hide her smile. \"I told them,\" she says. \"They should listen to you.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "The riders at the gate wanted the ledger. You talked them out of it without raising your voice, and every scholar in the hall saw it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-beat-chosen",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The Concord offered me the vaults at Llerivalen,\" Lyra says. \"A safer post. I said no.\" She meets your eyes. \"I'd rather be wherever you are, and guard what matters with you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-beat-tenderness",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "protection_both_ways"
+    ],
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Sit. Let me see that cut. You stepped in front of me on the grove path, and you thought I didn't notice.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "Her fingers are gentle with the bandage. \"Hold still. I'm allowed to take care of you too.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-beat-protection",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Crown's riders close in on the grove path. Lyra steps in front of you, shard-light bright in her hand. \"You'll have to go through me,\" she says, calm and fierce. Later, when the danger turns toward her, she lets you stand at her side."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-romance-closed-door",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Candlelight moves across Lyra's star-charts. She stands close, the fierce line of her shoulders softening. \"Stay a while?\" she asks. If you step closer, she meets you halfway, and her kiss is warm and sure. Fade to black as the chimes outside fall quiet."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-romance-confidant-closed-door",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In Lyra's quiet rooms, silver leaves stir at the window. She sets the pendant down and turns to you, unguarded. \"I would like you to stay,\" she says. If you lean in, she kisses you slowly, as if memorizing it. Fade to black as the candles burn low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lyra-moonwhisper-mature-slow-burn",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Lyra",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "lyra-moonwhisper-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In Lyra's quiet rooms, silver leaves stir at the window. She sets the pendant down and turns to you, unguarded. \"I would like you to stay,\" she says. If you lean in, she kisses you slowly, as if memorizing it. Fade to black as the candles burn low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The chimes outside fall quiet, one by one. Lyra sets her chart aside and turns to you, fierce composure loosened by candlelight. \"If you would rather not,\" she says softly, \"say so, and I'll walk you to the door myself.\" If you stay, she lifts her ink-stained fingers to your jaw and waits one heartbeat longer. Then she kisses you, slow and certain. Fade to black as the last chime stills."
+      }
+    ],
+    "afterglow": "Lyra rests her forehead against yours. \"I don't say this easily,\" she murmurs. \"I'm glad you stayed.\""
+  },
+  {
+    "id": "lyra-moonwhisper-mature-steamy",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Lyra",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "lyra-moonwhisper-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In Lyra's quiet rooms, silver leaves stir at the window. She sets the pendant down and turns to you, unguarded. \"I would like you to stay,\" she says. If you lean in, she kisses you slowly, as if memorizing it. Fade to black as the candles burn low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Lyra draws you close and stops there, breath warm against your cheek. \"Tell me you want this.\" When you do, the restraint she wears like a cloak slips away. Her kiss deepens; her hands find the fastenings of your collar, patient and sure, and she laughs low when you pull her closer. Heat, breath and cedar-scented candlelight carry the scene until the door closes softly behind you both."
+      }
+    ],
+    "afterglow": "Lyra traces the line of your shoulder and smiles. \"Stay,\" she says. \"I've spent too many nights reading alone.\""
+  },
+  {
+    "id": "lyra-moonwhisper-mature-explicit",
+    "npc_id": "lyra-moonwhisper",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Lyra",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "lyra-moonwhisper-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In Lyra's quiet rooms, silver leaves stir at the window. She sets the pendant down and turns to you, unguarded. \"I would like you to stay,\" she says. If you lean in, she kisses you slowly, as if memorizing it. Fade to black as the candles burn low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of Lyra's rooms closes behind you. Candles burn low, and silver leaves stir at the window. She sets her chart aside and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you with the fierce patience of someone who has waited years to be trusted. She undresses you slowly, pausing whenever you pause, smiling when you reach for her in turn. She guides you down onto soft linen and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and tender, sure and unhurried. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"The stars can keep themselves tonight.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "She tells you, quietly, that she has known your bloodline since before you reached the harbor. \"I hid it because knowing it could get you killed,\" she says. \"Tonight I would rather you knew, and chose me anyway.\""
+      }
+    ],
+    "afterglow": "Lyra tells you, quietly, that she has known your bloodline since before you reached the harbor. \"I hid it because knowing it could get you killed,\" she says. \"Tonight I would rather you knew, and chose me anyway.\"",
+    "m3_conformance": "Adults 21+ (Lyra 30 per audience-parity.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private rooms in the groves, an adult setting."
+  },
+  {
+    "id": "starfall-rector-oren-thalas-greeting",
+    "npc_id": "starfall-rector-oren-thalas",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Welcome to Starfall. I'm Oren Thalas, rector here. We keep old things safe, and lately the old things have been disappearing."
+      },
+      {
+        "speaker": "npc",
+        "text": "If Lyra sent you, you're welcome. If the Crown sent you, you're still welcome, and watched."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "starfall-rector-oren-thalas-quest-drawer",
+    "npc_id": "starfall-rector-oren-thalas",
+    "context": "quest:q-sg-drawer-indexed-empty",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The index says the drawer is empty. The drawer is heavier every morning. I'd like to know why before someone else opens it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "starfall-rector-oren-thalas-idle",
+    "npc_id": "starfall-rector-oren-thalas",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Good ink is a kindness to every reader who comes after. So is an honest catalogue."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "vow-keeper-sael-rowan-greeting",
+    "npc_id": "vow-keeper-sael-rowan",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Walk softly. The grove keeps every promise carved into it, even the ones people regret."
+      },
+      {
+        "speaker": "npc",
+        "text": "I'm Sael Rowan, keeper of the vows. I won't read one aloud unless you can say what it costs."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "vow-keeper-sael-rowan-idle",
+    "npc_id": "vow-keeper-sael-rowan",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A vow given freely holds. A vow taken by force is only a wound in the bark."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "moonwell-keeper-tamsin-wren-greeting",
+    "npc_id": "moonwell-keeper-tamsin-wren",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Mind the rim. The well holds the sky better than it holds faces."
+      },
+      {
+        "speaker": "npc",
+        "text": "I'm Tamsin Wren. I keep the bracelets people leave here, and I remember who comes back for them."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "moonwell-keeper-tamsin-wren-idle",
+    "npc_id": "moonwell-keeper-tamsin-wren",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Drink, if you like. Just know that the next story you tell will come out cleaner than you meant."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "concord-courier-elowen-farrow-greeting",
+    "npc_id": "concord-courier-elowen-farrow",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Elowen Farrow, Concord courier. I carry letters between the groves and the capital, and I notice who follows me."
+      },
+      {
+        "speaker": "npc",
+        "text": "Crown riders passed this way at dusk. If you're headed north, keep to the chimes."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "concord-courier-elowen-farrow-idle",
+    "npc_id": "concord-courier-elowen-farrow",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A silent chime means something passed beneath it that didn't want to be heard."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "dame-ilsa-brennick-greeting-silvergale",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "So you've come north as well. The Concord's oldest catalogues are here, and so is the shard we're missing."
+      }
+    ],
+    "rating": "pg13"
+  }
+]
