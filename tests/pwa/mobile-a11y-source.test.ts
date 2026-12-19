@@ -52,7 +52,7 @@ describe("mobile accessibility and image loading", () => {
     expect(read("components/hud/narration-panel.tsx")).toMatch(/sizes="\(max-width: 640px\) 44px, 56px"/)
     expect(read("components/character/hero-steps.tsx")).toMatch(/min-h-11/)
     const lobby = read("components/game-lobby.tsx")
-    expect(lobby).toMatch(/priority/)
+    expect(lobby).toMatch(/fetchPriority="high"/)
     expect(lobby).toMatch(/sizes="100vw"/)
   })
 })
