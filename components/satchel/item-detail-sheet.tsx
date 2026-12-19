@@ -1,6 +1,8 @@
 "use client"
 
+import { ItemIcon } from "@/components/items"
 import { KIND_LABELS } from "@/lib/content/story-items"
+import { normalizeItemRarity } from "@/lib/game/item-icons"
 import {
   keepsakeFromLine,
   questBadgeLine,
@@ -9,6 +11,11 @@ import {
 import type { InventoryItem } from "@/lib/types"
 import styles from "./satchel.module.css"
 
+function formatRarity(rarity: string | null | undefined): string {
+  const key = normalizeItemRarity(rarity)
+  return key.replaceAll("_", " ")
+}
+
 export function ItemDetailSheet({
   row,
   questTitle,
@@ -16,6 +23,7 @@ export function ItemDetailSheet({
   onUse,
   onInspect,
   inspectOnly,
+  rail,
 }: {
   row: InventoryItem
   questTitle?: string
@@ -23,28 +31,25 @@ export function ItemDetailSheet({
   onUse?: () => void
   onInspect?: () => void
   inspectOnly?: boolean
+  /** Desktop side-rail presentation (no mobile sheet chrome). */
+  rail?: boolean
 }) {
   const story = storyItemFromRow(row)
   if (!story) return null
   const from = keepsakeFromLine(story)
   const badge = questBadgeLine(story, questTitle)
-  const kindClass =
-    story.kind === "gift"
-      ? styles.kindGift
-      : story.kind === "keepsake"
-        ? styles.kindKeepsake
-        : story.kind === "gear"
-          ? styles.kindGear
-          : story.kind === "consumable"
-            ? styles.kindConsumable
-            : styles.kindRelic
+
+  const shellClass = rail ? `${styles.sheet} ${styles.sheetRail}` : styles.sheet
 
   return (
-    <article className={styles.sheet} aria-label={`Inspect ${story.name}`}>
+    <article className={shellClass} aria-label={`Inspect ${story.name}`}>
+      <div className={styles.detailIconRow}>
+        <ItemIcon storyItemId={story.id} kind={story.kind} size={96} priority />
+      </div>
       <h4 className={styles.sheetTitle}>{story.name}</h4>
-      <p className={`${styles.meta} ${kindClass}`}>
-        {KIND_LABELS[story.kind]}
-        {row.rarity ? ` · ${row.rarity.replaceAll("_", " ")}` : ""}
+      <p className={styles.meta}>
+        <span className={styles.metaKind}>{KIND_LABELS[story.kind]}</span>
+        {row.rarity ? ` · ${formatRarity(row.rarity)}` : ""}
       </p>
       <p className={styles.body}>{story.look}</p>
       <p className={styles.body}>{story.story}</p>
