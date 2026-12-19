@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { gameEvents } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth"
+import { requireAccountUser } from "@/lib/auth"
 import { revalidatePath } from "next/cache"
 
 // World generation is now handled inline by the AI DM during gameplay
@@ -11,7 +11,7 @@ import { revalidatePath } from "next/cache"
 export async function generateGameWorld(session_id: string) {
   console.log("[v0] Game world is generated dynamically by the AI DM")
   // Ensure the anonymous user record exists
-  await getUserId()
+  await requireAccountUser()
 
   // Add welcome narration
   const welcomeMessage = `Welcome to Eldoria!

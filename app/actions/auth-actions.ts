@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache"
 import { eq } from "drizzle-orm"
 import { parseBirthday } from "@/lib/auth/calendar-age"
 import { db } from "@/lib/db/index"
-import { gameSessions, players, aiAuditLog, user } from "@/lib/db/schema"
-import { getAuthSession, getAnonUserId, clearAnonCookies, isAdultAccount } from "@/lib/auth"
+import { gameSessions, players, aiAuditLog, user, guestConsentLog } from "@/lib/db/schema"
+import { getAuthSession, getAnonUserId, clearAnonCookies, isAdultAccount, requireAccountUser } from "@/lib/auth"
+import { isGuestEmail } from "@/lib/auth/guest-session"
 import {
   AUTH_SESSION_LOOKUP_TIMEOUT_MS,
   type AdultGateStatus,
@@ -59,13 +60,37 @@ export async function claimGuestGames(): Promise<{ claimed: number }> {
   return { claimed: owned.length }
 }
 
+/** Delete the guest tale, consent rows, and cookies without creating an account. */
+export async function deleteGuestTale(): Promise<void> {
+  const anonId = await getAnonUserId()
+  if (!anonId) {
+    await clearAnonCookies()
+    return
+  }
+
+  const [row] = await db.select({ email: user.email }).from(user).where(eq(user.id, anonId))
+  if (!row || !isGuestEmail(row.email)) {
+    await clearAnonCookies()
+    return
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.delete(gameSessions).where(eq(gameSessions.owner_user_id, anonId))
+    await tx.delete(guestConsentLog).where(eq(guestConsentLog.guestUserId, anonId))
+    await tx.delete(user).where(eq(user.id, anonId))
+  })
+
+  await clearAnonCookies()
+  logger.info("guest_tale_deleted", { guestUserId: anonId })
+  revalidatePath("/")
+}
+
 /**
  * Attest the account's date of birth (server-side age gate; immutable once
  * set, so users cannot flip ages to dodge the mature-content gate).
  */
 export async function setDateOfBirth(dobIso: string): Promise<{ adult: boolean }> {
-  const session = await getAuthSession()
-  if (!session?.user?.id) throw new Error("Sign in to attest your date of birth")
+  const { id: accountId } = await requireAccountUser()
 
   const dob = parseBirthday(dobIso)
   if (!dob) throw new Error("Enter a valid date of birth")
@@ -73,14 +98,14 @@ export async function setDateOfBirth(dobIso: string): Promise<{ adult: boolean }
   const [existing] = await db
     .select({ dateOfBirth: user.dateOfBirth })
     .from(user)
-    .where(eq(user.id, session.user.id))
+    .where(eq(user.id, accountId))
   if (existing?.dateOfBirth) {
     throw new Error("Date of birth is already set on this account")
   }
 
   await db.update(user)
     .set({ dateOfBirth: dob, updatedAt: new Date() })
-    .where(eq(user.id, session.user.id))
+    .where(eq(user.id, accountId))
 
   revalidatePath("/account")
   return { adult: await isAdultAccount() }
@@ -148,8 +173,12 @@ export async function getAdultStatus(): Promise<AdultGateStatus> {
 }
 
 export async function recordLegalAcceptance(): Promise<{ ok: true } | { ok: false }> {
-  const session = await getAuthSession()
-  if (!session?.user?.id) return { ok: false }
+  let accountId: string
+  try {
+    accountId = (await requireAccountUser()).id
+  } catch {
+    return { ok: false }
+  }
 
   try {
     await db
@@ -160,7 +189,7 @@ export async function recordLegalAcceptance(): Promise<{ ok: true } | { ok: fals
         privacyVersion: LEGAL_VERSIONS.privacy,
         updatedAt: new Date(),
       })
-      .where(eq(user.id, session.user.id))
+      .where(eq(user.id, accountId))
     return { ok: true }
   } catch (err) {
     if (postgresErrorCode(err) === "42703") {

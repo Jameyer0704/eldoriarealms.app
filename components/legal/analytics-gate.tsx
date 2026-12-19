@@ -11,7 +11,7 @@ function readAnalyticsAllowed(): boolean {
   return analyticsAllowed(readCookiePrefsFromDocument(), gpc)
 }
 
-export function AnalyticsGate() {
+export function AnalyticsGate({ guestSession = false }: { guestSession?: boolean }) {
   const [allowed, setAllowed] = useState(false)
 
   useEffect(() => {
@@ -21,6 +21,6 @@ export function AnalyticsGate() {
     return () => window.removeEventListener("eldoria-cookie-prefs", refresh)
   }, [])
 
-  if (!allowed) return null
+  if (guestSession || !allowed) return null
   return <Analytics />
 }

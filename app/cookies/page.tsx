@@ -25,6 +25,8 @@ export default function CookiesPage() {
         <br />
         <strong>eldoria_user_id</strong> and <strong>eldoria_user_name</strong> — guest identity cookies.
         <br />
+        <strong>eldoria_guest_accept</strong> — essential cookie that records guest Terms acceptance before play.
+        <br />
         <strong>eldoria_cookie_prefs</strong> — stores your analytics choice.
         <br />
         <strong>eldoria_onboarding_complete</strong> in localStorage — remembers tutorial completion.
@@ -38,6 +40,8 @@ export default function CookiesPage() {
         <strong>Sentry error events</strong> — diagnostic reports for crashes (not Session Replay unless you opt into
         analytics).
       </p>
+
+      <p>Guest play does not load analytics or advertising cookies.</p>
 
       <h2>Optional (off until you opt in)</h2>
       <p>

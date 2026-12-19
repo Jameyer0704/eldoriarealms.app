@@ -67,7 +67,7 @@ export function WorldIndex({ pages }: { pages: LorePage[] }) {
           {STARTER_SCENARIOS.map((scenario) => (
             <li key={scenario.id}>
               <Link
-                href={signupRedirect(`/?scenario=${scenario.id}`)}
+                href={`/?scenario=${scenario.id}`}
                 className="flex flex-col min-h-11 py-2 gap-0.5 hover:text-primary transition-colors"
               >
                 <span className="font-medium">{scenario.title}</span>

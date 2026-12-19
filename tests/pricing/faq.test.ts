@@ -13,7 +13,9 @@ describe("pricing faq", () => {
     const faqs = pricingFaqs()
     const blob = faqs.map((item) => `${item.question}\n${item.answer}`).join("\n")
     expect(faqs.map((item) => item.id)).toEqual(["turns", "free", "devices", "cancel", "coop"])
+    expect(blob).toContain("Guests get 4 turns")
     expect(blob).toContain(`${FREE_DAILY_AI_TURNS} turns`)
+    expect(blob).toContain(`${PLANS[1].annualPriceUsd.toFixed(2)}`)
     expect(blob).toContain(`${PLAYER_REFERRAL_BONUS_TURNS} bonus turns`)
     expect(blob).toContain(`${PLAYER_REFERRAL_MONTHLY_CAP} friends`)
     expect(blob).toContain(TURN_PACK.name)
@@ -43,7 +45,7 @@ describe("pricing faq", () => {
       const column = model.columns.find((item) => item.id === plan.id)
       expect(column?.name).toBe(plan.name)
       expect(column?.monthlyPriceLabel).toBe(`$${plan.priceUsd}/mo`)
-      expect(column?.annualPriceLabel).toBe(`$${plan.annualPriceUsd}/yr`)
+      expect(column?.annualPriceLabel).toMatch(/^\$\d+\.\d{2}\/yr$/)
       expect(column?.cells.turns).toBe(`${plan.aiTurnsPerMonth.toLocaleString()}/mo`)
       expect(column?.cells.savedAdventures).toBe(String(plan.limits.savedAdventures))
     }

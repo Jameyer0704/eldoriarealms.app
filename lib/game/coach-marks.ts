@@ -16,7 +16,7 @@ export const COACH_MARKS: Record<CoachMarkId, CoachMarkCopy> = {
   lobby: {
     id: "lobby",
     title: "Start on a choice",
-    body: "Type a name, tap Play free, and the first scene ends on three things you can do. Twelve turns come back every day.",
+    body: "Tap Play Eldoria, confirm you are 13 or older, choose a hero, and the first scene ends on three things you can do. Guests get 4 turns. A free account gets 12 turns a day.",
   },
   play: {
     id: "play",

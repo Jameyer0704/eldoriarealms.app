@@ -52,7 +52,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Twelve AI-guided turns per day on the free tier.",
       "Starter scenarios with companions, quests, and a pinned story memory.",
-      "Play as a guest, then create an account when you want the tale saved.",
+      "Play as a guest with 4 turns after a quick 13+ confirmation, then create a free account for 12 turns a day when you want the tale saved.",
     ],
     scenarioId: "blackmere-castle",
     heroImage: {

@@ -37,6 +37,7 @@ import type { DailyChronicleView } from "@/lib/game/daily-chronicle"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
+import { GuestAgeGate } from "@/components/game/guest-age-gate"
 
 interface GameLobbyProps {
   libraryFailed?: boolean
@@ -45,6 +46,7 @@ interface GameLobbyProps {
   recap: LobbyRecap | null
   chronicle: DailyChronicleView
   signedIn: boolean
+  guestReady?: boolean
   onShowTutorial?: () => void
 }
 
@@ -54,6 +56,7 @@ export function GameLobby({
   legalStatus,
   recap,
   signedIn,
+  guestReady = false,
 }: GameLobbyProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -65,7 +68,8 @@ export function GameLobby({
   const requested = starterScenarioById(searchParams.get("scenario"))
   // Bookmarks may select an existing save or suggest a trip. They never
   // create a second campaign or force travel on the player's behalf.
-  const saved = signedIn ? campaigns.filter(card => !card.archivedAt && card.status !== "finished") : []
+  const libraryViewer = signedIn || guestReady
+  const saved = libraryViewer ? campaigns.filter((card) => !card.archivedAt && card.status !== "finished") : []
   const match = requested && saved.find(card => card.scenarioId === requested.id)
   const destination = requested && !match && requested.id !== "sunken-court" ? requested.id : undefined
   const traveler = destination && saved.find(card => card.party === "solo" && card.isOwner && card.status === "playing")
@@ -96,6 +100,7 @@ export function GameLobby({
   const busy = isCreating || joiningSessionId !== null
   const pending = useRef(false)
   const [failure, setFailure] = useState("")
+  const [guestGateOpen, setGuestGateOpen] = useState(false)
   const errorBox = useRef<HTMLDivElement>(null)
 
   const reportFailure = (message: string) => {
@@ -118,7 +123,9 @@ export function GameLobby({
 
   // Serialize all entry actions, including repeated Enter presses and touch events.
   const openTale = async (create: () => Promise<{ id: string }>, join = false, query = "") => {
-    if (pending.current || !signedIn || !legalResolved) return
+    if (pending.current) return
+    if (signedIn && !legalResolved) return
+    if (join && !signedIn) return
     pending.current = true
     setFailure("")
     if (join) setJoiningSessionId("invite")
@@ -148,6 +155,12 @@ export function GameLobby({
       false,
       travelQuery,
     )
+
+  const startGuestOrSignedPlay = () => {
+    if (signedIn) return void playEldoria()
+    if (guestReady) return void playEldoria()
+    setGuestGateOpen(true)
+  }
 
   const handleCreateGame = () => {
     if (!newGameName.trim()) return
@@ -268,7 +281,7 @@ export function GameLobby({
                 One world. <em>Your story.</em>
               </h2>
               <p className={styles.summary}>
-                Choose a hero and write your first move. Follow a stranger into the moon garden or take the last ferry out.
+                Choose a hero and take the first choice. Start at the Harbor Docks, the Tide Observatory, the Moon Garden, or the Lantern and Lark.
               </p>
             </>
           )}
@@ -284,8 +297,9 @@ export function GameLobby({
                 {isCreating ? "Opening your tale…" : "Play Eldoria"}<ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             ) : (
-              <PrimaryAction href={signupHref}>
-                Play Eldoria<ArrowRight size={18} aria-hidden />
+              <PrimaryAction disabled={busy} onClick={() => startGuestOrSignedPlay()}>
+                {isCreating ? "Opening your tale…" : "Play Eldoria"}
+                <ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             )}
             <DisclosureSheet
@@ -408,7 +422,7 @@ export function GameLobby({
           </div>
           {!active && !signedIn && (
             <p className={styles.fine}>
-              {FREE_DAILY_AI_TURNS} free turns daily. A free account keeps your tale.
+              Guests get 4 turns after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
             </p>
           )}
           {!taleSheetOpen && failureNotice}
@@ -433,6 +447,16 @@ export function GameLobby({
         open={legalStatus === "required" && !legalResolved}
         onResolved={() => setLegalResolved(true)}
       />
+      {guestGateOpen && !signedIn ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4 sm:items-center">
+          <GuestAgeGate
+            onContinue={async () => {
+              setGuestGateOpen(false)
+              await playEldoria()
+            }}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

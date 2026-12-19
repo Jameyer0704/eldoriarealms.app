@@ -1,8 +1,17 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { gameSessions, players, sessionInvites, gameEvents } from "@/lib/db/schema"
-import { requireSignedInAccount, requireAuth, getAuthSession, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { gameSessions, players, sessionInvites, gameEvents, user } from "@/lib/db/schema"
+import {
+  requireSignedInAccount,
+  requirePlayUser,
+  requireAccountUser,
+  requireAuth,
+  getAuthSession,
+  isAdultAccount,
+  isAdultUserId,
+} from "@/lib/auth"
+import { isGuestEmail } from "@/lib/auth/guest-session"
 import { assertCanJoinSession } from "@/app/actions/party-actions"
 import { canEnableMature } from "@/lib/game/party-gate"
 import { assertCanCreateAdventure } from "@/lib/billing/entitlements"
@@ -81,7 +90,7 @@ export async function createGameSession(
   matureMode = false
 ): Promise<GameSession> {
   const input = createSessionSchema.parse({ sessionName, isSinglePlayer, matureMode })
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
   if (input.matureMode) await assertMatureAllowed()
   await assertCanCreateAdventure(userId)
 
@@ -121,26 +130,31 @@ export async function createGameWithEmptyPlayer(
     customWorld: customWorldRaw,
     tideglass,
   })
-  const { id: userId } = await requireSignedInAccount()
-  if (input.matureMode) await assertMatureAllowed()
+  const { id: userId } = await requirePlayUser()
+  const [ownerRow] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId))
+  const guest = isGuestEmail(ownerRow?.email)
+  const playInput = guest
+    ? { ...input, isSinglePlayer: true, matureMode: false as const }
+    : input
+  if (playInput.matureMode) await assertMatureAllowed()
   await assertCanCreateAdventure(userId)
 
   const sessionId = randomUUID()
-  const mode = parseDifficultyMode(input.difficulty)
+  const mode = parseDifficultyMode(playInput.difficulty)
   const seedMemory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
   seedMemory.player.difficulty = mode
-  const scenario = starterScenarioById(sanitizeStarterScenarioId(input.scenarioId))
+  const scenario = starterScenarioById(sanitizeStarterScenarioId(playInput.scenarioId))
   const premiseRaw =
-    input.customWorld && typeof input.customWorld === "object"
-      ? (input.customWorld as { premise?: unknown }).premise
+    playInput.customWorld && typeof playInput.customWorld === "object"
+      ? (playInput.customWorld as { premise?: unknown }).premise
       : undefined
-  const premise = input.customWorld ? premiseDecision(premiseRaw) : { blocked: false as const }
+  const premise = playInput.customWorld ? premiseDecision(premiseRaw) : { blocked: false as const }
   if (premise.blocked) throw new Error("FICTION_LIMIT")
   const custom = scenario
     ? undefined
     : parseCustomWorld(
-        input.customWorld && typeof input.customWorld === "object"
-          ? { ...(input.customWorld as object), premise: premise.premise }
+        playInput.customWorld && typeof playInput.customWorld === "object"
+          ? { ...(playInput.customWorld as object), premise: premise.premise }
           : undefined,
       )
   const memory = scenario
@@ -149,7 +163,7 @@ export async function createGameWithEmptyPlayer(
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
 
-  if (input.tideglass && scenario?.id === "sunken-court" && input.isSinglePlayer && !input.matureMode) {
+  if (playInput.tideglass && scenario?.id === "sunken-court" && playInput.isSinglePlayer && !playInput.matureMode) {
     memory.tideglass = tideStart()
   }
 
@@ -160,10 +174,10 @@ export async function createGameWithEmptyPlayer(
     const [created] = await tx.insert(gameSessions).values({
       id: sessionId,
       owner_user_id: userId,
-      name: input.sessionName,
-      status: input.isSinglePlayer ? "playing" : "waiting",
-      max_players: input.isSinglePlayer ? 1 : 4,
-      content_mode: input.matureMode ? "mature" : "standard",
+      name: playInput.sessionName,
+      status: playInput.isSinglePlayer ? "playing" : "waiting",
+      max_players: playInput.isSinglePlayer ? 1 : 4,
+      content_mode: playInput.matureMode ? "mature" : "standard",
       story_memory: memory as unknown as Record<string, unknown>,
     }).returning()
 
@@ -200,7 +214,7 @@ export async function setSessionContentMode(
   sessionId: string,
   mature: boolean,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
@@ -248,7 +262,7 @@ export async function setMatureCraft(
   sessionId: string,
   craft: MatureCraft,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false, code: "NOT_HOST" }
@@ -500,7 +514,7 @@ export async function leaveGameSession(
 // invite link; open join-by-uuid is rejected.
 export async function setSessionInviteOnly(session_id: string, inviteOnly: boolean): Promise<void> {
   const id = z.string().uuid().parse(session_id)
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
 
   const updated = await db.update(gameSessions)
     .set({ invite_only: inviteOnly, updated_at: new Date() })
@@ -550,7 +564,7 @@ export async function getSessionStoryMemory(session_id: string) {
 
 // Create an invite link for a session
 export async function createSessionInvite(session_id: string, maxUses?: number): Promise<string> {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
   
   // Verify user owns the session
   const [session] = await db.select().from(gameSessions)
@@ -587,7 +601,7 @@ export async function joinGameSessionWithInvite(
   character_race: string,
   stats?: { str: number; dex: number; con: number; int: number; wis: number; cha: number }
 ): Promise<Player> {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
 
   // Find the invite
   const [invite] = await db.select().from(sessionInvites)
@@ -691,7 +705,7 @@ export async function joinGameSession(
     character_race,
     stats 
   })
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
   
   // Verify session exists
   const [session] = await db.select().from(gameSessions)
@@ -783,7 +797,7 @@ export async function joinGameSession(
 // Used by the /join/[id] invite flow.
 export async function joinGameSessionEmpty(session_id: string): Promise<Player> {
   const sessionIdParsed = z.string().uuid().parse(session_id)
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
 
   // Verify session exists
   const [session] = await db.select().from(gameSessions)

@@ -6,36 +6,45 @@ function read(rel: string): string {
 }
 
 describe("signed-in account gate", () => {
-  it("does not create an anonymous user", () => {
+  it("requireSignedInAccount delegates to the play gate for guests", () => {
     const src = read("lib/auth.ts")
-    const start = src.indexOf("export async function getUserId")
-    const end = src.indexOf("export async function getCurrentUser")
-    const fn = src.slice(start, end)
-    expect(fn).toMatch(/requireSignedInAccount/)
-    expect(fn).not.toMatch(/db\.insert|anonymous\.eldoria|cookieStore\.set|randomUUID/)
-    expect(src).toMatch(/class AuthRequiredError/)
-    expect(src).toMatch(/AUTH_REQUIRED/)
     const gateStart = src.indexOf("export async function requireSignedInAccount")
     const gateEnd = src.indexOf("export async function getUserId", gateStart)
     const gate = src.slice(gateStart, gateEnd)
-    expect(gate.indexOf("getAuthSession")).toBeGreaterThan(-1)
-    expect(gate).not.toMatch(/getUserId/)
+    expect(gate).toMatch(/requirePlayUser/)
+    expect(src).toMatch(/export async function requirePlayUser/)
+    expect(src).toMatch(/export async function requireAccountUser/)
   })
 
-  const routes: { file: string; before: string }[] = [
+  const playRoutes: { file: string; before: string }[] = [
     { file: "app/api/dm/route.ts", before: "sendPlayerAction" },
     { file: "app/api/dm/narrate/route.ts", before: "sendPlayerAction" },
     { file: "app/api/dm/stream/route.ts", before: "streamGameStoryOpening" },
-    { file: "app/api/generate-scene/route.ts", before: "generateText" },
-    { file: "app/api/generate-portrait/route.ts", before: "getOrCreateGeneratedArt" },
-    { file: "app/api/art/[assetKey]/route.ts", before: "getArtImagePayload" },
     { file: "app/api/game/[sessionId]/events/route.ts", before: "from(players)" },
     { file: "app/api/game/[sessionId]/broadcast/route.ts", before: "from(players)" },
     { file: "app/api/game/[sessionId]/export/route.ts", before: "checkRateLimit" },
   ]
 
-  it("returns 401 before any token spend", () => {
-    for (const route of routes) {
+  const imageRoutes: { file: string; before: string }[] = [
+    { file: "app/api/generate-scene/route.ts", before: "generateText" },
+    { file: "app/api/generate-portrait/route.ts", before: "getOrCreateGeneratedArt" },
+    { file: "app/api/art/[assetKey]/route.ts", before: "getArtImagePayload" },
+  ]
+
+  it("play routes authenticate with the play gate before spend", () => {
+    for (const route of playRoutes) {
+      const src = read(route.file)
+      const handlerStart = src.indexOf("export async function")
+      const handler = handlerStart >= 0 ? src.slice(handlerStart) : src
+      const gate = handler.indexOf("requirePlayUser")
+      const spend = handler.indexOf(route.before)
+      expect(gate, route.file).toBeGreaterThan(-1)
+      expect(gate, route.file).toBeLessThan(spend)
+    }
+  })
+
+  it("image routes return 401 before any token spend", () => {
+    for (const route of imageRoutes) {
       const src = read(route.file)
       const handlerStart = src.indexOf("export async function")
       const handler = handlerStart >= 0 ? src.slice(handlerStart) : src

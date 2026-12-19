@@ -1,5 +1,5 @@
 import { resolvePendingRoll, sendPlayerAction, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
-import { getAuthSession } from "@/lib/auth"
+import { AuthRequiredError, requirePlayUser } from "@/lib/auth"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { DM_STREAM_MAX_BYTES, parseDmStreamFields, readBoundedJson } from "@/lib/security/request-body"
 
@@ -27,9 +27,13 @@ export async function POST(req: Request) {
   const body = fields.body
   const sessionId = body.sessionId
 
-  const session = await getAuthSession()
-  if (!session?.user?.id) {
-    return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  try {
+    await requirePlayUser()
+  } catch (err) {
+    if (err instanceof AuthRequiredError) {
+      return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+    }
+    throw err
   }
 
   const encoder = new TextEncoder()

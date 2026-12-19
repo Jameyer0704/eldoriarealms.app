@@ -1,0 +1,11 @@
+import { describe, expect, it } from "vitest"
+import fs from "node:fs"
+
+describe("terms guest section", () => {
+  it("includes guest play language and version bump", () => {
+    const src = fs.readFileSync("lib/legal/source/terms-eldoria.md", "utf8")
+    expect(src).toMatch(/2026-12-19-v0\.3/)
+    expect(src).toMatch(/Guests must confirm they are 13 or older before playing/)
+    expect(src).toMatch(/hashed IP address/)
+  })
+})

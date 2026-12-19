@@ -6,15 +6,17 @@ function read(rel: string): string {
 }
 
 describe("play entry redirects", () => {
-  it("sends a signed-out game, join, and adventures request to sign-up first", () => {
+  it("allows attested guests on /game without sending them to signup", () => {
     const game = read("app/game/[sessionId]/page.tsx")
     const gamePageStart = game.indexOf("export default async function GamePage")
     expect(gamePageStart).toBeGreaterThan(-1)
     const gamePage = game.slice(gamePageStart)
-    expect(gamePage).toMatch(/signupRedirect/)
-    expect(gamePage.indexOf("signupRedirect")).toBeLessThan(gamePage.indexOf("GameContent"))
-    expect(game).toMatch(/\/game\/\$\{sessionId\}/)
+    expect(gamePage).toMatch(/requirePlayUser/)
+    expect(gamePage).not.toMatch(/signupRedirect/)
+    expect(game).toMatch(/\[sessionId\]/)
+  })
 
+  it("still sends join and adventures to sign-up first", () => {
     const join = read("app/join/[sessionId]/page.tsx")
     expect(join.indexOf("signupRedirect")).toBeGreaterThan(-1)
     expect(join.indexOf("signupRedirect")).toBeLessThan(

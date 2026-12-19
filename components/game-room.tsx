@@ -11,7 +11,9 @@ import { getSessionStoryMemory, resumeGameSession } from "@/app/actions/game-act
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { GuestSavePrompt } from "@/components/game/guest-save-prompt"
+import { readGuestTurnUsage } from "@/app/actions/guest-actions"
 import { useSearchParams } from "next/navigation"
 
 async function readSavedTide(sessionId: string) {
@@ -43,6 +45,13 @@ export function GameRoom({
   const [created, setCreated] = useState<Player | null>(null)
   const destination = starterScenarioById(useSearchParams().get("destination"))
   const [screen, setScreen] = useState<{ session: string; quest: boolean; save: TideSave; draft?: string }>()
+  const [guestTurnsUsed, setGuestTurnsUsed] = useState(0)
+  const [guestPromptDismissed, setGuestPromptDismissed] = useState(false)
+
+  useEffect(() => {
+    if (!isGuest) return
+    void readGuestTurnUsage().then(setGuestTurnsUsed).catch(() => undefined)
+  }, [isGuest, session.id])
   const saved =
     created?.id === currentPlayer.id && created.session_id === session.id ? created : null
   const player = currentPlayer.character_name ? currentPlayer : saved
@@ -121,6 +130,7 @@ export function GameRoom({
 
   // Show game board when playing
   return (
+    <>
     <GameBoard
       key={session.id}
       session={openHarbor && memory ? { ...session, story_memory: { ...memory, tideglass: openHarbor } } : session}
@@ -133,6 +143,15 @@ export function GameRoom({
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
     />
+    {isGuest ? (
+      <GuestSavePrompt
+        sessionId={session.id}
+        guestTurnsUsed={guestTurnsUsed}
+        dismissed={guestPromptDismissed}
+        onDismiss={() => setGuestPromptDismissed(true)}
+      />
+    ) : null}
+    </>
   )
 }
 

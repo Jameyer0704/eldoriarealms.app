@@ -38,7 +38,8 @@ export default function PrivacyPage() {
         terms acceptance time and policy version.
       </p>
       <p>
-        <strong>Gameplay data:</strong> characters, sessions, story memory, and inventory you create.
+        <strong>Gameplay data:</strong> characters, sessions, story memory, and inventory you create. Guest play stores
+        only a cookie and a hashed IP address, used to limit free turns and keep the service secure.
       </p>
       <p>
         <strong>Billing data:</strong> Stripe customer id, subscription status, and pack purchases. Card numbers never
@@ -120,8 +121,9 @@ export default function PrivacyPage() {
 
       <h2>Children</h2>
       <p>
-        Eldoria is for players 13 and older. We block sign-ups from anyone under 13 and do not knowingly collect
-        personal information from children under 13.
+        Eldoria is for players 13 and older. Guests must confirm they are 13 or older before playing. We block sign-ups
+        from anyone under 13 and do not knowingly collect personal information from children under 13; if we learn we
+        have, we delete it.
       </p>
 
       <h2>International transfers</h2>

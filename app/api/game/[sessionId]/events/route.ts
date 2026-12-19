@@ -1,6 +1,6 @@
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents } from "@/lib/db/schema"
-import { getAuthSession } from "@/lib/auth"
+import { AuthRequiredError, requirePlayUser } from "@/lib/auth"
 import { eq, and, gt } from "drizzle-orm"
 import { NextRequest } from "next/server"
 import { logger } from "@/lib/logger"
@@ -29,11 +29,15 @@ export async function GET(
 ) {
   const { sessionId } = await params
 
-  const session = await getAuthSession()
-  if (!session?.user?.id) {
-    return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  let userId: string
+  try {
+    userId = (await requirePlayUser()).id
+  } catch (err) {
+    if (err instanceof AuthRequiredError) {
+      return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+    }
+    throw err
   }
-  const userId = session.user.id
 
   // Validate player has access to this session
   const [player] = await db.select().from(players)

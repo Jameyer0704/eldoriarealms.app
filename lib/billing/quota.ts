@@ -20,6 +20,12 @@ import {
 } from "./ai-cost-rates"
 import { postgresErrorCode } from "@/lib/security/postgres-error"
 import { isOwnerUser } from "./owner-access"
+import {
+  assertGuestTurnAllowed,
+  GUEST_TURN_LIMIT,
+  isGuestUserId,
+  onGuestTurnMetered,
+} from "./guest-turns"
 
 export interface QuotaStatus {
   allowed: boolean
@@ -104,6 +110,10 @@ export async function checkAiQuota(
   { failOpen = false, cost = QUOTA_UNIT_COST.turn }: { failOpen?: boolean; cost?: number } = {},
 ): Promise<QuotaStatus> {
   try {
+    const guest = await isGuestUserId(userId)
+    if (guest) {
+      await assertGuestTurnAllowed(userId)
+    }
     const tier = await getUserTier(userId)
     await syncMonthlyQuotaAccess(userId, tier)
     const limit = aiTurnLimit(tier)
@@ -113,6 +123,18 @@ export async function checkAiQuota(
       readCredits(userId),
     ])
     const decision = quotaDecision({ used, limit, credits, cost })
+    if (guest && used >= 4) {
+      return {
+        allowed: false,
+        tier,
+        used,
+        limit,
+        credits,
+        window,
+        cost,
+        creditSpend: 0,
+      }
+    }
     return {
       allowed: decision.allowed,
       tier,
@@ -124,7 +146,11 @@ export async function checkAiQuota(
       creditSpend: decision.creditSpend,
     }
   } catch (err) {
+    if (err instanceof Error && err.message === GUEST_TURN_LIMIT) throw err
     logger.error("quota_check_failed", { userId, failOpen, err: String(err) })
+    if (await isGuestUserId(userId)) {
+      throw new Error("QUOTA_UNAVAILABLE")
+    }
     if (failOpen) {
       return {
         allowed: true,
@@ -293,7 +319,12 @@ export async function recordAiCall(entry: RecordAiCallInput): Promise<string | n
 
   try {
     const id = await tryInsert(entry.userId, true)
-    if (id) return id
+    if (id) {
+      if (entry.kind === "turn" && entry.userId) {
+        await onGuestTurnMetered(entry.userId)
+      }
+      return id
+    }
     return null
   } catch (err) {
     const code = postgresErrorCode(err)

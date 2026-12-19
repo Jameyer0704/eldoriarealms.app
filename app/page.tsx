@@ -1,4 +1,5 @@
 import { getAuthSession } from "@/lib/auth"
+import { hasValidGuestAcceptCookie } from "@/lib/auth/guest-session"
 import { getUserLegalAcceptanceStatus } from "@/lib/legal/acceptance"
 import type { LegalAcceptanceStatus } from "@/lib/legal/acceptance-state"
 import { listCampaignLibrary } from "./actions/campaign-library-actions"
@@ -27,7 +28,8 @@ export default async function Home() {
   }
   const signedIn = Boolean(authSession?.user?.id)
 
-  if (signedIn && process.env.DATABASE_URL && process.env.SKIP_DATABASE !== "1") {
+  const guestReady = !signedIn && (await hasValidGuestAcceptCookie())
+  if ((signedIn || guestReady) && process.env.DATABASE_URL && process.env.SKIP_DATABASE !== "1") {
     try {
       campaigns = await listCampaignLibrary()
     } catch (error) {
@@ -65,6 +67,7 @@ export default async function Home() {
       recap={recap}
       chronicle={chronicle}
       signedIn={signedIn}
+      guestReady={guestReady}
     />
   )
 }

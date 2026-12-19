@@ -76,7 +76,7 @@ export default function FaqPage() {
       </div>
 
       <div className="mt-10 min-w-0 space-y-3">
-        <PrimaryAction href={signupRedirect("/")}>Create your free account</PrimaryAction>
+        <PrimaryAction href="/">Play Eldoria</PrimaryAction>
         <QuietLink href="/pricing">See plans</QuietLink>
       </div>
 

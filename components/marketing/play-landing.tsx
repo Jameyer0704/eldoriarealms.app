@@ -36,7 +36,7 @@ export function PlayLanding({
   footerTagline?: string
 }) {
   const playPath = "/"
-  const primaryHref = signedIn ? playPath : signupRedirect(playPath)
+  const primaryHref = signedIn ? playPath : playPath
   const primaryLabel = "Play Eldoria"
   const organic = Boolean(sections?.length)
   const kicker = organic ? "Start your story free in the browser" : "Play free in the browser"

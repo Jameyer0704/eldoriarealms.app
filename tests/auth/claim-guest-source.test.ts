@@ -10,7 +10,7 @@ describe("claim guest games source", () => {
   it("moves owner, seat, and turn audit rows in one transaction", () => {
     const src = read("app/actions/auth-actions.ts")
     const start = src.indexOf("export async function claimGuestGames")
-    const end = src.indexOf("export async function setDateOfBirth")
+    const end = src.indexOf("export async function deleteGuestTale")
     const fn = src.slice(start, end)
     expect(fn).toMatch(/db\.transaction/)
     expect(fn).toMatch(/gameSessions/)

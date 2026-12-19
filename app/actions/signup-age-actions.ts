@@ -1,7 +1,13 @@
 "use server"
 
 import { setSignupAgeAttestation } from "@/lib/auth/signup-age-attestation"
+import { UNDER13_SIGNUP_MESSAGE } from "@/lib/auth/signup-age"
+import { deleteGuestTale } from "@/app/actions/auth-actions"
 
 export async function attestSignupAge(dobIso: string) {
-  return setSignupAgeAttestation(dobIso)
+  const result = await setSignupAgeAttestation(dobIso)
+  if (!result.ok && result.message === UNDER13_SIGNUP_MESSAGE) {
+    await deleteGuestTale()
+  }
+  return result
 }

@@ -30,6 +30,11 @@ describe("faq guide", () => {
       expect(entry.answer.length).toBeLessThan(600)
     }
     const joined = entries.map((e) => e.answer).join("\n")
+    expect(joined).toContain("4 turns")
+    for (const plan of PLANS) {
+      expect(joined).toContain(`${plan.annualPriceUsd.toFixed(2)}/year`)
+    }
+    expect(joined).not.toMatch(/\$\d+\.\d\/year/)
     expect(joined).toContain(String(FREE_DAILY_AI_TURNS))
     expect(joined).toContain(TURN_PACK.name)
     expect(joined).toContain(String(TURN_PACK.turns))
