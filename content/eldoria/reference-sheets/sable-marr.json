@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "sable_marr",
+  "slug": "sable-marr",
+  "name": "Sable Marr",
+  "kind": "love_interest",
+  "age": 26,
+  "seed": 410206,
+  "palette": {
+    "skin": "#6d3f2a",
+    "hair": "#120d0a",
+    "eyes": "#8a5a2a",
+    "outfitPrimary": "#7a2e22",
+    "outfitSecondary": "#2a2320",
+    "accent": "#b87333"
+  },
+  "lockedTokens": [
+    "adult woman 26, clearly 21+",
+    "deep brown skin",
+    "black locs gathered in a high ponytail with a copper band",
+    "scar through one eyebrow",
+    "amber-brown eyes",
+    "calm appraising gaze",
+    "athletic adult guard's build"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "rust-red and charcoal leather guard coat with brass buckles, dark scarf at the neck, leather shoulder strap",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "off_duty": {
+      "tokens": "charcoal linen shirt, rust-red sash, coat off",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "quiet or romance beats"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-sable-marr-neutral.webp",
+    "warm": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-sable-marr-warm.webp",
+    "guarded": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-sable-marr-guarded.webp",
+    "hurt": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-sable-marr-hurt.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/portraits/portrait-sable-marr-neutral.webp",
+    "warm": "/images/eldoria/cartoon/portraits/portrait-sable-marr-warm.webp",
+    "guarded": "/images/eldoria/cartoon/portraits/portrait-sable-marr-guarded.webp",
+    "hurt": "/images/eldoria/cartoon/portraits/portrait-sable-marr-hurt.webp"
+  },
+  "doNotChange": [
+    "black locs with copper band",
+    "eyebrow scar",
+    "deep brown skin",
+    "rust-red and charcoal guard coat",
+    "adult face"
+  ],
+  "creatorSource": null,
+  "notes": "Caravan guard from Emberforge (art-direction §10.1e, audience-parity.md). Palette sampled (approximate)."
+}

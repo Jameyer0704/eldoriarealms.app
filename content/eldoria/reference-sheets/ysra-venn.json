@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "ysra_venn",
+  "slug": "ysra-venn",
+  "name": "Ysra Venn",
+  "kind": "love_interest",
+  "age": null,
+  "seed": 410201,
+  "palette": {
+    "skin": "#b16c49",
+    "hair": "#221b19",
+    "eyes": "#6f8f5a",
+    "outfitPrimary": "#0e1a2e",
+    "outfitSecondary": "#d9c7a3",
+    "accent": "#c9a24a"
+  },
+  "lockedTokens": [
+    "adult woman, clearly 21+",
+    "warm brown skin",
+    "long dark brown wavy hair worn loose over both shoulders",
+    "green-hazel eyes",
+    "defined brows, confident slight smile",
+    "adult athletic build"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "navy captain's coat with gold buttons and gold trim, open over a cream linen shirt, brown leather belt",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "evening": {
+      "tokens": "cream linen shirt with sleeves rolled, navy coat draped off one shoulder, hair loose",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "romance beats aboard the ferry at night"
+    },
+    "steamy_cabin": {
+      "tokens": "loose cream linen shirt, unlaced collar, coat set aside, still covered",
+      "tiers": [
+        "steamy"
+      ],
+      "when": "Steamy tier only, private ferry cabin"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-ysra-venn-neutral.webp",
+    "warm": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-ysra-venn-warm.webp",
+    "guarded": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-ysra-venn-guarded.webp",
+    "hurt": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-ysra-venn-hurt.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/portraits/portrait-ysra-venn-neutral.webp",
+    "warm": "/images/eldoria/cartoon/portraits/portrait-ysra-venn-warm.webp",
+    "guarded": "/images/eldoria/cartoon/portraits/portrait-ysra-venn-guarded.webp",
+    "hurt": "/images/eldoria/cartoon/portraits/portrait-ysra-venn-hurt.webp"
+  },
+  "doNotChange": [
+    "hair color and loose wavy length",
+    "eye color",
+    "skin tone",
+    "navy coat with gold buttons (default outfit)",
+    "no hat, no eyepatch",
+    "adult face, never youthful"
+  ],
+  "creatorSource": null,
+  "notes": "Harbor ferry captain (lib/world/npc-cast.ts). Features read from the cartoon neutral portrait; palette sampled from it (approximate)."
+}

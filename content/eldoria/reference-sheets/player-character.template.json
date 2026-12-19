@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "player",
+  "slug": "player",
+  "name": "{player name}",
+  "kind": "player",
+  "age": null,
+  "seed": null,
+  "palette": {
+    "skin": "{SKIN_SWATCHES hex}",
+    "hair": "{HAIR_SWATCHES hex}",
+    "eyes": "{EYE_SWATCHES hex}",
+    "outfitPrimary": "{PALETTE_SWATCHES hex}",
+    "outfitSecondary": "#d9c7a3",
+    "accent": "#c9a24a"
+  },
+  "lockedTokens": [
+    "adult {presentation} player character, clearly 21+",
+    "{lineage} lineage with {features}",
+    "{skinTone} skin",
+    "{hair} {hairLength} {hairStyle} hair",
+    "{eyes} {eyeShape} eyes",
+    "{build} build, {height} presence"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "{attire} ({AttireId}: court-gown | shadow-leather | starlight-robes | silver-armor | velvet-corset | travel-cloak)",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "equipped": {
+      "tokens": "{equipped slot items from inventory where is_equipped = true, mapped to visible outfit tokens}",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "when equipped gear changes the visible outfit"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/players/{playerId}/portrait-player-neutral.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/players/{playerId}/portrait-player-neutral.webp"
+  },
+  "doNotChange": [
+    "lineage features (pointed ears, horns, fae wings, markings)",
+    "hair color, length and style unless the player changes them in the creator",
+    "eye color",
+    "skin tone",
+    "adult proportions"
+  ],
+  "creatorSource": {
+    "type": "CharacterAppearance (lib/game/appearance.ts)",
+    "fields": [
+      "lineage",
+      "presentation",
+      "build",
+      "height",
+      "eyeShape",
+      "hairLength",
+      "hairStyle",
+      "features[]",
+      "attire",
+      "vibe"
+    ],
+    "swatches": [
+      "SKIN_SWATCHES",
+      "HAIR_SWATCHES",
+      "EYE_SWATCHES",
+      "PALETTE_SWATCHES"
+    ],
+    "portraitInput": "PortraitPromptInput (lib/art/portrait-prompt.ts) adds hair, eyes, skinTone, palette color names",
+    "rule": "Generate once when the creator is saved and again only when the player changes appearance; store on the account/campaign. Seed = stable hash of playerId."
+  },
+  "notes": "Template. Fill from the saved creator selections; the player's own neutral portrait (generate-portrait) becomes referenceImages.neutral. Never assume gender from class or outfit (audience-parity.md)."
+}

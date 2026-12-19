@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "miri_lark",
+  "slug": "miri",
+  "name": "Miri",
+  "kind": "love_interest",
+  "age": null,
+  "seed": 410203,
+  "palette": {
+    "skin": "#e39e76",
+    "hair": "#7a2a1e",
+    "eyes": "#4f8a55",
+    "outfitPrimary": "#6e2326",
+    "outfitSecondary": "#e8dcc4",
+    "accent": "#b08a4a"
+  },
+  "lockedTokens": [
+    "adult woman, clearly 21+",
+    "fair warm skin",
+    "auburn-red hair in a loose updo with curled strands framing the face",
+    "green eyes",
+    "warm knowing smile",
+    "adult build"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "cream blouse with rolled sleeves, burgundy laced bodice, dark brown skirt, brass keys on a ring at the belt, arms often crossed",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "evening": {
+      "tokens": "cream blouse, burgundy bodice loosened at the top lace, hair half down",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "romance beats at the Lantern & Lark"
+    },
+    "steamy_upstairs": {
+      "tokens": "cream chemise with a shawl around the shoulders, still covered",
+      "tiers": [
+        "steamy"
+      ],
+      "when": "Steamy tier only"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-miri-neutral.webp",
+    "warm": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-miri-warm.webp",
+    "guarded": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-miri-guarded.webp",
+    "hurt": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-miri-hurt.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/portraits/portrait-miri-neutral.webp",
+    "warm": "/images/eldoria/cartoon/portraits/portrait-miri-warm.webp",
+    "guarded": "/images/eldoria/cartoon/portraits/portrait-miri-guarded.webp",
+    "hurt": "/images/eldoria/cartoon/portraits/portrait-miri-hurt.webp"
+  },
+  "doNotChange": [
+    "auburn-red updo",
+    "green eyes",
+    "burgundy laced bodice (default outfit)",
+    "brass keys at belt",
+    "adult face"
+  ],
+  "creatorSource": null,
+  "notes": "Keeper of the Lantern & Lark. npc id miri_lark (npc-cast.ts); asset slug is 'miri' (portrait-miri-*.webp). Palette sampled (approximate)."
+}

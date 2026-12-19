@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "brenna_kestrel",
+  "slug": "brenna-kestrel",
+  "name": "Brenna Kestrel",
+  "kind": "love_interest",
+  "age": 28,
+  "seed": 410205,
+  "palette": {
+    "skin": "#ad6f4f",
+    "hair": "#c9a77e",
+    "eyes": "#6b7f8f",
+    "outfitPrimary": "#8fa9c4",
+    "outfitSecondary": "#9aa0a8",
+    "accent": "#d8d2c4"
+  },
+  "lockedTokens": [
+    "adult woman 28, clearly 21+",
+    "sun-warmed tan skin",
+    "ash-blonde hair in a thick side warrior braid over one shoulder",
+    "grey-blue eyes",
+    "confident half-smirk",
+    "athletic adult knight's build"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "polished steel pauldrons and vambraces, fur-trimmed collar, ice-blue tabard with a wolf-head clasp",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "off_duty": {
+      "tokens": "ice-blue wool tunic, fur collar, armor set aside, braid loose",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "quiet or romance beats"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-brenna-kestrel-neutral.webp",
+    "warm": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-brenna-kestrel-warm.webp",
+    "guarded": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-brenna-kestrel-guarded.webp",
+    "hurt": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-brenna-kestrel-hurt.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/portraits/portrait-brenna-kestrel-neutral.webp",
+    "warm": "/images/eldoria/cartoon/portraits/portrait-brenna-kestrel-warm.webp",
+    "guarded": "/images/eldoria/cartoon/portraits/portrait-brenna-kestrel-guarded.webp",
+    "hurt": "/images/eldoria/cartoon/portraits/portrait-brenna-kestrel-hurt.webp"
+  },
+  "doNotChange": [
+    "ash-blonde side braid",
+    "steel pauldrons",
+    "ice-blue tabard with wolf-head clasp",
+    "fur collar",
+    "adult face"
+  ],
+  "creatorSource": null,
+  "notes": "Rival knight from Frosthold (art-direction §10.1e, audience-parity.md). Palette sampled (approximate)."
+}
