@@ -7,6 +7,7 @@ import { AuthRequiredError, getAuthSession, requirePlayUser } from "@/lib/auth"
 import { countGuestTurnsForUser, isGuestUserId } from "@/lib/billing/guest-turns"
 import { hashGuestConsentIpFromHeaders } from "@/lib/auth/guest-legal"
 import { ensureGuestUser, setGuestCookies } from "@/lib/auth/guest-session"
+import { encodeGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
 import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
 import { eldoriaCheckoutLegalHash } from "@/lib/legal/eldoria-terms-snapshot"
 import { LEGAL_VERSIONS } from "@/lib/legal/versions"
@@ -62,7 +63,7 @@ export async function beginGuestSoloPlay(input: {
   pageUrl?: string
   difficulty?: DifficultyMode | string
 }): Promise<
-  | { ok: true; sessionId: string; guestUserId: string }
+  | { ok: true; sessionId: string; guestUserId: string; playTicket: string }
   | { ok: false; code: string }
 > {
   const attest = await attestGuestPlay({
@@ -83,7 +84,10 @@ export async function beginGuestSoloPlay(input: {
       true,
       attest.guestUserId,
     )
-    return { ok: true, sessionId: session.id, guestUserId: attest.guestUserId }
+    const secret = process.env.BETTER_AUTH_SECRET?.trim()
+    if (!secret) throw new Error("BETTER_AUTH_SECRET is required for guest play")
+    const playTicket = encodeGuestPlayTicket(session.id, attest.guestUserId, secret)
+    return { ok: true, sessionId: session.id, guestUserId: attest.guestUserId, playTicket }
   } catch (err) {
     if (err instanceof AuthRequiredError) {
       logger.error("guest_play_start_auth_required", { guestUserId: attest.guestUserId })
