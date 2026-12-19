@@ -4,14 +4,15 @@ import { user } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
 import { auth } from "@/lib/auth-server"
 import { MATURE_MIN_AGE, isAtLeastAge } from "@/lib/ai/content-mode"
+import { readVerifiedGuestId, clearGuestCookies } from "@/lib/auth/guest-session"
 
 const ANON_USER_COOKIE = "eldoria_user_id"
 const ANON_USER_NAME_COOKIE = "eldoria_user_name"
 
 /**
  * Identity resolution:
- * 1. Better Auth session (signed-in account) — required for play and spends.
- * 2. Anonymous cookie user (guest) — legacy cookie only; claimGuestGames() after sign-up.
+ * 1. Better Auth session (signed-in account).
+ * 2. Attested guest cookie (@anonymous.eldoria) for solo play only.
  */
 
 /** The Better Auth session, or null for guests. */
@@ -41,26 +42,47 @@ export class AuthRequiredError extends Error {
   }
 }
 
-/** Signed-in Better Auth user. Does not create a guest and does not read the anon cookie. */
-export async function requireSignedInAccount(): Promise<{ id: string }> {
+/** Signed-in Better Auth user only (billing, mature mode, party, portraits). */
+export async function requireAccountUser(): Promise<{ id: string }> {
   const session = await getAuthSession()
   if (!session?.user?.id) throw new AuthRequiredError()
   return { id: session.user.id }
 }
 
+/** Signed-in account or attested guest for solo play. */
+export async function requirePlayUser(): Promise<{ id: string }> {
+  const session = await getAuthSession()
+  if (session?.user?.id) return { id: session.user.id }
+  const guestId = await readVerifiedGuestId()
+  if (guestId) return { id: guestId }
+  throw new AuthRequiredError()
+}
+
+/**
+ * Play gate for engine actions: signed-in id or attested guest id.
+ * Stream C keeps calling this from game-engine-actions.ts.
+ */
+export async function requireSignedInAccount(): Promise<{ id: string }> {
+  return requirePlayUser()
+}
+
 export async function getUserId(): Promise<string> {
-  return (await requireSignedInAccount()).id
+  return (await requirePlayUser()).id
 }
 
 // Get current user row (account or guest), or null.
 export async function getCurrentUser() {
-  const userId = await getUserId()
-  const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
-  return existingUser || null
+  try {
+    const userId = await getUserId()
+    const [existingUser] = await db.select().from(user).where(eq(user.id, userId))
+    return existingUser || null
+  } catch {
+    return null
+  }
 }
 
 export async function requireAuth() {
-  const { id } = await requireSignedInAccount()
+  const { id } = await requirePlayUser()
   const [existingUser] = await db.select().from(user).where(eq(user.id, id))
   if (!existingUser) throw new AuthRequiredError()
   return existingUser
@@ -123,7 +145,7 @@ export async function isAdultAccount(): Promise<boolean> {
   return isAdultUserId(session.user.id)
 }
 
-/** Clear the anonymous-identity cookies (after games are claimed). */
+/** Clear anonymous guest cookies (after games are claimed or guest tale deleted). */
 export async function clearAnonCookies(): Promise<void> {
   const cookieStore = await cookies()
   try {
@@ -132,4 +154,5 @@ export async function clearAnonCookies(): Promise<void> {
   } catch {
     // Read-only (RSC) context.
   }
+  await clearGuestCookies()
 }

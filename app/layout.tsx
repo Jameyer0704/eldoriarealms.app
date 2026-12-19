@@ -7,6 +7,8 @@ import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
 import { SEO_DESCRIPTION, siteOriginFromEnv } from "@/lib/seo/public-routes"
+import { getAuthSession } from "@/lib/auth"
+import { hasValidGuestAcceptCookie } from "@/lib/auth/guest-session"
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -62,17 +64,20 @@ export const viewport: Viewport = {
   // Pinch-to-zoom stays enabled for accessibility (WCAG 1.4.4 Resize Text).
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const session = await getAuthSession()
+  const guestSession = !session && (await hasValidGuestAcceptCookie())
+
   return (
     <html lang="en" className={`bg-background ${fraunces.variable} ${outfit.variable}`}>
       <body className="font-sans antialiased min-h-[100dvh] overflow-x-hidden safe-area-body">
         {children}
         <DeployRecovery />
-        <AnalyticsGate />
+        <AnalyticsGate guestSession={guestSession} />
         <CookieBanner />
         <Toaster richColors position="top-center" theme="dark" />
       </body>

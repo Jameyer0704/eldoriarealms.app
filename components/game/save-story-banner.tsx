@@ -48,7 +48,7 @@ export function SaveStoryBanner({
         <div className="min-w-0 flex-1 space-y-3">
           <p className="font-display text-base">Save your story</p>
           <p className="text-base text-muted-foreground leading-snug">
-            Two turns in, this tale still lives on this guest play. An account keeps it on your login.
+            Save your tale and keep playing: free accounts get 12 turns a day.
           </p>
           <Link
             href={saveStorySignupHref(sessionId)}

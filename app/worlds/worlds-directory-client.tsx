@@ -19,7 +19,7 @@ const sigils: Record<string, LucideIcon> = {
 }
 
 function resolvePlayHref(card: WorldDirectoryCard, signedIn: boolean): string {
-  return signedIn ? card.playHref : signupRedirect(card.playHref)
+  return card.playHref
 }
 
 export function WorldsDirectoryClient({

@@ -2,8 +2,7 @@ import { headers } from "next/headers"
 import { readPlayStreakDays } from "@/app/actions/milestone-actions"
 import { usPurchasesAllowedFromHeaders } from "@/lib/billing/us-purchase"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
-import { getAuthSession, isGuest } from "@/lib/auth"
-import { signupRedirect } from "@/lib/auth-return-path"
+import { isGuest, requirePlayUser, AuthRequiredError } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 import { Suspense } from "react"
@@ -64,9 +63,11 @@ async function GameContent({ sessionId }: { sessionId: string }) {
 export default async function GamePage({ params }: GamePageProps) {
   const { sessionId } = await params
 
-  const authSession = await getAuthSession()
-  if (!authSession?.user?.id) {
-    redirect(signupRedirect(`/game/${sessionId}`))
+  try {
+    await requirePlayUser()
+  } catch (err) {
+    if (err instanceof AuthRequiredError) redirect("/")
+    throw err
   }
 
   return (

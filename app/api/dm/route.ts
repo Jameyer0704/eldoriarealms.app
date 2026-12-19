@@ -1,5 +1,5 @@
 import { sendPlayerAction } from "@/app/actions/game-engine-actions"
-import { getAuthSession } from "@/lib/auth"
+import { AuthRequiredError, requirePlayUser } from "@/lib/auth"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 
 export const maxDuration = 60
@@ -8,9 +8,13 @@ export async function POST(req: Request) {
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 
-  const session = await getAuthSession()
-  if (!session?.user?.id) {
-    return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  try {
+    await requirePlayUser()
+  } catch (err) {
+    if (err instanceof AuthRequiredError) {
+      return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+    }
+    throw err
   }
 
   try {

@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { gameSessions, players, gameEvents } from "@/lib/db/schema"
-import { getUserId, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import { requireAccountUser, isAdultAccount, isAdultUserId } from "@/lib/auth"
 import { eq, and } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { randomUUID } from "crypto"
@@ -46,7 +46,7 @@ export async function assertCanJoinSession(
 }
 
 async function requireHost(sessionId: string) {
-  const userId = await getUserId()
+  const { id: userId } = await requireAccountUser()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false as const, code: "NOT_FOUND" }
   if (session.owner_user_id !== userId) return { ok: false as const, code: "NOT_HOST" }
@@ -73,7 +73,7 @@ export async function kickPlayer(
   sessionId: string,
   playerId: string,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const userId = await getUserId()
+  const { id: userId } = await requireAccountUser()
   const result = await db.transaction(async (tx) => {
     const [session] = await tx
       .select()
@@ -176,7 +176,7 @@ export async function reportTable(
     note?: string
   },
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const userId = await getUserId()
+  const { id: userId } = await requireAccountUser()
   const [reporter] = await db
     .select()
     .from(players)

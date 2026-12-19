@@ -84,5 +84,9 @@ WHERE created_at < now() - interval '30 days'
       )
   )`,
     },
+    {
+      name: "guest_ip_turns",
+      sql: `DELETE FROM guest_ip_turns WHERE utc_day < (current_date AT TIME ZONE 'UTC')::date - interval '30 days'`,
+    },
   ]
 }

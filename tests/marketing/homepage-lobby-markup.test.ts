@@ -6,17 +6,15 @@ function read(rel: string): string {
 }
 
 describe("homepage lobby redesign", () => {
-  it("leads into Tideglass and keeps other ways to play in the options sheet", () => {
+  it("leads with Play Eldoria and guest age gate before solo create", () => {
     const lobby = read("components/game-lobby.tsx")
-    const play = lobby.indexOf("Play Tideglass")
+    const play = lobby.indexOf("Play Eldoria")
     const sheet = lobby.indexOf("<DisclosureSheet")
     expect(play).toBeGreaterThan(-1)
     expect(sheet).toBeGreaterThan(play)
-    expect(lobby).toContain('signupRedirect("/?scenario=sunken-court")')
+    expect(lobby).toContain("GuestAgeGate")
+    expect(lobby).toContain("Guests get 4 turns")
     expect(lobby).toContain("More options")
-    expect(lobby).toContain("/tidebound-small.webp")
-    expect(lobby).toContain("/tidebound.webp")
-    expect(lobby.indexOf("<CampaignLibrary")).toBeGreaterThan(sheet)
     expect(lobby).toMatch(/getImageProps/)
     expect(lobby).toMatch(/\(min-width: 768px\)/)
     expect(lobby).toMatch(/hero-desktop-16x9\.jpg/)
@@ -29,14 +27,12 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/id="lobby-player-name"/)
     expect(lobby).toMatch(/min-h-11/)
     expect(lobby).toMatch(/variant="pills"/)
-    expect(lobby).toMatch(/A free account keeps your tale\./)
-    expect(lobby).toMatch(/FREE_DAILY_AI_TURNS\} free turns daily/)
+    expect(lobby).toMatch(/FREE_DAILY_AI_TURNS\} turns a day and keeps the tale/)
     expect(lobby).not.toMatch(/No account needed/)
     expect(lobby).not.toMatch(/Play Free/)
     expect(lobby).not.toMatch(/Your story stays in this browser/)
     expect(lobby).toMatch(/signedIn/)
-    expect(lobby).toMatch(/signupRedirect/)
-    expect(lobby).toMatch(/href="\/worlds"/)
+    expect(lobby).toMatch(/guestReady/)
     expect(lobby).toMatch(/href="\/pricing"/)
     expect(lobby).toMatch(/hasAdventures[\s\S]{0,200}<CampaignLibrary/)
     expect(lobby).toMatch(/coachNonce > 0[\s\S]{0,80}<Onboarding/)

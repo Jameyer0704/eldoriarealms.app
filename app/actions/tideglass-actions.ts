@@ -6,7 +6,11 @@ import { encodeNarrationMessage } from "@/lib/game/dm-choices"
 import { and, eq, inArray, or, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { requireSignedInAccount } from "@/lib/auth"
+import { requirePlayUser } from "@/lib/auth"
+import { isGuestEmail } from "@/lib/auth/guest-session"
+import { assertGuestTurnAllowed, GUEST_TURN_LIMIT } from "@/lib/billing/guest-turns"
+import { recordAiCall } from "@/lib/billing/quota"
+import { user } from "@/lib/db/schema"
 import { db } from "@/lib/db"
 import { gameSessions, players, gameEvents } from "@/lib/db/schema"
 import { beginCourt, readCourtRecord } from "@/lib/game/court-record"
@@ -26,8 +30,18 @@ const inputSchema = z
   .strict()
 
 export async function chooseTide(input: z.infer<typeof inputSchema>) {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requirePlayUser()
   const { sessionId, step, action } = inputSchema.parse(input)
+  const [actor] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId))
+  const guest = isGuestEmail(actor?.email)
+  if (guest) {
+    try {
+      await assertGuestTurnAllowed(userId)
+    } catch (err) {
+      if (err instanceof Error && err.message === GUEST_TURN_LIMIT) throw err
+      throw new Error(GUEST_TURN_LIMIT)
+    }
+  }
   const rate = await checkRateLimit(`tideglass:${userId}`, { limit: 30, windowSeconds: 60 })
   if (!rate.allowed) throw new Error("RATE")
 
@@ -100,6 +114,9 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
     }
     return { stale: false, save }
   })
+  if (guest && !result.stale) {
+    await recordAiCall({ userId, kind: "turn", sessionId, actionHash: "tideglass" })
+  }
   revalidatePath("/")
   return result
 }
@@ -107,7 +124,7 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
 // Pre-checkpoint saves need a single replay. The caller supplies only the
 // session ID. Lock and reread the owner's save before deriving either state.
 export async function restoreCourtRecord(sessionId: string) {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requirePlayUser()
   const id = z.string().uuid().parse(sessionId)
   return db.transaction(async (tx) => {
     const [session] = await tx

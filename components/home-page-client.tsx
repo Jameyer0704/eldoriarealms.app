@@ -14,6 +14,7 @@ interface HomePageClientProps {
   recap: LobbyRecap | null
   chronicle: DailyChronicleView
   signedIn: boolean
+  guestReady?: boolean
 }
 
 export function HomePageClient({
@@ -23,6 +24,7 @@ export function HomePageClient({
   recap,
   chronicle,
   signedIn,
+  guestReady = false,
 }: HomePageClientProps) {
   return (
     <Suspense fallback={null}>
@@ -34,6 +36,7 @@ export function HomePageClient({
         recap={recap}
         chronicle={chronicle}
         signedIn={signedIn}
+        guestReady={guestReady}
       />
     </Suspense>
   )

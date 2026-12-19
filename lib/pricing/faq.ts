@@ -7,6 +7,10 @@ import {
 } from "@/lib/growth/player-referral-math"
 import { PARTY_HOST_OUT_OF_TURNS } from "@/lib/game/party-gate"
 
+function formatUsd(amount: number): string {
+  return amount.toFixed(2)
+}
+
 export interface PricingFaqItem {
   id: "turns" | "free" | "devices" | "cancel" | "coop"
   question: string
@@ -83,7 +87,7 @@ export function pricingComparison(): PricingComparison {
       id: plan.id,
       name: plan.name,
       monthlyPriceLabel: `$${plan.priceUsd}/mo`,
-      annualPriceLabel: `$${plan.annualPriceUsd}/yr`,
+      annualPriceLabel: `$${formatUsd(plan.annualPriceUsd)}/yr`,
       cells: buildCellsForLimits(plan.limits, `${plan.aiTurnsPerMonth.toLocaleString()}/mo`),
     })),
   ]
@@ -93,7 +97,7 @@ export function pricingComparison(): PricingComparison {
 export function pricingFaqs(): PricingFaqItem[] {
   const planTurnsBlob = PLANS.map(
     (plan) =>
-      `${plan.name} includes ${plan.aiTurnsPerMonth.toLocaleString()} turns each month ($${plan.priceUsd}/month, or $${plan.annualPriceUsd}/year).`,
+      `${plan.name} includes ${plan.aiTurnsPerMonth.toLocaleString()} turns each month ($${plan.priceUsd}/month, or $${formatUsd(plan.annualPriceUsd)}/year).`,
   ).join(" ")
 
   const planShelvesBlob = PLANS.map((plan) => `${plan.name} includes ${shelves(plan.limits.savedAdventures)}`).join(
@@ -109,7 +113,7 @@ export function pricingFaqs(): PricingFaqItem[] {
     {
       id: "free",
       question: "How do free turns and friend invites work?",
-      answer: `Guests and signed-in players get ${FREE_DAILY_AI_TURNS} turns each UTC day before any paid plan. When a friend signs up from your invite and finishes a first turn, you each get ${PLAYER_REFERRAL_BONUS_TURNS} bonus turns, for up to ${PLAYER_REFERRAL_MONTHLY_CAP} friends each month. An invite to yourself does not add turns.`,
+      answer: `Guests get 4 turns. Signed-in players get ${FREE_DAILY_AI_TURNS} turns each UTC day before any paid plan. When a friend signs up from your invite and finishes a first turn, you each get ${PLAYER_REFERRAL_BONUS_TURNS} bonus turns, for up to ${PLAYER_REFERRAL_MONTHLY_CAP} friends each month. An invite to yourself does not add turns.`,
     },
     {
       id: "devices",

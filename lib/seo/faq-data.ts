@@ -7,6 +7,10 @@ import {
 
 export type FaqCategoryId = "getting-started" | "iphone" | "coop" | "plans"
 
+function formatUsd(amount: number): string {
+  return amount.toFixed(2)
+}
+
 export function faqGuide(): {
   id: FaqCategoryId
   title: string
@@ -14,7 +18,7 @@ export function faqGuide(): {
 }[] {
   const planSentences = PLANS.map(
     (plan) =>
-      `${plan.name} is $${plan.priceUsd}/month or $${plan.annualPriceUsd}/year and includes ${plan.aiTurnsPerMonth.toLocaleString()} turns each month.`,
+      `${plan.name} is $${plan.priceUsd}/month or $${formatUsd(plan.annualPriceUsd)}/year and includes ${plan.aiTurnsPerMonth.toLocaleString()} turns each month.`,
   ).join(" ")
 
   return [
@@ -31,18 +35,19 @@ export function faqGuide(): {
         {
           id: "start",
           question: "How do I start?",
-          answer: "Open the lobby, name the hero, and begin. There is no download.",
+          answer:
+            "Tap Play Eldoria, confirm you are 13 or older, choose a hero, and begin. There is no download. Guests get 4 turns.",
         },
         {
           id: "sign-in",
           question: "How do I sign in?",
           answer:
-            "Create an account with email. When the sign-in screen shows Continue with Google, you can use that too. A guest story stays in that browser until you sign in, and the account then keeps it.",
+            "Create an account with email. When the sign-in screen shows Continue with Google, you can use that too. A guest tale stays in that browser until you sign in, and the account then keeps it.",
         },
         {
           id: "first-turns",
           question: "How many free turns do I start with?",
-          answer: `Guests and signed-in players with no plan get ${FREE_DAILY_AI_TURNS} turns each UTC day. That daily allowance is the free start. It refills the next UTC day.`,
+          answer: `Guests get 4 turns. Signed-in players with no plan get ${FREE_DAILY_AI_TURNS} turns each UTC day. The daily allowance refills the next UTC day.`,
         },
       ],
     },

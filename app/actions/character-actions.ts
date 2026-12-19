@@ -4,7 +4,7 @@ import { db } from "@/lib/db/index"
 import { players, inventory, gameSessions } from "@/lib/db/schema"
 import { arrivals, firstPort } from "@/lib/game/arrival"
 import { readTide } from "@/lib/game/tideglass"
-import { requireSignedInAccount } from "@/lib/auth"
+import { requireSignedInAccount, requireAccountUser } from "@/lib/auth"
 import type { Player, CharacterClass, CharacterRace, CharacterBackground, CharacterAlignment } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { eq, and } from "drizzle-orm"
@@ -343,7 +343,7 @@ export interface UpdateCharacterAppearanceInput {
 export async function updateCharacterAppearance(
   input: UpdateCharacterAppearanceInput,
 ): Promise<{ ok: true } | { ok: false; code: "NOT_FOUND" | "INVALID_META" }> {
-  const { id: userId } = await requireSignedInAccount()
+  const { id: userId } = await requireAccountUser()
   const [existingPlayer] = await db
     .select()
     .from(players)

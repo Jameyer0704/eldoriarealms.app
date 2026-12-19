@@ -11,7 +11,8 @@ describe("coach marks", () => {
   it("stays PG-13 and names the first choice", () => {
     const blob = `${COACH_MARKS.lobby.title}\n${COACH_MARKS.lobby.body}\n${COACH_MARKS.play.title}\n${COACH_MARKS.play.body}`
     expect(blob).not.toMatch(/mature|nsfw|21\+/i)
-    expect(COACH_MARKS.lobby.body.toLowerCase()).toMatch(/play free/)
+    expect(COACH_MARKS.lobby.body).toMatch(/Play Eldoria/)
+    expect(COACH_MARKS.lobby.body).not.toMatch(/Play free/i)
     expect(COACH_MARKS.play.body.toLowerCase()).toMatch(/choice/)
   })
 })

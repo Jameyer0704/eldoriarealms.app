@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { and, asc, eq } from "drizzle-orm"
-import { getAuthSession } from "@/lib/auth"
+import { AuthRequiredError, requirePlayUser } from "@/lib/auth"
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, players } from "@/lib/db/schema"
 import { checkRateLimit } from "@/lib/security/rate-limit"
@@ -21,11 +21,15 @@ export async function GET(
   if (!/^[0-9a-f-]{36}$/i.test(sessionId)) {
     return NextResponse.json({ error: "Not found." }, { status: 404 })
   }
-  const authSession = await getAuthSession()
-  if (!authSession?.user?.id) {
-    return NextResponse.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+  let userId: string
+  try {
+    userId = (await requirePlayUser()).id
+  } catch (err) {
+    if (err instanceof AuthRequiredError) {
+      return NextResponse.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
+    }
+    throw err
   }
-  const userId = authSession.user.id
   const rate = await checkRateLimit(`story-export:${userId}`, { limit: 10, windowSeconds: 3600 })
   if (!rate.allowed) {
     return NextResponse.json({ error: "Too many exports. Try again later." }, { status: 429 })

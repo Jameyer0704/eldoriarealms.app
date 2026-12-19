@@ -116,7 +116,8 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How do I keep the story?",
-        answer: "You can start as a guest. Create an account when you want the tale kept on your login.",
+        answer:
+          "You can start as a guest with 4 turns after a quick 13+ confirmation. Create a free account for 12 turns a day and to keep the tale on your login.",
       },
     ],
   },
@@ -209,7 +210,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "Do we each need an account first?",
         answer:
-          "You can start as a guest. An account keeps the campaign on your login when you want it saved. Twelve turns a day are free.",
+          "You can start as a guest with 4 turns after a quick 13+ confirmation. A free account gets 12 turns a day and keeps the campaign on your login.",
       },
     ],
   },

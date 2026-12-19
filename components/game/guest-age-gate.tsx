@@ -1,0 +1,85 @@
+"use client"
+
+import Link from "next/link"
+import { useState } from "react"
+import { attestGuestPlay } from "@/app/actions/guest-actions"
+import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
+
+type Props = {
+  onContinue: () => void | Promise<void>
+}
+
+export function GuestAgeGate({ onContinue }: Props) {
+  const [accepted, setAccepted] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  const handleContinue = async () => {
+    if (!accepted || busy) return
+    setBusy(true)
+    setError("")
+    try {
+      const result = await attestGuestPlay({
+        accepted: true,
+        pageUrl: typeof window !== "undefined" ? window.location.pathname : "/",
+      })
+      if (!result.ok) {
+        setError("Confirm you are 13 or older to play.")
+        return
+      }
+      await onContinue()
+    } catch {
+      setError("Something went wrong. Try again.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const parts = GUEST_LEGAL_CHECKBOX_TEXT.split("Terms of Service")
+  const beforeTerms = parts[0]
+  const afterTerms = parts[1]?.split("Privacy Policy") ?? []
+  const between = afterTerms[0] ?? ""
+  const afterPrivacy = afterTerms[1] ?? ""
+
+  return (
+    <div className="mx-auto w-full max-w-md space-y-4 rounded-xl border border-border bg-card/90 p-4 shadow-sm">
+      <h2 className="text-xl font-semibold tracking-tight">Before you play</h2>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Eldoria is for players 13 and older. Guests can play 4 turns. A free account keeps the tale and gets 12
+        turns a day.
+      </p>
+      <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed">
+        <input
+          type="checkbox"
+          className="mt-1 size-5 shrink-0"
+          checked={accepted}
+          onChange={(e) => setAccepted(e.target.checked)}
+        />
+        <span>
+          {beforeTerms}
+          <Link href="/terms" className="underline">
+            Terms of Service
+          </Link>
+          {between}
+          <Link href="/privacy" className="underline">
+            Privacy Policy
+          </Link>
+          {afterPrivacy}
+        </span>
+      </label>
+      {error ? (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        disabled={!accepted || busy}
+        onClick={() => void handleContinue()}
+        className="min-h-12 w-full rounded-md bg-primary px-4 text-base font-medium text-primary-foreground disabled:opacity-50"
+      >
+        {busy ? "Continuing…" : "Continue"}
+      </button>
+    </div>
+  )
+}

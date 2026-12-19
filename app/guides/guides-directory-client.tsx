@@ -62,7 +62,7 @@ export function GuidesDirectoryClient({
       </div>
 
       <div className="flex min-w-0 flex-wrap gap-2 pt-2">
-        <PrimaryAction href={signedIn ? "/" : signupRedirect("/")}>Play Eldoria</PrimaryAction>
+        <PrimaryAction href="/">Play Eldoria</PrimaryAction>
         <QuietLink href="/faq">FAQ</QuietLink>
         <QuietLink href="/pricing">Pricing</QuietLink>
       </div>

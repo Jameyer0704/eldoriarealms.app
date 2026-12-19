@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, bigint, json, jsonb, varchar, type AnyPgColumn } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, bigint, json, jsonb, varchar, date, primaryKey, type AnyPgColumn } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -262,6 +262,31 @@ export const checkoutConsentLog = pgTable('checkout_consent_log', {
   usCheckboxText: text('us_checkbox_text').notNull(),
   flaggedNonUs: boolean('flagged_non_us'),
 })
+
+export const guestConsentLog = pgTable('guest_consent_log', {
+  id: text('id').primaryKey(),
+  guestUserId: text('guest_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  termsVersion: text('terms_version').notNull(),
+  privacyVersion: text('privacy_version').notNull(),
+  termsTextHash: text('terms_text_hash').notNull(),
+  acceptedAt: timestamp('accepted_at').notNull().defaultNow(),
+  ipHash: text('ip_hash').notNull(),
+  userAgent: text('user_agent'),
+  pageUrl: text('page_url'),
+  checkboxText: text('checkbox_text').notNull(),
+})
+
+export const guestIpTurns = pgTable(
+  'guest_ip_turns',
+  {
+    ipHash: text('ip_hash').notNull(),
+    utcDay: date('utc_day').notNull(),
+    turns: integer('turns').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.ipHash, t.utcDay] })],
+)
 
 export const billingRevenueLedger = pgTable('billing_revenue_ledger', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
