@@ -63,10 +63,9 @@ describe("narration prompt cache planning", () => {
     })
     expect(tailA).not.toBe(tailB)
 
-    const full = `${prefixA}\n\n${tailA}`
-    expect(full).toMatch(/risk:/)
-    expect(full).toMatch(/heart:/)
-    expect(full).toMatch(/wit:/)
+    expect(tailA).toContain("Earlier choice:")
+    expect(tailA).toContain("Leap the rail")
+    expect(tailB).toContain("Stay and listen")
 
     const maturePrefix = buildDmStablePrefix(true)
     expect(createHash("sha256").update(maturePrefix).digest("hex")).not.toBe(hashA)

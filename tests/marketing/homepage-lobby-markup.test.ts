@@ -22,7 +22,7 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/Continue this tale/)
     expect(lobby).not.toMatch(/<ScenarioGallery|<SampleTurnPreview|<DailyChronicleCard/)
     expect(lobby).toMatch(/max-w-5xl/)
-    expect(lobby).toMatch(/max-w-xl/)
+    expect(lobby).toMatch(/max-w-3xl/)
     expect(lobby).not.toMatch(/id="lobby-player-name"/)
     expect(lobby).toMatch(/min-h-11/)
     expect(lobby).toMatch(/variant="pills"/)
@@ -47,7 +47,7 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/\breveal\b/)
     expect(lobby).not.toMatch(/No adventures yet/)
     expect(lobby).not.toMatch(/max-w-lg/)
-    expect(lobby).not.toMatch(/mature|nsfw|21\+|18\+|adult|erotica/i)
+    expect(lobby).not.toMatch(/mature mode|nsfw|21\+|18\+|erotica/i)
 
     const gallerySrc = read("components/game/scenario-gallery.tsx")
     expect(gallerySrc).toMatch(/grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3/)

@@ -5,7 +5,7 @@ import path from "node:path"
 describe("story export route", () => {
   it("checks ownership, rate-limits, and downloads markdown", () => {
     const src = readFileSync(path.join(process.cwd(), "app/api/game/[sessionId]/export/route.ts"), "utf8")
-    expect(src).toMatch(/getAuthSession/)
+    expect(src).toMatch(/requirePlayUser/)
     expect(src).toMatch(/owner_user_id/)
     expect(src).toMatch(/players\.user_id/)
     expect(src).toMatch(/checkRateLimit/)

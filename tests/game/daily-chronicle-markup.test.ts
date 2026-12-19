@@ -23,14 +23,9 @@ describe("daily chronicle card", () => {
     expect(card).toMatch(/break-words/)
   })
 
-  it("starts the featured seed from the lobby without a scenario id or a model call", () => {
+  it("keeps chronicle seed helpers available to the home route without mounting the card in the lobby", () => {
     const lobby = read("components/game-lobby.tsx")
-    expect(lobby).toMatch(/DailyChronicleCard/)
-    expect(lobby).toMatch(/chronicleSeed\(/)
-    expect(lobby).toMatch(
-      /createGameWithEmptyPlayer\(\s*view\.title,\s*true,\s*false,\s*difficulty,\s*undefined,\s*chronicleSeed\(view\),?\s*\)/,
-    )
-    expect(lobby).not.toMatch(/playerName\.trim/)
+    expect(lobby).not.toMatch(/DailyChronicleCard/)
     expect(lobby).not.toMatch(/generateText|streamGameStoryOpening|initializeGameStory/)
     const home = read("components/home-page-client.tsx")
     expect(home).toMatch(/chronicle=\{chronicle\}/)
