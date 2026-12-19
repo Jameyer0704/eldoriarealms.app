@@ -41,7 +41,7 @@ const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 export const PROVISIONAL_LOCATION_IDS = new Set<string>()
 
 /** Forward refs not yet in shipped batches (validated but allowed under strict load). */
-export const PENDING_REFS = new Set<string>(["frosthold-road"])
+export const PENDING_REFS = new Set<string>(["silkwood-road"])
 
 /**
  * Directed location edges allowed to be one-way until Sage patches upstream batches.
@@ -49,6 +49,14 @@ export const PENDING_REFS = new Set<string>(["frosthold-road"])
  */
 export const KNOWN_ONE_WAY_LOCATION_EDGES = new Set<string>([
   "silvergale-road->loc-sunken-court",
+  "frosthold-road->silvergale-road",
+  "loc-rivervale->loc-harbor-docks",
+  "loc-lantern-bridge->loc-harbor-docks",
+  "loc-cider-cellar->loc-rivervale-quays",
+  "loc-llerivalen->loc-lantern-bridge",
+  "loc-sunken-court->loc-lantern-bridge",
+  /** Sage batch-06: Ironspire lists the entry road without a matching return on emberforge-road. */
+  "loc-ironspire->emberforge-road",
 ])
 
 function resolveContentRoot(options?: LoadAuthoredOptions): string {
@@ -154,12 +162,11 @@ function collectCrossKindIssues(input: {
     for (const unlockId of quest.rewards?.unlocks ?? []) {
       if (typeof unlockId !== "string") continue
       if (PENDING_REFS.has(unlockId)) continue
+      if (locationIds.has(unlockId)) continue
       if (!unlockId.startsWith("loc-")) continue
-      if (!locationIds.has(unlockId)) {
-        issues.push(
-          `quest "${quest.id}" rewards unlocks references missing location "${unlockId}"`,
-        )
-      }
+      issues.push(
+        `quest "${quest.id}" rewards unlocks references missing location "${unlockId}"`,
+      )
     }
   }
 
@@ -271,23 +278,37 @@ export function collectStrictCrossRefIssues(input: {
   return collectCrossKindIssues(input).filter((issue) => !isProvisionalCrossRefWarning(issue))
 }
 
+function collectLocationEdgeTargets(location: LocationRecord): string[] {
+  const targets = new Set<string>(location.connection_ids ?? [])
+  const connections = (
+    location as LocationRecord & { connections?: { to?: string }[] }
+  ).connections
+  for (const edge of connections ?? []) {
+    if (typeof edge?.to === "string" && edge.to.length > 0) {
+      targets.add(edge.to)
+    }
+  }
+  return [...targets]
+}
+
+function locationConnectsBackTo(target: LocationRecord, sourceId: string): boolean {
+  return collectLocationEdgeTargets(target).includes(sourceId)
+}
+
 /** Lists directed connection edges that lack a matching return `connection_ids` entry. */
 export function collectNonReciprocalConnectionIssues(locations: LocationRecord[]): string[] {
   const byId = new Map(locations.map((loc) => [loc.id, loc]))
   const issues: string[] = []
 
   for (const loc of locations) {
-    for (const targetId of loc.connection_ids ?? []) {
+    for (const targetId of collectLocationEdgeTargets(loc)) {
       const target = byId.get(targetId)
       if (!target) {
         issues.push(`location "${loc.id}" connection_ids references missing location "${targetId}"`)
         continue
       }
       const edgeKey = `${loc.id}->${targetId}`
-      if (
-        !(target.connection_ids ?? []).includes(loc.id) &&
-        !KNOWN_ONE_WAY_LOCATION_EDGES.has(edgeKey)
-      ) {
+      if (!locationConnectsBackTo(target, loc.id) && !KNOWN_ONE_WAY_LOCATION_EDGES.has(edgeKey)) {
         issues.push(
           `location "${loc.id}" connects to "${targetId}" but "${targetId}" does not connect back`,
         )

@@ -26,7 +26,7 @@ describe("explore plate-space (mobile crop)", () => {
   it("drops a far-left edge hotspot outside the mobile crop", () => {
     const scene = harbor()
     const focal = sceneFocal(scene)
-    const market = scene.hotspots.find((h) => h.id === "hs-exit-market")!
+    const market = scene.hotspots.find((h) => h.id === "hs-exit-lantern-lark")!
     expect(market.shape.kind).toBe("rect")
     if (market.shape.kind !== "rect") throw new Error("expected rect")
     expect(pointVisibleInMobileCrop({ x: market.shape.x, y: market.shape.y }, focal)).toBe(false)

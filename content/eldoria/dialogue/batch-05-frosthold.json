@@ -1,0 +1,3202 @@
+[
+  {
+    "id": "brenna-kestrel-greeting-stranger",
+    "npc_id": "brenna-kestrel",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're the one from the south. Everyone says you're dangerous. I'd like to see it for myself."
+      },
+      {
+        "speaker": "npc",
+        "text": "New blade in the yard? Good. I was getting bored of winning."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-greeting-acquaintance",
+    "npc_id": "brenna-kestrel",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back for another lesson? Try to last longer this time."
+      },
+      {
+        "speaker": "npc",
+        "text": "You fight better than you look. Don't let it go to your head."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-greeting-friend",
+    "npc_id": "brenna-kestrel",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Grab a blade. I've been saving a bout for you."
+      },
+      {
+        "speaker": "npc",
+        "text": "I told the gate guard you were tolerable. That's high praise, from me."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-greeting-spark",
+    "npc_id": "brenna-kestrel",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I've been thinking about our last spar. Don't grin. It's a tactical review."
+      },
+      {
+        "speaker": "npc",
+        "text": "You keep finding reasons to be wherever I am. I'm not complaining."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-greeting-confidant",
+    "npc_id": "brenna-kestrel",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Walk with me after the watch? There's something I want to say without an audience."
+      },
+      {
+        "speaker": "npc",
+        "text": "I saved you a seat by the fire. Sit. That's not a request."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-greeting-beloved",
+    "npc_id": "brenna-kestrel",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There's my favourite rival. Come here."
+      },
+      {
+        "speaker": "npc",
+        "text": "The yard's quiet. Stay a while. I've missed you, and I'll deny saying it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-dialogue-options",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Challenge Brenna to a sparring match",
+            "intent": "challenge"
+          },
+          {
+            "text": "Ask Brenna about her hold's lost honour",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Brenna you respect how hard she fights",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Brenna she's the best opponent you've ever faced",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Wager Brenna a cup of spiced wine on the next bout",
+            "intent": "challenge"
+          },
+          {
+            "text": "heart: Ask Brenna what's weighing on her",
+            "intent": "comfort"
+          },
+          {
+            "text": "shield: Offer to stand the gate watch with Brenna",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Offer Brenna a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "challenge",
+      "ask",
+      "confide",
+      "flirt",
+      "comfort",
+      "protect",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-fh-iron-ring",
+        "i-fh-kestrel-pin"
+      ],
+      "liked": [
+        "i-rv-spiced-draught",
+        "i-fh-spiced-wine"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-ll-masquerade-ribbon"
+      ]
+    },
+    "gift_taste_pending": {
+      "loved": [
+        "i_am_war_draught"
+      ],
+      "liked": [
+        "i_ef_ember_cuff"
+      ]
+    },
+    "gift_taste_note": "Roster lists loved i_am_war_draught and liked i_ef_ember_cuff; those items belong to later batches (08, 06) and are recorded in gift_taste_pending until defined.",
+    "lead_profile": {
+      "repo_id": "brenna_kestrel",
+      "name": "Brenna Kestrel",
+      "age": 28,
+      "gender": "woman",
+      "pronouns": "she/her",
+      "species": "Half-Orc",
+      "role": "Proud Rival Knight / Rivals-to-Lovers",
+      "look": "Athletic olive-toned knight, subtle tusks, braided black hair with iron rings, fur-trimmed brigandine, fierce amber eyes.",
+      "voice": "Competitive, dry-humored, loyal once beaten fairly.",
+      "want": "Win back her hold's honour beside or against Theron.",
+      "flaw": "Hates being underestimated.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-fh-brenna-steel-pride"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "brenna-kestrel-milestone-acquaintance",
+        "brenna-kestrel-milestone-friend",
+        "brenna-kestrel-milestone-spark",
+        "brenna-kestrel-milestone-confidant",
+        "brenna-kestrel-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-fh-kestrel-pin",
+      "schedule": {
+        "dawn": "loc-blackmere-training-yard",
+        "morning": "loc-blackmere-training-yard",
+        "afternoon": "loc-iron-gates",
+        "dusk": "loc-blackmere-mead-hall",
+        "night": "loc-blackmere-mead-hall"
+      },
+      "schedule_note": "cast-roster.md: Dawn/Morning Training Yard; Afternoon Iron Gates; Dusk/Night Blackmere Mead Hall.",
+      "portrait_brief": "Brenna Kestrel, adult woman, 28, half-orc rival knight of Frosthold. Athletic olive-toned, subtle tusks, braided black hair with iron rings, fur-trimmed brigandine, fierce amber eyes. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "portrait_conflict": "cast-roster.md describes braided black hair with iron rings and olive-toned skin; art-direction.md §10.1e and reference-sheets/brenna-kestrel.json lock an ash-blonde side braid and ice-blue tabard. Brief follows the roster; Wren/Lyra to reconcile.",
+      "relationship_preference": "prefers_exclusivity",
+      "relationship_preference_note": "open-actions.md §2.4: prefers exclusivity; declines polyamory cleanly with zero hostility.",
+      "vow_ceremony": "Frosthold Wolf-Oath ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-gift-loved",
+    "npc_id": "brenna-kestrel",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She turns the cold iron over, and her grin softens. \"Cold iron. You know what that means up here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-gift-liked",
+    "npc_id": "brenna-kestrel",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Gran's cider, this far north? You planned this.\" She drinks, and smiles."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-gift-disliked",
+    "npc_id": "brenna-kestrel",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She wrinkles her nose. \"Court perfume. Do I look like a ballroom to you?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-gift-hated",
+    "npc_id": "brenna-kestrel",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her jaw tightens. \"A masquerade ribbon. Keep it. I don't wear anyone's colours but my own.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-memory-brenna-duel-won",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "brenna-duel-won"
+    },
+    "memory": {
+      "text": "You beat Brenna fairly in a duel in the Training Yard.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You beat me fairly. I don't forget that, and I don't hold it against you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-memory-brenna-spark-lean-in",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "brenna-spark-lean-in"
+    },
+    "memory": {
+      "text": "You leaned in after the after-hours spar with Brenna.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She smirks. \"Still thinking about that night in the yard? So am I.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-memory-brenna-romance-declined",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "brenna-romance-declined"
+    },
+    "memory": {
+      "text": "You chose to keep your bond with Brenna a friendship.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends, then. Best sparring partner I've had. Don't get slow.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-memory-frosthold-oath-independence",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "frosthold-oath-independence"
+    },
+    "memory": {
+      "text": "You swore a Wolf-Oath to protect Frosthold's independence.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The north stands alone, and you stood with it. Good.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-memory-frosthold-oath-crown-truce",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "frosthold-oath-crown-truce"
+    },
+    "memory": {
+      "text": "You brokered a temporary truce with Llerivalen's loyalists.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"A truce. I'll hold my tongue. For now.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-quest-brenna-steel-pride",
+    "npc_id": "brenna-kestrel",
+    "context": "quest:q-fh-brenna-steel-pride",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Fair fight, blunted steel, first to yield. Unless you'd rather be underestimated somewhere warmer."
+      },
+      {
+        "speaker": "npc",
+        "text": "Don't read into it. I want to know if you fight as well when no one's keeping score."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-milestone-acquaintance",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Brenna circles you in the sparring ring, blade loose in her hand. \"Most southerners swing like they're chopping wood. Show me you don't.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-milestone-friend",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the duel, Brenna offers her forearm. \"Fair fight. Fair win, whoever took it. You've earned a place at my table.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-milestone-spark",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the lantern-lit yard, your blades lock and neither of you steps back. \"You're still holding something,\" Brenna murmurs. \"So am I.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-milestone-confidant",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the guard brazier, Brenna sets down her blade. \"I fought for you. Not the hold.\" She lifts her chin, daring you to answer."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-milestone-beloved",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the Iron Hearth, Brenna holds out her hand above the cold iron. \"I'm choosing you. Above the hold, above my pride. Will you?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-romance-closed-door",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the quiet yard, Brenna lowers her blade and steps close. If you lean in, she kisses you once, quick and fierce, then grins. \"Rematch later.\" The moment stays warm and closed-door."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-romance-confidant-closed-door",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the fire in the Mead Hall, Brenna takes your hand under the table. If you lean in, she kisses you slowly, all her challenge gone soft. Fade to black as the fire burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-mature-slow-burn",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Snow taps at the shutters of Brenna's quarters, and the fire burns low. She stands close, arms folded, trying not to smile. \"Tell me to stop and I'm gone,\" she says quietly. If you stay, she unfolds her arms, brushes her knuckles along your jaw, and kisses you, fierce at first, then slow. Fade to black as the fire settles."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Brenna",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "brenna-kestrel-romance-confidant-closed-door",
+    "pg13_base": "brenna-kestrel-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "brenna-kestrel-mature-steamy",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the sparring ring after hours, Brenna drops her practice blade and backs you gently against a timber post, a wicked grin on her face. \"Say you want this,\" she murmurs. When you answer, she kisses you hard, then slower, her fingers sliding into your hair. She laughs softly against your mouth as your hands find the buckles of her brigandine. Heat, breath and closeness carry the scene as the lantern gutters."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Brenna",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "brenna-kestrel-romance-confidant-closed-door",
+    "pg13_base": "brenna-kestrel-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "brenna-kestrel-mature-explicit",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the victory, Brenna's quarters are warm and quiet. She closes the door and leans against it. \"Tell me to stop and I'm gone,\" she says, and waits for your answer. When you cross to her, she pulls you in and kisses you with all the heat of the ring, then softens, competitive fire turning tender. She undresses you slowly, grinning when you tug her laces loose in turn, and draws you down onto the furs. She takes her time, lips and hands learning what makes your breath catch, meeting every touch with one of her own. When you move together it is heated and sure, a contest neither of you wants to end. Afterward she lies against your shoulder, tracing idle lines on your arm. \"Rematch tomorrow,\" she murmurs. \"Loser makes breakfast.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Brenna",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "brenna-kestrel-romance-confidant-closed-door",
+    "pg13_base": "brenna-kestrel-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "brenna-kestrel-beat-competence",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Brenna watches you finish a drill the gate guard couldn't manage. \"Huh,\" she says. \"Maybe the south isn't all talk.\" From her, it's nearly a declaration."
+      }
+    ],
+    "fantasy_beats": [
+      "rivals_to_lovers",
+      "competence"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-beat-chosen",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I could have fought for the hold and nothing else,\" Brenna says. \"It would have been easier. I chose you instead.\""
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-beat-tenderness",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the battle, Brenna sits beside you and binds a cut on your arm, her hands gentler than her voice. \"Hold still. I'm not done keeping you in one piece.\""
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-beat-protection",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Company raider lunges for Brenna's unguarded side, and you turn the blow. Later she returns the favour on the wall. \"Even now,\" she says, grinning. \"Good.\""
+      }
+    ],
+    "fantasy_beats": [
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "brenna-kestrel-beat-power",
+    "npc_id": "brenna-kestrel",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the Banner Hall, Brenna watches you face down the doubting captains. \"You didn't raise your voice once,\" she says afterward. \"They listened anyway.\""
+      }
+    ],
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-greeting-stranger",
+    "npc_id": "theron-ashvein",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "State your business. The gates don't open for curiosity."
+      },
+      {
+        "speaker": "npc",
+        "text": "If you're here to judge me, get in line."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-greeting-acquaintance",
+    "npc_id": "theron-ashvein",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You again. Most people don't come back to talk to an exile."
+      },
+      {
+        "speaker": "npc",
+        "text": "Keep your hood up. The wind off the gates bites."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-greeting-friend",
+    "npc_id": "theron-ashvein",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Good to see you. The watch is quieter with company."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk the gate with me? I'd value your eyes."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-greeting-spark",
+    "npc_id": "theron-ashvein",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I saved a place by the brazier. For you."
+      },
+      {
+        "speaker": "npc",
+        "text": "I find myself looking for you at the gate. It's... unfamiliar."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-greeting-confidant",
+    "npc_id": "theron-ashvein",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Come to the Hearth tonight. I'd rather talk where it's warm."
+      },
+      {
+        "speaker": "npc",
+        "text": "There's something I've never told anyone. I think I'd like to tell you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-greeting-beloved",
+    "npc_id": "theron-ashvein",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're here. Good. The cold feels lighter."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come close. I've kept the fire for you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-dialogue-options",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Theron about the village he spared",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Theron you believe him",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Theron the north is lucky to have him",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Theron to a bout at the gate",
+            "intent": "challenge"
+          },
+          {
+            "text": "shield: Offer to stand watch with Theron through the night",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Theron how he bears the exile",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Theron a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-fh-iron-ring"
+      ],
+      "liked": [
+        "i-rv-spiced-draught",
+        "i-harbor-lantern",
+        "i-fh-spiced-wine"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "gift_taste_pending": {
+      "loved": [
+        "i_am_war_draught"
+      ]
+    },
+    "gift_taste_note": "Roster lists loved i_am_war_draught (Ashbound, batch-08); recorded in gift_taste_pending until defined.",
+    "lead_profile": {
+      "repo_id": "theron_frosthold",
+      "name": "Theron Ashvein",
+      "age": 33,
+      "gender": "man",
+      "pronouns": "he/him",
+      "species": "Human",
+      "role": "Honour-Bound Exile Knight / Protector",
+      "look": "Broad-shouldered, scar across jaw, wolf-fur cloak over battered black steel, storm-grey eyes, weathered hands.",
+      "voice": "Clipped, deeply honourable, slow to trust.",
+      "want": "Clear his name after refusing an order to burn a border village.",
+      "flaw": "Slow to trust; carries exile like armour.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-fh-theron-name"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "theron-ashvein-milestone-acquaintance",
+        "theron-ashvein-milestone-friend",
+        "theron-ashvein-milestone-spark",
+        "theron-ashvein-milestone-confidant",
+        "theron-ashvein-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-fh-iron-ring",
+      "schedule": {
+        "dawn": "loc-iron-gates",
+        "morning": "loc-iron-gates",
+        "afternoon": "loc-iron-gates",
+        "dusk": "loc-iron-hearth",
+        "night": "loc-iron-hearth"
+      },
+      "schedule_note": "cast-roster.md: Dawn–Afternoon Blackmere Iron Gates; Dusk/Night Iron Hearth.",
+      "portrait_brief": "Theron Ashvein, adult man, 33, human exile knight of Frosthold. Broad-shouldered, scar across jaw, wolf-fur cloak over battered black steel, storm-grey eyes, weathered hands. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "prefers_exclusivity",
+      "relationship_preference_note": "open-actions.md §2.4: prefers exclusivity; declines polyamory cleanly with zero hostility.",
+      "vow_ceremony": "Frosthold Wolf-Oath ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-gift-loved",
+    "npc_id": "theron-ashvein",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns the ring once in his palm. \"You kept it. Then you know what it means.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-gift-liked",
+    "npc_id": "theron-ashvein",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He nods his thanks. \"A lantern for the long watch. Thoughtful.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-gift-disliked",
+    "npc_id": "theron-ashvein",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Court perfume.\" He sets it aside politely. \"Not for me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-gift-hated",
+    "npc_id": "theron-ashvein",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His face closes. \"Forged seals took my name. Take it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-memory-boss-korr-done",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss-korr-done"
+    },
+    "memory": {
+      "text": "You defeated General Korr on the battlements of Blackmere.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Korr is gone. I keep expecting to feel lighter. With you here, I do.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-memory-theron-lean-in",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "theron-lean-in"
+    },
+    "memory": {
+      "text": "Theron swore his Wolf-Oath to you at the Iron Hearth.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He touches the iron ring at your hand. \"Palm to palm. I meant every word.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-memory-theron-romance-declined",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "theron-romance-declined"
+    },
+    "memory": {
+      "text": "You chose to keep your bond with Theron a friendship.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Shield-friends, then. My oath holds either way.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-memory-frosthold-oath-independence",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "frosthold-oath-independence"
+    },
+    "memory": {
+      "text": "You swore a Wolf-Oath to protect Frosthold's independence.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You chose the north. I'll remember it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-memory-pay-writ-exposed",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "pay-writ-exposed"
+    },
+    "memory": {
+      "text": "You gave Theron the Crown pay writ and exposed the Crown's payment.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Now the holds know who bought our gates. Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-quest-theron-name",
+    "npc_id": "theron-ashvein",
+    "context": "quest:q-fh-theron-name",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "They call me exile. They're right. I refused an order, and the order was to burn a village."
+      },
+      {
+        "speaker": "npc",
+        "text": "Will you help me hang it again?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-milestone-acquaintance",
+    "npc_id": "theron-ashvein",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Theron studies you across the brazier. \"You don't flinch at the word exile. That's rare.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-milestone-friend",
+    "npc_id": "theron-ashvein",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Theron offers you a place at the gate watch. \"I'd rather have you beside me than most of the garrison.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-milestone-spark",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the gate walk at dusk, Theron's shoulder brushes yours. He doesn't move away. \"Stay a moment,\" he says. \"The view's better with you here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-milestone-confidant",
+    "npc_id": "theron-ashvein",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the Iron Hearth, Theron tells you about the night he refused the order, and the faces in the village. \"I've never told anyone all of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-milestone-beloved",
+    "npc_id": "theron-ashvein",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the snowstorm, Theron holds out his hand over the cold iron. \"Palm to palm. I will defend you above any lord, for as long as you'll have me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-romance-closed-door",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the gate walk, Theron turns to you, snow in his dark hair. If you lean in, he kisses you gently, carefully, as if asking. The moment stays tender and closed-door."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-romance-confidant-closed-door",
+    "npc_id": "theron-ashvein",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the Iron Hearth, Theron takes your hand. If you lean in, he kisses you slowly, his restraint finally set down. Fade to black as the fire burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-mature-slow-burn",
+    "npc_id": "theron-ashvein",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The blizzard presses at the shutters, and the Iron Hearth burns high. Theron stands close, his rough palm warm around yours. \"Tell me to stop and I'm gone,\" he says quietly. If you stay, he cups your face in both weathered hands and kisses you slowly. Fade to black as the fire pops."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Theron",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "theron-ashvein-romance-confidant-closed-door",
+    "pg13_base": "theron-ashvein-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "theron-ashvein-mature-steamy",
+    "npc_id": "theron-ashvein",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the firelit watchtower, Theron sets his sword aside. \"Say you want this,\" he murmurs. When you answer, he kisses you with a fierce, quiet hunger, and together you unbuckle his cold armour, piece by piece. His rough palms cup your face, then draw you close against the cold. Heat and breath carry the scene while snow sweeps past the tower slit."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Theron",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "theron-ashvein-romance-confidant-closed-door",
+    "pg13_base": "theron-ashvein-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "theron-ashvein-mature-explicit",
+    "npc_id": "theron-ashvein",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The blizzard buries the walls, and the fur-piled hearth is warm and dim. Theron turns to you. \"Tell me to stop and I'm gone,\" he says, and waits. When you pull him close, he kisses you slowly, then deeply, fierce protective devotion in every touch. He undresses you with careful, weathered hands, pausing to meet your eyes, and lets you strip away his layers in turn. He takes his time, lips and hands tracing your skin, learning what makes you whisper his name. When you move together it is heated and tender, unhurried, as if the storm could never reach you. Afterward he draws a wolf pelt over you both. \"Stay,\" he says. \"The storm won't break before morning.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Theron",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "theron-ashvein-romance-confidant-closed-door",
+    "pg13_base": "theron-ashvein-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "theron-ashvein-beat-competence",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Theron watches you hold the gate bar against the ram. \"The garrison couldn't have done better,\" he says. \"Neither could I.\""
+      }
+    ],
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-beat-chosen",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I could have left the north after the exile,\" Theron says. \"I stayed for the village. Now I stay for you.\""
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-beat-tenderness",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the battle, Theron cleans a cut on your hand by the fire, his weathered fingers careful. \"You fought hard. Let someone look after you.\""
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-beat-protection",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When Korr's hound lunges for Theron, you step between them. Later, on the wall, he shields you from a falling brazier. \"Even,\" he says quietly."
+      }
+    ],
+    "fantasy_beats": [
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "theron-ashvein-beat-power",
+    "npc_id": "theron-ashvein",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When the captains doubt you, Theron stands at your shoulder without a word. His silence says enough."
+      }
+    ],
+    "fantasy_beats": [
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-greeting-stranger",
+    "npc_id": "freya-stonehelm",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're the one from the south! Good. Hold this."
+      },
+      {
+        "speaker": "npc",
+        "text": "New face! Come closer to the forge, you'll freeze out there."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-greeting-acquaintance",
+    "npc_id": "freya-stonehelm",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Ha! Back again. You held that shield well last time."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come to the hall tonight? The songs are better with friends."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-greeting-friend",
+    "npc_id": "freya-stonehelm",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are! I saved you the seat by the fire."
+      },
+      {
+        "speaker": "npc",
+        "text": "Arm-wrestle later? I've been practising."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-greeting-spark",
+    "npc_id": "freya-stonehelm",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I was hoping you'd come by. Don't tell the smiths I said so."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sit with me. I'll sing, if you promise not to laugh. Laugh anyway."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-greeting-confidant",
+    "npc_id": "freya-stonehelm",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Come here, you. I've something to show you, and it's not a hammer."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay after the hall empties? It's quieter then."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-greeting-beloved",
+    "npc_id": "freya-stonehelm",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There's my favourite! Come here."
+      },
+      {
+        "speaker": "npc",
+        "text": "The fire's warm, and so am I. Stay close."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-dialogue-options",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Challenge Freya to an arm-wrestle",
+            "intent": "challenge"
+          },
+          {
+            "text": "Ask Freya about her clan's frost-shattered hall",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Freya her laugh could warm the whole hall",
+            "intent": "flirt"
+          },
+          {
+            "text": "heart: Ask Freya what she misses about home",
+            "intent": "comfort"
+          },
+          {
+            "text": "shield: Offer to help Freya rebuild her clan's hall",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Freya something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Offer Freya a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "challenge",
+      "ask",
+      "flirt",
+      "comfort",
+      "protect",
+      "confide",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-rv-spiced-draught",
+        "i-fh-iron-ring"
+      ],
+      "liked": [
+        "i-honey-cakes",
+        "i-fh-spiced-wine"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "gift_taste_pending": {
+      "liked": [
+        "i_am_war_draught"
+      ]
+    },
+    "gift_taste_note": "Roster lists liked i_am_war_draught (Ashbound, batch-08); recorded in gift_taste_pending until defined.",
+    "lead_profile": {
+      "repo_id": "freya_iron",
+      "name": "Freya Stonehelm",
+      "age": 30,
+      "gender": "woman",
+      "pronouns": "she/her",
+      "species": "Dwarf",
+      "role": "Fierce Shieldmaiden / Warm-Hearted Brawler",
+      "look": "Sturdy, radiant smile, twin braids of fiery red hair woven with silver beads, fur-lined iron plate, carved warhammer.",
+      "voice": "Boisterous, fearless, deeply affectionate.",
+      "want": "Rebuild her clan's frost-shattered hall.",
+      "flaw": "Hides grief behind laughter.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-fh-freya-songs-hearth"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "freya-stonehelm-milestone-acquaintance",
+        "freya-stonehelm-milestone-friend",
+        "freya-stonehelm-milestone-spark",
+        "freya-stonehelm-milestone-confidant",
+        "freya-stonehelm-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-fh-hearthstone-bead",
+      "schedule": {
+        "dawn": "loc-blackmere-forge",
+        "morning": "loc-blackmere-forge",
+        "afternoon": "loc-iron-gates",
+        "dusk": "loc-blackmere-mead-hall",
+        "night": "loc-blackmere-mead-hall"
+      },
+      "schedule_note": "cast-roster.md: Morning/Afternoon Blackmere Forge & Gates; Dusk/Night Mead Hall. Dawn not given; placed at the Forge.",
+      "portrait_brief": "Freya Stonehelm, adult woman, 30, dwarf shieldmaiden of Frosthold. Sturdy, radiant smile, twin braids of fiery red hair woven with silver beads, fur-lined iron plate, carved warhammer. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "open_to_polyamory",
+      "relationship_preference_note": "open-actions.md §2.4: open to polyamory (enthusiastic if honest).",
+      "vow_ceremony": "Frosthold Wolf-Oath ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-gift-loved",
+    "npc_id": "freya-stonehelm",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She laughs, delighted, and slides it onto her thumb. \"Ha! Now that's a northern gift.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-gift-liked",
+    "npc_id": "freya-stonehelm",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Honey cakes! You southerners know the way to a dwarf's heart.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-gift-disliked",
+    "npc_id": "freya-stonehelm",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She sniffs it and sneezes. \"Court perfume. Smells like a closed room.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-gift-hated",
+    "npc_id": "freya-stonehelm",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her smile fades. \"Forged seals. My clan lost its hall to lies like that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-memory-freya-lean-in",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "freya-lean-in"
+    },
+    "memory": {
+      "text": "You shared a firelit vow with Freya in the Mead Hall.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She grins. \"You said yes by the fire. I still smile when I think of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-memory-freya-romance-declined",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "freya-romance-declined"
+    },
+    "memory": {
+      "text": "You chose to keep your bond with Freya a friendship.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Dearest friend, then! You'll still get the best seat by the fire.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-memory-hounds-freed",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "hounds-freed"
+    },
+    "memory": {
+      "text": "You freed Korr's war-hounds at Freya's request.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Those hounds are sleeping by the forge now. Because of you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-memory-hearthstone-recovered",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "hearthstone-recovered"
+    },
+    "memory": {
+      "text": "You helped Freya recover the Stonehelm hearthstone.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She pats the hearthstone. \"Home's a step closer. Thanks to you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-quest-freya-songs-hearth",
+    "npc_id": "freya-stonehelm",
+    "context": "quest:q-fh-freya-songs-hearth",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Anyone who can hold a shield steady while I hammer it is a friend of mine."
+      },
+      {
+        "speaker": "npc",
+        "text": "Back to back. And if we live, you're buying the wine."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-milestone-acquaintance",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Freya tosses you a shield. \"Hold it steady. If you drop it, you're buying the wine.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-milestone-friend",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Freya claps your shoulder hard enough to stagger you. \"You're all right, you know that? Better than all right.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-milestone-spark",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the wager table, Freya leans close, beads clicking in her braids. \"You're laughing at my jokes. Careful. I might think you like me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-milestone-confidant",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the hall empties, Freya's smile fades. \"When the hall fell, I didn't cry. I laughed, so my clan wouldn't see.\" She looks at you. \"I don't have to, with you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-milestone-beloved",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the fire pit, Freya sets the hearthstone between you. \"When the hall is rebuilt, I'd like you there. Not as a guest.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-romance-closed-door",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the wager table, Freya bumps your shoulder and grins. If you lean in, she kisses you, warm and laughing. The moment stays bright and closed-door."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-romance-confidant-closed-door",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the fire pit, Freya takes your hand. If you lean in, she kisses you fiercely, then softly. Fade to black as the embers glow."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-mature-slow-burn",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Mead Hall is quiet, the fire sinking to embers. Freya turns to you, her smile gone gentle. \"Tell me to stop and I'm gone,\" she says. \"Or I'll sing you a terrible song instead.\" If you stay, she brushes a strand of hair from your face and kisses you, warm and smiling. Fade to black as the embers glow."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Freya",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "freya-stonehelm-romance-confidant-closed-door",
+    "pg13_base": "freya-stonehelm-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "freya-stonehelm-mature-steamy",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After a victory toast, Freya lifts you effortlessly onto a warm oak table and stands close, laughing. \"Say you want this,\" she says, eyes bright. When you answer, she kisses you fiercely, her roaring laugh softening against your mouth, strong arms drawing you close. Heat, breath and closeness carry the scene as the last candles gutter."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Freya",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "freya-stonehelm-romance-confidant-closed-door",
+    "pg13_base": "freya-stonehelm-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "freya-stonehelm-mature-explicit",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Steam curls through the cedar hot-spring lodge outside Blackmere, and snow falls past the windows. Freya turns to you. \"Tell me to stop and I'm gone,\" she says warmly, and waits. When you step into her arms, she kisses you with joyful heat and lifts you easily onto the warm cedar bench. She undresses you slowly, laughing softly when you tug her braids loose, silver beads clicking on the wood. She takes her time, lips and hands tracing your skin, delighting in every sigh. When you move together in the steam it is heated, tender and glad. Afterward she floats beside you in the hot pool, fingers laced with yours. \"Stay till the snow stops,\" she murmurs. \"Or till spring.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Freya",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "freya-stonehelm-romance-confidant-closed-door",
+    "pg13_base": "freya-stonehelm-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "freya-stonehelm-beat-competence",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Freya watches you pin a boastful guardsman at the wager table. She whoops. \"Did you see that? Nobody beats my friend!\""
+      }
+    ],
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-beat-chosen",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I could have rebuilt the hall alone,\" Freya says. \"I'd rather do it with you. I choose you.\""
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-beat-tenderness",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the pass, Freya wraps a fur around your shoulders and presses a warm cup into your hands. \"You held the line. Now let me hold you.\""
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-beat-protection",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When a raider breaks past her shield, you catch the blow. Later Freya hauls you out of the snow. \"Even now,\" she laughs, breathless."
+      }
+    ],
+    "fantasy_beats": [
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "freya-stonehelm-beat-power",
+    "npc_id": "freya-stonehelm",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The hall goes quiet when you settle the wager dispute. Freya grins. \"They listen to you. So do I.\""
+      }
+    ],
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-greeting-stranger",
+    "npc_id": "torin-skaldsson",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're far from the south. Most who come north want something. What do you want?"
+      },
+      {
+        "speaker": "npc",
+        "text": "The ridge is cold for strangers. Stand by the rocks, out of the wind."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-greeting-acquaintance",
+    "npc_id": "torin-skaldsson",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You came back to the ridge. Few do."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk with me? The wind is quiet today."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-greeting-friend",
+    "npc_id": "torin-skaldsson",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Good morning. I hoped I might see you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sit. I'll play, if you'd like to listen."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-greeting-spark",
+    "npc_id": "torin-skaldsson",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I wrote a verse last night. I haven't decided whether to sing it to you."
+      },
+      {
+        "speaker": "npc",
+        "text": "The dawn is clearer when you're here."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-greeting-confidant",
+    "npc_id": "torin-skaldsson",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Come to the Hearth tonight. I'd like to share a song I keep hidden."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay a while. The fire is warm, and so is the company."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-greeting-beloved",
+    "npc_id": "torin-skaldsson",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. My heart is quieter when you're near."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come close. I've kept a place for you by the fire."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-dialogue-options",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Torin about his clan's forbidden ballad",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Ask Torin to play his lute",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Torin his verses stay with you",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Torin to trade verses",
+            "intent": "challenge"
+          },
+          {
+            "text": "shield: Offer to stand with Torin for peace between the holds",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Torin what peace would look like to him",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Torin a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-lark-song-box",
+        "i-fh-iron-ring"
+      ],
+      "liked": [
+        "i-rv-spiced-draught",
+        "i-ink-and-quill"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "torin_frost",
+      "name": "Torin Skaldsson",
+      "age": 34,
+      "gender": "man",
+      "pronouns": "he/him",
+      "species": "Orc",
+      "role": "Poetic War-Chief / Stoic Guardian",
+      "look": "Towering sage-green skin, braided silver-streaked hair, carved bone-and-iron pauldron, gentle hands that hold both greatsword and lute.",
+      "voice": "Quietly poetic, intensely devoted, steady as granite.",
+      "want": "Peace for the northern clans without bowing to Llerivalen.",
+      "flaw": "Keeps his songs, and his heart, guarded.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-fh-torin-skald-blade"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "torin-skaldsson-milestone-acquaintance",
+        "torin-skaldsson-milestone-friend",
+        "torin-skaldsson-milestone-spark",
+        "torin-skaldsson-milestone-confidant",
+        "torin-skaldsson-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-fh-skald-verse-ring",
+      "schedule": {
+        "dawn": "loc-frosthold-ridge",
+        "morning": "loc-frosthold-ridge",
+        "afternoon": "loc-blackmere-castle",
+        "dusk": "loc-iron-hearth",
+        "night": "loc-iron-hearth"
+      },
+      "schedule_note": "cast-roster.md: Dawn/Morning Frosthold Ridge; Afternoon Blackmere Courtyard; Dusk/Night Iron Hearth.",
+      "portrait_brief": "Torin Skaldsson, adult man, 34, orc war-chief and skald of Frosthold. Towering sage-green skin, braided silver-streaked hair, carved bone-and-iron pauldron, gentle hands that hold both greatsword and lute. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "prefers_exclusivity",
+      "relationship_preference_note": "open-actions.md §2.4: prefers exclusivity; declines polyamory cleanly with zero hostility.",
+      "vow_ceremony": "Frosthold Wolf-Oath ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-gift-loved",
+    "npc_id": "torin-skaldsson",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He opens the song box and listens, eyes closed. \"A song from far away. I'll keep it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-gift-liked",
+    "npc_id": "torin-skaldsson",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Ink and quill. For the verses I haven't written yet. Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-gift-disliked",
+    "npc_id": "torin-skaldsson",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Court perfume.\" He smiles politely. \"The north prefers pine and smoke.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-gift-hated",
+    "npc_id": "torin-skaldsson",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His gentle face hardens. \"Forged seals. The Crown's lies cost my clan dearly.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-memory-torin-lean-in",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "torin-lean-in"
+    },
+    "memory": {
+      "text": "You accepted Torin's spoken-verse Wolf-Oath.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He smiles. \"Palm to palm. The verse is yours now.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-memory-torin-romance-declined",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "torin-romance-declined"
+    },
+    "memory": {
+      "text": "You chose to keep your bond with Torin a friendship.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Then let the verse be for a friend. It is no less true.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-memory-holds-peace",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "holds-peace"
+    },
+    "memory": {
+      "text": "You brokered peace between rival holds with Torin.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The holds share a fire again. You spoke, and they listened.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-memory-frosthold-oath-independence",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "frosthold-oath-independence"
+    },
+    "memory": {
+      "text": "You swore a Wolf-Oath to protect Frosthold's independence.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Peace without bowing. You understood.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-quest-torin-skald-blade",
+    "npc_id": "torin-skaldsson",
+    "context": "quest:q-fh-torin-skald-blade",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "My clan forbade this song. They said it would make us dream of peace."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay close. I'll hold my side. I trust you to hold yours."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-milestone-acquaintance",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin looks out over the border fires. \"You listen more than you speak. That's rare, and welcome.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-milestone-friend",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin offers you his cloak against the wind. \"Friends share warmth on the ridge.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-milestone-spark",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the fire at the Iron Hearth, Torin plays a quiet melody and glances at you. \"That one is new. I wrote it after we met.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-milestone-confidant",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin sets down his lute. \"I've never sung the ballad to anyone. I sang it to you because I trust you with it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-milestone-beloved",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin lays his palm on the cold iron and speaks a verse meant only for you. Then he offers his other hand. \"Palm to palm. If you want it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-romance-closed-door",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the fire, Torin sets aside his lute. If you lean in, he kisses you gently, a verse unfinished on his lips. The moment stays tender and closed-door."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-romance-confidant-closed-door",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the Iron Hearth, Torin takes your hand in his great warm one. If you lean in, he kisses you slowly. Fade to black as the fire settles."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-mature-slow-burn",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The firelight softens the Iron Hearth. Torin stands close, his verse still hanging in the warm air. \"If you'd rather I didn't,\" he says gently, \"say so, and I'll play you the rest of the ballad instead.\" If you stay, he cradles your face in his huge warm hands and kisses you slowly. Fade to black as the fire settles."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Torin",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "torin-skaldsson-romance-confidant-closed-door",
+    "pg13_base": "torin-skaldsson-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "torin-skaldsson-mature-steamy",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin draws you close by the fire, one great hand at your back. \"Say you want this,\" he murmurs. When you answer, he kisses you deeply, reciting a quiet northern love-verse against your skin between kisses. His hands are gentle despite their strength. Heat, breath and closeness carry the scene as snow muffles the world outside."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Torin",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "torin-skaldsson-romance-confidant-closed-door",
+    "pg13_base": "torin-skaldsson-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "torin-skaldsson-mature-explicit",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In a candlelit timber lodge, snow buries the shutters and the fire burns low. Torin closes the door and turns to you. \"Tell me to stop and I'm gone,\" he says softly, and waits. When you reach for him, he kisses you slowly, then with growing hunger, reciting quiet verse against your skin. He undresses you with gentle hands, pausing to meet your eyes, and lets you loosen his layers in turn. He takes his time, lips and hands tracing your skin, devoted and unhurried. When you move together it is heated and tender, steady as granite. Afterward he holds you against his chest and finishes the verse he began at the hearth. \"Sleep,\" he murmurs. \"I'll keep the fire.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Torin",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "torin-skaldsson-romance-confidant-closed-door",
+    "pg13_base": "torin-skaldsson-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "torin-skaldsson-beat-competence",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin watches you calm the rival chiefs. \"You found the words I couldn't,\" he says. \"A skald notices such things.\""
+      }
+    ],
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-beat-chosen",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"My clan would have me marry for alliance,\" Torin says. \"I chose you instead. I would choose you again.\""
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-beat-tenderness",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the blizzard, Torin wraps his cloak around you and warms your hands in his. \"Rest. I'll keep watch.\""
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-beat-protection",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When a raider strikes at Torin's back, you turn the blade. Later he shields you from the storm. \"We guard each other,\" he says."
+      }
+    ],
+    "fantasy_beats": [
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "torin-skaldsson-beat-power",
+    "npc_id": "torin-skaldsson",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the Banner Hall, Torin stands behind you, steady as granite, while you speak."
+      }
+    ],
+    "fantasy_beats": [
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "general-korr-idle",
+    "npc_id": "general-korr",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The north belongs to whoever pays for it."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come to watch an exile fall? Stay. You'll see it."
+      }
+    ],
+    "boss_id": "boss-general-korr",
+    "rating": "pg13"
+  },
+  {
+    "id": "general-korr-dying",
+    "npc_id": "general-korr",
+    "context": "quest:q-fh-wolf-oath",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You think this ends here. The Ember Pact is forging a weapon that can shatter the Hollow Crown. And the Crown's assassins are already inside Ironspire."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "spared-village-elder-hildi-brann-greeting",
+    "npc_id": "spared-village-elder-hildi-brann",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "If you've come from Blackmere, tell the exile we remember."
+      },
+      {
+        "speaker": "npc",
+        "text": "Warm yourself by our fire, traveller. It's small, but it's ours."
+      }
+    ],
+    "age": 58,
+    "romanceable": false,
+    "canon_status": "proposed supporting NPC",
+    "rating": "pg13"
+  },
+  {
+    "id": "spared-village-elder-hildi-brann-quest-witnesses",
+    "npc_id": "spared-village-elder-hildi-brann",
+    "context": "quest:q-fh-spared-village-witnesses",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "We'd speak for the exile. Every one of us. But Korr's riders said the next fire wouldn't stop."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "crown-envoy-isolde-varr-greeting",
+    "npc_id": "crown-envoy-isolde-varr",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Crown regrets the Companies' excesses. We offer peace."
+      },
+      {
+        "speaker": "npc",
+        "text": "You must be the traveller from the south. Llerivalen has heard of you."
+      }
+    ],
+    "age": 41,
+    "romanceable": false,
+    "canon_status": "proposed supporting NPC",
+    "rating": "pg13"
+  },
+  {
+    "id": "crown-envoy-isolde-varr-idle",
+    "npc_id": "crown-envoy-isolde-varr",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Well? The Crown is patient, but not infinitely."
+      }
+    ],
+    "rating": "pg13"
+  }
+]

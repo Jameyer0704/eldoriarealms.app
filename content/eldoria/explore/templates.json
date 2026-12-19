@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "note": "Procedural locations (explore-mode-spec §1.6, open-actions §2.1) reuse one of 6 template scenes by kind: scene-template-{tavern|shop|cave|wild|room|street}. The DM/engine picks a kind from the player's words; match the first rule whose keyword appears in the invented place name or description (case-insensitive, whole word), else use the parent location's template, else fallback. Each template carries a ready 18x32 walk mask, default spawn and region-palette tint hint.",
+  "templates": {
+    "tavern": {
+      "sceneKey": "scene-template-tavern",
+      "walkable": [
+        "################################",
+        "################################",
+        "########..............##########",
+        "#######................#########",
+        "######..................########",
+        "#####....................#######",
+        "####......................######",
+        "###........................#####",
+        "###........................#####",
+        "####......................######",
+        "####......................######",
+        "#####....................#######",
+        "######..................########",
+        "#######................#########",
+        "########..............##########",
+        "#########............###########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        }
+      },
+      "defaultHotspots": [
+        "bar counter (shop or object)",
+        "hearth (object)",
+        "exit door back to parent"
+      ]
+    },
+    "shop": {
+      "sceneKey": "scene-template-shop",
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#######..................#######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########..............#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        }
+      },
+      "defaultHotspots": [
+        "merchant counter (shop)",
+        "shelf (container)",
+        "exit door back to parent"
+      ]
+    },
+    "cave": {
+      "sceneKey": "scene-template-cave",
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.25
+        }
+      },
+      "defaultHotspots": [
+        "rock feature (object)",
+        "cache (container/loot)",
+        "exit back to parent"
+      ]
+    },
+    "wild": {
+      "sceneKey": "scene-template-wild",
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        }
+      },
+      "defaultHotspots": [
+        "landmark (object)",
+        "forage spot (loot)",
+        "exit back to parent"
+      ]
+    },
+    "room": {
+      "sceneKey": "scene-template-room",
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        }
+      },
+      "defaultHotspots": [
+        "furniture (object)",
+        "chest/drawer (container)",
+        "exit door back to parent"
+      ]
+    },
+    "street": {
+      "sceneKey": "scene-template-street",
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        }
+      },
+      "defaultHotspots": [
+        "stall or sign (object)",
+        "exit back to parent"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "kind": "tavern",
+      "keywords": [
+        "tavern",
+        "inn",
+        "bar",
+        "pub",
+        "alehouse",
+        "taproom",
+        "mead hall",
+        "flagon",
+        "saloon",
+        "cantina",
+        "tea house",
+        "teahouse",
+        "coffeehouse"
+      ]
+    },
+    {
+      "kind": "shop",
+      "keywords": [
+        "shop",
+        "market",
+        "stall",
+        "store",
+        "bazaar",
+        "smithy",
+        "forge shop",
+        "apothecary",
+        "tailor",
+        "bakery",
+        "merchant",
+        "trader",
+        "emporium",
+        "booth",
+        "vendor"
+      ]
+    },
+    {
+      "kind": "cave",
+      "keywords": [
+        "cave",
+        "cavern",
+        "grotto",
+        "mine",
+        "tunnel",
+        "crypt",
+        "cellar",
+        "vault",
+        "undercroft",
+        "catacomb",
+        "dungeon",
+        "sewer",
+        "burrow",
+        "den"
+      ]
+    },
+    {
+      "kind": "wild",
+      "keywords": [
+        "forest",
+        "woods",
+        "grove",
+        "glade",
+        "meadow",
+        "field",
+        "orchard",
+        "garden",
+        "beach",
+        "shore",
+        "cove",
+        "cliff",
+        "hill",
+        "ridge",
+        "mountain",
+        "lake",
+        "riverbank",
+        "pond",
+        "pool",
+        "moor",
+        "marsh",
+        "swamp",
+        "clearing",
+        "road",
+        "path",
+        "trail",
+        "camp",
+        "campsite",
+        "lighthouse",
+        "island",
+        "ruins",
+        "waterfall",
+        "spring"
+      ]
+    },
+    {
+      "kind": "room",
+      "keywords": [
+        "room",
+        "bedroom",
+        "chamber",
+        "study",
+        "library",
+        "office",
+        "hall",
+        "parlor",
+        "parlour",
+        "kitchen",
+        "attic",
+        "loft",
+        "cottage",
+        "house",
+        "home",
+        "manor",
+        "chapel",
+        "tower",
+        "observatory",
+        "archive",
+        "gallery",
+        "suite",
+        "quarters",
+        "lodge",
+        "cabin",
+        "hut",
+        "bathhouse",
+        "salon"
+      ]
+    },
+    {
+      "kind": "street",
+      "keywords": [
+        "street",
+        "alley",
+        "lane",
+        "square",
+        "plaza",
+        "courtyard",
+        "bridge",
+        "dock",
+        "docks",
+        "quay",
+        "pier",
+        "harbor",
+        "harbour",
+        "gate",
+        "crossroads",
+        "town",
+        "village",
+        "promenade",
+        "stair",
+        "stairs"
+      ]
+    }
+  ],
+  "priority": "If several rules match, use the earliest in this order: cave, tavern, shop, room, wild, street.",
+  "fallbackByParentKind": {
+    "district": "street",
+    "city": "street",
+    "region": "wild",
+    "wild": "wild",
+    "room": "room",
+    "dungeon": "cave"
+  },
+  "fallback": "street",
+  "restrictedNeverProcedural": [
+    "loc-privy-vault",
+    "loc-privy-gallery",
+    "loc-silvergale-memory-vault",
+    "loc-moonpetal-grove",
+    "loc-ysras-cove"
+  ],
+  "examples": [
+    {
+      "input": "I hike up to the abandoned lighthouse north of Harbor Docks",
+      "kind": "wild"
+    },
+    {
+      "input": "Let us find a quiet little tavern by the river",
+      "kind": "tavern"
+    },
+    {
+      "input": "I walk down a narrow alley",
+      "kind": "street"
+    },
+    {
+      "input": "We duck into a sea cave",
+      "kind": "cave"
+    },
+    {
+      "input": "Take me to a jeweler shop",
+      "kind": "shop"
+    },
+    {
+      "input": "I rent a room upstairs",
+      "kind": "room"
+    }
+  ]
+}

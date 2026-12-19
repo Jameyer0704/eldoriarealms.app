@@ -1,0 +1,3034 @@
+[
+  {
+    "id": "daren-coalhand-greeting-stranger",
+    "npc_id": "daren-coalhand",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Forge's hot and the blade's not done. If you're here to buy, I'm not selling."
+      },
+      {
+        "speaker": "npc",
+        "text": "Coalhand. Daren. Mind the quench trough; it bites."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-greeting-acquaintance",
+    "npc_id": "daren-coalhand",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again? Good. Hand me those tongs."
+      },
+      {
+        "speaker": "npc",
+        "text": "You ask better questions than most of the Pact."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-greeting-friend",
+    "npc_id": "daren-coalhand",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I saved you the warm spot by the forge."
+      },
+      {
+        "speaker": "npc",
+        "text": "Tell me something that isn't about steel. Or do. I like both."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-greeting-spark",
+    "npc_id": "daren-coalhand",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I keep looking up from the anvil to see if you've come in."
+      },
+      {
+        "speaker": "npc",
+        "text": "Careful. Stand that close and I'll forget what I was hammering."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-greeting-confidant",
+    "npc_id": "daren-coalhand",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're the only one I let near this blade. You know that."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay a while. The forge is better with you in it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-greeting-beloved",
+    "npc_id": "daren-coalhand",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Everything I've made since you came has your name in it somewhere."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. Let me look at you before the fire does."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-dialogue-options",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Daren how close Cindervow is to finished",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Daren why he hides his work from the Pact",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Daren what you remember of fire and home",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Daren about watching the stair for you",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Daren to a quenching race",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand between Daren and the Pact",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Daren he doesn't have to finish this alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Daren a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-ef-ember-cuff",
+        "i-ef-star-obsidian"
+      ],
+      "liked": [
+        "i-brass-star-chart",
+        "i-rv-spiced-draught"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "daren_ember",
+      "name": "Daren Coalhand",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 32,
+      "species": "Dwarf",
+      "role": "Smith-artificer of the Ironspire",
+      "look": "Compact, muscular, soot-smudged forearms, braided copper beard with brass clasps, leather apron over open linen shirt, warm grin.",
+      "voice": "rough warmth, teasing, restless hands",
+      "want": "Finish Cindervow before the Ember Pact steals it",
+      "flaw": "Works alone because he doesn't believe anyone will stay",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ef-daren-crucible"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "daren-coalhand-milestone-acquaintance",
+        "daren-coalhand-milestone-friend",
+        "daren-coalhand-milestone-spark",
+        "daren-coalhand-milestone-confidant",
+        "daren-coalhand-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-ef-ember-cuff",
+      "schedule": {
+        "dawn": "loc-magma-crucibles",
+        "morning": "loc-magma-crucibles",
+        "afternoon": "loc-magma-crucibles",
+        "dusk": "loc-magma-crucibles",
+        "night": "loc-forge-quarter-tavern"
+      },
+      "schedule_note": "cast-roster.md: Dawn-Dusk Ironspire Crucibles; Night Forge Quarter Tavern.",
+      "portrait_brief": "Daren Coalhand, adult man, 32, Dwarf, Smith-artificer of the Ironspire. Compact, muscular, soot-smudged forearms, braided copper beard with brass clasps, leather apron over open linen shirt, warm grin. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "conditional",
+      "relationship_preference_note": "open-actions.md §2.4: conditional; needs trust >= 6 and reassurance.",
+      "vow_ceremony": "Emberforge forge-hearth vow, or private vow ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-gift-loved",
+    "npc_id": "daren-coalhand",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns it over in soot-dark hands, and his grin goes soft. \"You know what I love. That's rarer than star-silver.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-gift-liked",
+    "npc_id": "daren-coalhand",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Good choice,\" he says, tucking it into his apron. \"Practical and pretty. Like you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-gift-disliked",
+    "npc_id": "daren-coalhand",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He wrinkles his nose. \"Court perfume. Smells like people who never held a hammer.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-gift-hated",
+    "npc_id": "daren-coalhand",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His face hardens. \"A forged seal. Someone lost their name to that. Take it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-milestone-acquaintance",
+    "npc_id": "daren-coalhand",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Daren shows you the half-finished blade under its cloth. \"Cindervow,\" he says. \"If the Pact finds out how close it is, they'll take it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-milestone-friend",
+    "npc_id": "daren-coalhand",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the forge, Daren lets you hold the hammer. \"You've got a good arm,\" he says. \"Stay and help me, if you want.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-milestone-spark",
+    "npc_id": "daren-coalhand",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sparks rise between you. Daren grins, then looks away, then back. \"I'd make you something,\" he says. \"If I knew you'd wear it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-milestone-confidant",
+    "npc_id": "daren-coalhand",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the loft, Daren cleans a cut on your arm with careful hands. \"I've made a hundred blades. None of them mattered like the one we finished together.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-milestone-beloved",
+    "npc_id": "daren-coalhand",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the forge hearth, Daren holds out a brass cuff still warm from the coals. \"A forge vow,\" he says. \"Worked in fire, kept for good. Will you?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-beat-competence",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Pact master who scoffed at your help watches you quench a rune cleanly. \"Well,\" he mutters. Daren grins. \"Told you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-beat-power",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When the guild argues over the blade, you lay out the truth of Sola's plan, and the room goes quiet and listens."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-beat-chosen",
+    "npc_id": "daren-coalhand",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Daren sets down the hammer he has not put down all day. \"The blade can wait,\" he says. \"You don't have to.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-beat-tenderness",
+    "npc_id": "daren-coalhand",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the fight, Daren tends the burn on your arm by the dying coals, voice dropping low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-beat-protection",
+    "npc_id": "daren-coalhand",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sola's slag arcs toward Daren, and you pull him clear. Later he does the same for you, without a word."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-romance-closed-door",
+    "npc_id": "daren-coalhand",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the warm loft, Daren sets down his tools and turns to you. If you lean in, he kisses you, warm and sure. Fade to black as the coals settle."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-romance-confidant-closed-door",
+    "npc_id": "daren-coalhand",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Forge-glow fills the loft. Daren takes your hand. \"Stay,\" he says. If you lean in, he kisses you slowly. Fade to black as the lamp burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-memory-daren-lean-in",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "daren_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Daren asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You leaned in,\" he says softly. \"I keep thinking about it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-memory-daren-romance-declined",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "daren_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Daren a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" he says, and smiles. \"I'm glad of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-quest-daren-crucible",
+    "npc_id": "daren-coalhand",
+    "context": "quest:q-ef-daren-crucible",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the forge, Daren lets you hold the hammer. \"You've got a good arm,\" he says. \"Stay and help me, if you want.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-mature-slow-burn",
+    "npc_id": "daren-coalhand",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Daren",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "daren-coalhand-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Forge-glow fills the loft. Daren takes your hand. \"Stay,\" he says. If you lean in, he kisses you slowly. Fade to black as the lamp burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The lamp in the loft burns low. Daren brushes his thumb over your knuckles, slow and warm. \"If you'd rather I didn't,\" he murmurs, \"say so, and I'll walk you down the ladder myself.\" If you stay, he leans in, and his kiss is warm and unhurried, tasting of smoke and honey. Fade to black as the coals below settle."
+      }
+    ],
+    "afterglow": "Daren admits he started the blade alone because he didn't believe anyone would stay to see it finished. \"You did,\" he says. \"I'd like you to stay for the next one too.\"",
+    "setting_note": "Daren's workshop loft above his forge, at night. Adults only (Daren Coalhand is 32).",
+    "m3_conformance": "Adults 21+ (Daren Coalhand 32 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "daren-coalhand-mature-steamy",
+    "npc_id": "daren-coalhand",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Daren",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "daren-coalhand-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Forge-glow fills the loft. Daren takes your hand. \"Stay,\" he says. If you lean in, he kisses you slowly. Fade to black as the lamp burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Daren draws you close against the warm timber and stops, breath warm at your cheek. \"Say you want this.\" When you do, the teasing ease falls away. His kiss deepens; his hands, careful and strong, find the fastenings of your collar, and he laughs low when you pull him closer. Heat and forge-glow carry the scene until the lamp is turned down."
+      }
+    ],
+    "afterglow": "Daren admits he started the blade alone because he didn't believe anyone would stay to see it finished. \"You did,\" he says. \"I'd like you to stay for the next one too.\"",
+    "setting_note": "Daren's workshop loft above his forge, at night. Adults only (Daren Coalhand is 32).",
+    "m3_conformance": "Adults 21+ (Daren Coalhand 32 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "daren-coalhand-mature-explicit",
+    "npc_id": "daren-coalhand",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Daren",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "daren-coalhand-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Forge-glow fills the loft. Daren takes your hand. \"Stay,\" he says. If you lean in, he kisses you slowly. Fade to black as the lamp burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The loft is warm from the forge below, the lamp turned low. Daren sets the salve aside and looks at you, grin softened into something open. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with the patient hunger of a man who has waited by his forge for someone worth stopping for. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto the folded blanket and takes his time, lips and hands tracing your skin, learning what makes you gasp his name. When you move together it is heated and tender, strong and unhurried, the forge-glow moving over you both. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The forge can keep itself tonight.\""
+      }
+    ],
+    "afterglow": "Daren admits he started the blade alone because he didn't believe anyone would stay to see it finished. \"You did,\" he says. \"I'd like you to stay for the next one too.\"",
+    "setting_note": "Daren's workshop loft above his forge, at night. Adults only (Daren Coalhand is 32).",
+    "m3_conformance": "Adults 21+ (Daren Coalhand 32 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sable-marr-greeting-stranger",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Road's rough past the slag heaps. If you want an escort, I charge fair."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sable Marr. I keep people alive for a living."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-greeting-acquaintance",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You again. Good. The road's quieter with company."
+      },
+      {
+        "speaker": "npc",
+        "text": "Need something guarded? Or just someone to walk with?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-greeting-friend",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I saved you a place by the fire."
+      },
+      {
+        "speaker": "npc",
+        "text": "I don't usually talk on watch. You're the exception."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-greeting-spark",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I keep finding reasons to take the shift you're on."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stand close. It's cold away from the fire. That's my excuse."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-greeting-confidant",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You know about my brother now. I don't tell anyone that."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay on watch with me tonight?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-greeting-beloved",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Wherever the road goes next, I'd rather walk it with you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. I've been watching for you all day."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-dialogue-options",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Sable about the roads south",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Sable why she saves every fee",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Sable something you've left behind",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Sable about saving you a place by the fire",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Sable to a sparring match",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to help Sable with her brother's debt",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Sable she doesn't have to carry it alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Sable a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-ef-ember-cuff"
+      ],
+      "liked": [
+        "i-harbor-lantern",
+        "i-honey-cakes"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "gift_taste_pending": {
+      "loved": [
+        "i_am_war_draught"
+      ]
+    },
+    "gift_taste_note": "Roster lists loved i_am_war_draught; that item belongs to batch-08 (Ashbound Marches) and is recorded here until defined.",
+    "lead_profile": {
+      "repo_id": "sable_marr",
+      "name": "Sable Marr",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 26,
+      "species": "Tiefling",
+      "role": "Caravan guard and blade-for-hire at the Emberforge Caravan Gate",
+      "look": "Dusky plum skin, curved obsidian horns wrapped in gold wire, fitted dark leather duster, twin curved blades, steady golden eyes.",
+      "voice": "calm, capable, quietly funny, deeply protective",
+      "want": "Earn enough to buy her brother out of an Ashbound Company debt contract",
+      "flaw": "Carries guilt for leaving him",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ef-sable-contract"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "sable-marr-milestone-acquaintance",
+        "sable-marr-milestone-friend",
+        "sable-marr-milestone-spark",
+        "sable-marr-milestone-confidant",
+        "sable-marr-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-ef-sable-watch-cord",
+      "schedule": {
+        "dawn": "loc-emberforge-caravan-gate",
+        "morning": "loc-emberforge-caravan-gate",
+        "afternoon": "emberforge-road",
+        "dusk": "loc-emberforge-caravan-gate",
+        "night": "loc-emberforge-caravan-gate"
+      },
+      "schedule_note": "cast-roster.md: Emberforge Caravan Gate (Act III); Ashbound Cinderwatch Camp (Act IV). Afternoon patrol on the Emberforge Road is a batch-06 addition.",
+      "portrait_brief": "Sable Marr, adult woman, 26, Tiefling, Caravan guard and blade-for-hire at the Emberforge Caravan Gate. Dusky plum skin, curved obsidian horns wrapped in gold wire, fitted dark leather duster, twin curved blades, steady golden eyes. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "conditional",
+      "relationship_preference_note": "open-actions.md §2.4: conditional; needs trust >= 6 and reassurance.",
+      "vow_ceremony": "Emberforge forge-hearth vow, or private vow ([BOND_VOW] at beloved)",
+      "ashbound_return": {
+        "returns_in": "Ashbound Marches (Act IV)",
+        "flag": "sable_returns_ashbound",
+        "pending_dialogue": [
+          "beloved milestone: eve-of-battle vow",
+          "steamy beat: shared watch under desert stars, her cloak pulled over both of you, tail curling softly around your wrist",
+          "explicit milestone (beloved): command tent on the eve of the Ashbound siege"
+        ],
+        "note": "Roster sets Sable's steamy and explicit beats in the Ashbound Marches. Batch-06 writes only PG-13 closed-door beats for Sable and leaves hooks for batch-08."
+      }
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-gift-loved",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She turns it over once, then puts it on without a word. Her tail curls, just slightly, at the tip."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-gift-liked",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Thank you,\" she says, and means it. \"I'll keep it for the road.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-gift-disliked",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She smiles politely. \"Court perfume. Not much use on a caravan.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-gift-hated",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her golden eyes go cold. \"Forged papers put my brother in chains. I don't want that near me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-milestone-acquaintance",
+    "npc_id": "sable-marr",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the escort arch, Sable offers you a fair price and a dry warning about the road. \"I keep people alive,\" she says. \"That's the whole job.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-milestone-friend",
+    "npc_id": "sable-marr",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the ambush, Sable checks your shoulder for cuts. \"You held your side,\" she says. \"Not many do.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-milestone-spark",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the guard fire, Sable pulls her cloak over both of you against the night wind. Her tail curls softly around your wrist."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-milestone-confidant",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable tells you about her brother, and the contract, and the three years she has spent saving. \"I left him there,\" she says. \"I've never said that out loud.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-milestone-beloved",
+    "npc_id": "sable-marr",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Before she leaves for the border, Sable ties her watch cord around your wrist. \"I'll find you again,\" she says. \"Keep watch for me until then.\""
+      }
+    ],
+    "rating": "pg13",
+    "deferred_note": "Emberforge farewell promise. Sable's full eve-of-battle beloved vow is written in the Ashbound Marches batch."
+  },
+  {
+    "id": "sable-marr-beat-competence",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A caravan master who doubted a hired blade watches you read the ambush before it springs. Sable nods once. \"See? I told him.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-beat-power",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When the Company recruiter tries to bully a guard into a contract, you face him down, and the whole gate watches."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-beat-chosen",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable turns down a double-pay contract south. \"I'd rather guard you,\" she says simply."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-beat-tenderness",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the ambush, Sable binds the graze on your shoulder by the fire, hands steady and gentle."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-beat-protection",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A bolt flies toward Sable, and you pull her behind the slag. Later she stands between you and the dark without being asked."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-romance-closed-door",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the guard fire, Sable sits close, the night quiet around you. If you lean in, she kisses you, calm and warm. Fade to black as the fire burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-romance-confidant-closed-door",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Under the stars past the gate, Sable pulls her cloak over both of you. If you lean in, she kisses you slowly. Fade to black as the fire settles."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-memory-sable-lean-in",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sable_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Sable asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You leaned in,\" she says softly. \"I keep thinking about it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-memory-sable-romance-declined",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sable_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Sable a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" she says, and smiles. \"I'm glad of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-quest-sable-contract",
+    "npc_id": "sable-marr",
+    "context": "quest:q-ef-sable-contract",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the ambush, Sable checks your shoulder for cuts. \"You held your side,\" she says. \"Not many do.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-departure-hook",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sable_returns_ashbound"
+    },
+    "memory": {
+      "text": "Sable left for the border with her brother's charter, promising to find you again.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A folded note waits at the guard fire, tied with gold wire. \"Keep watch for me. I'll find you at the border. — S.\""
+      }
+    ],
+    "ashbound_return_hook": {
+      "returns_in": "Ashbound Marches (Act IV)",
+      "flag": "sable_returns_ashbound",
+      "pending_dialogue": [
+        "beloved milestone: eve-of-battle vow",
+        "steamy beat: shared watch under desert stars, her cloak pulled over both of you, tail curling softly around your wrist",
+        "explicit milestone (beloved): command tent on the eve of the Ashbound siege"
+      ],
+      "note": "Roster sets Sable's steamy and explicit beats in the Ashbound Marches. Batch-06 writes only PG-13 closed-door beats for Sable and leaves hooks for batch-08."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-greeting-stranger",
+    "npc_id": "ignis-ashborn",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Another outsider in my guild hall. Try not to waste my time."
+      },
+      {
+        "speaker": "npc",
+        "text": "Ignis Ashborn. Yes, that house. No, I'm not impressed yet."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-greeting-acquaintance",
+    "npc_id": "ignis-ashborn",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back for another round? Bold."
+      },
+      {
+        "speaker": "npc",
+        "text": "You argued well last time. Don't let it go to your head."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-greeting-friend",
+    "npc_id": "ignis-ashborn",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I was hoping for someone worth talking to."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sit. Tell me what you think of the Pact. Honestly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-greeting-spark",
+    "npc_id": "ignis-ashborn",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I keep looking for you in every room. It's infuriating."
+      },
+      {
+        "speaker": "npc",
+        "text": "Don't stand so close unless you mean it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-greeting-confidant",
+    "npc_id": "ignis-ashborn",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You pulled me out of Sola's trap. I haven't forgotten."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay. The terrace is better with you on it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-greeting-beloved",
+    "npc_id": "ignis-ashborn",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I won the Pact. I'd trade the vote for this."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. Let me look at the one who beat me fairly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-dialogue-options",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Ignis what she would change in the Pact",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Ignis about Sola's hold on the guild",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Ignis what you're fighting for",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Ignis about losing the wager",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Ignis to another wager",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand with Ignis against Sola",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Ignis she doesn't have to win everything alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Ignis a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-ef-star-obsidian",
+        "i-ef-ember-cuff"
+      ],
+      "liked": [
+        "i-court-perfume",
+        "i-brass-star-chart"
+      ],
+      "disliked": [
+        "i-ferry-rope-bracelet"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "ignis_khor",
+      "name": "Ignis Ashborn",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 29,
+      "species": "Dragon-Shifter",
+      "role": "Guild heiress of the Ember Pact",
+      "look": "Glowing bronze-copper skin, fiery auburn waves, fitted obsidian-and-gold smith-coat, ember-bright eyes, molten-gold torque.",
+      "voice": "ambitious, sharp-tongued, blazingly passionate",
+      "want": "Reform the Ember Pact from within after Arch-Artificer Sola's tyranny",
+      "flaw": "Turns every feeling into a contest",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ef-ignis-crucible"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "ignis-ashborn-milestone-acquaintance",
+        "ignis-ashborn-milestone-friend",
+        "ignis-ashborn-milestone-spark",
+        "ignis-ashborn-milestone-confidant",
+        "ignis-ashborn-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-ef-ignis-torque-shard",
+      "schedule": {
+        "dawn": "loc-ironspire-guild-hall",
+        "morning": "loc-ironspire-guild-hall",
+        "afternoon": "loc-ironspire-guild-hall",
+        "dusk": "loc-ironspire-guild-hall",
+        "night": "loc-magma-terrace"
+      },
+      "schedule_note": "cast-roster.md: Morning-Dusk Ironspire Guild Hall; Night Magma Terrace.",
+      "portrait_brief": "Ignis Ashborn, adult woman, 29, Dragon-Shifter, Guild heiress of the Ember Pact. Glowing bronze-copper skin, fiery auburn waves, fitted obsidian-and-gold smith-coat, ember-bright eyes, molten-gold torque. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "conditional",
+      "relationship_preference_note": "open-actions.md §2.4: conditional; needs trust >= 6 and reassurance.",
+      "vow_ceremony": "Emberforge forge-hearth vow, or private vow ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-gift-loved",
+    "npc_id": "ignis-ashborn",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her eyes brighten like embers. \"Now that's a gift worthy of a smith. I'll remember it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-gift-liked",
+    "npc_id": "ignis-ashborn",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She smiles, pleased. \"You have taste. Surprising.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-gift-disliked",
+    "npc_id": "ignis-ashborn",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She lifts an eyebrow. \"Rope? I'm a guild heiress, not a deckhand.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-gift-hated",
+    "npc_id": "ignis-ashborn",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her eyes flare. \"A forged seal. My guild has suffered enough lies. Take it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-milestone-acquaintance",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the bid slate, Ignis looks you over. \"Challenge me if you dare,\" she says. \"Most don't.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-milestone-friend",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the wager, Ignis offers you a drink. \"You nearly beat me,\" she says. \"Nearly. I respect it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-milestone-spark",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the terrace, heat radiates off her skin as she backs you against a warm basalt pillar, daring you to yield."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-milestone-confidant",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Ignis admits she wants the Pact not for power but to undo what Sola did. \"I've never told anyone that,\" she says."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-milestone-beloved",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the magma terrace, Ignis holds out the shard of her torque. \"No wager,\" she says. \"Just this. Will you?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-beat-competence",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A guild master who dismissed you watches you quench a rune faster than Ignis. Ignis laughs, delighted. \"Finally, a real rival.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-beat-power",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You stand before the guild and name Sola's trap for what it was, and the masters turn to listen."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-beat-chosen",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Ignis turns down a marriage bid from a rival house. \"I've already chosen,\" she says, looking at you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-beat-tenderness",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the trap, Ignis tends the cut on your wrist, heat warm through her fingers."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-beat-protection",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The ledge cracks beneath Ignis, and you catch her. Later she hauls you back from the channel."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-romance-closed-door",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the warm terrace, Ignis steps close and dares you with a smile. If you lean in, she kisses you, fierce and then gentle. Fade to black as the falls glow."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-romance-confidant-closed-door",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In her quiet rooms above the falls, Ignis takes your hand. If you lean in, she kisses you slowly. Fade to black as the copper light dims."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-memory-ignis-lean-in",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "ignis_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Ignis asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You leaned in,\" she says softly. \"I keep thinking about it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-memory-ignis-romance-declined",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "ignis_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Ignis a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" she says, and smiles. \"I'm glad of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-quest-ignis-crucible",
+    "npc_id": "ignis-ashborn",
+    "context": "quest:q-ef-ignis-crucible",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the wager, Ignis offers you a drink. \"You nearly beat me,\" she says. \"Nearly. I respect it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "ignis-ashborn-mature-slow-burn",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Say you want this, and mean it.",
+      "choices": [
+        "heart: Stay with Ignis",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "ignis-ashborn-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In her quiet rooms above the falls, Ignis takes your hand. If you lean in, she kisses you slowly. Fade to black as the copper light dims."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The lava falls roar softly below the terrace. Ignis steps close, heat radiating off her skin, and stops a breath away. \"If you want me to stop,\" she says, \"just say it. I'll listen.\" If you stay, she kisses you like a challenge she hopes to lose, fierce and then surprisingly gentle. Fade to black as the falls glow gold."
+      }
+    ],
+    "afterglow": "Ignis admits she challenged you because she was afraid of wanting you. \"Rivals are easy,\" she says. \"This isn't. I'm staying anyway.\"",
+    "setting_note": "Ignis's private rooms above the lava falls, at night. Adults only (Ignis Ashborn is 29).",
+    "m3_conformance": "Adults 21+ (Ignis Ashborn 29 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "ignis-ashborn-mature-steamy",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Say you want this, and mean it.",
+      "choices": [
+        "heart: Stay with Ignis",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "ignis-ashborn-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In her quiet rooms above the falls, Ignis takes your hand. If you lean in, she kisses you slowly. Fade to black as the copper light dims."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Ignis backs you against a warm basalt pillar, daring you to yield. \"Tell me you want this.\" When you do, her laughter turns breathless. Her kiss deepens; her hands slide to your collar, sure and hungry, and she smiles against your mouth when you pull her closer. Heat and molten light carry the scene until the terrace goes quiet."
+      }
+    ],
+    "afterglow": "Ignis admits she challenged you because she was afraid of wanting you. \"Rivals are easy,\" she says. \"This isn't. I'm staying anyway.\"",
+    "setting_note": "Ignis's private rooms above the lava falls, at night. Adults only (Ignis Ashborn is 29).",
+    "m3_conformance": "Adults 21+ (Ignis Ashborn 29 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "ignis-ashborn-mature-explicit",
+    "npc_id": "ignis-ashborn",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Say you want this, and mean it.",
+      "choices": [
+        "heart: Stay with Ignis",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "ignis-ashborn-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In her quiet rooms above the falls, Ignis takes your hand. If you lean in, she kisses you slowly. Fade to black as the copper light dims."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "High above the lava falls, her private rooms are lit copper through tall windows. Ignis closes the door and turns to you, fierce and unguarded. \"Say you want this, and mean it,\" she says. When you draw her close, she kisses you with all the heat she carries, then slows, watching your face, smiling when you reach for her in turn. She undresses you slowly, pausing whenever you pause, daring you with every touch. She draws you down onto warm silk and takes her time, lips and hands tracing your skin, learning what makes you say her name. When you move together it is heated and passionate, fierce and tender by turns, the glow of the falls moving over you both. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"I'm not done winning you.\""
+      }
+    ],
+    "afterglow": "Ignis admits she challenged you because she was afraid of wanting you. \"Rivals are easy,\" she says. \"This isn't. I'm staying anyway.\"",
+    "setting_note": "Ignis's private rooms above the lava falls, at night. Adults only (Ignis Ashborn is 29).",
+    "m3_conformance": "Adults 21+ (Ignis Ashborn 29 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "malakai-dusk-greeting-stranger",
+    "npc_id": "malakai-dusk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You look like someone who needs something. Everyone does."
+      },
+      {
+        "speaker": "npc",
+        "text": "Malakai Dusk. Broker of favors, keeper of debts. Sit."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-greeting-acquaintance",
+    "npc_id": "malakai-dusk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again. Most people only come once. Interesting."
+      },
+      {
+        "speaker": "npc",
+        "text": "Shall we see what you want today?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-greeting-friend",
+    "npc_id": "malakai-dusk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I kept the good chair for you."
+      },
+      {
+        "speaker": "npc",
+        "text": "No contracts today. Just conversation. Strange, isn't it?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-greeting-spark",
+    "npc_id": "malakai-dusk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I find myself hoping you'll come down those stairs."
+      },
+      {
+        "speaker": "npc",
+        "text": "Careful. Keep looking at me like that and I'll forget my terms."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-greeting-confidant",
+    "npc_id": "malakai-dusk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You broke my chain with me. No one has ever done that."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay. I've nowhere else I'd rather be."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-greeting-beloved",
+    "npc_id": "malakai-dusk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "No bargains, no hooks. Just me, choosing you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. I've burned every contract but this one."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-dialogue-options",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Malakai what he trades besides favors",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Malakai who holds his debts",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Malakai something you've never bargained away",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Malakai about keeping the good chair",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Malakai to a game of cards",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to help Malakai break his debt-chain",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Malakai he doesn't have to pay for kindness",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Malakai a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-rv-veiled-signet",
+        "i-ef-star-obsidian"
+      ],
+      "liked": [
+        "i-court-perfume",
+        "i-ink-and-quill"
+      ],
+      "disliked": [
+        "i-honey-cakes"
+      ],
+      "hated": [
+        "i-fh-iron-ring"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "malakai_veil",
+      "name": "Malakai Dusk",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 31,
+      "species": "Demon (Cambion)",
+      "role": "Pact-broker of the Ironspire Undercroft",
+      "look": "Charcoal-velvet suit with open chest, sleek swept horns, wicked golden eyes, faint glowing sigils along his wrists, lazy smirk.",
+      "voice": "wickedly charming, morally grey, secretly terrified of caring",
+      "want": "Break free of his own demonic debt-chain",
+      "flaw": "Hides every kindness behind a bargain",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ef-malakai-bargain"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "malakai-dusk-milestone-acquaintance",
+        "malakai-dusk-milestone-friend",
+        "malakai-dusk-milestone-spark",
+        "malakai-dusk-milestone-confidant",
+        "malakai-dusk-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-ef-malakai-burned-contract",
+      "schedule": {
+        "dawn": "loc-ironspire-undercroft",
+        "morning": "loc-ironspire-undercroft",
+        "afternoon": "loc-ironspire-undercroft",
+        "dusk": "loc-ironspire-undercroft",
+        "night": "loc-emberforge-back-room-salon"
+      },
+      "schedule_note": "cast-roster.md: Afternoon/Dusk Ironspire Undercroft; Night Emberforge Back-Room Salon. Dawn/morning in the Undercroft is a batch-06 addition.",
+      "portrait_brief": "Malakai Dusk, adult man, 31, Demon (Cambion), Pact-broker of the Ironspire Undercroft. Charcoal-velvet suit with open chest, sleek swept horns, wicked golden eyes, faint glowing sigils along his wrists, lazy smirk. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "open_to_polyamory",
+      "relationship_preference_note": "open-actions.md §2.4: open to polyamory (enthusiastic if honest).",
+      "vow_ceremony": "Emberforge forge-hearth vow, or private vow ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-gift-loved",
+    "npc_id": "malakai-dusk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He weighs it in one gloved hand, smile faltering into something real. \"For me? No price? How disarming.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-gift-liked",
+    "npc_id": "malakai-dusk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Lovely,\" he says. \"And freely given. Rarer than you'd think.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-gift-disliked",
+    "npc_id": "malakai-dusk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He eyes it with amusement. \"Honey cakes. Sweet. I'm told I'm not.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-gift-hated",
+    "npc_id": "malakai-dusk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He draws back from the cold iron. \"Cold iron. You wound me. Take it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-milestone-acquaintance",
+    "npc_id": "malakai-dusk",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the broker's table, Malakai slides a contract toward you with a lazy smile. \"A favor for a favor,\" he says."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-milestone-friend",
+    "npc_id": "malakai-dusk",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai offers a favor with no catch, and watches you not believe him. \"Yes,\" he says. \"I'd be suspicious too.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-milestone-spark",
+    "npc_id": "malakai-dusk",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the salon, Malakai's velvet fingers tilt your chin, wicked banter cracking into genuine hunger."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-milestone-confidant",
+    "npc_id": "malakai-dusk",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai shows you the debt-chain that binds him. \"Every bargain I ever made,\" he says softly. \"Including the first.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-milestone-beloved",
+    "npc_id": "malakai-dusk",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the undercroft sanctuary, Malakai holds the burned contract. \"No price,\" he says. \"Only a question. Will you?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-beat-competence",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai watches you read the hook in his contract and laughs, delighted. \"Outwitted. By you. I may never recover.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-beat-power",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the salon, you turn a room full of brokers to your side with one quiet truth, and Malakai watches, impressed."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-beat-chosen",
+    "npc_id": "malakai-dusk",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai refuses a rich contract that would take him from the spire. \"I've chosen something else,\" he says."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-beat-tenderness",
+    "npc_id": "malakai-dusk",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the undercroft fight, Malakai binds your scraped hand, sigils on his wrists glowing faintly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-beat-protection",
+    "npc_id": "malakai-dusk",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A blade swings toward Malakai, and you knock it aside. Later he shields you from a bursting ward."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-romance-closed-door",
+    "npc_id": "malakai-dusk",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the quiet salon, Malakai sets aside his cards and turns to you. If you lean in, he kisses you, slow and wicked and warm. Fade to black as the lamps dim."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-romance-confidant-closed-door",
+    "npc_id": "malakai-dusk",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the silk-draped sanctuary, Malakai takes your hand. If you lean in, he kisses you slowly. Fade to black as the curtain falls."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-memory-malakai-lean-in",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "malakai_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Malakai asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You leaned in,\" he says softly. \"I keep thinking about it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-memory-malakai-romance-declined",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "malakai_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Malakai a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" he says, and smiles. \"I'm glad of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-quest-malakai-bargain",
+    "npc_id": "malakai-dusk",
+    "context": "quest:q-ef-malakai-bargain",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai offers a favor with no catch, and watches you not believe him. \"Yes,\" he says. \"I'd be suspicious too.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "malakai-dusk-mature-slow-burn",
+    "npc_id": "malakai-dusk",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone. No bargains tonight.",
+      "choices": [
+        "heart: Stay with Malakai",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "malakai-dusk-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In the silk-draped sanctuary, Malakai takes your hand. If you lean in, he kisses you slowly. Fade to black as the curtain falls."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Silk drapes the quiet undercroft sanctuary, and the lamps burn low. Malakai lifts your hand and stops, golden eyes searching your face. \"If you'd rather not,\" he says softly, \"say so, and I'll let you go.\" If you stay, he kisses you slowly, the wicked banter gone, as if this were the one promise he means to keep. Fade to black as the lamps dim."
+      }
+    ],
+    "afterglow": "Malakai admits he has been afraid of caring because caring was always used against him. \"You didn't,\" he says. \"So I'm choosing this freely.\"",
+    "setting_note": "Malakai's silk-draped undercroft sanctuary, at night. Adults only (Malakai Dusk is 31).",
+    "m3_conformance": "Adults 21+ (Malakai Dusk 31 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "malakai-dusk-mature-steamy",
+    "npc_id": "malakai-dusk",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone. No bargains tonight.",
+      "choices": [
+        "heart: Stay with Malakai",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "malakai-dusk-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In the silk-draped sanctuary, Malakai takes your hand. If you lean in, he kisses you slowly. Fade to black as the curtain falls."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai's velvet fingers tilt your chin, and the wicked banter cracks into genuine hunger. \"Tell me you want this.\" When you do, he kisses you deeply, unhurried and sure, and laughs softly when you pull him closer. Silk, low lamps and warm breath carry the scene until the curtain falls."
+      }
+    ],
+    "afterglow": "Malakai admits he has been afraid of caring because caring was always used against him. \"You didn't,\" he says. \"So I'm choosing this freely.\"",
+    "setting_note": "Malakai's silk-draped undercroft sanctuary, at night. Adults only (Malakai Dusk is 31).",
+    "m3_conformance": "Adults 21+ (Malakai Dusk 31 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "malakai-dusk-mature-explicit",
+    "npc_id": "malakai-dusk",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone. No bargains tonight.",
+      "choices": [
+        "heart: Stay with Malakai",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "malakai-dusk-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In the silk-draped sanctuary, Malakai takes your hand. If you lean in, he kisses you slowly. Fade to black as the curtain falls."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The silk-draped sanctuary is warm and quiet, every bargain burned to ash. Malakai lets the curtain fall behind you and looks at you without his usual smile. \"Tell me to stop and I'm gone. No bargains tonight,\" he says. When you draw him close, he kisses you with a hunger he has hidden for years, then slows, watching your face, smiling when you reach for him in turn. He undresses you slowly, pausing whenever you pause, murmuring your name like something precious. He draws you down onto soft silk and takes his time, lips and hands tracing your skin, learning what makes you gasp. When you move together it is heated and tender, wicked and gentle by turns, lamplight moving over you both. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"For once, I want nothing in return.\""
+      }
+    ],
+    "afterglow": "Malakai admits he has been afraid of caring because caring was always used against him. \"You didn't,\" he says. \"So I'm choosing this freely.\"",
+    "setting_note": "Malakai's silk-draped undercroft sanctuary, at night. Adults only (Malakai Dusk is 31).",
+    "m3_conformance": "Adults 21+ (Malakai Dusk 31 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "daren-coalhand-memory-boss-sola-done",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_sola_done"
+    },
+    "memory": {
+      "text": "You and Daren defeated Arch-Artificer Sola and saved Cindervow.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"We did it,\" Daren says, looking at the blade. \"We actually did it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "daren-coalhand-memory-blade-bearer-soul-tether",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "blade_bearer:soul_tether"
+    },
+    "memory": {
+      "text": "You tempered Cindervow with your beloved's soul-tether.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Bound to two,\" Daren says. \"It hums when they're near. Listen.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gate-quartermaster-brakka-holt-greeting",
+    "npc_id": "gate-quartermaster-brakka-holt",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Brakka Holt, gate quartermaster. Escort fees, cargo tallies, complaints. Mostly complaints."
+      },
+      {
+        "speaker": "npc",
+        "text": "If you're looking for work, the escort board is under the arch."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gate-quartermaster-brakka-holt-quest-q-ef-gate-night-watch",
+    "npc_id": "gate-quartermaster-brakka-holt",
+    "context": "quest:q-ef-gate-night-watch",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cargo keeps vanishing at night. Keep the watch with my guards and catch whoever it is."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gate-quartermaster-brakka-holt-quest-q-ef-company-charters",
+    "npc_id": "gate-quartermaster-brakka-holt",
+    "context": "quest:q-ef-company-charters",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Company recruiter is signing guards to border charters. Debt contracts, all of them. Watch the small print."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gate-quartermaster-brakka-holt-idle",
+    "npc_id": "gate-quartermaster-brakka-holt",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable Marr's the best guard at this gate. Quiet, though. Saves every coin."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tavern-keeper-osric-brann-greeting",
+    "npc_id": "tavern-keeper-osric-brann",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Welcome to the Forge Quarter. Ale's dark, fire's warm, and the grudges are older than the building."
+      },
+      {
+        "speaker": "npc",
+        "text": "Osric Brann. Sit anywhere that isn't already fighting."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tavern-keeper-osric-brann-quest-q-ef-grudge-at-the-bar",
+    "npc_id": "tavern-keeper-osric-brann",
+    "context": "quest:q-ef-grudge-at-the-bar",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Two smith families, one old debt, and hammers on the table. Help me cool it before someone bleeds."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tavern-keeper-osric-brann-idle",
+    "npc_id": "tavern-keeper-osric-brann",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Daren drinks here most nights. Talks about his blade when he's had two. Never three."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "arch-artificer-sola-idle",
+    "npc_id": "arch-artificer-sola",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Pact made the Crown once. It can make something greater. And I will hold it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "arch-artificer-sola-defeated",
+    "npc_id": "arch-artificer-sola",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_sola_done"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sola's rig lies broken on the crucible floor, its rune-core dim. \"The blade... remembers,\" she whispers. \"It remembers everything.\""
+      }
+    ],
+    "rating": "pg13"
+  }
+]

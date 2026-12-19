@@ -1,0 +1,1295 @@
+[
+  {
+    "id": "loc-emberforge",
+    "repo_id": "emberforge",
+    "name": "Emberforge",
+    "kind": "region",
+    "description": "The volcanic smith-realm of Ironspire, where artificer guilds forge rune-work above magma crucibles and grudges are settled at the anvil.",
+    "mood": "Coal smoke, hammered brass, sweat, glowing obsidian.",
+    "lede": "The road drops into a valley of black rock and red light, and the hammering reaches you before the walls do.",
+    "lore": "Emberforge is the realm of the artificer guilds, ruled in practice by the Ember Pact from the Ironspire. Two centuries ago its smiths helped the Crown forge the Hollow Crown, and the Pact has never stopped wanting to know what that metal can do. Passion and grudges burn equally hot here, and a debt is remembered longer than a kindness.",
+    "hook": "Smoke from the crucibles hangs in a low orange band, and somewhere below it a bell rings for a shift change that never seems to end.",
+    "encounter": "A caravan guard at the valley mouth looks you over, calm and unhurried, and asks who you are here to see.",
+    "npc_ids": [
+      "sable-marr"
+    ],
+    "child_ids": [
+      "emberforge-road",
+      "loc-ironspire",
+      "loc-magma-crucibles",
+      "loc-ironspire-guild-hall",
+      "loc-magma-terrace",
+      "loc-ironspire-undercroft",
+      "loc-emberforge-back-room-salon",
+      "loc-forge-quarter-tavern",
+      "loc-emberforge-caravan-gate",
+      "loc-daren-workshop-loft",
+      "loc-obsidian-flats"
+    ],
+    "connection_ids": [
+      "emberforge-road",
+      "loc-ironspire"
+    ],
+    "connections": [
+      {
+        "to": "emberforge-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-ironspire",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The crucibles glow dull red under a grey sky. Ash drifts down like slow snow.",
+      "morning": "Hammers start all at once. Smoke climbs the valley walls, and the air tastes of coal.",
+      "afternoon": "Heat shimmers over the black rock. Brass fittings flash wherever the sun finds them.",
+      "dusk": "The valley turns copper. Forge-light spills from every doorway, and the hammering slows.",
+      "night": "Ironspire glows from within like a coal in a grate. Lava channels light the lower streets."
+    },
+    "room_details": [],
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a warm ash hollow off the valley road",
+        "an abandoned prospector's hut on the flats"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "emberforge-road",
+    "repo_id": "emberforge.road",
+    "name": "The Emberforge Road",
+    "kind": "wild",
+    "parent_id": "loc-emberforge",
+    "description": "The ash road that runs south from the Frosthold border down into the Emberforge valley, past scorched way-stones and old slag heaps.",
+    "mood": "Warm ash underfoot, pine smoke giving way to coal smoke, the far ring of hammers.",
+    "lede": "The pines thin and blacken, and the road turns from frost to warm grey ash.",
+    "lore": "The Emberforge Road was cut for ore carts traveling between the northern holds and the smith-realm. Way-stones along it are scorched black on the south face. Since Korr fell at Blackmere, Crown riders have been seen on the road heading for Ironspire, and caravan guards have started traveling in pairs.",
+    "hook": "Two sets of hoofprints, fresh and Crown-shod, lead south ahead of you, and they are in a hurry.",
+    "encounter": "A tiefling in a dark leather duster leans against a scorched way-stone, twin curved blades at her hips. \"Road's not safe tonight,\" she says. \"I could make it safer. For a fee.\"",
+    "npc_ids": [
+      "sable-marr"
+    ],
+    "connection_ids": [
+      "loc-frosthold-ridge",
+      "loc-emberforge",
+      "loc-emberforge-caravan-gate",
+      "loc-obsidian-flats"
+    ],
+    "connections": [
+      {
+        "to": "loc-frosthold-ridge",
+        "turns": 3,
+        "locked_until": "boss_korr_done"
+      },
+      {
+        "to": "loc-emberforge",
+        "turns": 1
+      },
+      {
+        "to": "loc-emberforge-caravan-gate",
+        "turns": 1
+      },
+      {
+        "to": "loc-obsidian-flats",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Mist lies in the ash ruts. The last pines drip, and the valley below glows faintly red.",
+      "morning": "Ore carts grind north. Drivers wipe soot from their eyes and nod without stopping.",
+      "afternoon": "Heat rises off the road. Slag heaps tick as they cool, and lizards bask on the stones.",
+      "dusk": "The sky goes copper over the valley. Lanterns on southbound carts swing in the warm wind.",
+      "night": "The road is lit by the glow of the crucibles ahead. Something moves between the slag heaps."
+    },
+    "room_details": [
+      {
+        "id": "ash-waystone",
+        "name": "The Scorched Way-Stone",
+        "atmosphere": {
+          "dusk": "A blackened marker at the valley mouth, its carved flame half worn away."
+        },
+        "actions": [
+          {
+            "id": "read-hoofprints",
+            "label": "Read the hoofprints",
+            "check": {
+              "skill": "Survival",
+              "dc": 12
+            },
+            "effect": {
+              "text": "Two riders, Crown-shod, headed for Ironspire within the day."
+            }
+          }
+        ]
+      },
+      {
+        "id": "slag-bend",
+        "name": "The Slag Bend",
+        "atmosphere": {
+          "night": "The road curves between heaps of cooled slag. Shadows pool in the gaps."
+        },
+        "actions": [
+          {
+            "id": "watch-the-bend",
+            "label": "Watch the bend",
+            "check": {
+              "skill": "Perception",
+              "dc": 13
+            },
+            "effect": {
+              "text": "Boot prints, too many for traders, wait in the shadow of the slag.",
+              "quest_id": "q-ef-sable-contract"
+            }
+          }
+        ]
+      }
+    ],
+    "notes": "Defines the placeholder unlock emberforge-road from batch-05 quest q-fh-wolf-oath (also unlocked by q-fh-ember-blade-sketch). Connects north to batch-05's loc-frosthold-ridge; batch-05 does not link back (batches 01-05 are not edited).",
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "ash-waystone",
+      "slag-bend"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a caravan camp in the lee of a slag heap",
+        "a scorched shrine to old smiths"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Tamsin Rook",
+        "age": 34,
+        "gender": "nonbinary",
+        "pronouns": "they/them",
+        "species": "Human",
+        "role": "Ore-cart driver",
+        "look": "Soot-streaked scarf, broad shoulders, reins looped over one arm",
+        "personality": "Cheerful, nosy, generous with road news",
+        "want": "Get a load of star-silver safely to the Ironspire",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  },
+  {
+    "id": "loc-emberforge-caravan-gate",
+    "repo_id": "emberforge.caravan-gate",
+    "name": "The Caravan Gate",
+    "kind": "district",
+    "parent_id": "loc-emberforge",
+    "description": "The fortified gate where caravans enter Emberforge, ringed with escort boards, guard fires and canvas tents.",
+    "mood": "Canvas snapping, horse sweat, charcoal fires, the clink of escort fees.",
+    "lede": "A black basalt arch spans the road, hung with boards of escort notices and scorched wolf-banners taken as trophies.",
+    "lore": "The Caravan Gate is where Emberforge meets the roads. Guards for hire wait under the arch for contracts, and caravan masters post routes south toward Silkwood and east toward the border. Sable Marr works the gate in Act III, saving every fee toward her brother's debt contract with an Ashbound Company.",
+    "hook": "One escort notice is pinned higher than the rest: a caravan south, double pay, no questions.",
+    "encounter": "Caravan masters haggle over guards. A bored quartermaster counts coin into a tin box.",
+    "npc_ids": [
+      "sable-marr",
+      "gate-quartermaster-brakka-holt"
+    ],
+    "connection_ids": [
+      "emberforge-road",
+      "loc-ironspire",
+      "loc-forge-quarter-tavern"
+    ],
+    "connections": [
+      {
+        "to": "emberforge-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-ironspire",
+        "turns": 1
+      },
+      {
+        "to": "loc-forge-quarter-tavern",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Guards roll out of tents and stamp life into their feet. The first caravan lines up at the arch.",
+      "morning": "The gate is loud with wheels, shouting and the slap of harness. Escort boards fill up.",
+      "afternoon": "Heat bakes the canvas. Guards doze in the shade of the arch, hands on their hilts.",
+      "dusk": "Fires are lit along the wall. Returning caravans come in dusty and loud with relief.",
+      "night": "The gate is barred but not quiet. Guards share a fire, and someone plays a low, slow tune."
+    },
+    "room_details": [
+      {
+        "id": "escort-arch",
+        "name": "The Escort Arch",
+        "atmosphere": {
+          "morning": "Boards of notices under the basalt arch, some fresh, some curling with heat."
+        },
+        "actions": [
+          {
+            "id": "read-notices",
+            "label": "Read the escort notices",
+            "check": {
+              "skill": "Investigation",
+              "dc": 12
+            },
+            "effect": {
+              "text": "One notice offers double pay for a caravan south. The signature is a Company mark."
+            }
+          }
+        ]
+      },
+      {
+        "id": "guard-fire",
+        "name": "The Guard Fire",
+        "atmosphere": {
+          "night": "A ring of stones and a low fire, cloaks spread on the warm ground."
+        },
+        "actions": [
+          {
+            "id": "sit-watch",
+            "label": "Sit the watch",
+            "effect": {
+              "text": "The fire crackles. Sable glances over, then moves a little to make room.",
+              "quest_id": "q-ef-sable-contract"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gate-tents",
+        "name": "The Gate Tents",
+        "atmosphere": {
+          "night": "Canvas tents pitched against the wall, lanterns glowing through the cloth."
+        },
+        "actions": []
+      }
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "A rented room above the gate quartermaster's office.",
+          "decor_suggestions": [
+            "brass lantern",
+            "caravan map"
+          ]
+        }
+      ],
+      "faction_contacts": [
+        {
+          "faction_id": "ashbound-companies",
+          "contact_npc_id": null,
+          "join_note": "Company recruiters at the gate; rival to crown (double-agent Deception DC 15)."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-ef-caravan-escort",
+          "title": "Caravan escort",
+          "pay_gp": 25,
+          "skill": "Perception/Athletics",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "escort-arch",
+      "guard-fire",
+      "gate-tents"
+    ],
+    "emergent_npc_seeds": [
+      {
+        "name": "Brakka Holt",
+        "age": 41,
+        "gender": "woman",
+        "pronouns": "she/her",
+        "species": "Dwarf",
+        "role": "Gate quartermaster",
+        "look": "Iron-grey braids, ledger under one arm, ink on her fingers",
+        "personality": "Brisk, fair, dry humor",
+        "want": "Keep the gate honest while Company recruiters circle",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  },
+  {
+    "id": "loc-ironspire",
+    "repo_id": "emberforge.ironspire",
+    "name": "The Ironspire",
+    "kind": "city",
+    "parent_id": "loc-emberforge",
+    "faction_id": "ember-pact",
+    "description": "Emberforge's iron-clad citadel, built over the volcanic vents, home of the Ember Pact and the great crucibles below.",
+    "mood": "Hammered iron, coal smoke, brass gears, heat rising through the floors.",
+    "lede": "The Ironspire rises from the valley floor like a black blade, banded with brass and breathing smoke.",
+    "lore": "The Ironspire is the seat of the Ember Pact, the guild of master smiths and rune-engineers. Its upper halls hold the guild's business; its depths hold the Magma Crucibles, where rune-metal is poured. The Pact forged the Hollow Crown with the Crown long ago, and now, in secret, it is forging Cindervow, a blade meant to break it. Crown assassins are already inside.",
+    "hook": "A Pact notice offers a reward for word of strangers asking after a blade, and the ink is still wet.",
+    "encounter": "Smiths cross the iron court carrying tongs and glowing billets. A guild clerk checks names at the door.",
+    "npc_ids": [
+      "daren-coalhand",
+      "ignis-ashborn"
+    ],
+    "connection_ids": [
+      "loc-emberforge",
+      "emberforge-road",
+      "loc-emberforge-caravan-gate",
+      "loc-magma-crucibles",
+      "loc-ironspire-guild-hall",
+      "loc-magma-terrace",
+      "loc-ironspire-undercroft",
+      "loc-forge-quarter-tavern",
+      "loc-daren-workshop-loft"
+    ],
+    "connections": [
+      {
+        "to": "loc-emberforge",
+        "turns": 1
+      },
+      {
+        "to": "emberforge-road",
+        "turns": 2
+      },
+      {
+        "to": "loc-emberforge-caravan-gate",
+        "turns": 1
+      },
+      {
+        "to": "loc-magma-crucibles",
+        "turns": 1
+      },
+      {
+        "to": "loc-ironspire-guild-hall",
+        "turns": 0
+      },
+      {
+        "to": "loc-magma-terrace",
+        "turns": 1
+      },
+      {
+        "to": "loc-ironspire-undercroft",
+        "turns": 1
+      },
+      {
+        "to": "loc-forge-quarter-tavern",
+        "turns": 1
+      },
+      {
+        "to": "loc-daren-workshop-loft",
+        "turns": 0
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Vents breathe steam into the grey. The first smiths unlock the great doors.",
+      "morning": "The iron court rings with hammers. Heat rises from grates in the floor.",
+      "afternoon": "Sun glares off brass bands on the tower. Apprentices haul coal in baskets.",
+      "dusk": "The spire glows orange from within. Shift bells ring, and the court empties slowly.",
+      "night": "The great doors are barred. Light leaks from the vents, and the tower hums with banked fire."
+    },
+    "room_details": [
+      {
+        "id": "iron-court",
+        "name": "The Iron Court",
+        "atmosphere": {
+          "morning": "A wide court of black flagstones, grates glowing between them, smiths crossing with glowing billets."
+        },
+        "actions": [
+          {
+            "id": "ask-for-daren",
+            "label": "Ask for Daren Coalhand",
+            "effect": {
+              "text": "A smith jerks a thumb toward the crucible stair. \"Down there. Always down there.\""
+            }
+          }
+        ]
+      },
+      {
+        "id": "spire-stair",
+        "name": "The Spire Stair",
+        "atmosphere": {
+          "dusk": "An iron stair winding up the inside of the tower, warm to the touch."
+        },
+        "actions": []
+      },
+      {
+        "id": "crucible-stair",
+        "name": "The Crucible Stair",
+        "atmosphere": {
+          "night": "Steps cut into basalt, spiraling down toward red light and the smell of hot stone."
+        },
+        "actions": []
+      }
+    ],
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "iron-court",
+      "spire-stair",
+      "crucible-stair"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "manor",
+          "cost_gp": 600,
+          "note": "A brass-banded spire residence, granted by guild favor after Chapter 7.",
+          "decor_suggestions": [
+            "hammered brass flame",
+            "obsidian mirror"
+          ]
+        }
+      ],
+      "faction_contacts": [
+        {
+          "faction_id": "ember-pact",
+          "contact_npc_id": "ignis-ashborn",
+          "join_note": "Join through the Guild Hall once reputation >= 1 or initiation check DC 13."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-ef-forge-apprentice",
+          "title": "Forge apprentice",
+          "pay_gp": 20,
+          "skill": "Strength/Arcana",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-magma-crucibles",
+    "repo_id": "emberforge.magma-crucibles",
+    "name": "The Magma Crucibles",
+    "kind": "dungeon",
+    "parent_id": "loc-ironspire",
+    "faction_id": "ember-pact",
+    "description": "The volcanic forge-halls beneath the Ironspire, where rune-metal is poured over channels of magma.",
+    "mood": "Roaring vents, molten light, brass chains, the hiss of quenching.",
+    "lede": "The stair opens onto a hall of black stone bridges over slow rivers of fire.",
+    "lore": "The Magma Crucibles are the oldest forges in Emberforge. Here the Ember Pact poured the metal of the Hollow Crown two centuries ago, and here Daren Coalhand works in secret to finish Cindervow. Star-silver obsidian is cut from the cooled edges of the magma channels. The crucible floor is where Arch-Artificer Sola comes to take the blade.",
+    "hook": "One anvil is covered with a scorched cloth, and the cloth is warm.",
+    "encounter": "Heat presses against your face. Somewhere across the channels, a hammer rings in a steady, patient rhythm.",
+    "npc_ids": [
+      "daren-coalhand"
+    ],
+    "connection_ids": [
+      "loc-ironspire",
+      "loc-ironspire-undercroft",
+      "loc-obsidian-flats"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire",
+        "turns": 1
+      },
+      {
+        "to": "loc-ironspire-undercroft",
+        "turns": 1
+      },
+      {
+        "to": "loc-obsidian-flats",
+        "turns": 2
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "The vents are banked low. Coals tick, and the channels glow a deep, sleepy red.",
+      "morning": "Bellows roar. Sparks climb into the dark above the bridges.",
+      "afternoon": "The heat is fierce. Smiths work stripped to aprons, sweat shining on their arms.",
+      "dusk": "The channels brighten as the light above fades. Quenching steam fills the hall.",
+      "night": "Only one forge still burns, deep in the hall, and someone is working alone."
+    },
+    "room_details": [
+      {
+        "id": "channel-bridge",
+        "name": "The Channel Bridge",
+        "atmosphere": {
+          "afternoon": "A black stone bridge over a slow river of magma, brass rails hot under the hand."
+        },
+        "actions": [
+          {
+            "id": "study-channels",
+            "label": "Study the magma channels",
+            "check": {
+              "skill": "Investigation",
+              "dc": 13
+            },
+            "effect": {
+              "text": "At the cooled edges, dark glass shows flecks of silver, like stars caught in stone.",
+              "quest_id": "q-ef-cindervow"
+            }
+          }
+        ]
+      },
+      {
+        "id": "daren-forge",
+        "name": "Daren's Forge",
+        "atmosphere": {
+          "night": "A broad anvil, a quench trough, and a covered blade that glows faintly through the cloth."
+        },
+        "actions": [
+          {
+            "id": "lift-cloth",
+            "label": "Look under the scorched cloth",
+            "effect": {
+              "text": "A half-finished blade lies there, runes dark along its fuller, waiting for something.",
+              "quest_id": "q-ef-daren-crucible"
+            }
+          }
+        ]
+      },
+      {
+        "id": "crucible-floor",
+        "name": "The Crucible Floor",
+        "atmosphere": {
+          "night": "The widest floor in the hall, ringed by vents and cooling valves, brass chains hanging overhead."
+        },
+        "actions": []
+      },
+      {
+        "id": "obsidian-ledge",
+        "name": "The Obsidian Ledge",
+        "atmosphere": {
+          "morning": "A narrow ledge where cooled magma has cracked into black glass veined with silver."
+        },
+        "actions": [
+          {
+            "id": "cut-obsidian",
+            "label": "Cut star-silver obsidian from the ledge",
+            "check": {
+              "skill": "Athletics/Arcana",
+              "dc": 14
+            },
+            "effect": {
+              "text": "A warm shard comes free, silver-flecked and beating faintly against your palm.",
+              "quest_id": "q-ef-cindervow"
+            }
+          }
+        ]
+      }
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [
+        {
+          "id": "craft-ef-rune-tongs",
+          "name": "Brass Rune Tongs",
+          "kind": "gear",
+          "rarity": "uncommon",
+          "dc": 14,
+          "materials": [
+            "brass",
+            "leather"
+          ],
+          "bonus": {
+            "scope": "arcana",
+            "bonus": 1
+          },
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        },
+        {
+          "id": "craft-ef-forge-salve",
+          "name": "Forge-Burn Salve",
+          "kind": "consumable",
+          "rarity": "common",
+          "dc": 12,
+          "materials": [
+            "ash",
+            "mint"
+          ],
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        },
+        {
+          "id": "craft-ef-glass-rose",
+          "name": "Obsidian Glass Rose",
+          "kind": "gift",
+          "rarity": "uncommon",
+          "dc": 14,
+          "materials": [
+            "obsidian",
+            "copper wire"
+          ],
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        }
+      ],
+      "restricted_for_procedural": true
+    },
+    "boss": {
+      "boss_id": "boss-arch-artificer-sola",
+      "name": "Arch-Artificer Sola, the Crucible Matron",
+      "room_id": "crucible-floor"
+    },
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "channel-bridge",
+      "daren-forge",
+      "crucible-floor",
+      "obsidian-ledge"
+    ]
+  },
+  {
+    "id": "loc-ironspire-guild-hall",
+    "repo_id": "emberforge.guild-hall",
+    "name": "The Ironspire Guild Hall",
+    "kind": "room",
+    "parent_id": "loc-ironspire",
+    "faction_id": "ember-pact",
+    "description": "The Ember Pact's council hall, where guild bids are argued and masters' marks are struck into brass.",
+    "mood": "Polished brass, ink and wax, warm stone, the smell of old arguments.",
+    "lede": "Long tables of black wood run the length of a hall hung with hammered brass guild marks.",
+    "lore": "The Guild Hall is where the Ember Pact votes on bids, contracts and masters. Arch-Artificer Sola has held the hall for years through fear and favors. Ignis Ashborn, heiress of one of the oldest guild houses, means to take it from her and reform the Pact from within.",
+    "hook": "A bid slate by the door lists two names for the next guild seat. One has been scored through.",
+    "encounter": "Guild masters talk in low voices. Ignis Ashborn stands at the head table, arms folded, daring anyone to interrupt.",
+    "npc_ids": [
+      "ignis-ashborn"
+    ],
+    "connection_ids": [
+      "loc-ironspire",
+      "loc-magma-terrace"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire",
+        "turns": 0
+      },
+      {
+        "to": "loc-magma-terrace",
+        "turns": 1
+      }
+    ],
+    "open_hours": "morning|afternoon|dusk",
+    "time_of_day": {
+      "dawn": "The hall is empty and warm. Morning light finds the brass marks on the walls.",
+      "morning": "Clerks set out slates and wax. Masters arrive arguing before they sit.",
+      "afternoon": "Bids are read aloud. Voices rise, and someone bangs a brass gavel.",
+      "dusk": "The hall empties. Candles are snuffed one by one along the long tables.",
+      "night": "Locked and dark, except for the glow of the vents under the doors."
+    },
+    "room_details": [
+      {
+        "id": "bid-slate",
+        "name": "The Bid Slate",
+        "atmosphere": {
+          "morning": "A slate of guild bids in chalk, names listed in a careful hand."
+        },
+        "actions": [
+          {
+            "id": "read-bids",
+            "label": "Read the guild bids",
+            "effect": {
+              "text": "Ignis Ashborn's name is there. So is a bid from Sola's own lieutenant.",
+              "quest_id": "q-ef-ignis-crucible"
+            }
+          }
+        ]
+      },
+      {
+        "id": "head-table",
+        "name": "The Head Table",
+        "atmosphere": {
+          "afternoon": "The high table where the Arch-Artificer sits, brass inlays worn smooth by years of fists."
+        },
+        "actions": []
+      }
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [
+        {
+          "faction_id": "ember-pact",
+          "contact_npc_id": "ignis-ashborn",
+          "join_note": "Ember Pact ranks: Initiate, Agent, Officer, Inner Circle."
+        }
+      ],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "bid-slate",
+      "head-table"
+    ]
+  },
+  {
+    "id": "loc-magma-terrace",
+    "repo_id": "emberforge.magma-terrace",
+    "name": "The Magma Terrace",
+    "kind": "district",
+    "parent_id": "loc-ironspire",
+    "description": "An open terrace high on the Ironspire, looking down over lava falls that pour into the valley.",
+    "mood": "Warm wind, molten gold light, basalt pillars, the low roar of falling lava.",
+    "lede": "The terrace juts from the spire above a curtain of falling fire, warm even at night.",
+    "lore": "The Magma Terrace is where guild masters go to think, or to argue where no one else can hear. Lava falls drop past its edge into channels far below. Ignis Ashborn comes here at night, when the falls light the terrace gold and the guild hall is finally quiet.",
+    "hook": "A brass rail is warm under your hand, and someone has left a guild ring on it.",
+    "encounter": "The falls roar softly below. A figure in an obsidian-and-gold coat leans on the rail, watching the fire.",
+    "npc_ids": [
+      "ignis-ashborn"
+    ],
+    "connection_ids": [
+      "loc-ironspire",
+      "loc-ironspire-guild-hall"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire",
+        "turns": 1
+      },
+      {
+        "to": "loc-ironspire-guild-hall",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "The falls glow pale gold in the grey. Steam drifts up past the rail.",
+      "morning": "Sunlight and lava-light mix on the basalt. The terrace is warm and empty.",
+      "afternoon": "Heat rises in waves. The falls are a bright, slow curtain of orange.",
+      "dusk": "The terrace turns molten gold. The valley below fills with forge-smoke.",
+      "night": "The falls light everything copper. It is quiet enough to hear someone breathing beside you."
+    },
+    "room_details": [
+      {
+        "id": "lava-rail",
+        "name": "The Lava Rail",
+        "atmosphere": {
+          "night": "A brass rail above the falls, warm and smooth, the drop glowing below."
+        },
+        "actions": []
+      },
+      {
+        "id": "basalt-pillars",
+        "name": "The Basalt Pillars",
+        "atmosphere": {
+          "dusk": "Tall pillars carved with guild marks, warm from the day's heat."
+        },
+        "actions": []
+      }
+    ],
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "lava-rail",
+      "basalt-pillars"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-ironspire-undercroft",
+    "repo_id": "emberforge.undercroft",
+    "name": "The Ironspire Undercroft",
+    "kind": "dungeon",
+    "parent_id": "loc-ironspire",
+    "description": "Vaulted cellars beneath the Ironspire where old contracts, debts and bargains are kept in brass-bound chests.",
+    "mood": "Warm dark, old wax, iron locks, the faint scratch of a pen.",
+    "lede": "Below the crucibles, the undercroft keeps its own heat, and its own secrets.",
+    "lore": "The Undercroft holds the Pact's oldest contracts, including debts owed to powers no smith admits dealing with. Malakai Dusk, a cambion pact-broker, keeps a table here in the afternoons and at dusk, trading favors for signatures. Somewhere among the chests is the chain of debts that binds him.",
+    "hook": "A contract lies open on a table, and the signature line is blank and waiting.",
+    "encounter": "A man with swept horns and a lazy smile looks up from a ledger. \"You look like someone who needs something,\" he says.",
+    "npc_ids": [
+      "malakai-dusk"
+    ],
+    "connection_ids": [
+      "loc-ironspire",
+      "loc-magma-crucibles",
+      "loc-emberforge-back-room-salon"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire",
+        "turns": 1
+      },
+      {
+        "to": "loc-magma-crucibles",
+        "turns": 1
+      },
+      {
+        "to": "loc-emberforge-back-room-salon",
+        "turns": 1
+      }
+    ],
+    "open_hours": "afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Cold for the undercroft, which is to say merely warm. Dust hangs in the vent-light.",
+      "morning": "Chests sit locked in rows. No one comes down here before noon.",
+      "afternoon": "A lamp burns on the broker's table. Wax drips slowly onto old brass.",
+      "dusk": "The vent-light turns red. Shadows of hanging chains move across the vaults.",
+      "night": "The lamp is out. Somewhere in the dark, a lock clicks open by itself."
+    },
+    "room_details": [
+      {
+        "id": "broker-table",
+        "name": "The Broker's Table",
+        "atmosphere": {
+          "afternoon": "A black table with a ledger, a brass pen and a single chair for visitors."
+        },
+        "actions": [
+          {
+            "id": "read-contract",
+            "label": "Read the open contract",
+            "check": {
+              "skill": "Insight",
+              "dc": 14
+            },
+            "effect": {
+              "text": "The terms are generous. The small print is not.",
+              "quest_id": "q-ef-malakai-bargain"
+            }
+          }
+        ]
+      },
+      {
+        "id": "debt-chests",
+        "name": "The Debt Chests",
+        "atmosphere": {
+          "night": "Rows of brass-bound chests, each tagged with a name, some tags burned blank."
+        },
+        "actions": [
+          {
+            "id": "find-chain",
+            "label": "Search for a debt-chain",
+            "check": {
+              "skill": "Investigation",
+              "dc": 14
+            },
+            "effect": {
+              "text": "One chest hums faintly, and the tag on it reads only a sigil.",
+              "quest_id": "q-ef-malakai-bargain"
+            }
+          }
+        ]
+      }
+    ],
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "broker-table",
+      "debt-chests"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": true
+    }
+  },
+  {
+    "id": "loc-emberforge-back-room-salon",
+    "repo_id": "emberforge.back-room-salon",
+    "name": "The Back-Room Salon",
+    "kind": "room",
+    "parent_id": "loc-emberforge",
+    "description": "A velvet-curtained salon behind a forge-quarter wine house, where deals are made over dark wine and low lamps.",
+    "mood": "Dark wine, velvet, lamp smoke, murmured bargains.",
+    "lede": "Behind a curtain the color of old wine, the noise of the street falls away.",
+    "lore": "The Back-Room Salon is where Emberforge's less official business happens. Pact masters, caravan brokers and Crown go-betweens drink here after dark. Malakai Dusk holds court at the corner table at night, and knows more about everyone's debts than anyone should.",
+    "hook": "A sealed note waits on the corner table, addressed to no one.",
+    "encounter": "Low voices, the clink of glass. In the corner, golden eyes catch the lamplight.",
+    "npc_ids": [
+      "malakai-dusk"
+    ],
+    "connection_ids": [
+      "loc-ironspire-undercroft",
+      "loc-forge-quarter-tavern"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire-undercroft",
+        "turns": 1
+      },
+      {
+        "to": "loc-forge-quarter-tavern",
+        "turns": 0
+      }
+    ],
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "Curtains drawn, lamps cold, glasses washed and stacked.",
+      "morning": "Empty and smelling of last night's wine.",
+      "afternoon": "A server lays out fresh glasses. The room waits.",
+      "dusk": "Lamps are lit behind the curtain. The first guests slip in.",
+      "night": "The salon is warm and full of quiet deals. The corner table is taken."
+    },
+    "room_details": [
+      {
+        "id": "corner-table",
+        "name": "The Corner Table",
+        "atmosphere": {
+          "night": "A round table under a low lamp, two glasses, and a deck of marked cards."
+        },
+        "actions": []
+      },
+      {
+        "id": "velvet-alcove",
+        "name": "The Velvet Alcove",
+        "atmosphere": {
+          "night": "A curtained alcove with a velvet couch, private enough for any conversation."
+        },
+        "actions": []
+      }
+    ],
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "corner-table",
+      "velvet-alcove"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-forge-quarter-tavern",
+    "repo_id": "emberforge.forge-quarter-tavern",
+    "name": "The Forge Quarter Tavern",
+    "kind": "room",
+    "parent_id": "loc-emberforge",
+    "description": "The loud, smoky tavern of the forge quarter, where smiths drink off the day's heat and settle grudges over cards.",
+    "mood": "Dark ale, smoke, laughter, the knock of tankards on scarred wood.",
+    "lede": "The tavern door stands open to the warm street, and noise and smoke roll out together.",
+    "lore": "The Forge Quarter Tavern is where the smiths of Ironspire drink at night. Grudges are aired here, wages are lost at cards, and news from the roads arrives with the caravan guards. Daren Coalhand drinks here most nights, and Sable Marr stops in when her watch at the gate is done.",
+    "hook": "A card game at the back table has gone quiet, and everyone is looking at one player's hands.",
+    "encounter": "Smiths sing badly. A dwarf with a braided copper beard raises his tankard to you from the bar.",
+    "npc_ids": [
+      "daren-coalhand",
+      "sable-marr",
+      "tavern-keeper-osric-brann"
+    ],
+    "connection_ids": [
+      "loc-ironspire",
+      "loc-emberforge-caravan-gate",
+      "loc-emberforge-back-room-salon",
+      "loc-daren-workshop-loft"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire",
+        "turns": 1
+      },
+      {
+        "to": "loc-emberforge-caravan-gate",
+        "turns": 1
+      },
+      {
+        "to": "loc-emberforge-back-room-salon",
+        "turns": 0
+      },
+      {
+        "to": "loc-daren-workshop-loft",
+        "turns": 1
+      }
+    ],
+    "open_hours": "afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Chairs stacked, floor swept, the smell of stale ale and cold smoke.",
+      "morning": "Quiet. The keeper polishes brass taps and hums.",
+      "afternoon": "A few off-shift smiths eat stew. The fire is low.",
+      "dusk": "The room fills fast. Tankards knock, and someone starts a song.",
+      "night": "Loud, warm and smoky. Grudges and laughter share the same tables."
+    },
+    "room_details": [
+      {
+        "id": "bar",
+        "name": "The Bar",
+        "atmosphere": {
+          "night": "A long bar of scorched oak with brass taps, smiths leaning elbow to elbow."
+        },
+        "actions": []
+      },
+      {
+        "id": "back-table",
+        "name": "The Back Table",
+        "atmosphere": {
+          "night": "A card table in the corner, lit by one lamp, coins stacked in small towers."
+        },
+        "actions": [
+          {
+            "id": "watch-cards",
+            "label": "Watch the card game",
+            "check": {
+              "skill": "Insight",
+              "dc": 12
+            },
+            "effect": {
+              "text": "One player palms a card. Nobody else seems to notice."
+            }
+          }
+        ]
+      },
+      {
+        "id": "hearth-bench",
+        "name": "The Hearth Bench",
+        "atmosphere": {
+          "night": "A bench by the hearth, warm and a little apart from the noise."
+        },
+        "actions": []
+      }
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "townhouse",
+          "cost_gp": 280,
+          "note": "A brass-fronted townhouse on the forge-quarter lane.",
+          "decor_suggestions": [
+            "coal-pepper spice rack",
+            "hammered brass lamp"
+          ]
+        },
+        {
+          "available": true,
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A smith's cottage at the edge of the quarter, with a small hearth.",
+          "decor_suggestions": [
+            "ember rug",
+            "iron kettle"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-ef-tavern-bard",
+          "title": "Tavern bard",
+          "pay_gp": 15,
+          "skill": "Performance",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "bar",
+      "back-table",
+      "hearth-bench"
+    ],
+    "emergent_npc_seeds": [
+      {
+        "name": "Osric Brann",
+        "age": 45,
+        "gender": "man",
+        "pronouns": "he/him",
+        "species": "Human",
+        "role": "Forge Quarter tavern keeper",
+        "look": "Bald, burn-scarred hands, apron stained with ale",
+        "personality": "Warm, loud, remembers every debt",
+        "want": "Keep two feuding smith families from wrecking his tavern",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  },
+  {
+    "id": "loc-daren-workshop-loft",
+    "repo_id": "emberforge.workshop-loft",
+    "name": "Daren's Workshop Loft",
+    "kind": "room",
+    "parent_id": "loc-ironspire",
+    "description": "A timber loft above Daren Coalhand's forge, reached by a ladder, warm from the coals below.",
+    "mood": "Warm timber, banked coals, leather and oil, a single lamp.",
+    "lede": "A ladder climbs to a loft where the heat of the forge gathers under the roof.",
+    "lore": "Daren sleeps and sketches in the loft above his forge when he works late, which is most nights. Sketches of Cindervow are pinned to the beams. He lets very few people up the ladder.",
+    "hook": "A sketch pinned to a beam shows a blade with a name written under it, and the name has been smudged.",
+    "encounter": "The loft is empty, but a lamp is lit, and a blanket is folded neatly at the foot of a narrow bed.",
+    "npc_ids": [
+      "daren-coalhand"
+    ],
+    "connection_ids": [
+      "loc-ironspire",
+      "loc-forge-quarter-tavern"
+    ],
+    "connections": [
+      {
+        "to": "loc-ironspire",
+        "turns": 0
+      },
+      {
+        "to": "loc-forge-quarter-tavern",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "Grey light through the roof slats. The coals below are banked and quiet.",
+      "morning": "Warm already. Sketches stir on the beams in the rising heat.",
+      "afternoon": "Hot under the roof. Tools lie where they were dropped.",
+      "dusk": "The forge-glow below turns the loft amber.",
+      "night": "A single lamp, warm timber, and the soft tick of cooling iron below."
+    },
+    "room_details": [
+      {
+        "id": "loft-beams",
+        "name": "The Loft Beams",
+        "atmosphere": {
+          "night": "Beams pinned with sketches of blades, runes and a woman's face drawn once and crossed out."
+        },
+        "actions": []
+      },
+      {
+        "id": "loft-bed",
+        "name": "The Narrow Bed",
+        "atmosphere": {
+          "night": "A narrow bed under the sloped roof, a folded blanket, a lamp on a crate."
+        },
+        "actions": []
+      }
+    ],
+    "notes": "Private setting for Daren's mature beats.",
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "loft-beams",
+      "loft-bed"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-obsidian-flats",
+    "repo_id": "emberforge.obsidian-flats",
+    "name": "The Obsidian Flats",
+    "kind": "wild",
+    "parent_id": "loc-emberforge",
+    "description": "A plain of cooled lava glass east of the Ironspire, glittering black, where star-silver veins surface after eruptions.",
+    "mood": "Crunching glass, dry heat, wind over black mirrors, distant vents.",
+    "lede": "The ground turns to black glass that cracks and sings under your boots.",
+    "lore": "The Obsidian Flats are the cooled spill of old eruptions. Star-silver veins surface here in thin seams, prized by rune-smiths and dangerous to cut. Pact prospectors work the flats by day; at night the glass holds the heat and glows faintly from beneath.",
+    "hook": "A seam of silver glints in the glass, and boot prints circle it.",
+    "encounter": "A prospector with a wrapped hand warns you the glass cuts deeper than it looks.",
+    "npc_ids": [],
+    "connection_ids": [
+      "emberforge-road",
+      "loc-magma-crucibles"
+    ],
+    "connections": [
+      {
+        "to": "emberforge-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-magma-crucibles",
+        "turns": 2
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Dew beads on the black glass. The flats glitter like a spilled night sky.",
+      "morning": "Prospectors spread out with picks. The glass rings under their blows.",
+      "afternoon": "The flats shimmer with heat. Reflections waver and double.",
+      "dusk": "The glass turns violet, then red. Seams of silver catch the last light.",
+      "night": "The flats glow faintly from below, warm underfoot, and very quiet."
+    },
+    "room_details": [
+      {
+        "id": "silver-seam",
+        "name": "The Silver Seam",
+        "atmosphere": {
+          "dusk": "A thin seam of star-silver running through black glass, bright as a scratch of moonlight."
+        },
+        "actions": [
+          {
+            "id": "cut-seam",
+            "label": "Cut the star-silver seam",
+            "check": {
+              "skill": "Survival/Arcana",
+              "dc": 13
+            },
+            "effect": {
+              "text": "The glass splits cleanly, and a sliver of star-silver comes free, warm as skin."
+            }
+          }
+        ]
+      },
+      {
+        "id": "glass-ridge",
+        "name": "The Glass Ridge",
+        "atmosphere": {
+          "night": "A low ridge of broken glass looking back toward the glowing Ironspire."
+        },
+        "actions": []
+      }
+    ],
+    "region": "emberforge",
+    "rating": "pg13",
+    "rooms": [
+      "silver-seam",
+      "glass-ridge"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a glass cave lit from below",
+        "a prospectors' camp by the silver seam"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  }
+]

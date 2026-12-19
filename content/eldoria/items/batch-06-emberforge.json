@@ -1,0 +1,713 @@
+[
+  {
+    "id": "i-ef-star-obsidian",
+    "repo_id": "i_ef_star_obsidian",
+    "name": "Star-Silver Obsidian",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "value_note": "Quest relic",
+    "description": "A shard of black volcanic glass flecked with silver, warm as a heartbeat in the palm.",
+    "story": "A shard of black volcanic glass flecked with silver, warm as a heartbeat in the palm.",
+    "look": "Black glass flecked with silver, edges sharp as a blade, warm to the touch.",
+    "lore": "Star-silver obsidian forms where magma cools against veins of star-silver in the Obsidian Flats and the cooled edges of the magma channels. It is the one material that can hold a rune against the Hollow Crown's memory-drain. Daren Coalhand needs it to finish Cindervow. Daren: \"Now we can make the Crown bleed.\"",
+    "giftable": true,
+    "gift_npc_ids": [
+      "daren-coalhand",
+      "ignis-ashborn",
+      "malakai-dusk"
+    ],
+    "reactions": {
+      "daren-coalhand": {
+        "kind": "gift_loved",
+        "text": "He turns it to the light, and the silver flecks catch. \"Now we can make the Crown bleed.\""
+      },
+      "ignis-ashborn": {
+        "kind": "gift_loved",
+        "text": "Her eyes brighten like embers. \"Star-silver. Do you know what this is worth? Of course you do. That's why you brought it.\""
+      },
+      "malakai-dusk": {
+        "kind": "gift_loved",
+        "text": "He weighs it in one gloved hand. \"Warm,\" he murmurs. \"Like a promise someone intends to keep. How unusual.\""
+      }
+    },
+    "quest_ids": [
+      "q-ef-cindervow",
+      "q-ef-daren-crucible"
+    ],
+    "drop_from": "loc-magma-crucibles",
+    "canon_status": "items-catalog.md entry",
+    "mech": "Quest relic for q-ef-cindervow. Loved gift for Daren, Ignis and Malakai.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Black glass flecked with silver, edges sharp as a blade, warm to the touch.",
+      "mechanical": "Quest relic for q-ef-cindervow. Loved gift for Daren, Ignis and Malakai.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-ef-ember-cuff",
+    "repo_id": "i_ef_ember_cuff",
+    "name": "Hammered Ember Cuff",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "description": "A brass cuff still warm from the Ironspire hearth, hammered with a small flame.",
+    "story": "A brass cuff still warm from the Ironspire hearth, hammered with a small flame.",
+    "look": "Hammered brass cuff with a small flame pressed into it, warm even in cold air.",
+    "lore": "Daren Coalhand hammers these cuffs from hearth brass for people he trusts with his work. The metal holds warmth for days. It is Daren's keepsake, and a loved gift for Daren, Sable and Ignis.",
+    "keepsake_from": "daren-coalhand",
+    "giftable": true,
+    "gift_npc_ids": [
+      "daren-coalhand",
+      "sable-marr",
+      "ignis-ashborn"
+    ],
+    "effects": [
+      {
+        "stat": "athletics",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "athletics",
+        "bonus": 2
+      }
+    ],
+    "reactions": {
+      "daren-coalhand": {
+        "kind": "gift_loved",
+        "text": "He slides it onto his wrist and grins. \"Still warm. So you were paying attention.\""
+      },
+      "sable-marr": {
+        "kind": "gift_loved",
+        "text": "She turns the cuff over once, then puts it on without a word. Her tail curls, just slightly, at the tip."
+      },
+      "ignis-ashborn": {
+        "kind": "gift_loved",
+        "text": "She laughs, pleased and surprised. \"Brass and a flame. You do know how to flatter a smith.\""
+      }
+    },
+    "quest_ids": [
+      "q-ef-daren-crucible"
+    ],
+    "drop_from": "q-ef-daren-crucible",
+    "canon_status": "items-catalog.md entry",
+    "mech": "+2 Athletics / Strength. Daren's keepsake.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Hammered brass cuff with a small flame pressed into it, warm even in cold air.",
+      "mechanical": "+2 Athletics / Strength. Daren's keepsake.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-leg-cindervow",
+    "repo_id": "i_leg_cindervow",
+    "name": "Cindervow",
+    "kind": "legendary",
+    "story_kind": "weapon",
+    "rarity": "legendary",
+    "slot": "weapon",
+    "value_note": "Priceless (unsellable)",
+    "description": "The blade forged in Emberforge to wound a memory-thief, dark steel veined with star-silver.",
+    "story": "The blade forged in Emberforge to wound a memory-thief, dark steel veined with star-silver.",
+    "look": "Dark steel blade veined with star-silver runes that glow ember-red when drawn.",
+    "lore": "The Ember Pact forged the Hollow Crown with the Crown two centuries ago. Cindervow is the answer some of its smiths began in secret: a blade that remembers every name the Crown has taken and can cut through its memory-shields. Daren Coalhand finished it with star-silver obsidian, and tempered it mid-fight against Arch-Artificer Sola. If tempered with a beloved's soul-tether, it hums warm when that beloved stands nearby.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "attack",
+        "amount": 3
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "attack",
+        "bonus": 3
+      }
+    ],
+    "damage_bonus": "+1d8 fire/radiant",
+    "passive_effect": "Ignores Hollow Crown memory-shields; if soul-tethered (blade_bearer: soul_tether), grants +1 to Duet Magic rolls.",
+    "drop_from": "boss-arch-artificer-sola",
+    "quest_ids": [
+      "q-ef-cindervow"
+    ],
+    "canon_status": "items-catalog.md legendary",
+    "mech": "Legendary weapon. +3 attack, +1d8 fire/radiant; ignores memory-shields.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dark steel blade veined with star-silver runes that glow ember-red when drawn.",
+      "mechanical": "Legendary weapon. +3 attack, +1d8 fire/radiant; ignores memory-shields.",
+      "itemType": "weapon"
+    }
+  },
+  {
+    "id": "i-boss-crucible-heart",
+    "repo_id": "i_boss_crucible_heart",
+    "name": "Crucible Heart",
+    "kind": "boss",
+    "story_kind": "boss_drop",
+    "rarity": "epic",
+    "catalog_rarity": "boss_drop",
+    "slot": "focus",
+    "value_note": "Priceless (unsellable)",
+    "description": "A pulsing rune-core caged in brass ribs, torn from Arch-Artificer Sola's exo-rig.",
+    "story": "A pulsing rune-core caged in brass ribs, torn from Arch-Artificer Sola's exo-rig.",
+    "look": "Pulsing red rune-core held in curved brass ribs, warm and faintly humming.",
+    "lore": "Arch-Artificer Sola wore the Crucible Heart in her chest rig to drive her brass exo-gauntlets and the lava vents of the crucible floor. It beat faster as she pushed it toward overload. Taken after her defeat, it steadies a caster's hand and lends fire to a critical strike.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "spell",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "spell",
+        "bonus": 2
+      }
+    ],
+    "damage_bonus": "+1d6 fire on crits",
+    "passive_effect": "Overcharge strain reduced from 1d6 to 1d3.",
+    "drop_from": "boss-arch-artificer-sola",
+    "quest_ids": [
+      "q-ef-cindervow"
+    ],
+    "canon_status": "items-catalog.md boss drop",
+    "mech": "Boss drop. +2 spell, +1d6 fire on crits; Overcharge strain 1d3.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Pulsing red rune-core held in curved brass ribs, warm and faintly humming.",
+      "mechanical": "Boss drop. +2 spell, +1d6 fire on crits; Overcharge strain 1d3.",
+      "itemType": "boss_drop"
+    }
+  },
+  {
+    "id": "i-ef-sable-watch-cord",
+    "repo_id": "i_ef_sable_watch_cord",
+    "name": "Sable's Watch Cord",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "slot": "accessory",
+    "value_gp": 60,
+    "description": "A braided cord of dark leather and gold wire, tied the way caravan guards tie a watch knot.",
+    "story": "A braided cord of dark leather and gold wire, tied the way caravan guards tie a watch knot.",
+    "look": "Braided dark leather cord bound with a twist of gold wire, a small watch knot at its end.",
+    "lore": "Caravan guards at the Emberforge gate braid watch cords to count the nights they have kept a caravan safe. Sable Marr gives hers to someone she has chosen to watch over. The gold wire matches the wire on her horns. It is a promise to keep watch, not a debt.",
+    "keepsake_from": "sable-marr",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sable-marr"
+    ],
+    "effects": [
+      {
+        "stat": "perception",
+        "amount": 1,
+        "condition": "during a watch or ambush"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "perception",
+        "bonus": 1,
+        "condition": "during a watch or ambush"
+      }
+    ],
+    "reactions": {
+      "sable-marr": {
+        "kind": "gift_loved",
+        "text": "She looks at the cord, then at you, and something in her calm face softens. \"You kept it.\""
+      }
+    },
+    "quest_ids": [
+      "q-ef-sable-contract"
+    ],
+    "drop_from": "q-ef-sable-contract",
+    "canon_status": "proposed by batch-06: Sable's keepsake is not named in canon",
+    "mech": "+1 Perception on watch or ambush. Sable's keepsake.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Braided dark leather cord bound with a twist of gold wire, a small watch knot at its end.",
+      "mechanical": "+1 Perception on watch or ambush. Sable's keepsake.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-ef-ignis-torque-shard",
+    "repo_id": "i_ef_ignis_torque_shard",
+    "name": "Molten-Gold Torque Shard",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 110,
+    "description": "A curved shard of molten-gold metal from a guild heiress's torque, warm as living skin.",
+    "story": "A curved shard of molten-gold metal from a guild heiress's torque, warm as living skin.",
+    "look": "Curved shard of molten-gold metal on a fine chain, warm as living skin.",
+    "lore": "Ignis Ashborn's molten-gold torque was struck for her house when she came of age as a guild heir. When Sola's trap cracked it, Ignis kept one shard and gave it to the one who pulled her out. Dragon-shifters give gold only to those they have decided not to lose.",
+    "keepsake_from": "ignis-ashborn",
+    "giftable": true,
+    "gift_npc_ids": [
+      "ignis-ashborn"
+    ],
+    "effects": [
+      {
+        "stat": "persuasion",
+        "amount": 1,
+        "condition": "in Emberforge"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "persuasion",
+        "bonus": 1,
+        "condition": "in Emberforge"
+      }
+    ],
+    "reactions": {
+      "ignis-ashborn": {
+        "kind": "gift_loved",
+        "text": "She touches the shard at your throat and smiles like a dare. \"Mine. And now everyone will know it.\""
+      }
+    },
+    "quest_ids": [
+      "q-ef-ignis-crucible"
+    ],
+    "drop_from": "q-ef-ignis-crucible",
+    "canon_status": "proposed by batch-06: Ignis's keepsake is not named in canon",
+    "mech": "+1 Persuasion in Emberforge. Ignis's keepsake.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Curved shard of molten-gold metal on a fine chain, warm as living skin.",
+      "mechanical": "+1 Persuasion in Emberforge. Ignis's keepsake.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-ef-malakai-burned-contract",
+    "repo_id": "i_ef_malakai_burned_contract",
+    "name": "Malakai's Burned Contract",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "focus",
+    "value_gp": 90,
+    "description": "A folded contract with its signature burned away, edges still faintly glowing.",
+    "story": "A folded contract with its signature burned away, edges still faintly glowing.",
+    "look": "Folded vellum contract, signature burned to a black curl, edges glowing faintly.",
+    "lore": "Malakai Dusk has signed more bargains than he can count, and every one of them held a hook. This is the contract that bound him to his own debt-chain. When it was broken, he burned the signature himself and handed you what was left. A bargain freely ended, he says, is the only honest one.",
+    "keepsake_from": "malakai-dusk",
+    "giftable": true,
+    "gift_npc_ids": [
+      "malakai-dusk"
+    ],
+    "effects": [
+      {
+        "stat": "insight",
+        "amount": 1,
+        "condition": "when reading a contract or detecting a lie"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "insight",
+        "bonus": 1,
+        "condition": "when reading a contract or detecting a lie"
+      }
+    ],
+    "reactions": {
+      "malakai-dusk": {
+        "kind": "gift_loved",
+        "text": "He takes it carefully, as if it might still burn. \"You kept a dead bargain,\" he says. \"Sentimental. I find I don't mind.\""
+      }
+    },
+    "quest_ids": [
+      "q-ef-malakai-bargain"
+    ],
+    "drop_from": "q-ef-malakai-bargain",
+    "canon_status": "proposed by batch-06: Malakai's keepsake is not named in canon",
+    "mech": "+1 Insight on contracts or lies. Malakai's keepsake.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Folded vellum contract, signature burned to a black curl, edges glowing faintly.",
+      "mechanical": "+1 Insight on contracts or lies. Malakai's keepsake.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-ef-brass-rune-tongs",
+    "repo_id": "i_ef_brass_rune_tongs",
+    "name": "Brass Rune Tongs",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "focus",
+    "value_gp": 70,
+    "description": "Long brass tongs etched with heat-runes, made for holding rune-metal in the quench.",
+    "story": "Long brass tongs etched with heat-runes, made for holding rune-metal in the quench.",
+    "look": "Long brass tongs etched with fine heat-runes, grips wrapped in scorched leather.",
+    "lore": "Rune-smiths use these tongs to hold a blade steady while runes are quenched into the steel. The runes on the handles keep the heat from traveling up to the hands. Daren lends his pair only to someone he trusts near his forge.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "daren-coalhand"
+    ],
+    "effects": [
+      {
+        "stat": "arcana",
+        "amount": 1,
+        "condition": "when forging or quenching"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "arcana",
+        "bonus": 1,
+        "condition": "when forging or quenching"
+      }
+    ],
+    "reactions": {
+      "daren-coalhand": {
+        "kind": "gift_liked",
+        "text": "\"Good balance,\" he says, snapping them once. \"You'll do at a forge.\""
+      }
+    },
+    "craftable": {
+      "station_id": "craft-ef-crucible-forge",
+      "dc": 14,
+      "rarity": "uncommon"
+    },
+    "quest_ids": [
+      "q-ef-daren-crucible"
+    ],
+    "drop_from": "loc-magma-crucibles",
+    "mech": "+1 Arcana when forging or quenching.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Long brass tongs etched with fine heat-runes, grips wrapped in scorched leather.",
+      "mechanical": "+1 Arcana when forging or quenching.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-ef-obsidian-knife",
+    "repo_id": "i_ef_obsidian_knife",
+    "name": "Obsidian Glass Knife",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "weapon",
+    "value_gp": 55,
+    "description": "A slim knife knapped from volcanic glass, dark and wickedly sharp.",
+    "story": "A slim knife knapped from volcanic glass, dark and wickedly sharp.",
+    "look": "Slim volcanic-glass blade with a cord-wrapped grip, edges catching red light.",
+    "lore": "Caravan guards at the gate carry glass knives as a second blade, light enough to hide in a boot. Sable says a glass edge is honest: it cuts, and then it breaks, and you learn to respect both.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sable-marr"
+    ],
+    "effects": [
+      {
+        "stat": "attack",
+        "amount": 1
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "attack",
+        "bonus": 1
+      }
+    ],
+    "reactions": {
+      "sable-marr": {
+        "kind": "gift_liked",
+        "text": "She tests the edge on her thumb without drawing blood. \"Honest blade,\" she says. \"Keep it sharp.\""
+      }
+    },
+    "drop_from": "loc-obsidian-flats",
+    "mech": "+1 attack. Light off-hand blade.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Slim volcanic-glass blade with a cord-wrapped grip, edges catching red light.",
+      "mechanical": "+1 attack. Light off-hand blade.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-ef-forge-salve",
+    "repo_id": "i_ef_forge_salve",
+    "name": "Forge-Burn Salve",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "value_gp": 15,
+    "description": "A tin of cool grey salve that smells of ash and mint, used on forge burns.",
+    "story": "A tin of cool grey salve that smells of ash and mint, used on forge burns.",
+    "look": "Small tin of cool grey salve, lid stamped with a tiny flame.",
+    "lore": "Every smith in Emberforge keeps a tin of this salve. It cools burns fast and takes the sting out of a bad quench. It is also the first thing Daren reaches for when someone he cares about is hurt.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "daren-coalhand"
+    ],
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 7,
+        "condition": "use: heal 2d6 HP and clear 1 burn"
+      }
+    ],
+    "reactions": {
+      "daren-coalhand": {
+        "kind": "gift_liked",
+        "text": "\"Practical,\" he says, pocketing it. \"I like practical.\""
+      }
+    },
+    "craftable": {
+      "station_id": "craft-ef-crucible-forge",
+      "dc": 12,
+      "rarity": "common"
+    },
+    "drop_from": "loc-forge-quarter-tavern",
+    "mech": "Use: heal 2d6 HP, clear 1 burn.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Small tin of cool grey salve, lid stamped with a tiny flame.",
+      "mechanical": "Use: heal 2d6 HP, clear 1 burn.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-ef-coal-pepper-rolls",
+    "repo_id": "i_ef_coal_pepper_rolls",
+    "name": "Coal-Pepper Rolls",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "value_gp": 5,
+    "description": "Warm rolls dusted with cracked pepper and smoked salt, sold at the forge quarter.",
+    "story": "Warm rolls dusted with cracked pepper and smoked salt, sold at the forge quarter.",
+    "look": "Warm golden rolls dusted with cracked pepper and grey smoked salt.",
+    "lore": "Bakers in the forge quarter sell these rolls to smiths at the end of a shift. They are cheap, hot and filling. Sable buys them on cold watch nights, though she will deny having a sweet tooth.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sable-marr",
+      "daren-coalhand"
+    ],
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 4,
+        "condition": "use: heal 1d6 HP"
+      }
+    ],
+    "reactions": {
+      "sable-marr": {
+        "kind": "gift_liked",
+        "text": "She takes one, then another. \"For the road,\" she says, not quite hiding a smile."
+      },
+      "daren-coalhand": {
+        "kind": "gift_liked",
+        "text": "He eats two before answering. \"Best thing in the quarter.\""
+      }
+    },
+    "drop_from": "loc-forge-quarter-tavern",
+    "mech": "Use: heal 1d6 HP.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Warm golden rolls dusted with cracked pepper and grey smoked salt.",
+      "mechanical": "Use: heal 1d6 HP.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-ef-pact-guild-mark",
+    "repo_id": "i_ef_pact_guild_mark",
+    "name": "Ember Pact Guild Mark",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "uncommon",
+    "value_note": "Faction token",
+    "description": "A brass token stamped with a hammered flame, carried by members of the Ember Pact.",
+    "story": "A brass token stamped with a hammered flame, carried by members of the Ember Pact.",
+    "look": "Round brass token stamped with a hammered flame, edges darkened by handling.",
+    "lore": "The Ember Pact gives these marks to smiths it accepts. A mark opens the guild hall doors and earns a nod from the masters. Since Sola began hoarding the Pact's secrets, some marks have been quietly recalled.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ef-pact-marked-steel"
+    ],
+    "drop_from": "loc-ironspire-guild-hall",
+    "mech": "Faction token. Shows Ember Pact membership.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Round brass token stamped with a hammered flame, edges darkened by handling.",
+      "mechanical": "Faction token. Shows Ember Pact membership.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-ef-crown-assassin-orders",
+    "repo_id": "i_ef_crown_assassin_orders",
+    "name": "Crown Assassin's Orders",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "rare",
+    "value_note": "Quest item",
+    "description": "A folded order sealed with a hollow circlet, naming a blade in the Ironspire and a smith.",
+    "story": "A folded order sealed with a hollow circlet, naming a blade in the Ironspire and a smith.",
+    "look": "Folded paper sealed with a hollow gold circlet, neat court handwriting inside.",
+    "lore": "Korr's dying words warned that Crown assassins were already inside the Ironspire. This order, taken from one of them, names Cindervow and Daren Coalhand, and instructs the bearer to take the blade or burn the forge. The signature is a court hand, not a soldier's.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ef-cindervow",
+      "q-ef-crown-assassin-trail"
+    ],
+    "drop_from": "loc-ironspire",
+    "mech": "Quest item. Evidence of Crown assassins in the Ironspire.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Folded paper sealed with a hollow gold circlet, neat court handwriting inside.",
+      "mechanical": "Quest item. Evidence of Crown assassins in the Ironspire.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-ef-marr-charter",
+    "repo_id": "i_ef_marr_charter",
+    "name": "The Marr Debt Charter",
+    "kind": "key",
+    "story_kind": "quest",
+    "rarity": "rare",
+    "value_note": "Quest item",
+    "description": "A scorched company charter binding a debtor to an Ashbound Company until the debt is paid.",
+    "story": "A scorched company charter binding a debtor to an Ashbound Company until the debt is paid.",
+    "look": "Scorched parchment charter with a wolf-banner stamp and a name written in red ink.",
+    "lore": "Ashbound Companies buy debts and hold the debtors as contract soldiers. This charter binds Sable Marr's brother to a Company on the border. Sable has spent years saving escort fees to buy it back. Its buyout sum is written at the bottom, and it is more than a guard can earn.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ef-sable-contract"
+    ],
+    "drop_from": "loc-emberforge-caravan-gate",
+    "canon_status": "proposed by batch-06: Sable's brother is not named in canon",
+    "mech": "Quest item for Sable's romance quest.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Scorched parchment charter with a wolf-banner stamp and a name written in red ink.",
+      "mechanical": "Quest item for Sable's romance quest.",
+      "itemType": "quest"
+    }
+  },
+  {
+    "id": "i-ef-sola-guild-seal",
+    "repo_id": "i_ef_sola_guild_seal",
+    "name": "Sola's Guild Seal",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "uncommon",
+    "value_note": "Quest item",
+    "description": "A heavy brass seal used by the Arch-Artificer to stamp guild rulings.",
+    "story": "A heavy brass seal used by the Arch-Artificer to stamp guild rulings.",
+    "look": "Heavy brass seal with a crowned flame, handle worn by a hard grip.",
+    "lore": "Arch-Artificer Sola stamped every guild ruling with this seal, including the bids she struck down and the smiths she cast out. After her fall, the seal passed to whoever the Pact chose to lead it.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ef-ignis-crucible",
+      "q-ef-pact-marked-steel"
+    ],
+    "drop_from": "loc-ironspire-guild-hall",
+    "mech": "Quest item. Symbol of leadership in the Ember Pact.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Heavy brass seal with a crowned flame, handle worn by a hard grip.",
+      "mechanical": "Quest item. Symbol of leadership in the Ember Pact.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-ef-debt-chain-link",
+    "repo_id": "i_ef_debt_chain_link",
+    "name": "Demon Debt-Chain Link",
+    "kind": "key",
+    "story_kind": "quest",
+    "rarity": "rare",
+    "value_note": "Quest item",
+    "description": "A single link of black iron etched with glowing sigils, cold despite the undercroft heat.",
+    "story": "A single link of black iron etched with glowing sigils, cold despite the undercroft heat.",
+    "look": "Single link of black iron etched with faint glowing sigils, cold to the touch.",
+    "lore": "Malakai Dusk's debt to the powers below is kept as a chain of such links, each one a bargain he cannot break alone. Breaking the chain frees him, but only if someone helps without asking for a price.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ef-malakai-bargain"
+    ],
+    "drop_from": "loc-ironspire-undercroft",
+    "mech": "Quest item for Malakai's romance quest.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Single link of black iron etched with faint glowing sigils, cold to the touch.",
+      "mechanical": "Quest item for Malakai's romance quest.",
+      "itemType": "quest"
+    }
+  },
+  {
+    "id": "i-ef-obsidian-glass-rose",
+    "repo_id": "i_ef_obsidian_glass_rose",
+    "name": "Obsidian Glass Rose",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 35,
+    "description": "A rose blown from black volcanic glass, petals thin as paper and gleaming.",
+    "story": "A rose blown from black volcanic glass, petals thin as paper and gleaming.",
+    "look": "Black glass rose with thin gleaming petals, stem wrapped in copper wire.",
+    "lore": "Glass-blowers in the forge quarter make these roses for lovers and rivals alike. In Emberforge, giving one is a challenge as much as a compliment: it says you are worth the heat.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "ignis-ashborn",
+      "malakai-dusk"
+    ],
+    "reactions": {
+      "ignis-ashborn": {
+        "kind": "gift_liked",
+        "text": "She turns it in the light. \"Fragile and sharp. Is that how you see me?\""
+      },
+      "malakai-dusk": {
+        "kind": "gift_liked",
+        "text": "\"A rose that cuts,\" he says. \"You understand me better than most.\""
+      }
+    },
+    "craftable": {
+      "station_id": "craft-ef-crucible-forge",
+      "dc": 14,
+      "rarity": "uncommon"
+    },
+    "drop_from": "loc-forge-quarter-tavern",
+    "mech": "Gift.",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Black glass rose with thin gleaming petals, stem wrapped in copper wire.",
+      "mechanical": "Gift.",
+      "itemType": "gift"
+    }
+  }
+]

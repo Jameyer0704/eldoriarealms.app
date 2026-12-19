@@ -1,9 +1,12 @@
 import fs from "node:fs"
 import path from "node:path"
 
+import { loadAuthoredLocations, type LocationRecord } from "@/lib/content/authored"
 import { exploreSceneSchema, validateExploreScene, type ExploreScene } from "@/lib/game/explore/schema"
 
 const DEFAULT_EXPLORE_DIR = path.join(process.cwd(), "content/eldoria/explore")
+
+const SCENE_BATCH_PATTERN = /^batch-\d{2}-.+\.json$/i
 
 let cachedByLocation: Map<string, ExploreScene> | null = null
 
@@ -12,8 +15,26 @@ export type LoadedExploreContent = {
   byLocationId: Map<string, ExploreScene>
 }
 
+export type ExploreValidationResult = {
+  locationId: string
+  source: string
+  issues: string[]
+}
+
 export function clearExploreSceneCache(): void {
   cachedByLocation = null
+}
+
+export function parseExploreSceneValue(source: string, raw: unknown): ExploreScene {
+  const parsed = exploreSceneSchema.safeParse(raw)
+  if (!parsed.success) {
+    throw new Error(`explore_scene_invalid:${source}:${parsed.error.message}`)
+  }
+  const structural = validateExploreScene(parsed.data)
+  if (structural.length) {
+    throw new Error(`explore_scene_validation:${source}:${parsed.data.locationId}:${structural.join(",")}`)
+  }
+  return parsed.data
 }
 
 function parseSceneFile(filePath: string, raw: unknown): ExploreScene[] {
@@ -22,15 +43,7 @@ function parseSceneFile(filePath: string, raw: unknown): ExploreScene[] {
   }
   const scenes: ExploreScene[] = []
   for (let i = 0; i < raw.length; i++) {
-    const parsed = exploreSceneSchema.safeParse(raw[i])
-    if (!parsed.success) {
-      throw new Error(`explore_scene_invalid:${path.basename(filePath)}:${i}:${parsed.error.message}`)
-    }
-    const structural = validateExploreScene(parsed.data)
-    if (structural.length) {
-      throw new Error(`explore_scene_validation:${path.basename(filePath)}:${parsed.data.locationId}:${structural.join(",")}`)
-    }
-    scenes.push(parsed.data)
+    scenes.push(parseExploreSceneValue(`${path.basename(filePath)}:${i}`, raw[i]))
   }
   return scenes
 }
@@ -42,7 +55,7 @@ export function loadExploreScenesFromDir(exploreDir = DEFAULT_EXPLORE_DIR): Load
 
   const files = fs
     .readdirSync(exploreDir)
-    .filter((f) => f.endsWith(".json"))
+    .filter((f) => SCENE_BATCH_PATTERN.test(f))
     .sort()
 
   const scenes: ExploreScene[] = []
@@ -63,19 +76,91 @@ export function loadExploreScenesFromDir(exploreDir = DEFAULT_EXPLORE_DIR): Load
   return { scenes, byLocationId }
 }
 
+export function loadEmbeddedExploreScenes(locations: LocationRecord[]): LoadedExploreContent {
+  const scenes: ExploreScene[] = []
+  const byLocationId = new Map<string, ExploreScene>()
+
+  for (const location of locations) {
+    const explore = (location as LocationRecord & { explore?: unknown }).explore
+    if (!explore) continue
+    const source = `location:${location.id}`
+    const scene = parseExploreSceneValue(source, explore)
+    if (scene.locationId !== location.id) {
+      throw new Error(`explore_location_id_mismatch:${location.id}:${scene.locationId}`)
+    }
+    if (byLocationId.has(scene.locationId)) {
+      throw new Error(`explore_duplicate_location:${scene.locationId}`)
+    }
+    scenes.push(scene)
+    byLocationId.set(scene.locationId, scene)
+  }
+
+  return { scenes, byLocationId }
+}
+
+/** Non-throwing validator for Sage-embedded explore blocks on authored locations. */
+export function collectEmbeddedExploreValidationIssues(
+  locations: LocationRecord[],
+): ExploreValidationResult[] {
+  const results: ExploreValidationResult[] = []
+
+  for (const location of locations) {
+    const explore = (location as LocationRecord & { explore?: unknown }).explore
+    if (!explore) continue
+    const source = `location:${location.id}`
+    const issues: string[] = []
+    const parsed = exploreSceneSchema.safeParse(explore)
+    if (!parsed.success) {
+      issues.push(parsed.error.message)
+    } else {
+      if (parsed.data.locationId !== location.id) {
+        issues.push(`locationId mismatch: record ${location.id} vs explore ${parsed.data.locationId}`)
+      }
+      issues.push(...validateExploreScene(parsed.data))
+    }
+    if (issues.length) {
+      results.push({ locationId: location.id, source, issues })
+    }
+  }
+
+  return results
+}
+
+export function loadAllExploreScenes(input?: {
+  exploreDir?: string
+  locations?: LocationRecord[]
+}): LoadedExploreContent {
+  const exploreDir = input?.exploreDir ?? DEFAULT_EXPLORE_DIR
+  const sidecar = loadExploreScenesFromDir(exploreDir)
+  const embedded = input?.locations ? loadEmbeddedExploreScenes(input.locations) : { scenes: [], byLocationId: new Map<string, ExploreScene>() }
+
+  const byLocationId = new Map(sidecar.byLocationId)
+  for (const [id, scene] of embedded.byLocationId) {
+    byLocationId.set(id, scene)
+  }
+
+  return { scenes: [...sidecar.scenes, ...embedded.scenes.filter((s) => !sidecar.byLocationId.has(s.locationId))], byLocationId }
+}
+
 export function getExploreSceneByLocationId(
   locationId: string,
-  exploreDir = DEFAULT_EXPLORE_DIR,
+  options?: { exploreDir?: string; locations?: LocationRecord[] },
 ): ExploreScene | undefined {
   if (!cachedByLocation) {
-    const loaded = loadExploreScenesFromDir(exploreDir)
-    cachedByLocation = loaded.byLocationId
+    const locations = options?.locations ?? loadAuthoredLocations()
+    cachedByLocation = loadAllExploreScenes({
+      exploreDir: options?.exploreDir,
+      locations,
+    }).byLocationId
   }
   return cachedByLocation.get(locationId)
 }
 
-export function requireExploreSceneByLocationId(locationId: string, exploreDir = DEFAULT_EXPLORE_DIR): ExploreScene {
-  const scene = getExploreSceneByLocationId(locationId, exploreDir)
+export function requireExploreSceneByLocationId(
+  locationId: string,
+  options?: { exploreDir?: string; locations?: LocationRecord[] },
+): ExploreScene {
+  const scene = getExploreSceneByLocationId(locationId, options)
   if (!scene) throw new Error(`explore_unknown_location:${locationId}`)
   return scene
 }

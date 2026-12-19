@@ -170,6 +170,49 @@ export const exploreSceneSchema = z.object({
 export type ExploreScene = z.infer<typeof exploreSceneSchema>
 export type ExploreHotspot = z.infer<typeof exploreHotspotSchema>
 
+const timeOfDayOpenSchema = z.enum(["dawn", "morning", "afternoon", "dusk", "night"])
+
+export const exploreShopStockEntrySchema = z.object({
+  itemId: z.string().min(1),
+  qty: z.union([z.number().int().positive(), z.literal("unlimited")]),
+  restockDays: z.number().int().positive().optional(),
+})
+
+export const exploreShopDefSchema = z.object({
+  id: z.string().min(1),
+  locationId: z.string().min(1),
+  merchantNpcId: z.string().nullable(),
+  stock: z.array(exploreShopStockEntrySchema).min(1),
+  buyMultiplier: z.number().positive(),
+  sellMultiplier: z.number().positive(),
+  openTimes: z.array(timeOfDayOpenSchema).min(1),
+})
+
+export const exploreShopsFileSchema = z
+  .object({
+    schema: z.literal(1),
+    shops: z.array(exploreShopDefSchema),
+  })
+  .passthrough()
+
+export type ExploreShopDef = z.infer<typeof exploreShopDefSchema>
+
+export const exploreTemplateDefSchema = z.object({
+  sceneKey: z.string().min(1),
+  walkable: z.array(z.string().length(EXPLORE_WALK_COLS)).length(EXPLORE_WALK_ROWS),
+  spawns: z.object({ default: pointSchema }).catchall(pointSchema),
+  defaultHotspots: z.array(z.string()).optional(),
+})
+
+export const exploreTemplatesFileSchema = z
+  .object({
+    schema: z.literal(1),
+    templates: z.record(exploreTemplateDefSchema),
+  })
+  .passthrough()
+
+export type ExploreTemplatesFile = z.infer<typeof exploreTemplatesFileSchema>
+
 export type PlayerAction = {
   id: string
   sessionId: string

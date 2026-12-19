@@ -1,0 +1,1842 @@
+[
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-cindervow",
+    "repo_id": "q_ef_cindervow",
+    "title": "The Blade That Remembers",
+    "kind": "main",
+    "repo_kind": "main",
+    "chapter": 7,
+    "giver_npc_id": "daren-coalhand",
+    "prereq_quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "summary": "Descend into the Ironspire's volcanic crucibles with smith-artificer Daren Coalhand. Gather star-silver obsidian to finish Cindervow, the only weapon that can wound a memory-thief, and stop Arch-Artificer Sola when the Ember Pact tries to seize the blade.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "emberforge-road"
+    },
+    "start_step_id": "ash-road",
+    "steps": [
+      {
+        "id": "ash-road",
+        "title": "The ash road",
+        "objective": "Follow the Emberforge Road down into the valley",
+        "journal_text": "Follow the Emberforge Road down into the Emberforge valley, toward the Ironspire.",
+        "location_id": "emberforge-road",
+        "room_id": "ash-waystone",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-emberforge-caravan-gate"
+        },
+        "next": [
+          "ironspire-gate"
+        ],
+        "scene": "The pines thin and blacken, and frost gives way to warm grey ash. Ahead, the valley glows red under a low band of smoke, and the hammering reaches you before the walls do. At a scorched way-stone, a tiefling in a dark leather duster watches the road with steady golden eyes. \"Crown riders came through before dawn,\" she says. \"If you're headed for the Ironspire, you're headed where they went.\""
+      },
+      {
+        "id": "ironspire-gate",
+        "title": "Into the Ironspire",
+        "objective": "Enter the Ironspire and find Daren Coalhand",
+        "journal_text": "Enter the Ironspire and find the smith-artificer Daren Coalhand.",
+        "location_id": "loc-ironspire",
+        "room_id": "iron-court",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-magma-crucibles"
+        },
+        "next": [
+          "daren-meeting"
+        ],
+        "scene": "The iron court rings with hammers, and heat rises through grates in the black flagstones. A smith jerks a thumb toward a basalt stair spiraling down into red light. \"Coalhand? Down there. Always down there.\" The stair smells of hot stone and quenching steam."
+      },
+      {
+        "id": "daren-meeting",
+        "title": "The smith-artificer",
+        "objective": "Meet Daren Coalhand at his forge",
+        "journal_text": "Meet Daren Coalhand at his forge in the Magma Crucibles and learn what Cindervow needs.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "daren-coalhand"
+        },
+        "next": [
+          "find-obsidian"
+        ],
+        "scene": "A dwarf with a braided copper beard looks up from an anvil, soot on his forearms and a warm, measuring grin. He lifts a scorched cloth from the blade beneath it. The steel is dark, runes cut along its fuller, all of them dull. \"Cindervow,\" he says. \"The only thing that can cut what the Crown did to memory. It needs star-silver obsidian to wake the runes, and the Pact wants it for itself.\" His grin fades. \"And someone from the Crown is already inside the spire looking for it.\""
+      },
+      {
+        "id": "find-obsidian",
+        "title": "Star-silver in the glass",
+        "objective": "Gather star-silver obsidian",
+        "journal_text": "Gather star-silver obsidian from the obsidian ledge or the Obsidian Flats. Athletics or Arcana, DC 14.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "obsidian-ledge",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ledge cracks under your grip and a shard skitters toward the magma. Daren catches your belt with one broad hand. \"Easy. The glass isn't going anywhere. Neither am I.\" The next cut comes free clean.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-star-obsidian"
+          }
+        ],
+        "next": [
+          "assassins"
+        ],
+        "scene": "The cooled edge of the magma channel has cracked into black glass. In its depths, silver flecks hang like stars caught in stone. Daren holds the lamp close. \"There. Cut along the seam, not across it.\""
+      },
+      {
+        "id": "assassins",
+        "title": "Assassins in the spire",
+        "objective": "Uncover the Crown assassins inside the Ironspire",
+        "journal_text": "Find proof of the Crown assassins inside the Ironspire. Investigation, DC 14.",
+        "location_id": "loc-ironspire",
+        "room_id": "spire-stair",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The stair is empty, but a scrap of paper is caught on a rivet: a corner of court handwriting and a hollow circlet seal.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-crown-assassin-orders"
+          }
+        ],
+        "next": [
+          "temper-blade"
+        ],
+        "scene": "On the spire stair, a guild clerk lies unconscious against the wall, a dart in his sleeve. Daren kneels beside him, jaw tight. \"Korr said the Crown's assassins were already inside,\" he mutters. \"I thought we had more time.\" Footsteps retreat upward, quick and quiet."
+      },
+      {
+        "id": "temper-blade",
+        "title": "Waking the runes",
+        "objective": "Help Daren temper Cindervow with the star-silver obsidian",
+        "journal_text": "Help Daren temper Cindervow with the star-silver obsidian. Strength or Arcana, DC 15.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Strength/Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The quench hisses too hard and steam blinds you both. Daren laughs through it, coughing. \"Again. Steel forgives once.\" The runes flicker, then hold.",
+        "next": [
+          "sola-fight"
+        ],
+        "scene": "Daren sets the star-silver obsidian into the fuller and the dull runes begin to glow, one by one, ember-red. \"Hold the bellows steady,\" he says. \"When it sings, we quench.\""
+      },
+      {
+        "id": "sola-fight",
+        "title": "The Crucible Matron",
+        "objective": "Defeat Arch-Artificer Sola on the crucible floor",
+        "journal_text": "Defeat Arch-Artificer Sola, the Crucible Matron, when she comes to seize Cindervow.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "crucible-floor",
+        "npc_ids": [
+          "daren-coalhand",
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_sola_done"
+        },
+        "next": [
+          "blade-bearer"
+        ],
+        "boss_id": "boss-arch-artificer-sola",
+        "boss": {
+          "boss_id": "boss-arch-artificer-sola",
+          "name": "Arch-Artificer Sola, the Crucible Matron",
+          "ac": 17,
+          "hp": 96,
+          "phases": [
+            {
+              "phase": 1,
+              "name": "Molten Rigging",
+              "text": "Brass exo-gauntlets hurl arcs of slag.",
+              "save": "DC 14 Dex",
+              "damage": "2d8 fire"
+            },
+            {
+              "phase": 2,
+              "name": "Crucible Vent",
+              "threshold_hp": 64,
+              "text": "She opens the lava vents and the room heats.",
+              "damage": "1d6 fire/turn unless countered by Tidecraft or DC 15 Investigation to slam the cooling valves"
+            },
+            {
+              "phase": 3,
+              "name": "Overloaded Core",
+              "threshold_hp": 32,
+              "text": "Her chest rune-core goes white-hot; attacks deal +1d8 fire but her AC drops to 13.",
+              "note": "Daren tempers Cindervow mid-fight and tosses it to you."
+            }
+          ],
+          "sets_flag": "boss_sola_done",
+          "drops": [
+            "i-boss-crucible-heart",
+            "i-leg-cindervow"
+          ]
+        },
+        "scene": "The brass doors of the crucible floor slam shut. Arch-Artificer Sola walks through the heat as if it were weather, brass exo-gauntlets glowing at the joints, a rune-core pulsing in her chest rig. Behind her, two Crown assassins wait by the vents. \"The blade belongs to the Pact,\" she says. \"And the Pact belongs to me.\" Daren steps between her and the forge, hammer raised. \"Not this one.\"",
+        "combat_text": {
+          "pg13": "Slag arcs across the crucible floor and brass rings on stone. Heat rolls from the open vents. Daren shouts for the cooling valves, and the fight turns on who holds the floor.",
+          "mature": "Slag strikes like thrown coals, searing through cloth to blister skin. When the vents open, the air scorches every breath, and sparks burst from the brass chains overhead. Brass ribs crack in Sola's rig, venting sparks, and blood runs dark across the volcanic stone. Daren's hammer splits a gauntlet with a sound like a struck bell.",
+          "mature_rating": "mature",
+          "violence_note": "Mature Mode violence only (visceral/dark). No torture, no sexualized violence. Follows bosses.md Boss 4 mature violence note."
+        },
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-boss-crucible-heart"
+          },
+          {
+            "type": "give_item",
+            "item_id": "i-leg-cindervow"
+          },
+          {
+            "type": "set_flag",
+            "flag": "boss_sola_done"
+          }
+        ]
+      },
+      {
+        "id": "blade-bearer",
+        "title": "Who carries the blade",
+        "objective": "Choose: claim Cindervow yourself, or temper it with your beloved's soul-tether",
+        "journal_text": "Choose: claim Cindervow yourself, or temper it with your beloved's soul-tether.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand",
+          "companion"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "blade-bearer"
+        },
+        "next": {
+          "branch": "blade-bearer",
+          "options": {
+            "claim": [
+              "wound-tending"
+            ],
+            "soul_tether": [
+              "wound-tending"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "claim",
+            "text": "risk: Claim Cindervow yourself",
+            "sets_flags": [
+              "blade_bearer:claim"
+            ],
+            "sets_world_flag": {
+              "blade_bearer": "claim"
+            }
+          },
+          {
+            "branch": "soul_tether",
+            "text": "heart: Temper it with your beloved's soul-tether",
+            "sets_flags": [
+              "blade_bearer:soul_tether"
+            ],
+            "sets_world_flag": {
+              "blade_bearer": "soul_tether"
+            },
+            "requires": "a beloved partner (affection >= 8, trust >= 5, tension < 3)",
+            "unavailable_note": "Without a beloved, this choice is hidden and Cindervow is claimed.",
+            "note": "Unlocks the paired legendary bonus: +1 to Duet Magic rolls."
+          }
+        ],
+        "sets_world_flag": "blade_bearer",
+        "scene": "Cindervow lies on the anvil, runes glowing steady now, warm as a held breath. Daren wipes his hands and looks at you. \"It's finished. It'll answer to whoever carries it.\" He nods toward the one who stood beside you in the fight. \"Or it can be bound to two. Your choice. I only made it.\""
+      },
+      {
+        "id": "wound-tending",
+        "title": "After the fire",
+        "objective": "Tend wounds with your companions after the fight",
+        "journal_text": "Tend wounds with your companions after the fight for Cindervow.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand",
+          "companion"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "daren-coalhand"
+        },
+        "next": [
+          "silkwood-path"
+        ],
+        "scene": "The crucible floor is quiet at last, vents hissing shut one by one. Someone unwinds a bandage. Someone else presses a tin of salve into your hand. The fight is over, and the quiet afterward is warmer than the forge.",
+        "wound_callback": "[WOUND] callback: companions tend wounds from the Sola fight."
+      },
+      {
+        "id": "silkwood-path",
+        "title": "The shortcut",
+        "objective": "Learn of the shortcut through Silkwood",
+        "journal_text": "Learn of the shortcut through the shifting paths of Silkwood toward the Ashbound Marches.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "silkwood_road_open"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "silkwood_road_open"
+          }
+        ],
+        "scene": "At the Caravan Gate, Sable studies a route map pinned under a knife. \"The long road to the Marches takes a month,\" she says. \"The eclipse won't wait a month.\" She taps the forest marked in green ink between here and the border. \"Silkwood. If you can pay its price.\""
+      }
+    ],
+    "rewards": {
+      "xp": 480,
+      "item_ids": [
+        "i-leg-cindervow",
+        "i-boss-crucible-heart"
+      ],
+      "unlocks": [
+        "silkwood-road"
+      ],
+      "sets_flags": [
+        "chapter_7_complete",
+        "boss_sola_done"
+      ],
+      "text": "480 XP, the legendary Cindervow, the Crucible Heart, and the road to Silkwood."
+    },
+    "cliffhanger": "To reach the Ashbound Marches before the final eclipse, there is only one shortcut: straight through the shifting paths of Silkwood.",
+    "notes": "blade_bearer values claim and soul_tether are proposed; main-story.md names the flag but not its values. silkwood-road is a placeholder unlock for batch-07. Prereq q-fh-wolf-oath is batch-05's Frosthold main quest, which unlocks emberforge-road."
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-daren-crucible",
+    "repo_id": "q_ef_daren_crucible",
+    "title": "Heat of the Forge",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "daren-coalhand",
+    "giver_npc_id": "daren-coalhand",
+    "faction_id": "ember-pact",
+    "summary": "Daren Coalhand wants to finish Cindervow before the Ember Pact steals it. Earn his trust, bring him star-silver obsidian, hold the bellows through the rune-quench, stand with him against Sola, and share the quiet after the fire.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "daren-coalhand",
+      "stage": "friend"
+    },
+    "start_step_id": "daren-friend",
+    "steps": [
+      {
+        "id": "daren-friend",
+        "title": "A friend at the forge",
+        "objective": "Reach Friend with Daren Coalhand",
+        "journal_text": "Grow close enough to Daren Coalhand that he counts you a friend.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "daren-coalhand",
+          "stage": "friend"
+        },
+        "next": [
+          "obsidian-delivery"
+        ]
+      },
+      {
+        "id": "obsidian-delivery",
+        "title": "Star-silver obsidian",
+        "objective": "Deliver star-silver obsidian to Daren",
+        "journal_text": "Bring star-silver obsidian to Daren at his forge in the Magma Crucibles.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-ef-star-obsidian"
+        },
+        "next": [
+          "hold-bellows"
+        ],
+        "scene": "Daren takes the shard and closes his fist around it, feeling the warmth. \"You went out on the flats for this,\" he says. \"Most people wouldn't.\" He looks at you a moment longer than he needs to. \"Most people aren't you.\""
+      },
+      {
+        "id": "hold-bellows",
+        "title": "The rune-quench",
+        "objective": "Hold the bellows during the rune-quench",
+        "journal_text": "Hold the bellows steady during the rune-quench. Strength or Arcana, DC 15.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Strength/Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bellows slip and the flame drops. Daren's hands close over yours on the handles. \"Together,\" he says, close to your ear. \"Feel the rhythm.\" The flame steadies.",
+        "next": [
+          "stand-against-sola"
+        ],
+        "scene": "Heat rolls off the forge in waves. Daren works the blade while you work the bellows, and the rhythm becomes something shared, breath and fire and the ring of his hammer."
+      },
+      {
+        "id": "stand-against-sola",
+        "title": "Against the Matron",
+        "objective": "Survive Boss 4, Arch-Artificer Sola, beside Daren",
+        "journal_text": "Survive the fight with Arch-Artificer Sola beside Daren Coalhand.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "crucible-floor",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_sola_done"
+        },
+        "next": [
+          "forge-hearth-vow"
+        ],
+        "scene": "When Sola's vents roar open, Daren is at your side, hammer up, grinning like a man who has decided exactly where he stands. \"Stay close,\" he says. \"I'd like to finish this blade with you.\""
+      },
+      {
+        "id": "forge-hearth-vow",
+        "title": "Daren by the forge hearth",
+        "objective": "Answer Daren by the forge hearth",
+        "journal_text": "Answer Daren by the forge hearth, and decide what the two of you are to each other.",
+        "location_id": "loc-daren-workshop-loft",
+        "room_id": "loft-beams",
+        "npc_ids": [
+          "daren-coalhand"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "forge-hearth-vow"
+        },
+        "next": {
+          "branch": "forge-hearth-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "daren_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "daren_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "daren_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Up in the loft, the forge-glow below turns the beams amber. Daren cleans a cut on your arm with careful, soot-free hands, then doesn't let go right away. \"I've made a hundred blades,\" he says quietly. \"None of them mattered like the one we finished together.\" He looks up, warm and a little unsure. \"Stay up here a while?\"",
+        "scene_if_romance_declined": "Up in the loft, Daren cleans a cut on your arm and grins. \"Friends who fight like that don't come along often,\" he says. \"I'm glad you're one of mine.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Daren by the forge hearth",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The lamp in the loft burns low. Daren sets the salve aside and brushes his thumb over your knuckles, slow and warm. \"If you'd rather I didn't,\" he murmurs, \"say so, and I'll walk you down the ladder myself.\" If you stay, he leans in, and his kiss is warm and unhurried, tasting of smoke and honey. Fade to black as the coals below settle.",
+            "steamy": "Daren draws you close against the warm timber and stops, breath warm at your cheek. \"Say you want this.\" When you do, the teasing ease falls away. His kiss deepens; his hands, careful and strong, find the fastenings of your collar, and he laughs low when you pull him closer. Heat and forge-glow carry the scene until the lamp is turned down.",
+            "explicit": "The loft is warm from the forge below, the lamp turned low. Daren sets the salve aside and looks at you, grin softened into something open. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with the patient hunger of a man who has waited by his forge for someone worth stopping for. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto the folded blanket and takes his time, lips and hands tracing your skin, learning what makes you gasp his name. When you move together it is heated and tender, strong and unhurried, the forge-glow moving over you both. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The forge can keep itself tonight.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Daren",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Daren admits he started the blade alone because he didn't believe anyone would stay to see it finished. \"You did,\" he says. \"I'd like you to stay for the next one too.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Daren's workshop loft above his forge, at night. Adults only (Daren Coalhand is 32)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 250,
+      "item_ids": [
+        "i-ef-ember-cuff"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "ember-pact",
+          "delta": 2
+        }
+      ],
+      "bond": [
+        {
+          "npc_id": "daren-coalhand",
+          "kind": "confided"
+        }
+      ],
+      "text": "250 XP, +2 Ember Pact standing, the Hammered Ember Cuff, and Daren's Confidant stage."
+    },
+    "notes": "quest-library lists 3 steps; expanded to 5 to match the roster's 5-step arc Heat of the Forge and other leads' depth."
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-sable-contract",
+    "repo_id": "q_ef_sable_contract",
+    "title": "The Contract She Broke",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "sable-marr",
+    "giver_npc_id": "sable-marr",
+    "summary": "Sable Marr guards caravans at the Emberforge gate and saves every fee to free her brother from an Ashbound Company debt contract. Survive a road ambush with her, share a watch under the stars, and help her buy or steal the charter, knowing she means to follow it to the border.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "sable-marr",
+      "stage": "friend"
+    },
+    "start_step_id": "sable-friend",
+    "steps": [
+      {
+        "id": "sable-friend",
+        "title": "A guard worth trusting",
+        "objective": "Reach Friend with Sable Marr",
+        "journal_text": "Grow close enough to Sable Marr that she counts you a friend.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "sable-marr",
+          "stage": "friend"
+        },
+        "next": [
+          "road-ambush"
+        ]
+      },
+      {
+        "id": "road-ambush",
+        "title": "Ambush on the ash road",
+        "objective": "Survive a road ambush together",
+        "journal_text": "Survive an ambush on the Emberforge Road together with Sable Marr. Perception or Athletics, DC 14.",
+        "location_id": "emberforge-road",
+        "room_id": "slag-bend",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception/Athletics",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A bolt grazes your shoulder before you see the archer. Sable is already moving, blades flashing, and puts herself between you and the slag heaps. \"Down,\" she says calmly. \"I've got this side.\"",
+        "next": [
+          "campfire-watch"
+        ],
+        "scene": "At the slag bend the road narrows between heaps of cooled glass. Sable slows, one hand lifting. \"Too quiet,\" she murmurs. Then the shadows move.",
+        "combat_text": {
+          "pg13": "Blades ring in the dark. Sable moves like water, and the ambushers scatter toward the slag heaps.",
+          "mature": "Steel bites and a raider drops screaming, blood black on the ash. Sable's curved blades cut clean and fast, and she does not stop until the last of them flees.",
+          "mature_rating": "mature",
+          "violence_note": "Mature Mode violence only."
+        }
+      },
+      {
+        "id": "campfire-watch",
+        "title": "Shared watch",
+        "objective": "Share the campfire watch with Sable",
+        "journal_text": "Share the campfire watch with Sable Marr at the Caravan Gate.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "guard-fire",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-emberforge-caravan-gate"
+        },
+        "next": [
+          "marr-charter"
+        ],
+        "hint": "Sable keeps the night watch at the guard fire.",
+        "scene": "The guard fire burns low. Sable sits with her back to the wall, blades across her knees, watching the dark beyond the gate. \"You don't have to sit up,\" she says. Then, after a while: \"I'm glad you did.\" Overhead, the smoke thins enough to show a few stars."
+      },
+      {
+        "id": "marr-charter",
+        "title": "The debt charter",
+        "objective": "Buy or steal Sable's brother's charter",
+        "journal_text": "Buy or steal the debt charter that binds Sable's brother to an Ashbound Company. DC 14.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "npc_ids": [
+          "sable-marr",
+          "gate-quartermaster-brakka-holt"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "marr-charter"
+        },
+        "next": {
+          "branch": "marr-charter",
+          "options": {
+            "buy": [
+              "sable-promise"
+            ],
+            "steal": [
+              "sable-promise"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "buy",
+            "text": "heart: Help Sable buy the charter from the Company broker",
+            "check": {
+              "type": "check",
+              "skill": "Persuasion",
+              "dc": 14
+            },
+            "sets_flags": [
+              "marr_charter:buy"
+            ],
+            "fail_forward_text": "The broker laughs at the offer and doubles the price. Sable's jaw tightens. \"Then we find another way,\" she says."
+          },
+          {
+            "branch": "steal",
+            "text": "risk: Steal the charter from the broker's strongbox",
+            "check": {
+              "type": "check",
+              "skill": "Sleight of Hand/Stealth",
+              "dc": 14
+            },
+            "sets_flags": [
+              "marr_charter:steal"
+            ],
+            "fail_forward_text": "The lock sticks and a guard turns. Sable drops a coin purse loudly across the yard, and every head turns toward it instead."
+          }
+        ],
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-marr-charter"
+          }
+        ],
+        "scene": "The charter is in a Company broker's strongbox at the gate: scorched parchment, a wolf-banner stamp, a name in red ink. Sable looks at it through the iron grille. \"That's my brother's name,\" she says quietly. \"I've been saving for three years.\""
+      },
+      {
+        "id": "sable-promise",
+        "title": "Sable by the guard fire",
+        "objective": "Answer Sable by the guard fire",
+        "journal_text": "Answer Sable by the guard fire, and decide what the two of you are to each other.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "guard-fire",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "sable-promise"
+        },
+        "next": {
+          "branch": "sable-promise",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "sable_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "sable_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "sable_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Sable holds the charter in both hands, as if it might blow away. \"I left him there,\" she says. \"I told myself I'd come back with the money. Three years.\" She looks up at you, calm cracking just enough to show what's under it. \"You didn't have to help me. You did anyway.\" She holds out a braided cord of leather and gold wire. \"I leave for the border soon, to see this through. Keep this until I find you again.\"",
+        "scene_if_romance_declined": "Sable folds the charter away and nods. \"Thank you, friend,\" she says. \"I won't forget it. Not ever.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Sable by the guard fire",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 240,
+      "item_ids": [
+        "i-ef-sable-watch-cord"
+      ],
+      "bond": [
+        {
+          "npc_id": "sable-marr",
+          "kind": "confided"
+        }
+      ],
+      "sets_flags": [
+        "sable_returns_ashbound"
+      ],
+      "text": "240 XP, Sable's Watch Cord, Sable's Confidant stage, and a promise that she will find you again at the border."
+    },
+    "ashbound_hooks": {
+      "flag": "sable_returns_ashbound",
+      "note": "Sable leaves for the Ashbound Marches after this quest (audience-parity.md, cast-roster.md: returns Act IV). Her beloved milestone, eve-of-battle vow and explicit milestone (command tent on the eve of the Ashbound siege) belong to the Ashbound batch and are not written here.",
+      "pending_steps": [
+        "Eve-of-battle vow (beloved)"
+      ]
+    },
+    "notes": "Roster arc step 5 (eve-of-battle vow) is deferred to the Ashbound Marches; step 5 here is Sable's promise and departure hook. No mature variant on this milestone: Sable's steamy and explicit beats are set in the Ashbound Marches by the roster."
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-ignis-crucible",
+    "repo_id": "q_ef_ignis_crucible",
+    "title": "Born in the Crucible",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "ignis-ashborn",
+    "giver_npc_id": "ignis-ashborn",
+    "faction_id": "ember-pact",
+    "summary": "Ignis Ashborn, guild heiress and dragon-shifter, means to take the Ember Pact from Arch-Artificer Sola and reform it. Challenge her guild bid, take her rival wager in the crucible, survive Sola's trap together, and see her claim the Pact.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "ignis-ashborn"
+    },
+    "start_step_id": "challenge-bid",
+    "steps": [
+      {
+        "id": "challenge-bid",
+        "title": "The guild bid",
+        "objective": "Challenge Ignis Ashborn's guild bid",
+        "journal_text": "Challenge Ignis Ashborn's guild bid in the Ironspire Guild Hall. Persuasion or Arcana, DC 14.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "bid-slate",
+        "npc_ids": [
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your argument falters, and Ignis smiles like a blade. \"Is that all?\" she says. \"Try again. I'd hate to be bored.\"",
+        "next": [
+          "rival-wager"
+        ],
+        "scene": "Ignis Ashborn stands at the bid slate, ember-bright eyes on you. \"Another outsider with opinions about my guild,\" she says. \"Go on, then. Impress me.\""
+      },
+      {
+        "id": "rival-wager",
+        "title": "Wager in the crucible",
+        "objective": "Take Ignis's rival wager in the crucible",
+        "journal_text": "Take Ignis's rival wager: quench a rune faster than she does. Arcana or Strength, DC 14.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "channel-bridge",
+        "npc_ids": [
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana/Strength",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your rune cracks in the quench. Ignis laughs, delighted. \"Again,\" she says. \"I want to beat you properly.\"",
+        "next": [
+          "sola-trap"
+        ],
+        "scene": "Two billets, two runes, one quench trough. Ignis rolls her sleeves and grins. \"Loser buys the winner a drink. Or admits defeat in front of the guild. Your choice.\""
+      },
+      {
+        "id": "sola-trap",
+        "title": "Sola's trap",
+        "objective": "Rescue each other from Sola's trap",
+        "journal_text": "Escape Sola's trap in the Magma Crucibles with Ignis Ashborn. Athletics or Arcana, DC 15.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "obsidian-ledge",
+        "npc_ids": [
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ledge gives way and you both drop toward the channel. Ignis catches your wrist, heat blazing off her skin, and hauls you back. \"Not today,\" she snarls, at the trap or at you.",
+        "next": [
+          "ignis-claims-pact"
+        ],
+        "scene": "The vent behind you slams shut, and the ledge begins to crack. Ignis's eyes flare molten gold. \"Sola,\" she says. \"Of course.\" She reaches for you without thinking."
+      },
+      {
+        "id": "ignis-claims-pact",
+        "title": "The Pact's new voice",
+        "objective": "Stand with Ignis as she claims leadership of the Pact",
+        "journal_text": "Stand with Ignis Ashborn in the Guild Hall as she claims leadership of the Ember Pact.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "head-table",
+        "npc_ids": [
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_sola_done"
+        },
+        "next": [
+          "magma-terrace-vow"
+        ],
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-sola-guild-seal"
+          }
+        ],
+        "scene": "With Sola fallen, the guild masters gather in the hall. Ignis sets Sola's seal on the head table and looks at you across the room before she speaks. \"The Pact forged a crown that steals names,\" she says. \"That ends with me.\" The vote is not close."
+      },
+      {
+        "id": "magma-terrace-vow",
+        "title": "Ignis on the magma terrace",
+        "objective": "Answer Ignis on the magma terrace",
+        "journal_text": "Answer Ignis on the magma terrace, and decide what the two of you are to each other.",
+        "location_id": "loc-magma-terrace",
+        "room_id": "lava-rail",
+        "npc_ids": [
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "magma-terrace-vow"
+        },
+        "next": {
+          "branch": "magma-terrace-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "ignis_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "ignis_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "ignis_romance_declined"
+            ]
+          }
+        ],
+        "scene": "At night the lava falls light the terrace copper. Ignis leans on the warm rail, a shard of her cracked torque in her hand. \"I've spent my life proving I could win,\" she says. \"I didn't expect to want someone beside me when I did.\" She offers you the shard. \"No wager this time. Just an answer.\"",
+        "scene_if_romance_declined": "Ignis leans on the rail and grins. \"Rival, then friend,\" she says. \"I can live with that. Don't let it go to your head.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Ignis on the magma terrace",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The lava falls roar softly below the terrace. Ignis steps close, heat radiating off her skin, and stops a breath away. \"If you want me to stop,\" she says, \"just say it. I'll listen.\" If you stay, she kisses you like a challenge she hopes to lose, fierce and then surprisingly gentle. Fade to black as the falls glow gold.",
+            "steamy": "Ignis backs you against a warm basalt pillar, daring you to yield. \"Tell me you want this.\" When you do, her laughter turns breathless. Her kiss deepens; her hands slide to your collar, sure and hungry, and she smiles against your mouth when you pull her closer. Heat and molten light carry the scene until the terrace goes quiet.",
+            "explicit": "High above the lava falls, her private rooms are lit copper through tall windows. Ignis closes the door and turns to you, fierce and unguarded. \"Say you want this, and mean it,\" she says. When you draw her close, she kisses you with all the heat she carries, then slows, watching your face, smiling when you reach for her in turn. She undresses you slowly, pausing whenever you pause, daring you with every touch. She draws you down onto warm silk and takes her time, lips and hands tracing your skin, learning what makes you say her name. When you move together it is heated and passionate, fierce and tender by turns, the glow of the falls moving over you both. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"I'm not done winning you.\""
+          },
+          "consent": {
+            "check_in": "Say you want this, and mean it.",
+            "choices": [
+              "heart: Stay with Ignis",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Ignis admits she challenged you because she was afraid of wanting you. \"Rivals are easy,\" she says. \"This isn't. I'm staying anyway.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Ignis's private rooms above the lava falls, at night. Adults only (Ignis Ashborn is 29)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 250,
+      "item_ids": [
+        "i-ef-ignis-torque-shard"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "ember-pact",
+          "delta": 2
+        }
+      ],
+      "bond": [
+        {
+          "npc_id": "ignis-ashborn",
+          "kind": "confided"
+        }
+      ],
+      "text": "250 XP, +2 Ember Pact standing, the Molten-Gold Torque Shard, and Ignis's Confidant stage."
+    },
+    "notes": "Follows the roster's 5-step arc Born in the Crucible."
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-malakai-bargain",
+    "repo_id": "q_ef_malakai_bargain",
+    "title": "The Devil's Bargain",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "malakai-dusk",
+    "giver_npc_id": "malakai-dusk",
+    "summary": "Malakai Dusk, a cambion pact-broker, trades favors for signatures in the Ironspire Undercroft. Outwit his rigged contract, accept a favor with no catch, survive a shared danger that reveals his hidden kindness, and help him break his own debt-chain.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "malakai-dusk"
+    },
+    "start_step_id": "rigged-contract",
+    "steps": [
+      {
+        "id": "rigged-contract",
+        "title": "The rigged contract",
+        "objective": "Outwit Malakai's rigged contract",
+        "journal_text": "Outwit Malakai Dusk's rigged contract in the Ironspire Undercroft. Insight, DC 14.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "broker-table",
+        "npc_ids": [
+          "malakai-dusk"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You sign, and the ink prickles. Malakai smiles. Then he sees your face and sighs. \"Oh, don't look at me like that. It's a small hook. I'll take it out. Eventually.\"",
+        "next": [
+          "real-favor"
+        ],
+        "scene": "Malakai slides a contract across the black table, golden eyes amused. \"A favor for a favor,\" he says. \"Perfectly fair.\" The small print glitters faintly."
+      },
+      {
+        "id": "real-favor",
+        "title": "No catch",
+        "objective": "Accept a real favor from Malakai with no catch",
+        "journal_text": "Accept a real favor from Malakai Dusk, and see whether it truly has no catch.",
+        "location_id": "loc-emberforge-back-room-salon",
+        "room_id": "corner-table",
+        "npc_ids": [
+          "malakai-dusk"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "malakai-dusk"
+        },
+        "next": [
+          "shared-danger"
+        ],
+        "scene": "In the salon, Malakai pushes a sealed note across the corner table. \"Names of the Crown's assassins in the spire,\" he says. \"No signature required.\" He watches you not take it. \"Yes, I know. I'd be suspicious too.\""
+      },
+      {
+        "id": "shared-danger",
+        "title": "What he hides",
+        "objective": "Survive a shared danger that reveals Malakai's hidden kindness",
+        "journal_text": "Survive a shared danger with Malakai in the Undercroft. Arcana or Dexterity, DC 14.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "debt-chests",
+        "npc_ids": [
+          "malakai-dusk"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana/Dexterity",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A warded chest bursts and throws you both against the wall. Malakai shields you with his own body, then looks annoyed at himself. \"Reflex,\" he says.",
+        "next": [
+          "break-chain"
+        ],
+        "scene": "Crown agents break into the undercroft looking for contracts. Malakai's smile vanishes. When a blade swings toward a cowering clerk, he moves first, and not for himself."
+      },
+      {
+        "id": "break-chain",
+        "title": "The debt-chain",
+        "objective": "Help Malakai break his own demonic debt-chain",
+        "journal_text": "Help Malakai break his own demonic debt-chain in the Undercroft. Arcana, DC 15.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "debt-chests",
+        "npc_ids": [
+          "malakai-dusk"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chain flares and burns his wrist. He grits his teeth. \"It doesn't want to let go,\" he says. \"Neither do I.\"",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-debt-chain-link"
+          }
+        ],
+        "next": [
+          "chosen-free-vow"
+        ],
+        "scene": "The humming chest opens on a chain of black iron links etched with sigils. Malakai looks at it for a long moment. \"Every bargain I ever made,\" he says softly. \"Including the first.\""
+      },
+      {
+        "id": "chosen-free-vow",
+        "title": "Malakai in the undercroft sanctuary",
+        "objective": "Answer Malakai in the undercroft sanctuary",
+        "journal_text": "Answer Malakai in the undercroft sanctuary, and decide what the two of you are to each other.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "broker-table",
+        "npc_ids": [
+          "malakai-dusk"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "chosen-free-vow"
+        },
+        "next": {
+          "branch": "chosen-free-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "malakai_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "malakai_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "malakai_romance_declined"
+            ]
+          }
+        ],
+        "scene": "The broken link lies on the table between you. Malakai turns it over with one finger. \"No one ever helped me without wanting something,\" he says. \"I've been waiting for your price.\" He looks up, and the smirk is gone. \"There isn't one, is there?\"",
+        "scene_if_romance_declined": "Malakai pockets the broken link and smiles, smaller than usual. \"Friends, then,\" he says. \"A novel arrangement. I think I'll keep it.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Malakai in the undercroft sanctuary",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Silk drapes the quiet undercroft sanctuary, and the lamps burn low. Malakai lifts your hand and stops, golden eyes searching your face. \"If you'd rather not,\" he says softly, \"say so, and I'll let you go.\" If you stay, he kisses you slowly, the wicked banter gone, as if this were the one promise he means to keep. Fade to black as the lamps dim.",
+            "steamy": "Malakai's velvet fingers tilt your chin, and the wicked banter cracks into genuine hunger. \"Tell me you want this.\" When you do, he kisses you deeply, unhurried and sure, and laughs softly when you pull him closer. Silk, low lamps and warm breath carry the scene until the curtain falls.",
+            "explicit": "The silk-draped sanctuary is warm and quiet, every bargain burned to ash. Malakai lets the curtain fall behind you and looks at you without his usual smile. \"Tell me to stop and I'm gone. No bargains tonight,\" he says. When you draw him close, he kisses you with a hunger he has hidden for years, then slows, watching your face, smiling when you reach for him in turn. He undresses you slowly, pausing whenever you pause, murmuring your name like something precious. He draws you down onto soft silk and takes his time, lips and hands tracing your skin, learning what makes you gasp. When you move together it is heated and tender, wicked and gentle by turns, lamplight moving over you both. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"For once, I want nothing in return.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone. No bargains tonight.",
+            "choices": [
+              "heart: Stay with Malakai",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Malakai admits he has been afraid of caring because caring was always used against him. \"You didn't,\" he says. \"So I'm choosing this freely.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Malakai's silk-draped undercroft sanctuary, at night. Adults only (Malakai Dusk is 31)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 240,
+      "item_ids": [
+        "i-ef-malakai-burned-contract"
+      ],
+      "bond": [
+        {
+          "npc_id": "malakai-dusk",
+          "kind": "confided"
+        }
+      ],
+      "text": "240 XP, Malakai's Burned Contract, and Malakai's Confidant stage."
+    },
+    "notes": "Follows the roster's 5-step arc The Devil's Bargain."
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-obsidian-veins",
+    "repo_id": "q_ef_obsidian_veins",
+    "title": "Veins in the Glass",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "daren-coalhand",
+    "summary": "Prospectors on the Obsidian Flats report a star-silver seam that hums at night. Find it, cut it safely, and learn why the glass around it is warm.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "daren-coalhand"
+    },
+    "start_step_id": "flats-trail",
+    "steps": [
+      {
+        "id": "flats-trail",
+        "title": "Out on the flats",
+        "objective": "Search the Obsidian Flats for the humming seam",
+        "journal_text": "Search the Obsidian Flats for the star-silver seam that hums at night. Survival, DC 13.",
+        "location_id": "loc-obsidian-flats",
+        "room_id": "glass-ridge",
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The glass cuts your boot, but the sound leads you on: a faint hum, like a struck bell fading.",
+        "next": [
+          "cut-seam"
+        ]
+      },
+      {
+        "id": "cut-seam",
+        "title": "Cutting the seam",
+        "objective": "Cut the star-silver seam without shattering it",
+        "journal_text": "Cut the star-silver seam on the Obsidian Flats without shattering it. Arcana, DC 13.",
+        "location_id": "loc-obsidian-flats",
+        "room_id": "silver-seam",
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The seam cracks, but one warm sliver survives, silver-flecked and humming.",
+        "next": [],
+        "scene": "The seam glows faintly under the glass. When you touch it, it is warm as skin, and the hum rises to meet your hand."
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 60,
+      "item_ids": [
+        "i-ef-obsidian-knife"
+      ],
+      "text": "150 XP, 60 gp, and an Obsidian Glass Knife."
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-grudge-at-the-bar",
+    "repo_id": "q_ef_grudge_at_the_bar",
+    "title": "A Grudge at the Bar",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "tavern-keeper-osric-brann",
+    "summary": "Two smith families in the Forge Quarter Tavern are about to settle an old grudge with hammers. Find out what started it and cool tempers before blood is spilled.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "tavern-keeper-osric-brann"
+    },
+    "start_step_id": "hear-grudge",
+    "steps": [
+      {
+        "id": "hear-grudge",
+        "title": "Old grudges",
+        "objective": "Hear the tavern keeper's worry",
+        "journal_text": "Hear Osric Brann's worry about two smith families and an old grudge.",
+        "location_id": "loc-forge-quarter-tavern",
+        "room_id": "bar",
+        "npc_ids": [
+          "tavern-keeper-osric-brann"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tavern-keeper-osric-brann"
+        },
+        "next": [
+          "find-cause"
+        ]
+      },
+      {
+        "id": "find-cause",
+        "title": "What started it",
+        "objective": "Find out what started the grudge",
+        "journal_text": "Find out what started the grudge between the smith families. Insight or Investigation, DC 13.",
+        "location_id": "loc-forge-quarter-tavern",
+        "room_id": "back-table",
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight/Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "No one talks, but a debt slate behind the bar shows a loan one family never repaid.",
+        "next": [
+          "cool-tempers"
+        ]
+      },
+      {
+        "id": "cool-tempers",
+        "title": "Cooling the forge",
+        "objective": "Settle the grudge before it turns violent",
+        "journal_text": "Settle the grudge between the smith families before it turns violent. Persuasion, DC 14.",
+        "location_id": "loc-forge-quarter-tavern",
+        "room_id": "hearth-bench",
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Voices rise and a tankard breaks. You step between them anyway, and the shock of it buys a moment of quiet.",
+        "next": [],
+        "scene": "The two families face each other across the hearth, hands on hammers. In Emberforge, passion and grudges burn equally hot."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 50,
+      "item_ids": [
+        "i-ef-coal-pepper-rolls"
+      ],
+      "text": "160 XP, 50 gp, and Coal-Pepper Rolls."
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-gate-night-watch",
+    "repo_id": "q_ef_gate_night_watch",
+    "title": "The Night Watch",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "gate-quartermaster-brakka-holt",
+    "summary": "Caravans at the gate have been losing cargo at night. Keep the night watch with the gate guards and catch whoever is slipping past.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "gate-quartermaster-brakka-holt"
+    },
+    "start_step_id": "take-watch",
+    "steps": [
+      {
+        "id": "take-watch",
+        "title": "Taking the watch",
+        "objective": "Take the night watch at the Caravan Gate",
+        "journal_text": "Take the night watch at the Caravan Gate with the gate guards.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "guard-fire",
+        "npc_ids": [
+          "gate-quartermaster-brakka-holt"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-emberforge-caravan-gate"
+        },
+        "next": [
+          "catch-thief"
+        ]
+      },
+      {
+        "id": "catch-thief",
+        "title": "Shadows by the tents",
+        "objective": "Catch whoever is slipping past the tents",
+        "journal_text": "Catch whoever is slipping past the gate tents at night. Perception or Stealth, DC 13.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "gate-tents",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception/Stealth",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The thief slips away, but drops a scrap of Company scrip stamped with a scorched wolf.",
+        "next": [],
+        "scene": "A shadow moves between the tents, low and quick. Somewhere beyond the wall, a horse shifts and blows."
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 70,
+      "text": "150 XP and 70 gp."
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-pact-marked-steel",
+    "repo_id": "q_ef_pact_marked_steel",
+    "title": "Marked Steel",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "ember-pact",
+    "giver_npc_id": "ignis-ashborn",
+    "summary": "The Ember Pact's marked steel has been going missing from the guild stores. Find where it went for the Pact and earn its trust.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "ignis-ashborn"
+    },
+    "start_step_id": "pact-asks",
+    "steps": [
+      {
+        "id": "pact-asks",
+        "title": "The Pact's request",
+        "objective": "Hear the Ember Pact's request",
+        "journal_text": "Hear the Ember Pact's request to find its missing marked steel.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "bid-slate",
+        "npc_ids": [
+          "ignis-ashborn"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "ignis-ashborn"
+        },
+        "next": [
+          "store-search"
+        ]
+      },
+      {
+        "id": "store-search",
+        "title": "The guild stores",
+        "objective": "Search the guild stores for signs of theft",
+        "journal_text": "Search the guild stores beneath the Ironspire for signs of theft. Investigation, DC 14.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "debt-chests",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The stores are bare, but drag marks lead toward the crucible stair.",
+        "next": [
+          "steel-found"
+        ]
+      },
+      {
+        "id": "steel-found",
+        "title": "Where the steel went",
+        "objective": "Find where the marked steel went",
+        "journal_text": "Find where the marked steel went in the Magma Crucibles. Investigation, DC 14.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "channel-bridge",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You find only a brass tag stamped with Sola's crowned flame.",
+        "next": [],
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-pact-guild-mark"
+          }
+        ],
+        "scene": "Behind a stack of coal baskets, crates of marked steel wait, stamped for shipment south. To the border."
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "gold": 90,
+      "item_ids": [
+        "i-ef-pact-guild-mark"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "ember-pact",
+          "delta": 2
+        }
+      ],
+      "text": "200 XP, 90 gp, +2 Ember Pact standing, and an Ember Pact Guild Mark."
+    },
+    "open_world_hooks": {
+      "faction_rank_deed": {
+        "faction_id": "ember-pact",
+        "counts_for_rank_up": true
+      }
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-crown-assassin-trail",
+    "repo_id": "q_ef_crown_assassin_trail",
+    "title": "The Hollow Seal",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "crown",
+    "giver_npc_id": "malakai-dusk",
+    "summary": "A Crown go-between wants the assassins' trail covered. Follow the trail of the hollow seal through the Ironspire and decide what the Crown learns.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "malakai-dusk"
+    },
+    "start_step_id": "sealed-note",
+    "steps": [
+      {
+        "id": "sealed-note",
+        "title": "A sealed note",
+        "objective": "Read the sealed note at the back-room salon",
+        "journal_text": "Read the sealed note waiting at the corner table of the back-room salon.",
+        "location_id": "loc-emberforge-back-room-salon",
+        "room_id": "corner-table",
+        "npc_ids": [
+          "malakai-dusk"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-emberforge-back-room-salon"
+        },
+        "next": [
+          "trail-stair"
+        ]
+      },
+      {
+        "id": "trail-stair",
+        "title": "Up the spire stair",
+        "objective": "Follow the assassins' trail up the spire stair",
+        "journal_text": "Follow the assassins' trail up the spire stair of the Ironspire. Stealth or Investigation, DC 14.",
+        "location_id": "loc-ironspire",
+        "room_id": "spire-stair",
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth/Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The trail goes cold, but a dropped dart smells of court perfume.",
+        "next": [],
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ef-crown-assassin-orders"
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 190,
+      "gold": 100,
+      "faction_rep": [
+        {
+          "faction_id": "crown",
+          "delta": 1
+        }
+      ],
+      "text": "190 XP, 100 gp, and +1 Crown standing."
+    },
+    "open_world_hooks": {
+      "faction_rank_deed": {
+        "faction_id": "crown",
+        "counts_for_rank_up": true
+      }
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-company-charters",
+    "repo_id": "q_ef_company_charters",
+    "title": "Charters at the Gate",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "ashbound-companies",
+    "giver_npc_id": "gate-quartermaster-brakka-holt",
+    "summary": "An Ashbound Company recruiter at the gate is buying debts and signing guards to border contracts. Learn how the charters work, and decide whether to help the recruiter or warn the guards.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "gate-quartermaster-brakka-holt"
+    },
+    "start_step_id": "recruiter",
+    "steps": [
+      {
+        "id": "recruiter",
+        "title": "The recruiter",
+        "objective": "Learn how the Company charters work",
+        "journal_text": "Learn how the Ashbound Company charters work at the Caravan Gate. Insight, DC 13.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "npc_ids": [
+          "gate-quartermaster-brakka-holt"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The recruiter says little, but the charter's interest is written in tiny red numbers.",
+        "next": [
+          "choose-side"
+        ]
+      },
+      {
+        "id": "choose-side",
+        "title": "Debts and warnings",
+        "objective": "Choose: help the recruiter, or warn the guards",
+        "journal_text": "Choose: help the Company recruiter sign guards, or warn the guards about the charters.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "guard-fire",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "company-charters"
+        },
+        "next": {
+          "branch": "company-charters",
+          "options": {
+            "help_recruiter": [],
+            "warn_guards": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "help_recruiter",
+            "text": "risk: Help the recruiter sign guards to contracts",
+            "sets_flags": [
+              "company_charters:help_recruiter"
+            ],
+            "faction_rep": [
+              {
+                "faction_id": "ashbound-companies",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "branch": "warn_guards",
+            "text": "heart: Warn the guards about the debt charters",
+            "sets_flags": [
+              "company_charters:warn_guards"
+            ],
+            "bond": [
+              {
+                "npc_id": "sable-marr",
+                "kind": "helped_goal"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 80,
+      "text": "180 XP and 80 gp."
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-daily-letters",
+    "repo_id": "q_ef_daily_letters",
+    "title": "Smoke and Seals",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_letters",
+    "summary": "Emberforge version of Whispers at Dusk: carry a sealed message between the Ironspire and the Caravan Gate.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-ironspire"
+    },
+    "start_step_id": "pick-up",
+    "steps": [
+      {
+        "id": "pick-up",
+        "title": "A sealed message",
+        "objective": "Pick up a sealed message in the iron court",
+        "journal_text": "Pick up a sealed message in the iron court of the Ironspire.",
+        "location_id": "loc-ironspire",
+        "room_id": "iron-court",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-ironspire"
+        },
+        "next": [
+          "deliver"
+        ]
+      },
+      {
+        "id": "deliver",
+        "title": "To the gate",
+        "objective": "Deliver the message to the Caravan Gate",
+        "journal_text": "Deliver the message to the Caravan Gate. Any check, DC 11 to 13.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "complete_when": {
+          "type": "check",
+          "skill": "Any",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You take the long way around a coal cart and arrive late, the seal unbroken.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 50,
+      "gold": 25,
+      "item_ids": [
+        "i-ef-coal-pepper-rolls"
+      ],
+      "text": "50 XP, 25 gp, and Coal-Pepper Rolls."
+    }
+  },
+  {
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "id": "q-ef-daily-hearth",
+    "repo_id": "q_ef_daily_hearth",
+    "title": "A Quiet Hour by the Coals",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_hearth",
+    "summary": "Emberforge version of A Quiet Hour: spend a quiet hour with a companion by the forge quarter hearth.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-forge-quarter-tavern"
+    },
+    "start_step_id": "sit-by-hearth",
+    "steps": [
+      {
+        "id": "sit-by-hearth",
+        "title": "By the hearth",
+        "objective": "Spend a quiet hour with a companion by the hearth",
+        "journal_text": "Spend a quiet hour with a companion by the hearth in the Forge Quarter Tavern.",
+        "location_id": "loc-forge-quarter-tavern",
+        "room_id": "hearth-bench",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-forge-quarter-tavern"
+        },
+        "next": [],
+        "scene": "The hearth crackles. Outside, the hammers have stopped for the night. Your companion settles beside you, and for an hour nothing needs doing."
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "item_ids": [
+        "i-ef-forge-salve"
+      ],
+      "text": "40 XP, a shared moment with a companion, and Forge-Burn Salve."
+    }
+  }
+]

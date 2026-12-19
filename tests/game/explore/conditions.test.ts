@@ -23,7 +23,7 @@ describe("explore conditions", () => {
   })
 
   it("gates Orren to dusk and night", () => {
-    const orren = harbor().hotspots.find((h) => h.id === "hs-orren")!
+    const orren = harbor().hotspots.find((h) => h.id === "hs-npc-orren-vale")!
     const day = {
       time: "morning" as const,
       allowMature: true,
@@ -37,7 +37,7 @@ describe("explore conditions", () => {
   })
 
   it("reveals Ysra's Cove door when the unlock flag is set", () => {
-    const cove = harbor().hotspots.find((h) => h.id === "hs-exit-cove")!
+    const cove = harbor().hotspots.find((h) => h.id === "hs-exit-ysras-cove")!
     const hidden = {
       time: "night" as const,
       allowMature: true,
@@ -71,7 +71,7 @@ describe("explore conditions", () => {
     }
     const ids = filterHotspotsForView(scene, ctx).map((h) => h.id)
     expect(ids).not.toContain("hs-mature-test")
-    expect(ids).toContain("hs-ysra")
+    expect(ids).toContain("hs-tide-register")
 
     const matureCtx = { ...ctx, allowMature: true }
     expect(filterHotspotsForView(scene, matureCtx).map((h) => h.id)).toContain("hs-mature-test")

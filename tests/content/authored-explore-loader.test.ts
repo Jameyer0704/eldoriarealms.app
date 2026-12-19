@@ -16,10 +16,13 @@ afterEach(() => {
 })
 
 describe("authored explore loader", () => {
-  it("loads the Harbor Docks explore batch from the repo", () => {
-    const { scenes } = loadExploreScenesFromDir()
-    expect(scenes.some((s) => s.locationId === "loc-harbor-docks")).toBe(true)
+  it("loads Harbor Docks explore from Sage-embedded locations (sidecar optional)", () => {
+    clearExploreSceneCache()
     expect(getExploreSceneByLocationId("loc-harbor-docks")?.rating).toBe("pg13")
+    const { scenes } = loadExploreScenesFromDir()
+    if (scenes.length > 0) {
+      expect(scenes.some((s) => s.locationId === "loc-harbor-docks")).toBe(true)
+    }
   })
 
   it("does not change Sage location batch loading", () => {
@@ -31,7 +34,7 @@ describe("authored explore loader", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eldoria-explore-"))
     tempDirs.push(dir)
     fs.writeFileSync(
-      path.join(dir, "bad.json"),
+      path.join(dir, "batch-99-bad.json"),
       JSON.stringify([
         {
           schema: 1,

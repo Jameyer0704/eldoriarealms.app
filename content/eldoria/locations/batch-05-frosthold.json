@@ -1,0 +1,1399 @@
+[
+  {
+    "id": "loc-frosthold",
+    "repo_id": "frosthold",
+    "name": "Frosthold",
+    "kind": "region",
+    "region": "frosthold",
+    "description": "The honour-bound northern holds: pine smoke, iron frost, wolf pelts and hot spiced wine, ruled from Blackmere Castle behind its Iron Gates.",
+    "mood": "Pine smoke, iron frost, wolf pelts, hot spiced wine.",
+    "lede": "North of the silver groves the road turns to packed ice, and the black walls of Blackmere rise out of the pines.",
+    "lore": "Frosthold is a land of honour-bound northern holds where scars prove oaths and exiles never forget. Wolf-Oaths are spoken palm-to-palm over cold iron, and once sworn, a northern knight defends their chosen above any lord. In the Fading Year the Ashbound Companies have crossed the iron border, and General Korr, the Frost-Hound Regent, holds the Iron Gates of Blackmere for Crown coin. Theron Ashvein, an exile knight framed for refusing to burn a border village, rallies whoever will stand with the north.",
+    "hook": "Ash-black ravens carried a summons from Frosthold: the Ashbound Companies have crossed the iron border, and Blackmere Castle is burning.",
+    "encounter": "A rider in a frost-stiff wolf cloak reins in, studies your face, and asks whether you came north to fight or to be paid.",
+    "npc_ids": [
+      "theron-ashvein",
+      "brenna-kestrel",
+      "freya-stonehelm",
+      "torin-skaldsson"
+    ],
+    "connection_ids": [
+      "frosthold-road"
+    ],
+    "connections": [
+      {
+        "to": "frosthold-road",
+        "turns": 1
+      }
+    ],
+    "child_ids": [
+      "frosthold-road",
+      "loc-blackmere-castle",
+      "loc-iron-gates",
+      "loc-blackmere-training-yard",
+      "loc-blackmere-mead-hall",
+      "loc-blackmere-forge",
+      "loc-iron-hearth",
+      "loc-blackmere-battlements",
+      "loc-korrs-camp",
+      "loc-frosthold-ridge",
+      "loc-hot-spring-lodge",
+      "loc-spared-village"
+    ],
+    "time_of_day": {
+      "dawn": "Frost feathers every branch. Smoke from the holds climbs straight up in the still air, and wolves call once from the ridge.",
+      "morning": "Axes ring in the pines. Sledges of firewood creak toward the castle, and breath hangs white over the road.",
+      "afternoon": "A thin, bright sun turns the snow to glass. Banners snap on the walls, and the smell of spiced wine drifts from the gates.",
+      "dusk": "The pines go blue-black. Braziers are lit along the walls, and the wind starts its long howl down from the ridge.",
+      "night": "Stars burn cold over Blackmere. Snow falls without sound, and somewhere a watch-horn answers the wolves."
+    },
+    "rooms": [],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a frozen pine hollow off the oath-road",
+        "an abandoned watch hut above the pines"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "frosthold-road",
+    "repo_id": "frosthold.road",
+    "name": "The Frosthold Road",
+    "kind": "wild",
+    "region": "frosthold",
+    "description": "The long northern road from Silvergale's cedars into Frosthold's pines, climbing past way-stones carved with wolf heads.",
+    "mood": "Cedar giving way to pine, packed ice, woodsmoke on the wind.",
+    "lede": "The silver cedars thin, the air sharpens, and the road climbs north between way-stones carved with wolves.",
+    "lore": "The Frosthold Road is the old oath-road the northern holds used to send riders south. Way-stones along it are carved with wolf heads, each facing the hold that raised it. Since the Companies crossed the iron border, the road carries refugees south and black-feathered ravens north.",
+    "hook": "Ash-black feathers lie scattered on the snow beside a way-stone, and a scrap of sealed vellum is frozen to the ice.",
+    "encounter": "A family with a sledge of household goods hurries south. The eldest looks back at the smoke on the horizon and says nothing.",
+    "npc_ids": [],
+    "connection_ids": [
+      "silvergale-road",
+      "loc-frosthold",
+      "loc-iron-gates",
+      "loc-spared-village"
+    ],
+    "connections": [
+      {
+        "to": "silvergale-road",
+        "turns": 3,
+        "locked_until": "frosthold_raven"
+      },
+      {
+        "to": "loc-frosthold",
+        "turns": 1
+      },
+      {
+        "to": "loc-iron-gates",
+        "turns": 2
+      },
+      {
+        "to": "loc-spared-village",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Ice cracks in the roadside ditch. The way-stones are rimed white, their wolf heads blind with frost.",
+      "morning": "Sledges pass south, runners hissing. The smell of pine sap hangs in the cold.",
+      "afternoon": "Sun glints off the packed snow. Far ahead, a smear of smoke marks Blackmere.",
+      "dusk": "The road darkens quickly under the pines. Lanterns on southbound sledges swing like slow fireflies.",
+      "night": "The wind comes down the road in long breaths. Wolf tracks cross it, fresh and unhurried."
+    },
+    "rooms": [
+      "wolf-way-stone",
+      "frozen-ford"
+    ],
+    "room_details": [
+      {
+        "id": "wolf-way-stone",
+        "name": "The Wolf Way-Stone",
+        "atmosphere": {
+          "dawn": "A tall grey stone carved with a wolf's head, facing north.",
+          "night": "Snow gathers in the wolf's carved eyes. Raven feathers stick to the ice at its base."
+        },
+        "actions": [
+          {
+            "id": "read-summons",
+            "label": "Pick up the frozen scrap of vellum",
+            "effect": {
+              "text": "The seal is a wolf pressed into black wax. The words are few: Blackmere burns. Come north."
+            }
+          }
+        ]
+      },
+      {
+        "id": "frozen-ford",
+        "name": "The Frozen Ford",
+        "atmosphere": {
+          "afternoon": "A stream locked under clear ice. Cart tracks cross it and vanish into the trees."
+        },
+        "actions": []
+      }
+    ],
+    "notes": "Defines the placeholder unlock frosthold-road from batch-04 quest q-sg-vault-shard (batch-04 src/quests.mjs). Connects south to batch-04's silvergale-road.",
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a hunter's lean-to among the pines",
+        "the frozen ford at dusk"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Runa Falk",
+        "age": 36,
+        "gender": "woman",
+        "pronouns": "she/her",
+        "species": "Human",
+        "role": "Frosthold sled driver",
+        "look": "Weathered face, patched fur hood, reins wound around one wrist",
+        "personality": "Dry, practical, generous with news",
+        "want": "Get her family's goods south before the Companies close the road",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  },
+  {
+    "id": "loc-blackmere-castle",
+    "repo_id": "frosthold.blackmere-castle",
+    "name": "Blackmere Castle",
+    "kind": "city",
+    "region": "frosthold",
+    "parent_id": "loc-frosthold",
+    "description": "Frosthold's black-walled seat, built around a frozen lake, with the Iron Gates at its front and the northern holds gathered behind its walls.",
+    "mood": "Black stone, pine smoke, iron frost, banners stiff with ice.",
+    "lede": "Blackmere Castle stands on a shelf of black rock above a frozen lake, smoke rising from a dozen chimneys and scorch marks climbing one tower.",
+    "lore": "Blackmere Castle is the heart of Frosthold. Its courtyard holds the muster of the northern holds, and its walls carry the battlements where General Korr made his stand. The north tower is scorched from the fire the ravens warned of. Inside, the Mead Hall, the Forge and the Iron Hearth keep the holds fed, armed and warm.",
+    "hook": "One tower is black with fresh soot, and the banner that flew from it is gone.",
+    "encounter": "A shieldmaiden shoulders past carrying a bundle of arrows, glances at you, and asks, \"With us, or in the way?\"",
+    "npc_ids": [
+      "theron-ashvein",
+      "brenna-kestrel",
+      "freya-stonehelm",
+      "torin-skaldsson",
+      "general-korr",
+      "crown-envoy-isolde-varr"
+    ],
+    "connection_ids": [
+      "loc-iron-gates",
+      "loc-blackmere-training-yard",
+      "loc-blackmere-mead-hall",
+      "loc-blackmere-forge",
+      "loc-iron-hearth",
+      "loc-blackmere-battlements"
+    ],
+    "connections": [
+      {
+        "to": "loc-iron-gates",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-training-yard",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-mead-hall",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-forge",
+        "turns": 0
+      },
+      {
+        "to": "loc-iron-hearth",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-battlements",
+        "turns": 1
+      }
+    ],
+    "art_key": "blackmere_castle",
+    "time_of_day": {
+      "dawn": "The frozen lake mirrors a pale sky. Watch fires on the walls burn down to embers.",
+      "morning": "The courtyard rings with hammering and shouted orders. Breath and forge smoke mingle.",
+      "afternoon": "Sunlight slides off the black walls. Riders come and go through the gates with news from the holds.",
+      "dusk": "Braziers flare along the walls. The lake turns the colour of cold steel.",
+      "night": "The castle is a dark shape pricked with firelight. Somewhere above, boots pace the battlements."
+    },
+    "rooms": [
+      "courtyard",
+      "scorched-tower",
+      "banner-hall"
+    ],
+    "room_details": [
+      {
+        "id": "courtyard",
+        "name": "The Courtyard",
+        "atmosphere": {
+          "morning": "Packed snow, stacked shields, and hold banners planted in a ring around a cold iron anvil.",
+          "dusk": "Braziers light the courtyard. The hold banners stir, and one pole stands bare."
+        },
+        "actions": [
+          {
+            "id": "look-bare-pole",
+            "label": "Look at the bare banner pole",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-theron-name",
+              "objective_id": "reclaim-banner"
+            }
+          }
+        ]
+      },
+      {
+        "id": "scorched-tower",
+        "name": "The Scorched Tower",
+        "atmosphere": {
+          "day": "Black soot streaks the stones. Melted ice has frozen again in long glassy runs.",
+          "night": "The tower smells of wet ash. Wind whistles through a split in the wall."
+        },
+        "actions": []
+      },
+      {
+        "id": "banner-hall",
+        "name": "The Banner Hall",
+        "atmosphere": {
+          "night": "Hold banners hang from the beams, faded and proud. One hook is empty."
+        },
+        "actions": [
+          {
+            "id": "count-banners",
+            "label": "Count the hold banners",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-wolf-oath",
+              "objective_id": "rally-holds"
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "A spare chamber in Blackmere's guest wing, offered after Chapter 6.",
+          "decor_suggestions": [
+            "wolf-pelt rug",
+            "iron candle sconce"
+          ]
+        }
+      ],
+      "faction_contacts": [
+        {
+          "faction_id": "crown",
+          "contact_npc_id": "crown-envoy-isolde-varr",
+          "join_note": "Join via the envoy in the Banner Hall once reputation >= 1."
+        },
+        {
+          "faction_id": "ashbound-companies",
+          "contact_npc_id": null,
+          "join_note": "Company survivors at Korr's camp; rival to crown (double-agent Deception DC 15)."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-fh-wall-watch",
+          "title": "Wall watch",
+          "pay_gp": 15,
+          "skill": "Perception",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-iron-gates",
+    "repo_id": "frosthold.iron-gates",
+    "name": "The Iron Gates",
+    "kind": "district",
+    "region": "frosthold",
+    "parent_id": "loc-blackmere-castle",
+    "description": "Blackmere's great gates of black iron, banded and frost-rimed, where the garrison holds and where General Korr's Companies pushed hardest.",
+    "mood": "Cold iron, trampled snow, brazier smoke.",
+    "lede": "The Iron Gates rise twice the height of a rider, black iron furred with frost, scarred by rams and fire.",
+    "lore": "The Iron Gates are Frosthold's pride and its lock. They were forged in the north and never broken, though General Korr came close. Theron Ashvein stands watch here from dawn to afternoon, even in exile. Brenna Kestrel drills the gate guard here each afternoon. Holding the gates is the first test of anyone who wants the north to trust them.",
+    "hook": "The left gate hangs a hand's width off true, and the snow in front of it is churned and dark.",
+    "encounter": "A gate guard lowers a spear across your path. \"Name and business. And if you say Crown, say it quietly.\"",
+    "npc_ids": [
+      "theron-ashvein",
+      "brenna-kestrel",
+      "freya-stonehelm"
+    ],
+    "connection_ids": [
+      "frosthold-road",
+      "loc-blackmere-castle",
+      "loc-blackmere-training-yard",
+      "loc-korrs-camp"
+    ],
+    "connections": [
+      {
+        "to": "frosthold-road",
+        "turns": 2
+      },
+      {
+        "to": "loc-blackmere-castle",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-training-yard",
+        "turns": 0
+      },
+      {
+        "to": "loc-korrs-camp",
+        "turns": 2
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Frost seals the gates shut. Guards stamp their feet by the braziers and breathe on their hands.",
+      "morning": "The gates grind open. Sledges and riders pass, and every face is checked twice.",
+      "afternoon": "The gate guard drills in the trampled snow. Iron rings as spear butts strike the ground.",
+      "dusk": "The gates close with a sound like a bell. Braziers are fed, and the cold sharpens.",
+      "night": "Torches burn in iron brackets. Beyond the gates, the dark pines hold their breath."
+    },
+    "rooms": [
+      "gate-arch",
+      "gate-walk",
+      "guard-brazier"
+    ],
+    "room_details": [
+      {
+        "id": "gate-arch",
+        "name": "The Gate Arch",
+        "atmosphere": {
+          "day": "The great iron leaves, dented and frost-rimed, with a bar as thick as a mast.",
+          "night": "The bar sits in its brackets. Frost glitters along the rivets."
+        },
+        "actions": [
+          {
+            "id": "brace-gate",
+            "label": "Brace the Iron Gates",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-wolf-oath",
+              "objective_id": "hold-iron-gate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gate-walk",
+        "name": "The Gate Walk",
+        "atmosphere": {
+          "afternoon": "A narrow walk above the gates, looking out over the road and the Companies' smoke."
+        },
+        "actions": []
+      },
+      {
+        "id": "guard-brazier",
+        "name": "The Guard Brazier",
+        "atmosphere": {
+          "night": "A wide iron brazier where the watch warms their hands and trades rumours."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-fh-gate-guard",
+          "title": "Gate guard",
+          "pay_gp": 20,
+          "skill": "Athletics/Perception",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Osric Dane",
+        "age": 39,
+        "gender": "man",
+        "pronouns": "he/him",
+        "species": "Human",
+        "role": "Blackmere gate sergeant",
+        "look": "Grey-bearded, heavy mail, a dented helm under one arm",
+        "personality": "Gruff, fair, suspicious of southerners",
+        "want": "Keep the gates held with too few guards",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  },
+  {
+    "id": "loc-blackmere-training-yard",
+    "repo_id": "frosthold.training-yard",
+    "name": "The Training Yard",
+    "kind": "district",
+    "region": "frosthold",
+    "parent_id": "loc-blackmere-castle",
+    "description": "A packed-snow yard inside Blackmere's walls, ringed with weapon racks and scarred practice posts.",
+    "mood": "Cold air, ringing steel, sawdust over snow.",
+    "lede": "The Training Yard is a square of packed snow and sawdust, loud with wooden blades and sharper boasts.",
+    "lore": "The Training Yard is where Frosthold's knights earn their scars before battle does. Brenna Kestrel trains here at dawn and through the morning, and anyone who wants her respect starts with a blade. After hours, the yard is quiet enough for a sparring match no one else sees.",
+    "hook": "A practice blade is stuck point-down in the snow, a ribbon of ice-blue cloth tied to its grip.",
+    "encounter": "Two squires stop mid-bout to watch you pass. One whispers, \"That's the one from the south.\"",
+    "npc_ids": [
+      "brenna-kestrel",
+      "theron-ashvein"
+    ],
+    "connection_ids": [
+      "loc-blackmere-castle",
+      "loc-iron-gates",
+      "loc-blackmere-forge"
+    ],
+    "connections": [
+      {
+        "to": "loc-blackmere-castle",
+        "turns": 0
+      },
+      {
+        "to": "loc-iron-gates",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-forge",
+        "turns": 0
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The yard is empty except for one figure running drills, breath smoking, blade flashing.",
+      "morning": "Pairs spar across the snow. Shouts, laughter and the crack of wood on wood.",
+      "afternoon": "The yard empties as the gate guard drills. Practice blades hang cooling on the racks.",
+      "dusk": "Long shadows stripe the snow. Someone has left a lantern on the weapon rack.",
+      "night": "Moonlight on packed snow. The yard is silent, and every footprint shows."
+    },
+    "rooms": [
+      "sparring-ring",
+      "weapon-racks"
+    ],
+    "room_details": [
+      {
+        "id": "sparring-ring",
+        "name": "The Sparring Ring",
+        "atmosphere": {
+          "dawn": "A circle of posts wound with rope, the snow inside beaten flat.",
+          "night": "One lantern on the rack. The ring waits, quiet and pale."
+        },
+        "actions": [
+          {
+            "id": "take-practice-blade",
+            "label": "Take up a practice blade",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-brenna-steel-pride",
+              "objective_id": "fair-duel"
+            }
+          }
+        ]
+      },
+      {
+        "id": "weapon-racks",
+        "name": "The Weapon Racks",
+        "atmosphere": {
+          "day": "Racks of blunted swords, spears and shields, each marked with a hold's sign."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-fh-sparring-partner",
+          "title": "Sparring partner for the guard",
+          "pay_gp": 12,
+          "skill": "Athletics/Attack",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-blackmere-mead-hall",
+    "repo_id": "frosthold.mead-hall",
+    "name": "The Blackmere Mead Hall",
+    "kind": "room",
+    "region": "frosthold",
+    "parent_id": "loc-blackmere-castle",
+    "description": "A long timber hall with a central fire pit, where the holds drink, argue, sing and settle grudges.",
+    "mood": "Woodsmoke, hot spiced wine, roasted meat, loud laughter.",
+    "lede": "The Mead Hall is all heat and noise: a long fire pit, benches crowded with fur and steel, and the smell of spiced wine.",
+    "lore": "The Blackmere Mead Hall is where the northern holds are truly governed. Alliances are toasted, insults answered, and songs sung that the Crown would rather not hear. Brenna Kestrel and Freya Stonehelm spend their evenings here. The hall keeps its own ledger of wagers, carved into the table nearest the fire.",
+    "hook": "A wager is carved into the fire-side table in fresh cuts: a name, and a number of cups.",
+    "encounter": "A cup of hot spiced wine is pushed into your hands before you can refuse. \"Drink. Then tell us why you're here.\"",
+    "npc_ids": [
+      "brenna-kestrel",
+      "freya-stonehelm",
+      "torin-skaldsson"
+    ],
+    "connection_ids": [
+      "loc-blackmere-castle",
+      "loc-blackmere-forge",
+      "loc-iron-hearth"
+    ],
+    "connections": [
+      {
+        "to": "loc-blackmere-castle",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-forge",
+        "turns": 0
+      },
+      {
+        "to": "loc-iron-hearth",
+        "turns": 0
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Ashes glow in the fire pit. A few sleepers snore under wolf pelts on the benches.",
+      "morning": "Servants sweep the rushes and set out bread. The hall smells of last night's smoke.",
+      "afternoon": "Quiet, warm, half-lit. A skald tunes a lute by the fire.",
+      "dusk": "The hall fills. Cups knock, the fire roars, and someone starts a song.",
+      "night": "Loud, golden and crowded. Stories grow taller with every cup."
+    },
+    "rooms": [
+      "fire-pit",
+      "wager-table",
+      "high-bench"
+    ],
+    "room_details": [
+      {
+        "id": "fire-pit",
+        "name": "The Fire Pit",
+        "atmosphere": {
+          "night": "A long stone pit of burning pine, sparks rising to the smoke hole."
+        },
+        "actions": []
+      },
+      {
+        "id": "wager-table",
+        "name": "The Wager Table",
+        "atmosphere": {
+          "night": "A scarred oak table carved with names and wagers, sticky with spilled mead."
+        },
+        "actions": [
+          {
+            "id": "read-wagers",
+            "label": "Read the carved wagers",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-freya-songs-hearth",
+              "objective_id": "arm-wrestle"
+            }
+          }
+        ]
+      },
+      {
+        "id": "high-bench",
+        "name": "The High Bench",
+        "atmosphere": {
+          "dusk": "The bench for hold chiefs, draped in pelts, facing the fire."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "A rented room above the Mead Hall.",
+          "decor_suggestions": [
+            "fur-covered bench",
+            "carved drinking horn"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-fh-hall-server",
+          "title": "Mead Hall server",
+          "pay_gp": 10,
+          "skill": "Persuasion",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        },
+        {
+          "id": "job-fh-hall-skald",
+          "title": "Mead Hall skald",
+          "pay_gp": 18,
+          "skill": "Performance",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Berta Koll",
+        "age": 45,
+        "gender": "woman",
+        "pronouns": "she/her",
+        "species": "Dwarf",
+        "role": "Mead Hall keeper",
+        "look": "Broad, flour-dusted apron, iron-grey braids, booming laugh",
+        "personality": "Warm, loud, remembers every debt",
+        "want": "Keep the hall fed through the siege",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  },
+  {
+    "id": "loc-blackmere-forge",
+    "repo_id": "frosthold.blackmere-forge",
+    "name": "The Blackmere Forge",
+    "kind": "room",
+    "region": "frosthold",
+    "parent_id": "loc-blackmere-castle",
+    "description": "The castle forge, hot and loud, where northern smiths mend armour, forge oath rings and keep the clan hearthstones.",
+    "mood": "Coal glow, hammered iron, quenching steam.",
+    "lede": "The Blackmere Forge glows orange against the snow, hammers ringing and steam hissing from the quench barrels.",
+    "lore": "The Blackmere Forge serves the garrison and the holds. Cold-iron oath rings are forged here at the gate's own fire, and clan hearthstones, carried from hall to hall, are kept on a shelf above the anvil. Freya Stonehelm works here through the day and grieves her clan's frost-shattered hall.",
+    "hook": "One space on the hearthstone shelf is empty, and the dust around it has been disturbed.",
+    "encounter": "A smith looks up from a bent spearhead. \"If you're here to help, hold this. If not, mind the sparks.\"",
+    "npc_ids": [
+      "freya-stonehelm"
+    ],
+    "connection_ids": [
+      "loc-blackmere-castle",
+      "loc-blackmere-training-yard",
+      "loc-blackmere-mead-hall"
+    ],
+    "connections": [
+      {
+        "to": "loc-blackmere-castle",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-training-yard",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-mead-hall",
+        "turns": 0
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The forge is banked. Coals glow under ash, and frost creeps in at the door.",
+      "morning": "Bellows heave. The first hammer blows ring out across the courtyard.",
+      "afternoon": "Heat rolls out of the doorway. Smiths shout over the ringing iron.",
+      "dusk": "The fires settle. Quench steam drifts out into the cold and vanishes.",
+      "night": "Coals tick as they cool. The forge smells of iron and woodsmoke."
+    },
+    "rooms": [
+      "anvil-floor",
+      "hearthstone-shelf"
+    ],
+    "room_details": [
+      {
+        "id": "anvil-floor",
+        "name": "The Anvil Floor",
+        "atmosphere": {
+          "day": "Black anvils, glowing bars, and the steady ring of hammers."
+        },
+        "actions": []
+      },
+      {
+        "id": "hearthstone-shelf",
+        "name": "The Hearthstone Shelf",
+        "atmosphere": {
+          "day": "A stone shelf of clan hearthstones, each carved with a hold's mark. One space is empty."
+        },
+        "actions": [
+          {
+            "id": "check-shelf",
+            "label": "Check the hearthstone shelf",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-freya-songs-hearth",
+              "objective_id": "hearthstone-trail"
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-fh-forge-hand",
+          "title": "Forge assistant",
+          "pay_gp": 22,
+          "skill": "Strength/Athletics",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": {
+        "stations": [
+          "forge",
+          "anvil"
+        ],
+        "recipes": [
+          {
+            "id": "craft-fh-iron-ring-band",
+            "name": "Plain Iron Band",
+            "kind": "gift",
+            "rarity": "common",
+            "dc": 12,
+            "materials": [
+              "iron bar",
+              "coal"
+            ],
+            "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+          },
+          {
+            "id": "craft-fh-spiced-salve",
+            "name": "Pine Resin Salve",
+            "kind": "consumable",
+            "rarity": "common",
+            "dc": 12,
+            "materials": [
+              "pine resin",
+              "wolf fat"
+            ],
+            "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+          },
+          {
+            "id": "craft-fh-gate-buckler",
+            "name": "Northern Buckler",
+            "kind": "gear",
+            "rarity": "uncommon",
+            "dc": 14,
+            "materials": [
+              "iron bar",
+              "oak board"
+            ],
+            "bonus": {
+              "scope": "ac",
+              "bonus": 1
+            },
+            "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+          },
+          {
+            "id": "craft-fh-wolf-cloak",
+            "name": "Wolf-Fur Cloak",
+            "kind": "gear",
+            "rarity": "uncommon",
+            "dc": 14,
+            "materials": [
+              "wolf pelt",
+              "leather ties"
+            ],
+            "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+          },
+          {
+            "id": "craft-fh-oath-blade",
+            "name": "Cold-Iron Oath Blade",
+            "kind": "gear",
+            "rarity": "rare",
+            "dc": 16,
+            "materials": [
+              "cold iron",
+              "wolf-fur grip"
+            ],
+            "bonus": {
+              "scope": "attack",
+              "bonus": 2
+            },
+            "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+          }
+        ]
+      },
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-iron-hearth",
+    "repo_id": "frosthold.iron-hearth",
+    "name": "The Iron Hearth",
+    "kind": "room",
+    "region": "frosthold",
+    "parent_id": "loc-blackmere-castle",
+    "description": "A low stone chamber deep in Blackmere, warmed by a great iron hearth, where Wolf-Oaths are spoken palm-to-palm over cold iron.",
+    "mood": "Firelight on iron, fur, pine resin, quiet voices.",
+    "lede": "The Iron Hearth is warm and dim, a great iron fireplace roaring at one end and wolf pelts piled along the walls.",
+    "lore": "The Iron Hearth is Blackmere's oath chamber. A bar of cold iron rests on the hearthstone, and Wolf-Oaths are spoken palm-to-palm across it. Theron Ashvein comes here at dusk and night, and Torin Skaldsson keeps the fire company with his lute. It is where the Chapter 6 oath is sworn, whichever way it is sworn.",
+    "hook": "The cold iron bar on the hearthstone is warm on one side, as if someone held it not long ago.",
+    "encounter": "The fire pops. Someone sitting in the shadows looks up and makes room without a word.",
+    "npc_ids": [
+      "theron-ashvein",
+      "torin-skaldsson"
+    ],
+    "connection_ids": [
+      "loc-blackmere-castle",
+      "loc-blackmere-mead-hall"
+    ],
+    "connections": [
+      {
+        "to": "loc-blackmere-castle",
+        "turns": 0
+      },
+      {
+        "to": "loc-blackmere-mead-hall",
+        "turns": 0
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The fire is low. Grey light seeps through a slit window onto cold iron.",
+      "morning": "Servants lay fresh pine on the fire. The chamber smells of resin.",
+      "afternoon": "Warm and empty. Pelts are folded neatly along the walls.",
+      "dusk": "The fire is built high. Shadows move on the stone, and the cold iron gleams.",
+      "night": "The wind howls outside. Inside, the fire burns steady, and oaths are spoken softly."
+    },
+    "rooms": [
+      "hearthstone",
+      "pelt-alcove"
+    ],
+    "room_details": [
+      {
+        "id": "hearthstone",
+        "name": "The Hearthstone",
+        "atmosphere": {
+          "night": "A broad hearthstone before the iron fire, a bar of cold iron laid across it."
+        },
+        "actions": [
+          {
+            "id": "lay-hand-on-iron",
+            "label": "Lay your hand on the cold iron",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-theron-name",
+              "objective_id": "snowstorm-wolf-oath"
+            }
+          }
+        ]
+      },
+      {
+        "id": "pelt-alcove",
+        "name": "The Pelt Alcove",
+        "atmosphere": {
+          "night": "A deep alcove piled with wolf pelts and furs, warm from the fire."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": false,
+      "vow_ceremony": {
+        "style": "Frosthold Wolf-Oath",
+        "tag": "[BOND_VOW: npcId | Frosthold Wolf-Oath]",
+        "requires_stage": "beloved"
+      }
+    }
+  },
+  {
+    "id": "loc-blackmere-battlements",
+    "repo_id": "frosthold.battlements",
+    "name": "The Blackmere Battlements",
+    "kind": "dungeon",
+    "region": "frosthold",
+    "parent_id": "loc-blackmere-castle",
+    "description": "The frozen battlements above the Iron Gates, where General Korr, the Frost-Hound Regent, makes his stand.",
+    "mood": "Biting wind, smashed braziers, black snow.",
+    "lede": "The battlements run along the top of the walls, open to a wind that cuts like a blade, braziers guttering in the snow.",
+    "lore": "The Blackmere Battlements are where Boss 3, General Korr, holds Frosthold for Crown coin. In the fight he sweeps with a frost-bitten halberd, then releases two armoured war-hounds and smashes the braziers, and the biting snowstorm gives −1 to ranged rolls. The wolf-pelt mantle torn from these battlements is his drop.",
+    "hook": "A halberd blade is buried in the frozen parapet, and claw marks score the stone beside it.",
+    "encounter": "A war-hound's growl rolls along the wall, low and patient.",
+    "npc_ids": [
+      "general-korr",
+      "theron-ashvein",
+      "brenna-kestrel"
+    ],
+    "connection_ids": [
+      "loc-blackmere-castle",
+      "loc-korrs-camp"
+    ],
+    "connections": [
+      {
+        "to": "loc-blackmere-castle",
+        "turns": 1
+      },
+      {
+        "to": "loc-korrs-camp",
+        "turns": 2
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Snow crusts the parapet. The wind drops, and the valley below is white and silent.",
+      "morning": "Pale sun on the ice. Archers pace the wall, bows wrapped against the cold.",
+      "afternoon": "The wind rises. Snow blows sideways across the stones.",
+      "dusk": "Braziers are lit along the wall. The sky goes violet over the pines.",
+      "night": "Dark, bitter and loud with wind. The braziers throw jumping shadows on the snow."
+    },
+    "rooms": [
+      "parapet",
+      "brazier-line",
+      "hound-stair"
+    ],
+    "room_details": [
+      {
+        "id": "parapet",
+        "name": "The Parapet",
+        "atmosphere": {
+          "night": "A waist-high wall of frozen stone, the drop beyond lost in blowing snow."
+        },
+        "actions": [
+          {
+            "id": "face-korr",
+            "label": "Face General Korr",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-wolf-oath",
+              "objective_id": "boss-korr"
+            }
+          }
+        ]
+      },
+      {
+        "id": "brazier-line",
+        "name": "The Brazier Line",
+        "atmosphere": {
+          "dusk": "Iron braziers along the wall walk, some overturned and black."
+        },
+        "actions": []
+      },
+      {
+        "id": "hound-stair",
+        "name": "The Hound Stair",
+        "atmosphere": {
+          "night": "A steep stair down to the kennels, claw-scarred and slick with ice."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": true
+    }
+  },
+  {
+    "id": "loc-korrs-camp",
+    "repo_id": "frosthold.korrs-camp",
+    "name": "Korr's Camp",
+    "kind": "wild",
+    "region": "frosthold",
+    "parent_id": "loc-frosthold",
+    "description": "The Ashbound Companies' camp outside Blackmere's walls: scorched wolf banners, hide tents and a command tent full of orders.",
+    "mood": "Woodsmoke, oiled leather, wet fur, iron.",
+    "lede": "Outside the walls, Korr's camp sprawls across the snow: hide tents, cook fires and scorched wolf banners snapping in the wind.",
+    "lore": "Korr's Camp is where the Ashbound Companies quartered while they held the Iron Gates for Crown coin. The command tent holds Korr's orders, including the burned-village orders that framed Theron Ashvein. A Crown pay chest sits under guard, full of Llerivalen gold.",
+    "hook": "A scorched wolf banner hangs outside the largest tent, and smoke still rises from a fire no one tends.",
+    "encounter": "A mercenary sharpening a blade looks up. \"Camp's closed. Unless you've coin, or a death wish.\"",
+    "npc_ids": [
+      "general-korr"
+    ],
+    "faction_id": "ashbound-companies",
+    "connection_ids": [
+      "loc-iron-gates",
+      "loc-blackmere-battlements",
+      "loc-frosthold-ridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-iron-gates",
+        "turns": 2
+      },
+      {
+        "to": "loc-blackmere-battlements",
+        "turns": 2
+      },
+      {
+        "to": "loc-frosthold-ridge",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Cook fires smoke. Mercenaries crawl from tents, stiff with cold.",
+      "morning": "The camp stirs with drills and shouted orders. Hounds bark at their chains.",
+      "afternoon": "Supply sledges arrive. Quartermasters argue over tallies.",
+      "dusk": "Fires brighten. Songs from the south drift between the tents.",
+      "night": "The camp glows dull orange. Sentries pace, and the banners snap in the dark."
+    },
+    "rooms": [
+      "command-tent",
+      "pay-chest",
+      "hound-lines"
+    ],
+    "room_details": [
+      {
+        "id": "command-tent",
+        "name": "The Command Tent",
+        "atmosphere": {
+          "night": "A hide tent with a map table, a brazier and a chest of sealed orders."
+        },
+        "actions": [
+          {
+            "id": "search-orders",
+            "label": "Search the orders chest",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-theron-name",
+              "objective_id": "korrs-orders"
+            }
+          }
+        ]
+      },
+      {
+        "id": "pay-chest",
+        "name": "The Pay Chest",
+        "atmosphere": {
+          "day": "An iron-bound chest stamped with a gold hollow circlet, guarded by two bored mercenaries."
+        },
+        "actions": [
+          {
+            "id": "inspect-pay",
+            "label": "Inspect the Crown pay chest",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-ashbound-company-coin",
+              "objective_id": "pay-chest"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hound-lines",
+        "name": "The Hound Lines",
+        "atmosphere": {
+          "dusk": "Armoured war-hounds chained along a rail, eyes bright in the firelight."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": true
+    }
+  },
+  {
+    "id": "loc-frosthold-ridge",
+    "repo_id": "frosthold.ridge",
+    "name": "The Frosthold Ridge",
+    "kind": "wild",
+    "region": "frosthold",
+    "parent_id": "loc-frosthold",
+    "description": "A wind-scoured ridge above Blackmere, looking out over the northern holds and the iron border.",
+    "mood": "High wind, bare rock, snow plumes, far fires.",
+    "lede": "The Frosthold Ridge climbs above the castle, bare rock and snow plumes, with the whole north spread out below.",
+    "lore": "The Frosthold Ridge is where the northern clans watch the border. Torin Skaldsson walks it at dawn and in the morning, and sings verses there that his clan once forbade. From the ridge you can see the smoke of the spared village and the fires of the Companies beyond the iron border.",
+    "hook": "A cairn on the ridge has been knocked down, and the stones scattered toward the border.",
+    "encounter": "The wind carries a low voice singing, then stops.",
+    "npc_ids": [
+      "torin-skaldsson"
+    ],
+    "connection_ids": [
+      "loc-korrs-camp",
+      "loc-spared-village",
+      "loc-hot-spring-lodge"
+    ],
+    "connections": [
+      {
+        "to": "loc-korrs-camp",
+        "turns": 1
+      },
+      {
+        "to": "loc-spared-village",
+        "turns": 2
+      },
+      {
+        "to": "loc-hot-spring-lodge",
+        "turns": 1
+      },
+      {
+        "to": "emberforge-road",
+        "turns": 3,
+        "locked_until": "boss_korr_done"
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The sun edges over the border hills. The holds below are islands of smoke in a white sea.",
+      "morning": "Clear and bitterly cold. Every track in the snow shows.",
+      "afternoon": "Clouds gather over the ridge. The wind begins to rise.",
+      "dusk": "The sky burns red over the border. Fires glitter far off in the Companies' lines.",
+      "night": "Stars and snow. The wind sings across the rocks like a bow across strings."
+    },
+    "rooms": [
+      "cairn",
+      "lookout-rock"
+    ],
+    "room_details": [
+      {
+        "id": "cairn",
+        "name": "The Border Cairn",
+        "atmosphere": {
+          "morning": "A cairn of grey stones, knocked down and scattered toward the border."
+        },
+        "actions": [
+          {
+            "id": "rebuild-cairn",
+            "label": "Rebuild the cairn",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-torin-skald-blade",
+              "objective_id": "clan-ballad"
+            }
+          }
+        ]
+      },
+      {
+        "id": "lookout-rock",
+        "name": "The Lookout Rock",
+        "atmosphere": {
+          "dawn": "A flat shelf of rock where watchers sit, carved with tally marks of winters."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a wind-carved ice cave below the ridge",
+        "the old clan stone circle beyond the cairn"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-hot-spring-lodge",
+    "repo_id": "frosthold.hot-spring-lodge",
+    "name": "The Hot-Spring Lodge",
+    "kind": "wild",
+    "region": "frosthold",
+    "parent_id": "loc-frosthold",
+    "description": "A cedar lodge outside Blackmere built over steaming hot springs, warm even in the deepest winter.",
+    "mood": "Cedar steam, hot mineral water, snow at the windows.",
+    "lede": "Steam rises through the pines, and a cedar lodge sits over the hot springs, windows glowing gold against the snow.",
+    "lore": "The Hot-Spring Lodge is where northerners thaw after patrols and celebrate victories. Steam curls from pools cut into the rock, and cedar benches line the walls. It is a warm refuge in a cold land.",
+    "hook": "Fresh tracks lead to the lodge door, and one set stops, as if someone waited there.",
+    "encounter": "Steam billows from the door as it opens, and the smell of cedar rolls out with it.",
+    "npc_ids": [
+      "freya-stonehelm"
+    ],
+    "connection_ids": [
+      "loc-frosthold-ridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-frosthold-ridge",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Steam drifts low over the pools. The snow around the lodge is melted in a ring.",
+      "morning": "Quiet and warm. Water laps against cedar.",
+      "afternoon": "Sun through the steam makes pale rainbows. Travellers soak their aches.",
+      "dusk": "Lanterns are lit inside. The windows glow gold.",
+      "night": "Steam rises into the stars. Snow falls into the hot water and vanishes."
+    },
+    "rooms": [
+      "spring-pool",
+      "cedar-benches"
+    ],
+    "room_details": [
+      {
+        "id": "spring-pool",
+        "name": "The Spring Pool",
+        "atmosphere": {
+          "night": "A rock pool of steaming water, cedar walls beaded with warmth."
+        },
+        "actions": []
+      },
+      {
+        "id": "cedar-benches",
+        "name": "The Cedar Benches",
+        "atmosphere": {
+          "dusk": "Warm benches along the wall, folded towels and a jug of spiced wine."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A cedar lodge cabin beside the hot springs outside Blackmere.",
+          "decor_suggestions": [
+            "cedar bench",
+            "wolf-pelt rug",
+            "copper bath jug"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "loc-spared-village",
+    "repo_id": "frosthold.spared-village",
+    "name": "The Spared Village",
+    "kind": "wild",
+    "region": "frosthold",
+    "parent_id": "loc-frosthold",
+    "description": "A border village of timber houses that Theron Ashvein refused to burn, scarred but standing.",
+    "mood": "Woodsmoke, charred timber, stubborn life.",
+    "lede": "The village sits in a fold of the hills, timber houses patched with fresh wood, one side blackened by fire that stopped.",
+    "lore": "The Spared Village is the border village General Korr ordered burned. Theron Ashvein refused the order and was framed for treachery. The villagers remember who stood between them and the torches. The house banner of Theron's family once hung in the village hall; it was taken when he was exiled.",
+    "hook": "A charred beam still stands in the square, and someone has tied a strip of grey cloth around it.",
+    "encounter": "A villager splitting wood stops and studies you. \"If you've come from Blackmere, tell the exile we remember.\"",
+    "npc_ids": [
+      "spared-village-elder-hildi-brann"
+    ],
+    "connection_ids": [
+      "frosthold-road",
+      "loc-frosthold-ridge"
+    ],
+    "connections": [
+      {
+        "to": "frosthold-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-frosthold-ridge",
+        "turns": 2
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Smoke rises from patched roofs. A dog barks at the frost.",
+      "morning": "Villagers mend walls and split wood. Hammers tap steadily.",
+      "afternoon": "Most villagers are away with the herds. The square is quiet.",
+      "dusk": "Lamps glow in small windows. The charred beam stands dark against the snow.",
+      "night": "The village sleeps behind shutters. The wind moves through the burned timbers."
+    },
+    "rooms": [
+      "village-square",
+      "village-hall"
+    ],
+    "room_details": [
+      {
+        "id": "village-square",
+        "name": "The Village Square",
+        "atmosphere": {
+          "day": "A square of packed snow around a single charred beam tied with grey cloth."
+        },
+        "actions": []
+      },
+      {
+        "id": "village-hall",
+        "name": "The Village Hall",
+        "atmosphere": {
+          "day": "A timber hall with a bare wall where a banner once hung."
+        },
+        "actions": [
+          {
+            "id": "ask-banner",
+            "label": "Ask about the missing banner",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-fh-theron-name",
+              "objective_id": "reclaim-banner"
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13",
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A patched timber cottage in the Spared Village, offered by the elders.",
+          "decor_suggestions": [
+            "grey cloth ribbon",
+            "pine-log stack"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Halvard Brann",
+        "age": 34,
+        "gender": "man",
+        "pronouns": "he/him",
+        "species": "Human",
+        "role": "Spared Village woodcutter",
+        "look": "Tall, patched wool coat, axe over one shoulder, frost in his beard",
+        "personality": "Quiet, grateful, stubborn",
+        "want": "Rebuild the burned side of the village",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ]
+  }
+]
