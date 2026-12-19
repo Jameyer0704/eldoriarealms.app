@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "orren_vale",
+  "slug": "orren-vale",
+  "name": "Orren Vale",
+  "kind": "love_interest",
+  "age": null,
+  "seed": 410202,
+  "palette": {
+    "skin": "#dfaf94",
+    "hair": "#8a7a72",
+    "eyes": "#7a6a8a",
+    "outfitPrimary": "#1b1833",
+    "outfitSecondary": "#3a2f55",
+    "accent": "#c8c3d6"
+  },
+  "lockedTokens": [
+    "adult man, clearly 21+",
+    "fair skin",
+    "wavy ash-brown hair, medium length, side part",
+    "thin round wire-rimmed spectacles",
+    "gentle reserved expression",
+    "slim adult build"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "midnight-indigo astronomer's coat with silver star-and-constellation embroidery, high collar, plum cravat, silver pendant on a chain",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "evening": {
+      "tokens": "same indigo coat unbuttoned at the collar, cravat loosened",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "romance beats in the observatory"
+    },
+    "steamy_study": {
+      "tokens": "white linen shirt with open collar, indigo coat set aside, spectacles on",
+      "tiers": [
+        "steamy"
+      ],
+      "when": "Steamy tier only"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-orren-vale-neutral.webp",
+    "warm": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-orren-vale-warm.webp",
+    "guarded": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-orren-vale-guarded.webp",
+    "hurt": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-orren-vale-hurt.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/portraits/portrait-orren-vale-neutral.webp",
+    "warm": "/images/eldoria/cartoon/portraits/portrait-orren-vale-warm.webp",
+    "guarded": "/images/eldoria/cartoon/portraits/portrait-orren-vale-guarded.webp",
+    "hurt": "/images/eldoria/cartoon/portraits/portrait-orren-vale-hurt.webp"
+  },
+  "doNotChange": [
+    "spectacles (always worn)",
+    "ash-brown wavy hair",
+    "silver star embroidery on indigo coat",
+    "silver pendant",
+    "adult face"
+  ],
+  "creatorSource": null,
+  "notes": "Royal astronomer at the Tide Observatory. Features read from the cartoon neutral portrait; palette sampled (approximate)."
+}

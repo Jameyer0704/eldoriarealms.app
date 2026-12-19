@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eldoria/reference-sheet",
+  "title": "Eldoria character reference sheet",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "kind",
+    "seed",
+    "palette",
+    "lockedTokens",
+    "outfitSets",
+    "defaultOutfit",
+    "referenceImages",
+    "doNotChange"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "npc id as in lib/game/locations.ts NPC names map (snake_case), or 'player'"
+    },
+    "slug": {
+      "type": "string",
+      "description": "kebab-case asset slug"
+    },
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "love_interest",
+        "player"
+      ]
+    },
+    "age": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 21
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Stable seed passed only to models that support seed (Gemini image models list 'seed'); ignored otherwise"
+    },
+    "palette": {
+      "type": "object",
+      "required": [
+        "skin",
+        "hair",
+        "eyes",
+        "outfitPrimary",
+        "outfitSecondary",
+        "accent"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "lockedTokens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 3,
+      "description": "Fixed prompt tokens, always emitted in this order"
+    },
+    "outfitSets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "tokens",
+          "tiers"
+        ],
+        "properties": {
+          "tokens": {
+            "type": "string"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "pg13",
+                "steamy"
+              ]
+            }
+          },
+          "when": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "defaultOutfit": {
+      "type": "string"
+    },
+    "referenceImages": {
+      "type": "object",
+      "required": [
+        "neutral"
+      ],
+      "properties": {
+        "neutral": {
+          "type": "string"
+        },
+        "warm": {
+          "type": "string"
+        },
+        "guarded": {
+          "type": "string"
+        },
+        "hurt": {
+          "type": "string"
+        }
+      }
+    },
+    "repoReferenceImages": {
+      "type": "object",
+      "description": "Same files under repo public/ after handoff"
+    },
+    "doNotChange": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "creatorSource": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Player only: mapping from CharacterAppearance (lib/game/appearance.ts) to tokens"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
