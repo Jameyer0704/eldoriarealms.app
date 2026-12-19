@@ -12,10 +12,10 @@ import { VoyageLog } from "@/components/game/voyage-log"
 import { buildChapterTimeline, type ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
 import { ChapterTimeline } from "@/components/hud/chapter-timeline"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PlacesEmpty, ChoicesEmpty } from "@/components/empty-states"
 import { ChevronDown } from "lucide-react"
 import { QuestPath } from "@/components/game/quest-path"
-import { JournalQuests } from "@/components/journal/journal-quests"
+import { JournalQuests, JournalTabs } from "@/components/journal"
 import { RumourList } from "@/components/journal/rumour-list"
 import { BeatList } from "@/components/journal/beat-list"
 import { buildQuestJournalView } from "@/lib/game/adventure-journal"
@@ -51,6 +51,7 @@ export function JournalPanel({
   canReact,
   searchRequest,
   onOpenStorybook,
+  onOpenMap,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
@@ -68,6 +69,8 @@ export function JournalPanel({
   canReact?: boolean
   searchRequest?: number
   onOpenStorybook?: () => void
+  /** Places empty-state CTA — opens the world map */
+  onOpenMap?: () => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildReaderJournal(memory, useCourtProgress())
@@ -272,79 +275,69 @@ export function JournalPanel({
           />
         ) : null}
       </div>
-      <Tabs defaultValue="quests" className={`${styles.tabs} ${journalStyles.root} min-w-0 max-w-full overflow-x-hidden`}>
-        <TabsList
-          aria-label="Journal sections"
-          className={`${journalStyles.tabsList} grid w-full grid-cols-4 rounded-none border-0 bg-muted/30`}
-        >
-          <TabsTrigger value="quests" className={journalStyles.tabTrigger}>
-            Quests
-          </TabsTrigger>
-          <TabsTrigger value="bonds" className={journalStyles.tabTrigger}>
-            Bonds
-          </TabsTrigger>
-          <TabsTrigger value="places" className={journalStyles.tabTrigger}>
-            Places
-          </TabsTrigger>
-          <TabsTrigger value="choices" className={journalStyles.tabTrigger}>
-            Choices
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-[min(72vh,520px)] overflow-y-auto overscroll-contain">
-          {journal.voyage && <VoyageLog voyage={journal.voyage} />}
-          <JournalQuests memory={memory} />
-          <QuestPath memory={memory} quests={journal.quests} />
-        </TabsContent>
-        <TabsContent value="bonds" className="m-0 px-3 pb-3 pt-2 max-h-72 overflow-y-auto overscroll-contain">
-          <CompanionsPanel memory={memory} />
-        </TabsContent>
-        <TabsContent value="places" className="m-0 px-3 pb-3 pt-2 space-y-3 max-h-72 overflow-y-auto overscroll-contain">
-          {journal.places.length === 0 && questView.rumours.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Places and choices show up as you travel.</p>
-          ) : (
-            <>
-              <div>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5">Places</p>
-                {journal.places.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">—</p>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {journal.places.map((pl) => (
-                      <span
-                        key={pl.name}
-                        aria-current={pl.name === here ? "location" : undefined}
-                        className="inline-block max-w-full break-words rounded-md border border-border/60 bg-muted/30 px-2 py-1 text-xs aria-[current=location]:border-amber-300 aria-[current=location]:text-amber-200"
-                      >
-                        {pl.name === here ? "Here · " : ""}{pl.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <RumourList rumours={questView.rumours} />
-            </>
-          )}
-        </TabsContent>
-        <TabsContent value="choices" className="m-0 px-3 pb-3 pt-2 space-y-3 max-h-72 overflow-y-auto overscroll-contain">
-          <div>
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5">Your choices</p>
-            {journal.decisions.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                Nothing lingers yet. The choices you make will be remembered here.
-              </p>
-            ) : (
-              <ul className="space-y-1">
-                {journal.decisions.map((d, i) => (
-                  <li key={`${i}-${d.text.slice(0, 24)}`} className="text-xs text-muted-foreground break-words">
-                    {d.text}
-                  </li>
-                ))}
-              </ul>
-            )}
+      {/* Journal section tabs: grid-cols-4 at 390px */}
+      <JournalTabs
+        quests={
+          <div className="space-y-2">
+            {journal.voyage && <VoyageLog voyage={journal.voyage} />}
+            <JournalQuests memory={memory} />
+            <QuestPath memory={memory} quests={journal.quests} />
           </div>
-          <BeatList beats={questView.storyBeats} />
-        </TabsContent>
-      </Tabs>
+        }
+        bonds={
+          <>
+            {journal.people.length === 0 ? (
+              <p className={journalStyles.bondsEmpty}>No one has taken your measure yet.</p>
+            ) : null}
+            <CompanionsPanel memory={memory} />
+          </>
+        }
+        places={
+          <>
+            {journal.places.length === 0 ? (
+              <PlacesEmpty onOpenMap={onOpenMap} />
+            ) : (
+              <div className={journalStyles.placesList}>
+                {journal.places.map((pl) => (
+                  <span
+                    key={pl.name}
+                    aria-current={pl.name === here ? "location" : undefined}
+                    className={journalStyles.placeChip}
+                  >
+                    {pl.name === here ? "Here · " : ""}
+                    {pl.name}
+                  </span>
+                ))}
+              </div>
+            )}
+            <RumourList rumours={questView.rumours} />
+          </>
+        }
+        choices={
+          <>
+            {journal.decisions.length === 0 && questView.storyBeats.length === 0 ? (
+              <ChoicesEmpty />
+            ) : (
+              <>
+                <p className={journalStyles.choicesHeading}>Your choices</p>
+                {journal.decisions.length === 0 ? null : (
+                  <ul>
+                    {journal.decisions.map((d, i) => (
+                      <li
+                        key={`${i}-${d.text.slice(0, 24)}`}
+                        className={journalStyles.choiceItem}
+                      >
+                        {d.text}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <BeatList beats={questView.storyBeats} />
+              </>
+            )}
+          </>
+        }
+      />
       <PinnedFactsPanel
         facts={memory?.pinnedFacts ?? []}
         canEdit={Boolean(canEditPinnedFacts)}

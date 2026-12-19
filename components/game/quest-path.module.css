@@ -1,11 +1,12 @@
 .book,
 .harbor {
-  --gold: #f4bd6e;
-  --ink: #081929;
-  --aqua: #9ce3d6;
-  --paper: #fff0cf;
-  --faded: #bed0d9;
-  --rule: #95b4cb4f;
+  --gold: #f2be72;
+  --ink: #0e1420;
+  --aqua: #7fd1c8;
+  --paper: #f6ecdc;
+  --faded: #b9c4d2;
+  --rule: rgba(185, 196, 210, 0.18);
+  --raised: #1e2838;
   --title-face: var(--font-fraunces), Georgia, serif;
   min-width: 0;
   color: var(--paper);
@@ -38,6 +39,7 @@
   cursor: pointer;
   list-style: none;
   justify-content: space-between;
+  min-height: 44px;
 }
 
 .route summary::-webkit-details-marker {

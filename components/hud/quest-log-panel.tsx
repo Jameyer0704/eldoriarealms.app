@@ -1,42 +1,23 @@
 "use client"
 
 import type { StoryMemory } from "@/lib/game/story-memory"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Scroll } from "lucide-react"
-import { buildQuestJournalView } from "@/lib/game/adventure-journal"
-import { QuestCard } from "@/components/journal/quest-card"
+import { JournalQuests } from "@/components/journal/journal-quests"
+import journalStyles from "@/components/journal/journal.module.css"
 
 export function QuestLogPanel({ memory }: { memory: StoryMemory | null }) {
-  const view = buildQuestJournalView(memory)
-  const active = [...view.main, ...view.romance, ...view.faction]
-  const complete = view.completed
-
   return (
-    <Card className="bg-card/80 border-border min-w-0 max-w-full overflow-x-hidden">
-      <CardHeader className="py-2 px-3">
-        <CardTitle className="text-sm flex items-center gap-2">
-          <Scroll className="size-4 text-primary" />
+    <section
+      className={`${journalStyles.root} bg-card/80 border border-border rounded-xl min-w-0 max-w-full overflow-x-hidden`}
+      aria-label="Journal"
+    >
+      <header className="px-3 py-2 border-b border-border/60">
+        <h3 className="font-[family-name:var(--font-fraunces)] text-lg text-foreground m-0">
           Journal
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-3 pb-3 min-w-0">
-        {active.length === 0 && complete.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            No quests yet. Follow a lead and one will find you.
-          </p>
-        ) : (
-          <div className="max-h-72 overflow-y-auto overscroll-contain pr-1 min-w-0">
-            <div className="space-y-2">
-              {active.map((c) => (
-                <QuestCard key={c.questId} card={c} />
-              ))}
-              {complete.map((c) => (
-                <QuestCard key={c.questId} card={c} />
-              ))}
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        </h3>
+      </header>
+      <div className="px-3 py-3 max-h-80 overflow-y-auto overscroll-contain">
+        <JournalQuests memory={memory} />
+      </div>
+    </section>
   )
 }

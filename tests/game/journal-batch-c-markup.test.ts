@@ -15,7 +15,10 @@ describe("journal batch C markup copy", () => {
   const css = read("components/journal/journal.module.css")
 
   const notes = read("lib/game/quests/notes.ts")
-  const blobs = [journalPanel, journalQuests, questCard, rumourList, beatList, css, notes].join("\n")
+  const placesEmpty = read("components/empty-states/places-empty.tsx")
+  const choicesEmpty = read("components/empty-states/choices-empty.tsx")
+  const journalTabs = read("components/journal/journal-tabs.tsx")
+  const blobs = [journalPanel, journalQuests, journalTabs, questCard, rumourList, beatList, css, notes, placesEmpty, choicesEmpty].join("\n")
 
   it("includes exact tab, filter, heading, and empty strings", () => {
     for (const s of [
@@ -50,6 +53,10 @@ describe("journal batch C markup copy", () => {
       "Quest updated:",
       "Quest complete:",
       "Reward:",
+      "No places remembered yet",
+      "Open the map",
+      "Nothing lingers yet",
+      "No one has taken your measure yet.",
     ]) {
       expect(blobs).toContain(s)
     }
