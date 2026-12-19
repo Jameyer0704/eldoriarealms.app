@@ -1,3 +1,7 @@
+/** Locked cartoon style clause for generated art (v2). */
+export const CARTOON_STYLE_LOCK =
+  "premium cartoon fantasy illustration, modern animated feature style, clean confident dark-plum outlines, smooth cel shading, stylized appealing shapes, expressive large eyes, midnight-navy and teal with warm lantern gold and wine-rose accents, polished high-budget romance game art, all characters clearly adult, PG-13, no text"
+
 /**
  * Fixed visual bible for named Eldoria characters. The exact `visual` string is
  * reused in every art prompt so portraits, mood shots and scenes stay consistent.
@@ -308,6 +312,11 @@ export function canonicalCharacter(id: string): CanonicalCharacter | undefined {
 /** Alias npc-cast ids to canonical visuals */
 export function visualPromptForCharacter(id: string, shot: string): string {
   const c = canonicalCharacter(id)
-  if (!c) return `fantasy ${id.replace(/_/g, " ")}, ${shot}, adult 21+`
-  return `${c.name}: ${c.visual}. Shot: ${shot}.`
+  if (!c) return `${CARTOON_STYLE_LOCK}. fantasy ${id.replace(/_/g, " ")}, ${shot}, adult 21+`
+  return `${CARTOON_STYLE_LOCK}. ${c.name}: ${c.visual}. Shot: ${shot}.`
+}
+
+/** Player hero on scene layers — paper-doll look summarized for prompts. */
+export function playerCartoonVisual(summary: string): string {
+  return `${CARTOON_STYLE_LOCK}. Player hero: ${summary.slice(0, 240)}`
 }

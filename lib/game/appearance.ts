@@ -275,6 +275,11 @@ function parseCompanion(raw: unknown): CustomCompanion | undefined {
   return out
 }
 
+/** Old saves without appearance still render with the proof cartoon layers. */
+export function defaultAppearanceForLegacyMeta(archetypeId?: string): CharacterAppearance {
+  return presetAppearance(archetypeId ?? "enchantress")
+}
+
 export function parseAppearance(raw: unknown): CharacterAppearance | undefined {
   if (!raw || typeof raw !== "object") return undefined
   const o = raw as Record<string, unknown>
