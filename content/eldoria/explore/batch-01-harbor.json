@@ -1,0 +1,519 @@
+[
+  {
+    "schema": 1,
+    "locationId": "loc-harbor-docks",
+    "region": "harbor-estuary",
+    "layers": {
+      "background": {
+        "day": "scene-harbor-docks-sky-day",
+        "dusk": "scene-harbor-docks-sky-dusk",
+        "night": "scene-harbor-docks-sky-night"
+      },
+      "midground": {
+        "day": "location-harbor-docks-day",
+        "dusk": "location-harbor-docks-dusk",
+        "night": "location-harbor-docks-night"
+      },
+      "foreground": "scene-harbor-docks-fg",
+      "ambient": [
+        "fx-gulls",
+        "fx-lantern-glow"
+      ]
+    },
+    "focal": {
+      "x": 0.52,
+      "y": 0.55
+    },
+    "lighting": {
+      "morning": {
+        "tint": "none"
+      },
+      "dusk": {
+        "tint": "rgba(120,70,140,.18)",
+        "lights": [
+          {
+            "x": 0.7,
+            "y": 0.42,
+            "r": 0.08,
+            "color": "rgba(255,190,110,.35)"
+          }
+        ]
+      },
+      "night": {
+        "tint": "rgba(20,24,60,.28)",
+        "lights": [
+          {
+            "x": 0.7,
+            "y": 0.42,
+            "r": 0.1,
+            "color": "rgba(120,170,255,.30)"
+          },
+          {
+            "x": 0.3,
+            "y": 0.36,
+            "r": 0.06,
+            "color": "rgba(255,190,110,.30)"
+          }
+        ]
+      }
+    },
+    "walkable": [
+      "################################",
+      "################################",
+      "################################",
+      "################################",
+      "########....####################",
+      "#######......###################",
+      "######........#########.....####",
+      "####........................####",
+      "###..........................###",
+      "##............................##",
+      "##............................##",
+      "##.....###....................##",
+      "##.....###....................##",
+      "###..........................###",
+      "####............####.........###",
+      "#####..........######........###",
+      "################################",
+      "################################"
+    ],
+    "spawns": {
+      "default": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "from:loc-lantern-lark": {
+        "x": 0.3,
+        "y": 0.4
+      },
+      "from:loc-salt-market": {
+        "x": 0.12,
+        "y": 0.55
+      },
+      "from:loc-moon-garden": {
+        "x": 0.86,
+        "y": 0.42
+      },
+      "from:loc-tide-observatory": {
+        "x": 0.8,
+        "y": 0.4
+      },
+      "from:loc-ysras-cove": {
+        "x": 0.7,
+        "y": 0.72
+      }
+    },
+    "hotspots": [
+      {
+        "id": "hs-ysra",
+        "type": "npc",
+        "label": "Ysra Venn",
+        "shape": {
+          "kind": "rect",
+          "x": 0.66,
+          "y": 0.4,
+          "w": 0.07,
+          "h": 0.22
+        },
+        "standAt": {
+          "x": 0.62,
+          "y": 0.64
+        },
+        "refId": "ysra-venn",
+        "defaultAction": "talk",
+        "actions": [
+          "talk",
+          "flirt",
+          "give_gift",
+          "inspect",
+          "attack",
+          "steal"
+        ]
+      },
+      {
+        "id": "hs-orren",
+        "type": "npc",
+        "label": "Orren Vale",
+        "shape": {
+          "kind": "rect",
+          "x": 0.4,
+          "y": 0.42,
+          "w": 0.07,
+          "h": 0.22
+        },
+        "standAt": {
+          "x": 0.38,
+          "y": 0.66
+        },
+        "refId": "orren-vale",
+        "defaultAction": "talk",
+        "actions": [
+          "talk",
+          "flirt",
+          "give_gift",
+          "inspect",
+          "attack",
+          "steal"
+        ],
+        "visibleWhen": {
+          "time": [
+            "dusk",
+            "night"
+          ]
+        }
+      },
+      {
+        "id": "hs-tide-register",
+        "type": "object",
+        "label": "Tide register",
+        "shape": {
+          "kind": "rect",
+          "x": 0.47,
+          "y": 0.5,
+          "w": 0.06,
+          "h": 0.06
+        },
+        "standAt": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "defaultAction": "inspect",
+        "actions": [
+          "inspect",
+          "use_item",
+          "cast"
+        ],
+        "inspectText": "Living vellum. Twelve names have thinned to pale ghosts where ink should be."
+      },
+      {
+        "id": "hs-crates",
+        "type": "container",
+        "label": "Dock crates",
+        "shape": {
+          "kind": "rect",
+          "x": 0.2,
+          "y": 0.56,
+          "w": 0.08,
+          "h": 0.08
+        },
+        "standAt": {
+          "x": 0.15,
+          "y": 0.66
+        },
+        "defaultAction": "open",
+        "actions": [
+          "open",
+          "inspect",
+          "steal",
+          "attack"
+        ],
+        "loot": [
+          {
+            "itemId": "i-ferry-rope-bracelet",
+            "qty": 1
+          }
+        ],
+        "once": true
+      },
+      {
+        "id": "hs-salt-glass-bead",
+        "type": "loot",
+        "label": "Salt glass bead",
+        "shape": {
+          "kind": "circle",
+          "x": 0.33,
+          "y": 0.8,
+          "r": 0.025
+        },
+        "standAt": {
+          "x": 0.35,
+          "y": 0.76
+        },
+        "refId": "i-salt-glass-bead",
+        "defaultAction": "pick_up",
+        "actions": [
+          "pick_up",
+          "inspect"
+        ],
+        "loot": [
+          {
+            "itemId": "i-salt-glass-bead",
+            "qty": 1
+          }
+        ],
+        "once": true
+      },
+      {
+        "id": "hs-rope-seller",
+        "type": "shop",
+        "label": "Rope-seller's stall",
+        "shape": {
+          "kind": "rect",
+          "x": 0.78,
+          "y": 0.52,
+          "w": 0.09,
+          "h": 0.12
+        },
+        "standAt": {
+          "x": 0.77,
+          "y": 0.66
+        },
+        "refId": "shop-harbor-rope",
+        "defaultAction": "buy",
+        "actions": [
+          "buy",
+          "talk",
+          "inspect",
+          "steal"
+        ]
+      },
+      {
+        "id": "hs-door-lark",
+        "type": "door",
+        "label": "The Lantern & Lark",
+        "shape": {
+          "kind": "rect",
+          "x": 0.27,
+          "y": 0.26,
+          "w": 0.07,
+          "h": 0.14
+        },
+        "standAt": {
+          "x": 0.3,
+          "y": 0.41
+        },
+        "refId": "loc-harbor-docks->loc-lantern-lark",
+        "defaultAction": "go_through",
+        "actions": [
+          "go_through",
+          "inspect"
+        ]
+      },
+      {
+        "id": "hs-exit-market",
+        "type": "door",
+        "label": "Salt Market",
+        "shape": {
+          "kind": "rect",
+          "x": 0.02,
+          "y": 0.46,
+          "w": 0.06,
+          "h": 0.18
+        },
+        "standAt": {
+          "x": 0.08,
+          "y": 0.56
+        },
+        "refId": "loc-harbor-docks->loc-salt-market",
+        "defaultAction": "go_through",
+        "actions": [
+          "go_through",
+          "inspect"
+        ]
+      },
+      {
+        "id": "hs-exit-garden",
+        "type": "door",
+        "label": "Moon Garden",
+        "shape": {
+          "kind": "rect",
+          "x": 0.86,
+          "y": 0.28,
+          "w": 0.08,
+          "h": 0.16
+        },
+        "standAt": {
+          "x": 0.86,
+          "y": 0.44
+        },
+        "refId": "loc-harbor-docks->loc-moon-garden",
+        "defaultAction": "go_through",
+        "actions": [
+          "go_through",
+          "inspect"
+        ]
+      },
+      {
+        "id": "hs-exit-observatory",
+        "type": "door",
+        "label": "Tide Observatory",
+        "shape": {
+          "kind": "rect",
+          "x": 0.76,
+          "y": 0.26,
+          "w": 0.07,
+          "h": 0.15
+        },
+        "standAt": {
+          "x": 0.8,
+          "y": 0.42
+        },
+        "refId": "loc-harbor-docks->loc-tide-observatory",
+        "defaultAction": "go_through",
+        "actions": [
+          "go_through",
+          "inspect"
+        ]
+      },
+      {
+        "id": "hs-exit-cove",
+        "type": "door",
+        "label": "Ysra's Cove",
+        "shape": {
+          "kind": "rect",
+          "x": 0.58,
+          "y": 0.8,
+          "w": 0.1,
+          "h": 0.08
+        },
+        "standAt": {
+          "x": 0.7,
+          "y": 0.72
+        },
+        "refId": "loc-harbor-docks->loc-ysras-cove",
+        "defaultAction": "go_through",
+        "actions": [
+          "go_through",
+          "inspect"
+        ],
+        "visibleWhen": {
+          "flag": "ysra_cove_unlocked"
+        }
+      }
+    ],
+    "npcSpawns": [
+      {
+        "npcId": "ysra-venn",
+        "at": {
+          "x": 0.69,
+          "y": 0.62
+        },
+        "facing": "left",
+        "schedule": {
+          "dawn": {
+            "x": 0.69,
+            "y": 0.62
+          },
+          "morning": {
+            "x": 0.69,
+            "y": 0.62
+          },
+          "afternoon": {
+            "x": 0.69,
+            "y": 0.62
+          },
+          "dusk": {
+            "x": 0.69,
+            "y": 0.62
+          },
+          "night": {
+            "x": 0.69,
+            "y": 0.62
+          }
+        },
+        "hotspotId": "hs-ysra"
+      },
+      {
+        "npcId": "orren-vale",
+        "at": {
+          "x": 0.43,
+          "y": 0.64
+        },
+        "facing": "right",
+        "schedule": {
+          "dawn": null,
+          "morning": null,
+          "afternoon": null,
+          "dusk": {
+            "x": 0.43,
+            "y": 0.64
+          },
+          "night": {
+            "x": 0.43,
+            "y": 0.64
+          }
+        },
+        "hotspotId": "hs-orren"
+      }
+    ],
+    "exits": [
+      {
+        "hotspotId": "hs-door-lark",
+        "to": "loc-lantern-lark",
+        "exitKey": "loc-harbor-docks->loc-lantern-lark",
+        "label": "The Lantern & Lark",
+        "turns": 0,
+        "arriveAt": {
+          "x": 0.3,
+          "y": 0.41
+        }
+      },
+      {
+        "hotspotId": "hs-exit-market",
+        "to": "loc-salt-market",
+        "exitKey": "loc-harbor-docks->loc-salt-market",
+        "label": "Salt Market",
+        "turns": 0,
+        "arriveAt": {
+          "x": 0.08,
+          "y": 0.56
+        }
+      },
+      {
+        "hotspotId": "hs-exit-garden",
+        "to": "loc-moon-garden",
+        "exitKey": "loc-harbor-docks->loc-moon-garden",
+        "label": "Moon Garden",
+        "turns": 1,
+        "arriveAt": {
+          "x": 0.86,
+          "y": 0.44
+        }
+      },
+      {
+        "hotspotId": "hs-exit-observatory",
+        "to": "loc-tide-observatory",
+        "exitKey": "loc-harbor-docks->loc-tide-observatory",
+        "label": "Tide Observatory",
+        "turns": 1,
+        "arriveAt": {
+          "x": 0.8,
+          "y": 0.42
+        }
+      },
+      {
+        "hotspotId": "hs-exit-cove",
+        "to": "loc-ysras-cove",
+        "exitKey": "loc-harbor-docks->loc-ysras-cove",
+        "label": "Ysra's Cove",
+        "turns": 1,
+        "arriveAt": {
+          "x": 0.7,
+          "y": 0.72
+        },
+        "hidden": true,
+        "revealFlag": "ysra_cove_unlocked"
+      }
+    ],
+    "combat": {
+      "enabled": true,
+      "enemySpawns": [
+        {
+          "enemyId": "dock-thug",
+          "at": {
+            "x": 0.18,
+            "y": 0.7
+          }
+        }
+      ]
+    },
+    "shops": [
+      "shop-harbor-rope"
+    ],
+    "audio": {
+      "day": "amb-harbor-gulls",
+      "night": "amb-harbor-waves-night"
+    },
+    "rating": "pg13"
+  }
+]

@@ -1,0 +1,272 @@
+import { z } from "zod"
+
+export const EXPLORE_WALK_ROWS = 18
+export const EXPLORE_WALK_COLS = 32
+
+export const actionSourceSchema = z.enum(["tap", "radial", "dialogue", "typed", "map", "combat"])
+export const actionVerbSchema = z.enum([
+  "move",
+  "talk",
+  "flirt",
+  "inspect",
+  "pick_up",
+  "open",
+  "attack",
+  "buy",
+  "sell",
+  "steal",
+  "use_item",
+  "give_gift",
+  "cast",
+  "go_through",
+  "pick_lock",
+  "travel",
+  "wait",
+  "dialogue_choice",
+  "freeform",
+])
+
+export const radialActionSchema = z.enum([
+  "talk",
+  "flirt",
+  "give_gift",
+  "inspect",
+  "pick_up",
+  "open",
+  "attack",
+  "buy",
+  "steal",
+  "use_item",
+  "cast",
+  "go_through",
+  "pick_lock",
+])
+
+export const hotspotTypeSchema = z.enum(["npc", "door", "object", "loot", "container", "shop", "enemy"])
+
+export const pointSchema = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+})
+
+export const timeOfDaySchema = z.enum(["dawn", "morning", "afternoon", "dusk", "night"])
+
+export interface ExploreCondition {
+  flag?: string
+  flagValue?: boolean | string | number
+  time?: Array<z.infer<typeof timeOfDaySchema>>
+  questStep?: { questId: string; stepId: string }
+  hasItem?: string
+  bondMin?: { npcId: string; stage: string }
+  not?: ExploreCondition
+}
+
+export const exploreConditionSchema: z.ZodType<ExploreCondition> = z.lazy(() =>
+  z.object({
+    flag: z.string().optional(),
+    flagValue: z.union([z.boolean(), z.string(), z.number()]).optional(),
+    time: z.array(timeOfDaySchema).optional(),
+    questStep: z.object({ questId: z.string(), stepId: z.string() }).optional(),
+    hasItem: z.string().optional(),
+    bondMin: z.object({ npcId: z.string(), stage: z.string() }).optional(),
+    not: exploreConditionSchema.optional(),
+  }),
+)
+
+export const hotspotShapeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("rect"), x: z.number().min(0).max(1), y: z.number().min(0).max(1), w: z.number().min(0).max(1), h: z.number().min(0).max(1) }),
+  z.object({ kind: z.literal("circle"), x: z.number().min(0).max(1), y: z.number().min(0).max(1), r: z.number().min(0).max(1) }),
+])
+
+export const exploreHotspotSchema = z.object({
+  id: z.string().min(1),
+  type: hotspotTypeSchema,
+  label: z.string().min(1).max(32),
+  shape: hotspotShapeSchema,
+  mobile: pointSchema.optional(),
+  standAt: pointSchema,
+  refId: z.string().optional(),
+  defaultAction: radialActionSchema,
+  actions: z.array(radialActionSchema).min(1).max(8),
+  visibleWhen: exploreConditionSchema.optional(),
+  lockedWhen: exploreConditionSchema.and(z.object({ reason: z.string().min(1) })).optional(),
+  loot: z.array(z.object({ itemId: z.string(), qty: z.number().int().positive() })).optional(),
+  inspectText: z.string().max(160).optional(),
+  once: z.boolean().optional(),
+  spriteKey: z.string().optional(),
+  rating: z.enum(["pg13", "mature"]).optional(),
+})
+
+export const npcSpawnSchema = z.object({
+  npcId: z.string(),
+  at: pointSchema,
+  facing: z.enum(["left", "right"]).optional(),
+  schedule: z.record(timeOfDaySchema, pointSchema.nullable()).optional(),
+  visibleWhen: exploreConditionSchema.optional(),
+  hotspotId: z.string(),
+})
+
+export const sceneExitSchema = z.object({
+  hotspotId: z.string(),
+  to: z.string(),
+  exitKey: z.string(),
+  label: z.string().max(22),
+  turns: z.union([z.literal(0), z.literal(1), z.literal(3)]),
+  arriveAt: pointSchema,
+  hidden: z.boolean().optional(),
+  revealFlag: z.string().optional(),
+  lockedUntil: z.string().optional(),
+})
+
+export const exploreSceneSchema = z.object({
+  schema: z.literal(1),
+  locationId: z.string(),
+  region: z.string(),
+  template: z.enum(["tavern", "shop", "cave", "wild", "room", "street"]).optional(),
+  layers: z.object({
+    background: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
+    midground: z.record(z.enum(["day", "dusk", "night"]), z.string()),
+    foreground: z.string().optional(),
+    ambient: z.array(z.string()).max(3).optional(),
+    mobileMidground: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
+  }),
+  focal: pointSchema.optional(),
+  lighting: z
+    .record(
+      timeOfDaySchema,
+      z.object({
+        tint: z.string(),
+        lights: z
+          .array(z.object({ x: z.number(), y: z.number(), r: z.number(), color: z.string() }))
+          .optional(),
+      }),
+    )
+    .optional(),
+  walkable: z.array(z.string().length(EXPLORE_WALK_COLS)).length(EXPLORE_WALK_ROWS),
+  spawns: z
+    .object({ default: pointSchema })
+    .catchall(pointSchema),
+  hotspots: z.array(exploreHotspotSchema),
+  npcSpawns: z.array(npcSpawnSchema),
+  exits: z.array(sceneExitSchema),
+  combat: z
+    .object({
+      enabled: z.boolean(),
+      enemySpawns: z.array(z.object({ enemyId: z.string(), at: pointSchema })).optional(),
+      bossId: z.string().optional(),
+    })
+    .optional(),
+  shops: z.array(z.string()).optional(),
+  audio: z
+    .object({
+      day: z.string().optional(),
+      night: z.string().optional(),
+      combat: z.string().optional(),
+    })
+    .optional(),
+  rating: z.enum(["pg13", "mature"]),
+})
+
+export type ExploreScene = z.infer<typeof exploreSceneSchema>
+export type ExploreHotspot = z.infer<typeof exploreHotspotSchema>
+
+export type PlayerAction = {
+  id: string
+  sessionId: string
+  source: z.infer<typeof actionSourceSchema>
+  verb: z.infer<typeof actionVerbSchema>
+  target?: {
+    kind: "npc" | "door" | "object" | "loot" | "container" | "shop" | "enemy" | "location" | "cell"
+    id: string
+  }
+  itemId?: string
+  spellId?: string
+  choiceId?: string
+  to?: { x: number; y: number }
+  text?: string
+  clientTurn: number
+}
+
+export function normToWalkCell(x: number, y: number): { row: number; col: number } {
+  const col = Math.min(EXPLORE_WALK_COLS - 1, Math.max(0, Math.floor(x * EXPLORE_WALK_COLS)))
+  const row = Math.min(EXPLORE_WALK_ROWS - 1, Math.max(0, Math.floor(y * EXPLORE_WALK_ROWS)))
+  return { row, col }
+}
+
+export function isWalkableCell(walkable: string[], row: number, col: number): boolean {
+  if (row < 0 || row >= EXPLORE_WALK_ROWS || col < 0 || col >= EXPLORE_WALK_COLS) return false
+  return walkable[row]?.[col] === "."
+}
+
+export function validateExploreScene(scene: ExploreScene): string[] {
+  const errors: string[] = []
+  const hotspotIds = new Set(scene.hotspots.map((h) => h.id))
+
+  for (const exit of scene.exits) {
+    if (!hotspotIds.has(exit.hotspotId)) {
+      errors.push(`exit_missing_hotspot:${exit.exitKey}`)
+    }
+  }
+
+  const checkPoint = (pt: { x: number; y: number }, label: string) => {
+    const { row, col } = normToWalkCell(pt.x, pt.y)
+    if (!isWalkableCell(scene.walkable, row, col)) {
+      errors.push(`blocked_${label}:${row},${col}`)
+    }
+  }
+
+  checkPoint(scene.spawns.default, "spawn_default")
+  for (const [key, pt] of Object.entries(scene.spawns)) {
+    if (key === "default") continue
+    checkPoint(pt, `spawn_${key}`)
+  }
+  for (const h of scene.hotspots) checkPoint(h.standAt, `standAt_${h.id}`)
+  for (const e of scene.exits) checkPoint(e.arriveAt, `arriveAt_${e.exitKey}`)
+
+  if (!reachableFromDefault(scene)) {
+    errors.push("hotspot_unreachable")
+  }
+
+  for (const row of scene.walkable) {
+    if (!/^[.#]{32}$/.test(row)) errors.push("walkable_row_invalid")
+  }
+
+  return errors
+}
+
+function reachableFromDefault(scene: ExploreScene): boolean {
+  const start = normToWalkCell(scene.spawns.default.x, scene.spawns.default.y)
+  const seen = new Set<string>()
+  const q: Array<{ row: number; col: number }> = [start]
+  const key = (r: number, c: number) => `${r},${c}`
+  seen.add(key(start.row, start.col))
+
+  const dirs = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+    [-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, 1],
+  ]
+
+  while (q.length) {
+    const cur = q.shift()!
+    for (const [dr, dc] of dirs) {
+      const nr = cur.row + dr
+      const nc = cur.col + dc
+      const k = key(nr, nc)
+      if (seen.has(k) || !isWalkableCell(scene.walkable, nr, nc)) continue
+      seen.add(k)
+      q.push({ row: nr, col: nc })
+    }
+  }
+
+  for (const h of scene.hotspots) {
+    const cell = normToWalkCell(h.standAt.x, h.standAt.y)
+    if (!seen.has(key(cell.row, cell.col))) return false
+  }
+  return true
+}
