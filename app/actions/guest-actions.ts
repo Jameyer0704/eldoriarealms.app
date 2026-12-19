@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto"
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
-import { getAuthSession, requirePlayUser } from "@/lib/auth"
+import { AuthRequiredError, getAuthSession, requirePlayUser } from "@/lib/auth"
 import { countGuestTurnsForUser, isGuestUserId } from "@/lib/billing/guest-turns"
 import { hashGuestConsentIpFromHeaders } from "@/lib/auth/guest-legal"
 import { ensureGuestUser, setGuestCookies } from "@/lib/auth/guest-session"
@@ -14,6 +14,8 @@ import { db } from "@/lib/db/index"
 import { guestConsentLog } from "@/lib/db/schema"
 import { logger } from "@/lib/logger"
 import { postgresErrorCode } from "@/lib/security/postgres-error"
+import { createGameWithEmptyPlayer } from "@/app/actions/game-actions"
+import { parseDifficultyMode, type DifficultyMode } from "@/lib/game/difficulty"
 
 export async function attestGuestPlay(input: {
   accepted: boolean
@@ -52,6 +54,42 @@ export async function attestGuestPlay(input: {
 
   revalidatePath("/")
   return { ok: true, guestUserId }
+}
+
+/** Attest + start solo play in one action so play cookies apply before createGame runs. */
+export async function beginGuestSoloPlay(input: {
+  accepted: boolean
+  pageUrl?: string
+  difficulty?: DifficultyMode | string
+}): Promise<
+  | { ok: true; sessionId: string; guestUserId: string }
+  | { ok: false; code: string }
+> {
+  const attest = await attestGuestPlay({
+    accepted: input.accepted,
+    pageUrl: input.pageUrl,
+  })
+  if (!attest.ok) return attest
+
+  const mode = parseDifficultyMode(input.difficulty)
+  try {
+    const session = await createGameWithEmptyPlayer(
+      "Eldoria",
+      true,
+      false,
+      mode,
+      "sunken-court",
+      undefined,
+      true,
+    )
+    return { ok: true, sessionId: session.id, guestUserId: attest.guestUserId }
+  } catch (err) {
+    if (err instanceof AuthRequiredError) {
+      logger.error("guest_play_start_auth_required", { guestUserId: attest.guestUserId })
+      return { ok: false, code: "AUTH_REQUIRED" }
+    }
+    throw err
+  }
 }
 
 export async function readGuestTurnUsage(): Promise<number> {

@@ -2,14 +2,15 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { attestGuestPlay } from "@/app/actions/guest-actions"
+import { beginGuestSoloPlay } from "@/app/actions/guest-actions"
 import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
 
 type Props = {
-  onContinue: () => void | Promise<void>
+  difficulty?: string
+  onContinue: (sessionId: string) => void | Promise<void>
 }
 
-export function GuestAgeGate({ onContinue }: Props) {
+export function GuestAgeGate({ difficulty, onContinue }: Props) {
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -19,15 +20,20 @@ export function GuestAgeGate({ onContinue }: Props) {
     setBusy(true)
     setError("")
     try {
-      const result = await attestGuestPlay({
+      const result = await beginGuestSoloPlay({
         accepted: true,
         pageUrl: typeof window !== "undefined" ? window.location.pathname : "/",
+        difficulty,
       })
       if (!result.ok) {
-        setError("Confirm you are 13 or older to play.")
+        if (result.code === "AUTH_REQUIRED") {
+          setError("Something went wrong starting your tale. Reload and try again.")
+        } else {
+          setError("Confirm you are 13 or older to play.")
+        }
         return
       }
-      await onContinue()
+      await onContinue(result.sessionId)
     } catch {
       setError("Something went wrong. Try again.")
     } finally {
@@ -57,11 +63,11 @@ export function GuestAgeGate({ onContinue }: Props) {
         />
         <span>
           {beforeTerms}
-          <Link href="/terms" className="underline">
+          <Link href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4">
             Terms of Service
           </Link>
           {between}
-          <Link href="/privacy" className="underline">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4">
             Privacy Policy
           </Link>
           {afterPrivacy}
