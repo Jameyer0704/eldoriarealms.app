@@ -24,7 +24,7 @@ describe("resolveNarrationContentContext", () => {
     expect(ctx.romanceHeat).toBe("closed-door")
   })
 
-  it("caps explicit heat to steamy while the legal gate is off", () => {
+  it("caps explicit heat to steamy when runtime env LEGAL_GATE_EXPLICIT_ENABLED is unset", () => {
     const ctx = resolveNarrationContentContext({
       isGuest: false,
       isAdult: true,

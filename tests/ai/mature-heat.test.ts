@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { LEGAL_GATE_EXPLICIT_ENABLED } from "@/lib/ai/mature-explicit-gate"
 import {
   HEAT_PROMPT_MARKERS,
@@ -6,6 +6,13 @@ import {
   buildHeatContentGuidelines,
   resolveEffectiveRomanceHeat,
 } from "@/lib/ai/mature-heat"
+
+const usTx = {
+  headers: {
+    "x-vercel-ip-country": "US",
+    "x-vercel-ip-country-region": "TX",
+  },
+}
 
 describe("romance heat resolver", () => {
   it("forces guests and under-age to closed-door", () => {
@@ -50,36 +57,76 @@ describe("romance heat resolver", () => {
     ).toBe("closed-door")
   })
 
-  it("never returns explicit while LEGAL_GATE_EXPLICIT_ENABLED is false", () => {
-    expect(LEGAL_GATE_EXPLICIT_ENABLED).toBe(false)
+  it("caps explicit to steamy for blocklisted states", () => {
+    expect(LEGAL_GATE_EXPLICIT_ENABLED).toBe(true)
+    vi.stubEnv("LEGAL_GATE_EXPLICIT_ENABLED", "true")
     const heat = resolveEffectiveRomanceHeat({
       isGuest: false,
       isAdult: true,
       accountOptIn: true,
       sessionContentMode: "mature",
       requestedHeat: "explicit",
+      req: {
+        headers: {
+          "x-vercel-ip-country": "US",
+          "x-vercel-ip-country-region": "SD",
+        },
+      },
     })
     expect(heat).toBe("steamy")
-    expect(heat).not.toBe("explicit")
+    vi.unstubAllEnvs()
   })
 
-  it("excludes explicit from UI stops while the gate is off", () => {
+  it("allows explicit for eligible mature accounts when env gate is on", () => {
+    vi.stubEnv("LEGAL_GATE_EXPLICIT_ENABLED", "true")
+    const heat = resolveEffectiveRomanceHeat({
+      isGuest: false,
+      isAdult: true,
+      accountOptIn: true,
+      sessionContentMode: "mature",
+      requestedHeat: "explicit",
+      req: usTx,
+    })
+    expect(heat).toBe("explicit")
+    vi.unstubAllEnvs()
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("includes explicit in UI stops when legal and region gates pass", () => {
+    vi.stubEnv("LEGAL_GATE_EXPLICIT_ENABLED", "true")
     expect(allowedRomanceHeatLevelsForUi(false)).toEqual(["closed-door"])
-    expect(allowedRomanceHeatLevelsForUi(true)).toEqual([
+    expect(allowedRomanceHeatLevelsForUi(true, usTx)).toEqual([
       "closed-door",
       "slow-burn",
       "steamy",
+      "explicit",
     ])
-    expect(allowedRomanceHeatLevelsForUi(true)).not.toContain("explicit")
+    vi.unstubAllEnvs()
   })
 })
 
 describe("heat prompt blocks", () => {
-  it("never injects explicit (M3) prompt text while the gate is off", () => {
-    const explicitBlock = buildHeatContentGuidelines("explicit")
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("injects explicit (M3) prompt text when the gate and region allow it", () => {
+    vi.stubEnv("LEGAL_GATE_EXPLICIT_ENABLED", "true")
+    const explicitBlock = buildHeatContentGuidelines("explicit", usTx)
+    expect(explicitBlock).toContain(HEAT_PROMPT_MARKERS.explicit)
+    expect(explicitBlock).toMatch(/unfiltered, explicit romance novel/i)
+  })
+
+  it("falls back to steamy prompt for blocklisted regions", () => {
+    vi.stubEnv("LEGAL_GATE_EXPLICIT_ENABLED", "true")
+    const explicitBlock = buildHeatContentGuidelines("explicit", {
+      headers: { "x-vercel-ip-country": "US", "x-vercel-ip-country-region": "OH" },
+    })
     expect(explicitBlock).toContain(HEAT_PROMPT_MARKERS.steamy)
     expect(explicitBlock).not.toContain(HEAT_PROMPT_MARKERS.explicit)
-    expect(explicitBlock).not.toMatch(/unfiltered, explicit romance novel/i)
   })
 
   it("steamy block preserves open-door sensual romance", () => {
