@@ -28,6 +28,10 @@ import { toast } from "sonner"
 
 const SHEET_PLAN_IDS = ["basic", "medium", "max"] as const
 
+function formatUsdLabel(amount: number): string {
+  return amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
 export function TurnUpgradeSheet({
   open,
   onOpenChange,
@@ -273,7 +277,7 @@ export function TurnUpgradeSheet({
                     key={plan.id}
                     title={plan.name}
                     subtitle={plan.blurb}
-                    price={`$${displayPrice(plan)}`}
+                    price={`$${formatUsdLabel(displayPrice(plan))}`}
                     suffix={displaySuffix}
                     badge={plan.featured ? "Most popular" : undefined}
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}

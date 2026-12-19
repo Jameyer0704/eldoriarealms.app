@@ -31,4 +31,10 @@ describe("play chrome at phone width", () => {
       expect(pills).toContain(label)
     }
   })
+
+  it("labels the harbor map toolbar button Map", () => {
+    const board = read("components/game-board.tsx")
+    expect(board).toMatch(/<Map aria-hidden className="size-4" \/> Map<\/button>/)
+    expect(board).not.toMatch(/<Map aria-hidden className="size-4" \/> Quest<\/button>/)
+  })
 })

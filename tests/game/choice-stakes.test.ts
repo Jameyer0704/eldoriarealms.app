@@ -4,14 +4,14 @@ import { bondWord, parseStakedChoice, publicReturnLine, visibleBondLine } from "
 import { quoteShareState } from "@/lib/game/quote-share"
 
 describe("choice stakes", () => {
-  it("reads a lane prefix and falls back by index", () => {
+  it("reads a lane prefix and leaves untagged choices without a stake", () => {
     expect(parseStakedChoice("heart: Ask him to wait", 0)).toEqual({
       text: "Ask him to wait",
       stake: "heart",
     })
-    expect(parseStakedChoice("Draw the sword", 0).stake).toBe("risk")
-    expect(parseStakedChoice("Draw the sword", 1).stake).toBe("heart")
-    expect(parseStakedChoice("Draw the sword", 2).stake).toBe("wit")
+    expect(parseStakedChoice("Draw the sword", 0).stake).toBeNull()
+    expect(parseStakedChoice("Draw the sword", 1).stake).toBeNull()
+    expect(parseStakedChoice("Draw the sword", 2).stake).toBeNull()
   })
 
   it("names a bond without a number", () => {

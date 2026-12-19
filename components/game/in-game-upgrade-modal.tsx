@@ -23,6 +23,10 @@ import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
 import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { toast } from "sonner"
 
+function formatUsdLabel(amount: number): string {
+  return amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
 export interface UpgradePlanCard {
   id: TierId
   name: string
@@ -245,7 +249,7 @@ export function InGameUpgradeModal({
                     key={plan.id}
                     title={plan.name}
                     subtitle={plan.blurb}
-                    price={`$${displayPrice(plan)}`}
+                    price={`$${formatUsdLabel(displayPrice(plan))}`}
                     suffix={displaySuffix}
                     badge={plan.featured ? "Most popular" : undefined}
                     meta={`${plan.aiTurnsPerMonth.toLocaleString()} turns / month`}

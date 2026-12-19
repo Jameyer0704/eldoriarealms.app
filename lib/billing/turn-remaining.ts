@@ -6,5 +6,5 @@ export function turnsRemaining(input: { used: number; limit: number | null; cred
 }
 
 export function shouldOfferTurnRefill(remaining: number | null): boolean {
-  return remaining !== null && remaining <= 2
+  return remaining === 0
 }

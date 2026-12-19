@@ -23,7 +23,7 @@ export function EldoriaTermsSchedule() {
             <tr key={plan.id} className="border-b border-border/60">
               <td className="py-2 pr-2">{plan.name}</td>
               <td className="py-2 pr-2">${plan.priceUsd}</td>
-              <td className="py-2 pr-2">${plan.annualPriceUsd}</td>
+              <td className="py-2 pr-2">${plan.annualPriceUsd.toFixed(2)}</td>
               <td className="py-2">{plan.aiTurnsPerMonth.toLocaleString()}</td>
             </tr>
           ))}

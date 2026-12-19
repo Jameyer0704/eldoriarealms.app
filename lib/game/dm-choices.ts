@@ -7,16 +7,14 @@ export type ChoiceStake = "risk" | "heart" | "wit"
 
 export function parseStakedChoice(
   line: string,
-  index: number,
-): { text: string; stake: ChoiceStake } {
+  _index: number,
+): { text: string; stake: ChoiceStake | null } {
   const match = line.match(STAKE_PREFIX)
   if (match) {
     const stake = match[1]!.toLowerCase() as ChoiceStake
     return { text: match[2]!.trim(), stake }
   }
-  const stakeByIndex: ChoiceStake[] = ["risk", "heart", "wit"]
-  const stake = stakeByIndex[index] ?? "risk"
-  return { text: line.trim(), stake }
+  return { text: line.trim(), stake: null }
 }
 
 export function bondWord(affection: number): "Strangers" | "Warm" | "Close" | "Devoted" {

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import {
   readCookiePrefsFromDocument,
@@ -20,6 +20,8 @@ export function CookieBanner() {
   const pathname = usePathname() ?? ""
   const [hasStoredPref, setHasStoredPref] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const barRef = useRef<HTMLDivElement>(null)
+  const [reserveHeight, setReserveHeight] = useState(0)
 
   const refresh = useCallback(() => {
     setHasStoredPref(readCookiePrefsFromDocument() !== null)
@@ -36,6 +38,23 @@ export function CookieBanner() {
     }
   }, [refresh])
 
+  const hideBar = pathname === "/game" || pathname.startsWith("/game/") || hasStoredPref
+  const showBar = !hideBar
+
+  useLayoutEffect(() => {
+    if (!showBar) {
+      setReserveHeight(0)
+      return
+    }
+    const el = barRef.current
+    if (!el) return
+    const sync = () => setReserveHeight(el.offsetHeight)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [showBar, pathname])
+
   const persist = (prefs: CookiePrefs) => {
     writeStoredCookiePrefs(prefs)
     setHasStoredPref(true)
@@ -48,12 +67,19 @@ export function CookieBanner() {
     if (gpc) setDialogOpen(true)
   }
 
-  const hideBar = pathname === "/game" || pathname.startsWith("/game/") || hasStoredPref
-
   return (
     <>
-      {!hideBar ? (
+      {showBar && reserveHeight > 0 ? (
         <div
+          aria-hidden
+          className="shrink-0"
+          style={{ height: reserveHeight }}
+          data-cookie-banner-spacer=""
+        />
+      ) : null}
+      {showBar ? (
+        <div
+          ref={barRef}
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]"
           role="region"
           aria-label="Cookie consent"

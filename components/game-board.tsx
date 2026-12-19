@@ -882,7 +882,9 @@ export function GameBoard({
   }, [quotaView])
 
   useEffect(() => {
+    if (isGuest) return
     if (!quotaView || quotaView.payer === "host") return
+    if (isSending || streamingNarration !== null) return
     const remaining = turnsRemaining({
       used: quotaView.used,
       limit: quotaView.limit,
@@ -890,8 +892,7 @@ export function GameBoard({
     })
     if (!shouldOfferTurnRefill(remaining)) return
     if (turnSheetStorageFailed.current) return
-    const bucket = remaining === 0 ? "0" : "low"
-    const key = `eld-turn-sheet:${initialSession.id}:${bucket}`
+    const key = `eld-turn-sheet:${initialSession.id}:0`
     try {
       if (sessionStorage.getItem(key)) return
       sessionStorage.setItem(key, "1")
@@ -899,7 +900,7 @@ export function GameBoard({
       turnSheetStorageFailed.current = true
     }
     setUpgradeOpen(true)
-  }, [quotaView, initialSession.id])
+  }, [quotaView, initialSession.id, isGuest, isSending, streamingNarration])
 
   const applyTurnError = useCallback((err: unknown, restore?: string) => {
     if (restore) setPlayerAction(restore)
@@ -1472,7 +1473,7 @@ export function GameBoard({
         disabled={courtBlocked} onClick={() => {
           saveComposerDraft(draftStorage(), initialSession.id, playerAction)
           onQuest(playerAction)
-        }}><Map aria-hidden className="size-4" /> Quest</button>
+        }}><Map aria-hidden className="size-4" /> Map</button>
     ) : storyMemory?.tideglass && (
       <CourtThreads
         save={storyMemory.tideglass}

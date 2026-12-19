@@ -26,9 +26,8 @@ import {
   annualSavingsUsd,
 } from "@/lib/pricing/plan-layout"
 function formatUsd(amount: number): string {
-  const digits = Number.isInteger(amount) ? 0 : 2
   return amount.toLocaleString("en-US", {
-    minimumFractionDigits: digits,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
 }
@@ -332,7 +331,7 @@ export function PricingClient({
 
   return (
     <PageFrame width="page">
-      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden">
+      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden pb-6">
         <div className="flex min-w-0 flex-wrap gap-4">
           <QuietLink href="/">Lobby</QuietLink>
           <QuietLink href="/account">Account</QuietLink>
