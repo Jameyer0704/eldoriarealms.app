@@ -101,6 +101,18 @@ export function GameLobby({
   const pending = useRef(false)
   const [failure, setFailure] = useState("")
   const [guestGateOpen, setGuestGateOpen] = useState(false)
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (guestGateOpen && !signedIn) {
+      root.dataset.eldoriaOverlay = "guest-gate"
+    } else {
+      delete root.dataset.eldoriaOverlay
+    }
+    return () => {
+      delete root.dataset.eldoriaOverlay
+    }
+  }, [guestGateOpen, signedIn])
   const errorBox = useRef<HTMLDivElement>(null)
 
   const reportFailure = (message: string) => {
@@ -431,14 +443,23 @@ export function GameLobby({
         onResolved={() => setLegalResolved(true)}
       />
       {guestGateOpen && !signedIn ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4 pb-[max(1rem,calc(1rem+var(--eldoria-cookie-banner-height,0px)))] sm:items-center">
-          <GuestAgeGate
-            difficulty={difficulty}
-            onContinue={async (sessionId) => {
-              setGuestGateOpen(false)
-              router.push(`/game/${sessionId}${travelQuery}`)
-            }}
-          />
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-background/80"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Before you play"
+        >
+          <div className="flex min-h-full items-end justify-center p-4 pb-[max(1rem,calc(1rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))] sm:items-center">
+            <GuestAgeGate
+              difficulty={difficulty}
+              onContinue={async (sessionId) => {
+                setGuestGateOpen(false)
+                // Full navigation so Set-Cookie from beginGuestSoloPlay is on the request.
+                const path = `/game/${sessionId}${travelQuery}`
+                window.location.assign(path)
+              }}
+            />
+          </div>
         </div>
       ) : null}
     </div>

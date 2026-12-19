@@ -38,7 +38,23 @@ export function CookieBanner() {
     }
   }, [refresh])
 
-  const hideBar = pathname === "/game" || pathname.startsWith("/game/") || hasStoredPref
+  const [blockingOverlay, setBlockingOverlay] = useState(false)
+
+  useEffect(() => {
+    const syncOverlay = () => {
+      setBlockingOverlay(document.documentElement.dataset.eldoriaOverlay === "guest-gate")
+    }
+    syncOverlay()
+    const observer = new MutationObserver(syncOverlay)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-eldoria-overlay"] })
+    return () => observer.disconnect()
+  }, [])
+
+  const hideBar =
+    pathname === "/game" ||
+    pathname.startsWith("/game/") ||
+    hasStoredPref ||
+    blockingOverlay
   const showBar = !hideBar
 
   useLayoutEffect(() => {

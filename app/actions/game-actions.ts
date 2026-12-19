@@ -120,6 +120,7 @@ export async function createGameWithEmptyPlayer(
   scenarioId?: string,
   customWorldRaw?: unknown,
   tideglass = false,
+  attestedGuestUserId?: string,
 ): Promise<GameSession> {
   const input = createGameWithEmptyPlayerSchema.parse({
     sessionName,
@@ -130,7 +131,9 @@ export async function createGameWithEmptyPlayer(
     customWorld: customWorldRaw,
     tideglass,
   })
-  const { id: userId } = await requirePlayUser()
+  const { id: userId } = await requirePlayUser(
+    attestedGuestUserId ? { attestedGuestUserId } : undefined,
+  )
   const [ownerRow] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId))
   const guest = isGuestEmail(ownerRow?.email)
   const playInput = guest

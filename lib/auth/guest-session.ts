@@ -36,6 +36,18 @@ export function isGuestEmail(email: string | null | undefined): boolean {
   return typeof email === "string" && email.endsWith("@anonymous.eldoria")
 }
 
+/** DB-only guest check for same-request play start (cookies not readable yet after set). */
+export async function verifyGuestUserIdForPlay(userId: string): Promise<boolean> {
+  if (!userId?.trim()) return false
+  const [row] = await db
+    .select({ id: user.id, email: user.email, termsVersion: user.termsVersion })
+    .from(user)
+    .where(eq(user.id, userId))
+  if (!row || !isGuestEmail(row.email)) return false
+  if (row.termsVersion !== ELDORIA_TERMS_VERSION) return false
+  return true
+}
+
 export async function readVerifiedGuestId(): Promise<string | null> {
   const secret = authSecret()
   if (!secret) return null
