@@ -8,6 +8,10 @@ import { Spellbook } from "@/components/spellbook"
 import { InventoryPanel } from "@/components/hud"
 import { DicePanelContent } from "@/components/game/dice-panel-content"
 import type { DiscoveredLocation } from "@/lib/game/world-map-log"
+import type { LocationId } from "@/lib/game/locations"
+import type { RomanceStage } from "@/lib/game/bonds/types"
+import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
+import { locationById } from "@/lib/game/locations"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -32,6 +36,12 @@ export interface ToolPanelBodyProps {
   /** Inventory is offered as a panel on desktop but not in the mobile sheet. */
   includeInventory?: boolean
   diceMessages?: unknown
+  storyMemory?: Record<string, unknown> | null
+  roomLocationId?: LocationId
+  bondStages?: Record<string, RomanceStage>
+  locationChipDisabled?: boolean
+  onStoryItemUse?: (storyItemId: string) => Promise<void>
+  onStoryItemGift?: (storyItemId: string, npcId: string) => Promise<void>
 }
 
 /**
@@ -59,8 +69,21 @@ export function ToolPanelBody({
   travelDisabled,
   includeInventory = false,
   diceMessages,
+  storyMemory = null,
+  roomLocationId,
+  bondStages,
+  locationChipDisabled,
+  onStoryItemUse,
+  onStoryItemGift,
 }: ToolPanelBodyProps) {
   const character = content === "map" ? characterMetaFromConditions(currentPlayer.conditions) : undefined
+  const playerItems = inventory.filter((item) => item.player_id === currentPlayer.id)
+  const clock = readWorldClock(storyMemory)
+  const locationHeader =
+    roomLocationId != null
+      ? `${locationById(roomLocationId).name} · ${timeLabel(clock.time)}`
+      : null
+
   return (
     <>
       {content === "dice" && (
@@ -81,7 +104,7 @@ export function ToolPanelBody({
             location={currentLocation}
             look={character?.harborLook}
             ancestry={character?.appearance?.lineage}
-            inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
+            inventory={playerItems}
             blocked={travelDisabled}
             travel={onTravel}
           />
@@ -107,8 +130,27 @@ export function ToolPanelBody({
         />
       )}
       {includeInventory && content === "inventory" && (
-        <div className="flex-1 min-h-0 overflow-y-auto p-3">
-          <InventoryPanel items={inventory} gold={currentPlayer.gold} onToggleEquip={onToggleEquip} />
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+          {locationHeader ? (
+            <p className="text-xs text-muted-foreground min-h-11 flex items-center">{locationHeader}</p>
+          ) : null}
+          <InventoryPanel
+            items={playerItems}
+            gold={currentPlayer.gold}
+            onToggleEquip={onToggleEquip}
+            satchelProps={
+              roomLocationId && onStoryItemUse && onStoryItemGift
+                ? {
+                    locationId: roomLocationId,
+                    memory: storyMemory,
+                    bondStages,
+                    disabled: locationChipDisabled,
+                    onUse: onStoryItemUse,
+                    onGive: onStoryItemGift,
+                  }
+                : undefined
+            }
+          />
         </div>
       )}
     </>

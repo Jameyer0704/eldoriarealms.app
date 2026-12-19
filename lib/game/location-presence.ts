@@ -1,4 +1,5 @@
 import {
+  atmosphereForLocation,
   type LocationId,
   type ScheduledPresence,
   LOCATIONS,
@@ -6,8 +7,10 @@ import {
   npcDisplayName,
   resolveLocationId,
 } from "@/lib/game/locations"
-import type { RomanceStage } from "@/lib/game/bonds-stub"
-import type { TimeOfDay } from "@/lib/game/world-clock"
+import type { RomanceStage } from "@/lib/game/bonds/types"
+import { readWorldClock, timeLabel, type TimeOfDay } from "@/lib/game/world-clock"
+import { visibleExits } from "@/lib/game/room-actions"
+import type { StoryMemory } from "@/lib/game/story-memory"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -57,7 +60,19 @@ export function filterScheduledPresence(
   return out
 }
 
-export function presentNpcIds(
+export function readNpcLocationOverrides(
+  memory: Record<string, unknown> | null | undefined,
+): Record<string, LocationId> {
+  if (!memory || !isRecord(memory.npcLocationOverrides)) return {}
+  const out: Record<string, LocationId> = {}
+  for (const [npcId, raw] of Object.entries(memory.npcLocationOverrides)) {
+    const loc = resolveLocationId(typeof raw === "string" ? raw : undefined)
+    if (loc) out[npcId] = loc
+  }
+  return out
+}
+
+function scheduledNpcIds(
   locationId: LocationId,
   time: TimeOfDay,
   memory: Record<string, unknown> | null | undefined,
@@ -68,6 +83,21 @@ export function presentNpcIds(
   return filterScheduledPresence(loc.presence[time], flags, bondStages)
 }
 
+export function presentNpcIds(
+  locationId: LocationId,
+  time: TimeOfDay,
+  memory: Record<string, unknown> | null | undefined,
+  bondStages?: Record<string, RomanceStage>,
+): string[] {
+  const scheduled = new Set(scheduledNpcIds(locationId, time, memory, bondStages))
+  const overrides = readNpcLocationOverrides(memory)
+  for (const [npcId, at] of Object.entries(overrides)) {
+    if (at === locationId) scheduled.add(npcId)
+    else scheduled.delete(npcId)
+  }
+  return [...scheduled]
+}
+
 export function formatPresenceLine(npcIds: string[]): string {
   if (!npcIds.length) return "No one you know is here."
   const names = npcIds.map(npcDisplayName).join(", ")
@@ -75,6 +105,10 @@ export function formatPresenceLine(npcIds: string[]): string {
 }
 
 /** Parse optional `[MOVE: npcId | locationId]` tags from narrator output (engine integration deferred). */
+export function stripMoveTags(text: string): string {
+  return text.replace(/\[MOVE:\s*[^\]|]+\s*\|\s*[^\]]+\]/gi, "").trim()
+}
+
 export function parseMoveTags(text: string): Array<{ npcId: string; locationId: LocationId }> {
   const moves: Array<{ npcId: string; locationId: LocationId }> = []
   const pattern = /\[MOVE:\s*([^\]|]+)\s*\|\s*([^\]]+)\]/gi
@@ -122,4 +156,37 @@ export function allLocationsReachableFromHarbor(
 ): boolean {
   const reachable = reachableLocationIds("loc_harbor_docks", memory)
   return LOCATIONS.every((loc) => reachable.has(loc.id))
+}
+
+export function applyMoveTagsToMemory(
+  memory: StoryMemory,
+  moves: Array<{ npcId: string; locationId: LocationId }>,
+): StoryMemory {
+  if (!moves.length) return memory
+  const base = readNpcLocationOverrides(memory as unknown as Record<string, unknown>)
+  const npcLocationOverrides = { ...base }
+  for (const move of moves) {
+    npcLocationOverrides[move.npcId] = move.locationId
+  }
+  return { ...memory, npcLocationOverrides } as StoryMemory
+}
+
+export function buildLocationPromptContext(
+  locationId: LocationId,
+  memory: Record<string, unknown> | null | undefined,
+  bondStages?: Record<string, RomanceStage>,
+  maxChars = 300,
+): string {
+  const loc = locationById(locationId)
+  const clock = readWorldClock(memory)
+  const atmosphere = atmosphereForLocation(loc, clock.time)
+  const present = formatPresenceLine(presentNpcIds(locationId, clock.time, memory, bondStages))
+  const exitLabels = visibleExits(loc, memory)
+    .slice(0, 5)
+    .map((e) => e.label)
+    .join(", ")
+  const block = `${loc.name} · ${timeLabel(clock.time)}. ${atmosphere} ${present}${
+    exitLabels ? ` Ways out: ${exitLabels}.` : ""
+  }`
+  return block.length > maxChars ? `${block.slice(0, maxChars - 1)}…` : block
 }

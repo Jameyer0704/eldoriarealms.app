@@ -19,13 +19,14 @@ import { SceneImage } from "@/components/scene-image"
 import { SceneHeaderArt } from "@/components/game/scene-header-art"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } from "@/lib/game/scene-location"
+import { NpcPortrait } from "@/components/art/npc-portrait"
+import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { useTTS } from "@/hooks/useTTS"
 import { StreamingInkText } from "@/components/motion/streaming-ink-text"
 import { LootReveal } from "@/components/motion/loot-reveal"
 import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
-import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { CaptureKeepsakeButton } from "@/components/game/capture-keepsake-button"
 import { ShareKeepsakeButton } from "@/components/game/share-keepsake-button"
 import { keepsakeQuote } from "@/lib/game/keepsake-card"
@@ -497,20 +498,32 @@ function EventMessage({
             {(() => {
               const speaker = detectSpeakingNpcName(event.message)
               const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
-              if (speaker && npcKey) {
-                return <DialogueNpcPortrait name={speaker} assetKey={npcKey} />
+              if (speaker) {
+                const npc = npcDefinitionByName(speaker)
+                return (
+                  <NpcPortrait
+                    name={speaker}
+                    npcSlug={npc?.id ?? speaker}
+                    size={44}
+                    className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
+                    speaking
+                  />
+                )
               }
               if (speakerName) {
+                const npc = npcDefinitionByName(speakerName)
                 return (
-                  <DialogueNpcPortrait
+                  <NpcPortrait
                     name={speakerName}
-                    assetKey={npcAssetKeyFromName(speakerName) ?? `char.placeholder.${speakerName}`}
+                    npcSlug={npc?.id ?? speakerName}
+                    size={44}
+                    className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
                   />
                 )
               }
               return (
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[var(--gold-deep)] bg-gradient-to-b from-[var(--el-raised)] to-[var(--el-bg)] sm:h-14 sm:w-14">
-                  <Sparkles className="size-5 text-primary/80" aria-hidden />
+                  <span className="font-display text-lg text-primary sm:text-xl">✦</span>
                   <span className="sr-only">The Story</span>
                 </div>
               )

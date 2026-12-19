@@ -1,4 +1,4 @@
-import { applyBondEvent, resolveGiftKind, type RomanceStage } from "@/lib/game/bonds-stub"
+import { applyBondEvent, resolveGiftKind, type RomanceStage } from "@/lib/game/bonds"
 import { storyItemById, type StoryItem } from "@/lib/content/story-items"
 import { presentNpcIds, formatPresenceLine } from "@/lib/game/location-presence"
 import type { LocationId } from "@/lib/game/locations"
@@ -86,7 +86,7 @@ export function applyGiftToNpc(input: {
   const reactionText = item.reactions?.[input.npcId]?.text
   const bondResult = applyBondEvent({
     npcId: input.npcId,
-    kind: bondKind === "gift_neutral" ? "gift_liked" : bondKind,
+    kind: bondKind,
     meters: input.bond.meters,
     stage: input.bond.stage,
     romanceable: input.bond.romanceable,

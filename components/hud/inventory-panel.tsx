@@ -10,6 +10,8 @@ import { keepsakeHint } from "@/lib/game/keepsake-hint"
 import { isTideComplete, tideView } from "@/lib/game/tideglass"
 import { DropItemButton } from "./drop-item-button"
 import { SatchelPanel } from "@/components/satchel"
+import type { LocationId } from "@/lib/game/locations"
+import type { RomanceStage } from "@/lib/game/bonds/types"
 import {
   hasAnyStoryItems,
   readStoryItemId,
@@ -31,6 +33,14 @@ interface InventoryPanelProps {
   onToggleEquip?: (itemId: string, equipped: boolean) => void
   onUseItem?: (itemId: string) => void
   onDropItem?: (itemId: string) => void
+  satchelProps?: {
+    locationId: LocationId
+    memory?: Record<string, unknown> | null
+    bondStages?: Record<string, RomanceStage>
+    disabled?: boolean
+    onUse: (storyItemId: string) => Promise<void>
+    onGive: (storyItemId: string, npcId: string) => Promise<void>
+  }
 }
 
 function countItems(items: InventoryItem[]) {
@@ -45,6 +55,7 @@ export function InventoryPanel({
   onToggleEquip,
   onUseItem,
   onDropItem,
+  satchelProps,
 }: InventoryPanelProps) {
   const keepsake = keepsakeHint(useCourtProgress())
   const save = useTideSave()
@@ -91,7 +102,17 @@ export function InventoryPanel({
 
   return (
     <section aria-label={showSatchel ? "Satchel" : "Inventory"} className={cn(styles.ledger, className)}>
-      {showSatchel && <SatchelPanel items={storyItems} />}
+      {showSatchel && (
+        <SatchelPanel
+          items={storyItems}
+          locationId={satchelProps?.locationId}
+          memory={satchelProps?.memory}
+          bondStages={satchelProps?.bondStages}
+          disabled={satchelProps?.disabled}
+          onUse={satchelProps?.onUse}
+          onGive={satchelProps?.onGive}
+        />
+      )}
       <div className={styles.heading}>
         <h3>{showSatchel ? "Gear" : "Inventory"}</h3>
         <span className={styles.gold}>

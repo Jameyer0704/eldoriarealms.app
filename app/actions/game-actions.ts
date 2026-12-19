@@ -556,7 +556,7 @@ export async function getGameSession(session_id: string): Promise<GameSession | 
 }
 
 export async function getSessionStoryMemory(session_id: string) {
-  await requireSignedInAccount()
+  await requirePlayUser()
   const session = await getGameSession(session_id)
   if (!session) return null
   return session.story_memory

@@ -112,6 +112,10 @@ export interface CampaignHook {
 
 export interface StoryMemory {
   version: 1
+  /** Engine overrides for [MOVE: npc | location] tags. */
+  npcLocationOverrides?: Record<string, string>
+  clock?: { day: number; time: string }
+  lastClockAdvanceTurn?: number
   threads: StoryMemoryThread[]
   quests: StoryMemoryQuest[]
   companions: StoryMemoryCompanion[]

@@ -6,6 +6,7 @@ export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     const update = () => setReduced(mq.matches)
     update()

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import * as bonds from "@/lib/game/bonds-stub"
+import * as bonds from "@/lib/game/bonds"
 import { applyGiftToNpc, NO_ONE_TO_GIFT, planGift } from "@/lib/game/gift-flow"
 
 describe("gift flow", () => {

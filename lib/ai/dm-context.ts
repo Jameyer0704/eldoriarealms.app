@@ -12,6 +12,9 @@ import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 import { playableNarration } from "@/lib/game/dm-choices"
 import { BOND_TAG_INSTRUCTION, buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
+import { buildLocationPromptContext } from "@/lib/game/location-presence"
+import { resolveLocationId } from "@/lib/game/locations"
+import type { RomanceStage } from "@/lib/game/bonds/types"
 
 export interface DmMechanicsBlock {
   skillBlock: string
@@ -143,12 +146,25 @@ export function buildDmVolatileTail(input: DmContextInput): string {
     600,
   )
   const bondInstruction = presentIds.length > 0 ? `\n${BOND_TAG_INSTRUCTION}\n` : ""
+  const bondStages: Record<string, RomanceStage> = {}
+  for (const row of [...memory.companions, ...memory.npcs]) {
+    bondStages[row.id] = row.stage ?? "stranger"
+  }
+  const locationId =
+    resolveLocationId(memory.scene.where) ?? resolveLocationId(location) ?? undefined
+  const locationBlock = locationId
+    ? buildLocationPromptContext(
+        locationId,
+        memory as unknown as Record<string, unknown>,
+        bondStages,
+      )
+    : ""
 
   return `${styleVolatile}${lengthBlock}
 ${formatWorldBibleForPrompt(location)}
 
 ${libraryBlock}${compactMemoryForPrompt(memory, memoryBudget)}
-${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
+${locationBlock ? `## LOCATION\n${locationBlock}\n` : ""}${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
 Romance-eligible names for this player: ${eligible}. ${

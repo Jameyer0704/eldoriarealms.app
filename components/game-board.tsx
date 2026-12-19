@@ -67,6 +67,21 @@ import {
   type AffectionDelta,
   type StoryMemory,
 } from "@/lib/game/story-memory"
+import {
+  diffBondWordNotes,
+  findRomanceMilestoneNpc,
+  type BondWordNote,
+} from "@/lib/game/bonds"
+import { BondChangeNote } from "@/components/bonds/bond-change-note"
+import { MilestoneCard } from "@/components/bonds/milestone-card"
+import { LocationScene } from "@/components/locations/location-scene"
+import { resolveLocationId } from "@/lib/game/locations"
+import type { RomanceStage } from "@/lib/game/bonds/types"
+import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
+import {
+  giveStoryItem,
+  useStoryItem as consumeStoryItem,
+} from "@/app/actions/inventory-actions"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -313,6 +328,7 @@ export function GameBoard({
     ? savedScene(storyMemory, currentPlayer.location, initialSession.max_players)
     : null, [storyMemory, currentPlayer.location, initialSession.max_players])
   const [bondDeltas, setBondDeltas] = useState<AffectionDelta[]>([])
+  const [bondWordNotes, setBondWordNotes] = useState<BondWordNote[]>([])
   const bondSnapshotReady = useRef(false)
   const prevStoryMemoryRef = useRef<StoryMemory | null>(null)
   const router = useRouter()
@@ -1223,9 +1239,7 @@ export function GameBoard({
       const deltas = diffBonds(prev, storyMemory)
       const positive = deltas.filter((d) => d.next > d.previous)
       setBondDeltas(positive)
-      for (const d of positive.slice(0, 2)) {
-        toast.message(`${d.name}: affection ${d.previous} → ${d.next}`)
-      }
+      setBondWordNotes(diffBondWordNotes(prev, storyMemory).slice(0, 3))
     }
     prevStoryMemoryRef.current = storyMemory
   }, [storyMemory])
@@ -1270,9 +1284,60 @@ export function GameBoard({
     [readerMemory, currentLocation],
   )
 
+  const bondStages = useMemo(() => {
+    const stages: Record<string, RomanceStage> = {}
+    if (!storyMemory) return stages
+    for (const row of [...storyMemory.companions, ...storyMemory.npcs]) {
+      stages[row.id] = row.stage ?? "stranger"
+    }
+    return stages
+  }, [storyMemory])
+
+  const roomLocationId = useMemo(
+    () => resolveLocationId(readerMemory?.scene.where ?? currentLocation),
+    [readerMemory?.scene.where, currentLocation],
+  )
+
+  const milestoneNpc = useMemo(
+    () => (storyMemory ? findRomanceMilestoneNpc(storyMemory) : null),
+    [storyMemory],
+  )
+
+  const handleStoryItemUse = useCallback(
+    async (storyItemId: string) => {
+      try {
+        const { message, usedUp } = await consumeStoryItem(initialSession.id, storyItemId)
+        if (usedUp) toast.success(message)
+        else toast.info(message)
+        await loadGameData()
+        await refreshStoryMemory()
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not use item")
+      }
+    },
+    [initialSession.id, loadGameData, refreshStoryMemory],
+  )
+
+  const handleStoryItemGift = useCallback(
+    async (storyItemId: string, npcId: string) => {
+      try {
+        const { reaction } = await giveStoryItem(initialSession.id, storyItemId, npcId)
+        toast.success(reaction)
+        await loadGameData()
+        await refreshStoryMemory()
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not give gift")
+      }
+    },
+    [initialSession.id, loadGameData, refreshStoryMemory],
+  )
+
   const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
   const mapBlocked = travelPrefillDisabled || !!playerAction || streamingNarration !== null ||
     (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
+
+  const locationChipDisabled =
+    mapBlocked || isSending || streamingNarration !== null || isWaitingForRoll
 
   const prefillComposer = (placeName: string) => {
     if (mapBlocked) return
@@ -1729,11 +1794,27 @@ export function GameBoard({
             travel={travelOnCanvas} speak={name => draftCourt(name + ", ")}
           />
         ) : (hasOpeningNarration || harbor) && !isInitializing && (
+          <>
+          {roomLocationId && readerMemory && (
+            <LocationScene
+              locationId={roomLocationId}
+              memory={readerMemory as unknown as Record<string, unknown>}
+              inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
+              bondStages={bondStages}
+              disabled={locationChipDisabled}
+              onChoose={(label) => void handleSendAction(label)}
+            />
+          )}
           <StoryStage
             travel={initialSession.max_players === 1 ? prefillComposer : undefined}
             inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
             blocked={mapBlocked}
             location={scene.location}
+            timeOfDay={
+              storyMemory
+                ? readWorldClock(storyMemory as unknown as Record<string, unknown>).time
+                : undefined
+            }
             place={scene.place}
             hero={currentPlayer.character_name || "Hero"}
             look={character?.harborLook}
@@ -1750,6 +1831,7 @@ export function GameBoard({
               event: currentPlayer.hit_points <= 0 ? "defeat" : scene.event,
             }}
           />
+          </>
         )}
         {/* ── Adventure Log ── */}
         <div id="adventure-log" className={cn(canvas && play.storyLeaf, "flex-1 min-h-0 min-w-0")}>
@@ -1821,6 +1903,29 @@ export function GameBoard({
                     bondLine={harbor && scene.companion && !visibleBondLine(storyMemory)?.startsWith(scene.companion)
                       ? null : visibleBondLine(storyMemory)}
                   />
+                  {!streamingNarration &&
+                    !isWaitingForRoll &&
+                    !inCombat &&
+                    bondWordNotes.map((note) => (
+                      <BondChangeNote
+                        key={note.id}
+                        name={note.name}
+                        meter={note.meter}
+                        direction={note.direction}
+                      />
+                    ))}
+                  {!streamingNarration &&
+                    !isWaitingForRoll &&
+                    !inCombat &&
+                    milestoneNpc &&
+                    storyMemory?.scene.beat === "quiet" && (
+                      <MilestoneCard
+                        npcName={milestoneNpc.name}
+                        onLeanIn={() => void handleSendAction("Lean in")}
+                        onNotYet={() => void handleSendAction("Not yet")}
+                        onFriendship={() => void handleSendAction("Keep this a friendship")}
+                      />
+                    )}
                   <JumpToLatestPill
                     visible={!pinnedToEnd}
                     onJump={jumpToLatest}
@@ -2110,6 +2215,12 @@ export function GameBoard({
             travelDisabled={mapBlocked}
             includeInventory
             diceMessages={events}
+            storyMemory={readerMemory as unknown as Record<string, unknown> | null}
+            roomLocationId={roomLocationId}
+            bondStages={bondStages}
+            locationChipDisabled={locationChipDisabled}
+            onStoryItemUse={handleStoryItemUse}
+            onStoryItemGift={handleStoryItemGift}
           />
         </aside>
       )}

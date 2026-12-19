@@ -72,6 +72,20 @@ import {
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { applyBondTagsToMemory, applyRomanceDecline } from "@/lib/game/bonds"
+import type { ParsedBondTag } from "@/lib/game/bonds/types"
+import { MILESTONE_BUTTONS } from "@/lib/game/bonds/milestone-copy"
+import {
+  applyMoveTagsToMemory,
+  parseMoveTags,
+} from "@/lib/game/location-presence"
+import {
+  clockAfterPlayerTurns,
+  readWorldClock,
+  TURNS_PER_CLOCK_STEP,
+} from "@/lib/game/world-clock"
+import { STORY_ITEMS, storyItemById } from "@/lib/content/story-items"
+import { buildStoryInventoryProperties } from "@/lib/game/story-item-inventory"
 import { resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
@@ -1253,6 +1267,7 @@ async function processPlayerAction(
   }
   const recovered = recoverDmOutput(rawNarration)
   const parsed = recovered.parsed
+  const moveTags = parseMoveTags(rawNarration)
   if (opts.claim && (!rawNarration.trim() || recovered.narration === "The scene holds." ||
       (parsed.diceRollRequested && !opts.suppressDeathSaveTags &&
        !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim()))) {
@@ -1704,6 +1719,8 @@ async function processPlayerAction(
           await tx.update(gameSessions)
             .set({ story_memory: { ...current.story_memory, heldItemIds }, updated_at: new Date() })
             .where(eq(gameSessions.id, session_id))
+          const storyGrants = storyItemIdsForGrants(rawNarration, tagged)
+          if (storyGrants.length) await insertStoryItemGrants(tx, livePlayer.id, storyGrants)
         })
       }
     }
@@ -1711,7 +1728,15 @@ async function processPlayerAction(
 
   if (turnStamp) {
     void persistStoryMemoryAfterTurn(
-      session_id, a, recovered.narration, effectiveNsfw, player.id, turnStamp, tagged,
+      session_id,
+      a,
+      recovered.narration,
+      effectiveNsfw,
+      player.id,
+      turnStamp,
+      tagged,
+      parsed.bondEvents,
+      moveTags,
     )
   }
 
@@ -1955,6 +1980,79 @@ function catalogIdsFromItemTags(text: string): string[] {
   return ids
 }
 
+function storyItemIdsForGrants(text: string, catalogIds: string[]): string[] {
+  const ids = new Set<string>()
+  const re = /\[\s*ITEM_GAINED\s*:\s*([^,\]]+)/gi
+  let match: RegExpExecArray | null
+  while ((match = re.exec(text))) {
+    const token = match[1].trim()
+    const byId = storyItemById(token)
+    if (byId) ids.add(byId.id)
+    const byName = STORY_ITEMS.find(
+      (item) => item.name.toLowerCase() === token.toLowerCase(),
+    )
+    if (byName) ids.add(byName.id)
+  }
+  for (const item of STORY_ITEMS) {
+    if (item.libraryId && catalogIds.includes(item.libraryId)) ids.add(item.id)
+  }
+  return [...ids]
+}
+
+function presentNpcIdsFromMemory(memory: StoryMemory): string[] {
+  const present = memory.scene.present ?? []
+  const ids: string[] = []
+  for (const token of present) {
+    const byId = memory.npcs.find((n) => n.id === token)
+    if (byId) {
+      ids.push(byId.id)
+      continue
+    }
+    const byName = memory.npcs.find((n) => n.name === token)
+    if (byName) {
+      ids.push(byName.id)
+      continue
+    }
+    const comp =
+      memory.companions.find((c) => c.id === token) ??
+      memory.companions.find((c) => c.name === token)
+    if (comp) ids.push(comp.id)
+  }
+  return ids
+}
+
+async function insertStoryItemGrants(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  playerId: string,
+  storyItemIds: string[],
+) {
+  if (!storyItemIds.length) return
+  const owned = await tx.select().from(inventory).where(eq(inventory.player_id, playerId))
+  for (const storyItemId of storyItemIds) {
+    const item = storyItemById(storyItemId)
+    if (!item) continue
+    const existing = owned.find((row) => {
+      const props = row.properties as Record<string, unknown> | null
+      return props?.storyItemId === storyItemId
+    })
+    if (existing) {
+      await tx.update(inventory)
+        .set({ quantity: (existing.quantity ?? 1) + 1 })
+        .where(eq(inventory.id, existing.id))
+      continue
+    }
+    await tx.insert(inventory).values({
+      player_id: playerId,
+      item_name: item.name,
+      item_type: "gear",
+      description: item.story,
+      quantity: 1,
+      is_equipped: false,
+      properties: buildStoryInventoryProperties(storyItemId),
+    })
+  }
+}
+
 async function insertCatalogGrants(
   tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   playerId: string,
@@ -1982,6 +2080,8 @@ async function persistStoryMemoryAfterTurn(
   actorId: string,
   turnStamp: string,
   taggedItemIds: string[],
+  bondEvents: ParsedBondTag[] = [],
+  moveTags: Array<{ npcId: string; locationId: string }> = [],
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
@@ -2018,6 +2118,35 @@ async function persistStoryMemoryAfterTurn(
       mature,
     })
     let updated = memoryResult.memory
+    const turn = updated.facts?.length ?? 0
+    const day = readWorldClock(updated as unknown as Record<string, unknown>).day
+    if (playerAction.trim() === MILESTONE_BUTTONS.friendship) {
+      const present = presentNpcIdsFromMemory(updated)
+      const target = [...updated.companions, ...updated.npcs].find(
+        (row) => row.romanceable && present.includes(row.id),
+      )
+      if (target) updated = applyRomanceDecline(updated, target.id)
+    }
+    updated = applyBondTagsToMemory(updated, bondEvents, {
+      day,
+      turn,
+      presentNpcIds: presentNpcIdsFromMemory(updated),
+    })
+    if (moveTags.length) {
+      updated = applyMoveTagsToMemory(
+        updated,
+        moveTags as Array<{ npcId: string; locationId: import("@/lib/game/locations").LocationId }>,
+      )
+    }
+    const clock = readWorldClock(updated as unknown as Record<string, unknown>)
+    const lastAdvance = updated.lastClockAdvanceTurn ?? 0
+    const nextClock = clockAfterPlayerTurns(clock, turn, lastAdvance)
+    const clockSteps = Math.floor((turn - lastAdvance) / TURNS_PER_CLOCK_STEP)
+    updated = {
+      ...updated,
+      clock: nextClock,
+      ...(clockSteps > 0 ? { lastClockAdvanceTurn: turn } : {}),
+    }
     const clichés = bannedClicheHits(dmNarration)
     if (clichés.length > 0) {
       const prev = updated.avoidPhrases ?? []
@@ -2069,6 +2198,8 @@ async function persistStoryMemoryAfterTurn(
         .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
       await insertCatalogGrants(tx, actor.id, additions)
+      const storyGrants = storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds])
+      if (storyGrants.length) await insertStoryItemGrants(tx, actor.id, storyGrants)
     })
 
     const ownerId = session.owner_user_id
