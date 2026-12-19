@@ -5,6 +5,7 @@ import {
   ELDORIA_LEGAL_EFFECTIVE,
   ELDORIA_TERMS_VERSION,
 } from "./eldoria-meta"
+import { formatWholeDollarAmountsInLegalText } from "./format-legal-usd"
 
 const SOURCE_DIR = join(process.cwd(), "lib/legal/source")
 
@@ -88,7 +89,7 @@ export function renderPublishedLegalMarkdown(filename: "terms-eldoria.md" | "ref
     if (line.startsWith("> ")) {
       nodes.push(
         <p key={key++} className="border-l-2 border-primary/40 pl-3 text-foreground">
-          {inlineFormat(line.slice(2))}
+          {inlineFormat(formatWholeDollarAmountsInLegalText(line.slice(2)))}
         </p>,
       )
       i += 1
@@ -99,7 +100,7 @@ export function renderPublishedLegalMarkdown(filename: "terms-eldoria.md" | "ref
       while (i < lines.length && lines[i].startsWith("|")) i += 1
       continue
     }
-    nodes.push(<p key={key++}>{inlineFormat(line)}</p>)
+    nodes.push(<p key={key++}>{inlineFormat(formatWholeDollarAmountsInLegalText(line))}</p>)
     i += 1
   }
   return nodes

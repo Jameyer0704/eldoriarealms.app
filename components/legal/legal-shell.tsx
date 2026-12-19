@@ -15,7 +15,7 @@ export function LegalShell({
 }) {
   return (
     <div className="min-h-dvh bg-arcane grain text-foreground">
-      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-8">
+      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,calc(1.5rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))] space-y-8">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="size-3.5 mr-1.5" />

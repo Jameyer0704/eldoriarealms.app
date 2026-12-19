@@ -4,7 +4,11 @@ import { user } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
 import { auth } from "@/lib/auth-server"
 import { MATURE_MIN_AGE, isAtLeastAge } from "@/lib/ai/content-mode"
-import { readVerifiedGuestId, clearGuestCookies } from "@/lib/auth/guest-session"
+import {
+  readVerifiedGuestId,
+  clearGuestCookies,
+  verifyGuestUserIdForPlay,
+} from "@/lib/auth/guest-session"
 
 const ANON_USER_COOKIE = "eldoria_user_id"
 const ANON_USER_NAME_COOKIE = "eldoria_user_name"
@@ -49,10 +53,19 @@ export async function requireAccountUser(): Promise<{ id: string }> {
   return { id: session.user.id }
 }
 
+export type RequirePlayUserOptions = {
+  /** Guest id from the same server action right after attestation; skips cookie read. */
+  attestedGuestUserId?: string
+}
+
 /** Signed-in account or attested guest for solo play. */
-export async function requirePlayUser(): Promise<{ id: string }> {
+export async function requirePlayUser(options?: RequirePlayUserOptions): Promise<{ id: string }> {
   const session = await getAuthSession()
   if (session?.user?.id) return { id: session.user.id }
+  const attested = options?.attestedGuestUserId?.trim()
+  if (attested && (await verifyGuestUserIdForPlay(attested))) {
+    return { id: attested }
+  }
   const guestId = await readVerifiedGuestId()
   if (guestId) return { id: guestId }
   throw new AuthRequiredError()

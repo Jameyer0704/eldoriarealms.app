@@ -331,7 +331,7 @@ export function PricingClient({
 
   return (
     <PageFrame width="page">
-      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden pb-6">
+      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden pb-[max(1.5rem,calc(1.5rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))]">
         <div className="flex min-w-0 flex-wrap gap-4">
           <QuietLink href="/">Lobby</QuietLink>
           <QuietLink href="/account">Account</QuietLink>

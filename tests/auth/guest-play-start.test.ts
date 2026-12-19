@@ -11,6 +11,20 @@ describe("guest play start (P0 regression)", () => {
     )
     expect(fn).toMatch(/await attestGuestPlay/)
     expect(fn).toMatch(/await createGameWithEmptyPlayer/)
+    expect(fn).toMatch(/attest\.guestUserId/)
+  })
+
+  it("passes the attested guest id into createGame when cookies are not readable yet", () => {
+    const auth = fs.readFileSync("lib/auth.ts", "utf8")
+    expect(auth).toMatch(/attestedGuestUserId/)
+    expect(auth).toMatch(/verifyGuestUserIdForPlay/)
+    const gameActions = fs.readFileSync("app/actions/game-actions.ts", "utf8")
+    const fn = gameActions.slice(
+      gameActions.indexOf("export async function createGameWithEmptyPlayer"),
+      gameActions.indexOf("export async function setSessionContentMode"),
+    )
+    expect(fn).toMatch(/attestedGuestUserId\?: string/)
+    expect(fn).toMatch(/requirePlayUser\([\s\S]*attestedGuestUserId/)
   })
 
   it("guest age gate does not chain a separate create call after attest", () => {
@@ -24,5 +38,7 @@ describe("guest play start (P0 regression)", () => {
     const lobby = fs.readFileSync("components/game-lobby.tsx", "utf8")
     expect(lobby).toMatch(/router\.push\(`\/game\/\$\{sessionId\}/)
     expect(lobby).toMatch(/--eldoria-cookie-banner-height/)
+    expect(lobby).toMatch(/dataset\.eldoriaOverlay/)
+    expect(lobby).toMatch(/overflow-y-auto/)
   })
 })

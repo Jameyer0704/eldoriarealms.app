@@ -81,6 +81,7 @@ export async function beginGuestSoloPlay(input: {
       "sunken-court",
       undefined,
       true,
+      attest.guestUserId,
     )
     return { ok: true, sessionId: session.id, guestUserId: attest.guestUserId }
   } catch (err) {
