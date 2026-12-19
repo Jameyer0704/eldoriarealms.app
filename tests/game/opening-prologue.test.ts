@@ -9,6 +9,7 @@ function wordCount(text: string): number {
 describe("opening prologue", () => {
   it("allows a short opening with no suggested actions", () => {
     expect(OPENING_DM_WORD_CAP).toMatch(/70–110 words/)
+    expect(OPENING_DM_WORD_CAP).not.toMatch(/Rivervale/)
     expect(OPENING_DM_WORD_CAP).toMatch(/\[CHOICES\]/)
     expect(OPENING_DM_WORD_CAP).toMatch(/Optionally add .*up to 3.*Omit on rolls/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/150–250/)
