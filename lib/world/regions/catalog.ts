@@ -1,0 +1,143 @@
+import type { RegionDefinition, RegionId } from "@/lib/world/regions/types"
+
+/** Canonical regions — `world-bible.md` §3 & §8. */
+export const REGION_CATALOG: readonly RegionDefinition[] = [
+  {
+    id: "harbor_estuary",
+    name: "Harbor Estuary",
+    hubLabel: "Harbor Docks (Lantern Quay)",
+    storyAct: 1,
+    batchOrder: 1,
+    climate: "maritime_estuary",
+    mood: "Salt mist, pear blossoms, amber ferry lanterns, brass telescopes, rain on cobbles.",
+    sensoryPalette: ["salt mist", "pear blossom", "ferry lanterns", "wet rope", "tide bells"],
+    culturePolitics:
+      "Maritime gateway where Crown clerks, smugglers, and fallen nobles collide; ferries run on tide-bells.",
+    romanceTrope: "tide_vow_gateway",
+    hollowCrownTie:
+      "Names vanish from harbor tide registers; the ferry bell rings at midnight with no hand on the rope.",
+    keyNpcNames: ["Ysra Venn", "Orren Vale", "Miri", "Lord Cael Maren", "Mara"],
+    unlock: { type: "always" },
+  },
+  {
+    id: "rivervale",
+    name: "Rivervale",
+    hubLabel: "The Lantern Bridge",
+    storyAct: 1,
+    batchOrder: 2,
+    climate: "river_valley",
+    mood: "Apple cider, wet rope, fog-softened bells, secret handshakes.",
+    sensoryPalette: ["cider steam", "wet rope", "bridge fog", "mill wheels"],
+    culturePolitics: "Free-spirited river trade valley; gossips know everything, debt is currency.",
+    romanceTrope: "secret_bridge_lovers",
+    hollowCrownTie: "Smugglers trade erased names in cider cellars beneath the Lantern Treaty stones.",
+    keyNpcNames: ["Kael Thornmantle", "Isyra Vale", "Gran Hesk", "Prior Aldrin"],
+    unlock: {
+      type: "any_quest_flags",
+      flags: ["unlock_rivervale", "act1_harbor_complete", "q-harbor-act1-complete"],
+    },
+  },
+  {
+    id: "llerivalen",
+    name: "Llerivalen",
+    hubLabel: "The Sunken Court",
+    storyAct: 2,
+    batchOrder: 3,
+    climate: "court_marble",
+    mood: "Perfumed silk, gilded masks, drowned marble stairs, cold champagne.",
+    sensoryPalette: ["perfumed silk", "gilded masks", "drowned marble", "champagne chill"],
+    culturePolitics: "High court of intrigue; titles are won in ballrooms and lost before dawn.",
+    romanceTrope: "masked_court_intrigue",
+    hollowCrownTie: "High Queen Vespera wears the Hollow Crown that drinks memory to hold the capital's wards.",
+    keyNpcNames: ["Seraphine DuMont", "Vespera"],
+    unlock: {
+      type: "quest_flag",
+      flag: "unlock_llerivalen",
+    },
+  },
+  {
+    id: "silvergale",
+    name: "Silvergale",
+    hubLabel: "Starfall Academy",
+    storyAct: 2,
+    batchOrder: 4,
+    climate: "moon_silver",
+    mood: "White cedar, silver chimes, starlit pools, ink-stained parchment.",
+    sensoryPalette: ["white cedar", "silver chimes", "starlit pools", "vault ink"],
+    culturePolitics: "Elven-human scholarly enclave; vows spoken under silver leaves bind the soul.",
+    romanceTrope: "ancient_vow_grove",
+    hollowCrownTie: "Memory Vaults hold bloodlines the Crown tries to unwrite.",
+    keyNpcNames: ["Lyra Moonwhisper"],
+    unlock: { type: "quest_flag", flag: "unlock_silvergale" },
+  },
+  {
+    id: "frosthold",
+    name: "Frosthold",
+    hubLabel: "Blackmere Castle",
+    storyAct: 3,
+    batchOrder: 5,
+    climate: "alpine_frost",
+    mood: "Pine smoke, iron frost, wolf pelts, hot spiced wine.",
+    sensoryPalette: ["pine smoke", "iron frost", "wolf pelts", "spiced wine"],
+    culturePolitics: "Honour-bound northern holds; scars prove oaths, exiles never forget.",
+    romanceTrope: "honor_scar_oath",
+    hollowCrownTie: "Rebel houses were the first erased when the Crown forged the Hollow Crown.",
+    keyNpcNames: ["Theron Ashvein"],
+    unlock: { type: "quest_flag", flag: "unlock_frosthold" },
+  },
+  {
+    id: "emberforge",
+    name: "Emberforge",
+    hubLabel: "Ironspire",
+    storyAct: 3,
+    batchOrder: 6,
+    climate: "volcanic_forge",
+    mood: "Coal smoke, hammered brass, sweat, glowing obsidian.",
+    sensoryPalette: ["coal smoke", "hammered brass", "magma glow", "obsidian heat"],
+    culturePolitics: "Artificer guilds; passion and grudges burn equally hot; masters of rune-forging.",
+    romanceTrope: "passion_and_grudge",
+    hollowCrownTie: "Ember Pact seeks Cindervow, a blade that could shatter—or seize—the Hollow Crown.",
+    keyNpcNames: ["Daren Coalhand"],
+    unlock: { type: "quest_flag", flag: "unlock_emberforge" },
+  },
+  {
+    id: "silkwood",
+    name: "Silkwood",
+    hubLabel: "The Shifting Canopy",
+    storyAct: 3,
+    batchOrder: 7,
+    climate: "fae_forest",
+    mood: "Night-blooming orchids, silk mist, whispered bargains.",
+    sensoryPalette: ["orchid perfume", "silk mist", "shifting paths"],
+    culturePolitics: "Fae-touched forest where paths rearrange at dusk and prices are paid in stories.",
+    romanceTrope: "story_price_paths",
+    hollowCrownTie: "True names and stolen memories fetch high prices under the canopy.",
+    keyNpcNames: ["Marrow Wick"],
+    unlock: { type: "quest_flag", flag: "unlock_silkwood" },
+  },
+  {
+    id: "ashbound_marches",
+    name: "The Ashbound Marches",
+    hubLabel: "Cinderwatch",
+    storyAct: 4,
+    batchOrder: 8,
+    climate: "border_waste",
+    mood: "Woodsmoke, oiled leather, red dust, war-drums.",
+    sensoryPalette: ["woodsmoke", "oiled leather", "red dust", "war drums"],
+    culturePolitics: "Disputed border badlands ruled by mercenary charters and desperate alliances.",
+    romanceTrope: "mercenary_desperation",
+    hollowCrownTie: "Ashbound Companies mass while mass erasures hide behind a border war.",
+    keyNpcNames: ["Commander Venn"],
+    unlock: { type: "quest_flag", flag: "unlock_ashbound_marches" },
+  },
+] as const
+
+const byId = new Map(REGION_CATALOG.map((r) => [r.id, r]))
+
+export function regionById(id: RegionId): RegionDefinition | undefined {
+  return byId.get(id)
+}
+
+export function allRegionIds(): RegionId[] {
+  return REGION_CATALOG.map((r) => r.id)
+}
