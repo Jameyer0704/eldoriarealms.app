@@ -55,7 +55,7 @@ export const MATURE_AGE_REQUIRED = "MATURE_AGE_REQUIRED"
 
 /** Injected into every mature (and memory) prompt — non-negotiable in code and fiction. */
 export const FICTION_ABSOLUTE_LIMITS = `## ABSOLUTE LIMITS (never break, any mode)
-- No one under 18 in any sexual or romantic scenario. Every participant must read clearly as an adult in an adult body (no minors, no childlike bodies, no "aged up" children).
+- No one under 21 in any sexual or romantic scenario. Every participant must read clearly as an adult in an adult body (no minors, no childlike bodies, no "aged up" children).
 - Fictional consenting adults only — no non-consent, coercion, or sexual violence.
 - No incest, bestiality, or real people — no celebrities, public figures, or likenesses of actual humans.`
 

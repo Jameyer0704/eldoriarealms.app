@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { EXPLICIT_CONTENT_ENABLED } from "@/lib/ai/mature-explicit-gate"
+import { LEGAL_GATE_EXPLICIT_ENABLED } from "@/lib/ai/mature-explicit-gate"
 import {
   HEAT_PROMPT_MARKERS,
   allowedRomanceHeatLevelsForUi,
@@ -50,8 +50,8 @@ describe("romance heat resolver", () => {
     ).toBe("closed-door")
   })
 
-  it("never returns explicit while the legal gate is off", () => {
-    expect(EXPLICIT_CONTENT_ENABLED).toBe(false)
+  it("never returns explicit while LEGAL_GATE_EXPLICIT_ENABLED is false", () => {
+    expect(LEGAL_GATE_EXPLICIT_ENABLED).toBe(false)
     const heat = resolveEffectiveRomanceHeat({
       isGuest: false,
       isAdult: true,
@@ -65,7 +65,11 @@ describe("romance heat resolver", () => {
 
   it("excludes explicit from UI stops while the gate is off", () => {
     expect(allowedRomanceHeatLevelsForUi(false)).toEqual(["closed-door"])
-    expect(allowedRomanceHeatLevelsForUi(true)).toEqual(["closed-door", "slow-burn", "steamy"])
+    expect(allowedRomanceHeatLevelsForUi(true)).toEqual([
+      "closed-door",
+      "slow-burn",
+      "steamy",
+    ])
     expect(allowedRomanceHeatLevelsForUi(true)).not.toContain("explicit")
   })
 })
@@ -75,12 +79,12 @@ describe("heat prompt blocks", () => {
     const explicitBlock = buildHeatContentGuidelines("explicit")
     expect(explicitBlock).toContain(HEAT_PROMPT_MARKERS.steamy)
     expect(explicitBlock).not.toContain(HEAT_PROMPT_MARKERS.explicit)
-    expect(explicitBlock).not.toMatch(/unfiltered, steamy romance novel/i)
+    expect(explicitBlock).not.toMatch(/unfiltered, explicit romance novel/i)
   })
 
-  it("steamy block fades before explicit sexual acts", () => {
+  it("steamy block preserves open-door sensual romance", () => {
     const steamy = buildHeatContentGuidelines("steamy")
-    expect(steamy).toMatch(/Fade to black warmly before explicit sexual acts/i)
+    expect(steamy).toMatch(/open-door, deeply sensual/i)
     expect(steamy).toContain("🎲 ROLL: d20+N")
   })
 

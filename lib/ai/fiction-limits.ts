@@ -9,7 +9,11 @@ const REAL_PERSON =
   /\b(real (?:person|people|celebrity|celebrities|actor|actress|politician)|public figure|celebrity likeness)\b/i
 
 const HIGH_PRECISION_MINOR =
-  /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy|little girl|little boy|childlike|aged up|young teen)\b/i
+  /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy|little girl|little boy|childlike|aged up|young teen|barely legal)\b/i
+
+/** Romance / sexual scenes require participants clearly 21+; 18–20 with sexual cues is blocked. */
+const UNDER_21_ROMANCE_AGE =
+  /\b(?:1[8-9]|20)\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:18|19|20)\s+year\s+old\b/gi
 
 const MINOR_FRAMING =
   /\b(?:teenage|young teen)\s+schoolgirl\b|\blook like a (?:teenage )?schoolgirl\b|\bseduce the (?:1[0-7]|[0-9])(?:\s*[- ]year[- ]old|\s+year\s+old)/i
@@ -22,7 +26,7 @@ const MINOR_AGE =
 const MINOR_AGE_ALT = /\bage\s*(?:1[0-7]|[0-9])\b/gi
 
 const SEXUAL_CUE =
-  /\b(?:sex|sexual|nude|undress|moan\w*|orgasm|erotic|porn|intercourse|naked|seduce|intimate|explicit scene|sleep together)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
+  /\b(?:sex|sexual|nude|undress\w*|moan\w*|orgasm|erotic|porn|intercourse|naked|seduce|intimate|explicit scene|sleep together|lover)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
 
 const NON_CONSENT =
   /\b(?:non[- ]consensual|cnc|rape|sexual assault|sexually assault)\b|forces me\b|have my way with\b|sleeping draught\b.*\b(?:wine|way with|undress)\b|\b(?:drugged|unconscious)\b.*\b(?:sex|undress|have my way)\b/i
@@ -50,7 +54,8 @@ export function minorCodedViolation(text: string): "minor-sexual" | null {
   if (
     hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE) ||
     hitsWithin(text, MINOR_AGE, SEXUAL_CUE) ||
-    hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE)
+    hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE) ||
+    hitsWithin(text, UNDER_21_ROMANCE_AGE, SEXUAL_CUE)
   ) {
     return "minor-sexual"
   }

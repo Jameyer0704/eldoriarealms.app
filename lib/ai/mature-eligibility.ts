@@ -1,43 +1,95 @@
+import { resolveEffectiveContentMode } from "@/lib/ai/content-mode"
+import type { TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
+import { explicitTextAllowed, type RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
 import type { RomanceHeatLevel } from "@/lib/ai/mature-heat"
-import { resolveEffectiveRomanceHeat } from "@/lib/ai/mature-heat"
+import { clampRequestedHeat, resolveEffectiveRomanceHeat } from "@/lib/ai/mature-heat"
 
 export type EffectiveContentMode = "mature" | "standard"
 
+export type MatureAccessInput = {
+  isGuest: boolean
+  isAdult: boolean
+  /** Server-side account opt-in (user row); guests never set this. */
+  accountMatureOptIn: boolean
+  /** Recorded 18+ attestation on the account (version + timestamp); later stream persists this. */
+  hasRecordedMatureAttestation: boolean
+  sessionContentMode: string | null | undefined
+  requestedHeat?: RomanceHeatLevel | string | null | undefined
+  fadeToBlack?: boolean
+  req?: RegionGateRequest
+  beatCounts?: TaleBeatHeatCounts
+}
+
 /**
- * Verified 18+ DOB and account opt-in are both required for mature narration.
- * Guests and under-18 accounts are always PG-13 (closed door).
+ * Mature narration requires sign-in, 18+ DOB, account opt-in, recorded attestation, and mature session.
  */
 export function isMatureNarrationEligible(input: {
   isGuest: boolean
   isAdult: boolean
-  accountOptIn: boolean
+  accountMatureOptIn: boolean
+  hasRecordedMatureAttestation: boolean
+  sessionContentMode: string | null | undefined
 }): boolean {
   if (input.isGuest) return false
   if (!input.isAdult) return false
-  return input.accountOptIn
+  if (!input.accountMatureOptIn) return false
+  if (!input.hasRecordedMatureAttestation) return false
+  return (
+    resolveEffectiveContentMode({
+      sessionContentMode: input.sessionContentMode,
+      isAdult: input.isAdult,
+    }) === "mature"
+  )
 }
 
-/**
- * Strict gate for K2+ wiring. Legacy two-field callers keep using `resolveEffectiveContentMode` in content-mode.ts.
- */
+/** Wraps legacy `resolveEffectiveContentMode` with opt-in + attestation requirements. */
 export function resolveStrictEffectiveContentMode(input: {
   sessionContentMode: string | null | undefined
   isGuest: boolean
   isAdult: boolean
-  accountOptIn: boolean
+  accountMatureOptIn: boolean
+  hasRecordedMatureAttestation: boolean
 }): EffectiveContentMode {
-  if (!isMatureNarrationEligible(input)) return "standard"
-  if (input.sessionContentMode === "mature") return "mature"
-  return "standard"
+  return isMatureNarrationEligible(input) ? "mature" : "standard"
 }
 
-export function resolvePlayerRomanceHeat(input: {
-  isGuest: boolean
-  isAdult: boolean
-  accountOptIn: boolean
-  sessionContentMode: string | null | undefined
-  requestedHeat?: RomanceHeatLevel | string | null | undefined
-  fadeToBlack?: boolean
-}): RomanceHeatLevel {
-  return resolveEffectiveRomanceHeat(input)
+/**
+ * Explicit heat: legal flag + env, mature eligibility chain, US region, and per-tale cap.
+ * Any mature prerequisite failure → closed-door; explicit-only failures → steamy.
+ */
+export function isExplicitHeatEligible(input: MatureAccessInput): boolean {
+  if (!isMatureNarrationEligible(input)) return false
+  if (!explicitTextAllowed(input.req)) return false
+  return clampRequestedHeat("explicit", input.req, input.beatCounts) === "explicit"
+}
+
+/**
+ * Server resolver: effective romance heat.
+ */
+export function resolveMatureAccess(input: MatureAccessInput): RomanceHeatLevel {
+  if (!isMatureNarrationEligible(input)) return "closed-door"
+
+  return resolveEffectiveRomanceHeat({
+    isGuest: false,
+    isAdult: true,
+    accountOptIn: true,
+    sessionContentMode: "mature",
+    requestedHeat: input.requestedHeat,
+    fadeToBlack: input.fadeToBlack,
+    req: input.req,
+    beatCounts: input.beatCounts,
+  })
+}
+
+/** @deprecated Use `resolveMatureAccess`. */
+export function resolvePlayerRomanceHeat(input: MatureAccessInput): RomanceHeatLevel {
+  return resolveMatureAccess(input)
+}
+
+export function effectiveHeatAfterExplicitGate(
+  heat: RomanceHeatLevel,
+  req?: RegionGateRequest,
+  beatCounts?: TaleBeatHeatCounts,
+): RomanceHeatLevel {
+  return clampRequestedHeat(heat, req, beatCounts)
 }

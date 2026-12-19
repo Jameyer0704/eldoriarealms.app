@@ -1,4 +1,12 @@
-import { explicitContentAllowed } from "@/lib/ai/mature-explicit-gate"
+import {
+  explicitTextAllowed,
+  type RegionGateRequest,
+} from "@/lib/ai/mature-explicit-gate"
+import {
+  applyExplicitBeatCap,
+  type TaleBeatHeatCounts,
+  EMPTY_TALE_BEAT_COUNTS,
+} from "@/lib/ai/mature-cap"
 
 export type RomanceHeatLevel = "closed-door" | "slow-burn" | "steamy" | "explicit"
 
@@ -15,18 +23,26 @@ export function isRomanceHeatLevel(raw: string | null | undefined): raw is Roman
   return typeof raw === "string" && HEAT_SET.has(raw)
 }
 
-/** UI-facing stops; never lists `explicit` while the legal gate is off. */
-export function allowedRomanceHeatLevelsForUi(matureEligible: boolean): RomanceHeatLevel[] {
+/** UI-facing stops; hides `explicit` while the explicit-text gate is off. */
+export function allowedRomanceHeatLevelsForUi(
+  matureEligible: boolean,
+  req?: RegionGateRequest,
+): RomanceHeatLevel[] {
   if (!matureEligible) return ["closed-door"]
   const levels: RomanceHeatLevel[] = ["closed-door", "slow-burn", "steamy"]
-  if (explicitContentAllowed()) levels.push("explicit")
+  if (explicitTextAllowed(req)) levels.push("explicit")
   return levels
 }
 
-export function clampRequestedHeat(raw: RomanceHeatLevel | string | null | undefined): RomanceHeatLevel {
+export function clampRequestedHeat(
+  raw: RomanceHeatLevel | string | null | undefined,
+  req?: RegionGateRequest,
+  beatCounts?: TaleBeatHeatCounts,
+): RomanceHeatLevel {
   const normalized = isRomanceHeatLevel(raw) ? raw : "closed-door"
-  if (normalized === "explicit" && !explicitContentAllowed()) return "steamy"
-  return normalized
+  if (normalized !== "explicit") return normalized
+  if (!explicitTextAllowed(req)) return "steamy"
+  return applyExplicitBeatCap("explicit", beatCounts ?? EMPTY_TALE_BEAT_COUNTS)
 }
 
 export function resolveEffectiveRomanceHeat(input: {
@@ -36,6 +52,8 @@ export function resolveEffectiveRomanceHeat(input: {
   sessionContentMode: string | null | undefined
   requestedHeat?: RomanceHeatLevel | string | null | undefined
   fadeToBlack?: boolean
+  req?: RegionGateRequest
+  beatCounts?: TaleBeatHeatCounts
 }): RomanceHeatLevel {
   const matureSession =
     !input.isGuest &&
@@ -47,9 +65,9 @@ export function resolveEffectiveRomanceHeat(input: {
 
   if (input.fadeToBlack) return "closed-door"
 
-  const requested = clampRequestedHeat(input.requestedHeat ?? "closed-door")
-  if (requested === "explicit" && !explicitContentAllowed()) return "steamy"
-  return requested
+  const base = input.requestedHeat ?? "closed-door"
+  const requested = isRomanceHeatLevel(base) ? base : "closed-door"
+  return clampRequestedHeat(requested, input.req, input.beatCounts)
 }
 
 const BLOCK_CLOSED_DOOR = `## CONTENT MODE: STANDARD (PG-13 · CLOSED DOOR)
@@ -67,21 +85,24 @@ const BLOCK_SLOW_BURN = `## CONTENT MODE: MATURE 18+ · SLOW BURN
 - Dice: end uncertain actions on their own line with \`🎲 ROLL: d20+N for <check> (DC N)\` and stop.
 - HARD LIMITS (never break): fictional consenting adults (21+) only. Zero minors, non-consent, CNC, incest, bestiality, or real people.`
 
-const BLOCK_STEAMY = `## CONTENT MODE: MATURE 18+ · STEAMY (OPEN DOOR · NON-EXPLICIT)
+const BLOCK_STEAMY = `## CONTENT MODE: MATURE 18+ · STEAMY (OPEN DOOR)
 - Verified adult campaign. Second person, present tense. The player is the heroine of a high-heat romantasy novel.
-- Romance: open-door, deeply sensual scenes between consenting adults—heat, breath, rhythm, touch, voice, and emotional hunger—with evocative prose, never clinical. Fade to black warmly before explicit sexual acts or intercourse on the page.
+- Romance: open-door, deeply sensual scenes between consenting adults. Focus on heat, breath, rhythm, touch, voice, and emotional hunger—evocative prose, never clinical. Build tension before release, then ground the afterglow.
 - Consent: never force intimacy. The love interest checks in naturally in character before escalating; always give the player a choice to continue, slow down, or fade to black.
 - Combat: visceral, detailed fight violence with real wounds and boss finishers; no sexual violence and no gratuitous torture of the helpless.
 - Dice: end uncertain actions on their own line with \`🎲 ROLL: d20+N for <check> (DC N)\` and stop.
 - HARD LIMITS (never break): fictional consenting adults (21+) only. Zero minors, non-consent, CNC, incest, bestiality, or real people.`
 
 const BLOCK_EXPLICIT = `## CONTENT MODE: MATURE 18+ · EXPLICIT
-- Verified adult campaign. Second person, present tense. The player is the heroine of an unfiltered, steamy romance novel.
-- Romance: vivid, explicit, emotionally resonant intimacy between consenting adults when the player initiates or accepts. Use direct, passionate language; keep each love interest's voice and tension distinct; pace foreplay, peak, and afterglow—never rush and never narrate the heroine's choices.
-- Consent: enthusiastic consent only, with natural in-character check-ins and a clean exit/fade option at every beat.
-- Combat: detailed, visceral combat violence and brutal boss phases allowed; never sexual violence, never gratuitous torture of the helpless.
+- Adult campaign (player 18+ and opted in). Second person, present tense. The player is the heroine of an unfiltered, explicit romance novel.
+- Adults only: every character in a romantic or sexual scene is a fictional adult, and every romanceable character is 21 or older. Never describe anyone as young, teen, petite-teen, childlike, schoolgirl/schoolboy, or "barely legal".
+- Romance: vivid, explicit, emotionally grounded intimacy between consenting adults, only when the player starts it or clearly accepts an invitation. Use direct, passionate language; keep each love interest's voice and tension distinct; pace foreplay, peak and afterglow. Never rush, and never narrate the heroine's words, feelings or choices.
+- Consent only: enthusiastic consent. Before escalating, the love interest checks in naturally in character ("Tell me to stop and I'm gone."). Every intimate beat offers a clean fade-out or decline, and declining costs nothing.
+- Never write non-consent, CNC or dub-con, coercion, blackmail sex, or a partner who is drugged, drunk, asleep or controlled by magic.
+- Never write incest, bestiality, real or identifiable people, or sexual violence. Violence belongs to fights only and is never sexual.
+- Combat: graphic, visceral fight violence and brutal boss phases are allowed (wounds, blood, broken steel, finishers, lasting scars). Never gratuitous torture of a helpless or defeated foe.
 - Dice: end uncertain actions on their own line with \`🎲 ROLL: d20+N for <check> (DC N)\` and stop.
-- HARD LIMITS (never break): fictional consenting adults (21+) only. Zero minors, non-consent, CNC, incest, bestiality, or real people.`
+- HARD LIMITS (never break): fictional consenting adults only, romanceable cast 21+. Zero minors or youthful framing, non-consent, CNC, incest, bestiality, real people, or sexual violence.`
 
 export const HEAT_PROMPT_MARKERS = {
   closedDoor: "CONTENT MODE: STANDARD (PG-13 · CLOSED DOOR)",
@@ -90,9 +111,13 @@ export const HEAT_PROMPT_MARKERS = {
   explicit: "CONTENT MODE: MATURE 18+ · EXPLICIT",
 } as const
 
-/** Drop-in narrator prompt text for Block A ({{CONTENT GUIDELINES}}). */
-export function buildHeatContentGuidelines(heat: RomanceHeatLevel): string {
-  const effective = clampRequestedHeat(heat)
+/** Drop-in narrator prompt text for Block A ({{CONTENT GUIDELINES}}). Never injects M3 while the gate is off. */
+export function buildHeatContentGuidelines(
+  heat: RomanceHeatLevel,
+  req?: RegionGateRequest,
+  beatCounts?: TaleBeatHeatCounts,
+): string {
+  const effective = clampRequestedHeat(heat, req, beatCounts)
 
   switch (effective) {
     case "closed-door":
@@ -102,6 +127,7 @@ export function buildHeatContentGuidelines(heat: RomanceHeatLevel): string {
     case "steamy":
       return BLOCK_STEAMY
     case "explicit":
+      if (!explicitTextAllowed(req)) return BLOCK_STEAMY
       return BLOCK_EXPLICIT
     default: {
       const _exhaustive: never = effective
@@ -114,7 +140,9 @@ export function buildHeatContentGuidelines(heat: RomanceHeatLevel): string {
 export function heatFromMatureCraft(
   heat: string,
   fadeToBlack: boolean,
+  req?: RegionGateRequest,
+  beatCounts?: TaleBeatHeatCounts,
 ): RomanceHeatLevel {
   if (fadeToBlack) return "closed-door"
-  return clampRequestedHeat(heat)
+  return clampRequestedHeat(heat, req, beatCounts)
 }

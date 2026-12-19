@@ -45,7 +45,7 @@ describe("buildContentGuidelines", () => {
     const text = buildContentGuidelines(true)
     expect(text).toMatch(/consent/i)
     expect(text).toMatch(/18\+/)
-    expect(text).toMatch(/No one under 18/i)
+    expect(text).toMatch(/No one under 21/i)
     expect(text).toMatch(/No incest/i)
     expect(text).toMatch(/non-consent/i)
     expect(text).not.toMatch(/non-consent fantasy/i)
