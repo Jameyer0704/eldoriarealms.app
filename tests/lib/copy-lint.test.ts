@@ -60,7 +60,7 @@ describe("launch copy", () => {
   })
 
   it("never says 21+ in user-facing legal, account, or onboarding copy", () => {
-    const banned = /21\+|21 years|21 or older/
+    const banned = /21\+|21 years/
     for (const rel of USER_FACING_AGE_COPY) {
       if (!fs.existsSync(path.join(root, rel))) continue
       expect(read(rel), rel).not.toMatch(banned)

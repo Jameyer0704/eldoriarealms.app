@@ -17,7 +17,7 @@ export default function ContentPolicyPage() {
       <p>
         Eldoria is interactive fiction. Standard Mode is suitable for ages 13+. Mature Mode is opt-in fiction for adults
         18 or older, with you as the protagonist. It is available only when your attested date of birth shows you are 18
-        or older and remains off unless a host enables it.
+        or older and remains off unless you turn it on on your Account page.
       </p>
       <p>
         In Mature Mode, sexual and violent fiction follows what you choose. The narrator does not push darker content
@@ -33,8 +33,32 @@ export default function ContentPolicyPage() {
 
       <h2>Age gating</h2>
       <p>
-        Mature Mode requires a server-side date-of-birth attestation showing you are 18 or older. A browser-only toggle is
-        not sufficient.
+        Mature Mode requires a server-side date-of-birth attestation showing you are 18 or older and a separate opt-in with
+        attestation. A browser-only toggle is not sufficient.
+      </p>
+
+      <h2>Mature Mode</h2>
+      <p>
+        Mature Mode is for signed-in adults 18 or older who turn it on. Explicit sexual content is text only; images are not
+        explicit. All characters in sexual content are fictional, 21 or older, clearly adult, and consenting.
+      </p>
+
+      <h2>Prohibited</h2>
+      <p>
+        Sexual or romantic content involving anyone under 21, or a character who appears young or is framed as a minor,
+        student, or teen; non-consensual sexual content, including coercion or an intoxicated or unconscious participant;
+        any depiction of a real or identifiable person; bestiality; incest; and illegal acts. Breaking these rules can lead
+        to suspension or closure of your account. Report content at{" "}
+        <a href="mailto:support@validatedhire.com">support@validatedhire.com</a>.
+      </p>
+
+      <h2>Moderation and records</h2>
+      <p>
+        We screen Mature Mode prompts and outputs automatically and review reports. We log Mature Mode opt-ins and
+        attestations, and Mature Mode generation records (account id, time, prompt, model, moderation result), for 5 years,
+        to respond to any claim involving minors or real people. 18 U.S.C. 2257 recordkeeping applies to depictions &quot;of
+        an actual human being&quot;, so it likely does not apply to purely AI-generated characters. We report suspected child
+        sexual abuse material to the National Center for Missing &amp; Exploited Children.
       </p>
 
       <h2>Absolute limits (all modes)</h2>
