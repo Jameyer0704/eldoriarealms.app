@@ -131,7 +131,7 @@ export function QuestPath({
   if (!routes.length && !memory?.tideglass) {
     return (
       <p className={styles.hint}>
-        No quests yet. Explore a place or talk to someone to find a lead.
+        No quests yet. Follow a lead and one will find you.
       </p>
     )
   }

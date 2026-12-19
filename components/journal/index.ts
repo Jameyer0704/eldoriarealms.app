@@ -1,6 +1,7 @@
 export { JournalQuests } from "@/components/journal/journal-quests"
+export { JournalTabs } from "@/components/journal/journal-tabs"
 export { QuestCard } from "@/components/journal/quest-card"
 export { QuestFilters } from "@/components/journal/quest-filters"
-export { QuestNote } from "@/components/journal/quest-note"
+export { QuestNote, QuestNoteStack } from "@/components/journal/quest-note"
 export { RumourList } from "@/components/journal/rumour-list"
 export { BeatList } from "@/components/journal/beat-list"

@@ -9,6 +9,8 @@ import type { StoryMemory } from "@/lib/game/story-memory"
 import { setTrackedQuestId } from "@/lib/game/quests/progress"
 import { QuestCard } from "@/components/journal/quest-card"
 import { QuestFilters, type QuestFilter } from "@/components/journal/quest-filters"
+import { QuestNoteStack } from "@/components/journal/quest-note"
+import type { QuestNotePayload } from "@/lib/game/quests/notes"
 import styles from "./journal.module.css"
 
 function emptyForFilter(filter: QuestFilter): string | null {
@@ -42,7 +44,15 @@ function Section({
   )
 }
 
-export function JournalQuests({ memory }: { memory: StoryMemory | null }) {
+export function JournalQuests({
+  memory,
+  questNotes,
+  onDismissQuestNote,
+}: {
+  memory: StoryMemory | null
+  questNotes?: readonly QuestNotePayload[]
+  onDismissQuestNote?: (index: number) => void
+}) {
   const [filter, setFilter] = useState<QuestFilter>("All")
   const [trackedOverride, setTrackedOverride] = useState<string | undefined>()
   const view = useMemo(() => buildQuestJournalView(memory), [memory])
@@ -80,6 +90,9 @@ export function JournalQuests({ memory }: { memory: StoryMemory | null }) {
 
   return (
     <div className={styles.root}>
+      {questNotes?.length ? (
+        <QuestNoteStack notes={questNotes} onDismiss={onDismissQuestNote} />
+      ) : null}
       <QuestFilters value={filter} onChange={setFilter} />
       {emptyMsg ? <p className={styles.empty}>{emptyMsg}</p> : null}
       {filter === "All" && (
