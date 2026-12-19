@@ -483,6 +483,54 @@ export const affiliateAuditLog = pgTable('affiliate_audit_log', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
+export const affiliateCampaignLinks = pgTable('affiliate_campaign_links', {
+  id: text('id').primaryKey(),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique(),
+  label: text('label').notNull(),
+  campaign: text('campaign'),
+  landingPath: text('landing_path').notNull().default('/'),
+  status: text('status').notNull().default('active'),
+  createdByUserId: text('created_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export const affiliateCampaignClicks = pgTable('affiliate_campaign_clicks', {
+  id: text('id').primaryKey(),
+  linkId: text('link_id')
+    .notNull()
+    .references(() => affiliateCampaignLinks.id, { onDelete: 'cascade' }),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'cascade' }),
+  code: text('code').notNull(),
+  campaign: text('campaign'),
+  landingPath: text('landing_path').notNull().default('/'),
+  ipHash: text('ip_hash').notNull(),
+  uaHash: text('ua_hash').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const affiliateConversions = pgTable('affiliate_conversions', {
+  id: text('id').primaryKey(),
+  referralId: text('referral_id')
+    .notNull()
+    .unique()
+    .references(() => affiliateReferrals.id, { onDelete: 'restrict' }),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'restrict' }),
+  referredUserId: text('referred_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'restrict' }),
+  stripeSubscriptionId: text('stripe_subscription_id').notNull(),
+  plan: text('plan'),
+  convertedAt: timestamp('converted_at').notNull().defaultNow(),
+})
+
 // Inventory: Items carried by players
 export const inventory = pgTable('inventory', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
