@@ -36,6 +36,16 @@ vi.mock("@/lib/billing/annual-quota", () => ({
   syncMonthlyQuotaAccess: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock("@/lib/billing/guest-turns", () => ({
+  isGuestUserId: vi.fn().mockResolvedValue(false),
+  assertGuestTurnAllowed: vi.fn().mockResolvedValue(undefined),
+  GUEST_TURN_LIMIT: "GUEST_TURN_LIMIT",
+}))
+
+vi.mock("@/lib/billing/owner-access", () => ({
+  isOwnerUser: vi.fn().mockResolvedValue(false),
+}))
+
 import { checkAiQuota } from "@/lib/billing/quota"
 import { FREE_TIER_AI_TURNS } from "@/lib/billing/plans"
 
@@ -110,7 +120,7 @@ describe("checkAiQuota — quota math against the month window", () => {
   it("banked credits cover a turn after the included allowance is gone", async () => {
     queueTier([])
     queueUsed(FREE_TIER_AI_TURNS)
-    selectResults.push([{ turnCredits: 3 }])
+    queueCredits(3)
     const q = await checkAiQuota("user-1")
     expect(q.allowed).toBe(true)
     expect(q.creditSpend).toBe(1)

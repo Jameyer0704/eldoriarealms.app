@@ -11,11 +11,19 @@ const fixture = vi.hoisted(() => ({
   played: false,
   lock: vi.fn(),
 }))
-vi.mock("@/lib/auth", () => ({ requireSignedInAccount: async () => ({ id: "fixture" }) }))
+vi.mock("@/lib/auth", () => ({
+  requirePlayUser: async () => ({ id: "fixture" }),
+  requireSignedInAccount: async () => ({ id: "fixture" }),
+}))
 vi.mock("@/lib/security/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("@/lib/db", () => ({
   db: {
+    select: () => ({
+      from: () => ({
+        where: () => Promise.resolve([{ email: "ada@example.com" }]),
+      }),
+    }),
     transaction: async (run: (tx: unknown) => Promise<unknown>) =>
       run({
         select: () => ({

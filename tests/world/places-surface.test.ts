@@ -17,7 +17,7 @@ describe("place surfaces", () => {
     ])
     const article = read("components/marketing/lore-article.tsx")
     expect(article).toMatch(/Places/)
-    expect(article).toMatch(/Begin your tale/)
+    expect(article).toMatch(/Play Eldoria/)
     expect(page?.places?.[0]?.hook).toBeTruthy()
     const silk = lorePageBySlug("silkwood")
     expect(silk?.related.some((link) => link.href.startsWith("/world/") && link.href !== "/world")).toBe(false)

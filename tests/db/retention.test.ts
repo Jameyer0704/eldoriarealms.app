@@ -95,7 +95,7 @@ describe("retention SQL", () => {
   it("only deletes allowed tables", () => {
     for (const { sql } of retentionStatements()) {
       expect(sql).toMatch(
-        /^\s*DELETE\s+FROM\s+(game_events|session_invites|rate_limits|game_sessions|ai_audit_log)\b/i,
+        /^\s*DELETE\s+FROM\s+(game_events|session_invites|rate_limits|game_sessions|ai_audit_log|guest_ip_turns)\b/i,
       )
     }
     const joined = retentionStatements()

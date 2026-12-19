@@ -13,7 +13,7 @@ describe("play entry redirects", () => {
     const gamePage = game.slice(gamePageStart)
     expect(gamePage).toMatch(/requirePlayUser/)
     expect(gamePage).not.toMatch(/signupRedirect/)
-    expect(game).toMatch(/\[sessionId\]/)
+    expect(game).toMatch(/sessionId:\s*string/)
   })
 
   it("still sends join and adventures to sign-up first", () => {

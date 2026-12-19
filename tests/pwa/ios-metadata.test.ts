@@ -10,7 +10,7 @@ describe("iOS PWA metadata", () => {
   it("keeps the Safari viewport and standalone manifest in agreement", () => {
     const layout = read("app/layout.tsx")
     expect(layout).toMatch(/viewportFit:\s*"cover"/)
-    expect(layout).toMatch(/themeColor:\s*"#1a1216"/)
+    expect(layout).toMatch(/themeColor:\s*"#081929"/)
     expect(layout).toMatch(/capable:\s*true/)
     expect(layout).toMatch(/statusBarStyle:\s*"black-translucent"/)
     expect(layout).toMatch(/title:\s*"Eldoria"/)

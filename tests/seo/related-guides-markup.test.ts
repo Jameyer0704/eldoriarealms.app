@@ -8,7 +8,7 @@ function read(rel: string): string {
 describe("related guides markup", () => {
   it("stacks 44px links and a pricing link on realm and play pages", () => {
     const guides = read("components/marketing/related-guides.tsx")
-    expect(guides).toMatch(/Explore More of Eldoria/)
+    expect(guides).toMatch(/Related guides/)
     expect(guides).toMatch(/min-h-\[44px\]/)
     expect(guides).toMatch(/grid-cols-1/)
     expect(guides).toMatch(/overflow-x-hidden/)

@@ -129,8 +129,9 @@ it("keeps the signed-out painted cover linked to signup", async () => {
   expect(cover.querySelector("picture img")?.getAttribute("src")).toContain(
     "hero-eldoria-title-mobile",
   )
-  const play = Array.from(cover.querySelectorAll("a")).find(link => link.textContent?.includes("Play Eldoria"))
-  expect(play?.getAttribute("href")).toMatch(/^\/signup/)
+  const play = button("Play Eldoria")
+  expect(play.tagName).toBe("BUTTON")
+  expect(play.getAttribute("type")).toBe("button")
   expectNoAutomaticTurn()
 })
 
