@@ -92,7 +92,9 @@ import {
 import { logDmTtft } from "@/lib/ai/ttft"
 import { cachedTokensFromUsage } from "@/lib/ai/usage-cache"
 import { ITEM_BY_NAME, lookupItem } from "@/lib/content/items"
+import { portForLocation } from "@/lib/game/arrival"
 import { courtArrival } from "@/lib/game/court-arrival"
+import { harborOpeningFallback, openingForHarborPort } from "@/lib/game/opening-pipeline"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
   applyStarterScenario,
@@ -2207,6 +2209,27 @@ async function ensureGameStoryInitialized(
   )
   const openingScenario = starterScenarioById(sanitizeStarterScenarioId(openingMemory.starterScenarioId))
   const openingWorld = openingScenario ? undefined : parseCustomWorld(openingMemory.customWorld)
+  const harborMoves = openingMemory.tideglass?.moves ?? []
+  const harborTideEmpty =
+    openingScenario?.id === "sunken-court" && sessionPlayers.length === 1 && harborMoves.length === 0
+  const harborPort = harborTideEmpty ? portForLocation(firstPlayer.location) : undefined
+  if (harborPort) {
+    try {
+      const authored = openingForHarborPort(harborPort)
+      await addGameEvent(
+        session_id,
+        "narration",
+        encodeNarrationMessage(authored.sceneAndDialogue, authored.choices),
+      )
+      streamOpts?.onNarrationReady?.()
+      return
+    } catch (err) {
+      logger.warn("harbor_opening_persist_failed", { sessionId: session_id, err: String(err) })
+      await addGameEvent(session_id, "narration", harborOpeningFallback(harborPort))
+      streamOpts?.onNarrationReady?.()
+      return
+    }
+  }
   const arrival = openingScenario?.id === "sunken-court" ? courtArrival(openingMemory.tideglass) : undefined
   const sceneLine = openingScenario
     ? [openingSceneLine(openingScenario), arrival?.cue].filter(Boolean).join(" ")
