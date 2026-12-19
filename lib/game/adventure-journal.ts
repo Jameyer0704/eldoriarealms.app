@@ -4,6 +4,20 @@ import type { CourtPostscript } from "./court-postscript"
 import { voyageJournal } from "@/lib/game/voyage-journal"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { ELDORIA_FACTIONS } from "@/lib/world/eldoria-bible"
+import { questDefById } from "@/lib/game/quests/authored"
+import {
+  QUEST_LOCATION_LABELS,
+  type QuestKind,
+} from "@/lib/game/quests/types"
+import {
+  readQuestProgress,
+  readRumours,
+  readStoryBeats,
+  readTrackedQuestId,
+} from "@/lib/game/quests/progress"
+import { rumourDefById } from "@/lib/game/rumours/authored"
+import type { RumourHeard } from "@/lib/game/rumours/types"
+import type { StoryBeatRecord } from "@/lib/game/story-beats/types"
 
 export interface JournalQuest {
   id: string
@@ -36,6 +50,49 @@ export interface AdventureJournal {
   people: JournalPerson[]
   places: JournalPlace[]
   decisions: JournalDecision[]
+}
+
+export interface QuestJournalStepView {
+  id: string
+  journalText: string
+  state: "done" | "now" | "pending"
+  branchChoice?: string
+}
+
+export interface QuestJournalCardView {
+  questId: string
+  title: string
+  kind: QuestKind
+  status: "active" | "complete"
+  currentJournalText: string
+  whereLabel?: string
+  withName?: string
+  doneCount: number
+  totalSteps: number
+  steps: QuestJournalStepView[]
+  tracked: boolean
+}
+
+export interface QuestJournalView {
+  main: QuestJournalCardView[]
+  romance: QuestJournalCardView[]
+  faction: QuestJournalCardView[]
+  completed: QuestJournalCardView[]
+  trackedQuestId?: string
+  rumours: { id: string; text: string; source: string }[]
+  storyBeats: StoryBeatRecord[]
+}
+
+const ROMANCE_NPC_NAMES: Record<string, string> = {
+  ysra_venn: "Ysra Venn",
+  orren_vale: "Orren Vale",
+  miri_lark: "Miri",
+  cael_maren: "Lord Cael Maren",
+}
+
+function romanceName(npcId: string | undefined): string | undefined {
+  if (!npcId) return undefined
+  return npcDefinitionById(npcId)?.name ?? ROMANCE_NPC_NAMES[npcId]
 }
 
 function collapseWS(s: string, max: number): string {
@@ -216,4 +273,68 @@ export function buildReaderJournal(memory: StoryMemory | null | undefined, note?
     ...journal.places.map(place => placeLabel(place.name)),
   ]).map(name => ({ name: collapseWS(name, 80) }))
   return { ...journal, places, voyage }
+}
+
+export function buildQuestJournalView(memory: StoryMemory | null | undefined): QuestJournalView {
+  const raw = memory as unknown
+  const progress = readQuestProgress(raw)
+  const trackedQuestId = readTrackedQuestId(raw)
+  const rumours: QuestJournalView["rumours"] = readRumours(raw)
+    .map((r: RumourHeard) => {
+      const def = rumourDefById(r.id)
+      if (!def) return null
+      return { id: r.id, text: def.text, source: def.source }
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  const storyBeats = readStoryBeats(raw)
+
+  const cards: QuestJournalCardView[] = []
+  for (const row of progress) {
+    if (row.status !== "active" && row.status !== "complete") continue
+    const def = questDefById(row.questId)
+    if (!def) continue
+    const currentId = row.currentStepIds[0]
+    const currentStep = def.steps.find((s) => s.id === currentId)
+    const steps: QuestJournalStepView[] = def.steps.map((step) => {
+      let state: QuestJournalStepView["state"] = "pending"
+      if (row.doneStepIds.includes(step.id)) state = "done"
+      else if (row.currentStepIds.includes(step.id)) state = "now"
+      const branchChoice = row.branchChoices[step.id]
+      return {
+        id: step.id,
+        journalText: step.journalText,
+        state,
+        ...(branchChoice
+          ? {
+              branchChoice:
+                branchChoice.charAt(0).toUpperCase() + branchChoice.slice(1).replace(/_/g, " "),
+            }
+          : {}),
+      }
+    })
+    const whereId = currentStep?.locationId
+    cards.push({
+      questId: def.id,
+      title: def.title,
+      kind: def.kind,
+      status: row.status === "complete" ? "complete" : "active",
+      currentJournalText: currentStep?.journalText ?? def.summary,
+      ...(whereId ? { whereLabel: QUEST_LOCATION_LABELS[whereId] ?? whereId } : {}),
+      ...(def.romanceNpcId ? { withName: romanceName(def.romanceNpcId) } : {}),
+      doneCount: row.doneStepIds.length,
+      totalSteps: def.steps.length,
+      steps,
+      tracked: trackedQuestId === def.id,
+    })
+  }
+
+  return {
+    main: cards.filter((c) => c.kind === "main" && c.status === "active"),
+    romance: cards.filter((c) => c.kind === "romance" && c.status === "active"),
+    faction: cards.filter((c) => c.kind === "faction" && c.status === "active"),
+    completed: cards.filter((c) => c.status === "complete"),
+    ...(trackedQuestId ? { trackedQuestId } : {}),
+    rumours,
+    storyBeats: [...storyBeats].reverse(),
+  }
 }

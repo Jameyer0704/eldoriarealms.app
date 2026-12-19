@@ -1,0 +1,107 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import {
+  buildQuestJournalView,
+  type QuestJournalCardView,
+} from "@/lib/game/adventure-journal"
+import type { StoryMemory } from "@/lib/game/story-memory"
+import { setTrackedQuestId } from "@/lib/game/quests/progress"
+import { QuestCard } from "@/components/journal/quest-card"
+import { QuestFilters, type QuestFilter } from "@/components/journal/quest-filters"
+import styles from "./journal.module.css"
+
+function emptyForFilter(filter: QuestFilter): string | null {
+  switch (filter) {
+    case "Romance":
+      return "No romance has begun. Spend time with someone who catches your eye."
+    case "Factions":
+      return "No faction has asked for you yet."
+    default:
+      return null
+  }
+}
+
+function Section({
+  title,
+  cards,
+  onTrack,
+}: {
+  title: string
+  cards: QuestJournalCardView[]
+  onTrack?: (questId: string) => void
+}) {
+  if (!cards.length) return null
+  return (
+    <>
+      <p className={styles.sectionTitle}>{title}</p>
+      {cards.map((c) => (
+        <QuestCard key={c.questId} card={c} onTrack={onTrack} />
+      ))}
+    </>
+  )
+}
+
+export function JournalQuests({ memory }: { memory: StoryMemory | null }) {
+  const [filter, setFilter] = useState<QuestFilter>("All")
+  const [trackedOverride, setTrackedOverride] = useState<string | undefined>()
+  const view = useMemo(() => buildQuestJournalView(memory), [memory])
+
+  const trackedId = trackedOverride ?? view.trackedQuestId
+
+  const cards = useMemo(() => {
+    const allActive = [...view.main, ...view.romance, ...view.faction]
+    switch (filter) {
+      case "Main":
+        return { active: view.main, completed: view.completed.filter((c) => c.kind === "main") }
+      case "Romance":
+        return { active: view.romance, completed: view.completed.filter((c) => c.kind === "romance") }
+      case "Factions":
+        return { active: view.faction, completed: view.completed.filter((c) => c.kind === "faction") }
+      default:
+        return { active: allActive, completed: view.completed }
+    }
+  }, [filter, view])
+
+  const withTracked = (list: QuestJournalCardView[]) =>
+    list.map((c) => ({ ...c, tracked: trackedId === c.questId }))
+
+  const onTrack = (questId: string) => {
+    setTrackedOverride(questId)
+    setTrackedQuestId(memory as unknown, questId)
+  }
+
+  const activeCards = withTracked(cards.active)
+  const completedCards = withTracked(cards.completed)
+  const emptyMsg =
+    activeCards.length === 0 && completedCards.length === 0
+      ? emptyForFilter(filter) ?? "No quests yet. Follow a lead and one will find you."
+      : null
+
+  return (
+    <div className={styles.root}>
+      <QuestFilters value={filter} onChange={setFilter} />
+      {emptyMsg ? <p className={styles.empty}>{emptyMsg}</p> : null}
+      {filter === "All" && (
+        <>
+          <Section title="Main story" cards={withTracked(view.main)} onTrack={onTrack} />
+          <Section title="Romances" cards={withTracked(view.romance)} onTrack={onTrack} />
+          <Section title="Factions & the realm" cards={withTracked(view.faction)} onTrack={onTrack} />
+        </>
+      )}
+      {filter !== "All" &&
+        activeCards.map((c) => <QuestCard key={c.questId} card={c} onTrack={onTrack} />)}
+      {completedCards.length > 0 ? (
+        <>
+          <p className={styles.sectionTitle}>Completed</p>
+          {completedCards.map((c) => (
+            <QuestCard key={c.questId} card={c} />
+          ))}
+        </>
+      ) : filter !== "All" && activeCards.length > 0 ? null : filter === "All" &&
+          view.completed.length === 0 ? (
+        <p className={styles.empty}>Nothing finished yet.</p>
+      ) : null}
+    </div>
+  )
+}
