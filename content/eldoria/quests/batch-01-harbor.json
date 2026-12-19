@@ -659,7 +659,22 @@
             "fallback_when_gate_off": "steamy",
             "guidelines_block": "M3",
             "note": "heat.explicit only when LEGAL_GATE_EXPLICIT_ENABLED is true; otherwise fall back to heat.steamy."
-          }
+          },
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
         }
       }
     ],
@@ -1052,7 +1067,22 @@
             "fallback_when_gate_off": "steamy",
             "guidelines_block": "M3",
             "note": "heat.explicit only when LEGAL_GATE_EXPLICIT_ENABLED is true; otherwise fall back to heat.steamy."
-          }
+          },
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
         }
       }
     ],

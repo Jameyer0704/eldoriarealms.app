@@ -1,0 +1,437 @@
+[
+  {
+    "id": "i-ll-masquerade-ribbon",
+    "repo_id": "i_ll_masquerade_ribbon",
+    "name": "Crimson Favor Ribbon",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "slot": "accessory",
+    "value_gp": 45,
+    "description": "A crimson silk ribbon tied around a wrist at a masquerade to signal an open claim.",
+    "story": "A crimson silk ribbon tied around a wrist at a masquerade to signal an open claim.",
+    "look": "Deep crimson silk with a gold-thread edge, soft as breath and warm from the wrist.",
+    "lore": "Court Favor is Llerivalen's custom: a ribbon tied around a wrist at a masquerade signals open claim, and wearing a rival's color is a public challenge. Ribbons are sold by the dozen in the Favor Market of the Marble Spires, and none of them are truly cheap.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "seraphine-dumont",
+      "cael-maren"
+    ],
+    "reactions": {
+      "seraphine-dumont": {
+        "kind": "gift_loved",
+        "text": "She ties it once around her own wrist, then unties it and holds it out to you. \"Careful. At this court, that means something.\""
+      },
+      "cael-maren": {
+        "kind": "gift_loved",
+        "text": "He looks at the ribbon for a long moment. \"You know what this says, here.\" He doesn't give it back."
+      }
+    },
+    "dice_bonuses": [
+      {
+        "scope": "persuasion",
+        "bonus": 1,
+        "condition": "at court"
+      }
+    ],
+    "effects": [
+      {
+        "stat": "persuasion_at_court",
+        "amount": 1
+      }
+    ],
+    "quest_ids": [
+      "q-ll-sera-catalogue",
+      "q-ll-crown-favor",
+      "q-ll-glass-masquerade"
+    ],
+    "drop_from": "loc-marble-spires",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Deep crimson silk with a gold-thread edge, soft as breath.",
+      "mechanical": "Gift or gear. +1 Persuasion at court. Loved by Seraphine and Cael.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-ll-silver-hairpin",
+    "repo_id": "i_ll_silver_hairpin",
+    "name": "Razor Silver Hairpin",
+    "kind": "gear",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "weapon",
+    "value_gp": 160,
+    "keepsake_from": "seraphine-dumont",
+    "description": "Seraphine's ballroom insurance: a silver hairpin honed to a hidden edge.",
+    "story": "Seraphine's ballroom insurance: a silver hairpin honed to a hidden edge.",
+    "look": "A slim silver pin with a pearl head, cool and light, the point finer than a needle.",
+    "lore": "Seraphine DuMont wears it in her hair at every ball. It is a pin, a lockpick and, if the night turns, a blade. She gives it only to someone she trusts to keep her secrets, and it opens the secret lock of the Privy Gallery.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "seraphine-dumont"
+    ],
+    "reactions": {
+      "seraphine-dumont": {
+        "kind": "gift_loved",
+        "text": "She turns it in the light. \"You kept it sharp. Good.\""
+      }
+    },
+    "dice_bonuses": [
+      {
+        "scope": "attack",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "attack",
+        "amount": 1
+      },
+      {
+        "stat": "deception",
+        "amount": 1
+      }
+    ],
+    "unlock_note": "Unlocks the secret gallery lock in the Privy Gallery.",
+    "quest_ids": [
+      "q-ll-sera-catalogue"
+    ],
+    "drop_from": "q-ll-sera-catalogue",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Slim silver pin with a pearl head, the point finer than a needle.",
+      "mechanical": "Keepsake weapon. +1 attack, +1 Deception. Opens the Privy Gallery lock.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-boss-ink-signet",
+    "repo_id": "i_boss_ink_signet",
+    "name": "Ink-Warden's Signet",
+    "kind": "boss",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "catalog_rarity": "boss_drop",
+    "slot": "accessory",
+    "value_note": "Priceless (unsellable)",
+    "description": "Lord-Inquisitor Malcor's seal ring, cracked down the center and still smelling of court wax.",
+    "story": "Lord-Inquisitor Malcor's seal ring, cracked down the center and still smelling of court wax.",
+    "look": "Heavy black-gold, a hollow circlet cut into the face, split by a fine crack.",
+    "lore": "Malcor sealed every vial of black-gold memory-ink with this ring before it went to the Queen. When the signet cracked in the ballroom fight, the ink it had sealed lost its hold. Worn, it keeps the memory-drain of the Hollow Crown from taking root.",
+    "giftable": false,
+    "dice_bonuses": [
+      {
+        "scope": "insight",
+        "bonus": 2
+      },
+      {
+        "scope": "spell",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "insight",
+        "amount": 2
+      },
+      {
+        "stat": "spell",
+        "amount": 1
+      }
+    ],
+    "passive_effect": "Immune to memory-drain effects.",
+    "drop_from": "boss-lord-inquisitor-malcor",
+    "quest_ids": [
+      "q-ll-glass-masquerade"
+    ],
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Heavy black-gold, a hollow circlet on the face, split by a fine crack.",
+      "mechanical": "Boss drop. +2 Insight, +1 spell. Immune to memory-drain.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-ll-gilded-mask",
+    "repo_id": "i_ll_gilded_mask",
+    "name": "Gilded Masquerade Mask",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "accessory",
+    "value_gp": 60,
+    "description": "A half-mask of gold leaf over pressed paper, required at the door of the Glass Masquerade.",
+    "story": "A half-mask of gold leaf over pressed paper, required at the door of the Glass Masquerade.",
+    "look": "Gold leaf over pale paper, lined with silk, faintly scented with rice powder.",
+    "lore": "No guest enters the Glass Masquerade unmasked. The mask hides a face, but at court it hides very little else; everyone knows who dances with whom by the end of the first waltz.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "seraphine-dumont"
+    ],
+    "reactions": {
+      "seraphine-dumont": {
+        "kind": "gift_liked",
+        "text": "She holds it up to your face and tilts her head. \"It suits you. Pity. I liked seeing you think.\""
+      }
+    },
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 1,
+        "condition": "in a crowd"
+      }
+    ],
+    "effects": [
+      {
+        "stat": "stealth_in_crowd",
+        "amount": 1
+      }
+    ],
+    "quest_ids": [
+      "q-ll-glass-masquerade"
+    ],
+    "drop_from": "loc-llerivalen-masked-gallery",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Gold leaf over pale paper, lined with silk, faintly scented with rice powder.",
+      "mechanical": "Gear. +1 Stealth in a crowd. Required to enter the masquerade.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-ll-queens-blue-ribbon",
+    "repo_id": "i_ll_queens_blue_ribbon",
+    "name": "Queen's Blue Ribbon",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "slot": "accessory",
+    "value_gp": 50,
+    "description": "A ribbon in the deep navy of the Crown, worn at the masquerade to show loyalty to the Queen.",
+    "story": "A ribbon in the deep navy of the Crown, worn at the masquerade to show loyalty to the Queen.",
+    "look": "Deep navy silk stamped with a small gold circlet, crisp and cool.",
+    "lore": "The Queen's colors open doors that a favor ribbon closes. A guest who wears navy at the Glass Masquerade is welcomed near the Privy Vault, and watched by everyone who is not.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "court-herald-aurelien-moreau"
+    ],
+    "reactions": {
+      "court-herald-aurelien-moreau": {
+        "kind": "gift_liked",
+        "text": "He bows. \"Her Majesty's colors. A wise choice, and a noticed one.\""
+      }
+    },
+    "dice_bonuses": [
+      {
+        "scope": "insight",
+        "bonus": 1,
+        "condition": "near Crown officials"
+      }
+    ],
+    "effects": [
+      {
+        "stat": "insight_near_crown",
+        "amount": 1
+      }
+    ],
+    "quest_ids": [
+      "q-ll-glass-masquerade"
+    ],
+    "drop_from": "loc-sunken-court",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Deep navy silk stamped with a small gold circlet, crisp and cool.",
+      "mechanical": "Gift or gear. +1 Insight near Crown officials.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-ll-gallery-fan",
+    "repo_id": "llerivalen_gallery_fan",
+    "name": "Gallery Fan",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "common",
+    "value_gp": 15,
+    "description": "A painted paper fan used in the Masked Gallery to speak without speaking.",
+    "story": "A painted paper fan used in the Masked Gallery to speak without speaking.",
+    "look": "Painted paper on ivory ribs, holding paper dust along one hush-still side.",
+    "lore": "In the Masked Gallery, the angle of a fan says what a guest will not. Open and fluttering means interest; closed and tapped on the wrist means a warning.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "seraphine-dumont",
+      "tide-clerk-celeste-renard"
+    ],
+    "reactions": {
+      "seraphine-dumont": {
+        "kind": "gift_liked",
+        "text": "She opens it with one flick. \"You know the language. How inconvenient for everyone else.\""
+      },
+      "tide-clerk-celeste-renard": {
+        "kind": "gift_liked",
+        "text": "She smiles behind it. \"Clerks aren't given fans. Thank you.\""
+      }
+    },
+    "quest_ids": [
+      "q-ll-mask-on-the-chair"
+    ],
+    "drop_from": "loc-marble-spires",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Painted paper on ivory ribs, holding paper dust along one hush-still side.",
+      "mechanical": "Gift. Speaks the gallery's fan language. Liked by Seraphine.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-ll-spire-champagne",
+    "repo_id": "i_ll_spire_champagne",
+    "name": "Cold Spires Champagne",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "value_gp": 20,
+    "description": "Pale champagne from the cellars beneath the Marble Spires, served cold at every court ball.",
+    "story": "Pale champagne from the cellars beneath the Marble Spires, served cold at every court ball.",
+    "look": "A slim glass bottle beaded with cold, the wine pale gold and quick with bubbles.",
+    "lore": "The Spires' cellars sit deep enough that the tide cools them. Courtiers drink it to steady their nerves before a dance, or to loosen someone else's tongue.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "seraphine-dumont",
+      "cael-maren",
+      "court-herald-aurelien-moreau"
+    ],
+    "reactions": {
+      "seraphine-dumont": {
+        "kind": "gift_liked",
+        "text": "She takes one sip and sets it down. \"Cold enough. You remembered.\""
+      },
+      "cael-maren": {
+        "kind": "gift_liked",
+        "text": "He accepts it with a small, genuine smile. \"Better than anything at the manor.\""
+      }
+    },
+    "use": {
+      "label": "Drink",
+      "effect": {
+        "type": "heal",
+        "amount": "1d6+1"
+      },
+      "consumes": true
+    },
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 4
+      }
+    ],
+    "quest_ids": [
+      "q-ll-daily-hearth"
+    ],
+    "drop_from": "loc-sunken-court",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Slim bottle beaded with cold, pale gold wine quick with bubbles.",
+      "mechanical": "Consumable. Restores 1d6+1 HP. Liked by Seraphine and Cael.",
+      "itemType": "supply"
+    }
+  },
+  {
+    "id": "i-ll-unmade-list",
+    "repo_id": "i_ll_unmade_list",
+    "name": "Page of the Unmade List",
+    "kind": "collectible",
+    "story_kind": "lore",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A page from Seraphine's private catalogue of everyone the Hollow Crown has unmade.",
+    "story": "A page from Seraphine's private catalogue of everyone the Hollow Crown has unmade.",
+    "look": "Thin cream paper in a small, precise hand, names crossed out, dates beside them.",
+    "lore": "Seraphine DuMont has been cataloguing who the Hollow Crown has unmade, quietly, for years. Each entry gives a name, a date and what the person was owed. Some entries are written in ink that drinks the lamplight.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ll-sera-catalogue"
+    ],
+    "drop_from": "loc-privy-gallery",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Thin cream paper in a small, precise hand, names crossed out beside dates.",
+      "mechanical": "Collectible. Evidence of who the Hollow Crown has unmade.",
+      "itemType": "lore"
+    }
+  },
+  {
+    "id": "i-ll-ledger-slip",
+    "repo_id": "i_ll_ledger_slip",
+    "name": "Tide Ledger Slip",
+    "kind": "collectible",
+    "story_kind": "lore",
+    "rarity": "common",
+    "value_gp": 0,
+    "description": "A torn slip from the tide ledger with a sum and no name.",
+    "story": "A torn slip from the tide ledger with a sum and no name.",
+    "look": "Damp-edged paper, a column of figures in clerk's ink, one blank for a name.",
+    "lore": "The newest page of the tide ledger has a line with no name, only a sum, and the sum is the cost of a person.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ll-ledger-without-a-name"
+    ],
+    "drop_from": "loc-llerivalen-tide-ledger",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Damp-edged paper, a column of figures, one blank where a name should be.",
+      "mechanical": "Collectible. Shows what the Crown paid to erase someone.",
+      "itemType": "lore"
+    }
+  },
+  {
+    "id": "i-ll-spire-glass-rose",
+    "repo_id": "i_ll_spire_glass_rose",
+    "name": "Spire Glass Rose",
+    "kind": "legendary",
+    "story_kind": "relic",
+    "rarity": "legendary",
+    "slot": "focus",
+    "value_note": "Priceless (unsellable)",
+    "description": "A rose blown from clear court glass, with a single drop of gold sealed at its heart.",
+    "story": "A rose blown from clear court glass, with a single drop of gold sealed at its heart.",
+    "look": "Clear glass petals, cool and weightless, the gold drop inside catching every lamp.",
+    "lore": "Blown for the first Glass Masquerade, when the court believed a promise made under glass chandeliers could not be broken. The gold at its heart is said to be a memory the glass refused to give up. It warms when someone nearby speaks a vow they mean.",
+    "giftable": false,
+    "dice_bonuses": [
+      {
+        "scope": "persuasion",
+        "bonus": 3
+      }
+    ],
+    "effects": [
+      {
+        "stat": "persuasion",
+        "amount": 3
+      }
+    ],
+    "passive_effect": "Once per long rest, reveal whether an NPC's promise is sincere.",
+    "canon_status": "canon: approved Llerivalen legendary (Wren, via follow-up ruling).",
+    "quest_ids": [
+      "q-ll-concord-turned-portraits"
+    ],
+    "drop_from": "loc-privy-gallery",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Clear glass petals, cool and weightless, a gold drop catching every lamp.",
+      "mechanical": "Legendary. +3 Persuasion; reveals a sincere promise once per rest.",
+      "itemType": "relic"
+    }
+  }
+]

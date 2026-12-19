@@ -1,0 +1,477 @@
+[
+  {
+    "id": "i-sg-star-pendant",
+    "repo_id": "i_sg_star_pendant",
+    "name": "Starfall Memory Pendant",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "focus",
+    "value_gp": 150,
+    "keepsake_from": "lyra-moonwhisper",
+    "description": "A silver pendant that traps a mote of silver grove light.",
+    "story": "A silver pendant that traps a mote of silver grove light.",
+    "look": "A teardrop of clear star-glass in a silver setting, holding one drifting mote of light.",
+    "lore": "Lyra made the first of these to keep a memory she was afraid of losing: the sound of the grove chimes on the night the vault cracked. The light inside is not a flame. It is a moment, caught and kept. When it is given, it means the giver wants to be remembered by the one who wears it.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "lyra-moonwhisper",
+      "orren-vale"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "spell",
+        "bonus": 2,
+        "condition": "Starweaving or Arcana checks"
+      }
+    ],
+    "effects": [
+      {
+        "stat": "arcana",
+        "amount": 2
+      }
+    ],
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_loved",
+        "text": "She holds it to the lamp and watches the mote turn. \"Grove light. You remembered what I told you about it.\" Her voice softens. \"No one keeps what I tell them.\""
+      },
+      "orren-vale": {
+        "kind": "gift_loved",
+        "text": "He studies the mote as if it were a star he has not catalogued. \"Silvergale light. Thank you. I'll keep it where I can see it.\""
+      }
+    },
+    "quest_ids": [
+      "q-sg-lyra-echoes"
+    ],
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Star-glass teardrop in silver, one drifting mote of light inside.",
+      "mechanical": "Keepsake from Lyra. +2 Arcana / Starweaving.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-sg-vault-prism",
+    "repo_id": "i_sg_vault_prism",
+    "name": "Cracked Vault Prism",
+    "kind": "gear",
+    "story_kind": "relic",
+    "rarity": "epic",
+    "slot": "focus",
+    "value_gp": 380,
+    "description": "A prism split from the cracked Memory-Vault that refracts erased ink into readable gold.",
+    "story": "A prism split from the cracked Memory-Vault that refracts erased ink into readable gold.",
+    "look": "A palm-length shard of vault crystal, cracked through, edges bright as frost.",
+    "lore": "When the Memory-Vault cracked, pieces of its crystal fell into the antechamber. Lyra gathered them herself. Held to erased writing, the prism bends the light until the missing letters show in gold, faint but true. It does not restore what was taken. It only lets you read it for a while.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "lyra-moonwhisper"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "spell",
+        "bonus": 2
+      }
+    ],
+    "effects": [
+      {
+        "stat": "spell",
+        "amount": 2
+      }
+    ],
+    "passive_effect": "Reveals illusions and erased ink.",
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "\"Don't drop it,\" she says, closing your fingers around it. \"That's a century of vows.\""
+      }
+    },
+    "quest_ids": [
+      "q-sg-vault-shard"
+    ],
+    "drop_from": "loc-silvergale-memory-vault",
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Palm-length vault crystal, cracked through, edges bright as frost.",
+      "mechanical": "Epic focus. +2 spell; reveals illusions and erased ink.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-sg-twin-shard",
+    "repo_id": "i_sg_twin_shard",
+    "name": "Twin Vault Shards",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "value_gp": 120,
+    "description": "Two slivers of memory-vault crystal that glow when brought close together.",
+    "story": "Two slivers of memory-vault crystal that glow when brought close together.",
+    "look": "Two thin slivers, one pale, one gold-veined, humming faintly near each other.",
+    "lore": "Memory-vault shards were cut in pairs, so that a record kept in one place could be matched to its twin in another. Lyra has spent years looking for the shard stolen from the cracked vault. These two are not that shard, but together they show how the vault once fit, and where its missing piece went.",
+    "giftable": false,
+    "quest_ids": [
+      "q-sg-lyra-echoes",
+      "q-sg-concord-missing-shard"
+    ],
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Two thin crystal slivers, one pale, one gold-veined, humming when near.",
+      "mechanical": "Quest relic. Align the twins to read where the stolen shard went.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-sg-silver-leaf-vow",
+    "repo_id": "i_sg_silver_leaf_vow",
+    "name": "Pressed Silver Leaf",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 40,
+    "description": "A silver grove leaf pressed flat between sheets of thin parchment, tied with cedar thread.",
+    "story": "A silver grove leaf pressed flat between sheets of thin parchment, tied with cedar thread.",
+    "look": "A pale silver leaf, veins fine as hair, kept flat in parchment.",
+    "lore": "In Silvergale, giving someone a pressed silver leaf means you would speak a vow under the leaves with them one day, if they wished it. It is a question, not a promise, and it can always be declined.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "lyra-moonwhisper",
+      "vow-keeper-sael-rowan"
+    ],
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_loved",
+        "text": "She traces the veins with one finger. \"Do you know what this means here?\" she asks, and does not look away. \"I think you do.\""
+      },
+      "vow-keeper-sael-rowan": {
+        "kind": "gift_liked",
+        "text": "\"Pressed well,\" Sael says. \"Whoever receives it should be asked, not told.\""
+      }
+    },
+    "quest_ids": [
+      "q-sg-daily-letters"
+    ],
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Pale silver leaf with hair-fine veins, kept flat in parchment.",
+      "mechanical": "Gift. Loved by Lyra.",
+      "itemType": "gift"
+    }
+  },
+  {
+    "id": "i-sg-cedar-ink",
+    "repo_id": "i_sg_cedar_ink",
+    "name": "White Cedar Ink",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "common",
+    "value_gp": 15,
+    "description": "A small bottle of deep blue-black ink scented faintly of white cedar.",
+    "story": "A small bottle of deep blue-black ink scented faintly of white cedar.",
+    "look": "A stoppered glass bottle, ink dark as a night pool, a cedar sprig on the label.",
+    "lore": "Concord copyists favor white cedar ink because it does not fade in damp vaults. Lyra buys it by the case and still runs out.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "lyra-moonwhisper",
+      "starfall-rector-oren-thalas"
+    ],
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "\"Cedar ink,\" she says, pleased. \"You noticed the empty bottles. Most people notice the mess.\""
+      },
+      "starfall-rector-oren-thalas": {
+        "kind": "gift_liked",
+        "text": "\"Good ink is a kindness to every reader who comes after,\" the rector says."
+      }
+    },
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Stoppered glass bottle of night-dark ink, cedar sprig on the label.",
+      "mechanical": "Common gift. Liked by Lyra.",
+      "itemType": "gift"
+    }
+  },
+  {
+    "id": "i-sg-star-chart",
+    "repo_id": "i_sg_star_chart",
+    "name": "Silvergale Star-Chart",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 55,
+    "description": "A hand-drawn chart of the winter sky as seen from the Moon-Silver Groves, with one constellation left blank.",
+    "story": "A hand-drawn chart of the winter sky as seen from the Moon-Silver Groves, with one constellation left blank.",
+    "look": "Cream parchment, silver ink stars, one blank space circled in faint pencil.",
+    "lore": "The blank constellation was removed from the chart when a bloodline tied to it was erased. Nobody at the academy will say which one.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "lyra-moonwhisper",
+      "orren-vale"
+    ],
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "Her eyes go straight to the blank space. \"You've seen it too,\" she murmurs. \"Good.\""
+      }
+    },
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Cream parchment, silver ink stars, one blank space circled in pencil.",
+      "mechanical": "Uncommon gift. Liked by Lyra.",
+      "itemType": "gift"
+    }
+  },
+  {
+    "id": "i-sg-chime-focus",
+    "repo_id": "i_sg_chime_focus",
+    "name": "Grove Chime Focus",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "focus",
+    "value_gp": 70,
+    "description": "A small silver chime on a cedar cord, tuned to the crossing-chimes of the groves.",
+    "story": "A small silver chime on a cedar cord, tuned to the crossing-chimes of the groves.",
+    "look": "A finger-length silver tube on a braided cedar cord, cool and light.",
+    "lore": "Way-chimes were hung where grove paths cross so travelers could find their way by sound. A focus tuned to them steadies a caster's concentration, and rings softly when hidden writing is near.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "lyra-moonwhisper"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "spell",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "spell",
+        "amount": 1
+      }
+    ],
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "She flicks it once and listens. \"In tune,\" she says. \"Someone taught you well, or you listened well.\""
+      }
+    },
+    "quest_ids": [
+      "q-sg-concord-missing-shard"
+    ],
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Finger-length silver tube on braided cedar cord, cool and light.",
+      "mechanical": "Uncommon focus. +1 spell.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-sg-moonwell-draught",
+    "repo_id": "i_sg_moonwell_draught",
+    "name": "Moonwell Draught",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "value_gp": 20,
+    "description": "A vial of moonwell water steeped with crushed mint.",
+    "story": "A vial of moonwell water steeped with crushed mint.",
+    "look": "Clear water in a slim vial, a mint leaf turning slowly inside.",
+    "lore": "Moonwell keepers bottle the water at dawn. It clears the head and steadies a drifting memory, though whatever you say afterward tends to come out more honest than you planned.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "moonwell-keeper-tamsin-wren",
+      "lyra-moonwhisper"
+    ],
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 7
+      }
+    ],
+    "passive_effect": "Use: heal 2d6 HP and clear 1 Memory Drift.",
+    "reactions": {
+      "moonwell-keeper-tamsin-wren": {
+        "kind": "gift_liked",
+        "text": "\"Dawn-drawn?\" Tamsin asks, sniffing it. \"Then it's good. Thank you.\""
+      },
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "\"Mint and moonwell,\" she says. \"For the nights I forget to sleep.\""
+      }
+    },
+    "quest_ids": [
+      "q-sg-daily-letters"
+    ],
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Clear water in a slim vial, a mint leaf turning slowly inside.",
+      "mechanical": "Use: heal 2d6 HP and clear 1 Memory Drift.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-sg-moonwell-bracelet",
+    "repo_id": "i_sg_moonwell_bracelet",
+    "name": "Moonwell Bracelet",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "uncommon",
+    "value_gp": 35,
+    "description": "A woven silver-thread bracelet left on the moonwell rim, with a name stitched inside.",
+    "story": "A woven silver-thread bracelet left on the moonwell rim, with a name stitched inside.",
+    "look": "Braided silver thread, damp at one edge, tiny stitches inside spelling a name.",
+    "lore": "Couples leave bracelets on the moonwell rim and come back to see if the well kept them. This one names someone who answers to another name. The stitches are old, but the thread is not faded.",
+    "giftable": false,
+    "quest_ids": [
+      "q-sg-moonwell-bracelet"
+    ],
+    "drop_from": "loc-silvergale-moonwell",
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Braided silver thread, damp at one edge, a name stitched inside.",
+      "mechanical": "Clue item for The Name on the Rim.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-sg-drawer-folio",
+    "repo_id": "i_sg_drawer_folio",
+    "name": "Folio from the Empty Drawer",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A slim folio found in the archive drawer that the index lists as empty.",
+    "story": "A slim folio found in the archive drawer that the index lists as empty.",
+    "look": "Grey vellum covers, a silver clasp, pages that smell of cold stone.",
+    "lore": "The folio lists witnesses to the forging of the Hollow Crown. Most names are written twice, once in a living hand and once in a fading one. One entry has been scraped away so carefully that only the pressure of the pen remains.",
+    "giftable": false,
+    "quest_ids": [
+      "q-sg-drawer-indexed-empty"
+    ],
+    "drop_from": "loc-silvergale-archive-stair",
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Grey vellum covers, silver clasp, pages smelling of cold stone.",
+      "mechanical": "Clue item. Lists witnesses to the Hollow Crown's forging.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-sg-sealed-bark",
+    "repo_id": "i_sg_sealed_bark",
+    "name": "Rubbing of the Sealed Name",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "common",
+    "value_gp": 10,
+    "description": "A charcoal rubbing of the name someone tried to close away in the Vow Grove bark.",
+    "story": "A charcoal rubbing of the name someone tried to close away in the Vow Grove bark.",
+    "look": "Thin paper smudged silver-grey, letters pressed shut by the healing bark.",
+    "lore": "Vow-keepers take rubbings of damaged vows so the promise survives even if the tree forgets. This rubbing shows a name half-closed by sap, and beside it a second mark, like a witness's sign.",
+    "giftable": false,
+    "quest_ids": [
+      "q-sg-vow-sealed-shut"
+    ],
+    "drop_from": "loc-silvergale-vow-grove",
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Thin paper smudged silver-grey, letters pressed shut by healing bark.",
+      "mechanical": "Clue item for The Vow Sealed Shut.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-sg-concord-crescent",
+    "repo_id": "i_sg_concord_crescent",
+    "name": "Concord Crescent Pin",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 140,
+    "description": "A silver crescent-and-quill pin marking a trusted friend of the Silver Concord.",
+    "story": "A silver crescent-and-quill pin marking a trusted friend of the Silver Concord.",
+    "look": "A slim silver crescent crossed by a quill, polished by many hands.",
+    "lore": "The Silver Concord gives these pins to those who help recover what was stolen from the Memory-Vaults. Wearers are welcomed in Concord reading rooms across the realm.",
+    "giftable": false,
+    "dice_bonuses": [
+      {
+        "scope": "investigation",
+        "bonus": 2,
+        "condition": "in libraries, archives or vaults"
+      }
+    ],
+    "effects": [
+      {
+        "stat": "investigation",
+        "amount": 2,
+        "condition": "in libraries, archives or vaults"
+      }
+    ],
+    "quest_ids": [
+      "q-sg-concord-missing-shard"
+    ],
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Slim silver crescent crossed by a quill, polished by many hands.",
+      "mechanical": "Rare accessory. +2 Investigation in archives and vaults.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-sg-vowbound-star-glass",
+    "repo_id": "i_sg_vowbound_star_glass",
+    "name": "Vowbound Star-Glass",
+    "kind": "legendary",
+    "story_kind": "relic",
+    "rarity": "legendary",
+    "slot": "focus",
+    "value_note": "Priceless (unsellable)",
+    "description": "A disc of star-glass set in silver bark, holding the light of a vow that was kept.",
+    "story": "A disc of star-glass set in silver bark, holding the light of a vow that was kept.",
+    "look": "A palm-wide glass disc rimmed with pale bark, starlight turning slowly inside.",
+    "lore": "When a vow spoken under the silver leaves is kept at great cost, the Vow Grove sometimes leaves a drop of light in the bark. Vow-keepers set such drops in star-glass. The glass remembers the promise, and lends its steadiness to anyone who carries a promise of their own. Lyra says it grows warmer near someone who has chosen to stay.",
+    "giftable": false,
+    "dice_bonuses": [
+      {
+        "scope": "spell",
+        "bonus": 3
+      }
+    ],
+    "effects": [
+      {
+        "stat": "spell",
+        "amount": 3
+      }
+    ],
+    "passive_effect": "Once per long rest, reroll a failed Arcana or Starweaving check.",
+    "canon_status": "provisional: items-catalog.md lists no Silvergale legendary; proposed for Wren's OK",
+    "quest_ids": [
+      "q-sg-vow-sealed-shut"
+    ],
+    "drop_from": "loc-silvergale-vow-grove",
+    "rating": "pg13",
+    "region_id": "silvergale",
+    "library": {
+      "sensory": "Palm-wide glass disc rimmed with pale bark, starlight turning inside.",
+      "mechanical": "Legendary focus. +3 spell; reroll a failed Arcana check once per rest.",
+      "itemType": "relic"
+    }
+  }
+]

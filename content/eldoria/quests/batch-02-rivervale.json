@@ -219,7 +219,22 @@
           },
           "afterglow": "Miri tells you the name of the person who sold her guests' secrets, and that she forgave them years ago. \"I just never told anyone I'd forgiven them,\" she says. \"Until now.\"",
           "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
-          "pg13_base": "scene"
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
         }
       }
     ],
@@ -240,7 +255,7 @@
       ],
       "text": "Pressed pear blossom keepsake from Miri; her bond moves toward Confidant."
     },
-    "notes": "Second Miri romance quest (Harbor arc ends at Spark in q-harbor-miri-signed-yesterday). Leads Confidant milestone; not in quest-library.md, requested by Wren for batch-02."
+    "notes": "Second Miri romance quest (Harbor arc ends at Spark in q-harbor-miri-signed-yesterday). Leads Confidant milestone. Approved by Wren as a follow-up to Harbor."
   },
   {
     "id": "q-rv-cael-treaty-debts",
@@ -461,7 +476,22 @@
           },
           "afterglow": "Cael admits he came to Rivervale alone because he didn't want his household to see him beg. \"I didn't beg,\" he says. \"You didn't make me.\"",
           "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
-          "pg13_base": "scene"
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
         }
       }
     ],
@@ -483,7 +513,7 @@
       ],
       "text": "The treaty page and a silver lantern charm from Cael; his bond moves toward Confidant."
     },
-    "notes": "Second Cael romance quest (Harbor arc ends at Confidant gate in q-harbor-cael-garden-door; this quest assumes Spark+ and leads the Confidant milestone if not yet reached). Not in quest-library.md, requested by Wren for batch-02. The paid Maren debt is new lore for Wren to confirm."
+    "notes": "Second Cael romance quest (Harbor arc ends at Confidant gate in q-harbor-cael-garden-door; this quest assumes Spark+ and leads the Confidant milestone if not yet reached). Approved by Wren as a follow-up to Harbor. The paid Maren debt is confirmed canon."
   },
   {
     "id": "q-rv-bridge-ledger",
@@ -567,7 +597,7 @@
         "next": [
           "smuggling-ledger"
         ],
-        "scene": "The stair down to the Cider Cellar is slick and sweet-smelling. Barrels line the vaults, and at the far end a woman in a dark veil sits with a ledger open before her. \"You carry a blank coin,\" she says without looking up. \"So you have met Kael, and he has decided to trust you a little.\" She lifts her eyes. \"I am Isyra Vale. I decide more slowly.\""
+        "scene": "The stair down to the Cider Cellar is slick and sweet-smelling. Barrels line the vaults, and at the far end a veiled figure in dark clothes sits with a ledger open before them. \"You carry a blank coin,\" Isyra says without looking up. \"So you have met Kael, and he has decided to trust you a little.\" They lift their eyes. \"I am Isyra Vale. I decide more slowly.\""
       },
       {
         "id": "smuggling-ledger",
@@ -589,7 +619,7 @@
         "next": [
           "bridge-lantern-scene"
         ],
-        "scene": "Isyra slides the ledger across. Most lines are ordinary: apples, barrels, rope. But some entries are written in ink that seems to drink the lamplight. \"Memory-ink,\" she says. \"Carried up from the estuary in cider casks, bound for Llerivalen. Someone is feeding the Crown names.\" Her voice stays calm. Her hand on the page does not."
+        "scene": "Isyra slides the ledger across. Most lines are ordinary: apples, barrels, rope. But some entries are written in ink that seems to drink the lamplight. \"Memory-ink,\" Isyra says. \"Carried up from the estuary in cider casks, bound for Llerivalen. Someone is feeding the Crown names.\" Their voice stays calm. Their hand on the page does not."
       },
       {
         "id": "bridge-lantern-scene",
@@ -612,7 +642,7 @@
         "scene": "At dusk the bridge lanterns are lit one by one, and the fog turns them into small gold moons. Whoever stands beside you leans on the rail and says very little. Below, a barge slides past without a lamp.",
         "scene_variants": {
           "spark_partner_present": "Your companion's shoulder brushes yours at the rail. Neither of you moves away.",
-          "two_spark_partners": "Across the bridge, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if the heroine juggles two spark+ love interests.)",
+          "two_spark_partners": "Across the bridge, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if you are juggling two spark+ love interests.)",
           "no_partner": "You stand alone at the rail. The river carries the smell of apples and rain."
         },
         "notes": "Romance intersection from main-story.md ch 3: quiet bridge-lantern scene; jealousy/rivalry cue if two spark+ LIs."
@@ -677,7 +707,7 @@
             }
           }
         ],
-        "scene": "The courier's barge ties up under the bridge at midnight. Kael finds you first. \"The Crown pinned the ink on the Flagon,\" he says, low. \"If the courier reaches the capital, Gran loses the inn.\" Isyra waits in the fog at the far end, the moth pin at her throat catching the light. \"Or we take the shipment,\" she says. \"And learn who it's for.\" Both of them are waiting for you.",
+        "scene": "The courier's barge ties up under the bridge at midnight. Kael finds you first. \"The Crown pinned the ink on the Flagon,\" he says, low. \"If the courier reaches the capital, Gran loses the inn.\" Isyra waits in the fog at the far end, the moth pin at their throat catching the light. \"Or we take the shipment,\" Isyra says. \"And learn who it's for.\" Both of them are waiting for you.",
         "sets_world_flag": "rivervale_loyalty"
       },
       {
@@ -812,7 +842,7 @@
         "fail_forward": true,
         "fail_forward_text": "The collector's clerk glances up at the wrong moment. Kael laughs, loud and charming, and buys you three heartbeats. You make the swap, but the clerk pockets the blank coin you meant to leave as a decoy. Someone will notice.",
         "next": [
-          "kael-bridge-night"
+          "kael-collector-escape"
         ],
         "on_complete": [
           {
@@ -821,6 +851,32 @@
           }
         ],
         "scene": "The bond chest sits behind the last row of cider barrels, iron-bound and smug. Kael crouches beside you, close enough that his shoulder brushes yours. \"You talk, I'll switch,\" he whispers, \"or the other way round. Your call. Just don't let them see your hands shake.\" He grins. \"Mine never do. Mostly.\""
+      },
+      {
+        "id": "kael-collector-escape",
+        "title": "Out the river door",
+        "objective": "Get out of the Cider Cellar with Kael before the collector's guards arrive",
+        "journal_text": "Get out of the Cider Cellar with Kael and the swapped bond before the collector's guards arrive.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "barrel-vaults",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Stealth",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A guard catches your sleeve at the river door. Kael hits the lamp with a flung cider cork, and in the dark you both tumble out onto the quay, scraped and breathless, the bond still safe inside Kael's coat.",
+        "next": [
+          "kael-bridge-night"
+        ],
+        "scene": "Boots on the cellar stair. Kael grabs your hand. \"River door,\" he whispers. \"Past the barrels, left at the broken cask. If they see us, you talk and I run. Or the other way.\" He grins, but his grip is tight. \"Stay close.\"",
+        "fantasy_beats": [
+          "power",
+          "protection_both_ways"
+        ]
       },
       {
         "id": "kael-bridge-night",
@@ -903,7 +959,8 @@
         "kael-spark-milestone"
       ],
       "text": "160 XP, the Apple-Blossom Locket keepsake; Kael's bond reaches Spark."
-    }
+    },
+    "notes": "Expanded to 5 steps for the romance band and parity with Isyra's quest (audience-parity.md)."
   },
   {
     "id": "q-rv-isyra-veils",
@@ -916,7 +973,7 @@
     "romance_npc_id": "isyra-vale",
     "giver_npc_id": "isyra-vale",
     "faction_id": "veiled-circle",
-    "summary": "Isyra Vale of the Veiled Circle has traced a Crown ink-runner through Rivervale. Help her follow him to the cellar where the names are copied, and decide what happens to the informant who sold them.",
+    "summary": "Isyra Vale of the Veiled Circle has traced a Crown ink-runner through Rivervale. Help them follow him to the cellar where the names are copied, and decide what happens to the informant who sold them.",
     "start_when": {
       "type": "bond",
       "npc_id": "isyra-vale",
@@ -929,7 +986,7 @@
         "id": "isyra-friend",
         "title": "Behind the veil",
         "objective": "Reach Friend with Isyra Vale",
-        "journal_text": "Earn Isyra's trust. She decides slowly, and watches everything.",
+        "journal_text": "Earn Isyra's trust. They decide slowly, and watches everything.",
         "npc_ids": [
           "isyra-vale"
         ],
@@ -961,7 +1018,7 @@
         "next": [
           "isyra-tail"
         ],
-        "scene": "The Cider Cellar is dark except for one hooded lamp. Isyra stands beside it, veil pushed back. It is the first time you have seen her whole face. \"A Crown ink-runner comes through here after the last bell,\" she says. \"He carries the names before they are erased. Tonight, I want you with me.\" A pause. \"I don't say that often.\""
+        "scene": "The Cider Cellar is dark except for one hooded lamp. Isyra stands beside it, veil pushed back. It is the first time you have seen their whole face. \"A Crown ink-runner comes through here after the last bell,\" Isyra says. \"He carries the names before they are erased. Tonight, I want you with me.\" A pause. \"I don't say that often.\""
       },
       {
         "id": "isyra-tail",
@@ -978,11 +1035,11 @@
           "dc": 14
         },
         "fail_forward": true,
-        "fail_forward_text": "A loose board cracks underfoot. The ink-runner turns, lamp swinging, and Isyra pulls you into a doorway, her hand flat against your shoulder until his footsteps fade. \"He saw something,\" she breathes. \"Not us. Not quite.\"",
+        "fail_forward_text": "A loose board cracks underfoot. The ink-runner turns, lamp swinging, and Isyra pulls you into a doorway, their hand flat against your shoulder until his footsteps fade. \"He saw something,\" Isyra breathes. \"Not us. Not quite.\"",
         "next": [
           "isyra-informant"
         ],
-        "scene": "The quays are slick with fog. The ink-runner walks fast, a satchel hugged to his chest, stopping at every corner to listen. Isyra moves like smoke beside you, and once, when you both freeze behind a stack of barrels, she is close enough that you feel her breath."
+        "scene": "The quays are slick with fog. The ink-runner walks fast, a satchel hugged to his chest, stopping at every corner to listen. Isyra moves like smoke beside you, and once, when you both freeze behind a stack of barrels, they are close enough that you feel their breath."
       },
       {
         "id": "isyra-informant",
@@ -1037,13 +1094,13 @@
             ]
           }
         ],
-        "scene": "The copy-room is hidden behind a cider rack. On the table lies a list of names in memory-ink, and at the bottom, the name of the person who sold them. Isyra holds the lamp over it. \"If we keep it, we have leverage,\" she says. \"If we burn it, no one can use it to erase them. Even us.\" She looks at you. \"I want to know what you would do.\""
+        "scene": "The copy-room is hidden behind a cider rack. On the table lies a list of names in memory-ink, and at the bottom, the name of the person who sold them. Isyra holds the lamp over it. \"If we keep it, we have leverage,\" Isyra says. \"If we burn it, no one can use it to erase them. Even us.\" They look at you. \"I want to know what you would do.\""
       },
       {
         "id": "isyra-spark",
         "title": "Unveiled",
         "objective": "Stay with Isyra after the list is settled",
-        "journal_text": "Stay with Isyra after the list is settled. She has lowered her veil.",
+        "journal_text": "Stay with Isyra after the list is settled. They have lowered their veil.",
         "location_id": "loc-cider-cellar",
         "npc_ids": [
           "isyra-vale"
@@ -1087,8 +1144,8 @@
             ]
           }
         ],
-        "scene": "The lamp burns low. Isyra folds her veil in her lap, a small, deliberate surrender. \"I have spent years deciding who to trust,\" she says. \"Tonight you chose, and I watched you choose carefully.\" Her voice softens. \"That matters to me more than I expected.\"",
-        "scene_if_romance_declined": "Isyra inclines her head. \"Then we are allies,\" she says. \"I value those more than I admit.\"",
+        "scene": "The lamp burns low. Isyra folds their veil in their lap, a small, deliberate surrender. \"I have spent years deciding who to trust,\" Isyra says. \"Tonight you chose, and I watched you choose carefully.\" Their voice softens. \"That matters to me more than I expected.\"",
+        "scene_if_romance_declined": "Isyra inclines their head. \"Then we are allies,\" Isyra says. \"I value those more than I admit.\"",
         "milestone": {
           "stage": "spark",
           "label": "A moment with Isyra Vale",
@@ -1126,7 +1183,10 @@
       "unlocks": [
         "isyra-spark-milestone"
       ],
-      "text": "180 XP, +2 Veiled Circle reputation, the informant's slip (if kept); Isyra's bond reaches Spark."
+      "text": "180 XP, +2 Veiled Circle reputation, the Moth-Wing Charm keepsake, the informant's slip (if kept); Isyra's bond reaches Spark.",
+      "item_ids": [
+        "i-rv-moth-wing-charm"
+      ]
     }
   },
   {

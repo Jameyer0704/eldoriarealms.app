@@ -130,7 +130,7 @@
     "reactions": {
       "kael-thornmantle": {
         "kind": "gift_liked",
-        "text": "\"Gran's best. You know how to win a man over.\""
+        "text": "\"Gran's best. You know how to win someone over.\""
       },
       "miri-lark": {
         "kind": "gift_liked",
@@ -264,7 +264,7 @@
     "description": "A slip of paper bearing the name of the informant who sold names to the Crown's ink-runner.",
     "story": "A slip of paper bearing the name of the informant who sold names to the Crown's ink-runner.",
     "look": "Thin paper, one name in memory-ink that seems to drink the light.",
-    "lore": "Kept only if you chose leverage over mercy in the Cider Cellar. Isyra keeps her copy of the choice in her memory either way.",
+    "lore": "Kept only if you chose leverage over mercy in the Cider Cellar. Isyra keeps their copy of the choice in their memory either way.",
     "giftable": false,
     "quest_ids": [
       "q-rv-isyra-veils"
@@ -451,7 +451,7 @@
     "reactions": {
       "isyra-vale": {
         "kind": "gift_loved",
-        "text": "She pins it without a word, and does not look away from you."
+        "text": "They pin it without a word, and does not look away from you."
       },
       "prior-aldrin": {
         "kind": "gift_disliked",
@@ -576,13 +576,65 @@
       "q-rv-priory-fifth-copy"
     ],
     "drop_from": "loc-rivervale-priory",
-    "canon_status": "provisional: items-catalog.md lists no Rivervale legendary; proposed for Wren's OK",
+    "canon_status": "canon: approved Rivervale legendary (Wren ruling, Canon rulings: Rivervale)",
     "rating": "pg13",
     "region_id": "rivervale",
     "library": {
       "sensory": "Aged bronze, five small emblems around a lantern, edges worn smooth by hands.",
       "mechanical": "Legendary. +3 Insight; reveals altered written vows.",
       "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-moth-wing-charm",
+    "repo_id": "i_rv_moth_wing_charm",
+    "name": "Moth-Wing Charm",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "keepsake_from": "isyra-vale",
+    "description": "A charm of dark silk cut like a moth's wing, stitched with a single rose-red vein.",
+    "story": "A charm of dark silk cut like a moth's wing, stitched with a single rose-red vein.",
+    "look": "Dark silk wing, rose-red vein stitched through, cool and light as breath.",
+    "lore": "Isyra cut it from the first veil they ever wore for the Veiled Circle. They give it only to someone they have decided to trust, and they decide slowly.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "isyra-vale"
+    ],
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 1,
+        "condition": "at night"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 1,
+        "condition": "at night"
+      }
+    ],
+    "reactions": {
+      "isyra-vale": {
+        "kind": "gift_loved",
+        "text": "They close their hand around it. \"You kept it. I wondered if you would.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "isyra-vale",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-rv-isyra-veils"
+    ],
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Dark silk wing, rose-red vein stitched through, cool and light as breath.",
+      "mechanical": "Keepsake from Isyra. +1 Stealth at night.",
+      "itemType": "keepsake"
     }
   }
 ]

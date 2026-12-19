@@ -575,9 +575,9 @@
     "quest_ids": [
       "q-harbor-crown-quiet-copies"
     ],
-    "unlock_note": "Found in the Salt Archive sealed stacks once archive_key is held (provisional placement).",
+    "unlock_note": "Found in the Salt Archive sealed stacks once archive_key is held.",
     "drop_from": "loc-salt-archive",
-    "canon_status": "provisional: ties to the Seal of the Ninth Bell relic in tideglass.ts; needs Wren's OK",
+    "canon_status": "canon: approved Harbor legendary (Wren ruling).",
     "rating": "pg13",
     "library": {
       "sensory": "Verdigris bronze, rope-worn at the crown, cold as deep water in sunlight.",
@@ -622,7 +622,7 @@
     "quest_ids": [
       "q-harbor-ysra-crossing"
     ],
-    "unlock_note": "Reward path after Ysra's cove (provisional).",
+    "unlock_note": "Reward path after Ysra's cove.",
     "drop_from": "loc-ysras-cove",
     "canon_status": "canon: approved Harbor legendary (Wren ruling).",
     "rating": "pg13",
@@ -679,7 +679,7 @@
       "q-harbor-gap-in-the-ivy"
     ],
     "drop_from": "loc-moonpetal-grove",
-    "canon_status": "provisional: new item; gift taste for Cael and Ysra needs adding to bonds/gift-taste.ts",
+    "canon_status": "canon: approved Harbor legendary (Wren ruling).",
     "rating": "pg13",
     "library": {
       "sensory": "Silver-white petals, cool and silken, with a blue gleam deep in the heart.",

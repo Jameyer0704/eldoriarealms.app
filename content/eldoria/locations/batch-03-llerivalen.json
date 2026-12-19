@@ -1,0 +1,642 @@
+[
+  {
+    "id": "loc-llerivalen",
+    "repo_id": "llerivalen",
+    "name": "Llerivalen",
+    "kind": "region",
+    "region": "llerivalen",
+    "description": "The capital on the inner sea, crowned with marble that still remembers older kings.",
+    "mood": "Perfumed silk, gilded masks, drowned marble stairs, cold champagne.",
+    "lede": "Marble spires rise above the river where it meets the sea, and the palace at their feet is slowly sinking.",
+    "lore": "Llerivalen is the high court of the realm, where titles are won in ballrooms and lost before dawn. High Queen Vespera rules from the Sunken Court and wears the Hollow Crown, which drinks memory to hold back a creeping fracture beneath the capital. Each tide climbs one more step of the drowned marble stairs, and the clerks move the lamps rather than argue with the sea.",
+    "hook": "A velvet invitation sealed by the Queen is addressed to you by a title you do not remember holding.",
+    "encounter": "A footman in navy livery checks your invitation twice, then bows a little too deeply.",
+    "npc_ids": [
+      "seraphine-dumont",
+      "high-queen-vespera"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1
+      }
+    ],
+    "child_ids": [
+      "loc-sunken-court",
+      "loc-marble-spires",
+      "loc-llerivalen-masked-gallery",
+      "loc-llerivalen-queens-stair",
+      "loc-llerivalen-tide-ledger",
+      "loc-privy-gallery",
+      "loc-privy-vault",
+      "loc-glass-masquerade-balcony"
+    ],
+    "time_of_day": {
+      "dawn": "Mist sits on the inner sea. The spires turn pale gold, and servants sweep champagne glass from the palace steps.",
+      "morning": "Carriages rattle over marble bridges. Courtiers trade gossip behind fans before the first bells.",
+      "afternoon": "Sun glares off white marble. Tailors, mask-makers and florists hurry between the spires with orders for tonight.",
+      "dusk": "Lamps bloom along the drowned stairs. Music drifts up from the palace, and masked guests begin to arrive.",
+      "night": "The court is at its brightest and most dangerous. Tidewater climbs the lower steps, and every window holds a watcher."
+    },
+    "rooms": [],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-sunken-court",
+    "repo_id": "sunken-court",
+    "name": "The Sunken Court",
+    "kind": "city",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "sunken_court",
+    "description": "A tide-flooded palace where masked clerks keep a dripping ledger and the lamps gutter at every stair.",
+    "mood": "Drowned marble, guttering lamps, cold champagne and warmer secrets.",
+    "lede": "The Sunken Court holds its night balls on marble the river is slowly claiming, and every favor traded here has a price.",
+    "lore": "Llerivalen built the Sunken Court where the river meets the marble. Each tide climbs one more step, and the clerks move the lamps rather than argue with the sea. The court still holds its night balls; favors are spoken behind masks, and a name written in the wrong hand can make a guest a stranger by morning. The Glass Masquerade is held in the great ballroom, beneath glass chandeliers. Here High Queen Vespera wears the Hollow Crown, and here Lord-Inquisitor Malcor, the Ink-Warden, keeps the Privy Vault.",
+    "hook": "The Glass Masquerade begins tonight, and your invitation bears a title you do not remember holding.",
+    "encounter": "A masked clerk offers you a glass of cold champagne and asks, politely, who invited you.",
+    "npc_ids": [
+      "seraphine-dumont",
+      "high-queen-vespera",
+      "lord-inquisitor-malcor",
+      "court-herald-aurelien-moreau",
+      "tide-clerk-celeste-renard",
+      "cael-maren",
+      "companion"
+    ],
+    "connection_ids": [
+      "loc-llerivalen-queens-stair",
+      "loc-llerivalen-masked-gallery",
+      "loc-marble-spires",
+      "loc-glass-masquerade-balcony",
+      "loc-llerivalen-tide-ledger",
+      "loc-lantern-bridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-llerivalen-queens-stair",
+        "turns": 0
+      },
+      {
+        "to": "loc-llerivalen-masked-gallery",
+        "turns": 0
+      },
+      {
+        "to": "loc-marble-spires",
+        "turns": 1
+      },
+      {
+        "to": "loc-glass-masquerade-balcony",
+        "turns": 0
+      },
+      {
+        "to": "loc-llerivalen-tide-ledger",
+        "turns": 1
+      },
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1
+      }
+    ],
+    "faction_id": "crown",
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "The tide has pulled back from the lower steps, leaving salt lace on the marble. Musicians pack away their instruments.",
+      "morning": "Clerks mop the ballroom floor and collect lost masks, ribbons and gloves in a silver basket.",
+      "afternoon": "Servants hang fresh glass drops on the chandeliers. The ballroom smells of beeswax and cold perfume.",
+      "dusk": "Chandeliers blaze above the ballroom. The first guests descend the drowned stairs, masks gleaming.",
+      "night": "The Glass Masquerade is in full cry. Champagne towers glitter, the tide laps at the lowest stair, and every dance is a negotiation."
+    },
+    "rooms": [
+      "ballroom",
+      "drowned-stairs",
+      "tide-gate",
+      "champagne-gallery"
+    ],
+    "room_details": [
+      {
+        "id": "ballroom",
+        "name": "The Glass Ballroom",
+        "atmosphere": {
+          "dusk": "Glass chandeliers hang low over polished marble. Masked guests gather at the edges, waiting for the first dance.",
+          "night": "The floor turns with silk and lamplight. Chandeliers chime faintly above, and the music never quite covers the whispers."
+        },
+        "actions": [
+          {
+            "id": "take-the-floor",
+            "label": "Join the waltz",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-ll-glass-masquerade",
+              "objective_id": "waltz"
+            }
+          }
+        ]
+      },
+      {
+        "id": "drowned-stairs",
+        "name": "The Drowned Marble Stairs",
+        "atmosphere": {
+          "day": "Broad marble steps descend toward the river. The lowest are slick and green with tide.",
+          "night": "Lamps stand on whichever steps are still dry. Water climbs one stair at a time, quiet as a held breath."
+        },
+        "actions": []
+      },
+      {
+        "id": "tide-gate",
+        "name": "The Tide Gate",
+        "atmosphere": {
+          "day": "The door the river uses. It is never quite shut, and cold air breathes through the gap.",
+          "night": "Water sighs through the gate. A ribbon caught on the hinge flutters with each swell."
+        },
+        "actions": []
+      },
+      {
+        "id": "champagne-gallery",
+        "name": "The Champagne Gallery",
+        "atmosphere": {
+          "dusk": "A long side gallery lined with silver trays and cold bottles sweating in ice.",
+          "night": "Courtiers linger here to trade rumors. A laugh too loud draws every mask in the room."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-marble-spires",
+    "repo_id": "llerivalen.marble-spires",
+    "name": "The Marble Spires",
+    "kind": "district",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "marble_spires",
+    "description": "Tall white towers of noble houses and court offices, linked by marble bridges above the streets.",
+    "mood": "White marble, high windows, perfume on the wind.",
+    "lede": "The Marble Spires look down on the Sunken Court, and from their windows the court watches everything.",
+    "lore": "The Marble Spires are the homes and offices of Llerivalen's noble houses. Bridges run between them high above the streets, and balconies face the palace. Court favor is measured here in invitations received and doors that open. Noble houses keep their own small ledgers of debts and vows, and lately some pages have gone blank.",
+    "hook": "A noble house has gone quiet, and its neighbors pretend they never knew its name.",
+    "encounter": "A servant drops a folded note from a bridge above and walks on without looking down.",
+    "npc_ids": [
+      "seraphine-dumont",
+      "court-herald-aurelien-moreau",
+      "dame-ilsa-brennick"
+    ],
+    "connection_ids": [
+      "loc-sunken-court",
+      "loc-llerivalen-masked-gallery"
+    ],
+    "connections": [
+      {
+        "to": "loc-sunken-court",
+        "turns": 1
+      },
+      {
+        "to": "loc-llerivalen-masked-gallery",
+        "turns": 0
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Pale light slides down the white towers. Delivery carts rattle below with flowers for last night's favors.",
+      "morning": "Shutters open on the bridges. Noble households send notes back and forth by runner.",
+      "afternoon": "The marble is warm and bright. Tailors carry bolts of silk toward the palace.",
+      "dusk": "Windows light one by one up the spires. Carriages line the streets below, waiting to carry guests to the ball.",
+      "night": "The spires glow gold against the dark. From the bridges you can see the chandeliers of the Sunken Court."
+    },
+    "rooms": [
+      "spire-bridge",
+      "favor-market"
+    ],
+    "room_details": [
+      {
+        "id": "spire-bridge",
+        "name": "The High Bridge",
+        "atmosphere": {
+          "day": "A narrow marble bridge between two towers, with the palace far below.",
+          "night": "Wind moves along the bridge. Whoever meets you here chose it because no one else would."
+        },
+        "actions": []
+      },
+      {
+        "id": "favor-market",
+        "name": "The Favor Market",
+        "atmosphere": {
+          "day": "Stalls of ribbons, masks, gloves and perfume, where court favors are bought before they are given.",
+          "dusk": "Lanterns light the ribbon stalls. Buyers haggle in whispers over colors that mean something."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-llerivalen-masked-gallery",
+    "repo_id": "llerivalen.masked-gallery",
+    "name": "The Masked Gallery",
+    "kind": "room",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "masked_gallery",
+    "description": "A long room of mirrors that have been politely asked not to remember faces.",
+    "mood": "Mirrors politely fail to remember faces.",
+    "lede": "The masked gallery in Llerivalen is a long room of mirrors that have been politely asked not to remember faces.",
+    "lore": "The masked gallery in Llerivalen is a long room of mirrors that have been politely asked not to remember faces. Perfume sits on the marble heavier than the music. Guests speak behind fans, and a favour given at the left door is already a debt by the right. Seraphine DuMont walks the length of it as the queen's handmaiden, polished, dry, never the first to stop. A mask left on a chair is a message. The floor is still dry here, which is how you know you are not yet in the part of the palace the river has claimed. Someone laughs two beats late, and the room pretends not to notice.",
+    "hook": "A mask left on a chair is already a message.",
+    "encounter": "Someone laughs two beats late, and the room allows it.",
+    "npc_ids": [
+      "seraphine-dumont"
+    ],
+    "connection_ids": [
+      "loc-sunken-court",
+      "loc-llerivalen-queens-stair",
+      "loc-marble-spires",
+      "loc-privy-gallery"
+    ],
+    "connections": [
+      {
+        "to": "loc-sunken-court",
+        "turns": 0
+      },
+      {
+        "to": "loc-llerivalen-queens-stair",
+        "turns": 0
+      },
+      {
+        "to": "loc-marble-spires",
+        "turns": 0
+      },
+      {
+        "to": "loc-privy-gallery",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Grey light fills the mirrors. A single mask lies on a chair, left behind on purpose.",
+      "morning": "Servants polish the mirrors. Each one shows the gallery a little differently.",
+      "afternoon": "Sunlight crosses the marble in long bars. Mask-makers deliver boxes tied with silk.",
+      "dusk": "Lamps are lit along the walls, and the mirrors multiply them. The first masked guests drift in.",
+      "night": "Perfume sits heavier than the music. Fans flutter, favors change hands, and the mirrors keep their silence."
+    },
+    "rooms": [
+      "mirror-walk",
+      "left-door",
+      "right-door"
+    ],
+    "room_details": [
+      {
+        "id": "mirror-walk",
+        "name": "The Mirror Walk",
+        "atmosphere": {
+          "night": "Mirrors line both walls. Masked faces repeat into the distance, and none of them quite meet your eyes."
+        },
+        "actions": []
+      },
+      {
+        "id": "left-door",
+        "name": "The Left Door",
+        "atmosphere": {
+          "night": "Favors are given here. A ribbon changes hands, and someone writes it down."
+        },
+        "actions": []
+      },
+      {
+        "id": "right-door",
+        "name": "The Right Door",
+        "atmosphere": {
+          "night": "Debts are collected here. The door opens onto a quiet stair."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-llerivalen-queens-stair",
+    "repo_id": "llerivalen.queens-stair",
+    "name": "The Queen's Stair",
+    "kind": "room",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "queens_stair",
+    "description": "The stair the palace uses when it wants a conversation to have an audience and no record.",
+    "mood": "Marble, then a carpet that swallows sound, then marble.",
+    "lede": "The queen's stair is the one the palace uses when it wants a conversation to have an audience and no record.",
+    "lore": "The queen's stair is the one the palace uses when it wants a conversation to have an audience and no record. Boots strike marble, then a carpet that swallows the sound, then marble again. Lamps are set low so jewels read before faces do. Seraphine DuMont knows which step creaks and which guest will pretend it did not. A dropped glove is rarely an accident. From the landing you can see the masked gallery's doors and the first glint of tidewater in the court below. People climb this stair to be seen arriving. They come down it hoping not to be.",
+    "hook": "People climb to be seen and come down hoping not to be.",
+    "encounter": "A glove on the landing is addressed to one guest.",
+    "npc_ids": [
+      "seraphine-dumont",
+      "high-queen-vespera"
+    ],
+    "connection_ids": [
+      "loc-sunken-court",
+      "loc-llerivalen-masked-gallery",
+      "loc-privy-gallery"
+    ],
+    "connections": [
+      {
+        "to": "loc-sunken-court",
+        "turns": 0
+      },
+      {
+        "to": "loc-llerivalen-masked-gallery",
+        "turns": 0
+      },
+      {
+        "to": "loc-privy-gallery",
+        "turns": 1
+      }
+    ],
+    "faction_id": "crown",
+    "time_of_day": {
+      "dawn": "The stair is empty and cold. A dropped glove from last night still lies on the landing.",
+      "morning": "Clerks climb and descend with ledgers held close to their chests.",
+      "afternoon": "Light falls through high windows onto the carpet. Footsteps are soft here.",
+      "dusk": "Lamps are lit low along the stair. Guests climb slowly, making sure they are seen.",
+      "night": "Jewels catch the low lamps before faces do. Someone descends quickly, hoping not to be noticed."
+    },
+    "rooms": [
+      "landing"
+    ],
+    "room_details": [
+      {
+        "id": "landing",
+        "name": "The Landing",
+        "atmosphere": {
+          "night": "From the landing you can see the masked gallery's doors and the first glint of tidewater below."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-llerivalen-tide-ledger",
+    "repo_id": "llerivalen.tide-ledger",
+    "name": "The Tide Ledger",
+    "kind": "room",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "tide_ledger",
+    "description": "A clerk's room where the river has taken the lowest shelf and the clerks have moved the lamps up one step.",
+    "mood": "The river has the lowest shelf, and the lamps moved up.",
+    "lede": "The tide ledger is a clerk's room where the river has taken the lowest shelf and the clerks have moved the lamps up one step.",
+    "lore": "The tide ledger is a clerk's room where the river has taken the lowest shelf and the clerks have moved the lamps up one step. Ink thins where the damp reaches it, and a name written too close to the water can blur before the seal is dry. Seraphine DuMont comes here when the gallery is too full of witnesses, patient, reading who was paid to forget. The door sticks at high tide. A bell on the river wall rings when the water touches it, and the clerks stop talking until it stops. The ledger's newest page has a line with no name, only a sum, and the sum is the cost of a person.",
+    "hook": "A line in the ledger has a sum and no name.",
+    "encounter": "The river-bell rings, and a fresh name blurs before the seal.",
+    "npc_ids": [
+      "tide-clerk-celeste-renard",
+      "seraphine-dumont"
+    ],
+    "connection_ids": [
+      "loc-sunken-court",
+      "loc-privy-vault"
+    ],
+    "connections": [
+      {
+        "to": "loc-sunken-court",
+        "turns": 1
+      },
+      {
+        "to": "loc-privy-vault",
+        "turns": 1
+      }
+    ],
+    "faction_id": "crown",
+    "time_of_day": {
+      "dawn": "The tide is low. Damp ledgers are opened to dry on the upper shelves.",
+      "morning": "Clerks copy entries by lamplight. The river-bell is silent for now.",
+      "afternoon": "The tide rises. The door begins to stick, and ink near the floor starts to thin.",
+      "dusk": "Lamps are moved up one more step. The clerks speak more quietly as the water climbs.",
+      "night": "The river-bell rings. Every clerk stops writing until it stops, and the newest page waits open."
+    },
+    "rooms": [
+      "ledger-desk",
+      "lower-shelf"
+    ],
+    "room_details": [
+      {
+        "id": "ledger-desk",
+        "name": "The Ledger Desk",
+        "atmosphere": {
+          "night": "The newest page lies open. One line holds a sum and no name."
+        },
+        "actions": [
+          {
+            "id": "read-ledger",
+            "label": "Read the newest page",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-ll-ledger-without-a-name",
+              "objective_id": "read-page"
+            }
+          }
+        ]
+      },
+      {
+        "id": "lower-shelf",
+        "name": "The Lower Shelf",
+        "atmosphere": {
+          "day": "The lowest shelf stands in a film of tidewater. Old ledgers swell and curl."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-privy-gallery",
+    "repo_id": "llerivalen.privy-gallery",
+    "name": "The Privy Gallery",
+    "kind": "room",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "privy_gallery",
+    "description": "A private gallery of portraits and locked cabinets above the court, closed to guests.",
+    "mood": "Hushed portraits, locked cabinets, candle smoke.",
+    "lede": "Past the Queen's Stair, the Privy Gallery keeps the court's private faces behind a locked door.",
+    "lore": "The Privy Gallery is closed to guests of the Glass Masquerade. Portraits of noble houses line its walls, and some have been turned to face the stone. Locked cabinets hold papers the court does not show. Seraphine DuMont knows a way in, and her silver hairpin opens the secret gallery lock. Below it lies the Privy Vault, kept by Lord-Inquisitor Malcor.",
+    "hook": "One portrait has been turned to the wall, and the plaque beneath it is blank.",
+    "encounter": "Footsteps pass the door and stop, then move on.",
+    "npc_ids": [
+      "seraphine-dumont"
+    ],
+    "connection_ids": [
+      "loc-llerivalen-queens-stair",
+      "loc-llerivalen-masked-gallery",
+      "loc-privy-vault"
+    ],
+    "connections": [
+      {
+        "to": "loc-llerivalen-queens-stair",
+        "turns": 1
+      },
+      {
+        "to": "loc-llerivalen-masked-gallery",
+        "turns": 1
+      },
+      {
+        "to": "loc-privy-vault",
+        "turns": 1
+      }
+    ],
+    "hidden": true,
+    "time_of_day": {
+      "dawn": "Thin light reaches the portraits. Dust hangs where no servant is allowed to sweep.",
+      "morning": "The gallery is locked and silent. Somewhere below, a vault door closes.",
+      "afternoon": "Sun through high windows falls on the turned portrait's bare back.",
+      "dusk": "Candles are lit for no one. The cabinets gleam darkly.",
+      "night": "Music from the ballroom is faint here. Every portrait seems to listen."
+    },
+    "rooms": [
+      "portrait-wall",
+      "locked-cabinets"
+    ],
+    "room_details": [
+      {
+        "id": "portrait-wall",
+        "name": "The Portrait Wall",
+        "atmosphere": {
+          "night": "Rows of painted faces. One frame is turned to the stone, its plaque scraped blank."
+        },
+        "actions": []
+      },
+      {
+        "id": "locked-cabinets",
+        "name": "The Locked Cabinets",
+        "atmosphere": {
+          "night": "Glass-fronted cabinets hold tied bundles of paper. One lock is newer than the rest."
+        },
+        "actions": [
+          {
+            "id": "open-gallery-lock",
+            "label": "Open the secret gallery lock",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-ll-sera-catalogue",
+              "objective_id": "privy-gallery-stealth"
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-privy-vault",
+    "repo_id": "llerivalen.privy-vault",
+    "name": "The Privy Vault",
+    "kind": "dungeon",
+    "parent_id": "loc-llerivalen",
+    "region": "llerivalen",
+    "art_key": "privy_vault",
+    "description": "A vault below the court where black-gold ink is kept in sealed wells and names are written down to be unmade.",
+    "mood": "Cold stone, black-gold ink, the smell of court wax.",
+    "lede": "Below the Privy Gallery, the Privy Vault holds the ink that drinks memory.",
+    "lore": "The Privy Vault is kept by Lord-Inquisitor Malcor, the Ink-Warden, who harvests living memories into black-gold ink for Queen Vespera. Memory-ink travels here from the estuary through Rivervale, hidden in cider casks. Shelves of sealed vials line the walls, each labeled with a date instead of a name. The vault connects to the flooded court stairwell.",
+    "hook": "A row of vials is labeled with dates you almost recognize.",
+    "encounter": "A quill scratches somewhere in the dark, though no one is at the desk.",
+    "npc_ids": [
+      "lord-inquisitor-malcor"
+    ],
+    "connection_ids": [
+      "loc-privy-gallery",
+      "loc-llerivalen-tide-ledger"
+    ],
+    "connections": [
+      {
+        "to": "loc-privy-gallery",
+        "turns": 1
+      },
+      {
+        "to": "loc-llerivalen-tide-ledger",
+        "turns": 1
+      }
+    ],
+    "hidden": true,
+    "faction_id": "crown",
+    "time_of_day": {
+      "dawn": "Cold grey light seeps down the stair. The ink in the wells looks almost black.",
+      "morning": "The vault is locked. Clerks leave sealed cases at the door and do not wait.",
+      "afternoon": "Lamps burn low over the ink wells. The air smells of wax and iron.",
+      "dusk": "The vault grows colder. Ink shifts in its wells as if stirred.",
+      "night": "Black-gold ink gleams in the lamplight. The quill on the desk is wet, though the room is empty."
+    },
+    "rooms": [
+      "ink-wells",
+      "flooded-stairwell"
+    ],
+    "room_details": [
+      {
+        "id": "ink-wells",
+        "name": "The Ink Wells",
+        "atmosphere": {
+          "night": "Stone wells of black-gold ink, sealed with wax. Each lid carries a date."
+        },
+        "actions": []
+      },
+      {
+        "id": "flooded-stairwell",
+        "name": "The Flooded Court Stairwell",
+        "atmosphere": {
+          "night": "Steps descend into dark tidewater. The river breathes up through the gaps."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-glass-masquerade-balcony",
+    "repo_id": "llerivalen.masquerade-balcony",
+    "name": "The Masquerade Balcony",
+    "kind": "room",
+    "parent_id": "loc-sunken-court",
+    "region": "llerivalen",
+    "art_key": "masquerade_balcony",
+    "description": "A marble balcony above the ballroom, open to the night air over the inner sea.",
+    "mood": "Night air, distant music, salt on the breeze.",
+    "lede": "Above the Glass Masquerade, the balcony is where the court comes to say what it cannot say inside.",
+    "lore": "The Masquerade Balcony overlooks the ballroom on one side and the inner sea on the other. Guests step out to cool from the dancing, and confessions happen here more often than in any chapel. A ribbon tied around a wrist at the masquerade signals open claim, and more than one has been tied on this balcony.",
+    "hook": "Someone left a ribbon knotted to the rail, its color chosen with care.",
+    "encounter": "A couple inside the doors stops talking the moment you step outside.",
+    "npc_ids": [
+      "seraphine-dumont",
+      "companion"
+    ],
+    "connection_ids": [
+      "loc-sunken-court"
+    ],
+    "connections": [
+      {
+        "to": "loc-sunken-court",
+        "turns": 0
+      }
+    ],
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "The balcony is empty. Sea mist beads on the marble rail.",
+      "morning": "Servants collect glasses left on the rail. The sea is bright and flat.",
+      "afternoon": "Warm wind moves across the balcony. The ballroom below is quiet.",
+      "dusk": "The first stars appear over the inner sea. Music begins below.",
+      "night": "Cool air, distant music, and the sea dark beyond the rail. It is the quietest place at the masquerade."
+    },
+    "rooms": [
+      "balcony-rail"
+    ],
+    "room_details": [
+      {
+        "id": "balcony-rail",
+        "name": "The Balcony Rail",
+        "atmosphere": {
+          "night": "Cool marble under your hands. Below, the chandeliers blaze; beyond, the sea is dark."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  }
+]

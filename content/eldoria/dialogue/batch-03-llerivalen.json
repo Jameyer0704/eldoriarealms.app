@@ -1,0 +1,785 @@
+[
+  {
+    "id": "seraphine-dumont-greeting-stranger",
+    "npc_id": "seraphine-dumont",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Queen's handmaiden doesn't usually greet guests twice. Consider yourself noticed."
+      },
+      {
+        "speaker": "npc",
+        "text": "A mask suits you. So does caution. I'd keep both on tonight."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-greeting-acquaintance",
+    "npc_id": "seraphine-dumont",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You again. The court is already talking about you, which means you're doing something right or something dangerous."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk with me. Slowly. People listen less when you look bored."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-greeting-friend",
+    "npc_id": "seraphine-dumont",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I saved you the seat with the best view of the liars."
+      },
+      {
+        "speaker": "npc",
+        "text": "I don't trust easily. You're making it inconvenient."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-greeting-spark",
+    "npc_id": "seraphine-dumont",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I told myself I wouldn't look for you tonight. I've looked twice."
+      },
+      {
+        "speaker": "npc",
+        "text": "Dance with me? Purely for appearances, of course. Mostly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-greeting-confidant",
+    "npc_id": "seraphine-dumont",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You know where I keep the list. You know what it costs me. Stay close tonight."
+      },
+      {
+        "speaker": "npc",
+        "text": "I took off my mask for you once. I'd do it again."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-greeting-beloved",
+    "npc_id": "seraphine-dumont",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Whatever this court takes from me, it doesn't get you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. Let them watch. I want them to see who I chose."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-dialogue-options",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Seraphine who at court she trusts least",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Seraphine about the unmade list",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Seraphine something true about the title on your invitation",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Seraphine about looking for you twice",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Seraphine to read the room faster than you can",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand beside Seraphine if the court turns on her",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Offer Seraphine a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "give_gift"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-gift-loved",
+    "npc_id": "seraphine-dumont",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She ties it once around her own wrist, then unties it and holds it out to you. \"Careful. At this court, that means something.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "For a moment the court mask slips. \"You remembered. No one remembers what I like.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-gift-liked",
+    "npc_id": "seraphine-dumont",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She opens it with one flick. \"You know the language. How inconvenient for everyone else.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "She takes one sip and sets it down. \"Cold enough. You remembered.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-gift-disliked",
+    "npc_id": "seraphine-dumont",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She accepts it politely and sets it beside her glass. \"How thoughtful. I'll find it a home.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-gift-hated",
+    "npc_id": "seraphine-dumont",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She doesn't touch it. \"If that's meant as a message, I read it. Take it back.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-sera-lean-in",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sera-lean-in"
+    },
+    "memory": {
+      "text": "You leaned in on the Masquerade Balcony when Seraphine confessed.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The balcony,\" she says softly. \"I keep thinking about it. Don't let that go to your head.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-sera-not-yet",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sera-not-yet"
+    },
+    "memory": {
+      "text": "You told Seraphine not yet on the Masquerade Balcony.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" she repeats, almost smiling. \"I can be patient. You've seen how patient.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-sera-romance-declined",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sera-romance-declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Seraphine a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" she says warmly. \"I have very few. I'm glad you're one.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-court-mask-li-favor",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "court-mask:li-favor"
+    },
+    "memory": {
+      "text": "You wore your love interest's favor ribbon openly at the Glass Masquerade.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You wore that ribbon where the whole court could see,\" she says. \"Bold. The Crown noticed. So did I.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-court-mask-queens-colors",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "court-mask:queens-colors"
+    },
+    "memory": {
+      "text": "You wore the Queen's blue at the Glass Masquerade to keep every door open.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Navy suited you,\" she says. \"And it opened the vault doors. Clever.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-boss-malcor-done",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss-malcor-done"
+    },
+    "memory": {
+      "text": "You defeated Lord-Inquisitor Malcor in the shattered ballroom.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You broke the Ink-Warden,\" she says. \"Half the court is pretending they always believed you would.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-memory-sera-defended-partner",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sera-defended-partner"
+    },
+    "memory": {
+      "text": "Seraphine cut Malcor's chandelier rigging to protect you, and you defended her in turn.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You stepped in front of me,\" she says. \"No one does that for the Queen's handmaiden. I'll remember.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-quest-catalogue",
+    "npc_id": "seraphine-dumont",
+    "context": "quest:q-ll-sera-catalogue",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Everyone the Crown unmade. Someone should remember them. I decided it would be me."
+      },
+      {
+        "speaker": "player",
+        "text": "(Choose how to answer.)",
+        "choices": [
+          {
+            "text": "heart: Then let me help you remember them.",
+            "bond_delta": 1
+          },
+          {
+            "text": "wit: Who else knows you keep this list?"
+          },
+          {
+            "text": "risk: If the Queen finds it, what happens to you?"
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-quest-crown-favor",
+    "npc_id": "seraphine-dumont",
+    "context": "quest:q-ll-crown-favor",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Silence it, and the Crown will owe you. Refuse, and someone else will do it less kindly."
+      },
+      {
+        "speaker": "player",
+        "text": "(Choose how to answer.)",
+        "choices": [
+          {
+            "text": "wit: I'll quiet it without hurting whoever spoke it."
+          },
+          {
+            "text": "heart: Is this what you want, or what the Queen wants?"
+          },
+          {
+            "text": "risk: And if I let the rumor spread?"
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-beat-competence",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_malcor_done"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A duelist from the Spires just asked who trained you. I told him no one. He didn't like that."
+      },
+      {
+        "speaker": "npc",
+        "text": "You read that ballroom better than people who were born in it. Don't pretend you didn't."
+      }
+    ],
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-beat-chosen",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:beloved",
+    "conditions": {
+      "min_stage": "beloved",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Queen asked me to report on you. I told her everything harmless and nothing true."
+      },
+      {
+        "speaker": "npc",
+        "text": "I chose you over my place here. I'd choose you again."
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen",
+      "protection_both_ways"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-beat-tenderness",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "memory_flag": "boss_malcor_done"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sit. Let me see that cut. You guarded me through the glass, and you didn't think I'd notice."
+      },
+      {
+        "speaker": "npc",
+        "text": "Hold still. I'm allowed to take care of you too."
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "protection_both_ways"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-romance-closed-door",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the balcony, Seraphine takes off her mask and sets it on the rail. \"Distance is safe,\" she says. \"You keep walking through it.\" If you lean in, she meets you halfway, and her kiss is slow and careful, as if she is learning to trust it. Fade to black as the sea wind moves over the balcony."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-romance-confidant-closed-door",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Candlelight moves along the walls of her quiet rooms. Seraphine stands close, unguarded at last. \"Stay a while?\" she asks. If you step closer, she meets you halfway, and her kiss is warm and sure. Fade to black as the candles burn low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-mature-slow-burn",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door closes on the noise of the court. Seraphine stands close in the candlelight, polished calm loosened by one breath. \"If you'd rather I didn't,\" she says quietly, \"tell me, and I'll walk you back to the ball.\" If you stay, she lifts a hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and sure, every careful distance finally closed. Fade to black as the candles burn low."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Seraphine",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "seraphine-dumont-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Candlelight moves along the walls of her quiet rooms. Seraphine stands close, unguarded at last. \"Stay a while?\" she asks. If you step closer, she meets you halfway, and her kiss is warm and sure. Fade to black as the candles burn low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "seraphine-dumont-mature-steamy",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Seraphine draws you into her arms and stops there, close enough that you feel the warmth of her. \"Tell me you want this.\" When you do, the patience in her gives way to something warmer. Her kiss is slow and deep; her fingers slide into your hair, and the cool composure she wears at court melts into open hunger. She laughs softly against your mouth when you pull her closer, and her hands find the fastenings of your collar, patient and attentive. Heat, breath and candlelight carry the scene until it moves behind the bedchamber door."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Seraphine",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "seraphine-dumont-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Candlelight moves along the walls of her quiet rooms. Seraphine stands close, unguarded at last. \"Stay a while?\" she asks. If you step closer, she meets you halfway, and her kiss is warm and sure. Fade to black as the candles burn low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
+  },
+  {
+    "id": "seraphine-dumont-mature-explicit",
+    "npc_id": "seraphine-dumont",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of Seraphine's rooms closes softly. Candles burn low, and the sea wind stirs the curtains. She sets her mask down and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you like someone who has waited years to be chosen. She undresses you slowly, attentive to every breath, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto cool silk sheets and takes her time, lips and hands tracing your skin, learning what makes you sigh her name. When you move together it is tender and heated, patient and sure. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"No one at this court needs me before morning.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Seraphine",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "seraphine-dumont-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Candlelight moves along the walls of her quiet rooms. Seraphine stands close, unguarded at last. \"Stay a while?\" she asks. If you step closer, she meets you halfway, and her kiss is warm and sure. Fade to black as the candles burn low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "m3_conformance": "Adults 21+ (Seraphine 27 per audience-parity.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow.",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "high-queen-vespera-greeting",
+    "npc_id": "high-queen-vespera",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rise. The court has been curious about you."
+      },
+      {
+        "speaker": "npc",
+        "text": "You carry a title no one will say aloud. How interesting."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "high-queen-vespera-idle",
+    "npc_id": "high-queen-vespera",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Memory is a kindness the realm cannot always afford."
+      },
+      {
+        "speaker": "npc",
+        "text": "Enjoy the masquerade. The Crown enjoys it too."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "lord-inquisitor-malcor-idle",
+    "npc_id": "lord-inquisitor-malcor",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Every guest brings memories to a ball. Some leave them behind."
+      },
+      {
+        "speaker": "npc",
+        "text": "Your name is written somewhere, I think. I'd like to read it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "court-herald-aurelien-moreau-greeting",
+    "npc_id": "court-herald-aurelien-moreau",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Your invitation, if you please. Masks are required beyond this stair."
+      },
+      {
+        "speaker": "npc",
+        "text": "The Crown's favors are delivered by the dusk bell. Care to carry one?"
+      }
+    ],
+    "rating": "pg13",
+    "canon_status": "canon: confirmed NPC"
+  },
+  {
+    "id": "court-herald-aurelien-moreau-idle",
+    "npc_id": "court-herald-aurelien-moreau",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A ribbon in the wrong color is noticed faster than a sword."
+      },
+      {
+        "speaker": "npc",
+        "text": "Her Majesty's colors open doors. Others close them."
+      }
+    ],
+    "rating": "pg13",
+    "canon_status": "canon: confirmed NPC"
+  },
+  {
+    "id": "tide-clerk-celeste-renard-greeting",
+    "npc_id": "tide-clerk-celeste-renard",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Mind the lowest step. The river had it this morning."
+      },
+      {
+        "speaker": "npc",
+        "text": "If you've come to read the ledger, wait for the bell to stop."
+      }
+    ],
+    "rating": "pg13",
+    "canon_status": "canon: confirmed NPC"
+  },
+  {
+    "id": "tide-clerk-celeste-renard-idle",
+    "npc_id": "tide-clerk-celeste-renard",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A line with a sum and no name. I can't stop thinking about it."
+      },
+      {
+        "speaker": "npc",
+        "text": "Ink thins near the water. Names go first."
+      }
+    ],
+    "rating": "pg13",
+    "canon_status": "canon: confirmed NPC"
+  }
+]

@@ -393,6 +393,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "Below deck, the cabin lamp swings gently. Ysra leans against the door, salt-warm and smiling. \"Stay till dawn?\" she asks. If you step closer, she meets you halfway, and her kiss tastes of sea air. Fade to black as the ferry sways at anchor."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -424,6 +433,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "Below deck, the cabin lamp swings gently. Ysra leans against the door, salt-warm and smiling. \"Stay till dawn?\" she asks. If you step closer, she meets you halfway, and her kiss tastes of sea air. Fade to black as the ferry sways at anchor."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -460,7 +478,22 @@
       "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
       "text": "Below deck, the cabin lamp swings gently. Ysra leans against the door, salt-warm and smiling. \"Stay till dawn?\" she asks. If you step closer, she meets you halfway, and her kiss tastes of sea air. Fade to black as the ferry sways at anchor."
     },
-    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no heroine thoughts narrated, afterglow."
+    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow.",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   },
   {
     "id": "orren-vale-greeting-stranger",
@@ -837,6 +870,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "Candlelight softens the dome. Orren sets down his pen and waits. If you take his hand, he kisses you carefully, then not so carefully. Fade to black as the candle burns low."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -868,6 +910,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "Candlelight softens the dome. Orren sets down his pen and waits. If you take his hand, he kisses you carefully, then not so carefully. Fade to black as the candle burns low."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -904,7 +955,22 @@
       "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
       "text": "Candlelight softens the dome. Orren sets down his pen and waits. If you take his hand, he kisses you carefully, then not so carefully. Fade to black as the candle burns low."
     },
-    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no heroine thoughts narrated, afterglow."
+    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow.",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   },
   {
     "id": "miri-lark-greeting-stranger",
@@ -1262,6 +1328,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "After closing, the Lark is all low firelight. Miri leans on the bar beside you. \"Stay a while?\" If you lean in, she kisses you softly and smiles against your mouth. Fade to black as the hearth settles."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -1293,6 +1368,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "After closing, the Lark is all low firelight. Miri leans on the bar beside you. \"Stay a while?\" If you lean in, she kisses you softly and smiles against your mouth. Fade to black as the hearth settles."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -1329,7 +1413,22 @@
       "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
       "text": "After closing, the Lark is all low firelight. Miri leans on the bar beside you. \"Stay a while?\" If you lean in, she kisses you softly and smiles against your mouth. Fade to black as the hearth settles."
     },
-    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no heroine thoughts narrated, afterglow."
+    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow.",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   },
   {
     "id": "cael-maren-greeting-stranger",
@@ -1687,6 +1786,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "Candlelight moves along the gallery. Cael stops beside you, formal and unguarded at once. If you turn toward him, he kisses you, warm and a little unsteady. Fade to black as the candles burn low."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -1718,6 +1826,15 @@
     "pg13_base": {
       "rating": "pg13",
       "text": "Candlelight moves along the gallery. Cael stops beside you, formal and unguarded at once. If you turn toward him, he kisses you, warm and a little unsteady. Fade to black as the candles burn low."
+    },
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
     }
   },
   {
@@ -1754,6 +1871,21 @@
       "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
       "text": "Candlelight moves along the gallery. Cael stops beside you, formal and unguarded at once. If you turn toward him, he kisses you, warm and a little unsteady. Fade to black as the candles burn low."
     },
-    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no heroine thoughts narrated, afterglow."
+    "m3_conformance": "Adults 21+, player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow.",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   }
 ]

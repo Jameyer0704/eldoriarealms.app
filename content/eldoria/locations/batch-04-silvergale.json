@@ -1,0 +1,624 @@
+[
+  {
+    "id": "loc-silvergale",
+    "repo_id": "silvergale",
+    "name": "Silvergale",
+    "kind": "region",
+    "region": "silvergale",
+    "description": "An elven-human scholarly enclave of white cedar, silver chimes and starlit pools, home to Starfall Academy and the cracked Memory-Vaults.",
+    "mood": "White cedar, silver chimes, starlit pools, ink-stained parchment.",
+    "lede": "Moon-silver groves climb toward a pale academy tower, and the chimes hung in the cedar never quite stop.",
+    "lore": "Silvergale is an elven-human scholarly enclave where vows spoken under silver leaves bind the soul. In the Age of Salt and Silver, its elven archivists built the Memory-Vaults with the tide-wrights of the estuary, to chart both stars and bloodlines. The Silver Concord keeps its oldest catalogues here. Lyra Moonwhisper, a Silver Concord archivist, guards the cracked Memory-Vaults and knows more about your bloodline than she has said.",
+    "hook": "Somewhere under the academy, a vault has cracked, and the names inside it are leaking into the groves.",
+    "encounter": "A silver chime rings once as you pass, though there is no wind.",
+    "npc_ids": [
+      "lyra-moonwhisper"
+    ],
+    "connection_ids": [
+      "silvergale-road"
+    ],
+    "connections": [
+      {
+        "to": "silvergale-road",
+        "turns": 1
+      }
+    ],
+    "child_ids": [
+      "silvergale-road",
+      "loc-starfall-academy",
+      "loc-moon-silver-groves",
+      "loc-silvergale-archive-stair",
+      "loc-silvergale-memory-vault",
+      "loc-silvergale-vow-grove",
+      "loc-silvergale-moonwell"
+    ],
+    "time_of_day": {
+      "dawn": "Mist lifts off the starlit pools. Cedar needles shine wet, and the first chimes answer the light.",
+      "morning": "Scholars cross the grove paths with ink on their cuffs. Somewhere a bell marks the hour, clear and cold.",
+      "afternoon": "Sun filters silver through the leaves. Copyists sit on the academy steps with boards on their knees.",
+      "dusk": "The groves turn blue-silver. Lanterns are lit along the paths, and the chimes grow softer, as if listening.",
+      "night": "Stars stand in the pools like scattered coins. Vows are spoken under the silver leaves, quietly, and kept."
+    },
+    "rooms": [],
+    "rating": "pg13"
+  },
+  {
+    "id": "silvergale-road",
+    "repo_id": "silvergale.road",
+    "name": "The Silvergale Road",
+    "kind": "wild",
+    "region": "silvergale",
+    "description": "The cedar road that climbs from the capital's northern hills into Silvergale, lined with way-chimes and white stone markers.",
+    "mood": "Cedar resin, cold air, chimes on the wind.",
+    "lede": "The road north leaves the marble behind and climbs into white cedar, where silver chimes hang from the branches.",
+    "lore": "The Silvergale Road is the old scholar's road between Llerivalen and the groves. Way-chimes were hung along it so travelers lost in fog could follow the sound. Carts of parchment, ink and star-glass come down it; Concord couriers go up it. Since the masquerade, Crown riders have been seen on the lower bends, asking after a guest who left the court in a hurry.",
+    "hook": "Fresh hoofprints in the cedar needles point north, and one set stops where the first chime hangs.",
+    "encounter": "A Concord courier rests her horse at a way-stone and studies you as if matching a description.",
+    "npc_ids": [
+      "concord-courier-elowen-farrow"
+    ],
+    "connection_ids": [
+      "loc-sunken-court",
+      "loc-silvergale",
+      "loc-moon-silver-groves"
+    ],
+    "connections": [
+      {
+        "to": "loc-sunken-court",
+        "turns": 3
+      },
+      {
+        "to": "loc-silvergale",
+        "turns": 1
+      },
+      {
+        "to": "loc-moon-silver-groves",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Frost rims the way-stones. The chimes are still, and the road smells of cold cedar.",
+      "morning": "Carts of parchment climb slowly. Drivers nod to travelers and say little.",
+      "afternoon": "Sunlight falls in bars across the road. Chimes tick softly in the breeze.",
+      "dusk": "The cedar darkens to blue. Way-chimes ring as the wind turns, guiding late riders upward.",
+      "night": "Lanterns swing on the carts. Somewhere below, hooves strike stone and then go quiet."
+    },
+    "rooms": [
+      "lower-bend",
+      "way-chime-stone"
+    ],
+    "room_details": [
+      {
+        "id": "lower-bend",
+        "name": "The Lower Bend",
+        "atmosphere": {
+          "dusk": "The road curves out of sight of the capital. Hoofprints overlap in the soft needles."
+        },
+        "actions": [
+          {
+            "id": "read-tracks",
+            "label": "Read the hoofprints",
+            "check": {
+              "skill": "Survival",
+              "dc": 12
+            },
+            "effect": {
+              "text": "Two riders, Crown-shod, headed north within the day."
+            }
+          }
+        ]
+      },
+      {
+        "id": "way-chime-stone",
+        "name": "The Way-Chime Stone",
+        "atmosphere": {
+          "night": "A white marker hung with silver chimes. Names of old scholars are carved down one side, some worn blank."
+        },
+        "actions": [
+          {
+            "id": "rest-at-stone",
+            "label": "Rest at the stone",
+            "effect": {
+              "text": "The chimes keep a slow rhythm. You catch your breath."
+            }
+          }
+        ]
+      }
+    ],
+    "notes": "Defines the placeholder unlock silvergale-road from batch-03 quest q-ll-glass-masquerade.",
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-moon-silver-groves",
+    "repo_id": "silvergale.moon-silver-groves",
+    "name": "The Moon-Silver Groves",
+    "kind": "wild",
+    "region": "silvergale",
+    "parent_id": "loc-silvergale",
+    "description": "The silver-leaved groves around Starfall Academy, where paths wind between white cedar and pools hold the stars.",
+    "mood": "Silver leaves, soft chimes, cold clear water.",
+    "lede": "Silver leaves turn overhead with a sound like distant glass, and the paths open onto pools that keep the night sky.",
+    "lore": "The Moon-Silver Groves surround Starfall Academy. Their leaves stay silver in every season, and chimes are hung where paths cross so no one wanders into the older groves unheard. The Vow Grove and the Moonwell lie deeper in. At dusk the light here is the color scholars call moon-silver, and it is the hour when vows are most often spoken.",
+    "hook": "A path of fallen silver leaves leads off the main way, toward a glow that is not lantern light.",
+    "encounter": "A pair of Concord scholars argue softly over a rubbing of bark, then fall silent when they see you.",
+    "npc_ids": [
+      "lyra-moonwhisper",
+      "concord-courier-elowen-farrow"
+    ],
+    "connection_ids": [
+      "silvergale-road",
+      "loc-starfall-academy",
+      "loc-silvergale-vow-grove",
+      "loc-silvergale-moonwell"
+    ],
+    "connections": [
+      {
+        "to": "silvergale-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-starfall-academy",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-vow-grove",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-moonwell",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Dew beads on silver leaves. The pools are pale and still, holding the last stars.",
+      "morning": "Light breaks through the canopy in bright threads. Scholars walk the paths with notebooks.",
+      "afternoon": "The groves are warm and quiet. Leaves drift down and settle without a sound.",
+      "dusk": "Everything turns moon-silver. Lanterns wake along the paths, and the chimes ring lower.",
+      "night": "Starlight lies on the pools. Whispers carry between the trees, and lovers keep to the lit paths."
+    },
+    "rooms": [
+      "grove-path",
+      "starlit-pool"
+    ],
+    "room_details": [
+      {
+        "id": "grove-path",
+        "name": "The Grove Path",
+        "atmosphere": {
+          "dusk": "A pale path winding between white cedar, chimes overhead."
+        },
+        "actions": []
+      },
+      {
+        "id": "starlit-pool",
+        "name": "The Starlit Pool",
+        "atmosphere": {
+          "night": "A wide pool holding the stars. Silver leaves float on it and do not sink."
+        },
+        "actions": [
+          {
+            "id": "watch-stars",
+            "label": "Watch the stars in the pool",
+            "effect": {
+              "text": "For a while, the sky is close enough to touch."
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-starfall-academy",
+    "repo_id": "silvergale.starfall-academy",
+    "name": "Starfall Academy",
+    "kind": "city",
+    "region": "silvergale",
+    "parent_id": "loc-silvergale",
+    "faction_id": "silver-concord",
+    "description": "Silvergale's great academy of stars, vows and memory, built of pale stone and white cedar above the groves.",
+    "mood": "Ink-stained parchment, lamp oil, cedar, the tick of star-clocks.",
+    "lede": "A pale tower rises from the groves, its windows lit like a constellation someone arranged on purpose.",
+    "lore": "Starfall Academy is the heart of Silvergale, where elven and human scholars study the stars, the old vows and the Memory-Vaults beneath. The Silver Concord keeps its catalogue here. Starfall is an adult arcane research conclave of fellows and archivists, and its halls are for grown scholars and visiting envoys, and the readers' hall stays open late for anyone with a question and the patience to wait for an answer. Lyra Moonwhisper keeps her workroom off the readers' hall, beside the stair down to the vaults.",
+    "hook": "A notice on the academy door asks for news of a stolen memory-vault shard, and offers no reward.",
+    "encounter": "A porter asks your business, then glances at the ink on your hands and lets you pass.",
+    "npc_ids": [
+      "lyra-moonwhisper",
+      "starfall-rector-oren-thalas",
+      "dame-ilsa-brennick"
+    ],
+    "connection_ids": [
+      "loc-moon-silver-groves",
+      "loc-silvergale-archive-stair",
+      "loc-silvergale-memory-vault"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-silver-groves",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-archive-stair",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-memory-vault",
+        "turns": 2,
+        "locked_until": "q-sg-vault-shard:lyra-meeting"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Lamps are trimmed in the halls. A single scholar sleeps over a desk, ink drying on the page.",
+      "morning": "Bells mark the hours. Scholars fill the readers' hall, and the smell of fresh ink is everywhere.",
+      "afternoon": "Sun lies across long tables. Star-clocks tick, and debates drift out of open doors.",
+      "dusk": "Windows glow gold against the silver groves. The readers' hall grows quieter and more intent.",
+      "night": "Most lamps are out. In the workroom by the stair, one light stays on, and someone is still reading."
+    },
+    "rooms": [
+      "academy-gate",
+      "readers-hall",
+      "lyra-workroom"
+    ],
+    "room_details": [
+      {
+        "id": "academy-gate",
+        "name": "The Academy Gate",
+        "atmosphere": {
+          "morning": "Pale stone doors carved with stars. A notice about a stolen shard is pinned beside them."
+        },
+        "actions": []
+      },
+      {
+        "id": "readers-hall",
+        "name": "The Readers' Hall",
+        "atmosphere": {
+          "afternoon": "Long tables, green-shaded lamps, shelves rising to a painted ceiling of the night sky."
+        },
+        "actions": [
+          {
+            "id": "search-catalogues",
+            "label": "Search the Concord catalogues",
+            "check": {
+              "skill": "Investigation",
+              "dc": 13
+            },
+            "effect": {
+              "text": "A page lists vault shards by number. One number is crossed out."
+            }
+          }
+        ]
+      },
+      {
+        "id": "lyra-workroom",
+        "name": "Lyra's Workroom",
+        "atmosphere": {
+          "night": "A narrow room of star-charts, shard fragments and a cold cup of tea. A silver chime hangs by the window."
+        },
+        "actions": [
+          {
+            "id": "look-at-charts",
+            "label": "Look over the star-charts",
+            "effect": {
+              "text": "One chart has a gap where a constellation should be, circled twice."
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-silvergale-archive-stair",
+    "repo_id": "silvergale.archive-stair",
+    "name": "The Archive Stair",
+    "kind": "room",
+    "region": "silvergale",
+    "parent_id": "loc-starfall-academy",
+    "faction_id": "silver-concord",
+    "description": "The narrow stair through Starfall Academy's archive, where leaning shelves force two people to choose who yields.",
+    "mood": "Dust, dry paper, rain on old glass.",
+    "lede": "The archive stair is narrow, and the shelves lean in until two people cannot pass without choosing who turns sideways.",
+    "lore": "The archive stair climbs through the Concord's oldest shelves. Dust tastes like dry paper and rain. Lyra Moonwhisper climbs it with a shard-shaped gap in the catalog she will not explain to a stranger. Labels are written twice, once in a hand that is still here and once in a hand the shelf has started to forget. A ladder is missing its third rung. At the top, a window shows the moonwell as a coin. One drawer is locked from the inside. The index says the drawer is empty. The drawer is not empty.",
+    "hook": "A locked drawer is indexed as empty.",
+    "encounter": "The index and the drawer disagree, and the drawer is heavier.",
+    "npc_ids": [
+      "lyra-moonwhisper"
+    ],
+    "connection_ids": [
+      "loc-starfall-academy",
+      "loc-silvergale-memory-vault"
+    ],
+    "connections": [
+      {
+        "to": "loc-starfall-academy",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-memory-vault",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Grey light falls down the stair. Dust hangs in it, turning slowly.",
+      "morning": "Scholars climb and descend, turning sideways for each other with murmured apologies.",
+      "afternoon": "Warm light from the top window. The labels' second handwritings are easiest to read now.",
+      "dusk": "The stair dims. The locked drawer ticks once, like cooling wood.",
+      "night": "A single lamp burns at the landing. The drawer is heavier than it was this morning."
+    },
+    "rooms": [
+      "stair-landing",
+      "locked-drawer"
+    ],
+    "room_details": [
+      {
+        "id": "stair-landing",
+        "name": "The Stair Landing",
+        "atmosphere": {
+          "afternoon": "Leaning shelves, a ladder missing its third rung, a window showing the moonwell as a coin."
+        },
+        "actions": []
+      },
+      {
+        "id": "locked-drawer",
+        "name": "The Locked Drawer",
+        "atmosphere": {
+          "night": "A drawer locked from the inside, indexed as empty."
+        },
+        "actions": [
+          {
+            "id": "examine-drawer",
+            "label": "Examine the locked drawer",
+            "check": {
+              "skill": "Investigation",
+              "dc": 13
+            },
+            "effect": {
+              "quest_id": "q-sg-drawer-indexed-empty",
+              "text": "Something inside shifts when the stair creaks."
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-silvergale-memory-vault",
+    "repo_id": "silvergale.memory-vault",
+    "name": "The Memory-Vaults",
+    "kind": "dungeon",
+    "region": "silvergale",
+    "parent_id": "loc-silvergale",
+    "faction_id": "silver-concord",
+    "description": "The ancient vaults beneath Starfall Academy where living vellum keeps bloodlines, treaties and vows, now cracked and leaking memory.",
+    "mood": "Cold stone, old vellum, a faint hum like a held note.",
+    "lede": "Below the archive stair, the Memory-Vaults wait in the cold, and one of them has cracked from floor to ceiling.",
+    "lore": "In the Age of Salt and Silver, the elven archivists of Silvergale built the Memory-Vaults with the tide-wrights of the estuary, to chart both stars and bloodlines. The vaults keep living vellum: records that remember. One vault is cracked, and slivers of its light, the memory-vault shards, have gone missing. The Silver Concord's secret work is recovering those shards before mortal kings rewrite bloodlines. Lyra Moonwhisper is the only archivist who can open the cracked vault, and she will not do it alone.",
+    "hook": "Light leaks from the crack in thin gold threads, and each thread carries a whisper.",
+    "encounter": "A whisper says a name. For a moment you are sure it is yours.",
+    "npc_ids": [
+      "lyra-moonwhisper"
+    ],
+    "connection_ids": [
+      "loc-silvergale-archive-stair",
+      "loc-starfall-academy"
+    ],
+    "connections": [
+      {
+        "to": "loc-silvergale-archive-stair",
+        "turns": 1
+      },
+      {
+        "to": "loc-starfall-academy",
+        "turns": 2
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The vaults are coldest now. The gold threads from the crack are faint as breath.",
+      "morning": "Lamps are brought down for the day's cataloguing. The hum of the vaults is steady.",
+      "afternoon": "No daylight reaches here. The cracked vault glows softly on its own.",
+      "dusk": "The hum rises a little, as if the vaults are listening for the evening chimes.",
+      "night": "The gold threads brighten. Whispers slip from the crack, and some of them sound like promises."
+    },
+    "rooms": [
+      "vault-antechamber",
+      "cracked-vault",
+      "shard-alcove"
+    ],
+    "room_details": [
+      {
+        "id": "vault-antechamber",
+        "name": "The Vault Antechamber",
+        "atmosphere": {
+          "night": "A round room of pale stone. Doors of living vellum line the walls, each sealed with a silver leaf."
+        },
+        "actions": []
+      },
+      {
+        "id": "cracked-vault",
+        "name": "The Cracked Vault",
+        "atmosphere": {
+          "night": "A tall vault split from floor to ceiling. Gold threads of light leak from the crack."
+        },
+        "actions": [
+          {
+            "id": "touch-crack",
+            "label": "Lay a hand on the crack",
+            "check": {
+              "skill": "Arcana",
+              "dc": 14
+            },
+            "effect": {
+              "quest_id": "q-sg-vault-shard",
+              "text": "The stone is warm, and a memory that is not yours brushes past."
+            }
+          }
+        ]
+      },
+      {
+        "id": "shard-alcove",
+        "name": "The Shard Alcove",
+        "atmosphere": {
+          "night": "Empty niches where shards once rested, each labeled in Lyra's hand."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-silvergale-vow-grove",
+    "repo_id": "silvergale.vow-grove",
+    "name": "The Vow Grove",
+    "kind": "wild",
+    "region": "silvergale",
+    "parent_id": "loc-moon-silver-groves",
+    "description": "A circle of silver trees whose bark has been cut, healed and cut again with promises.",
+    "mood": "Silver bark, thin bright sap, wind that moves one tree at a time.",
+    "lede": "The vow grove is a circle of silver trees whose bark has been cut, healed, and cut again with promises.",
+    "lore": "The Vow Grove is the heart of the Moon-Silver Groves. The cuts are old enough to have faces if you stand too long. Lyra Moonwhisper will not read a vow aloud unless the speaker can say what it costs. Wind moves one tree at a time, never the whole grove, so a whisper on the east side does not reach the west. Moss takes the color of whatever cloth last knelt here. A fresh cut weeps a thin bright sap. It is not blood, and it is not nothing. Someone has carved a name and then tried to close the bark over it with both hands. Vows spoken under silver leaves bind the soul.",
+    "hook": "A fresh cut tries to close over a name.",
+    "encounter": "Sap weeps from a name someone tried to seal shut.",
+    "npc_ids": [
+      "lyra-moonwhisper",
+      "vow-keeper-sael-rowan"
+    ],
+    "connection_ids": [
+      "loc-moon-silver-groves",
+      "loc-silvergale-moonwell"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-silver-groves",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-moonwell",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Mist curls around the trunks. The fresh cut is wet with bright sap.",
+      "morning": "Light dapples the carved bark. Old vows read clearly, letter by letter.",
+      "afternoon": "The grove is warm and hushed. Wind stirs one tree, then another.",
+      "dusk": "The leaves turn moon-silver. This is the hour for vows, and the grove seems to know it.",
+      "night": "Starlight through silver leaves. The bark holds its promises in shadow and shine."
+    },
+    "rooms": [
+      "vow-circle",
+      "sealed-name-tree"
+    ],
+    "room_details": [
+      {
+        "id": "vow-circle",
+        "name": "The Vow Circle",
+        "atmosphere": {
+          "dusk": "A ring of silver trees, moss underfoot, old cuts healed into pale scars."
+        },
+        "actions": []
+      },
+      {
+        "id": "sealed-name-tree",
+        "name": "The Sealed-Name Tree",
+        "atmosphere": {
+          "night": "A fresh cut weeps bright sap over a name someone tried to close away."
+        },
+        "actions": [
+          {
+            "id": "read-sealed-name",
+            "label": "Read the sealed name",
+            "check": {
+              "skill": "History",
+              "dc": 13
+            },
+            "effect": {
+              "quest_id": "q-sg-vow-sealed-shut",
+              "text": "The letters are old, and one of them is shaped like a letter in your own hand."
+            }
+          }
+        ]
+      }
+    ],
+    "notes": "Used as the moon-silver grove (silvergale.moon-grove in quest-library.md) for the Lyra romance quest at dusk.",
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-silvergale-moonwell",
+    "repo_id": "silvergale.moonwell",
+    "name": "The Moonwell",
+    "kind": "wild",
+    "region": "silvergale",
+    "parent_id": "loc-moon-silver-groves",
+    "description": "A round pool in the groves that holds the sky more faithfully than it holds reflections of people.",
+    "mood": "Cold stone, crushed mint, still water full of stars.",
+    "lede": "The moonwell in Silvergale is a round pool that holds the sky more faithfully than it holds reflections of people.",
+    "lore": "The moonwell is a round pool that holds the sky more faithfully than it holds reflections of people. Silver leaves float and do not sink. The air smells of cold stone and crushed mint. Lyra Moonwhisper stands at the rim with her sleeves pinned, fierce about a quiet that other people treat as scenery. Drink from the well and the story you tell next comes out cleaner than you meant. Couples leave bracelets on the rim and come back to see if the well kept them. Tonight one bracelet is there and the name inside it is not the name the owner answers to.",
+    "hook": "A bracelet on the rim names someone who answers to another name.",
+    "encounter": "The next story a drinker tells comes out too clean.",
+    "npc_ids": [
+      "lyra-moonwhisper",
+      "moonwell-keeper-tamsin-wren"
+    ],
+    "connection_ids": [
+      "loc-moon-silver-groves",
+      "loc-silvergale-vow-grove"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-silver-groves",
+        "turns": 1
+      },
+      {
+        "to": "loc-silvergale-vow-grove",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "The well mirrors a paling sky. Bracelets on the rim are wet with dew.",
+      "morning": "Mint scent rises from the stones. Scholars come to drink and leave thoughtful.",
+      "afternoon": "Sunlight sinks into the water and disappears. The pool looks deeper than it is.",
+      "dusk": "The first stars appear in the well before they appear in the sky.",
+      "night": "The moonwell holds the whole sky. One bracelet on the rim catches the light."
+    },
+    "rooms": [
+      "well-rim",
+      "mint-stones"
+    ],
+    "room_details": [
+      {
+        "id": "well-rim",
+        "name": "The Well Rim",
+        "atmosphere": {
+          "night": "Cold stone rim, silver leaves floating, bracelets left by couples."
+        },
+        "actions": [
+          {
+            "id": "examine-bracelet",
+            "label": "Examine the bracelet on the rim",
+            "effect": {
+              "quest_id": "q-sg-moonwell-bracelet",
+              "text": "The name inside is clear. It is not the name its owner answers to."
+            }
+          },
+          {
+            "id": "drink-well",
+            "label": "Drink from the well",
+            "effect": {
+              "text": "The water is cold and clean. Whatever you say next comes out truer than you meant."
+            }
+          }
+        ]
+      },
+      {
+        "id": "mint-stones",
+        "name": "The Mint Stones",
+        "atmosphere": {
+          "dusk": "Flat stones crushed with wild mint, worn smooth by generations of visitors."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  }
+]
