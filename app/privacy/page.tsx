@@ -4,10 +4,10 @@
  */
 import { LegalShell } from "@/components/legal/legal-shell"
 import {
-  ELDORIA_LEGAL_EFFECTIVE,
+  ELDORIA_PRIVACY_EFFECTIVE,
   ELDORIA_SUPPORT_EMAIL,
-  ELDORIA_TERMS_VERSION,
 } from "@/lib/legal/eldoria-meta"
+import { LEGAL_VERSIONS } from "@/lib/legal/versions"
 import { publicPageMetadata } from "@/lib/seo/public-routes"
 
 export const metadata = publicPageMetadata({
@@ -19,8 +19,8 @@ export default function PrivacyPage() {
   return (
     <LegalShell
       title="Privacy Policy"
-      effective={ELDORIA_LEGAL_EFFECTIVE}
-      version={ELDORIA_TERMS_VERSION}
+      effective={ELDORIA_PRIVACY_EFFECTIVE}
+      version={LEGAL_VERSIONS.privacy}
     >
       <p>
         <strong>Provider:</strong> Jaden Meyer, a sole proprietor doing business as ValidatedHire.{" "}

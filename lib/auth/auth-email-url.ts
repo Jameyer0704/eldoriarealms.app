@@ -1,15 +1,20 @@
-import { DEFAULT_PUBLIC_ORIGIN } from "@/lib/seo/default-origin"
+import { DEFAULT_PUBLIC_ORIGIN, siteOriginFromEnv } from "@/lib/seo/default-origin"
 
 /** Public site origin for links in email (not OAuth callback baseURL). */
 export function configuredPublicAppOrigin(): string {
-  const raw =
-    process.env.BETTER_AUTH_URL?.trim() || process.env.NEXT_PUBLIC_APP_URL?.trim()
-  if (!raw) return DEFAULT_PUBLIC_ORIGIN
-  try {
-    return new URL(raw.replace(/\/$/, "") || raw).origin
-  } catch {
-    return DEFAULT_PUBLIC_ORIGIN
+  const fromAuth = process.env.BETTER_AUTH_URL?.trim()
+  if (fromAuth) return siteOriginFromEnv()
+  const nextPublic = process.env.NEXT_PUBLIC_APP_URL?.trim()
+  if (nextPublic) {
+    try {
+      const { hostname, origin } = new URL(nextPublic.replace(/\/$/, "") || nextPublic)
+      if (hostname === "eldoria.app" || hostname === "www.eldoria.app") return DEFAULT_PUBLIC_ORIGIN
+      return origin
+    } catch {
+      return DEFAULT_PUBLIC_ORIGIN
+    }
   }
+  return DEFAULT_PUBLIC_ORIGIN
 }
 
 /** Base URL without trailing slash (checkout fallbacks when no Request). */
