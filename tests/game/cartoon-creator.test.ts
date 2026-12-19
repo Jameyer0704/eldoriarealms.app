@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { defaultAppearanceForLegacyMeta, presetAppearance } from "@/lib/game/appearance"
 import {
+  ACCESSORY_OPTIONS,
+  bodyLayerId,
   colorsFromLegacyLook,
   creatorAssetPath,
   DEFAULT_CREATOR_LAYERS,
@@ -9,25 +11,26 @@ import {
   resolveCreatorLayers,
   SHIPPED_CREATOR_ASSETS,
 } from "@/lib/game/cartoon-creator"
+import { CREATOR_OUTLINE_HEX } from "@/lib/game/hair-recolor"
 import { playerCartoonVisual } from "@/lib/art/canonical-characters"
 import fs from "node:fs"
 import path from "node:path"
 
 describe("cartoon creator layers", () => {
-  it("maps attire and hair styles to shipped asset ids", () => {
-    expect(hairFrontLayerId("loose-waves")).toBe("hair-loose-waves-long-front")
+  it("maps presentation and attire to shipped asset ids", () => {
+    expect(bodyLayerId("masculine", "athletic")).toBe("body-masculine-athletic-base")
+    expect(bodyLayerId("androgynous", "willowy")).toBe("body-androgynous-slim-base")
     expect(hairFrontLayerId("braided-crown")).toBe("hair-braided-crown-front")
     expect(outfitLayerId("court-gown")).toBe("outfit-court-gown")
-    expect(outfitLayerId("travel-cloak")).toBe("outfit-travel-cloak")
-    expect(outfitLayerId("silver-armor")).toBe(DEFAULT_CREATOR_LAYERS.outfitId)
+    expect(outfitLayerId("silver-armor")).toBe("outfit-armor-lite")
+    expect(outfitLayerId("velvet-corset")).toBe("outfit-romance-evening")
   })
 
-  it("resolves layers from appearance without extra stored fields", () => {
+  it("resolves layers with optional accessories", () => {
     const app = presetAppearance("enchantress")
-    const layers = resolveCreatorLayers(app)
+    const layers = resolveCreatorLayers(app, { accessoryId: ACCESSORY_OPTIONS[0]!.layerId })
     expect(layers.bodyId).toBe("body-feminine-athletic-base")
-    expect(layers.hairFrontId).toBeTruthy()
-    expect(layers.outfitId).toBeTruthy()
+    expect(layers.accessoryIds).toEqual([ACCESSORY_OPTIONS[0]!.layerId])
   })
 
   it("maps legacy meta swatches to cartoon hex colors", () => {
@@ -43,19 +46,30 @@ describe("cartoon creator layers", () => {
     expect(app.attire).toBeTruthy()
   })
 
-  it("ships proof webp assets under 250kb", () => {
-    const root = path.join(process.cwd(), "public/images/eldoria/cartoon/creator")
-    for (const folder of ["body", "hair", "outfit"] as const) {
+  it("ships Lyra creator webp assets under public/assets below 250kb", () => {
+    const root = path.join(process.cwd(), "public/assets/cartoon/creator")
+    const counts = { body: 0, hair: 0, outfit: 0, accessory: 0 }
+    for (const folder of ["body", "hair", "outfit", "accessory"] as const) {
       for (const file of fs.readdirSync(path.join(root, folder))) {
         if (!file.endsWith(".webp")) continue
+        counts[folder] += 1
         const size = fs.statSync(path.join(root, folder, file)).size
         expect(size).toBeLessThan(250 * 1024)
-        expect(creatorAssetPath(folder, file.replace(/\.webp$/, ""))).toMatch(
-          `/images/eldoria/cartoon/creator/${folder}/`,
+        expect(creatorAssetPath(folder, file.replace(/\.webp$/, ""))).toBe(
+          `/assets/cartoon/creator/${folder}/${file}`,
         )
       }
     }
-    expect(SHIPPED_CREATOR_ASSETS.bodies.length).toBeGreaterThan(0)
+    expect(counts.body).toBe(SHIPPED_CREATOR_ASSETS.bodies.length)
+    expect(counts.hair).toBe(SHIPPED_CREATOR_ASSETS.hairFront.length)
+    expect(counts.outfit).toBe(SHIPPED_CREATOR_ASSETS.outfits.length)
+    expect(counts.accessory).toBe(SHIPPED_CREATOR_ASSETS.accessories.length)
+    expect(fs.existsSync(path.join(root, "template/pose-template-keypoints.json"))).toBe(true)
+  })
+
+  it("uses plum outline token for hair recolor", () => {
+    expect(CREATOR_OUTLINE_HEX).toBe("#2A1B33")
+    expect(DEFAULT_CREATOR_LAYERS.outfitId).toBeTruthy()
   })
 
   it("wraps player summaries with cartoon style lock", () => {

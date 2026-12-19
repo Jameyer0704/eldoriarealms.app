@@ -241,6 +241,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const [love, setLove] = useState<LoveInterestPreference>("anyone")
   const [nameError, setNameError] = useState<string | null>(null)
   const [portraitUrl, setPortraitUrl] = useState<string | undefined>()
+  const [accessoryId, setAccessoryId] = useState<string | null>(null)
   const harborLook = walkingLook(appearance, skinTone, hair, palette, eyes, spriteDetails)
   function editSprite(value: string) {
     const change = editWalkingLook(harborLook, value)
@@ -382,7 +383,10 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 
   const suggestId = recommended?.id ?? "enchantress"
 
-  const cartoonLayers = useMemo(() => resolveCreatorLayers(appearance), [appearance])
+  const cartoonLayers = useMemo(
+    () => resolveCreatorLayers(appearance, { accessoryId }),
+    [accessoryId, appearance],
+  )
   const cartoonColors = useMemo(
     () => colorsFromLegacyLook(skinTone, hair, eyes),
     [eyes, hair, skinTone],
@@ -398,6 +402,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
     setSkinTone(draft.skinTone)
     setPalette(draft.palette)
     if (draft.name.trim()) setName(draft.name)
+    if (draft.accessoryId !== undefined) setAccessoryId(draft.accessoryId)
   }, [archetypeId, flow])
 
   useEffect(() => {
@@ -410,8 +415,9 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
       skinTone,
       palette,
       name,
+      accessoryId,
     })
-  }, [appearance, archetypeId, eyes, flow, hair, name, palette, skinTone])
+  }, [accessoryId, appearance, archetypeId, eyes, flow, hair, name, palette, skinTone])
 
   if (flow === "archetype") {
     return (
@@ -619,9 +625,11 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 hair={hair}
                 eyes={eyes}
                 skinTone={skinTone}
+                accessoryId={accessoryId}
                 onHairChange={setHair}
                 onEyesChange={setEyes}
                 onSkinChange={setSkinTone}
+                onAccessoryChange={setAccessoryId}
               />
               <Button type="button" variant="outline" className="min-h-11 w-full" onClick={onAdvanced}>
                 <SlidersHorizontal className="size-4" />

@@ -8,40 +8,24 @@ import {
 import { cn } from "@/lib/utils"
 import Image from "next/image"
 import styles from "./cartoon-paper-doll.module.css"
+import { HairRecolorLayer } from "@/components/character/hair-recolor-layer"
 
-function RecolorLayer({
+function SkinRecolorLayer({
   src,
   alt,
   tint,
-  recolor,
   className,
 }: {
   src: string
   alt: string
   tint: string
-  recolor: boolean
   className?: string
 }) {
-  if (!recolor) {
-    return (
-      <div className={cn("absolute inset-0", className)}>
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes="(max-width: 768px) 90vw, 45vw"
-          className="object-contain pointer-events-none"
-          draggable={false}
-          unoptimized
-        />
-      </div>
-    )
-  }
   return (
     <div className={cn("absolute inset-0", className)} aria-hidden>
       <Image
         src={src}
-        alt=""
+        alt={alt}
         fill
         sizes="(max-width: 768px) 90vw, 45vw"
         className="object-contain pointer-events-none"
@@ -49,7 +33,7 @@ function RecolorLayer({
         unoptimized
       />
       <div
-        className="absolute inset-0 object-contain mix-blend-multiply opacity-90"
+        className="absolute inset-0 mix-blend-multiply opacity-88"
         style={{
           backgroundColor: tint,
           WebkitMaskImage: `url(${src})`,
@@ -61,6 +45,22 @@ function RecolorLayer({
           WebkitMaskPosition: "center",
           maskPosition: "center",
         }}
+      />
+    </div>
+  )
+}
+
+function StaticLayer({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  return (
+    <div className={cn("absolute inset-0", className)}>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 768px) 90vw, 45vw"
+        className="object-contain pointer-events-none"
+        draggable={false}
+        unoptimized
       />
     </div>
   )
@@ -86,33 +86,27 @@ export function CartoonPaperDoll({
       )}
     >
       {layers.hairBackId ? (
-        <RecolorLayer
+        <HairRecolorLayer
           src={creatorAssetPath("hair", layers.hairBackId)}
-          alt=""
-          tint={colors.hairHex}
-          recolor
+          hairHex={colors.hairHex}
         />
       ) : null}
-      <RecolorLayer
+      <SkinRecolorLayer
         src={creatorAssetPath("body", layers.bodyId)}
         alt="Hero body"
         tint={colors.skinHex}
-        recolor
       />
       {layers.outfitId ? (
-        <RecolorLayer
-          src={creatorAssetPath("outfit", layers.outfitId)}
-          alt="Outfit"
-          tint="#ffffff"
-          recolor={false}
-        />
+        <StaticLayer src={creatorAssetPath("outfit", layers.outfitId)} alt="Outfit" />
       ) : null}
+      {layers.accessoryIds.map((accId) => (
+        <StaticLayer key={accId} src={creatorAssetPath("accessory", accId)} alt="" />
+      ))}
       {layers.hairFrontId ? (
-        <RecolorLayer
+        <HairRecolorLayer
           src={creatorAssetPath("hair", layers.hairFrontId)}
+          hairHex={colors.hairHex}
           alt="Hair"
-          tint={colors.hairHex}
-          recolor
         />
       ) : null}
     </div>

@@ -1,45 +1,43 @@
 "use client"
 
 import {
-  ATTIRE_LABELS,
-  ATTIRES,
   BUILD_LABELS,
   BUILDS,
   EYE_SHAPE_LABELS,
   EYE_SHAPES,
-  HAIR_STYLE_LABELS,
-  HAIR_STYLES,
   LINEAGE_LABELS,
   LINEAGES,
   PRESENTATION_LABELS,
   PRESENTATIONS,
   type CharacterAppearance,
-  type AttireId,
-  type HairStyleId,
 } from "@/lib/game/appearance"
 import {
+  ACCESSORY_OPTIONS,
   CARTOON_EYE_LEGACY,
   CARTOON_EYE_SWATCHES,
   CARTOON_HAIR_LEGACY,
   CARTOON_HAIR_SWATCHES,
   CARTOON_SKIN_LEGACY,
   CARTOON_SKIN_SWATCHES,
-  SHIPPED_CREATOR_ASSETS,
+  HAIR_LAYER_OPTIONS,
+  OUTFIT_LAYER_OPTIONS,
+  bodyLayerId,
   colorsFromLegacyLook,
   hairFrontLayerId,
   outfitLayerId,
 } from "@/lib/game/cartoon-creator"
 import { cn } from "@/lib/utils"
-import { User, Smile, Sparkles, Shirt } from "lucide-react"
+import { Gem, Shirt, Smile, Sparkles, User } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 
-export type CartoonCreatorCategory = "body" | "face" | "hair" | "outfit"
+export type CartoonCreatorCategory = "body" | "face" | "hair" | "outfit" | "accessory"
 
 const CATEGORIES: { id: CartoonCreatorCategory; label: string; icon: ReactNode }[] = [
   { id: "body", label: "Body", icon: <User className="size-5" aria-hidden /> },
   { id: "face", label: "Face", icon: <Smile className="size-5" aria-hidden /> },
   { id: "hair", label: "Hair", icon: <Sparkles className="size-5" aria-hidden /> },
   { id: "outfit", label: "Outfit", icon: <Shirt className="size-5" aria-hidden /> },
+  { id: "accessory", label: "Extra", icon: <Gem className="size-5" aria-hidden /> },
 ]
 
 function SwatchCircle({
@@ -72,12 +70,10 @@ function OptionThumb({
   selected,
   label,
   onClick,
-  children,
 }: {
   selected: boolean
   label: string
   onClick: () => void
-  children?: ReactNode
 }) {
   return (
     <button
@@ -89,14 +85,10 @@ function OptionThumb({
         selected ? "border-primary bg-primary/10 scale-[1.02] shadow-[0_0_0_1px_rgba(242,190,114,.45)]" : "border-[#2A1B33] bg-card/40",
       )}
     >
-      {children}
       <span className="mt-1 block line-clamp-2 leading-tight">{label}</span>
     </button>
   )
 }
-
-const SHIPPED_HAIR_STYLES = HAIR_STYLES.filter((id) => hairFrontLayerId(id))
-const SHIPPED_ATTIRES = ATTIRES.filter((id) => outfitLayerId(id))
 
 export function CartoonCreatorPanel({
   appearance,
@@ -104,18 +96,22 @@ export function CartoonCreatorPanel({
   hair,
   eyes,
   skinTone,
+  accessoryId,
   onHairChange,
   onEyesChange,
   onSkinChange,
+  onAccessoryChange,
 }: {
   appearance: CharacterAppearance
   onAppearanceChange: (next: CharacterAppearance) => void
   hair: string
   eyes: string
   skinTone: string
+  accessoryId: string | null
   onHairChange: (id: string) => void
   onEyesChange: (id: string) => void
   onSkinChange: (id: string) => void
+  onAccessoryChange: (id: string | null) => void
 }) {
   const [category, setCategory] = useState<CartoonCreatorCategory>("body")
 
@@ -123,6 +119,10 @@ export function CartoonCreatorPanel({
     const colors = colorsFromLegacyLook(skinTone, hair, eyes)
     return { hairHex: colors.hairHex, skinHex: colors.skinHex }
   }, [eyes, hair, skinTone])
+
+  const activeHairLayer = hairFrontLayerId(appearance.hairStyle)
+  const activeOutfitLayer = outfitLayerId(appearance.attire)
+  const activeBodyLayer = bodyLayerId(appearance.presentation, appearance.build)
 
   return (
     <div className="space-y-3 min-w-0">
@@ -157,7 +157,7 @@ export function CartoonCreatorPanel({
               />
             ))}
           </div>
-          <p className="text-sm text-muted-foreground">Presentation</p>
+          <p className="text-sm text-muted-foreground">Presentation & build</p>
           <div className="flex flex-wrap gap-2">
             {PRESENTATIONS.map((id) => (
               <button
@@ -174,7 +174,6 @@ export function CartoonCreatorPanel({
               </button>
             ))}
           </div>
-          <p className="text-sm text-muted-foreground">Build</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {BUILDS.map((id) => (
               <OptionThumb
@@ -185,6 +184,9 @@ export function CartoonCreatorPanel({
               />
             ))}
           </div>
+          <p className="text-xs text-muted-foreground">
+            Body layer: {activeBodyLayer.replace(/^body-|-base$/g, "").replace(/-/g, " ")}
+          </p>
           <p className="text-sm text-muted-foreground">Skin tone</p>
           <div className="flex flex-wrap gap-2">
             {CARTOON_SKIN_SWATCHES.map((sw) => (
@@ -197,9 +199,6 @@ export function CartoonCreatorPanel({
               />
             ))}
           </div>
-          {SHIPPED_CREATOR_ASSETS.bodies.length < 2 ? (
-            <p className="text-xs text-muted-foreground">More body shapes arrive with the next art batch.</p>
-          ) : null}
         </div>
       )}
 
@@ -228,20 +227,20 @@ export function CartoonCreatorPanel({
               />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Face marks and brows ship with dedicated face layers (TODO).</p>
+          <p className="text-xs text-muted-foreground">Face part layers (brows, mouth, marks) are still TODO.</p>
         </div>
       )}
 
       {category === "hair" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Style</p>
-          <div className="grid grid-cols-2 gap-2">
-            {SHIPPED_HAIR_STYLES.map((id) => (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {HAIR_LAYER_OPTIONS.map((row) => (
               <OptionThumb
-                key={id}
-                selected={appearance.hairStyle === id}
-                label={HAIR_STYLE_LABELS[id]}
-                onClick={() => onAppearanceChange({ ...appearance, hairStyle: id as HairStyleId })}
+                key={row.layerId}
+                selected={activeHairLayer === row.layerId}
+                label={row.label}
+                onClick={() => onAppearanceChange({ ...appearance, hairStyle: row.hairStyle })}
               />
             ))}
           </div>
@@ -263,17 +262,37 @@ export function CartoonCreatorPanel({
       {category === "outfit" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Outfit</p>
-          <div className="grid grid-cols-2 gap-2">
-            {SHIPPED_ATTIRES.map((id) => (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {OUTFIT_LAYER_OPTIONS.map((row) => (
               <OptionThumb
-                key={id}
-                selected={appearance.attire === id}
-                label={ATTIRE_LABELS[id]}
-                onClick={() => onAppearanceChange({ ...appearance, attire: id as AttireId })}
+                key={row.layerId}
+                selected={activeOutfitLayer === row.layerId}
+                label={row.label}
+                onClick={() => onAppearanceChange({ ...appearance, attire: row.attire })}
               />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Armor-lite, court, and romance sets pending art.</p>
+        </div>
+      )}
+
+      {category === "accessory" && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">Accessories</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <OptionThumb
+              selected={!accessoryId}
+              label="None"
+              onClick={() => onAccessoryChange(null)}
+            />
+            {ACCESSORY_OPTIONS.map((row) => (
+              <OptionThumb
+                key={row.layerId}
+                selected={accessoryId === row.layerId}
+                label={row.label}
+                onClick={() => onAccessoryChange(row.layerId)}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>

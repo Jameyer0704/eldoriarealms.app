@@ -17,6 +17,9 @@ export const CREATOR_LAYER_ORDER = [
 ] as const
 
 export type CreatorLayerSlot = (typeof CREATOR_LAYER_ORDER)[number]
+export type CreatorAssetCategory = "body" | "hair" | "outfit" | "accessory"
+
+export const CREATOR_CANVAS = { width: 1024, height: 1536 } as const
 
 export interface CartoonCreatorLayers {
   bodyId: string
@@ -78,15 +81,70 @@ export const CARTOON_EYE_SWATCHES = [
   { id: "eye-6", label: "Amber", hex: "#C68A45" },
 ] as const
 
-const READY_BODY = new Set(["body-feminine-athletic-base"])
-const READY_HAIR_FRONT: Partial<Record<HairStyleId, string>> = {
-  "loose-waves": "hair-loose-waves-long-front",
-  "braided-crown": "hair-braided-crown-front",
-}
-const READY_OUTFIT: Partial<Record<AttireId, string>> = {
-  "court-gown": "outfit-court-gown",
-  "travel-cloak": "outfit-travel-cloak",
-}
+/** Layers shipped in public/assets (Lyra batch 06). */
+export const SHIPPED_CREATOR_ASSETS = {
+  bodies: [
+    "body-feminine-athletic-base",
+    "body-masculine-athletic-base",
+    "body-androgynous-slim-base",
+  ],
+  hairFront: [
+    "hair-loose-waves-long-front",
+    "hair-braided-crown-front",
+    "hair-long-straight-front",
+    "hair-short-tousled-front",
+    "hair-high-ponytail-front",
+    "hair-bob-bangs-front",
+  ],
+  outfits: [
+    "outfit-court-gown",
+    "outfit-travel-cloak",
+    "outfit-everyday-tunic",
+    "outfit-armor-lite",
+    "outfit-romance-evening",
+    "outfit-scholar-robe",
+  ],
+  accessories: ["acc-circlet", "acc-earrings", "acc-scarf", "acc-cape"],
+} as const
+
+export const HAIR_LAYER_OPTIONS: {
+  layerId: (typeof SHIPPED_CREATOR_ASSETS.hairFront)[number]
+  label: string
+  hairStyle: HairStyleId
+}[] = [
+  { layerId: "hair-loose-waves-long-front", label: "Loose waves", hairStyle: "loose-waves" },
+  { layerId: "hair-braided-crown-front", label: "Braided crown", hairStyle: "braided-crown" },
+  { layerId: "hair-long-straight-front", label: "Long straight", hairStyle: "loose-waves" },
+  { layerId: "hair-short-tousled-front", label: "Short tousled", hairStyle: "slicked" },
+  { layerId: "hair-high-ponytail-front", label: "High ponytail", hairStyle: "half-up" },
+  { layerId: "hair-bob-bangs-front", label: "Bob with bangs", hairStyle: "wild-curls" },
+]
+
+export const OUTFIT_LAYER_OPTIONS: {
+  layerId: (typeof SHIPPED_CREATOR_ASSETS.outfits)[number]
+  label: string
+  attire: AttireId
+}[] = [
+  { layerId: "outfit-court-gown", label: "Court gown", attire: "court-gown" },
+  { layerId: "outfit-travel-cloak", label: "Travel cloak", attire: "travel-cloak" },
+  { layerId: "outfit-everyday-tunic", label: "Everyday tunic", attire: "shadow-leather" },
+  { layerId: "outfit-armor-lite", label: "Armor lite", attire: "silver-armor" },
+  { layerId: "outfit-romance-evening", label: "Evening romance", attire: "velvet-corset" },
+  { layerId: "outfit-scholar-robe", label: "Scholar robes", attire: "starlight-robes" },
+]
+
+export const ACCESSORY_OPTIONS: {
+  layerId: (typeof SHIPPED_CREATOR_ASSETS.accessories)[number]
+  label: string
+}[] = [
+  { layerId: "acc-circlet", label: "Circlet" },
+  { layerId: "acc-earrings", label: "Earrings" },
+  { layerId: "acc-scarf", label: "Scarf" },
+  { layerId: "acc-cape", label: "Cape" },
+]
+
+const HAIR_STYLE_TO_LAYER = new Map(HAIR_LAYER_OPTIONS.map((row) => [row.hairStyle, row.layerId]))
+const ATTIRE_TO_LAYER = new Map(OUTFIT_LAYER_OPTIONS.map((row) => [row.attire, row.layerId]))
 
 const LEGACY_SKIN_HEX: Record<string, string> = {
   Porcelain: "#F6D3B8",
@@ -120,7 +178,6 @@ const LEGACY_EYE_HEX: Record<string, string> = {
   Brown: "#3B2A20",
 }
 
-/** Cartoon UI labels → strings stored on CharacterMeta (legacy lists). */
 export const CARTOON_SKIN_LEGACY: Record<string, string> = {
   Fair: "Porcelain",
   Warm: "Warm beige",
@@ -151,36 +208,44 @@ export const CARTOON_EYE_LEGACY: Record<string, string> = {
   Amber: "Amber",
 }
 
-export function creatorAssetPath(category: "body" | "hair" | "outfit", fileName: string): string {
-  return `/images/eldoria/cartoon/creator/${category}/${fileName}.webp`
+const BODY_IDS = new Set<string>(SHIPPED_CREATOR_ASSETS.bodies)
+
+export function creatorAssetPath(category: CreatorAssetCategory, fileName: string): string {
+  return `/assets/cartoon/creator/${category}/${fileName}.webp`
 }
 
-export function bodyLayerId(_presentation: PresentationId, _build: BuildId): string {
-  return DEFAULT_CREATOR_LAYERS.bodyId
+export function bodyLayerId(presentation: PresentationId, build: BuildId): string {
+  if (presentation === "masculine") return "body-masculine-athletic-base"
+  if (presentation === "androgynous" || build === "willowy" || build === "soft") {
+    return "body-androgynous-slim-base"
+  }
+  return "body-feminine-athletic-base"
 }
 
 export function hairFrontLayerId(hairStyle: HairStyleId): string | null {
-  const id = READY_HAIR_FRONT[hairStyle]
-  return id ?? DEFAULT_CREATOR_LAYERS.hairFrontId
+  return HAIR_STYLE_TO_LAYER.get(hairStyle) ?? DEFAULT_CREATOR_LAYERS.hairFrontId
 }
 
 export function outfitLayerId(attire: AttireId): string | null {
-  const id = READY_OUTFIT[attire]
-  if (id) return id
-  if (attire === "travel-cloak" || attire === "shadow-leather") return "outfit-travel-cloak"
-  return DEFAULT_CREATOR_LAYERS.outfitId
+  return ATTIRE_TO_LAYER.get(attire) ?? DEFAULT_CREATOR_LAYERS.outfitId
 }
 
-export function resolveCreatorLayers(appearance: CharacterAppearance): CartoonCreatorLayers {
+export function resolveCreatorLayers(
+  appearance: CharacterAppearance,
+  options?: { accessoryId?: string | null },
+): CartoonCreatorLayers {
   const bodyId = bodyLayerId(appearance.presentation, appearance.build)
-  const safeBody = READY_BODY.has(bodyId) ? bodyId : DEFAULT_CREATOR_LAYERS.bodyId
+  const safeBody = BODY_IDS.has(bodyId) ? bodyId : DEFAULT_CREATOR_LAYERS.bodyId
+  const accessorySet = new Set<string>(SHIPPED_CREATOR_ASSETS.accessories)
+  const accessoryIds =
+    options?.accessoryId && accessorySet.has(options.accessoryId) ? [options.accessoryId] : []
   return {
     bodyId: safeBody,
     hairFrontId: hairFrontLayerId(appearance.hairStyle),
     hairBackId: null,
     outfitId: outfitLayerId(appearance.attire),
     faceIds: [],
-    accessoryIds: [],
+    accessoryIds,
   }
 }
 
@@ -199,9 +264,11 @@ export function colorsFromLegacyLook(
 export function layersForMeta(
   appearance: CharacterAppearance | undefined,
   legacy: { skinTone?: string; hair?: string; eyes?: string },
+  accessoryId?: string | null,
 ): { layers: CartoonCreatorLayers; colors: CartoonCreatorColors } {
-  const baseAppearance = appearance
-  const layers = baseAppearance ? resolveCreatorLayers(baseAppearance) : { ...DEFAULT_CREATOR_LAYERS }
+  const layers = appearance
+    ? resolveCreatorLayers(appearance, { accessoryId })
+    : { ...DEFAULT_CREATOR_LAYERS }
   const colors = colorsFromLegacyLook(legacy.skinTone, legacy.hair, legacy.eyes)
   return { layers, colors }
 }
@@ -216,6 +283,7 @@ export interface CreatorDraft {
   skinTone: string
   palette: string
   name: string
+  accessoryId?: string | null
 }
 
 export function readCreatorDraft(): CreatorDraft | null {
@@ -237,10 +305,3 @@ export function writeCreatorDraft(draft: CreatorDraft): void {
     /* quota */
   }
 }
-
-/** Layers shipped in public/ (proof set). */
-export const SHIPPED_CREATOR_ASSETS = {
-  bodies: ["body-feminine-athletic-base"],
-  hairFront: ["hair-loose-waves-long-front", "hair-braided-crown-front"],
-  outfits: ["outfit-court-gown", "outfit-travel-cloak"],
-} as const
