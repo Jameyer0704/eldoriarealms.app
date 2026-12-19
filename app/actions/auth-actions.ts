@@ -76,7 +76,12 @@ export async function deleteGuestTale(): Promise<void> {
 
   await db.transaction(async (tx) => {
     await tx.delete(gameSessions).where(eq(gameSessions.owner_user_id, anonId))
-    await tx.delete(guestConsentLog).where(eq(guestConsentLog.guestUserId, anonId))
+    try {
+      await tx.delete(guestConsentLog).where(eq(guestConsentLog.guestUserId, anonId))
+    } catch (err) {
+      if (postgresErrorCode(err) !== "42501") throw err
+      logger.warn("guest_consent_log_delete_denied", { guestUserId: anonId })
+    }
     await tx.delete(user).where(eq(user.id, anonId))
   })
 

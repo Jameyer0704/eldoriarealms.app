@@ -42,17 +42,29 @@ export function CookieBanner() {
   const showBar = !hideBar
 
   useLayoutEffect(() => {
+    const root = document.documentElement
+    const clearBannerHeight = () => {
+      root.style.setProperty("--eldoria-cookie-banner-height", "0px")
+    }
     if (!showBar) {
       setReserveHeight(0)
+      clearBannerHeight()
       return
     }
     const el = barRef.current
     if (!el) return
-    const sync = () => setReserveHeight(el.offsetHeight)
+    const sync = () => {
+      const height = el.offsetHeight
+      setReserveHeight(height)
+      root.style.setProperty("--eldoria-cookie-banner-height", `${height}px`)
+    }
     sync()
     const observer = new ResizeObserver(sync)
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      clearBannerHeight()
+    }
   }, [showBar, pathname])
 
   const persist = (prefs: CookiePrefs) => {
