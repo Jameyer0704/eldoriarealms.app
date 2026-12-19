@@ -28,7 +28,12 @@ export default async function AccountPage() {
     checkAiQuota(userId),
     getActiveSubscription(userId),
     db
-      .select({ role: user.role, dateOfBirth: user.dateOfBirth, emailVerified: user.emailVerified })
+      .select({
+        role: user.role,
+        dateOfBirth: user.dateOfBirth,
+        emailVerified: user.emailVerified,
+        matureOptIn: user.matureOptIn,
+      })
       .from(user)
       .where(eq(user.id, userId)),
     loadAccountMilestones(),
@@ -114,6 +119,7 @@ export default async function AccountPage() {
           emailVerified={userRow?.emailVerified ?? false}
           dobSet={!!userRow?.dateOfBirth}
           adult={adult}
+          matureEnabled={userRow?.matureOptIn ?? false}
           legalStatus={legalStatus}
         />
         <SiteFooter />
