@@ -7,7 +7,7 @@ import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
 
 type Props = {
   difficulty?: string
-  onContinue: (sessionId: string) => void | Promise<void>
+  onContinue: (sessionId: string, playTicket: string) => void | Promise<void>
 }
 
 export function GuestAgeGate({ difficulty, onContinue }: Props) {
@@ -33,7 +33,7 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
         }
         return
       }
-      await onContinue(result.sessionId)
+      await onContinue(result.sessionId, result.playTicket)
     } catch {
       setError("Something went wrong. Try again.")
     } finally {
