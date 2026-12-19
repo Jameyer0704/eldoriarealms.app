@@ -111,7 +111,7 @@ export const sceneExitSchema = z.object({
   to: z.string(),
   exitKey: z.string(),
   label: z.string().max(22),
-  turns: z.union([z.literal(0), z.literal(1), z.literal(3)]),
+  turns: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   arriveAt: pointSchema,
   hidden: z.boolean().optional(),
   revealFlag: z.string().optional(),
