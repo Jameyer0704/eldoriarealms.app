@@ -1,62 +1,42 @@
 "use client"
 
-import type { StoryMemory, StoryMemoryQuest } from "@/lib/game/story-memory"
+import type { StoryMemory } from "@/lib/game/story-memory"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Scroll } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { buildQuestJournalView } from "@/lib/game/adventure-journal"
+import { QuestCard } from "@/components/journal/quest-card"
 
 export function QuestLogPanel({ memory }: { memory: StoryMemory | null }) {
-  const quests = memory?.quests ?? []
-  const active = quests.filter((q) => q.status === "active")
-  const complete = quests.filter((q) => q.status === "complete")
+  const view = buildQuestJournalView(memory)
+  const active = [...view.main, ...view.romance, ...view.faction]
+  const complete = view.completed
 
   return (
-    <Card className="bg-card/80 border-border">
+    <Card className="bg-card/80 border-border min-w-0 max-w-full overflow-x-hidden">
       <CardHeader className="py-2 px-3">
         <CardTitle className="text-sm flex items-center gap-2">
           <Scroll className="size-4 text-primary" />
-          Quest log
+          Journal
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-3 pb-3">
+      <CardContent className="px-3 pb-3 min-w-0">
         {active.length === 0 && complete.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Quests appear as the story unfolds.</p>
+          <p className="text-xs text-muted-foreground">
+            No quests yet. Follow a lead and one will find you.
+          </p>
         ) : (
-          <div className="max-h-72 overflow-y-auto overscroll-contain pr-1">
-            <div className="space-y-3">
-              {active.map((q) => (
-                <QuestCard key={q.id} quest={q} />
+          <div className="max-h-72 overflow-y-auto overscroll-contain pr-1 min-w-0">
+            <div className="space-y-2">
+              {active.map((c) => (
+                <QuestCard key={c.questId} card={c} />
               ))}
-              {complete.map((q) => (
-                <QuestCard key={q.id} quest={q} done />
+              {complete.map((c) => (
+                <QuestCard key={c.questId} card={c} />
               ))}
             </div>
           </div>
         )}
       </CardContent>
     </Card>
-  )
-}
-
-function QuestCard({ quest, done }: { quest: StoryMemoryQuest; done?: boolean }) {
-  return (
-    <div className={cn("rounded-lg border px-2.5 py-2", done ? "border-border/50 opacity-70" : "border-primary/25")}>
-      <div className="flex items-center gap-2 mb-1">
-        <p className="text-xs font-medium text-foreground flex-1">{quest.title}</p>
-        <Badge variant="outline" className="text-[9px] h-4">
-          {quest.kind === "main" ? "Main" : "Side"}
-        </Badge>
-      </div>
-      <ul className="space-y-0.5 mb-1">
-        {quest.objectives.map((o) => (
-          <li key={o.id} className="text-[10px] text-muted-foreground flex gap-1.5">
-            <span>{o.done ? "✓" : "○"}</span>
-            <span className={o.done ? "line-through" : ""}>{o.text}</span>
-          </li>
-        ))}
-      </ul>
-      {quest.reward && <p className="text-[10px] text-primary/80">Reward: {quest.reward}</p>}
-    </div>
   )
 }

@@ -15,6 +15,12 @@ import { ChapterTimeline } from "@/components/hud/chapter-timeline"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ChevronDown } from "lucide-react"
 import { QuestPath } from "@/components/game/quest-path"
+import { JournalQuests } from "@/components/journal/journal-quests"
+import { RumourList } from "@/components/journal/rumour-list"
+import { BeatList } from "@/components/journal/beat-list"
+import { buildQuestJournalView } from "@/lib/game/adventure-journal"
+import { CompanionsPanel } from "@/components/hud/companions-panel"
+import journalStyles from "@/components/journal/journal.module.css"
 import styles from "./reader-ledger.module.css"
 import { Button } from "@/components/ui/button"
 import { toggleStoryBookmark } from "@/app/actions/bookmark-actions"
@@ -68,7 +74,8 @@ export function JournalPanel({
   const here = placeLabel(memory?.scene?.where?.trim() ?? "")
   const toolsId = useId()
   const searchButton = useRef<HTMLButtonElement>(null)
-  const [reading, setReading] = useState<"tools" | "recap" | "search" | "chapters" | null>(null)
+  const [reading, setReading] = useState<"tools" | "recap" | "search" | "chapters" | "saved" | null>(null)
+  const questView = buildQuestJournalView(memory)
   const searchOpen = reading === "search"
   const canSearch = Boolean(transcriptMessages && onJumpToMessage && currentPlayerId)
   const timeline = reading === "chapters" ? buildChapterTimeline({
@@ -196,10 +203,63 @@ export function JournalPanel({
               Read as Book
             </button>
           ) : null}
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md border border-border px-2 text-base"
+            aria-expanded={reading === "saved"}
+            onClick={() => setReading(reading === "saved" ? "tools" : "saved")}
+          >
+            Saved
+          </button>
         </div>
         {reading === "recap" ? <ChapterRecapCard recap={recap} /> : null}
         {timeline ? (
           <ChapterTimeline timeline={timeline} onJumpToMessage={onJumpToMessage} />
+        ) : null}
+        {reading === "saved" ? (
+          <div className="space-y-2 max-h-72 overflow-y-auto overscroll-contain">
+            {saved.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Tap the bookmark on a story page to keep it here.</p>
+            ) : (
+              saved.map((row) => {
+                const canAct = Boolean(sessionId && onBookmarksChange)
+                const visibility = quoteShareState({ contentMode: row.contentMode, excerpt: row.excerpt })
+                const savedLabel = !Number.isNaN(Date.parse(row.savedAt))
+                  ? new Date(row.savedAt).toLocaleDateString([], { month: "short", day: "numeric" })
+                  : null
+                return (
+                  <div key={row.eventId} className="rounded-lg border border-border/60 px-2.5 py-2 space-y-2">
+                    <p className="text-sm break-words">{row.excerpt}</p>
+                    {row.scene ? (
+                      <p className="text-xs text-muted-foreground break-words">{row.scene}</p>
+                    ) : null}
+                    {savedLabel ? <p className="text-xs text-muted-foreground">{savedLabel}</p> : null}
+                    {canAct ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-11 w-full text-base"
+                          onClick={() => openShare(row)}
+                        >
+                          {visibility === "private" ? "View" : "Share"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="min-h-11 w-full text-base"
+                          disabled={pendingId === row.eventId}
+                          onClick={() => void removeBookmark(row)}
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                )
+              })
+            )}
+          </div>
         ) : null}
         {searchOpen && transcriptMessages && onJumpToMessage && currentPlayerId ? (
           <TranscriptSearchPanel
@@ -212,43 +272,34 @@ export function JournalPanel({
           />
         ) : null}
       </div>
-      <Tabs defaultValue="quests" className={`${styles.tabs} min-w-0 max-w-full overflow-x-hidden`}>
-        <TabsList aria-label="Journal sections" className="grid w-full grid-cols-4 h-auto min-h-11 p-1 gap-1 rounded-none border-0 bg-muted/30">
-          <TabsTrigger value="quests" className="min-h-11 min-w-0 px-1 text-xs">
+      <Tabs defaultValue="quests" className={`${styles.tabs} ${journalStyles.root} min-w-0 max-w-full overflow-x-hidden`}>
+        <TabsList
+          aria-label="Journal sections"
+          className={`${journalStyles.tabsList} grid w-full grid-cols-4 rounded-none border-0 bg-muted/30`}
+        >
+          <TabsTrigger value="quests" className={journalStyles.tabTrigger}>
             Quests
           </TabsTrigger>
-          <TabsTrigger value="people" className="min-h-11 min-w-0 px-1 text-xs">
-            People
+          <TabsTrigger value="bonds" className={journalStyles.tabTrigger}>
+            Bonds
           </TabsTrigger>
-          <TabsTrigger value="world" className="min-h-11 min-w-0 px-1 text-xs">
-            World
+          <TabsTrigger value="places" className={journalStyles.tabTrigger}>
+            Places
           </TabsTrigger>
-          <TabsTrigger value="saved" className="min-h-11 min-w-0 px-1 text-xs">
-            Saved
+          <TabsTrigger value="choices" className={journalStyles.tabTrigger}>
+            Choices
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2">
+        <TabsContent value="quests" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-[min(72vh,520px)] overflow-y-auto overscroll-contain">
           {journal.voyage && <VoyageLog voyage={journal.voyage} />}
+          <JournalQuests memory={memory} />
           <QuestPath memory={memory} quests={journal.quests} />
         </TabsContent>
-        <TabsContent value="people" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
-          {journal.people.length === 0 ? (
-            <p className="text-xs text-muted-foreground">People you meet will be remembered here.</p>
-          ) : (
-            journal.people.map((p) => (
-              <div key={p.id} className="rounded-lg border border-border/60 px-2.5 py-2">
-                <p className="text-sm font-medium break-words">{p.name}</p>
-                <p className="text-xs text-muted-foreground break-words">{p.role}</p>
-                <p className="text-xs text-foreground/80 break-words mt-0.5">
-                  {p.detail}
-                  {p.factionName ? ` · ${p.factionName}` : ""}
-                </p>
-              </div>
-            ))
-          )}
+        <TabsContent value="bonds" className="m-0 px-3 pb-3 pt-2 max-h-72 overflow-y-auto overscroll-contain">
+          <CompanionsPanel memory={memory} />
         </TabsContent>
-        <TabsContent value="world" className="m-0 px-3 pb-3 pt-2 space-y-3 max-h-72 overflow-y-auto overscroll-contain">
-          {journal.places.length === 0 && journal.decisions.length === 0 ? (
+        <TabsContent value="places" className="m-0 px-3 pb-3 pt-2 space-y-3 max-h-72 overflow-y-auto overscroll-contain">
+          {journal.places.length === 0 && questView.rumours.length === 0 ? (
             <p className="text-xs text-muted-foreground">Places and choices show up as you travel.</p>
           ) : (
             <>
@@ -270,65 +321,28 @@ export function JournalPanel({
                   </div>
                 )}
               </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5">So far</p>
-                {journal.decisions.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">Choices you make will be remembered here.</p>
-                ) : (
-                  <ul className="space-y-1">
-                    {journal.decisions.map((d, i) => (
-                      <li key={`${i}-${d.text.slice(0, 24)}`} className="text-xs text-muted-foreground break-words">
-                        {d.text}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <RumourList rumours={questView.rumours} />
             </>
           )}
         </TabsContent>
-        <TabsContent value="saved" className="m-0 px-3 pb-3 pt-2 space-y-2 max-h-72 overflow-y-auto overscroll-contain">
-          {saved.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Tap the bookmark on a story page to keep it here.</p>
-          ) : (
-            saved.map((row) => {
-              const canAct = Boolean(sessionId && onBookmarksChange)
-              const visibility = quoteShareState({ contentMode: row.contentMode, excerpt: row.excerpt })
-              const savedLabel = !Number.isNaN(Date.parse(row.savedAt))
-                ? new Date(row.savedAt).toLocaleDateString([], { month: "short", day: "numeric" })
-                : null
-              return (
-                <div key={row.eventId} className="rounded-lg border border-border/60 px-2.5 py-2 space-y-2">
-                  <p className="text-sm break-words">{row.excerpt}</p>
-                  {row.scene ? (
-                    <p className="text-xs text-muted-foreground break-words">{row.scene}</p>
-                  ) : null}
-                  {savedLabel ? <p className="text-xs text-muted-foreground">{savedLabel}</p> : null}
-                  {canAct ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 w-full text-base"
-                        onClick={() => openShare(row)}
-                      >
-                        {visibility === "private" ? "View" : "Share"}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="min-h-11 w-full text-base"
-                        disabled={pendingId === row.eventId}
-                        onClick={() => void removeBookmark(row)}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-              )
-            })
-          )}
+        <TabsContent value="choices" className="m-0 px-3 pb-3 pt-2 space-y-3 max-h-72 overflow-y-auto overscroll-contain">
+          <div>
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5">Your choices</p>
+            {journal.decisions.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Nothing lingers yet. The choices you make will be remembered here.
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {journal.decisions.map((d, i) => (
+                  <li key={`${i}-${d.text.slice(0, 24)}`} className="text-xs text-muted-foreground break-words">
+                    {d.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <BeatList beats={questView.storyBeats} />
         </TabsContent>
       </Tabs>
       <PinnedFactsPanel
