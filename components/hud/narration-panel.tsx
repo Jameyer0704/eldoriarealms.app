@@ -493,31 +493,30 @@ function EventMessage({
             />
           )}
           {/* Header */}
-          <div className="flex items-center gap-2 mb-3 pb-2 border-b border-primary/10">
+          <div className="flex items-center gap-3 mb-3 pb-2 border-b border-primary/15">
             {(() => {
               const speaker = detectSpeakingNpcName(event.message)
               const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
-              if (npcKey) {
+              if (speaker && npcKey) {
+                return <DialogueNpcPortrait name={speaker} assetKey={npcKey} />
+              }
+              if (speakerName) {
                 return (
-                  <div className="size-9 rounded-full overflow-hidden border border-primary/30 shrink-0 relative">
-                    <CachedArtImage
-                      assetKey={npcKey}
-                      alt={speaker ?? "NPC"}
-                      fill
-                      sizes="36px"
-                      className="object-cover"
-                    />
-                  </div>
+                  <DialogueNpcPortrait
+                    name={speakerName}
+                    assetKey={npcAssetKeyFromName(speakerName) ?? `char.placeholder.${speakerName}`}
+                  />
                 )
               }
               return (
-                <div className="size-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-                  <Sparkles className="size-3.5 text-primary" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[var(--gold-deep)] bg-gradient-to-b from-[var(--el-raised)] to-[var(--el-bg)] sm:h-14 sm:w-14">
+                  <Sparkles className="size-5 text-primary/80" aria-hidden />
+                  <span className="sr-only">The Story</span>
                 </div>
               )
             })()}
-            <span className="text-xs font-medium font-display text-primary tracking-[0.14em] uppercase flex items-center gap-1.5">
-              {speakerName ?? "The Story"}
+            <span className="text-lg font-medium font-display text-primary leading-snug flex items-center gap-1.5 min-w-0">
+              <span className="truncate">{speakerName ?? "The Story"}</span>
               <AffectionPulse active={showAffection} />
             </span>
             {sessionId && onBookmarksChange ? (
@@ -557,7 +556,14 @@ function EventMessage({
             </div>
           )}
 
-          {isLatest && bondLine && <p className="mt-4 text-base text-muted-foreground">{bondLine}</p>}
+          {isLatest && bondLine && (
+            <p
+              className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-popover/90 px-3 py-1.5 text-xs text-muted-foreground"
+              aria-live="polite"
+            >
+              {bondLine}
+            </p>
+          )}
           {isLatest && choices.length > 0 && onChoiceSelect && (
             <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
           )}
@@ -701,4 +707,32 @@ function formatInline(text: string): ReactNode {
 
 function formatTime(dateString: string): string {
   return new Date(dateString).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+}
+
+function DialogueNpcPortrait({ name, assetKey }: { name: string; assetKey: string }) {
+  const initial = name.trim().charAt(0).toUpperCase() || "?"
+  const monogram = (
+    <div
+      className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[var(--el-raised)] to-[var(--el-bg)]"
+      aria-hidden
+    >
+      <span className="font-display text-lg text-primary sm:text-xl">{initial}</span>
+    </div>
+  )
+  return (
+    <div
+      className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border-[1.5px] border-[var(--gold-deep)] sm:h-14 sm:w-14"
+      title={name}
+    >
+      <CachedArtImage
+        assetKey={assetKey}
+        alt={name}
+        fill
+        sizes="(max-width: 640px) 44px, 56px"
+        className="object-cover"
+        framing="face"
+        placeholder={monogram}
+      />
+    </div>
+  )
 }

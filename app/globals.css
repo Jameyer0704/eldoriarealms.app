@@ -3,41 +3,102 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tidebound. Shared inks keep portal dialogs and campaign tools on the same palette. */
+/* Eldoria (Lyra). Shared inks keep portal dialogs and campaign tools on the same palette. */
 :root,
 .dark {
-  --background: #121c25;
-  --foreground: #fff0cf;
-  --card: #202731;
+  --el-bg: #0E1420;
+  --el-surface: #161E2C;
+  --el-raised: #1E2838;
+  --el-overlay: #26324A;
+  --el-scrim: rgba(6, 9, 16, 0.72);
+  --el-glass: rgba(22, 30, 44, 0.78);
+
+  --el-text: #F6ECDC;
+  --el-text-muted: #B9C4D2;
+  --el-ink: #1A1208;
+  --el-ink-rose: #1A0E14;
+
+  --el-gold: #F2BE72;
+  --el-gold-bright: #FFE4A8;
+  --el-gold-deep: #C68A45;
+  --el-rose: #F0A3B5;
+  --el-blush: #F7C9D3;
+  --el-wine: #8E3450;
+  --el-teal: #7FD1C8;
+  --el-moon: #A9BDF2;
+
+  --el-danger: #F08A80;
+  --el-success: #8FD6A0;
+  --el-warning: #F2BE72;
+  --el-border: rgba(185, 196, 210, 0.18);
+  --el-border-strong: #6F7E93;
+
+  --el-rarity-common: #C9D1DC;
+  --el-rarity-uncommon: #8FD6A0;
+  --el-rarity-rare: #8FB8F5;
+  --el-rarity-very-rare: #C9A6F5;
+  --el-rarity-legendary: #F6C56B;
+
+  --el-space-1: 4px;
+  --el-space-2: 8px;
+  --el-space-3: 12px;
+  --el-space-4: 16px;
+  --el-space-5: 20px;
+  --el-space-6: 24px;
+  --el-space-7: 32px;
+  --el-space-8: 48px;
+
+  --el-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --el-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --el-shadow-3: 0 20px 60px rgba(0, 0, 0, 0.6);
+
+  --el-glow-gold: 0 0 0 1px rgba(242, 190, 114, 0.45), 0 0 24px rgba(242, 190, 114, 0.22);
+  --el-glow-rose: 0 0 0 1px rgba(240, 163, 181, 0.5), 0 0 28px rgba(240, 163, 181, 0.25);
+  --el-glow-legendary: 0 0 20px rgba(246, 197, 107, 0.35);
+
+  --el-dur-instant: 90ms;
+  --el-dur-fast: 160ms;
+  --el-dur-base: 240ms;
+  --el-dur-slow: 420ms;
+  --el-dur-scene: 700ms;
+  --el-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --el-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --el-ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+  --background: var(--el-bg);
+  --foreground: var(--el-text);
+  --card: var(--el-surface);
   --card-foreground: var(--foreground);
-  --popover: #1a232c;
+  --popover: var(--el-raised);
   --popover-foreground: var(--foreground);
-  --primary: #f4bd6e;
-  --primary-foreground: #171c23;
-  --secondary: #274348;
-  --secondary-foreground: #edf4ed;
-  --muted: #26363b;
-  --muted-foreground: #b8cbd2;
-  --accent: #f4bd6e;
-  --accent-foreground: #171c23;
-  --destructive: #ec756d;
-  --destructive-foreground: #180d13;
-  --border: #657674;
-  --input: #294044;
-  --ring: #ffce87;
-  --gold: var(--primary);
-  --gold-bright: #ffe4a8;
-  --gold-deep: #c68948;
-  --crimson: #cf524a;
-  --ink: #051322;
+  --primary: var(--el-gold);
+  --primary-foreground: var(--el-ink);
+  --secondary: #223044;
+  --secondary-foreground: var(--el-text);
+  --muted: #1A2332;
+  --muted-foreground: var(--el-text-muted);
+  --accent: var(--el-gold);
+  --accent-foreground: var(--el-ink);
+  --destructive: var(--el-danger);
+  --destructive-foreground: var(--el-ink-rose);
+  --border: var(--el-border);
+  --input: var(--el-raised);
+  --ring: var(--el-gold-bright);
+  --romance: var(--el-rose);
+  --overlay: var(--el-overlay);
+  --gold: var(--el-gold);
+  --gold-bright: var(--el-gold-bright);
+  --gold-deep: var(--el-gold-deep);
+  --crimson: var(--el-wine);
+  --ink: var(--el-ink);
   --chart-1: #efb462;
-  --chart-2: #6abcd0;
-  --chart-3: #b8b8ef;
-  --chart-4: #ffd982;
-  --chart-5: #e58071;
-  --radius: 0.75rem;
-  --ease-court: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-court: 200ms;
+  --chart-2: #7fd1c8;
+  --chart-3: #a9bdf2;
+  --chart-4: #f6c56b;
+  --chart-5: #f08a80;
+  --radius: 0.875rem;
+  --ease-court: var(--el-ease-out);
+  --dur-court: var(--el-dur-base);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -76,10 +137,17 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-romance: var(--romance);
+  --color-overlay: var(--overlay);
+  --color-rarity-common: var(--el-rarity-common);
+  --color-rarity-uncommon: var(--el-rarity-uncommon);
+  --color-rarity-rare: var(--el-rarity-rare);
+  --color-rarity-very-rare: var(--el-rarity-very-rare);
+  --color-rarity-legendary: var(--el-rarity-legendary);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: 1.25rem;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -96,8 +164,8 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(ellipse at 82% 0%, #46303a38 0%, transparent 36rem),
-      radial-gradient(ellipse at 0% 24rem, #31545738 0%, transparent 43rem);
+    background-image: radial-gradient(ellipse at 82% 0%, rgba(142, 52, 80, 0.22) 0%, transparent 36rem),
+      radial-gradient(ellipse at 0% 24rem, rgba(42, 68, 88, 0.28) 0%, transparent 43rem);
   }
 
   /* iOS Safari: prevent focus-zoom on inputs; 16px+ matches HIG. */
@@ -678,10 +746,12 @@
 
 .story-narration-page {
   position: relative;
-  border-radius: 1.125rem;
-  border: 1px solid var(--border);
-  background: var(--card);
-  box-shadow: none;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(242, 190, 114, 0.22);
+  background: var(--el-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--el-shadow-1);
 }
 
 .story-narration-page::before {
@@ -690,7 +760,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.04);
+  box-shadow: inset 0 0 0 1px rgba(246, 236, 220, 0.04);
 }
 
 .story-scene-cinematic {
@@ -835,11 +905,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --dur-court: 0ms;
+    --dur-court: 160ms;
+    --el-dur-instant: 0ms;
+    --el-dur-fast: 160ms;
+    --el-dur-base: 160ms;
+    --el-dur-slow: 160ms;
+    --el-dur-scene: 160ms;
   }
   button:active,
   a:active {
     transform: none !important;
+  }
+  .library-arrive,
+  .bond-swap,
+  .quest-done {
+    animation-duration: 160ms !important;
   }
 }
 
@@ -878,7 +958,8 @@
 }
 
 .story-prose {
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-size: 1.125rem;
-  line-height: 1.7;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  max-width: 68ch;
 }
