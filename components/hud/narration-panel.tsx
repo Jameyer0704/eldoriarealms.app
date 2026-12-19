@@ -22,8 +22,8 @@ import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } fr
 import { NpcPortrait } from "@/components/art/npc-portrait"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { useTTS } from "@/hooks/useTTS"
-import { StreamingInkText } from "@/components/motion/streaming-ink-text"
 import { LootReveal } from "@/components/motion/loot-reveal"
+import { NarrationLayout } from "@/components/hud/narration-layout"
 import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
@@ -198,6 +198,8 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
             "px-3 sm:px-4 space-y-1 max-w-3xl mx-auto w-full",
             events.length <= 2 ? "py-2" : "py-3",
           )}
+          data-reader-size={prefs.fontSize}
+          data-reader-leading={prefs.lineComfort}
         >
           {/* Voice control header */}
           {enableVoice && latestNarration && (
@@ -290,9 +292,14 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                 data-reader-size={prefs.fontSize}
                 data-reader-leading={prefs.lineComfort}
               >
-                <StreamingInkText text={streamingText} />
-                <span className="inline-block w-0.5 h-[1.1em] ml-0.5 bg-primary/80 motion-safe:animate-pulse align-text-bottom" aria-hidden />
+                <NarrationLayout
+                  narration={streamingText}
+                  streaming
+                  readerFontSize={prefs.fontSize}
+                  readerLineComfort={prefs.lineComfort}
+                />
               </div>
+              <span className="inline-block w-0.5 h-[1.1em] ml-0.5 bg-primary/80 motion-safe:animate-pulse align-text-bottom" aria-hidden />
             </div>
           ) : null}
 
@@ -554,13 +561,17 @@ function EventMessage({
             </div>
           )}
 
-          {/* Story text */}
           <div
             className="story-prose break-words"
             data-reader-size={readerFontSize}
             data-reader-leading={readerLineComfort}
           >
-            {formatNarration(displayMessage)}
+            <NarrationLayout
+              narration={displayMessage}
+              readerFontSize={readerFontSize}
+              readerLineComfort={readerLineComfort}
+              useLegacyChoiceCards={false}
+            />
           </div>
 
           {event.dice_data && (
@@ -580,7 +591,6 @@ function EventMessage({
           {isLatest && choices.length > 0 && onChoiceSelect && (
             <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
           )}
-
           <details className="mt-2 border-t border-primary/20">
             <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
               Reading options{allowStoryShare ? " & sharing" : ""}

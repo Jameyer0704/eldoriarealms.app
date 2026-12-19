@@ -51,9 +51,9 @@ describe("scene animation UI (batch-09 §4)", () => {
     expect(hook).toMatch(/visibilitychange/)
   })
 
-  it("does not mount scene stage on game board (H owns integration)", () => {
-    const board = read("components/game-board.tsx")
-    expect(board).not.toMatch(/SceneStage/)
-    expect(board).not.toMatch(/components\/scene\/scene-stage/)
+  it("mounts SceneStage through the board scene band (H2)", () => {
+    const band = read("components/game/board-scene-band.tsx")
+    expect(band).toMatch(/SceneStage/)
+    expect(read("components/game/board-living-scene.tsx")).toMatch(/BoardSceneBand/)
   })
 })

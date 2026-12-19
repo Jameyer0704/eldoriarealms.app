@@ -15,7 +15,10 @@ import { useRouter } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
 import { arrivalAt } from "@/lib/game/arrival"
-import { StoryStage } from "@/components/game/world-scene"
+import { BoardCreatorEntry } from "@/components/game/board-creator-entry"
+import { BoardLivingScene } from "@/components/game/board-living-scene"
+import { BoardPlayLayout } from "@/components/game/board-play-layout"
+import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
 import { canvasPosition } from "@/lib/game/world-canvas"
 import { Card, CardContent } from "@/components/ui/card"
@@ -129,7 +132,6 @@ import {
   GameSidebar,
   MobileDrawerContent,
   type DrawerTab,
-  ToolPanelBody,
   AgeVerificationModal,
 } from "@/components/game"
 import { ChapterRecapBanner } from "@/components/game/chapter-recap-card"
@@ -1637,7 +1639,19 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           MAIN CONTENT AREA
          ══════════════════════════════════════ */}
-      <main className={cn((arriving || canvas) && play.first, "flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden")}>
+      <BoardPlayLayout
+        creatorEntry={
+          !canvas ? (
+            <BoardCreatorEntry
+              onOpenCreator={() => {
+                setMobileDrawerTab("character")
+                setMobileDrawerOpen(true)
+              }}
+            />
+          ) : null
+        }
+        className={cn((arriving || canvas) && play.first, "flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-x-hidden")}
+      >
         {/* ── Top bar ── */}
         <GameHeader
           sessionName={initialSession.name || ""}
@@ -1805,7 +1819,7 @@ export function GameBoard({
               onChoose={(label) => void handleSendAction(label)}
             />
           )}
-          <StoryStage
+          <BoardLivingScene
             travel={initialSession.max_players === 1 ? prefillComposer : undefined}
             inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
             blocked={mapBlocked}
@@ -1830,6 +1844,7 @@ export function GameBoard({
               boss: scene.boss,
               event: currentPlayer.hit_points <= 0 ? "defeat" : scene.event,
             }}
+            onBossStance={(stance) => void handleSendAction(`Take a ${stance} stance`)}
           />
           </>
         )}
@@ -2164,7 +2179,7 @@ export function GameBoard({
           </div>
         </div>
         </div>
-      </main>
+      </BoardPlayLayout>
 
       {/* ══════════════════════════════════════
           DESKTOP RIGHT PANEL
@@ -2195,7 +2210,7 @@ export function GameBoard({
             </Button>
           </div>
 
-          <ToolPanelBody
+          <BoardToolPanels
             content={rightPanelContent}
             sessionId={initialSession.id}
             currentPlayer={currentPlayer}
@@ -2213,7 +2228,6 @@ export function GameBoard({
             discoveredLocations={discoveredLocations}
             onPrefillTravel={prefillComposer}
             travelDisabled={mapBlocked}
-            includeInventory
             diceMessages={events}
             storyMemory={readerMemory as unknown as Record<string, unknown> | null}
             roomLocationId={roomLocationId}
@@ -2331,7 +2345,7 @@ export function GameBoard({
           </div>
           <div className="flex-1 overflow-auto">
             {rightPanelContent && (
-              <ToolPanelBody
+              <BoardToolPanels
                 content={rightPanelContent}
                 sessionId={initialSession.id}
                 currentPlayer={currentPlayer}
@@ -2341,7 +2355,7 @@ export function GameBoard({
                 pendingDiceRoll={pendingDiceRoll}
                 onRoll={handleDiceRoll}
                 onAutoRoll={executePendingRoll}
-            onPendingRollFinished={dismissPendingRollPanel}
+                onPendingRollFinished={dismissPendingRollPanel}
                 onTravel={prefillComposer}
                 onCastSpell={handleCastSpell}
                 onToggleEquip={handleToggleEquip}
@@ -2350,6 +2364,12 @@ export function GameBoard({
                 onPrefillTravel={prefillComposer}
                 travelDisabled={mapBlocked}
                 diceMessages={events}
+                storyMemory={readerMemory as unknown as Record<string, unknown> | null}
+                roomLocationId={roomLocationId}
+                bondStages={bondStages}
+                locationChipDisabled={locationChipDisabled}
+                onStoryItemUse={handleStoryItemUse}
+                onStoryItemGift={handleStoryItemGift}
               />
             )}
           </div>
