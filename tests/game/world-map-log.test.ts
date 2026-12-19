@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
-import { buildDiscoveredLocations, travelPrefill } from "@/lib/game/world-map-log"
+import {
+  buildDiscoveredLocations,
+  DISCOVERED_LOCATION_CAP,
+  travelPrefill,
+} from "@/lib/game/world-map-log"
 
 describe("world map log", () => {
   it("never throws on malformed memory", () => {
@@ -99,7 +103,7 @@ describe("world map log", () => {
         facts: [`A scout returned from ${ok80}.`],
       },
     })
-    expect(rows.length).toBeLessThanOrEqual(8)
+    expect(rows.length).toBeLessThanOrEqual(DISCOVERED_LOCATION_CAP)
     expect(rows[0]?.current).toBe(true)
     expect(rows.some((row) => row.name === ok80)).toBe(true)
     expect(rows.some((row) => row.name === long)).toBe(false)

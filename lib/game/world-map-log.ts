@@ -1,6 +1,6 @@
 import { locationNamesInText } from "@/lib/game/scene-location"
 
-export const DISCOVERED_LOCATION_CAP = 8
+export const DISCOVERED_LOCATION_CAP = 12
 
 export interface DiscoveredLocation {
   name: string

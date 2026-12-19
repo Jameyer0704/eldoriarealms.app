@@ -9,6 +9,12 @@ import { dateMemory } from "@/lib/game/harbor-date"
 import { keepsakeHint } from "@/lib/game/keepsake-hint"
 import { isTideComplete, tideView } from "@/lib/game/tideglass"
 import { DropItemButton } from "./drop-item-button"
+import { SatchelPanel } from "@/components/satchel"
+import {
+  hasAnyStoryItems,
+  readStoryItemId,
+  rowsWithStoryItems,
+} from "@/lib/game/story-item-inventory"
 import type { InventoryItem } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
@@ -47,7 +53,10 @@ export function InventoryPanel({
   const search = useRef<HTMLInputElement>(null)
   const filter = query.trim().toLowerCase()
   const matches = (name: string) => name.toLowerCase().includes(filter)
-  const visible = filter ? items.filter((item) => matches(item.item_name)) : items
+  const storyItems = rowsWithStoryItems(items)
+  const libraryItems = items.filter((item) => !readStoryItemId(item))
+  const visible = filter ? libraryItems.filter((item) => matches(item.item_name)) : libraryItems
+  const showSatchel = hasAnyStoryItems(items)
   // These are saved story outcomes, separate from usable and droppable stacks.
   const crossing = keepsake && matches(keepsake.title) ? keepsake : undefined
   const promise = save?.outing?.date ? dateMemory(tideView(save).ally.name, save.outing.date) : ""
@@ -81,9 +90,10 @@ export function InventoryPanel({
   ]
 
   return (
-    <section aria-label="Inventory" className={cn(styles.ledger, className)}>
+    <section aria-label={showSatchel ? "Satchel" : "Inventory"} className={cn(styles.ledger, className)}>
+      {showSatchel && <SatchelPanel items={storyItems} />}
       <div className={styles.heading}>
-        <h3>Inventory</h3>
+        <h3>{showSatchel ? "Gear" : "Inventory"}</h3>
         <span className={styles.gold}>
           <WorldItem name="Gold coin" size={24} /> {gold} gold
         </span>
