@@ -1,0 +1,244 @@
+.beat {
+  max-width: 68ch;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.blockEnter {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.blockVisible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--el-dur-base) ease-out,
+    transform var(--el-dur-base) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blockEnter {
+    opacity: 0;
+    transform: none;
+  }
+
+  .blockVisible {
+    transform: none;
+    transition: opacity 160ms ease-out;
+  }
+}
+
+.dialogue {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--el-rose);
+}
+
+.speaker {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--gold-deep);
+  line-height: 1.3;
+}
+
+.dialogueText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--el-ivory, var(--foreground));
+}
+
+.detail {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--el-border-strong) 40%, transparent);
+  background: color-mix(in srgb, var(--popover) 90%, transparent);
+}
+
+.detailSummary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--primary);
+  touch-action: manipulation;
+}
+
+.detailSummary::-webkit-details-marker {
+  display: none;
+}
+
+.detailPreview {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.detailToggleClosed {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.detailToggleOpen {
+  display: none;
+  flex-shrink: 0;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.detail[open] .detailToggleClosed {
+  display: none;
+}
+
+.detail[open] .detailToggleOpen {
+  display: block;
+}
+
+.detailBody {
+  margin: 0;
+  padding: 0 14px 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.choices {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.choicesHeading {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--primary);
+}
+
+.choiceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choiceButton {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--el-border-strong) 40%, transparent);
+  background: var(--popover);
+  text-align: left;
+  padding: 10px 14px 10px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-left-width: 3px;
+  transition:
+    transform var(--el-dur-instant) ease-out,
+    opacity var(--el-dur-instant) ease-out;
+}
+
+.choiceButton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choiceButton:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.choiceButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.choiceButton:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.stakeRisk {
+  border-left-color: var(--destructive);
+}
+
+.stakeHeart {
+  border-left-color: var(--el-rose);
+}
+
+.stakeWit {
+  border-left-color: var(--el-teal);
+}
+
+.stakeUntagged {
+  border-left-color: var(--gold-deep);
+}
+
+.stakeLabel {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.choiceText {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.moreChoices {
+  margin-top: 4px;
+}
+
+.moreSummary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  font-size: 15px;
+  touch-action: manipulation;
+}
+
+.moreSummary::-webkit-details-marker {
+  display: none;
+}

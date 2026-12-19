@@ -1,0 +1,20 @@
+import styles from "./story-text.module.css"
+import { StoryParagraph } from "./story-paragraph"
+
+export function StoryDetail({ summary, body }: { summary: string; body: string }) {
+  const hasExtra = body.trim().length > 0 && body.trim() !== summary.trim()
+  return (
+    <details className={styles.detail}>
+      <summary className={styles.detailSummary}>
+        <span className={styles.detailPreview}>{summary}</span>
+        <span className={styles.detailToggleClosed}>Show more</span>
+        <span className={styles.detailToggleOpen}>Show less</span>
+      </summary>
+      {hasExtra ? (
+        <div className={styles.detailBody}>
+          <StoryParagraph text={body} />
+        </div>
+      ) : null}
+    </details>
+  )
+}
