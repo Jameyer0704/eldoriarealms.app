@@ -1,3 +1,4 @@
+import { LIBRARY_QUEST_DEFS } from "@/lib/game/quests/library-quests"
 import type { QuestDef } from "@/lib/game/quests/types"
 
 export const AUTHORED_QUESTS: QuestDef[] = [
@@ -186,8 +187,10 @@ export const AUTHORED_QUESTS: QuestDef[] = [
   },
 ]
 
+export const ALL_QUEST_DEFS: QuestDef[] = [...AUTHORED_QUESTS, ...LIBRARY_QUEST_DEFS]
+
 export function questDefById(id: string): QuestDef | undefined {
-  return AUTHORED_QUESTS.find((q) => q.id === id)
+  return ALL_QUEST_DEFS.find((q) => q.id === id)
 }
 
 export function stepDef(questId: string, stepId: string) {

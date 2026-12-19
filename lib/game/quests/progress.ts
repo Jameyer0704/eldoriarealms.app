@@ -20,7 +20,8 @@ function parseProgressList(raw: unknown): QuestProgress[] {
       status !== "available" &&
       status !== "active" &&
       status !== "complete" &&
-      status !== "failed"
+      status !== "failed" &&
+      status !== "expired"
     ) {
       continue
     }
@@ -45,6 +46,13 @@ function parseProgressList(raw: unknown): QuestProgress[] {
       branchChoices,
       updatedTurn,
       ...(typeof o.failHint === "string" ? { failHint: o.failHint } : {}),
+      ...(typeof o.completionCount === "number" ? { completionCount: o.completionCount } : {}),
+      ...(typeof o.lastCompletedTurn === "number"
+        ? { lastCompletedTurn: o.lastCompletedTurn }
+        : {}),
+      ...(typeof o.lastCompletedUtcDay === "string"
+        ? { lastCompletedUtcDay: o.lastCompletedUtcDay }
+        : {}),
     })
   }
   return out

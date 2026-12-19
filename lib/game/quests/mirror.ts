@@ -1,4 +1,4 @@
-import { AUTHORED_QUESTS, questDefById } from "@/lib/game/quests/authored"
+import { ALL_QUEST_DEFS, questDefById } from "@/lib/game/quests/authored"
 import type { QuestDef, QuestProgress } from "@/lib/game/quests/types"
 import type { StoryMemoryQuest } from "@/lib/game/story-memory"
 
@@ -37,7 +37,7 @@ export function mergeMirroredQuests(
   existing: StoryMemoryQuest[] | undefined,
   mirrored: StoryMemoryQuest[],
 ): StoryMemoryQuest[] {
-  const authoredIds = new Set(AUTHORED_QUESTS.map((q) => q.id))
+  const authoredIds = new Set(ALL_QUEST_DEFS.map((q) => q.id))
   const kept = (existing ?? []).filter((q) => !authoredIds.has(q.id))
   return [...kept, ...mirrored]
 }

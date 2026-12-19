@@ -1,4 +1,9 @@
-import { AUTHORED_QUESTS, questDefById, stepDef } from "@/lib/game/quests/authored"
+import { ALL_QUEST_DEFS, questDefById, stepDef } from "@/lib/game/quests/authored"
+import {
+  buildPrerequisiteContext,
+  questStartEligible,
+} from "@/lib/game/quests/prerequisites"
+import { maintainQuestLibrary } from "@/lib/game/quests/library-engine"
 import { npcRomanceStage } from "@/lib/game/quests/bond-stage-stub"
 import { mergeMirroredQuests, mirrorQuestsToStoryMemory } from "@/lib/game/quests/mirror"
 import {
@@ -235,6 +240,8 @@ function inferChoiceKey(step: QuestStep, lastChoiceText: string | undefined): st
     if (choice.includes("lean")) return "lean_in"
     if (choice.includes("not yet")) return "not_yet"
     if (choice.includes("friend")) return "friendship"
+    if (choice.includes("save") || choice.includes("inn")) return "save_inn"
+    if (choice.includes("hijack") || choice.includes("veiled")) return "hijack"
   }
   return choice
 }
@@ -281,11 +288,13 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
   }
 
   const startedBefore = new Set(progress.map((p) => p.questId))
+  const prereqCtx = buildPrerequisiteContext(mem)
 
-  for (const def of AUTHORED_QUESTS) {
+  for (const def of ALL_QUEST_DEFS) {
       const existing = progress.find((p) => p.questId === def.id)
       if (existing && existing.status !== "available") continue
-      if (!startConditionMet(def, mem, ctxBase)) continue
+      const baseStart = startConditionMet(def, mem, ctxBase)
+      if (!questStartEligible(def, prereqCtx, baseStart)) continue
       const row = progressFor(def)
       row.updatedTurn = input.turn
       if (existing) {
@@ -354,6 +363,11 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
       }
     }
   }
+
+  progress = maintainQuestLibrary(mem, progress, {
+    defs: ALL_QUEST_DEFS,
+    defById: questDefById,
+  }, input.turn)
 
   mem = writeQuestFlags(mem, flags)
   mem = writeQuestProgress(mem, progress)

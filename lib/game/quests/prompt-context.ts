@@ -1,4 +1,4 @@
-import { AUTHORED_QUESTS, questDefById } from "@/lib/game/quests/authored"
+import { questDefById } from "@/lib/game/quests/authored"
 import { rumourDefById } from "@/lib/game/rumours/authored"
 import { readQuestProgress, readRumours } from "@/lib/game/quests/progress"
 
