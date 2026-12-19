@@ -161,7 +161,44 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "gift_taste": {
+      "loved": [
+        "i-rv-rope-knot-bracelet",
+        "i-rv-cider-locket"
+      ],
+      "liked": [
+        "i-rv-spiced-draught",
+        "i-honey-cakes"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-rv-crown-bond"
+      ]
+    },
+    "lead_profile": {
+      "gender": "man",
+      "age": 27,
+      "romance_quest_ids": [
+        "q-rv-kael-debt"
+      ],
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "kael-thornmantle-romance-closed-door",
+        "kael-thornmantle-romance-confidant-closed-door"
+      ]
+    }
   },
   {
     "id": "kael-thornmantle-gift-loved",
@@ -190,7 +227,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "\"Gran's best. You know how to win a man over.\""
+        "text": "\"Gran's best. You know how to win someone over.\""
       }
     ],
     "rating": "pg13"
@@ -492,7 +529,7 @@
             "intent": "ask"
           },
           {
-            "text": "Ask Isyra why she joined the Veiled Circle",
+            "text": "Ask Isyra why they joined the Veiled Circle",
             "intent": "ask"
           },
           {
@@ -500,7 +537,7 @@
             "intent": "confide"
           },
           {
-            "text": "heart: Tell Isyra you like her better unveiled",
+            "text": "heart: Tell Isyra you like them better unveiled",
             "intent": "flirt"
           },
           {
@@ -508,7 +545,7 @@
             "intent": "challenge"
           },
           {
-            "text": "heart: Tell Isyra she doesn't have to carry the Circle alone",
+            "text": "heart: Tell Isyra they don't have to carry the Circle alone",
             "intent": "comfort"
           },
           {
@@ -526,7 +563,46 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "gift_taste": {
+      "loved": [
+        "i-rv-moth-veil-pin",
+        "i-rv-veiled-signet",
+        "i-rv-moth-wing-charm"
+      ],
+      "liked": [
+        "i-rv-rope-knot-bracelet",
+        "i-moth-marked-ribbon"
+      ],
+      "disliked": [
+        "i-honey-cakes"
+      ],
+      "hated": [
+        "i-rv-crown-bond"
+      ]
+    },
+    "lead_profile": {
+      "gender": "nonbinary",
+      "pronouns": "they/them",
+      "age": 25,
+      "romance_quest_ids": [
+        "q-rv-isyra-veils"
+      ],
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "isyra-vale-romance-closed-door",
+        "isyra-vale-romance-confidant-closed-door"
+      ]
+    }
   },
   {
     "id": "isyra-vale-gift-loved",
@@ -539,7 +615,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "She pins it without a word, and does not look away from you."
+        "text": "They pin it without a word, and does not look away from you."
       }
     ],
     "rating": "pg13"
@@ -571,7 +647,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "She sets it aside. \"Kind. Unnecessary.\""
+        "text": "They set it aside. \"Kind. Unnecessary.\""
       }
     ],
     "rating": "pg13"
@@ -587,7 +663,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "Her voice cools. \"Crown wax. Not here.\""
+        "text": "Their voice cools. \"Crown wax. Not here.\""
       }
     ],
     "rating": "pg13"
@@ -625,7 +701,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "Isyra inclines her head. \"You chose the inn. I understand. I don't forget, either.\""
+        "text": "Isyra inclines their head. \"You chose the inn. I understand. I don't forget, either.\""
       }
     ],
     "rating": "pg13"
@@ -676,13 +752,13 @@
       "memory_flag": "isyra_lean_in"
     },
     "memory": {
-      "text": "You leaned in when Isyra lowered her veil.",
+      "text": "You leaned in when Isyra lowered their veil.",
       "weight": 3
     },
     "lines": [
       {
         "speaker": "npc",
-        "text": "Isyra touches the edge of her veil as you enter, and almost smiles."
+        "text": "Isyra touches the edge of their veil as you enter, and almost smiles."
       }
     ],
     "rating": "pg13"
@@ -732,7 +808,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "In the lamplit cellar, Isyra folds her veil in her lap and looks at you without it. \"Stay, if you wish,\" she says. If you lean in, she meets you halfway, and the kiss is quiet and certain. Fade to black as the lamp burns low."
+        "text": "In the lamplit cellar, Isyra folds their veil in their lap and looks at you without it. \"Stay, if you wish,\" they say. If you lean in, they meet you halfway, and the kiss is quiet and certain. Fade to black as the lamp burns low."
       }
     ],
     "choices_note": "PG-13 base for every scene; always available.",
@@ -862,7 +938,27 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "lead_profile": {
+      "gender": "woman",
+      "romance_quest_ids": [
+        "q-harbor-miri-signed-yesterday",
+        "q-rv-miri-cider-letters"
+      ],
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "miri-lark-romance-closed-door"
+      ]
+    }
   },
   {
     "id": "miri-lark-gift-loved-rivervale",
@@ -1160,7 +1256,27 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "lead_profile": {
+      "gender": "man",
+      "romance_quest_ids": [
+        "q-harbor-cael-garden-door",
+        "q-rv-cael-treaty-debts"
+      ],
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "cael-maren-romance-closed-door"
+      ]
+    }
   },
   {
     "id": "cael-maren-gift-loved-rivervale",
@@ -1633,7 +1749,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "Later, in the quiet cellar, Isyra sets her veil aside. \"Say you want this,\" she says softly, and waits. If you answer, she kisses you with a patience that hides how long she has wanted to. Fade to black as the lamp burns low."
+        "text": "Later, in the quiet cellar, Isyra sets their veil aside. \"Say you want this,\" they say softly, and wait. If you answer, they kiss you with a patience that hides how long they have wanted to. Fade to black as the lamp burns low."
       }
     ],
     "choices_note": "PG-13 base for every scene; always available.",
@@ -1667,7 +1783,16 @@
     },
     "pg13_fallback_id": "miri-lark-romance-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "miri-lark-mature-steamy-rivervale",
@@ -1697,7 +1822,16 @@
     },
     "pg13_fallback_id": "miri-lark-romance-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "miri-lark-mature-explicit-rivervale",
@@ -1729,7 +1863,22 @@
     },
     "pg13_fallback_id": "miri-lark-romance-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   },
   {
     "id": "cael-maren-mature-slow-burn-rivervale",
@@ -1759,7 +1908,16 @@
     },
     "pg13_fallback_id": "cael-maren-romance-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "cael-maren-mature-steamy-rivervale",
@@ -1789,7 +1947,16 @@
     },
     "pg13_fallback_id": "cael-maren-romance-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "cael-maren-mature-explicit-rivervale",
@@ -1821,7 +1988,22 @@
     },
     "pg13_fallback_id": "cael-maren-romance-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   },
   {
     "id": "kael-thornmantle-mature-slow-burn",
@@ -1851,7 +2033,16 @@
     },
     "pg13_fallback_id": "kael-thornmantle-romance-confidant-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "kael-thornmantle-mature-steamy",
@@ -1881,7 +2072,16 @@
     },
     "pg13_fallback_id": "kael-thornmantle-romance-confidant-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "kael-thornmantle-mature-explicit",
@@ -1913,7 +2113,22 @@
     },
     "pg13_fallback_id": "kael-thornmantle-romance-confidant-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
   },
   {
     "id": "isyra-vale-mature-slow-burn",
@@ -1929,7 +2144,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "One hooded lamp glows in the cellar, and Isyra has set her veil aside. \"Say you want this,\" she says softly, \"or tell me to stop, and I will.\" If you step closer, she touches your cheek as if memorizing it, and kisses you slowly, with a patience that hides how long she has wanted to. Fade to black as the lamp burns low."
+        "text": "One hooded lamp glows in the cellar, and Isyra has set their veil aside. \"Say you want this,\" they say softly, \"or tell me to stop, and I will.\" If you step closer, they touch your cheek as if memorizing it, and kiss you slowly, with a patience that hides how long they have wanted to. Fade to black as the lamp burns low."
       }
     ],
     "consent": {
@@ -1943,7 +2158,16 @@
     },
     "pg13_fallback_id": "isyra-vale-romance-confidant-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "isyra-vale-mature-steamy",
@@ -1959,7 +2183,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "Isyra draws you into her alcove and lets the curtain fall behind you. \"Say you want this.\" When you do, she kisses you, controlled at first, then with a hunger she has kept carefully hidden. Her fingers slide into your hair, and the veil slips from her shoulders to the floor. She draws you close against the cool stone, breath warm at your throat. Heat and closeness carry the scene until it moves somewhere warmer."
+        "text": "Isyra draw you into their alcove and lets the curtain fall behind you. \"Say you want this.\" When you do, they kiss you, controlled at first, then with a hunger they have kept carefully hidden. Their fingers slide into your hair, and the veil slips from their shoulders to the floor. They draw you close against the cool stone, breath warm at your throat. Heat and closeness carry the scene until it moves somewhere warmer."
       }
     ],
     "consent": {
@@ -1973,7 +2197,16 @@
     },
     "pg13_fallback_id": "isyra-vale-romance-confidant-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    }
   },
   {
     "id": "isyra-vale-mature-explicit",
@@ -1991,7 +2224,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "Behind the curtain of her alcove, Isyra lights a second candle and turns to you, unveiled. \"Say you want this,\" she says, and waits. When you answer, she kisses you slowly, then deeply, every careful defense falling away. She undresses you with deliberate patience, watching your face for every sign, and draws you down onto the cushions. Her mouth and hands trace your skin, unhurried and intent, learning what makes you whisper her name. When you move together it is intense and tender, controlled only until it isn't. Afterward she lies beside you, her head on your shoulder. \"Stay until the lamp goes out,\" she murmurs. \"No one will come looking.\""
+        "text": "Behind the curtain of their alcove, Isyra lights a second candle and turns to you, unveiled. \"Say you want this,\" they say, and wait. When you answer, they kiss you slowly, then deeply, every careful defense falling away. They undress you with deliberate patience, watching your face for every sign, and draw you down onto the cushions. Their mouth and hands trace your skin, unhurried and intent, learning what makes you whisper their name. When you move together it is intense and tender, controlled only until it isn't. Afterward they lie beside you, their head on your shoulder. \"Stay until the lamp goes out,\" they murmur. \"No one will come looking.\""
       }
     ],
     "consent": {
@@ -2005,6 +2238,308 @@
     },
     "pg13_fallback_id": "isyra-vale-romance-confidant-closed-door",
     "requires_pg13_base": true,
-    "rating": "mature"
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "kael-thornmantle-beat-competence",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "kael_lean_in"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The bargemen on the quay were arguing about who swapped the Crown bond. I told them it was you, and that I'd never seen hands steadier."
+      },
+      {
+        "speaker": "npc",
+        "text": "One of them said he'd like to see you try it twice. I said you'd manage it blindfolded."
+      }
+    ],
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-beat-chosen",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Gran says I could've paid the bond off in five more runs. Maybe. But I'd have owed the Crown my nights for years."
+      },
+      {
+        "speaker": "npc",
+        "text": "I chose to trust you with it instead. First time I've chosen anyone over a way out."
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-beat-tenderness",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark",
+      "memory_flag": "rivervale_loyalty:save_inn"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sit. You've got a scrape on your knuckles from the courier's barge. Let me see."
+      },
+      {
+        "speaker": "npc",
+        "text": "You stood between the Flagon and the Crown. Let someone look after you for once."
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-beat-protection",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-kael-debt",
+    "conditions": {
+      "quest_step": "kael-collector-escape"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "If they come through that door, get behind me. Or don't. I've seen you fight."
+      },
+      {
+        "speaker": "npc",
+        "text": "Either way, we go out together."
+      }
+    ],
+    "fantasy_beats": [
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-beat-competence",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "isyra_lean_in"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The ink-runner never saw you on the quays. Nyx says the Circle has people who couldn't have done that."
+      },
+      {
+        "speaker": "npc",
+        "text": "I watched you read that ledger faster than I did. I don't say that lightly."
+      }
+    ],
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-beat-chosen",
+    "npc_id": "isyra-vale",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The Circle asked me to keep you at a distance. Assets are safer that way."
+      },
+      {
+        "speaker": "npc",
+        "text": "I chose otherwise. I chose you, and I would make the same choice again."
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-beat-tenderness",
+    "npc_id": "isyra-vale",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark",
+      "quest_step": "isyra-spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You're bleeding from the quay boards. Sit. Let me bind it."
+      },
+      {
+        "speaker": "npc",
+        "text": "You kept pace with me all night. Let me take care of you now."
+      }
+    ],
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-beat-protection",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-isyra-veils",
+    "conditions": {
+      "quest_step": "isyra-tail"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "If the ink-runner turns, I'll draw him off. Unless you get there first."
+      },
+      {
+        "speaker": "npc",
+        "text": "We watch each other's backs. That is the only rule I trust."
+      }
+    ],
+    "fantasy_beats": [
+      "protection_both_ways"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-beat-competence",
+    "npc_id": "miri-lark",
+    "context": "quest:q-rv-miri-cider-letters",
+    "conditions": {
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Gran says you found that note faster than any bargeman who's searched her store."
+      },
+      {
+        "speaker": "npc",
+        "text": "You read people the way I read a room. I noticed."
+      }
+    ],
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-beat-chosen",
+    "npc_id": "miri-lark",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "spark",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I could have left the letters buried and stayed safe behind my bar."
+      },
+      {
+        "speaker": "npc",
+        "text": "I came upriver because I wanted you beside me when I found the truth. I chose that."
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-beat-competence",
+    "npc_id": "cael-maren",
+    "context": "quest:q-rv-cael-treaty-debts",
+    "conditions": {
+      "location_id": "loc-rivervale-priory"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Prior Aldrin asked me who taught you to read scraped vellum. I told him no one."
+      },
+      {
+        "speaker": "npc",
+        "text": "You saw the receipt before I did. I am not too proud to say so."
+      }
+    ],
+    "fantasy_beats": [
+      "competence",
+      "rivals_to_lovers"
+    ],
+    "audience": "all",
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-beat-chosen",
+    "npc_id": "cael-maren",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "spark",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "My household expected me to send a lawyer to Rivervale."
+      },
+      {
+        "speaker": "npc",
+        "text": "I came myself, and I asked for you. Of all the people who could have stood beside me, I chose you."
+      }
+    ],
+    "fantasy_beats": [
+      "being_chosen"
+    ],
+    "audience": "all",
+    "rating": "pg13"
   }
 ]

@@ -40,6 +40,9 @@ const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 /** Location ids referenced before their batch lands; empty when the graph is complete. */
 export const PROVISIONAL_LOCATION_IDS = new Set<string>()
 
+/** Forward refs not yet in shipped batches (validated but allowed under strict load). */
+export const PENDING_REFS = new Set<string>(["silvergale-road"])
+
 function resolveContentRoot(options?: LoadAuthoredOptions): string {
   return options?.contentRoot ?? DEFAULT_CONTENT_ROOT
 }
@@ -140,6 +143,16 @@ function collectCrossKindIssues(input: {
         issues.push(`quest "${quest.id}" rewards reference missing item "${itemId}"`)
       }
     }
+    for (const unlockId of quest.rewards?.unlocks ?? []) {
+      if (typeof unlockId !== "string") continue
+      if (PENDING_REFS.has(unlockId)) continue
+      if (!unlockId.startsWith("loc-")) continue
+      if (!locationIds.has(unlockId)) {
+        issues.push(
+          `quest "${quest.id}" rewards unlocks references missing location "${unlockId}"`,
+        )
+      }
+    }
   }
 
   for (const item of input.items) {
@@ -233,6 +246,9 @@ function maybeAssertStrictCrossRefs(
 function isProvisionalCrossRefWarning(issue: string): boolean {
   for (const locId of PROVISIONAL_LOCATION_IDS) {
     if (issue.includes(`"${locId}"`)) return true
+  }
+  for (const pendingId of PENDING_REFS) {
+    if (issue.includes(`"${pendingId}"`)) return true
   }
   return false
 }

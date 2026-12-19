@@ -67,7 +67,9 @@
       "loc-rivervale-quays",
       "loc-tarnished-flagon",
       "loc-rivervale-priory",
-      "loc-harbor-docks"
+      "loc-harbor-docks",
+      "loc-llerivalen",
+      "loc-sunken-court"
     ],
     "connections": [
       {
@@ -85,6 +87,16 @@
       {
         "to": "loc-harbor-docks",
         "turns": 1
+      },
+      {
+        "to": "loc-llerivalen",
+        "turns": 1
+      },
+      {
+        "to": "loc-sunken-court",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "chapter_3_complete"
       }
     ],
     "art_key": "lantern_bridge",

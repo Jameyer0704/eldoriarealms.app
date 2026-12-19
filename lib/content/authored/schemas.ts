@@ -7,6 +7,63 @@ export const kebabIdSchema = z
 
 export const contentRatingSchema = z.enum(["pg13", "mature"])
 
+/** US state codes blocked for explicit-text mature beats (Sage legal gate). */
+export const matureGeoBlockSchema = z.array(
+  z.enum(["SD", "OH", "IA"]),
+)
+
+export const explicitCadenceSchema = z
+  .object({
+    role: z.string(),
+    max_share_of_turns: z.number(),
+    chainable: z.boolean(),
+    rule: z.string(),
+  })
+  .passthrough()
+
+/** Shared legal-gate metadata on mature dialogue (and quest step variants). */
+export const matureLegalGateSchema = z
+  .object({
+    text_only: z.literal(true).optional(),
+    characters_min_age: z.literal(21).optional(),
+    image_guidance: z.string().optional(),
+    explicit_cadence: explicitCadenceSchema.optional(),
+    geo_block: matureGeoBlockSchema.optional(),
+    fallback_when_geo_blocked: z.string().optional(),
+    /** Quest `mature_variant` uses this key instead of `geo_block`. */
+    explicit_geo_block: matureGeoBlockSchema.optional(),
+    explicit_fallback_when_geo_blocked: z.string().optional(),
+  })
+  .passthrough()
+
+const pg13BaseSchema = z
+  .object({
+    rating: contentRatingSchema,
+    text: z.string().optional(),
+  })
+  .passthrough()
+
+const questMatureVariantSchema = matureLegalGateSchema
+  .extend({
+    rating: contentRatingSchema,
+    min_stage: z.string().optional(),
+    requires: z.string().optional(),
+    skip_if_romance_declined: z.boolean().optional(),
+    heat: z.record(z.string()).optional(),
+    consent: z
+      .object({
+        check_in: z.string().optional(),
+        choices: z.array(z.string()).optional(),
+        decline_penalty: z.string().optional(),
+      })
+      .passthrough()
+      .optional(),
+    afterglow: z.string().optional(),
+    explicit_requires: z.string().optional(),
+    pg13_base: z.union([z.literal("scene"), pg13BaseSchema]).optional(),
+  })
+  .passthrough()
+
 const questStepSchema = z
   .object({
     id: kebabIdSchema,
@@ -14,12 +71,14 @@ const questStepSchema = z
     journal_text: z.string(),
     location_id: kebabIdSchema.optional(),
     hint: z.string().optional(),
+    mature_variant: questMatureVariantSchema.nullable().optional(),
   })
   .passthrough()
 
 const questRewardsSchema = z
   .object({
     item_ids: z.array(kebabIdSchema).optional(),
+    unlocks: z.array(z.string()).optional(),
     xp: z.number().optional(),
     bond: z
       .array(
@@ -139,13 +198,6 @@ const dialogueConditionsSchema = z
   })
   .passthrough()
 
-const pg13BaseSchema = z
-  .object({
-    rating: contentRatingSchema,
-    text: z.string().optional(),
-  })
-  .passthrough()
-
 const dialogueContextSchema = z.union([
   z.enum(["greeting", "gift", "idle"]),
   z.string().regex(/^quest:[a-z][a-z0-9]*(-[a-z0-9]+)*$/),
@@ -173,6 +225,12 @@ export const dialogueRecordSchema = z
       })
       .passthrough()
       .optional(),
+    text_only: z.literal(true).optional(),
+    characters_min_age: z.literal(21).optional(),
+    image_guidance: z.string().optional(),
+    explicit_cadence: explicitCadenceSchema.optional(),
+    geo_block: matureGeoBlockSchema.optional(),
+    fallback_when_geo_blocked: z.string().optional(),
   })
   .passthrough()
 
