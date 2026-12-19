@@ -41,15 +41,16 @@ describe("buildContentGuidelines", () => {
     expect(text).not.toMatch(/graphic violence is allowed/i)
   })
 
-  it("mature mode follows player choices, allows dark fiction when steered, and keeps absolute limits", () => {
+  it("mature mode is consent-only with absolute limits and no CNC allowance", () => {
     const text = buildContentGuidelines(true)
-    expect(text).toMatch(/follow the player's choices/i)
-    expect(text).toMatch(/do not push dark romance/i)
-    expect(text).toMatch(/CNC/i)
+    expect(text).toMatch(/consent/i)
     expect(text).toMatch(/18\+/)
-    expect(text).toMatch(/No one under 18/i)
-    expect(text).toMatch(/No real people/i)
-    expect(text).not.toMatch(/Dark themes/i)
+    expect(text).toMatch(/No one under 21/i)
+    expect(text).toMatch(/No incest/i)
+    expect(text).toMatch(/non-consent/i)
+    expect(text).not.toMatch(/non-consent fantasy/i)
+    expect(text).not.toMatch(/\bCNC\b/i)
+    expect(text).toMatch(/visceral fantasy combat/i)
   })
 })
 
