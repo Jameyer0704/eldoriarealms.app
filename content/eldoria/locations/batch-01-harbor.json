@@ -1,0 +1,467 @@
+[
+  {
+    "id": "loc-harbor-docks",
+    "repo_id": "loc_harbor_docks",
+    "name": "Harbor Docks",
+    "kind": "district",
+    "location_kind": "docks",
+    "region": "harbor-estuary",
+    "saved_name": "Lantern Quay",
+    "art_key": "harbor_docks",
+    "description": "Rope creaks on the pilings and gulls argue over the tide register. Salt wind carries honey smoke from the tavern uphill.",
+    "mood": "Salt wind, rope and the last ferry waiting.",
+    "lede": "The last ferry waits with one lamp lit while twelve names fade from the passenger book in your hands.",
+    "lore": "Harbor Docks is the gateway of the Harbor Estuary, where Crown clerks, smugglers and fallen nobles collide and ferries run on tide-bells. Ysra Venn keeps the gangplank of the last ferry, carrying passengers the court would rather forget. The tide register on the pier is living vellum, and lately its names thin like breath on glass. Beneath the pier, the tide leaves beads of salt glass in the sand. Beneath the quay lie the flooded harbor vaults, where Harbor Bailiff Vane, the Tide-Collector, drowned witnesses.",
+    "hook": "Twelve names fade from the ferry list as you sign it.",
+    "encounter": "Corwin Tamsell, a Crown clerk, counts the passengers twice and lingers on your name.",
+    "npc_ids": [
+      "ysra-venn",
+      "orren-vale",
+      "corwin-tamsell"
+    ],
+    "connection_ids": [
+      "loc-lantern-lark",
+      "loc-moon-garden",
+      "loc-tide-observatory",
+      "loc-salt-market",
+      "loc-ysras-cove",
+      "loc-rivervale",
+      "loc-lantern-bridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-lark",
+        "turns": 0
+      },
+      {
+        "to": "loc-moon-garden",
+        "turns": 1
+      },
+      {
+        "to": "loc-tide-observatory",
+        "turns": 1
+      },
+      {
+        "to": "loc-salt-market",
+        "turns": 0
+      },
+      {
+        "to": "loc-ysras-cove",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "ysra_cove_unlocked",
+        "unlock": {
+          "npc_id": "ysra-venn",
+          "min_stage": "friend",
+          "or_romance_declined": true,
+          "label": "Close friend"
+        }
+      },
+      {
+        "to": "loc-rivervale",
+        "turns": 1
+      },
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "pier",
+      "ferry_deck",
+      "under_pier"
+    ],
+    "time_of_day": {
+      "dawn": "Mist lifts off the water in pale sheets. The first ferry bumps the pier, and gulls pick at the rope knots.",
+      "morning": "Rope creaks on the pilings and gulls argue over the tide register. Salt wind carries honey smoke from the tavern uphill.",
+      "afternoon": "Sunlight flashes on wet planks. Dockhands stack crates and trade rope bracelets before the tide turns.",
+      "dusk": "Amber ferry lanterns bloom one by one along the quay. The last ferry waits with one lamp lit.",
+      "night": "Blue ferry lamps cut narrow paths across black water. The quay empties except for footsteps that stop when you look up."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-lantern-lark",
+    "repo_id": "loc_lantern_lark",
+    "name": "The Lantern & Lark",
+    "kind": "room",
+    "location_kind": "tavern",
+    "region": "harbor-estuary",
+    "art_key": "lantern_lark",
+    "description": "Honey cakes steam behind the bar while dockhands trade rumors at low tables. Miri watches the door as if guests might walk in from yesterday.",
+    "mood": "Honey, hearth smoke and secrets kept behind the bar.",
+    "lede": "Lamplight pools on the timber floor. There's room at the bar and an empty seat by the hearth.",
+    "lore": "The Lantern & Lark is the harbor's warmest room, kept by Miri, who hears everything and repeats nothing. Her guest book holds a signature in your name, written the night before you arrived, though you had never set foot in the city. In the cellar, salt-stiff letters lie wedged between the crates. The forged signature's downstrokes are heavy and even, the pressure of a hand used to pressing seals.",
+    "hook": "The guest book lies open to a page that should not exist.",
+    "encounter": "A broad-shouldered man in a bailiff's coat pays for cider, glances once at the guest book, and leaves without drinking.",
+    "npc_ids": [
+      "miri-lark",
+      "cael-maren"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks",
+      "loc-salt-market"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 0
+      },
+      {
+        "to": "loc-salt-market",
+        "turns": 0
+      }
+    ],
+    "rooms": [
+      "taproom",
+      "upstairs",
+      "cellar"
+    ],
+    "time_of_day": {
+      "dawn": "Chairs stand upturned on tables. Miri sweeps pear petals from the step and hums three notes.",
+      "morning": "Honey cakes steam behind the bar while dockhands trade rumors at low tables. Miri watches the door as if guests might walk in from yesterday.",
+      "afternoon": "Cider and warm bread scent the taproom. Travelers dry their cloaks by the hearth and lower their voices when Miri passes.",
+      "dusk": "Lamps are lit along the bar. A well-dressed figure takes the corner table where the light doesn't quite reach.",
+      "night": "A lark-shaped lantern throws soft gold across empty stools. Someone left a guest book open to a page that should not exist."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-moon-garden",
+    "repo_id": "loc_moon_garden",
+    "name": "Moon Garden",
+    "kind": "district",
+    "location_kind": "courtyard",
+    "region": "harbor-estuary",
+    "art_key": "moon_garden",
+    "description": "Pear trees hold white blossoms against the bell tower's shadow. Gravel paths remember every hesitant step.",
+    "mood": "Pear blossom, bell shadow and paths made for secrets.",
+    "lede": "A path winds between the trees, out of earshot of the docks.",
+    "lore": "The Moon Garden climbs between the quay and the Tide Observatory, watched by Mara, the bell keeper. Pear trees drop white blossoms over the gravel, and lovers meet by the oldest tree and pretend they came for the view. In the garden wall, ivy hides a gap that leads to Moonpetal Grove.",
+    "hook": "There is a gap in the garden wall that the lamps do not reach.",
+    "encounter": "Mara finds her stair lantern missing and asks if you have seen it.",
+    "npc_ids": [
+      "mara",
+      "cael-maren",
+      "orren-vale",
+      "ysra-venn"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks",
+      "loc-tide-observatory",
+      "loc-moonpetal-grove"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      },
+      {
+        "to": "loc-tide-observatory",
+        "turns": 0
+      },
+      {
+        "to": "loc-moonpetal-grove",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "grove_found"
+      }
+    ],
+    "rooms": [
+      "pear_walk",
+      "bell_stair",
+      "garden_wall"
+    ],
+    "time_of_day": {
+      "dawn": "Dew beads on fallen petals. Mara climbs the bell stair with her key, and the iron steps ring faintly.",
+      "morning": "Pear trees hold white blossoms against the bell tower's shadow. Gravel paths remember every hesitant step.",
+      "afternoon": "Warm light filters through the pear leaves. Bees drift over the blossoms, and the bell rope hangs still.",
+      "dusk": "Pear blossoms drift over the garden wall, and the bell tower throws a long blue shadow across the path. Someone has left a lantern burning on the stair.",
+      "night": "Moonlight catches torn leaves where someone passed through the ivy. The garden smells of pear blossom and cold stone."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-tide-observatory",
+    "repo_id": "loc_tide_observatory",
+    "name": "Tide Observatory",
+    "kind": "room",
+    "location_kind": "tower",
+    "region": "harbor-estuary",
+    "art_key": "tide_observatory",
+    "description": "Brass instruments tick in patient argument with the tide. Orren's charts cover every table like a second sky.",
+    "mood": "Brass, blue glass and careful secrets.",
+    "lede": "Brass instruments and blue glass look out across the harbor.",
+    "lore": "Built by elven archivists and human tide-wrights in the Age of Salt and Silver, the Tide Observatory charts both stars and tides. Orren Vale, royal astronomer, works here and keeps proof that the court has been selling places on the tide register. From the balcony, the harbor lights lie below like a second sky.",
+    "hook": "The tide register seal does not match the harbor die.",
+    "encounter": "A sealed letter waits on Orren's desk, stamped with a hollow circlet.",
+    "npc_ids": [
+      "orren-vale"
+    ],
+    "connection_ids": [
+      "loc-moon-garden",
+      "loc-harbor-docks",
+      "loc-salt-archive"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-garden",
+        "turns": 0
+      },
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      },
+      {
+        "to": "loc-salt-archive",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "dome",
+      "study",
+      "balcony"
+    ],
+    "time_of_day": {
+      "dawn": "The lens catches dawn like a held coin. Orren notes the tide height in a precise hand.",
+      "morning": "Brass instruments tick in patient argument with the tide. Orren's charts cover every table like a second sky.",
+      "afternoon": "Sunlight slides across the dome glass. The study stands empty, notes left open beside a cooling cup.",
+      "dusk": "The dome turns copper as the sun goes down. Orren shutters the great lens and lights a single candle.",
+      "night": "Starlight gathers on the dome glass while harbor lamps mirror below. Someone always seems to be one proof away from sleep."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-salt-market",
+    "repo_id": "loc_salt_market",
+    "name": "Salt Market",
+    "kind": "district",
+    "location_kind": "market",
+    "region": "harbor-estuary",
+    "art_key": "salt_market",
+    "description": "Stalls sell rope charms, honey cakes, and rumors about names scrubbed from the register. Salt grits every plank.",
+    "mood": "Salt grit, bright cloth and rumors for sale.",
+    "lede": "Awnings snap in the salt wind, and every stall sells something someone wants kept quiet.",
+    "lore": "The Salt Market runs between the docks and the road to Maren Manor. By day it sells rope charms and honey cakes; after dusk the night traders set out brass star charts and stranger goods. Traders say twelve names were scraped off the ferry list, and some of them will say who paid.",
+    "hook": "Traders say twelve names were scraped off the ferry list.",
+    "encounter": "A night trader offers a brass-rimmed lens and asks no questions about where it came from.",
+    "npc_ids": [
+      "miri-lark",
+      "pell-ashby"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks",
+      "loc-lantern-lark",
+      "loc-maren-manor"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 0
+      },
+      {
+        "to": "loc-lantern-lark",
+        "turns": 0
+      },
+      {
+        "to": "loc-maren-manor",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "stalls",
+      "night_stalls"
+    ],
+    "time_of_day": {
+      "dawn": "Stall shutters stay closed. Salt crusts the planks, and a lone sweeper hums a ferry song.",
+      "morning": "Stalls sell rope charms, honey cakes, and rumors about names scrubbed from the register. Salt grits every plank.",
+      "afternoon": "Bright cloth and brass trinkets crowd tables against the salt wind. Miri bargains for flour near the honey stall.",
+      "dusk": "Night traders lantern their wares under awnings that flap like tired wings. The market keeps different promises after dusk.",
+      "night": "Lantern smoke sweetens the air above haggled prices. A brass star chart catches moonlight like a secret compass."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-maren-manor",
+    "repo_id": "loc_maren_manor",
+    "name": "Maren Manor",
+    "kind": "room",
+    "location_kind": "manor",
+    "region": "harbor-estuary",
+    "art_key": "maren_manor",
+    "description": "Portraits follow you with polite suspicion while servants pretend not to listen. Court perfume cannot hide the ledger worry.",
+    "mood": "Old roses, gilt portraits and quiet debt.",
+    "lede": "The manor doors open slowly, and every face in the gallery seems to weigh what you carry.",
+    "lore": "Maren Manor belongs to Lord Cael Maren, heir to a house the court would like to seize. Its library holds more ledgers than poetry, and its gallery keeps the faces of Maren heirs in gilt frames. In the walled garden, moonpetal vines lace a hidden door that leads to Moonpetal Grove.",
+    "hook": "A manor clerk paid for a quiet copy of the register.",
+    "encounter": "A servant hurries past with a salt-stained ledger held close to the chest.",
+    "npc_ids": [
+      "cael-maren"
+    ],
+    "connection_ids": [
+      "loc-salt-market",
+      "loc-moonpetal-grove"
+    ],
+    "connections": [
+      {
+        "to": "loc-salt-market",
+        "turns": 1
+      },
+      {
+        "to": "loc-moonpetal-grove",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "manor_garden_door"
+      }
+    ],
+    "rooms": [
+      "hall",
+      "gallery",
+      "library",
+      "walled_garden"
+    ],
+    "time_of_day": {
+      "dawn": "Servants open the shutters on the gallery. Old roses scent the hall, and the ledgers wait on the library desk.",
+      "morning": "Portraits follow you with polite suspicion while servants pretend not to listen. Court perfume cannot hide the ledger worry.",
+      "afternoon": "Light falls in long bars across the marble hall. Somewhere a clerk's pen scratches and stops.",
+      "dusk": "Candles are lit along the gallery. The house grows quiet, as if listening for footsteps at the gate.",
+      "night": "Candles burn low along a gallery of faces who never rowed a ferry. Somewhere a garden door sticks in humid air."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-moonpetal-grove",
+    "repo_id": "loc_moonpetal_grove",
+    "name": "Moonpetal Grove",
+    "kind": "wild",
+    "location_kind": "grove",
+    "region": "harbor-estuary",
+    "art_key": "moonpetal_grove",
+    "description": "Moonpetal vines spill over roots that remember older songs than the harbor bell. Light arrives green and patient.",
+    "mood": "Green light, still water and things said quietly.",
+    "lede": "Beyond the garden wall, the grove holds its breath, and the pool keeps the moon.",
+    "lore": "Moonpetal Grove lies hidden behind the Moon Garden wall and the manor's garden door. Its clearing is where people wait for someone, and sometimes leave a keepsake. Ysra comes here at dusk once she counts you a friend, and Orren comes at night.",
+    "hook": "Someone often waits in the clearing at dusk.",
+    "encounter": "A keepsake rests at the foot of the oldest root, left by someone who did not stay.",
+    "npc_ids": [
+      "ysra-venn",
+      "orren-vale",
+      "nyx-arden"
+    ],
+    "connection_ids": [
+      "loc-moon-garden",
+      "loc-maren-manor"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-garden",
+        "turns": 1
+      },
+      {
+        "to": "loc-maren-manor",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "clearing",
+      "pool"
+    ],
+    "time_of_day": {
+      "dawn": "Mist hangs between the roots. Moonpetals close slowly as the light turns green.",
+      "morning": "Moonpetal vines spill over roots that remember older songs than the harbor bell. Light arrives green and patient.",
+      "afternoon": "Warm air drifts through the leaves. The pool lies still, reflecting pear blossoms from beyond the wall.",
+      "dusk": "Soft grass yields underfoot; someone often waits here at dusk. Crickets begin, then fall quiet.",
+      "night": "A pool catches the moon whole, as if the sky wanted a private mirror. Footsteps stop at the clearing's edge."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-salt-archive",
+    "repo_id": "loc_salt_archive",
+    "name": "Salt Archive",
+    "kind": "room",
+    "location_kind": "archive",
+    "region": "harbor-estuary",
+    "art_key": "salt_archive",
+    "description": "Paper smells of brine and strict hands. Tide records lean in towers that seem to listen.",
+    "mood": "Brine, paper and records that remember.",
+    "lede": "Shelves of tide records rise into the dim, and every page knows someone's name.",
+    "lore": "The Salt Archive keeps the harbor's tide records, shelved by crossing. Loose sheets trace passengers the court swears it never erased. Behind iron chains, the sealed stacks stay locked until the archive key is found.",
+    "hook": "A manor clerk paid for a quiet copy of the register.",
+    "encounter": "A page copied twice slips from a ledger, marked with a hollow circlet.",
+    "npc_ids": [
+      "orren-vale",
+      "dame-ilsa-brennick"
+    ],
+    "connection_ids": [
+      "loc-tide-observatory"
+    ],
+    "connections": [
+      {
+        "to": "loc-tide-observatory",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "reading_room",
+      "sealed_stacks"
+    ],
+    "time_of_day": {
+      "dawn": "Pale light finds dust in the air. The tide clock ticks, and the reading room waits for its first reader.",
+      "morning": "Paper smells of brine and strict hands. Tide records lean in towers that seem to listen. Orren works at a corner desk.",
+      "afternoon": "Lamps burn steady while names wait to be found again. Loose sheets trace passengers the court swears it never erased.",
+      "dusk": "The last readers leave. Shadows climb the shelves, and the sealed stacks hum faintly behind their chains.",
+      "night": "The reading room holds its breath after hours. Only the tide clock ticks, patient as guilt."
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-ysras-cove",
+    "repo_id": "loc_ysras_cove",
+    "name": "Ysra's Cove",
+    "kind": "wild",
+    "location_kind": "cove",
+    "region": "harbor-estuary",
+    "parent_id": "loc-harbor-docks",
+    "art_key": "ysras_cove",
+    "hidden": true,
+    "unlock": {
+      "from": "loc-harbor-docks",
+      "npc_id": "ysra-venn",
+      "min_stage": "friend",
+      "or_romance_declined": true,
+      "stage_label": "Close friend",
+      "note": "Ruling: unlocks at Ysra's 'Close friend' stage. Implemented as bond stage friend or later, or romanceDeclined (shown in UI as 'Close friend')."
+    },
+    "description": "A narrow channel opens between black rocks into a cove the tide keeps secret. The water lies still as glass, holding the moon.",
+    "mood": "Still water, salt grass and a secret kept.",
+    "lede": "Past the last channel marker, the rocks part on a cove no ferry route names.",
+    "lore": "Ysra Venn's hidden cove lies off Harbor Docks, reached only by a narrow channel at the turning tide. She has brought no one here before. The cove holds the moon in a bowl of still water, and salt grass grows thick along the stones where a small skiff can rest.",
+    "hook": "Ysra asks if you will sail with her past the channel marker.",
+    "encounter": "A salt-glass bead glints among the stones at the waterline.",
+    "npc_ids": [
+      "ysra-venn"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "cove_shore",
+      "skiff"
+    ],
+    "time_of_day": {
+      "dawn": "Mist pools on the still water. Gulls stand on the black rocks, and the channel runs quiet.",
+      "morning": "Sunlight finds the cove late, slipping over the rocks onto clear green water.",
+      "afternoon": "The tide turns, and the channel narrows. Salt grass bends in a warm breeze off the sea.",
+      "dusk": "The rocks turn violet. Ysra ties off the skiff and looks at the water as if it might answer her.",
+      "night": "The cove holds the moon in a bowl of still water. Somewhere beyond the rocks, a ferry bell rings."
+    },
+    "rating": "pg13"
+  }
+]
