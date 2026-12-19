@@ -22,6 +22,7 @@ export const user = pgTable('user', {
   termsAcceptedAt: timestamp('termsAcceptedAt'),
   termsVersion: text('termsVersion'),
   privacyVersion: text('privacyVersion'),
+  signupLegalCheckboxText: text('signupLegalCheckboxText'),
 })
 
 export const session = pgTable('session', {

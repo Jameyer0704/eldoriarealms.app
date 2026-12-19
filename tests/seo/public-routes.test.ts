@@ -92,10 +92,10 @@ describe("public seo routes", () => {
 
   it("canonical for pricing is absolute", () => {
     const previous = process.env.BETTER_AUTH_URL
-    process.env.BETTER_AUTH_URL = "https://eldoria.app/"
-    expect(siteOriginFromEnv()).toBe("https://eldoria.app")
+    process.env.BETTER_AUTH_URL = "https://eldoriarealms.app/"
+    expect(siteOriginFromEnv()).toBe("https://eldoriarealms.app")
     const meta = publicPageMetadata({ title: "Pricing — Eldoria", path: "/pricing" })
-    expect(meta.alternates).toEqual({ canonical: "https://eldoria.app/pricing" })
+    expect(meta.alternates).toEqual({ canonical: "https://eldoriarealms.app/pricing" })
     process.env.BETTER_AUTH_URL = previous
   })
 })
