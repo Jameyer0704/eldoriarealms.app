@@ -26,7 +26,10 @@ const questRewardsSchema = z
         z
           .object({
             npc_id: kebabIdSchema,
-            delta: z.number(),
+            /** Numeric bond change (legacy FORMAT.md). */
+            delta: z.number().optional(),
+            /** Event kind (Wren quest spec / Sage batches). */
+            kind: z.string().optional(),
           })
           .passthrough(),
       )
@@ -94,6 +97,8 @@ export const locationRecordSchema = z
     description: z.string(),
     npc_ids: z.array(kebabIdSchema).optional(),
     connection_ids: z.array(kebabIdSchema).optional(),
+    child_ids: z.array(kebabIdSchema).optional(),
+    rooms: z.array(z.string()).optional(),
     faction_id: kebabIdSchema.optional(),
     art_key: z.string().optional(),
     open_hours: z.string().optional(),
@@ -124,6 +129,20 @@ const dialogueConditionsSchema = z
     bond_min: z.number().optional(),
     quest_step: z.string().optional(),
     time: z.string().optional(),
+    min_stage: z.string().optional(),
+    mature_mode: z.boolean().optional(),
+    heat_level: z.enum(["slow_burn", "steamy", "explicit"]).optional(),
+    player_initiated_or_accepted: z.boolean().optional(),
+    explicit_text_gate: z.string().optional(),
+    fallback_when_gate_off: z.string().optional(),
+    guidelines_block: z.string().optional(),
+  })
+  .passthrough()
+
+const pg13BaseSchema = z
+  .object({
+    rating: contentRatingSchema,
+    text: z.string().optional(),
   })
   .passthrough()
 
@@ -141,6 +160,19 @@ export const dialogueRecordSchema = z
     conditions: dialogueConditionsSchema.optional(),
     lines: z.array(dialogueLineSchema).min(1),
     rating: contentRatingSchema,
+    /** PG-13 fallback copy when mature gating is off (Sage harbor mature trees). */
+    pg13_base: pg13BaseSchema.optional(),
+    /** Rivervale mature trees: id of a separate pg13 dialogue record. */
+    pg13_fallback_id: kebabIdSchema.optional(),
+    requires_pg13_base: z.boolean().optional(),
+    consent: z
+      .object({
+        check_in: z.string().optional(),
+        choices: z.array(z.string()).optional(),
+        decline_penalty: z.string().optional(),
+      })
+      .passthrough()
+      .optional(),
   })
   .passthrough()
 

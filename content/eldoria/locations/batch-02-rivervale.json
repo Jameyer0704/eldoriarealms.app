@@ -1,0 +1,611 @@
+[
+  {
+    "id": "loc-rivervale",
+    "repo_id": "rivervale",
+    "name": "Rivervale",
+    "kind": "region",
+    "region": "rivervale",
+    "description": "A free-spirited river trade valley of bridges, cider cellars and gossip, where debt is currency.",
+    "mood": "Apple cider, wet rope, fog-softened bells.",
+    "lede": "Upriver from the estuary, the valley narrows into orchards, quays and one lantern-strung bridge.",
+    "lore": "Rivervale is the river trade valley above the Harbor Estuary. Five factions signed the Lantern Treaty here during the Quiet Concord. Today gossips know everything, debt is currency, and the Veiled Circle hunts the Hollow Crown's supplier from inside the valley.",
+    "hook": "A silver toll-coin stamped with the Lantern Bridge was found in Bailiff Vane's satchel.",
+    "encounter": "A bargeman offers you a knot bracelet and asks, too casually, where you're headed.",
+    "npc_ids": [
+      "kael-thornmantle",
+      "isyra-vale",
+      "gran-hesk",
+      "prior-aldrin"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "child_ids": [
+      "loc-lantern-bridge",
+      "loc-tarnished-flagon",
+      "loc-cider-cellar",
+      "loc-rivervale-quays",
+      "loc-rivervale-priory",
+      "loc-hesk-orchard"
+    ],
+    "time_of_day": {
+      "dawn": "Mist lies on the river in long white ribbons. Orchard bells ring softly somewhere up the valley.",
+      "morning": "Barges nose into the quays and cider carts rattle over the bridge. The valley smells of apples and wet rope.",
+      "afternoon": "Sun breaks through the fog in patches. Traders haggle on the quays, and every conversation pauses as you pass.",
+      "dusk": "Lanterns bloom along the bridge one by one. Fog softens the bells, and the cider cellars open their doors.",
+      "night": "The river goes black and quiet. Lanterns double in the water, and footsteps on the bridge stop when you look up."
+    },
+    "rooms": [],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-lantern-bridge",
+    "repo_id": "rivervale.lantern-bridge",
+    "name": "The Lantern Bridge",
+    "kind": "district",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "A stone bridge strung with lanterns that burn even at noon, with a toll house at its eastern end.",
+    "mood": "Fog-softened bells, amber lanterns, wet stone.",
+    "lede": "The Lantern Bridge crosses the river into Rivervale, and everyone who crosses pays a toll or a secret.",
+    "lore": "The Lantern Bridge is Rivervale's crossing and its gossip exchange. Tolls are chalked on a slate by the toll house, and not every coin in the tray has a face. Kael Thornmantle is often found leaning on the toll post. At the end of Chapter 3, a gilded royal carriage stops here.",
+    "hook": "One coin in the toll tray is silver, stamped with the bridge, and blank on the other side.",
+    "encounter": "The toll keeper asks for a copper, then asks who sent you.",
+    "npc_ids": [
+      "kael-thornmantle",
+      "corwin-tamsell",
+      "cael-maren",
+      "seraphine-dumont"
+    ],
+    "connection_ids": [
+      "loc-rivervale-quays",
+      "loc-tarnished-flagon",
+      "loc-rivervale-priory",
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 0
+      },
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 0
+      },
+      {
+        "to": "loc-rivervale-priory",
+        "turns": 1
+      },
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "art_key": "lantern_bridge",
+    "time_of_day": {
+      "dawn": "The lanterns are still lit, pale against the mist. A single barge passes beneath without a sound.",
+      "morning": "Carts and foot traffic cross in both directions. The toll keeper chalks tallies without looking up.",
+      "afternoon": "Sunlight catches the lantern glass. Travelers stop at midspan to look downriver toward the estuary.",
+      "dusk": "The lanterns are lit one by one, and the fog turns them into small gold moons.",
+      "night": "The bridge is nearly empty. Lanterns double in the black water, and the fog hides whoever waits at the far end."
+    },
+    "rooms": [
+      "toll-house",
+      "midspan",
+      "west-stair"
+    ],
+    "room_details": [
+      {
+        "id": "toll-house",
+        "name": "Toll House",
+        "atmosphere": {
+          "day": "A narrow stone room with a chalk slate, a tray of coins and a ledger chained to the desk.",
+          "night": "One lamp burns over the slate. The coin tray gleams, and one coin gleams wrong."
+        },
+        "actions": [
+          {
+            "id": "study-slate",
+            "label": "Study the toll slate",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-bridge-ledger",
+              "objective_id": "toll-slate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midspan",
+        "name": "Midspan",
+        "atmosphere": {
+          "dusk": "The rail is cool under your hands. Lanterns sway overhead and the river slides by below.",
+          "night": "Fog wraps the lanterns. It is the quietest place in Rivervale, and the most watched."
+        },
+        "actions": []
+      },
+      {
+        "id": "west-stair",
+        "name": "West Stair",
+        "atmosphere": {
+          "day": "Worn steps lead down to the quays, slick with river spray.",
+          "night": "The steps vanish into fog after the fourth lantern."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-tarnished-flagon",
+    "repo_id": "rivervale.tarnished-flagon",
+    "name": "The Tarnished Flagon",
+    "kind": "room",
+    "location_kind": "tavern",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Rivervale's riverside inn, warm with cider, gossip and a fire that never quite goes out.",
+    "mood": "Apple cider, woodsmoke, low voices.",
+    "lede": "The Tarnished Flagon sits at the foot of the bridge, and Gran Hesk hears everything said inside it.",
+    "lore": "The Tarnished Flagon is the Thornmantle family's inn, kept by Gran Hesk. Its cider cellar is mortgaged to the Crown, and Kael has been paying the debt in night runs. Bargemen from the estuary drink here, and so do people who would rather not be seen drinking anywhere.",
+    "hook": "Gran's cellar debt is held by the Crown, and the next collection is soon.",
+    "encounter": "A bargeman tells a story about blank coins, then pretends he didn't.",
+    "npc_ids": [
+      "gran-hesk",
+      "kael-thornmantle",
+      "miri-lark"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge",
+      "loc-cider-cellar",
+      "loc-rivervale-quays",
+      "loc-hesk-orchard"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 0
+      },
+      {
+        "to": "loc-cider-cellar",
+        "turns": 0
+      },
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 0
+      },
+      {
+        "to": "loc-hesk-orchard",
+        "turns": 1
+      }
+    ],
+    "art_key": "tarnished_flagon",
+    "time_of_day": {
+      "dawn": "The fire is banked low. Gran sweeps last night's gossip out with the ashes.",
+      "morning": "Cider warms on the hob. Bargemen eat bread and cheese before the tide turns.",
+      "afternoon": "The taproom fills slowly. Dice click in the corner, and Gran listens to all of it.",
+      "dusk": "Lanterns are lit along the beams. The room grows loud, and secrets grow easier to trade.",
+      "night": "The fire burns low and gold. The last drinkers linger, and the stair to the cellar stays unlocked for those who know."
+    },
+    "rooms": [
+      "taproom",
+      "cider-store",
+      "press-yard",
+      "guest-rooms"
+    ],
+    "room_details": [
+      {
+        "id": "taproom",
+        "name": "Taproom",
+        "atmosphere": {
+          "day": "Long tables, a scarred bar, and the smell of warm cider.",
+          "night": "Firelight and low laughter. Every table has someone listening."
+        },
+        "actions": []
+      },
+      {
+        "id": "cider-store",
+        "name": "Cider Store",
+        "atmosphere": {
+          "day": "Barrels stacked to the rafters, cool and sweet-smelling.",
+          "night": "Lamplight gold on wet staves. Something rustles behind the crates."
+        },
+        "actions": [
+          {
+            "id": "search-bungs",
+            "label": "Check the barrel bungs",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-miri-cider-letters",
+              "objective_id": "miri-rv-crates"
+            }
+          }
+        ]
+      },
+      {
+        "id": "press-yard",
+        "name": "Press Yard",
+        "atmosphere": {
+          "day": "The old cider press stands under a beam, sticky with apple.",
+          "night": "One lantern hangs from the press beam. The river moves past the wall."
+        },
+        "actions": []
+      },
+      {
+        "id": "guest-rooms",
+        "name": "Guest Rooms",
+        "atmosphere": {
+          "night": "Low ceilings, quilts, and the warmth of the chimney rising through the floor."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-cider-cellar",
+    "repo_id": "rivervale.cider-cellar",
+    "name": "The Cider Cellar",
+    "kind": "room",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Vaulted cellars beneath the Tarnished Flagon, where cider ages and other things are kept.",
+    "mood": "Cool stone, sweet cider, candle smoke.",
+    "lede": "Below the Flagon, the Cider Cellar keeps barrels, bonds and the Veiled Circle's Rivervale secrets.",
+    "lore": "The Cider Cellar runs beneath the Tarnished Flagon and out toward the river. Isyra Vale of the Veiled Circle keeps an alcove here, and the Crown's bond on the cellar sits in an iron chest behind the last barrels. Hidden behind a cider rack is the copy-room where names are written in memory-ink.",
+    "hook": "The smuggling ledger lists cider, cider, cider, and then ink.",
+    "encounter": "A barrel is turned the wrong way, its mark facing the wall.",
+    "npc_ids": [
+      "isyra-vale",
+      "nyx-arden",
+      "kael-thornmantle"
+    ],
+    "faction_id": "veiled-circle",
+    "connection_ids": [
+      "loc-tarnished-flagon",
+      "loc-rivervale-quays"
+    ],
+    "connections": [
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 0
+      },
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "cellar_river_door"
+      }
+    ],
+    "art_key": "cider_cellar",
+    "time_of_day": {
+      "dawn": "The cellar is cold and still. Drips fall from the vaults into puddles.",
+      "morning": "Barrels are rolled in from the quay door. The air smells of fresh apple.",
+      "afternoon": "Dim and quiet. A single candle burns in Isyra's alcove.",
+      "dusk": "Shadows lengthen between the barrels. Footsteps on the stair echo twice.",
+      "night": "One hooded lamp glows at the far end. The cellar belongs to whoever knows its doors."
+    },
+    "rooms": [
+      "barrel-vaults",
+      "isyra-alcove",
+      "bond-chest",
+      "copy-room"
+    ],
+    "room_details": [
+      {
+        "id": "barrel-vaults",
+        "name": "Barrel Vaults",
+        "atmosphere": {
+          "day": "Rows of cider barrels under brick arches.",
+          "night": "Dark arches, and the faint smell of ink beneath the cider."
+        },
+        "actions": []
+      },
+      {
+        "id": "isyra-alcove",
+        "name": "Isyra's Alcove",
+        "atmosphere": {
+          "night": "A desk, a ledger, one candle, and a chair set to face the stair."
+        },
+        "actions": []
+      },
+      {
+        "id": "bond-chest",
+        "name": "Bond Chest",
+        "atmosphere": {
+          "night": "An iron-bound chest behind the last row of barrels."
+        },
+        "actions": [
+          {
+            "id": "swap-bond",
+            "label": "Open the bond chest",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-kael-debt",
+              "objective_id": "kael-swap-bond"
+            }
+          }
+        ]
+      },
+      {
+        "id": "copy-room",
+        "name": "Copy-Room",
+        "atmosphere": {
+          "night": "A hidden room behind a cider rack, a table, and lists written in ink that drinks the light."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-rivervale-quays",
+    "repo_id": "rivervale.quays",
+    "name": "Rivervale Quays",
+    "kind": "district",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Working quays below the bridge, crowded with barges, cider crates and rope.",
+    "mood": "Wet rope, tar, apples, river fog.",
+    "lede": "The quays are where Rivervale's trade lands, and where its secrets change hands.",
+    "lore": "Barges from the estuary unload cider, rope and, hidden in cider casks, memory-ink bound for the capital. Three treaty stones stand at the quay's edge, carved with the names of the factions that signed the Lantern Treaty.",
+    "hook": "A moth is chalked under a mooring ring.",
+    "encounter": "A Crown ink-runner hurries along the quay with a satchel hugged to his chest.",
+    "npc_ids": [
+      "kael-thornmantle",
+      "nyx-arden"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge",
+      "loc-tarnished-flagon",
+      "loc-hesk-orchard",
+      "loc-cider-cellar"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 0
+      },
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 0
+      },
+      {
+        "to": "loc-hesk-orchard",
+        "turns": 1
+      },
+      {
+        "to": "loc-cider-cellar",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "cellar_river_door"
+      }
+    ],
+    "art_key": "rivervale_quays",
+    "time_of_day": {
+      "dawn": "Barges arrive with the mist. Ropes slap wet against the pilings.",
+      "morning": "Crates stack high and traders shout prices. The treaty stones drip with dew.",
+      "afternoon": "The quays are busy and loud. Knot bracelets change hands between crews.",
+      "dusk": "Lamps are lit on the barges. The fog rolls in off the water.",
+      "night": "The quays are slick and quiet. A single figure moves between the crates, stopping to listen."
+    },
+    "rooms": [
+      "moorings",
+      "treaty-stones",
+      "crate-stacks"
+    ],
+    "room_details": [
+      {
+        "id": "moorings",
+        "name": "Moorings",
+        "atmosphere": {
+          "day": "Iron rings, wet rope, barges bumping the quay.",
+          "night": "Dark water and the creak of moored barges."
+        },
+        "actions": []
+      },
+      {
+        "id": "treaty-stones",
+        "name": "Treaty Stones",
+        "atmosphere": {
+          "day": "Three carved stones at the quay's edge, one name scraped flat."
+        },
+        "actions": [
+          {
+            "id": "take-rubbing",
+            "label": "Take a rubbing",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-concord-river-rubbings",
+              "objective_id": "quay-rubbings"
+            }
+          }
+        ]
+      },
+      {
+        "id": "crate-stacks",
+        "name": "Crate Stacks",
+        "atmosphere": {
+          "night": "Stacked cider crates, good cover for anyone following someone."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-rivervale-priory",
+    "repo_id": "rivervale.priory",
+    "name": "Rivervale Priory",
+    "kind": "room",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "An old priory above the river where the Lantern Treaty was copied and kept.",
+    "mood": "Candle wax, old vellum, river damp.",
+    "lede": "The priory keeps Rivervale's records, and Prior Aldrin keeps the priory.",
+    "lore": "During the Quiet Concord, five factions signed the Lantern Treaty at Rivervale, and five copies were made. Four went to the capital; the fifth was kept here until someone paid to have it moved. A small river chapel stands beside the priory.",
+    "hook": "An empty shelf in the scriptorium is the loudest thing in the priory.",
+    "encounter": "A clerk copies a record and covers it with his sleeve when you pass.",
+    "npc_ids": [
+      "prior-aldrin",
+      "dame-ilsa-brennick",
+      "cael-maren"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1
+      }
+    ],
+    "art_key": "rivervale_priory",
+    "time_of_day": {
+      "dawn": "Bells ring for the first office. Mist clings to the cloister.",
+      "morning": "Copyists work at slanted desks. The smell of ink and wax fills the scriptorium.",
+      "afternoon": "Light falls through high windows onto the shelves. Prior Aldrin walks the cloister.",
+      "dusk": "Candles are lit along the nave. The river chapel door stands open.",
+      "night": "The priory is dark except for one lamp in the prior's study."
+    },
+    "rooms": [
+      "cloister",
+      "scriptorium",
+      "river-chapel"
+    ],
+    "room_details": [
+      {
+        "id": "cloister",
+        "name": "Cloister",
+        "atmosphere": {
+          "day": "Arched walks around a small garden, quiet but for bells."
+        },
+        "actions": []
+      },
+      {
+        "id": "scriptorium",
+        "name": "Scriptorium",
+        "atmosphere": {
+          "day": "Slanted desks, shelves of records, and one empty shelf."
+        },
+        "actions": [
+          {
+            "id": "read-lending-book",
+            "label": "Read the lending book",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-priory-fifth-copy",
+              "objective_id": "priory-records"
+            }
+          }
+        ]
+      },
+      {
+        "id": "river-chapel",
+        "name": "River Chapel",
+        "atmosphere": {
+          "day": "Small and cold, windows green with old glass.",
+          "night": "Candle stubs, loose floor tiles, and the river audible through the wall."
+        },
+        "actions": [
+          {
+            "id": "search-tiles",
+            "label": "Search the chapel floor",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-cael-treaty-debts",
+              "objective_id": "cael-rv-search"
+            }
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-hesk-orchard",
+    "repo_id": "rivervale.hesk-orchard",
+    "name": "Hesk Orchard",
+    "kind": "wild",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Gran Hesk's apple orchard sloping down to the river above the Flagon.",
+    "mood": "Apples, wet grass, woodsmoke.",
+    "lede": "The orchard supplies the Flagon's cider, and the Crown's tithe collectors know the way.",
+    "lore": "The Hesk family has grown river-apples here for generations. Split tally sticks hang from the orchard gate, recording each year's tithe, and lately the cuts don't match the harvest.",
+    "hook": "Some tally cuts are fresh over old ones.",
+    "encounter": "An orchard hand hides a tally stick when the collector's name is mentioned.",
+    "npc_ids": [
+      "gran-hesk"
+    ],
+    "connection_ids": [
+      "loc-tarnished-flagon",
+      "loc-rivervale-quays"
+    ],
+    "connections": [
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 1
+      },
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 1
+      }
+    ],
+    "art_key": "hesk_orchard",
+    "time_of_day": {
+      "dawn": "Dew on the grass and mist between the trees. Birds argue in the branches.",
+      "morning": "Pickers move through the rows with baskets. The air smells of apples.",
+      "afternoon": "Sun warms the slope. Fallen apples lie sweet in the grass.",
+      "dusk": "The trees turn dark against the river. A lamp is lit at the orchard gate.",
+      "night": "The orchard is quiet. Wind moves the tally sticks on the gate so they click together."
+    },
+    "rooms": [
+      "orchard-rows",
+      "orchard-gate",
+      "press-shed"
+    ],
+    "room_details": [
+      {
+        "id": "orchard-rows",
+        "name": "Orchard Rows",
+        "atmosphere": {
+          "day": "Rows of apple trees sloping to the river."
+        },
+        "actions": []
+      },
+      {
+        "id": "orchard-gate",
+        "name": "Orchard Gate",
+        "atmosphere": {
+          "day": "Split tally sticks hang from the gatepost."
+        },
+        "actions": [
+          {
+            "id": "compare-tallies",
+            "label": "Compare the tally sticks",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-gran-orchard-tithe",
+              "objective_id": "orchard-tallies"
+            }
+          }
+        ]
+      },
+      {
+        "id": "press-shed",
+        "name": "Press Shed",
+        "atmosphere": {
+          "day": "A small shed with baskets and a hand press."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13"
+  }
+]

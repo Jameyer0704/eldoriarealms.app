@@ -1,0 +1,2010 @@
+[
+  {
+    "id": "kael-thornmantle-greeting-stranger",
+    "npc_id": "kael-thornmantle",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Toll's a copper, unless you're carrying something interesting."
+      },
+      {
+        "speaker": "npc",
+        "text": "New face on the bridge. The harbor's been talking about you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-greeting-acquaintance",
+    "npc_id": "kael-thornmantle",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again? Careful, the bridge charges regulars double. I'm joking. Mostly."
+      },
+      {
+        "speaker": "npc",
+        "text": "You walk like someone who expects trouble. I like that."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-greeting-friend",
+    "npc_id": "kael-thornmantle",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I've got a rope that needs tying and a story that needs hearing."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk with me to the quay? Nobody listens there but the barges."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-greeting-spark",
+    "npc_id": "kael-thornmantle",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I saved you the last of Gran's cider. Don't tell her I know where she hides it."
+      },
+      {
+        "speaker": "npc",
+        "text": "You keep turning up on my bridge. I'm starting to hope you will."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-greeting-confidant",
+    "npc_id": "kael-thornmantle",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Come here. I've got something to tell you, and I'd rather say it quietly."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay on the bridge a while? The fog's good for secrets."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-greeting-beloved",
+    "npc_id": "kael-thornmantle",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There's my favorite toll. Come here."
+      },
+      {
+        "speaker": "npc",
+        "text": "The bridge feels like home when you're on it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-dialogue-options",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Kael what the blank toll coins pay for",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Kael about the debt on the Flagon",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Kael something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Kael the bridge looks better with him on it",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Kael to tie a bargeman's knot faster than you",
+            "intent": "challenge"
+          },
+          {
+            "text": "heart: Ask Kael how he's holding up under the debt",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Kael a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "comfort",
+      "give_gift"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-gift-loved",
+    "npc_id": "kael-thornmantle",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He reads the knot and laughs. \"Where did you learn that?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-gift-liked",
+    "npc_id": "kael-thornmantle",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Gran's best. You know how to win a man over.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-gift-disliked",
+    "npc_id": "kael-thornmantle",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns it over politely. \"Not really my sort of thing. But thanks.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-gift-hated",
+    "npc_id": "kael-thornmantle",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His grin goes flat. \"Crown paper. Keep it away from my bridge.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-memory-rivervale-loyalty-save-inn",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "rivervale_loyalty:save_inn"
+    },
+    "memory": {
+      "text": "You exposed the Crown's courier to save Kael's family inn.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You stood up for the Flagon,\" Kael says. \"I don't forget that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-memory-rivervale-loyalty-hijack-courier",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "rivervale_loyalty:hijack_courier"
+    },
+    "memory": {
+      "text": "You let Isyra hijack the memory-ink shipment for the Veiled Circle.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Kael nods, but the smile comes slower. \"The Circle got its ink. Gran got lucky.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-memory-kael-lean-in",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "kael_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Kael waited on the Lantern Bridge at night.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Kael glances at the middle of the bridge as you pass, and grins."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-memory-kael-romance-declined",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "kael_romance_declined"
+    },
+    "memory": {
+      "text": "You chose friendship with Kael.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Partners,\" Kael says. \"Best kind of debt.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-memory-toll-audit-protect",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "toll_audit:protect"
+    },
+    "memory": {
+      "text": "You protected the bridge folk from Corwin Tamsell's toll audit.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Corwin left with clean tallies,\" Kael says. \"That was you, wasn't it?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-quest-debt",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-kael-debt",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Gran thinks I don't know she knows,\" Kael says. \"The cellar's mortgaged, and I've been paying it the only way I can.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "He lowers his voice. \"Help me swap that bond, and I'll owe you. Properly, this time.\"",
+        "choices": [
+          {
+            "text": "heart: I'll help you. No debt needed.",
+            "bond_delta": 1
+          },
+          {
+            "text": "wit: Then name your price, smuggler.",
+            "bond_delta": 0
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-romance-closed-door",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the Lantern Bridge at night, Kael stands close enough that the lantern light catches in his eyes. \"Your move,\" he says quietly, and waits. If you lean in, he kisses you once, warm and surprised, then grins against the fog. The moment stays sweet and closed-door."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-greeting-stranger",
+    "npc_id": "isyra-vale",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You carry questions like other people carry knives."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sit, if you must. Speak carefully."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-greeting-acquaintance",
+    "npc_id": "isyra-vale",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You came back. Most people don't."
+      },
+      {
+        "speaker": "npc",
+        "text": "The cellar is quieter today. Use it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-greeting-friend",
+    "npc_id": "isyra-vale",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I saved you a chair facing the stair. You'll understand why."
+      },
+      {
+        "speaker": "npc",
+        "text": "Tell me what you learned. I'll tell you what it costs."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-greeting-spark",
+    "npc_id": "isyra-vale",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I lowered my veil for you once. I find I don't mind."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay a moment. The lamp is warm, and so is the company."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-greeting-confidant",
+    "npc_id": "isyra-vale",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Close the door behind you. I want to speak without the Circle listening."
+      },
+      {
+        "speaker": "npc",
+        "text": "You're the one person I don't have to watch."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-greeting-beloved",
+    "npc_id": "isyra-vale",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Come here. I've been waiting."
+      },
+      {
+        "speaker": "npc",
+        "text": "With you, I don't need the veil at all."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-dialogue-options",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Isyra who supplies the Crown's memory-ink",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Isyra why she joined the Veiled Circle",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Isyra something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Isyra you like her better unveiled",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Isyra to guess what you're hiding",
+            "intent": "challenge"
+          },
+          {
+            "text": "heart: Tell Isyra she doesn't have to carry the Circle alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Isyra a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "comfort",
+      "give_gift"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-gift-loved",
+    "npc_id": "isyra-vale",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She pins it without a word, and does not look away from you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-gift-liked",
+    "npc_id": "isyra-vale",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"A quiet signal. I approve.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-gift-disliked",
+    "npc_id": "isyra-vale",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She sets it aside. \"Kind. Unnecessary.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-gift-hated",
+    "npc_id": "isyra-vale",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her voice cools. \"Crown wax. Not here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-memory-rivervale-loyalty-hijack-courier",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "rivervale_loyalty:hijack_courier"
+    },
+    "memory": {
+      "text": "You let Isyra hijack the memory-ink shipment for the Veiled Circle.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The shipment is ours,\" Isyra says. \"Because you chose it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-memory-rivervale-loyalty-save-inn",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "rivervale_loyalty:save_inn"
+    },
+    "memory": {
+      "text": "You exposed the Crown's courier to save Kael's family inn.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Isyra inclines her head. \"You chose the inn. I understand. I don't forget, either.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-memory-isyra-informant-burn",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "isyra_informant:burn"
+    },
+    "memory": {
+      "text": "You burned the informant's name so no one could erase them.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You burned it,\" Isyra says softly. \"Mercy is rarer than leverage.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-memory-isyra-informant-keep",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "isyra_informant:keep"
+    },
+    "memory": {
+      "text": "You kept the informant's name as leverage.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You kept the name,\" Isyra says. \"Careful who learns you have it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-memory-isyra-lean-in",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "isyra_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Isyra lowered her veil.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Isyra touches the edge of her veil as you enter, and almost smiles."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-memory-isyra-romance-declined",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "isyra_romance_declined"
+    },
+    "memory": {
+      "text": "You chose friendship with Isyra.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Allies,\" Isyra says. \"I value those more than I admit.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-quest-veils",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-isyra-veils",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The ink-runner comes after the last bell,\" Isyra says. \"Tonight, I want you with me.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Whatever we find in the copy-room, the choice is yours. I want to see how you make it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-romance-closed-door",
+    "npc_id": "isyra-vale",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the lamplit cellar, Isyra folds her veil in her lap and looks at you without it. \"Stay, if you wish,\" she says. If you lean in, she meets you halfway, and the kiss is quiet and certain. Fade to black as the lamp burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-greeting-friend-rivervale",
+    "npc_id": "miri-lark",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You found me. I wasn't sure anyone would follow me upriver."
+      },
+      {
+        "speaker": "npc",
+        "text": "Gran's cider is good. Don't tell my regulars I said so."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-greeting-spark-rivervale",
+    "npc_id": "miri-lark",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I hoped it would be you at the door."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sit with me. I've been saving the quiet seat."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-greeting-confidant-rivervale",
+    "npc_id": "miri-lark",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Come sit close. I've been thinking about what I told you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk me to the press yard later?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-greeting-beloved-rivervale",
+    "npc_id": "miri-lark",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Come here."
+      },
+      {
+        "speaker": "npc",
+        "text": "Anywhere feels like the Lark when you're beside me."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-dialogue-options-rivervale",
+    "npc_id": "miri-lark",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Miri whose hand she thinks wrote the cider notes",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Miri you're glad she let you follow",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Miri the Flagon's best view is wherever she's sitting",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Miri to tell Gran's cider from the Lark's",
+            "intent": "challenge"
+          },
+          {
+            "text": "heart: Ask Miri how she's coping so far from home",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Miri a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "comfort",
+      "give_gift"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-gift-loved-rivervale",
+    "npc_id": "miri-lark",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She touches the petals. \"You kept it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-gift-liked-rivervale",
+    "npc_id": "miri-lark",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She sips and smiles. \"Better than my honey cakes? Don't answer that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-gift-disliked-rivervale",
+    "npc_id": "miri-lark",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She slides it back. \"Not for me, but thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-gift-hated-rivervale",
+    "npc_id": "miri-lark",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her eyes harden. \"That belongs to people who lie about why they're here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-memory-miri-rv-listened-rivervale",
+    "npc_id": "miri-lark",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "miri_rv_listened"
+    },
+    "memory": {
+      "text": "You let Miri read the cider note aloud and listened.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You listened again,\" Miri says. \"Still rare.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-memory-miri-rv-deflected-rivervale",
+    "npc_id": "miri-lark",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "miri_rv_deflected"
+    },
+    "memory": {
+      "text": "You joked about the forger's handwriting instead of listening to Miri.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Miri raises an eyebrow. \"Funny, was it? Next time, listen.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-memory-miri-rv-lean-in-rivervale",
+    "npc_id": "miri-lark",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "miri_rv_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in with Miri in the press yard behind the Flagon.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Miri glances toward the press yard as you pass, and smiles."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-memory-miri-listened-rivervale",
+    "npc_id": "miri-lark",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "miri_listened"
+    },
+    "memory": {
+      "text": "You let Miri tell her story in her own time.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You listened at the Lark,\" Miri says. \"That's why I let you follow me here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-quest-cider-letters",
+    "npc_id": "miri-lark",
+    "context": "quest:q-rv-miri-cider-letters",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The letters in my cellar were answers,\" Miri says. \"The questions came from upriver.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Same hand as your guest book page. And a moth, drawn small. Whoever it was, they knew my house.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-romance-closed-door",
+    "npc_id": "miri-lark",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the press yard behind the Flagon, one lantern swings from the beam. Miri stands close, the cider note folded in her palm. \"If you'd rather I didn't, say so,\" she says softly. If you stay, she kisses you, slow and sure. Fade to black as the river moves past the wall."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-greeting-friend-rivervale",
+    "npc_id": "cael-maren",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend",
+      "location_id": "loc-lantern-bridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You came upriver. I confess I hoped so."
+      },
+      {
+        "speaker": "npc",
+        "text": "Rivervale is less polite than the harbor. I find I like it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-greeting-spark-rivervale",
+    "npc_id": "cael-maren",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark",
+      "location_id": "loc-lantern-bridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I was hoping the fog would bring you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk the bridge with me?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-greeting-confidant-rivervale",
+    "npc_id": "cael-maren",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant",
+      "location_id": "loc-lantern-bridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I have something to show you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay a while. I'd like the company."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-greeting-beloved-rivervale",
+    "npc_id": "cael-maren",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved",
+      "location_id": "loc-lantern-bridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Come here."
+      },
+      {
+        "speaker": "npc",
+        "text": "Even this fog feels warmer with you in it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-dialogue-options-rivervale",
+    "npc_id": "cael-maren",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Cael what the treaty page means for the manor",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Cael you're glad he trusted you with the truth",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Cael plain traveling clothes suit him",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Cael to haggle with a bridge toll keeper",
+            "intent": "challenge"
+          },
+          {
+            "text": "heart: Ask Cael how it feels to be away from the manor",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Cael a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "comfort",
+      "give_gift"
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-gift-loved-rivervale",
+    "npc_id": "cael-maren",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns it in the light. \"You kept it. I wondered.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-gift-liked-rivervale",
+    "npc_id": "cael-maren",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Thoughtful. Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-gift-disliked-rivervale",
+    "npc_id": "cael-maren",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Dangerous company.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-gift-hated-rivervale",
+    "npc_id": "cael-maren",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He hands it back untouched. \"No.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-memory-cael-rv-candor-rivervale",
+    "npc_id": "cael-maren",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cael_rv_candor"
+    },
+    "memory": {
+      "text": "You told Cael plainly that the Maren debt was real but paid.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You told me the truth about that page,\" Cael says. \"I remember.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-memory-cael-rv-smoothed-rivervale",
+    "npc_id": "cael-maren",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cael_rv_smoothed"
+    },
+    "memory": {
+      "text": "You smoothed over the treaty page instead of telling Cael plainly.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cael studies you. \"Next time, tell me plainly. I can bear it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-memory-cael-rv-lean-in-rivervale",
+    "npc_id": "cael-maren",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cael_rv_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in with Cael on the Lantern Bridge at night.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cael pauses at midspan as you cross, and his smile is unguarded."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-memory-cael-secret-shared-rivervale",
+    "npc_id": "cael-maren",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cael_secret_shared"
+    },
+    "memory": {
+      "text": "You shared the truth with Cael in Moonpetal Grove.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"After the grove,\" Cael says, \"I find I can say anything to you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-memory-manor-pact-ally-cael-rivervale",
+    "npc_id": "cael-maren",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "manor_pact_ally_cael"
+    },
+    "memory": {
+      "text": "You allied publicly with Cael against the Crown clerks.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You stood beside me at the manor,\" Cael says. \"I'll stand beside you here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-quest-treaty-debts",
+    "npc_id": "cael-maren",
+    "context": "quest:q-rv-cael-treaty-debts",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The Crown says my family owes a debt signed at the Lantern Treaty,\" Cael says. \"If the original page exists, it's here.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"They knew it was paid. They scraped the proof. Tell me what you see. I'd rather hear it from you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "cael-maren-romance-closed-door",
+    "npc_id": "cael-maren",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the Lantern Bridge at night, fog drifts between the lanterns. Cael turns to you, formal even now. \"If you'd rather I didn't, say so,\" he says quietly. If you step toward him, he kisses your knuckles, then your lips, warm and a little unsteady. Fade to black beneath the lanterns."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-greeting-stranger",
+    "npc_id": "gran-hesk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sit. Drink. Gossip's free, cider isn't."
+      },
+      {
+        "speaker": "npc",
+        "text": "New face. What brings you upriver?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-greeting-acquaintance",
+    "npc_id": "gran-hesk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again. Your cup's where you left it."
+      },
+      {
+        "speaker": "npc",
+        "text": "Heard anything worth repeating?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-greeting-friend",
+    "npc_id": "gran-hesk",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are, love. Sit by the fire."
+      },
+      {
+        "speaker": "npc",
+        "text": "You've been good to this house. I notice."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-gift-loved",
+    "npc_id": "gran-hesk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Gran laughs. \"Well now. You'll do.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-gift-liked",
+    "npc_id": "gran-hesk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Kind of you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-gift-disliked",
+    "npc_id": "gran-hesk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Put that away before someone sees.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-gift-hated",
+    "npc_id": "gran-hesk",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Crown paper in my house? Out.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "gran-hesk-memory-tithe-exposed",
+    "npc_id": "gran-hesk",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "tithe_exposed"
+    },
+    "memory": {
+      "text": "You exposed the tithe collector's double counting at the orchard.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The orchard's safe this year,\" Gran says. \"Thanks to you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "prior-aldrin-greeting",
+    "npc_id": "prior-aldrin",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Peace of the river to you. The priory is open to honest questions."
+      },
+      {
+        "speaker": "npc",
+        "text": "Records are patient. People rarely are."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "prior-aldrin-memory-fifth-copy-priory",
+    "npc_id": "prior-aldrin",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "fifth_copy:priory"
+    },
+    "memory": {
+      "text": "You returned the fifth treaty copy to Prior Aldrin's shelf.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The shelf is whole again,\" Prior Aldrin says. \"Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "prior-aldrin-memory-fifth-copy-chapel",
+    "npc_id": "prior-aldrin",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "fifth_copy:chapel"
+    },
+    "memory": {
+      "text": "You left the fifth treaty copy hidden in the river chapel.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Prior Aldrin sighs. \"Hidden, then. Perhaps safer.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corwin-tamsell-greeting",
+    "npc_id": "corwin-tamsell",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Corwin Tamsell, Crown audit office. A pleasure, I'm sure."
+      },
+      {
+        "speaker": "npc",
+        "text": "Everything is a formality. Until it isn't."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nyx-arden-greeting",
+    "npc_id": "nyx-arden",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Follow the moths, and you'll find me."
+      },
+      {
+        "speaker": "npc",
+        "text": "Isyra is careful. I'm curious. Which are you?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "dame-ilsa-brennick-greeting",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Dame Ilsa Brennick, Silver Concord. History is being edited with a chisel, and I object."
+      },
+      {
+        "speaker": "npc",
+        "text": "Have you come to help preserve the record, or rewrite it?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "seraphine-dumont-greeting",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Seraphine DuMont, handmaiden to High Queen Vespera. Her Majesty requests your presence at the Glass Masquerade."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "kael-thornmantle-romance-confidant-closed-door",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Later, when Kael trusts you with more than jokes, he meets you on the Lantern Bridge after midnight. \"Tell me to stop and I'm gone,\" he says, and waits. If you draw him close, the kiss is warm and laughing, then slower. Fade to black under the fog-softened lanterns."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "isyra-vale-romance-confidant-closed-door",
+    "npc_id": "isyra-vale",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Later, in the quiet cellar, Isyra sets her veil aside. \"Say you want this,\" she says softly, and waits. If you answer, she kisses you with a patience that hides how long she has wanted to. Fade to black as the lamp burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "miri-lark-mature-slow-burn-rivervale",
+    "npc_id": "miri-lark",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The lantern sways above the cider press, and Miri's confession still hangs in the cool air. She steps closer, smelling of river-apple and clove. \"If you'd rather I didn't, say so,\" she says softly. \"I'll walk you back inside and pour you something warm.\" If you stay, she lifts a hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and sure, the teasing gone from it. Fade to black as the lantern swings."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "miri-lark-romance-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "miri-lark-mature-steamy-rivervale",
+    "npc_id": "miri-lark",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Miri backs against the old cider press and draws you with her by the edge of your cloak. \"Say you want this,\" she murmurs, and only when you answer does she pull you in. Her kiss is warm and unhurried, then deeper, her fingers sliding into your hair. She laughs softly against your mouth when you press closer, and her hands find the laces at your collar, patient and attentive. Heat, breath and closeness carry the scene until it moves indoors, away from the river chill."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "miri-lark-romance-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "miri-lark-mature-explicit-rivervale",
+    "npc_id": "miri-lark",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Upstairs, the Flagon's guest room is warm from the chimney below. Miri closes the door and leans against it, watching you with open fondness. \"Tell me to stop and I'm gone,\" she says. When you cross the room to her, she kisses you like she has wanted to since the first night at the Lark. She undresses you slowly, attentive to every breath, smiling when you reach for her in turn. She draws you down onto the quilt and takes her time, lips and hands tracing your skin, learning what makes you sigh her name. When you move together it is tender and heated, unhurried and sure. Afterward she curls against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"I'll bring cider up in the morning. The good kind.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "miri-lark-romance-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "cael-maren-mature-slow-burn-rivervale",
+    "npc_id": "cael-maren",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Fog drifts between the bridge lanterns, and Cael's careful composure loosens by a single breath. \"If you'd rather I didn't,\" he says quietly, \"say so, and I'll walk you back to the inn.\" If you step toward him, he takes your hand and presses a kiss to your knuckles, then waits. The second kiss, when you allow it, is nothing like court manners: warm, unhurried, and a little unsteady. Fade to black beneath the lanterns."
+      }
+    ],
+    "consent": {
+      "check_in": "Say you want this. I need to hear it.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "cael-maren-romance-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "cael-maren-mature-steamy-rivervale",
+    "npc_id": "cael-maren",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cael draws you into the shadow of a bridge lantern, one hand braced on the stone rail beside you, and stops there. \"Tell me you want this.\" When you do, the guardedness leaves him all at once. His kiss is slow and deep; his fingers slide into your hair, and the careful lord gives way to someone fierce and devoted. He shrugs off his traveling coat and draws it around your shoulders against the river wind, pulling you close beneath it. Heat and breath and the hush of the fog carry the scene until it moves indoors."
+      }
+    ],
+    "consent": {
+      "check_in": "Say you want this. I need to hear it.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "cael-maren-romance-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "cael-maren-mature-explicit-rivervale",
+    "npc_id": "cael-maren",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of his rented rooms above the Flagon closes softly. Candles burn low on the sill, and fog presses pale against the glass. Cael stands close, elegant even now, and asks, \"Say you want this. I need to hear it.\" When you answer, he kisses you as if he has been holding his breath for years. His hands are sure at the laces of your bodice, pausing at every knot for the smallest sign from you, and each pause ends in a deeper kiss. Silk and linen fall to the floor. He lays you back against cool sheets and worships you slowly, mouth and hands tracing every place that makes you arch toward him, murmuring your name like a vow. When he finally moves with you, it is with a devotion that strips away every polished defense he owns. Afterward he pulls the coverlet over you both and traces idle circles on your shoulder. \"Stay tonight,\" he says. \"In the morning we can decide what to do with the page. Tonight, just stay.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Say you want this. I need to hear it.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "cael-maren-romance-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "kael-thornmantle-mature-slow-burn",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The bridge is empty, the lanterns haloed in fog. Kael leans on the rail beside you, the grin gone soft. \"Tell me to stop and I'm gone,\" he says, quieter than you've ever heard him. If you turn toward him, he brushes a strand of hair from your face and waits, and the kiss that follows is warm, unhurried, tasting faintly of cider. Fade to black as the fog closes around the lanterns."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "kael-thornmantle-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "kael-thornmantle-mature-steamy",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Kael draws you into the lee of the toll house, out of the wind, and stops with his hands resting lightly at your waist. \"Say you want this.\" When you do, he laughs under his breath and kisses you, playful at first, then deep and hungry. His fingers find the knot of your cloak and loosen it slowly, and he pulls you close beneath the heavy wool, warm against the river cold. Heat and breath carry the scene until it moves indoors."
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "kael-thornmantle-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "kael-thornmantle-mature-explicit",
+    "npc_id": "kael-thornmantle",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of Kael's room above the Flagon shuts behind you, and the fire there burns low. He stands close, rope-callused hands gentle at your waist. \"Tell me to stop and I'm gone,\" he says, and waits for your answer. When you pull him in, he kisses you with a warmth that leaves no room for doubt. He undresses you slowly, grinning when you tug his shirt free in turn, then takes his time, lips and hands tracing your skin, learning what makes you gasp his name. When you move together it is heated and joyful, teasing and sure. Afterward he sprawls beside you, tracing the line of your shoulder. \"Stay,\" he says. \"No toll for that.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "kael-thornmantle-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "isyra-vale-mature-slow-burn",
+    "npc_id": "isyra-vale",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow_burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "One hooded lamp glows in the cellar, and Isyra has set her veil aside. \"Say you want this,\" she says softly, \"or tell me to stop, and I will.\" If you step closer, she touches your cheek as if memorizing it, and kisses you slowly, with a patience that hides how long she has wanted to. Fade to black as the lamp burns low."
+      }
+    ],
+    "consent": {
+      "check_in": "Say you want this.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "isyra-vale-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "isyra-vale-mature-steamy",
+    "npc_id": "isyra-vale",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Isyra draws you into her alcove and lets the curtain fall behind you. \"Say you want this.\" When you do, she kisses you, controlled at first, then with a hunger she has kept carefully hidden. Her fingers slide into your hair, and the veil slips from her shoulders to the floor. She draws you close against the cool stone, breath warm at your throat. Heat and closeness carry the scene until it moves somewhere warmer."
+      }
+    ],
+    "consent": {
+      "check_in": "Say you want this.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "isyra-vale-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  },
+  {
+    "id": "isyra-vale-mature-explicit",
+    "npc_id": "isyra-vale",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "romance_declined": false
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Behind the curtain of her alcove, Isyra lights a second candle and turns to you, unveiled. \"Say you want this,\" she says, and waits. When you answer, she kisses you slowly, then deeply, every careful defense falling away. She undresses you with deliberate patience, watching your face for every sign, and draws you down onto the cushions. Her mouth and hands trace your skin, unhurried and intent, learning what makes you whisper her name. When you move together it is intense and tender, controlled only until it isn't. Afterward she lies beside you, her head on your shoulder. \"Stay until the lamp goes out,\" she murmurs. \"No one will come looking.\""
+      }
+    ],
+    "consent": {
+      "check_in": "Say you want this.",
+      "choices": [
+        "heart: Stay with them",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "isyra-vale-romance-confidant-closed-door",
+    "requires_pg13_base": true,
+    "rating": "mature"
+  }
+]

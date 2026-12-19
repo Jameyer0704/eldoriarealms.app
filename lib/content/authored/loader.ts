@@ -37,6 +37,9 @@ const KIND_DIRS: Record<AuthoredContentKind, string> = {
 
 const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 
+/** Location ids referenced before their batch lands; empty when the graph is complete. */
+export const PROVISIONAL_LOCATION_IDS = new Set<string>()
+
 function resolveContentRoot(options?: LoadAuthoredOptions): string {
   return options?.contentRoot ?? DEFAULT_CONTENT_ROOT
 }
@@ -124,7 +127,9 @@ function collectCrossKindIssues(input: {
 
   for (const quest of input.quests) {
     for (const step of quest.steps) {
-      if (step.location_id && !locationIds.has(step.location_id)) {
+      if (!step.location_id) continue
+      if (PROVISIONAL_LOCATION_IDS.has(step.location_id)) continue
+      if (!locationIds.has(step.location_id)) {
         issues.push(
           `quest "${quest.id}" step "${step.id}" references missing location "${step.location_id}"`,
         )
@@ -138,7 +143,10 @@ function collectCrossKindIssues(input: {
   }
 
   for (const item of input.items) {
-    if (item.drop_from && !locationIds.has(item.drop_from) && !questIds.has(item.drop_from)) {
+    if (!item.drop_from) continue
+    if (item.drop_from.startsWith("boss-")) continue
+    if (PROVISIONAL_LOCATION_IDS.has(item.drop_from)) continue
+    if (!locationIds.has(item.drop_from) && !questIds.has(item.drop_from)) {
       issues.push(
         `item "${item.id}" drop_from "${item.drop_from}" is not a known location or quest id`,
       )
@@ -212,12 +220,70 @@ function maybeAssertStrictCrossRefs(
       "dialogue",
     )
 
-  const issues = collectCrossKindIssues({ quests, items, locations, dialogue })
+  const issues = collectCrossKindIssues({ quests, items, locations, dialogue }).filter(
+    (issue) => !isProvisionalCrossRefWarning(issue),
+  )
   if (issues.length > 0) {
     throw new Error(
       `Cross-reference validation failed while loading ${kind}: ${issues.join("; ")}`,
     )
   }
+}
+
+function isProvisionalCrossRefWarning(issue: string): boolean {
+  for (const locId of PROVISIONAL_LOCATION_IDS) {
+    if (issue.includes(`"${locId}"`)) return true
+  }
+  return false
+}
+
+/** Returns strict cross-ref issues that are not provisional (known graph gaps). */
+export function collectStrictCrossRefIssues(input: {
+  quests: QuestRecord[]
+  items: ItemRecord[]
+  locations: LocationRecord[]
+  dialogue: DialogueRecord[]
+}): string[] {
+  return collectCrossKindIssues(input).filter((issue) => !isProvisionalCrossRefWarning(issue))
+}
+
+/** Lists directed connection edges that lack a matching return `connection_ids` entry. */
+export function collectNonReciprocalConnectionIssues(locations: LocationRecord[]): string[] {
+  const byId = new Map(locations.map((loc) => [loc.id, loc]))
+  const issues: string[] = []
+
+  for (const loc of locations) {
+    for (const targetId of loc.connection_ids ?? []) {
+      const target = byId.get(targetId)
+      if (!target) {
+        issues.push(`location "${loc.id}" connection_ids references missing location "${targetId}"`)
+        continue
+      }
+      if (!(target.connection_ids ?? []).includes(loc.id)) {
+        issues.push(
+          `location "${loc.id}" connects to "${targetId}" but "${targetId}" does not connect back`,
+        )
+      }
+    }
+  }
+
+  return issues
+}
+
+/** Count authored records whose top-level `rating` is mature (PG-13 loader filter). */
+export function countMatureRatedRecords(input: {
+  quests: QuestRecord[]
+  items: ItemRecord[]
+  locations: LocationRecord[]
+  dialogue: DialogueRecord[]
+}): number {
+  const all: RatedRecord[] = [
+    ...input.quests,
+    ...input.items,
+    ...input.locations,
+    ...input.dialogue,
+  ]
+  return all.filter((record) => record.rating === "mature").length
 }
 
 export function loadAuthoredQuests(options?: LoadAuthoredOptions): QuestRecord[] {

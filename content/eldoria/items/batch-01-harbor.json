@@ -1,0 +1,847 @@
+[
+  {
+    "id": "i-pear-blossom-comb",
+    "repo_id": "i_pear_blossom_comb",
+    "name": "Pear-blossom comb",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "description": "Carved pear wood, warm from a pocket. Harbor dates end with this comb offered or kept.",
+    "story": "Carved pear wood, warm from a pocket. Harbor dates end with this comb offered or kept.",
+    "look": "Petals are etched into the teeth; it smells faintly of spring rain.",
+    "lore": "Pear wood from the Moon Garden's oldest tree. In harbor custom, a pressed pear blossom or salt-glass bead seals a tide-vow.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "ysra-venn",
+      "miri-lark"
+    ],
+    "reactions": {
+      "ysra-venn": {
+        "kind": "gift_loved",
+        "text": "She turns it over twice before she smiles."
+      },
+      "miri-lark": {
+        "kind": "gift_liked",
+        "text": "She tucks it into her hair and pretends she didn't."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-ysra-crossing"
+    ],
+    "drop_from": "loc-moon-garden",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Pear wood teeth etched with petals, faint with the scent of spring rain.",
+      "mechanical": "Gift. Loved by Ysra; liked by Miri.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "uncommon",
+    "value_gp_band": [
+      30,
+      80
+    ]
+  },
+  {
+    "id": "i-salt-glass-bead",
+    "repo_id": "i_salt_glass_bead",
+    "name": "Salt glass bead",
+    "kind": "collectible",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "description": "Ysra's bead from the tide under the pier, still warm from the water.",
+    "story": "Ysra's bead from the tide under the pier, still warm from the water.",
+    "look": "A thumb-sized globe, cloudy blue, with a hairline crack like a wave frozen mid-break.",
+    "lore": "A tide-vow token. Ysra presses it into your palm after the crossing with the twelve.",
+    "giftable": false,
+    "keepsake_from": "ysra-venn",
+    "reactions": {
+      "ysra-venn": {
+        "kind": "gift_liked",
+        "text": "You kept it."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-names-that-fade",
+      "q-harbor-ysra-crossing"
+    ],
+    "drop_from": "loc-harbor-docks",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Cloudy blue glass, thumb-sized, cracked like a wave frozen mid-break.",
+      "mechanical": "Keepsake from Ysra. Showing it to her raises trust.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "uncommon",
+    "value_gp_band": [
+      30,
+      80
+    ]
+  },
+  {
+    "id": "i-ferry-rope-bracelet",
+    "repo_id": "i_ferry_rope_bracelet",
+    "name": "Ferry-rope bracelet",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "common",
+    "description": "Dockhands knot these for luck before the spring crossings.",
+    "story": "Dockhands knot these for luck before the spring crossings.",
+    "look": "Twisted hemp dyed harbor blue, salt-stiff but carefully woven.",
+    "lore": "Sold by the handful at the Salt Market. Dockhands trade them before a hard crossing.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "ysra-venn"
+    ],
+    "reactions": {
+      "ysra-venn": {
+        "kind": "gift_liked",
+        "text": "She hooks it on a cleat pin without looking."
+      },
+      "orren-vale": {
+        "kind": "gift_disliked",
+        "text": "He thanks you, then sets it down like evidence."
+      },
+      "cael-maren": {
+        "kind": "gift_hated",
+        "text": "His smile stays, but the bracelet vanishes from his hand."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-salt-market-ledger"
+    ],
+    "drop_from": "loc-salt-market",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Twisted harbor-blue hemp, salt-stiff, knotted with dockhand care.",
+      "mechanical": "Gift. Liked by Ysra; disliked by Orren; hated by Cael.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "common",
+    "value_gp_band": [
+      5,
+      25
+    ]
+  },
+  {
+    "id": "i-brass-star-chart",
+    "repo_id": "i_brass_star_chart",
+    "name": "Brass star chart",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "description": "A pocket chart of the harbor sky, traded only after dusk at the night stalls.",
+    "story": "A pocket chart of the harbor sky, traded only after dusk at the night stalls.",
+    "look": "Etched brass plates click together; constellations match the observatory dome.",
+    "lore": "Night traders keep these under the counter. Orren can name every star on it; Cael remembers learning them as a boy.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "orren-vale",
+      "cael-maren"
+    ],
+    "reactions": {
+      "orren-vale": {
+        "kind": "gift_loved",
+        "text": "His breath catches. \"You found the winter arc.\""
+      },
+      "cael-maren": {
+        "kind": "gift_loved",
+        "text": "He traces a constellation like a name he misses."
+      }
+    },
+    "drop_from": "loc-salt-market",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Etched brass plates click together, matching the observatory dome's stars.",
+      "mechanical": "Gift. Loved by Orren and Cael. Traded at the night stalls.",
+      "itemType": "gear"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "uncommon",
+    "value_gp_band": [
+      30,
+      80
+    ]
+  },
+  {
+    "id": "i-dawn-lens",
+    "repo_id": "i_dawn_lens",
+    "name": "Dawn lens",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "rare",
+    "description": "A small lens for reading the harbor at first light.",
+    "story": "A small lens for reading the harbor at first light.",
+    "look": "Glass no wider than a coin, rimmed in cold brass that never fogs.",
+    "lore": "Orren's own lens, lost somewhere among the night stalls.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "orren-vale",
+      "cael-maren"
+    ],
+    "use": {
+      "label": "Use",
+      "effect": {
+        "type": "buff",
+        "amount": 2,
+        "check": "Perception at dawn"
+      },
+      "consumes": false
+    },
+    "effects": [
+      {
+        "stat": "perception_at_dawn",
+        "amount": 2
+      }
+    ],
+    "reactions": {
+      "orren-vale": {
+        "kind": "gift_loved",
+        "text": "He polishes it once, gently, like restoring a memory."
+      },
+      "cael-maren": {
+        "kind": "gift_liked",
+        "text": "He holds it to the window. \"The harbor looks kinder through this.\""
+      }
+    },
+    "quest_ids": [
+      "q-harbor-orren-star"
+    ],
+    "drop_from": "loc-salt-market",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Coin-wide glass rimmed in cold brass that never fogs at dawn.",
+      "mechanical": "Gear. +2 on Perception checks at dawn. Loved by Orren.",
+      "itemType": "gear"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "rare",
+    "value_gp_band": [
+      90,
+      220
+    ]
+  },
+  {
+    "id": "i-ink-and-quill",
+    "repo_id": "i_ink_and_quill",
+    "name": "Ink and silver quill",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "common",
+    "description": "For letters never sent; court ink that refuses to fade.",
+    "story": "For letters never sent; court ink that refuses to fade.",
+    "look": "Silver nib, a vial of midnight ink, and wax that smells of cold rain.",
+    "lore": "The same ink fills the salt-stiff letters hidden in the Lark cellar.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "orren-vale",
+      "cael-maren"
+    ],
+    "reactions": {
+      "orren-vale": {
+        "kind": "gift_liked",
+        "text": "He weighs the quill like a star he might name after you."
+      },
+      "cael-maren": {
+        "kind": "gift_liked",
+        "text": "He laughs once. \"You arm a dangerous habit.\""
+      }
+    },
+    "quest_ids": [
+      "q-harbor-letters-never-sent"
+    ],
+    "drop_from": "loc-salt-market",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Silver nib, midnight ink, and wax that smells faintly of cold rain.",
+      "mechanical": "Gift. Liked by Orren and Cael.",
+      "itemType": "gear"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "common",
+    "value_gp_band": [
+      5,
+      25
+    ]
+  },
+  {
+    "id": "i-honey-cakes",
+    "repo_id": "i_honey_cakes",
+    "name": "Honey cakes",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "description": "Miri's recipe: soft, sweet, and honest about needing a break.",
+    "story": "Miri's recipe: soft, sweet, and honest about needing a break.",
+    "look": "Glazed rounds wrapped in wax paper, still warm from the Lark's oven.",
+    "lore": "Miri bakes them for the dockhands on the night shift.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "miri-lark",
+      "ysra-venn",
+      "orren-vale"
+    ],
+    "use": {
+      "label": "Use",
+      "effect": {
+        "type": "heal",
+        "amount": 2
+      },
+      "consumes": true
+    },
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 2
+      }
+    ],
+    "reactions": {
+      "miri-lark": {
+        "kind": "gift_loved",
+        "text": "She breaks one in half and gives you the larger piece."
+      },
+      "ysra-venn": {
+        "kind": "gift_liked",
+        "text": "She eats on the ferry rail, crumbs blown to sea."
+      },
+      "orren-vale": {
+        "kind": "gift_liked",
+        "text": "He takes one precisely and saves the rest for later."
+      },
+      "cael-maren": {
+        "kind": "gift_disliked",
+        "text": "He prefers wine; the cakes vanish to a servant."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-daily-honey-cakes"
+    ],
+    "drop_from": "loc-lantern-lark",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Glazed rounds in wax paper, still warm from the Lantern & Lark oven.",
+      "mechanical": "Consumable. Restores 2 HP. Loved by Miri.",
+      "itemType": "supply"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "common",
+    "value_gp_band": [
+      5,
+      25
+    ]
+  },
+  {
+    "id": "i-lark-song-box",
+    "repo_id": "i_lark_song_box",
+    "name": "Lark song box",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "description": "Plays three notes of a dock song Miri hums when the bar empties.",
+    "story": "Plays three notes of a dock song Miri hums when the bar empties.",
+    "look": "Palm-sized lacquer, a brass lark that turns to release the tune.",
+    "lore": "The dock song belongs to the ferry crews. Miri hums it only after closing.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "miri-lark"
+    ],
+    "reactions": {
+      "miri-lark": {
+        "kind": "gift_loved",
+        "text": "She stills mid-step when the third note ends."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-miri-signed-yesterday"
+    ],
+    "drop_from": "loc-salt-market",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Palm-sized lacquer with a brass lark that turns to release its tune.",
+      "mechanical": "Gift. Loved by Miri.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "uncommon",
+    "value_gp_band": [
+      30,
+      80
+    ]
+  },
+  {
+    "id": "i-harbor-lantern",
+    "repo_id": "i_harbor_lantern",
+    "name": "Harbor lantern",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "common",
+    "description": "Lights dark rooms; dockhands swear it finds what the tide hides.",
+    "story": "Lights dark rooms; dockhands swear it finds what the tide hides.",
+    "look": "Blue glass panels, rope handle, wick that smells of pear wood smoke.",
+    "lore": "Mara hangs one like it on the Moon Garden stair each dusk.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "miri-lark"
+    ],
+    "use": {
+      "label": "Use",
+      "effect": {
+        "type": "narrate"
+      },
+      "consumes": false
+    },
+    "reactions": {
+      "miri-lark": {
+        "kind": "gift_liked",
+        "text": "She hangs it without asking whose shift ends next."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-bell-keepers-lantern",
+      "q-harbor-names-that-fade"
+    ],
+    "drop_from": "loc-harbor-docks",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Blue glass panels and a rope handle; the wick smells of pear wood smoke.",
+      "mechanical": "Gear. Lights dark rooms; reveals the search under the pier.",
+      "itemType": "gear"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "common",
+    "value_gp_band": [
+      5,
+      25
+    ]
+  },
+  {
+    "id": "i-court-perfume",
+    "repo_id": "i_court_perfume",
+    "name": "Court perfume",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "rare",
+    "description": "Expensive, cold scent from the capital, never meant for ferry decks.",
+    "story": "Expensive, cold scent from the capital, never meant for ferry decks.",
+    "look": "A slim crystal vial, seal unbroken, smell like frost on marble.",
+    "lore": "Worn by Crown courtiers. To the harbor folk it smells like the people who erase names.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "cael-maren"
+    ],
+    "reactions": {
+      "cael-maren": {
+        "kind": "gift_loved",
+        "text": "He inhales once and looks suddenly younger."
+      },
+      "ysra-venn": {
+        "kind": "gift_hated",
+        "text": "She steps back. \"That smell belongs to the people who erase us.\""
+      },
+      "orren-vale": {
+        "kind": "gift_hated",
+        "text": "He caps it fast. \"Please don't bring court air into the dome.\""
+      },
+      "miri-lark": {
+        "kind": "gift_hated",
+        "text": "Her eyes harden. \"Guests who wear that lie about why they're here.\""
+      }
+    },
+    "quest_ids": [
+      "q-harbor-cael-garden-door"
+    ],
+    "drop_from": "loc-salt-market",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Slim crystal vial, seal unbroken, smelling like frost on cold marble.",
+      "mechanical": "Gift. Loved by Cael; hated by Ysra, Orren and Miri.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "rare",
+    "value_gp_band": [
+      90,
+      220
+    ]
+  },
+  {
+    "id": "i-forged-seal-rubbing",
+    "repo_id": "i_forged_seal_rubbing",
+    "name": "Rubbing of the forged seal",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "description": "Proof the tide register was altered: wax and guilt captured on paper.",
+    "story": "Proof the tide register was altered: wax and guilt captured on paper.",
+    "look": "Charcoal tracing, a notch in the seal every honest stamp should lack.",
+    "lore": "Copied at the Tide Observatory when you held the ferry and trusted Orren.",
+    "giftable": true,
+    "reactions": {
+      "orren-vale": {
+        "kind": "gift_liked",
+        "text": "He aligns it with his charts without a word."
+      },
+      "ysra-venn": {
+        "kind": "gift_hated",
+        "text": "She won't touch it. \"Don't ask me to wear their forgery like jewelry.\""
+      },
+      "miri-lark": {
+        "kind": "gift_disliked",
+        "text": "She slides it back. \"Not across my bar, please.\""
+      }
+    },
+    "quest_ids": [
+      "q-harbor-names-that-fade",
+      "q-harbor-orren-star",
+      "q-harbor-crown-quiet-copies"
+    ],
+    "drop_from": "loc-tide-observatory",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Charcoal tracing of a seal with a notch every honest stamp should lack.",
+      "mechanical": "Quest relic. Proof for The Names That Fade. Hated by Ysra as a gift.",
+      "itemType": "relic"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "rare",
+    "value_gp_band": [
+      90,
+      220
+    ]
+  },
+  {
+    "id": "i-guest-book-page",
+    "repo_id": "i_guest_book_page",
+    "name": "Page from the guest book",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "description": "Shows your signature from yesterday, ink still drying when Miri found it.",
+    "story": "Shows your signature from yesterday, ink still drying when Miri found it.",
+    "look": "Torn ledger paper, your name in a hand you almost recognize.",
+    "lore": "Your name was signed in Miri's guest book the night before you arrived, though you had never set foot in the city. A faint smear of harbor-blue wax marks one corner, and the downstrokes are pressed hard, like a seal.",
+    "giftable": false,
+    "reactions": {
+      "miri-lark": {
+        "kind": "gift_liked",
+        "text": "Her fingers hover over the ink. \"So you did come back.\""
+      }
+    },
+    "quest_ids": [
+      "q-harbor-miri-signed-yesterday"
+    ],
+    "drop_from": "loc-lantern-lark",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Torn ledger paper bearing your name in a hand you almost recognize.",
+      "mechanical": "Quest relic. Starts Miri's romance thread, The Name She Kept.",
+      "itemType": "relic"
+    },
+    "region_id": "harbor_estuary",
+    "catalog_rarity": "rare",
+    "value_gp_band": [
+      90,
+      220
+    ]
+  },
+  {
+    "id": "i-ninth-bell-clapper",
+    "name": "Clapper of the Ninth Bell",
+    "kind": "legendary",
+    "story_kind": "relic",
+    "rarity": "legendary",
+    "description": "The bronze clapper of the harbor's lost fog bell, cold as deep water and humming when a name is spoken aloud.",
+    "story": "The bronze clapper of the harbor's lost fog bell. It hums when a name is spoken aloud.",
+    "look": "Verdigris bronze, rope-worn at the crown, cold as deep water even in sunlight.",
+    "lore": "The fog bell fell silent before the Fading Year. In the quiet where it used to be, the Sunken Court hears someone turning pages. The clapper remembers every bell that called a ferry home, and the names of those who answered.",
+    "giftable": false,
+    "use": {
+      "label": "Ring",
+      "effect": {
+        "type": "buff",
+        "amount": 3,
+        "check": "Insight or Investigation to reveal an erased name"
+      },
+      "consumes": false
+    },
+    "effects": [
+      {
+        "stat": "reveal_erased_name_check",
+        "amount": 3
+      }
+    ],
+    "quest_ids": [
+      "q-harbor-crown-quiet-copies"
+    ],
+    "unlock_note": "Found in the Salt Archive sealed stacks once archive_key is held (provisional placement).",
+    "drop_from": "loc-salt-archive",
+    "canon_status": "provisional: ties to the Seal of the Ninth Bell relic in tideglass.ts; needs Wren's OK",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Verdigris bronze, rope-worn at the crown, cold as deep water in sunlight.",
+      "mechanical": "Legendary. +3 to checks that reveal an erased name.",
+      "itemType": "relic"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "i_ninth_bell_clapper",
+    "catalog_rarity": "legendary",
+    "value_note": "Priceless (unsellable)",
+    "repo_id_note": "items-catalog.md names no Harbor legendary ids (prefix i_leg_ elsewhere); ids kept stable."
+  },
+  {
+    "id": "i-wakeglass-tide-lens",
+    "name": "Wakeglass Tide Lens",
+    "kind": "legendary",
+    "story_kind": "gear",
+    "rarity": "legendary",
+    "description": "A lens cut from tide-glass that shows a second moon in the water, and the hidden crossings beneath it.",
+    "story": "A lens cut from tide-glass that shows a second moon in the water, and the crossings beneath.",
+    "look": "Pale green glass with a ripple frozen inside, silvered at the rim like foam.",
+    "lore": "Wakeglass is the relic of Ysra's crossing. This lens is its larger sister, kept by the ferry captains of the estuary and passed down with the route itself.",
+    "giftable": false,
+    "use": {
+      "label": "Look through",
+      "effect": {
+        "type": "narrate"
+      },
+      "consumes": false
+    },
+    "effects": [
+      {
+        "stat": "reveal_hidden_exits",
+        "amount": 1
+      },
+      {
+        "stat": "tidecraft_cast",
+        "amount": 1
+      }
+    ],
+    "school": "tidecraft",
+    "quest_ids": [
+      "q-harbor-ysra-crossing"
+    ],
+    "unlock_note": "Reward path after Ysra's cove (provisional).",
+    "drop_from": "loc-ysras-cove",
+    "canon_status": "canon: approved Harbor legendary (Wren ruling).",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Pale green glass with a ripple frozen inside, silvered at the rim like foam.",
+      "mechanical": "Legendary. Reveals hidden exits; +1 to Tidecraft casting.",
+      "itemType": "gear"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "i_wakeglass_tide_lens",
+    "catalog_rarity": "legendary",
+    "value_note": "Priceless (unsellable)",
+    "repo_id_note": "items-catalog.md names no Harbor legendary ids (prefix i_leg_ elsewhere); ids kept stable."
+  },
+  {
+    "id": "i-moonpetal-night-bloom",
+    "name": "Moonpetal Night-Bloom",
+    "kind": "legendary",
+    "story_kind": "keepsake",
+    "rarity": "legendary",
+    "description": "A moonpetal that opened at midnight and never closed. It glows faintly near anyone who has kept a vow.",
+    "story": "A moonpetal that opened at midnight and never closed. It glows faintly near a kept vow.",
+    "look": "Silver-white petals, cool and silken, with a blue gleam deep in the heart.",
+    "lore": "Moonpetals lace the wall of Maren Manor's walled garden, planted by Cael's mother. A bloom that never closes is said to mark a vow the grove itself witnessed.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "cael-maren",
+      "ysra-venn"
+    ],
+    "effects": [
+      {
+        "stat": "bond_resonance_charge",
+        "amount": 1
+      }
+    ],
+    "use": {
+      "label": "Hold",
+      "effect": {
+        "type": "narrate"
+      },
+      "consumes": false
+    },
+    "reactions": {
+      "cael-maren": {
+        "kind": "gift_loved",
+        "text": "He goes still. \"My mother said these only open for people who mean it.\""
+      },
+      "ysra-venn": {
+        "kind": "gift_loved",
+        "text": "She cups it carefully, as if it might be a promise."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-gap-in-the-ivy"
+    ],
+    "drop_from": "loc-moonpetal-grove",
+    "canon_status": "provisional: new item; gift taste for Cael and Ysra needs adding to bonds/gift-taste.ts",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Silver-white petals, cool and silken, with a blue gleam deep in the heart.",
+      "mechanical": "Legendary keepsake. +1 Bond Resonance charge. Glows near a kept vow.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "i_moonpetal_night_bloom",
+    "catalog_rarity": "legendary",
+    "value_note": "Priceless (unsellable)",
+    "repo_id_note": "items-catalog.md names no Harbor legendary ids (prefix i_leg_ elsewhere); ids kept stable."
+  },
+  {
+    "id": "i-hollow-crown-signet",
+    "name": "Signet of the Tide-Collector",
+    "kind": "boss",
+    "story_kind": "relic",
+    "rarity": "epic",
+    "description": "Harbor Bailiff Vane's signet, stamped with a gold hollow circlet. The wax on it matches Lord Cael Maren's forged seal.",
+    "story": "Harbor Bailiff Vane's signet. The wax on it matches Lord Cael Maren's forged seal.",
+    "look": "Heavy gold, the circlet cut clean through the center, a fleck of blue wax in the rim.",
+    "lore": "Harbor Bailiff Vane, the Crown's harbor enforcer, forged Lord Cael Maren's wax seal and drowned witnesses under Lantern Quay. His signet carries the Crown's emblem: a gold hollow circlet on deep navy.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "crown_clerk_passage",
+        "amount": 1
+      }
+    ],
+    "quest_ids": [
+      "q-harbor-crown-quiet-copies"
+    ],
+    "drop_from": "boss-harbor-bailiff-vane",
+    "canon_status": "canon: Boss 1 Harbor Bailiff Vane drop (bosses.md)",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Heavy gold with a circlet cut clean through, a fleck of blue wax in the rim.",
+      "mechanical": "Boss drop. +2 Insight. Match forged wax against any seal.",
+      "itemType": "relic"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "i_hollow_crown_signet",
+    "catalog_rarity": "boss_drop",
+    "value_gp_band": [
+      250,
+      500
+    ],
+    "value_note": "Priceless (unsellable)",
+    "slot": "accessory",
+    "dice_bonuses": [
+      {
+        "scope": "insight",
+        "bonus": 2
+      }
+    ],
+    "passive_effect": "Crown clerks hesitate to question the bearer; the forged wax can be matched against any seal."
+  },
+  {
+    "id": "archive-key",
+    "name": "Key to the Harbor Vaults",
+    "kind": "boss",
+    "story_kind": "relic",
+    "rarity": "epic",
+    "description": "An iron key crusted with salt, taken from Harbor Bailiff Vane after the fight in the flooded harbor vaults.",
+    "story": "An iron key crusted with salt, taken from Harbor Bailiff Vane in the flooded harbor vaults.",
+    "look": "Black iron furred with white salt, the bow shaped like a closed eye.",
+    "lore": "Vane kept the flooded vaults beneath Lantern Quay, where he drowned witnesses. This key opens the vault gate and the Salt Archive's sealed stacks.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "opens_sealed_stacks",
+        "amount": 1
+      }
+    ],
+    "quest_ids": [
+      "q-harbor-names-that-fade",
+      "q-harbor-crown-quiet-copies"
+    ],
+    "drop_from": "boss-harbor-bailiff-vane",
+    "canon_status": "canon: Wren ruling, 'Key to the Harbor Vaults' is the display name of archive_key; one item. Boss 1 (Harbor Bailiff Vane) drop.",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Black iron furred with white salt, its bow shaped like a closed eye.",
+      "mechanical": "Boss drop. Opens the harbor vaults and the sealed stacks.",
+      "itemType": "relic"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "archive_key",
+    "catalog_rarity": "boss_drop",
+    "value_gp_band": [
+      250,
+      500
+    ],
+    "value_note": "Priceless (unsellable)",
+    "dice_bonuses": [],
+    "passive_effect": "Opens the flooded harbor vaults and the Salt Archive sealed stacks (archive_key)."
+  },
+  {
+    "id": "i-concord-moon-quill",
+    "name": "Silver Concord Moon-Quill",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "rare",
+    "description": "A quill fletched with moon-silver, given by the Silver Concord to those who keep history safe.",
+    "story": "A quill fletched with moon-silver, given by the Silver Concord to keepers of history.",
+    "look": "White cedar shaft, silver feather, nib that writes in pale gleaming ink.",
+    "lore": "The Silver Concord keeps libraries and star-charts. Its emblem is a silver crescent and quill.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "orren-vale"
+    ],
+    "reactions": {
+      "orren-vale": {
+        "kind": "gift_liked",
+        "text": "He tests the nib on a scrap and nods, impressed despite himself."
+      }
+    },
+    "quest_ids": [
+      "q-harbor-concord-star-ledger"
+    ],
+    "drop_from": "loc-salt-archive",
+    "rating": "pg13",
+    "library": {
+      "sensory": "White cedar shaft and silver feather, writing in pale gleaming ink.",
+      "mechanical": "Gift. Liked by Orren. Token of the Silver Concord.",
+      "itemType": "gear"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "i_concord_moon_quill",
+    "catalog_rarity": "rare",
+    "value_gp_band": [
+      90,
+      220
+    ]
+  },
+  {
+    "id": "i-moth-marked-ribbon",
+    "name": "Moth-Marked Ribbon",
+    "kind": "collectible",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "description": "A narrow ribbon inked with a black moth, its veins picked out in rose.",
+    "story": "A narrow ribbon inked with a black moth, its veins picked out in rose.",
+    "look": "Dark silk, soft as a whisper, the moth small enough to hide under a thumb.",
+    "lore": "The Veiled Circle's emblem is an ink-black moth with rose veins. Those who carry the ribbon are known to the Circle.",
+    "giftable": false,
+    "quest_ids": [
+      "q-harbor-veiled-moth-mark"
+    ],
+    "drop_from": "loc-moonpetal-grove",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dark silk ribbon inked with a black moth, its veins picked out in rose.",
+      "mechanical": "Keepsake. Marks you as known to the Veiled Circle.",
+      "itemType": "keepsake"
+    },
+    "region_id": "harbor_estuary",
+    "repo_id": "i_moth_marked_ribbon",
+    "catalog_rarity": "rare",
+    "value_gp_band": [
+      90,
+      220
+    ]
+  }
+]
