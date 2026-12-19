@@ -1,0 +1,153 @@
+import { z } from "zod"
+
+/** Lowercase kebab-case id (immutable once shipped). */
+export const kebabIdSchema = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, "id must be lowercase kebab-case")
+
+export const contentRatingSchema = z.enum(["pg13", "mature"])
+
+const questStepSchema = z
+  .object({
+    id: kebabIdSchema,
+    objective: z.string(),
+    journal_text: z.string(),
+    location_id: kebabIdSchema.optional(),
+    hint: z.string().optional(),
+  })
+  .passthrough()
+
+const questRewardsSchema = z
+  .object({
+    item_ids: z.array(kebabIdSchema).optional(),
+    xp: z.number().optional(),
+    bond: z
+      .array(
+        z
+          .object({
+            npc_id: kebabIdSchema,
+            delta: z.number(),
+          })
+          .passthrough(),
+      )
+      .optional(),
+  })
+  .passthrough()
+
+export const questRecordSchema = z
+  .object({
+    id: kebabIdSchema,
+    title: z.string(),
+    kind: z.enum(["main", "romance", "side", "faction", "daily"]),
+    region: z.string(),
+    giver_npc_id: kebabIdSchema.optional(),
+    summary: z.string(),
+    prereq_quest_ids: z.array(kebabIdSchema).optional(),
+    steps: z.array(questStepSchema).min(1),
+    rewards: questRewardsSchema.optional(),
+    cliffhanger: z.string().optional(),
+    rating: contentRatingSchema,
+  })
+  .passthrough()
+
+export const questBatchSchema = z.array(questRecordSchema)
+
+const itemEffectSchema = z
+  .object({
+    stat: z.string(),
+    amount: z.number(),
+  })
+  .passthrough()
+
+export const itemRecordSchema = z
+  .object({
+    id: kebabIdSchema,
+    name: z.string(),
+    kind: z.enum([
+      "gear",
+      "gift",
+      "consumable",
+      "legendary",
+      "boss",
+      "key",
+      "collectible",
+    ]),
+    rarity: z.enum(["common", "uncommon", "rare", "epic", "legendary"]),
+    description: z.string(),
+    effects: z.array(itemEffectSchema).optional(),
+    spell_id: kebabIdSchema.optional(),
+    gift_npc_ids: z.array(kebabIdSchema).optional(),
+    drop_from: kebabIdSchema.optional(),
+    rating: contentRatingSchema,
+  })
+  .passthrough()
+
+export const itemBatchSchema = z.array(itemRecordSchema)
+
+export const locationRecordSchema = z
+  .object({
+    id: kebabIdSchema,
+    name: z.string(),
+    kind: z.enum(["region", "city", "district", "room", "wild", "dungeon"]),
+    parent_id: kebabIdSchema.optional(),
+    region: z.string(),
+    description: z.string(),
+    npc_ids: z.array(kebabIdSchema).optional(),
+    connection_ids: z.array(kebabIdSchema).optional(),
+    faction_id: kebabIdSchema.optional(),
+    art_key: z.string().optional(),
+    open_hours: z.string().optional(),
+    rating: contentRatingSchema,
+  })
+  .passthrough()
+
+export const locationBatchSchema = z.array(locationRecordSchema)
+
+const dialogueChoiceSchema = z
+  .object({
+    text: z.string(),
+    next_id: kebabIdSchema.optional(),
+    bond_delta: z.number().optional(),
+  })
+  .passthrough()
+
+const dialogueLineSchema = z
+  .object({
+    speaker: z.enum(["npc", "player"]),
+    text: z.string(),
+    choices: z.array(dialogueChoiceSchema).optional(),
+  })
+  .passthrough()
+
+const dialogueConditionsSchema = z
+  .object({
+    bond_min: z.number().optional(),
+    quest_step: z.string().optional(),
+    time: z.string().optional(),
+  })
+  .passthrough()
+
+const dialogueContextSchema = z.union([
+  z.enum(["greeting", "gift", "idle"]),
+  z.string().regex(/^quest:[a-z][a-z0-9]*(-[a-z0-9]+)*$/),
+  z.string().regex(/^romance:[a-z][a-z0-9]*(-[a-z0-9]+)*$/),
+])
+
+export const dialogueRecordSchema = z
+  .object({
+    id: kebabIdSchema,
+    npc_id: kebabIdSchema,
+    context: dialogueContextSchema,
+    conditions: dialogueConditionsSchema.optional(),
+    lines: z.array(dialogueLineSchema).min(1),
+    rating: contentRatingSchema,
+  })
+  .passthrough()
+
+export const dialogueBatchSchema = z.array(dialogueRecordSchema)
+
+export type ContentRating = z.infer<typeof contentRatingSchema>
+export type QuestRecord = z.infer<typeof questRecordSchema>
+export type ItemRecord = z.infer<typeof itemRecordSchema>
+export type LocationRecord = z.infer<typeof locationRecordSchema>
+export type DialogueRecord = z.infer<typeof dialogueRecordSchema>

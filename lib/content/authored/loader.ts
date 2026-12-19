@@ -1,0 +1,280 @@
+import fs from "node:fs"
+import path from "node:path"
+import { z } from "zod"
+import {
+  dialogueBatchSchema,
+  dialogueRecordSchema,
+  itemBatchSchema,
+  itemRecordSchema,
+  locationBatchSchema,
+  locationRecordSchema,
+  questBatchSchema,
+  questRecordSchema,
+  type ContentRating,
+  type DialogueRecord,
+  type ItemRecord,
+  type LocationRecord,
+  type QuestRecord,
+} from "./schemas"
+
+export type AuthoredContentKind = "quests" | "items" | "locations" | "dialogue"
+
+export type RatedRecord = { id: string; rating: ContentRating }
+
+export type LoadAuthoredOptions = {
+  /** Defaults to `<cwd>/content/eldoria`. */
+  contentRoot?: string
+  /** When true, validate ids referenced across quest/item/location/dialogue batches. */
+  strictCrossRefs?: boolean
+}
+
+const KIND_DIRS: Record<AuthoredContentKind, string> = {
+  quests: "quests",
+  items: "items",
+  locations: "locations",
+  dialogue: "dialogue",
+}
+
+const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
+
+function resolveContentRoot(options?: LoadAuthoredOptions): string {
+  return options?.contentRoot ?? DEFAULT_CONTENT_ROOT
+}
+
+function readJsonBatches<T>(
+  kindDir: string,
+  batchSchema: z.ZodType<T[]>,
+  recordLabel: string,
+): T[] {
+  if (!fs.existsSync(kindDir)) {
+    return []
+  }
+
+  const files = fs
+    .readdirSync(kindDir, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".json"))
+    .map((d) => d.name)
+    .sort()
+
+  const records: T[] = []
+  const seenIds = new Map<string, string>()
+
+  for (const fileName of files) {
+    const filePath = path.join(kindDir, fileName)
+    const raw = fs.readFileSync(filePath, "utf8")
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(raw) as unknown
+    } catch (cause) {
+      throw new Error(
+        `Invalid JSON in ${recordLabel} batch ${fileName}: ${cause instanceof Error ? cause.message : String(cause)}`,
+      )
+    }
+
+    const batch = batchSchema.safeParse(parsed)
+    if (!batch.success) {
+      throw new Error(
+        `Validation failed for ${recordLabel} batch ${fileName}: ${batch.error.message}`,
+      )
+    }
+
+    for (const record of batch.data) {
+      const id = (record as { id: string }).id
+      const prev = seenIds.get(id)
+      if (prev) {
+        throw new Error(
+          `Duplicate ${recordLabel} id "${id}" in ${fileName} (already defined in ${prev})`,
+        )
+      }
+      seenIds.set(id, fileName)
+      records.push(record)
+    }
+  }
+
+  return records
+}
+
+function collectQuestRefs(quests: QuestRecord[]) {
+  const issues: string[] = []
+  const questIds = new Set(quests.map((q) => q.id))
+
+  for (const quest of quests) {
+    for (const prereq of quest.prereq_quest_ids ?? []) {
+      if (!questIds.has(prereq)) {
+        issues.push(`quest "${quest.id}" prereq_quest_ids references missing quest "${prereq}"`)
+      }
+    }
+  }
+
+  return issues
+}
+
+function collectCrossKindIssues(input: {
+  quests: QuestRecord[]
+  items: ItemRecord[]
+  locations: LocationRecord[]
+  dialogue: DialogueRecord[]
+}): string[] {
+  const issues: string[] = []
+  const questIds = new Set(input.quests.map((q) => q.id))
+  const itemIds = new Set(input.items.map((i) => i.id))
+  const locationIds = new Set(input.locations.map((l) => l.id))
+
+  issues.push(...collectQuestRefs(input.quests))
+
+  for (const quest of input.quests) {
+    for (const step of quest.steps) {
+      if (step.location_id && !locationIds.has(step.location_id)) {
+        issues.push(
+          `quest "${quest.id}" step "${step.id}" references missing location "${step.location_id}"`,
+        )
+      }
+    }
+    for (const itemId of quest.rewards?.item_ids ?? []) {
+      if (!itemIds.has(itemId)) {
+        issues.push(`quest "${quest.id}" rewards reference missing item "${itemId}"`)
+      }
+    }
+  }
+
+  for (const item of input.items) {
+    if (item.drop_from && !locationIds.has(item.drop_from) && !questIds.has(item.drop_from)) {
+      issues.push(
+        `item "${item.id}" drop_from "${item.drop_from}" is not a known location or quest id`,
+      )
+    }
+  }
+
+  for (const location of input.locations) {
+    if (location.parent_id && !locationIds.has(location.parent_id)) {
+      issues.push(
+        `location "${location.id}" parent_id references missing location "${location.parent_id}"`,
+      )
+    }
+    for (const conn of location.connection_ids ?? []) {
+      if (!locationIds.has(conn)) {
+        issues.push(
+          `location "${location.id}" connection_ids references missing location "${conn}"`,
+        )
+      }
+    }
+  }
+
+  for (const line of input.dialogue) {
+    if (line.context.startsWith("quest:")) {
+      const questId = line.context.slice("quest:".length)
+      if (!questIds.has(questId)) {
+        issues.push(
+          `dialogue "${line.id}" context references missing quest "${questId}"`,
+        )
+      }
+    }
+  }
+
+  return issues
+}
+
+function maybeAssertStrictCrossRefs(
+  kind: AuthoredContentKind,
+  options: LoadAuthoredOptions | undefined,
+  contentRoot: string,
+  loaded: {
+    quests?: QuestRecord[]
+    items?: ItemRecord[]
+    locations?: LocationRecord[]
+    dialogue?: DialogueRecord[]
+  },
+) {
+  if (!options?.strictCrossRefs) return
+
+  const quests =
+    loaded.quests ??
+    readJsonBatches(
+      path.join(contentRoot, KIND_DIRS.quests),
+      questBatchSchema,
+      "quest",
+    )
+  const items =
+    loaded.items ??
+    readJsonBatches(path.join(contentRoot, KIND_DIRS.items), itemBatchSchema, "item")
+  const locations =
+    loaded.locations ??
+    readJsonBatches(
+      path.join(contentRoot, KIND_DIRS.locations),
+      locationBatchSchema,
+      "location",
+    )
+  const dialogue =
+    loaded.dialogue ??
+    readJsonBatches(
+      path.join(contentRoot, KIND_DIRS.dialogue),
+      dialogueBatchSchema,
+      "dialogue",
+    )
+
+  const issues = collectCrossKindIssues({ quests, items, locations, dialogue })
+  if (issues.length > 0) {
+    throw new Error(
+      `Cross-reference validation failed while loading ${kind}: ${issues.join("; ")}`,
+    )
+  }
+}
+
+export function loadAuthoredQuests(options?: LoadAuthoredOptions): QuestRecord[] {
+  const contentRoot = resolveContentRoot(options)
+  const quests = readJsonBatches(
+    path.join(contentRoot, KIND_DIRS.quests),
+    questBatchSchema,
+    "quest",
+  )
+  maybeAssertStrictCrossRefs("quests", options, contentRoot, { quests })
+  return quests
+}
+
+export function loadAuthoredItems(options?: LoadAuthoredOptions): ItemRecord[] {
+  const contentRoot = resolveContentRoot(options)
+  const items = readJsonBatches(
+    path.join(contentRoot, KIND_DIRS.items),
+    itemBatchSchema,
+    "item",
+  )
+  maybeAssertStrictCrossRefs("items", options, contentRoot, { items })
+  return items
+}
+
+export function loadAuthoredLocations(options?: LoadAuthoredOptions): LocationRecord[] {
+  const contentRoot = resolveContentRoot(options)
+  const locations = readJsonBatches(
+    path.join(contentRoot, KIND_DIRS.locations),
+    locationBatchSchema,
+    "location",
+  )
+  maybeAssertStrictCrossRefs("locations", options, contentRoot, { locations })
+  return locations
+}
+
+export function loadAuthoredDialogue(options?: LoadAuthoredOptions): DialogueRecord[] {
+  const contentRoot = resolveContentRoot(options)
+  const dialogue = readJsonBatches(
+    path.join(contentRoot, KIND_DIRS.dialogue),
+    dialogueBatchSchema,
+    "dialogue",
+  )
+  maybeAssertStrictCrossRefs("dialogue", options, contentRoot, { dialogue })
+  return dialogue
+}
+
+export function filterByContentRating<T extends RatedRecord>(
+  records: T[],
+  allowMature: boolean,
+): T[] {
+  if (allowMature) return [...records]
+  return records.filter((record) => record.rating !== "mature")
+}
+
+export {
+  questRecordSchema,
+  itemRecordSchema,
+  locationRecordSchema,
+  dialogueRecordSchema,
+}
