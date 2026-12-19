@@ -448,11 +448,12 @@ export function GameLobby({
         onResolved={() => setLegalResolved(true)}
       />
       {guestGateOpen && !signedIn ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4 sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4 pb-[max(1rem,calc(1rem+var(--eldoria-cookie-banner-height,0px)))] sm:items-center">
           <GuestAgeGate
-            onContinue={async () => {
+            difficulty={difficulty}
+            onContinue={async (sessionId) => {
               setGuestGateOpen(false)
-              await playEldoria()
+              router.push(`/game/${sessionId}${travelQuery}`)
             }}
           />
         </div>

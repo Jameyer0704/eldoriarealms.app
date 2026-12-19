@@ -6,6 +6,7 @@ describe("under-13 signup deletes guest tale", () => {
     const src = fs.readFileSync("app/actions/signup-age-actions.ts", "utf8")
     expect(src).toMatch(/deleteGuestTale/)
     expect(src).toMatch(/UNDER13_SIGNUP_MESSAGE/)
+    expect(src).toMatch(/try[\s\S]*deleteGuestTale/)
   })
 
   it("deleteGuestTale clears guest cookies", () => {
