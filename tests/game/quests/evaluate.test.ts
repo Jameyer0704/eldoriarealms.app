@@ -9,9 +9,8 @@ const harborMemory = {
 
 describe("evaluateQuestTurn", () => {
   it("does not complete a step before its condition holds", () => {
-    const memory: Record<string, unknown> = { ...harborMemory }
     const start = evaluateQuestTurn({
-      memory,
+      memory: { ...harborMemory },
       turn: 1,
       locationId: "loc_harbor_docks",
       presentNpcIds: [],
@@ -21,8 +20,7 @@ describe("evaluateQuestTurn", () => {
       rumourTags: [],
       beatTags: [],
     })
-    memory = { ...memory, ...start.memoryPatch }
-    const progress = readQuestProgress(memory)
+    const progress = readQuestProgress(start.memoryPatch)
     const main = progress.find((p) => p.questId === "q_names_that_fade")
     expect(main?.currentStepIds).toEqual(["sign_list"])
     expect(main?.doneStepIds).not.toContain("sign_list")
