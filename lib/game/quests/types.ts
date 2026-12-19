@@ -6,7 +6,9 @@ export type RomanceStage =
   | "confidant"
   | "beloved"
 
-export type QuestKind = "main" | "romance" | "faction"
+export type QuestKind = "main" | "romance" | "faction" | "world" | "repeatable"
+
+export type ResetCadence = "none" | "daily_utc" | "in_game_day"
 
 export type StepCondition =
   | { type: "visit"; locationId: string }
@@ -29,7 +31,34 @@ export interface QuestStep {
   onComplete?: { type: "set_flag"; flag: string }[]
 }
 
-export interface QuestDef {
+export interface QuestRewards {
+  xp?: number
+  gold?: number
+  items?: string[]
+  bond?: { npcId: string; kind: string }[]
+  factionRep?: { factionId: string; delta: number }[]
+  unlocks?: string[]
+  text: string
+}
+
+/** Optional catalog metadata for the quest library (content loader supplies full steps). */
+export interface QuestLibraryMeta {
+  regionId?: string
+  chapterMin?: number
+  prerequisites?: QuestPrerequisite[]
+  rumourFlags?: string[]
+  repeatable?: { cadence: ResetCadence; maxCompletions?: number }
+}
+
+export type QuestPrerequisite =
+  | { type: "chapter_min"; chapter: number }
+  | { type: "quest_complete"; questId: string }
+  | { type: "flag"; flag: string }
+  | { type: "rumour"; rumourId: string }
+  | { type: "region"; regionId: string }
+  | { type: "boss_defeated"; bossFlag: string }
+
+export interface QuestDef extends QuestLibraryMeta {
   id: string
   title: string
   kind: QuestKind
@@ -39,22 +68,20 @@ export interface QuestDef {
   startWhen: StepCondition | "campaign_start"
   steps: QuestStep[]
   startStepId: string
-  rewards: {
-    items?: string[]
-    bond?: { npcId: string; kind: string }[]
-    unlocks?: string[]
-    text: string
-  }
+  rewards: QuestRewards
 }
 
 export interface QuestProgress {
   questId: string
-  status: "available" | "active" | "complete" | "failed"
+  status: "available" | "active" | "complete" | "failed" | "expired"
   currentStepIds: string[]
   doneStepIds: string[]
   branchChoices: Record<string, string>
   updatedTurn: number
   failHint?: string
+  completionCount?: number
+  lastCompletedTurn?: number
+  lastCompletedUtcDay?: string
 }
 
 export const QUEST_LOCATION_LABELS: Record<string, string> = {
