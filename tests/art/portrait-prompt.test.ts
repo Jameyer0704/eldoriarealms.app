@@ -33,6 +33,12 @@ describe("portrait prompt", () => {
     expect(portraitCacheKey({ ...base, hair: "Silver" })).not.toBe(portraitCacheKey(base))
   })
 
+  it("uses the locked Lyra style prefix", () => {
+    expect(ROMANTASY_ART_PREFIX).toContain("midnight-navy")
+    expect(ROMANTASY_ART_PREFIX).toContain("PG-13")
+    expect(ROMANTASY_ART_PREFIX).not.toMatch(/(?<!no ), anime/)
+  })
+
   it("never puts the cache key or a minor age in the prompt", () => {
     const prompt = buildPlayerPortraitPrompt({
       gender: "woman",

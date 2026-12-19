@@ -1,7 +1,13 @@
 /** Shared romantasy art direction for OpenRouter image models. */
 
-export const ROMANTASY_ART_PREFIX =
-  "detailed romantasy oil and gouache painting, fine brushwork over translucent glazes, soft amber light fading into muted teal shadows with wine accents, tactile materials and atmospheric depth, preserve specified local colors, no comic outlines, anime, cel shading or pixel art, any people clearly adult 21+, PG-13, no nudity, text, UI or watermark"
+export const ROMANTASY_ART_STYLE =
+  "detailed romantasy oil and gouache painting, fine brushwork over translucent glazes, soft amber lantern light fading into deep midnight-navy and muted teal shadows with wine-rose accents, tactile materials and atmospheric depth, elegant and modern, all people clearly adult, PG-13"
+
+export const ROMANTASY_ART_NEGATIVE =
+  "no comic outlines, no anime, no cel shading, no pixel art, no 3D render, no photograph, no text, no letters, no signature, no UI, no watermark, no frame, no border, no nudity, no gore, no minors"
+
+/** Prepended to every runtime image prompt so generated art matches shipped plates. */
+export const ROMANTASY_ART_PREFIX = `${ROMANTASY_ART_STYLE}, ${ROMANTASY_ART_NEGATIVE}`
 
 export function landingHeroPrompt(): string {
   return `${ROMANTASY_ART_PREFIX}, panoramic view of elven spires and river lanterns at dusk, heroine silhouette on a bridge, roses and mist, gold leaf ornaments`
