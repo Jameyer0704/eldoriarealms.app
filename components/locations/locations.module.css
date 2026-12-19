@@ -1,0 +1,128 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  color: var(--foreground, #f6ecdc);
+}
+
+.artWrap {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 38dvh;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(185, 196, 210, 0.18);
+}
+
+.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.artFallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg, #161e2c 0%, #0e1420 45%, #1e2838 100%);
+}
+
+.artFade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 32%;
+  background: linear-gradient(to top, rgba(14, 20, 32, 0.95), transparent);
+  pointer-events: none;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-fraunces, Georgia, serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.timeIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #f2be72;
+}
+
+.presence {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #b9c4d2;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b9c4d2;
+  margin: 4px 0 0;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.3;
+  border: 1px solid rgba(185, 196, 210, 0.22);
+  background: rgba(22, 30, 44, 0.78);
+  color: #f2be72;
+  cursor: pointer;
+  text-align: left;
+  word-break: break-word;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chipOutlined {
+  color: #f6ecdc;
+  background: transparent;
+}
+
+.chipLocked {
+  color: #b9c4d2;
+}
+
+.lockedNote {
+  font-size: 14px;
+  color: #b9c4d2;
+  margin: 0;
+}
+
+.arrival {
+  text-align: center;
+  font-size: 14px;
+  color: #b9c4d2;
+  margin: 0;
+}
+
+.atmosphere {
+  font-size: 17px;
+  line-height: 1.65;
+  max-width: 68ch;
+  margin: 0;
+}

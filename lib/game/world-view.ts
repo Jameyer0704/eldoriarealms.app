@@ -1,4 +1,10 @@
 import { placeLabel, savedPlace } from "@/lib/game/place-label"
+import {
+  resolveLocationId,
+  type LocationId,
+  locationById,
+  SAVED_HARBOR_DOCKS_NAME,
+} from "@/lib/game/locations"
 import type { Enemy, GameEvent } from "@/lib/types"
 import type { StoryMemory } from "./story-memory"
 import { playableNarration } from "./dm-choices"
@@ -9,7 +15,7 @@ import { PLACES } from "@/lib/content/places"
 export const stops = {
   tavern: "The Lantern & Lark",
   garden: "Moon Garden",
-  quay: "Lantern Quay",
+  quay: SAVED_HARBOR_DOCKS_NAME,
   tower: "Tide Observatory",
   court: "The Sunken Court",
   ruins: "Salt Archive",
@@ -23,6 +29,27 @@ export const travelDestinations = [
 ] as const
 const realmCast = travelDestinations.map(realm => npcDefinitionById(realm.companionId)?.name ?? "")
 export type Place = keyof typeof stops
+
+const STOP_TO_LOCATION: Partial<Record<Place, LocationId>> = {
+  quay: "loc_harbor_docks",
+  tavern: "loc_lantern_lark",
+  garden: "loc_moon_garden",
+  tower: "loc_tide_observatory",
+  ruins: "loc_salt_archive",
+}
+
+export function locationIdForPlace(place: Place): LocationId | undefined {
+  return STOP_TO_LOCATION[place]
+}
+
+export function locationIdForSavedName(name: string): LocationId | undefined {
+  return resolveLocationId(savedPlace(name)) ?? resolveLocationId(name)
+}
+
+export function displayNameForLocationId(id: LocationId): string {
+  return locationById(id).name
+}
+
 export function backdropFor(where: string): Place {
   if (/\bbriarwood\b/i.test(where)) return "tavern"
   if (/\bironspire\b/i.test(where)) return "ruins"
