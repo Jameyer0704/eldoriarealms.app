@@ -3,7 +3,7 @@
 import { NpcPortrait } from "@/components/art/npc-portrait"
 import { StageChip } from "@/components/bonds/stage-chip"
 import { NO_ONE_TO_GIFT, type GiftRecipient } from "@/lib/game/gift-flow"
-import type { RomanceStage } from "@/lib/game/bonds-stub"
+import type { RomanceStage } from "@/lib/game/bonds/types"
 import styles from "./satchel.module.css"
 
 export function GiftPicker({
