@@ -1,5 +1,4 @@
-import type { NpcEventKind } from "@/lib/game/bonds-stub"
-import type { RomanceStage } from "@/lib/game/bonds-stub"
+import type { NpcEventKind, RomanceStage } from "@/lib/game/bonds/types"
 import type { TimeOfDay } from "@/lib/game/world-clock"
 
 export type LocationId =

@@ -118,3 +118,52 @@ export function qualifiesConfession(ctx: {
     ctx.tension < 3
   )
 }
+
+const MILESTONE_UI_STAGES = new Set<RomanceStage>([
+  "acquaintance",
+  "spark",
+  "confidant",
+  "beloved",
+])
+
+export interface MilestoneSubject {
+  id: string
+  name: string
+  stage?: RomanceStage
+  affection: number
+  trust?: number
+  tension?: number
+  romanceable: boolean
+  romanceDeclined?: boolean
+  milestoneScenesSeen?: string[]
+  metTurns?: number
+  memory?: Array<{ weight: number }>
+}
+
+/** Show inline milestone card when the NPC reached a stage gate and the scene is quiet. */
+export function romanceMilestoneReady(row: MilestoneSubject): boolean {
+  if (!row.romanceable || row.romanceDeclined) return false
+  const stage = row.stage ?? "stranger"
+  if (!MILESTONE_UI_STAGES.has(stage)) return false
+  if (row.milestoneScenesSeen?.includes(stage)) return false
+  const secretShared = row.memory?.some((m) => m.weight === 3) ?? false
+  const ctx: StageGateContext = {
+    affection: row.affection,
+    trust: row.trust ?? 0,
+    tension: row.tension ?? 0,
+    metTurns: row.metTurns ?? 0,
+    romanceable: true,
+    secretShared,
+  }
+  return gatesHold(stage, ctx)
+}
+
+export function findRomanceMilestoneNpc(memory: {
+  npcs: MilestoneSubject[]
+  companions: MilestoneSubject[]
+}): MilestoneSubject | null {
+  for (const row of [...memory.companions, ...memory.npcs]) {
+    if (romanceMilestoneReady(row)) return row
+  }
+  return null
+}

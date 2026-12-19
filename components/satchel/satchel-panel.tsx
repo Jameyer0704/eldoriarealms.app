@@ -3,10 +3,11 @@
 import { EmptySatchel, ItemTile } from "@/components/items"
 import type { LocationId } from "@/lib/game/locations"
 import { applyGiftToNpc, planGift } from "@/lib/game/gift-flow"
-import type { RomanceStage } from "@/lib/game/bonds-stub"
+import type { RomanceStage } from "@/lib/game/bonds/types"
 import {
   applyStoryItemUse,
   questBadgeLine,
+  readStoryItemId,
   rowsWithStoryItems,
   storyItemFromRow,
 } from "@/lib/game/story-item-inventory"
@@ -24,6 +25,8 @@ export function SatchelPanel({
   bondStages,
   disabled,
   arriveItemIds,
+  onUse,
+  onGive,
   onUseResult,
   onGiftReaction,
   onWanderOut,
@@ -35,6 +38,8 @@ export function SatchelPanel({
   disabled?: boolean
   /** Item row ids that should play the pickup pop animation once */
   arriveItemIds?: readonly string[]
+  onUse?: (storyItemId: string) => Promise<void>
+  onGive?: (storyItemId: string, npcId: string) => Promise<void>
   onUseResult?: (message: string) => void
   onGiftReaction?: (text: string) => void
   /** Empty-state CTA: closes Satchel and returns to scene */
@@ -71,11 +76,16 @@ export function SatchelPanel({
   const detailProps = {
     onGive: selectedStory?.giftable && locationId ? openGive : undefined,
     onUse: selected
-      ? () => {
-          const result = applyStoryItemUse(selected)
-          if (result.usedUpMessage) onUseResult?.(result.usedUpMessage)
-          if (result.row === null) setSelected(null)
-        }
+      ? onUse && readStoryItemId(selected)
+        ? async () => {
+            await onUse(readStoryItemId(selected)!)
+            setSelected(null)
+          }
+        : () => {
+            const result = applyStoryItemUse(selected)
+            if (result.usedUpMessage) onUseResult?.(result.usedUpMessage)
+            if (result.row === null) setSelected(null)
+          }
       : undefined,
     onInspect: selected ? () => setSelected(selected) : undefined,
   }
@@ -118,9 +128,7 @@ export function SatchelPanel({
         onClose={closeDetail}
         showHeading={false}
       >
-        {selected && selectedStory && (
-          <ItemDetailSheet row={selected} {...detailProps} />
-        )}
+        {selected && selectedStory && <ItemDetailSheet row={selected} {...detailProps} />}
       </SatchelSheet>
 
       <SatchelSheet
@@ -142,6 +150,15 @@ export function SatchelPanel({
             onPick={setGiftTarget}
             onConfirm={() => {
               if (!giftTarget || !giftItemId) return
+              if (onGive) {
+                void (async () => {
+                  await onGive(giftItemId, giftTarget)
+                  setGiftItemId(null)
+                  setGiftTarget(undefined)
+                  setSelected(null)
+                })()
+                return
+              }
               const result = applyGiftToNpc({
                 itemId: giftItemId,
                 npcId: giftTarget,

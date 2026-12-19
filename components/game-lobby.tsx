@@ -6,7 +6,7 @@ import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { getImageProps } from "next/image"
+import { eldoriaHeroPlatePath } from "@/lib/art/eldoria-plates"
 import styles from "@/components/marketing/tide-cover.module.css"
 import { HarborPortrait } from "@/components/character/harbor-sprite"
 import { canvasPosition, localMapPaintings } from "@/lib/game/world-canvas"
@@ -191,27 +191,9 @@ export function GameLobby({
   const savedArea = active?.location ? canvasPosition(active.location)?.area : undefined
   const savedPainting = savedArea ? localMapPaintings[savedArea] : undefined
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
-  const heroAlt = "Two travelers lean close beside a lantern overlooking a harbor and hilltop castle at dusk."
-  const heroCommon = { alt: heroAlt, sizes: "100vw" }
-  const {
-    props: { srcSet: heroDesktop },
-  } = getImageProps({
-    ...heroCommon,
-    width: 1280,
-    height: 720,
-    quality: 75,
-    src: "/images/hero-desktop-16x9.jpg",
-  })
-  const {
-    props: heroImg,
-  } = getImageProps({
-    ...heroCommon,
-    width: 720,
-    height: 1280,
-    quality: 75,
-    priority: true,
-    src: "/images/hero-mobile-9x16.jpg",
-  })
+  const heroAlt = "Lantern light over the harbor — Eldoria title art."
+  const heroDesktop = eldoriaHeroPlatePath("desktop")
+  const heroMobile = eldoriaHeroPlatePath("mobile")
 
   return (
     <div className={styles.page} data-eldoria-lobby={signedIn ? "signed-in" : undefined}>
@@ -231,17 +213,18 @@ export function GameLobby({
               </svg>
             )}
           </div>
-        ) : <picture className={styles.plate}>
-          <source type="image/webp" srcSet="/images/eldoria-painted-cover.webp" />
-          <source media="(min-width: 768px)" srcSet={heroDesktop} />
-          <img
-            {...heroImg}
-            alt={heroAlt}
-            sizes="100vw"
-            fetchPriority="high"
-            className={styles.landmark}
-          />
-        </picture>}
+        ) : (
+          <picture className={styles.plate}>
+            <source media="(min-width: 768px)" srcSet={heroDesktop} type="image/webp" />
+            <img
+              src={heroMobile}
+              alt={heroAlt}
+              sizes="100vw"
+              fetchPriority="high"
+              className={styles.landmark}
+            />
+          </picture>
+        )}
         <div className={styles.masthead}>
           <h1 className={styles.brand}>Eldoria</h1>
           <nav className={styles.navigation} aria-label="Explore">

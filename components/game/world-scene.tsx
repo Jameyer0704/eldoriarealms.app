@@ -4,7 +4,8 @@ import { useRef, useState } from "react"
 import type { InventoryItem } from "@/lib/types"
 import { HarborSprite } from "../character/harbor-sprite"
 import { WorldCompanion, WorldItem } from "./world-props"
-import { WorldBackdrop } from "./world-backdrop"
+import { LocationPlate } from "@/components/art/location-plate"
+import { resolveLocationId } from "@/lib/game/locations"
 import { WorldBattle } from "./world-battle"
 import { HarborRoutes } from "./harbor-routes"
 import { stops, travelDestinations } from "@/lib/game/world-view"
@@ -16,6 +17,7 @@ import styles from "./world-scene.module.css"
 export interface WorldSceneProps {
   place: Place
   location: string
+  timeOfDay?: string
   hero: string
   look?: string
   ancestry?: string
@@ -33,10 +35,20 @@ export interface WorldSceneProps {
 }
 
 export function WorldScene(props: WorldSceneProps) {
-  const { place, location, hero, look, ancestry, companion, together, item, beat, battle } = props
+  const { place, location, timeOfDay, hero, look, ancestry, companion, together, item, beat, battle } = props
+  const locationId = resolveLocationId(location)
   return (
     <figure className={styles.view} aria-label={placeLabel(location)} data-place={place}>
-      <div className={styles.art}><WorldBackdrop place={place} /></div>
+      <div className={styles.art}>
+        {locationId ? (
+          <LocationPlate
+            locationId={locationId}
+            timeOfDay={timeOfDay ?? "afternoon"}
+            className={styles.plateFill}
+            priority
+          />
+        ) : null}
+      </div>
       {battle ? (
         <WorldBattle {...battle} hero={hero} look={look} ancestry={ancestry} beat={beat} />
       ) : (

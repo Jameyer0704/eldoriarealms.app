@@ -1,6 +1,7 @@
 /** Parser for DM responses to extract game state changes */
 
 import { parseBondTags, stripBondTags } from "@/lib/game/bonds/parse-bond-tags"
+import { stripMoveTags } from "@/lib/game/location-presence"
 import type { ParsedBondTag } from "@/lib/game/bonds/types"
 import { parseRollRequest } from "@/lib/game/roll-request"
 
@@ -158,7 +159,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   }
 
   // Remove ALL tags from narration (case/whitespace tolerant, matching TAGS)
-  let cleanNarration = stripBondTags(text)
+  let cleanNarration = stripMoveTags(stripBondTags(text))
   cleanNarration = cleanNarration
     .replace(/\[\s*ITEM_GAINED\s*:[^\]]+\]/gi, "")
     .replace(/\[\s*GOLD_GAINED\s*:[^\]]+\]/gi, "")

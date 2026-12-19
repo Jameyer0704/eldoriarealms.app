@@ -1,10 +1,10 @@
 "use client"
 
-import { locationPlateUrl } from "@/lib/art/eldoria-plates-fallback"
+import { eldoriaLocationPlatePath, normalizeTimeOfDay } from "@/lib/art/eldoria-plates"
 import { atmosphereForLocation, type LocationId } from "@/lib/game/locations"
 import { formatPresenceLine, presentNpcIds } from "@/lib/game/location-presence"
 import { buildRoomUiState } from "@/lib/game/room-actions"
-import type { RomanceStage } from "@/lib/game/bonds-stub"
+import type { RomanceStage } from "@/lib/game/bonds/types"
 import type { InventoryItem } from "@/lib/types"
 import { LocationHeader } from "./location-header"
 import { PresenceLine } from "./presence-line"
@@ -34,7 +34,10 @@ export function LocationScene({
     presentNpcIds(locationId, state.clock.time, memory ?? null, bondStages),
   )
   const atmosphere = atmosphereForLocation(state.location, state.clock.time)
-  const plate = locationPlateUrl(state.location.artKey, state.clock.time)
+  const plate = eldoriaLocationPlatePath(
+    state.location.id,
+    normalizeTimeOfDay(state.clock.time),
+  )
 
   return (
     <div className={styles.scene} data-location-scene>

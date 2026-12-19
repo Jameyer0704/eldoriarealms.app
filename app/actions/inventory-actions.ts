@@ -8,6 +8,15 @@ import { eq, and, asc, sql } from "drizzle-orm"
 import { lookupItem, ITEM_BY_NAME } from "@/lib/content/items"
 import { bagEffect } from "@/lib/game/bag-effect"
 import { roll } from "@/lib/game/dice"
+import { storyItemById } from "@/lib/content/story-items"
+import { applyGiftToNpc } from "@/lib/game/gift-flow"
+import { applyStoryItemUse, readStoryItemId } from "@/lib/game/story-item-inventory"
+import { storyMemoryFromDb } from "@/lib/ai/story-memory-updater"
+import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { bondDefaultsFromRaw } from "@/lib/game/bonds/defaults"
+import { nextRomanceStage } from "@/lib/game/bonds/stage-gates"
+import type { StoryMemoryCompanion, StoryMemoryNpc } from "@/lib/game/story-memory"
+import { revalidatePath } from "next/cache"
 
 /** Resolve the player row for the current user in the given session.
  *  Throws if no match — every action calls this before touching inventory. */
@@ -192,4 +201,150 @@ export async function useInventoryItem(session_id: string, itemId: string) {
 
 export async function dropInventoryItem(session_id: string, itemId: string): Promise<void> {
   await spendFromBag(session_id, itemId, "drop")
+}
+
+function bondRowPatch<T extends StoryMemoryNpc | StoryMemoryCompanion>(
+  row: T,
+  bondResult: ReturnType<typeof applyGiftToNpc>["bondResult"],
+  turn: number,
+): T {
+  const bond = bondDefaultsFromRaw(row)
+  const romanceable = "romanceable" in row ? row.romanceable : false
+  const nextStage = nextRomanceStage(bond.stage, {
+    affection: bondResult.meters.affinity,
+    trust: bondResult.meters.trust,
+    tension: bondResult.meters.tension,
+    metTurns: (bond.metTurns ?? 0) + 1,
+    romanceable,
+    romanceDeclined: bond.romanceDeclined,
+  })
+  return {
+    ...row,
+    affection: bondResult.meters.affinity,
+    trust: bondResult.meters.trust,
+    tension: bondResult.meters.tension,
+    stage: nextStage,
+    stageTurn: nextStage !== bond.stage ? turn : bond.stageTurn,
+    giftsReceived: bondResult.giftsReceived,
+    affinityFromGifts: bondResult.affinityFromGifts,
+    ...(bondResult.lastGiftDay !== undefined ? { lastGiftDay: bondResult.lastGiftDay } : {}),
+  } as T
+}
+
+async function loadStoryMemory(session_id: string): Promise<StoryMemory> {
+  const [session] = await db.select({ story_memory: gameSessions.story_memory })
+    .from(gameSessions).where(eq(gameSessions.id, session_id))
+  return storyMemoryFromDb(
+    session?.story_memory,
+    createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "story-first" }),
+  )
+}
+
+async function saveStoryMemory(session_id: string, memory: StoryMemory) {
+  await db.update(gameSessions)
+    .set({ story_memory: memory as unknown as Record<string, unknown>, updated_at: new Date() })
+    .where(eq(gameSessions.id, session_id))
+}
+
+async function findStoryInventoryRow(session_id: string, storyItemId: string, playerId: string) {
+  const rows = await db.select().from(inventory).where(eq(inventory.player_id, playerId))
+  for (const row of rows) {
+    const props = row.properties as Record<string, unknown> | null
+    if (props?.storyItemId === storyItemId) return row
+  }
+  return null
+}
+
+export async function giveStoryItem(
+  session_id: string,
+  itemId: string,
+  npcId: string,
+): Promise<{ reaction: string }> {
+  const player = await getOwnedPlayer(session_id)
+  const row = await findStoryInventoryRow(session_id, itemId, player.id)
+  if (!row) throw new Error("Item not found")
+  const storyItemId = readStoryItemId(toInventoryItem(row))
+  if (!storyItemId) throw new Error("Not a story item")
+  const memory = await loadStoryMemory(session_id)
+  const npcRow =
+    memory.npcs.find((n) => n.id === npcId) ?? memory.companions.find((c) => c.id === npcId)
+  if (!npcRow) throw new Error("No one here to give it to.")
+  const bond = bondDefaultsFromRaw(npcRow)
+  const { reactionText, bondResult } = applyGiftToNpc({
+    itemId: storyItemId,
+    npcId,
+    memory: memory as unknown as Record<string, unknown>,
+    bond: {
+      npcId,
+      meters: {
+        affinity: npcRow.affection,
+        trust: npcRow.trust ?? 0,
+        tension: npcRow.tension ?? 0,
+      },
+      stage: bond.stage,
+      romanceable: "romanceable" in npcRow ? npcRow.romanceable : false,
+      lastGiftDay: bond.lastGiftDay,
+      giftsReceived: bond.giftsReceived,
+      affinityFromGifts: bond.affinityFromGifts,
+    },
+  })
+  if (!bondResult.applied) throw new Error("They won't accept that gift right now.")
+  const turn = memory.facts?.length ?? 0
+  const updated: StoryMemory = {
+    ...memory,
+    npcs: memory.npcs.map((n) => (n.id === npcId ? bondRowPatch(n, bondResult, turn) : n)),
+    companions: memory.companions.map((c) => (c.id === npcId ? bondRowPatch(c, bondResult, turn) : c)),
+  }
+  await saveStoryMemory(session_id, updated)
+  const qty = (row.quantity ?? 1) - 1
+  if (qty <= 0) {
+    await db.delete(inventory).where(eq(inventory.id, row.id))
+  } else {
+    await db.update(inventory).set({ quantity: qty }).where(eq(inventory.id, row.id))
+  }
+  revalidatePath(`/game/${session_id}`)
+  return { reaction: reactionText ?? "They accept the gift quietly." }
+}
+
+export async function useStoryItem(
+  session_id: string,
+  itemId: string,
+): Promise<{ message: string; usedUp: boolean }> {
+  const player = await getOwnedPlayer(session_id)
+  const row = await findStoryInventoryRow(session_id, itemId, player.id)
+  if (!row) throw new Error("Item not found")
+  const storyItemId = readStoryItemId(toInventoryItem(row))
+  if (!storyItemId) throw new Error("Not a story item")
+  const result = applyStoryItemUse(toInventoryItem(row))
+  if (!result.applied) {
+    const story = storyItemById(storyItemId)
+    return { message: story?.use?.label ?? "Nothing happens.", usedUp: false }
+  }
+  if (!result.row) {
+    await db.delete(inventory).where(eq(inventory.id, row.id))
+  } else {
+    await db.update(inventory).set({ quantity: result.row.quantity }).where(eq(inventory.id, row.id))
+  }
+  revalidatePath(`/game/${session_id}`)
+  return {
+    message: result.usedUpMessage ?? storyItemById(storyItemId)?.use?.label ?? "You use the item.",
+    usedUp: Boolean(result.usedUpMessage),
+  }
+}
+
+export async function inspectStoryItem(
+  session_id: string,
+  storyItemId: string,
+): Promise<{ name: string; kind: string; look: string; story: string }> {
+  const player = await getOwnedPlayer(session_id)
+  const row = await findStoryInventoryRow(session_id, storyItemId, player.id)
+  if (!row) throw new Error("Item not found")
+  const story = storyItemById(storyItemId)
+  if (!story) throw new Error("Unknown item")
+  return {
+    name: story.name,
+    kind: story.kind,
+    look: story.look,
+    story: story.story,
+  }
 }
