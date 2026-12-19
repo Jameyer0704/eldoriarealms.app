@@ -13,6 +13,18 @@ export interface CastNpcDefinition {
   romanceable: boolean
   region: string
   faction?: string
+  age?: number
+  archetype?: string
+  flaw?: string
+  tells?: string[]
+  likes?: string[]
+  dislikes?: string[]
+  giftTaste?: {
+    loved: string[]
+    liked: string[]
+    disliked: string[]
+    hated: string[]
+  }
 }
 
 /** Recurring cast — 10 NPCs, six romanceable love interests with distinct voices. */
@@ -145,8 +157,112 @@ export const ELDORIA_NPC_CAST: CastNpcDefinition[] = [
   },
 ]
 
+/** Harbor romance profiles (Batch A). Kept separate from ELDORIA_NPC_CAST so CAST_NPC_LIBRARY does not require sensory rows yet. */
+export const HARBOR_ROMANCE_CAST: CastNpcDefinition[] = [
+  {
+    id: "ysra_venn",
+    name: "Ysra Venn",
+    role: "Harbor ferry captain",
+    voice: "teasing, steady, salt-rough warmth",
+    traits: ["captain", "steady", "salt-warm"],
+    want: "Get the last twelve passengers across",
+    secret: "Fears no one stays once they reach dry land",
+    gender: "woman",
+    romanceable: true,
+    region: "Lantern Quay",
+    age: 31,
+    archetype: "guarded romantic",
+    flaw: "Fears abandonment at the far bank",
+    tells: ["thumb on the gangplank rope", "quick laugh", "weathered hands"],
+    likes: ["honesty", "shared work", "pear blossoms"],
+    dislikes: ["being pitied", "broken promises"],
+    giftTaste: {
+      loved: ["i_pear_blossom_comb", "i_salt_glass_bead"],
+      liked: ["i_honey_cakes", "i_ferry_rope_bracelet"],
+      disliked: ["i_court_perfume"],
+      hated: ["i_forged_seal_rubbing"],
+    },
+  },
+  {
+    id: "orren_vale",
+    name: "Orren Vale",
+    role: "Royal astronomer at the Tide Observatory",
+    voice: "precise, shy wit, formal",
+    traits: ["astronomer", "formal", "shy-wit"],
+    want: "Prove the court sells places on the tide register",
+    secret: "Hides feeling behind calculations",
+    gender: "man",
+    romanceable: true,
+    region: "Tide Observatory",
+    age: 35,
+    archetype: "scholar romantic",
+    flaw: "Deflects with mathematics",
+    tells: ["adjusts his cuffs", "steady hands on brass", "quiet blink"],
+    likes: ["curiosity", "patience", "star lore"],
+    dislikes: ["being rushed", "flattery"],
+    giftTaste: {
+      loved: ["i_brass_star_chart", "i_dawn_lens"],
+      liked: ["i_ink_and_quill", "i_honey_cakes"],
+      disliked: ["i_ferry_rope_bracelet"],
+      hated: ["i_court_perfume"],
+    },
+  },
+  {
+    id: "miri_lark",
+    name: "Miri",
+    role: "Keeper of the Lantern & Lark",
+    voice: "warm, sharp-eyed, playful",
+    traits: ["innkeeper", "sharp-eyed", "playful"],
+    want: "Learn who signed the hero's name in her guest book",
+    secret: "Trusts slowly after being used for gossip",
+    gender: "woman",
+    romanceable: true,
+    region: "The Lantern & Lark",
+    age: 28,
+    archetype: "warm wit",
+    flaw: "Guards guest secrets fiercely",
+    tells: ["taps a glass rim", "quick smile", "tilts her head"],
+    likes: ["good listeners", "kindness to staff", "music"],
+    dislikes: ["liars", "loud boasts"],
+    giftTaste: {
+      loved: ["i_lark_song_box", "i_honey_cakes"],
+      liked: ["i_pear_blossom_comb", "i_harbor_lantern"],
+      disliked: ["i_forged_seal_rubbing"],
+      hated: ["i_court_perfume"],
+    },
+  },
+  {
+    id: "cael_maren",
+    name: "Lord Cael Maren",
+    role: "Heir of Maren Manor",
+    voice: "elegant, guarded, quietly lonely",
+    traits: ["heir", "guarded", "charming"],
+    want: "Keep the manor from being seized by the court",
+    secret: "Proud; deflects with charm when cornered",
+    gender: "man",
+    romanceable: true,
+    region: "Maren Manor",
+    age: 29,
+    archetype: "lonely noble",
+    flaw: "Deflects vulnerability with charm",
+    tells: ["smooths his cuff", "half-smile", "still posture"],
+    likes: ["candor", "boldness", "art"],
+    dislikes: ["deceit", "being handled"],
+    giftTaste: {
+      loved: ["i_court_perfume", "i_brass_star_chart"],
+      liked: ["i_dawn_lens", "i_ink_and_quill"],
+      disliked: ["i_honey_cakes"],
+      hated: ["i_ferry_rope_bracelet"],
+    },
+  },
+]
+
+export function castNpcDefinitions(): CastNpcDefinition[] {
+  return [...ELDORIA_NPC_CAST, ...HARBOR_ROMANCE_CAST]
+}
+
 export function initialNpcStates(): StoryMemoryNpc[] {
-  return ELDORIA_NPC_CAST.map((n) => ({
+  return castNpcDefinitions().map((n) => ({
     id: n.id,
     name: n.name,
     role: n.role,
@@ -164,7 +280,7 @@ export function initialNpcStates(): StoryMemoryNpc[] {
 }
 
 export function romanceInterestsForPreference(preference: LoveInterestPreference | undefined): string[] {
-  const pool = ELDORIA_NPC_CAST.filter((n) => n.romanceable)
+  const pool = castNpcDefinitions().filter((n) => n.romanceable)
   if (!preference || preference === "story-first" || preference === "anyone") {
     return pool.map((n) => n.name)
   }
@@ -174,7 +290,7 @@ export function romanceInterestsForPreference(preference: LoveInterestPreference
 }
 
 export function npcDefinitionById(id: string): CastNpcDefinition | undefined {
-  return ELDORIA_NPC_CAST.find((n) => n.id === id)
+  return castNpcDefinitions().find((n) => n.id === id)
 }
 
 export function primaryCompanionCue(canonId: string | undefined): string {
@@ -186,5 +302,5 @@ export function primaryCompanionCue(canonId: string | undefined): string {
 
 export function npcDefinitionByName(name: string): CastNpcDefinition | undefined {
   const key = name.trim().toLowerCase()
-  return ELDORIA_NPC_CAST.find((n) => n.name.toLowerCase() === key)
+  return castNpcDefinitions().find((n) => n.name.toLowerCase() === key)
 }

@@ -11,6 +11,7 @@ import { formatPinnedFactsForDm, parsePinnedFacts } from "@/lib/game/pinned-fact
 import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 import { playableNarration } from "@/lib/game/dm-choices"
+import { BOND_TAG_INSTRUCTION, buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
 
 export interface DmMechanicsBlock {
   skillBlock: string
@@ -135,12 +136,19 @@ export function buildDmVolatileTail(input: DmContextInput): string {
       ? `${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}\n`
       : ""
   const libraryBlock = libraryBlockForMemory(memory)
+  const presentIds = presentNpcIdsFromMemory(memory)
+  const bondBlock = buildBondPromptContext(
+    { npcs: memory.npcs, companions: memory.companions, scene: memory.scene },
+    presentIds,
+    600,
+  )
+  const bondInstruction = presentIds.length > 0 ? `\n${BOND_TAG_INSTRUCTION}\n` : ""
 
   return `${styleVolatile}${lengthBlock}
 ${formatWorldBibleForPrompt(location)}
 
 ${libraryBlock}${compactMemoryForPrompt(memory, memoryBudget)}
-${pinnedBlock ? `${pinnedBlock}\n` : ""}
+${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
 Romance-eligible names for this player: ${eligible}. ${

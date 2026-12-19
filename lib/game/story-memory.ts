@@ -22,6 +22,15 @@ import { parseTurnReactions, type TurnReactions } from "@/lib/game/turn-reaction
 import { lookupItem } from "@/lib/content/items"
 import { lookupPower } from "@/lib/content/powers"
 import { lookupQuest, QUESTS } from "@/lib/content/quests"
+import { bondDefaultsFromRaw } from "@/lib/game/bonds/defaults"
+import { buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
+import {
+  affinityWord,
+  stageLabel,
+  tensionWord,
+  trustWord,
+} from "@/lib/game/bonds/meter-words"
+import type { NpcBondFields, RomanceStage } from "@/lib/game/bonds/types"
 
 export interface StoryMemoryThread {
   id: string
@@ -45,7 +54,7 @@ export interface StoryMemoryQuest {
   status: "active" | "complete"
 }
 
-export interface StoryMemoryCompanion {
+export interface StoryMemoryCompanion extends NpcBondFields {
   id: string
   name: string
   role: string
@@ -60,7 +69,7 @@ export interface StoryMemoryCompanion {
   traits?: string[]
 }
 
-export interface StoryMemoryNpc {
+export interface StoryMemoryNpc extends NpcBondFields {
   id: string
   name: string
   role: string
@@ -286,21 +295,38 @@ function sanitizeTraits(raw: unknown): string[] | undefined {
     .slice(0, 4)
 }
 
+function applyBondDefaults<T extends StoryMemoryNpc | StoryMemoryCompanion>(row: T): T {
+  const bond = bondDefaultsFromRaw(row)
+  return {
+    ...row,
+    stage: row.stage ?? bond.stage,
+    stageTurn: row.stageTurn ?? bond.stageTurn,
+    giftsReceived: row.giftsReceived ?? bond.giftsReceived,
+    memory: row.memory ?? bond.memory,
+    milestoneScenesSeen: row.milestoneScenesSeen ?? bond.milestoneScenesSeen,
+    affinityFromGifts: row.affinityFromGifts ?? bond.affinityFromGifts,
+    ...(bond.lastGiftDay !== undefined ? { lastGiftDay: bond.lastGiftDay } : {}),
+    ...(bond.lastGiftTurn !== undefined ? { lastGiftTurn: bond.lastGiftTurn } : {}),
+    ...(bond.metTurns !== undefined ? { metTurns: bond.metTurns } : {}),
+    ...(bond.romanceDeclined ? { romanceDeclined: true } : {}),
+  }
+}
+
 function sanitizeCompanionRow(c: StoryMemoryCompanion): StoryMemoryCompanion | null {
   if (!c || typeof c !== "object") return null
-  return {
+  return applyBondDefaults({
     ...c,
     voice: typeof c.voice === "string" ? c.voice.slice(0, 80) : c.voice,
     traits: sanitizeTraits(c.traits),
-  }
+  })
 }
 
 function sanitizeNpcRow(n: StoryMemoryNpc): StoryMemoryNpc | null {
   if (!n || typeof n !== "object") return null
-  return {
+  return applyBondDefaults({
     ...n,
     traits: sanitizeTraits(n.traits),
-  }
+  })
 }
 
 const LIBRARY_ID = /^[a-z0-9_]+$/
@@ -517,19 +543,33 @@ export function bondWordForAffection(affection: number): "Strangers" | "Warm" | 
 function bondLine(
   name: string,
   affection: number,
-  trust?: number,
-  tension?: number,
-  boundaries?: string,
-  voice?: string,
-  traits?: string[],
+  trust: number | undefined,
+  tension: number | undefined,
+  stage?: RomanceStage,
+  romanceDeclined?: boolean,
 ): string {
-  let line = `${name} — affection ${affection}`
-  if (typeof trust === "number") line += `, trust ${trust}`
-  if (typeof tension === "number") line += `, tension ${tension}`
-  if (boundaries) line += `, boundaries ${boundaries}`
-  if (voice?.trim()) line += `, voice "${voice.trim()}"`
-  if (traits?.length) line += `, traits ${traits.join(", ")}`
-  return line
+  const stageWord = stageLabel(stage ?? "stranger", romanceDeclined)
+  const affWord = affinityWord(affection)
+  const trustVal = trust ?? 0
+  const tensionVal = tension ?? 0
+  return `${name} — ${stageWord}; Affinity ${affWord}; Trust ${trustWord(trustVal)}; Tension ${tensionWord(tensionVal)}`
+}
+
+function presentNpcIdsFromScene(memory: StoryMemory): string[] {
+  const present = memory.scene.present ?? []
+  const ids: string[] = []
+  for (const token of present) {
+    const byId = memory.npcs.find((n) => n.id === token)
+    if (byId) {
+      ids.push(byId.id)
+      continue
+    }
+    const byName = memory.npcs.find((n) => n.name === token)
+    if (byName) ids.push(byName.id)
+    const comp = memory.companions.find((c) => c.id === token || c.name === token)
+    if (comp) ids.push(comp.id)
+  }
+  return ids
 }
 
 export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number): string {
@@ -538,12 +578,20 @@ export function compactMemoryForPrompt(memory: StoryMemory, budgetChars?: number
   const bondCompanions = memory.companions
     .filter((c) => c.recruited || c.primary)
     .map((c) =>
-      `- ${bondLine(c.name, c.affection, c.trust, c.tension, c.boundaries, c.voice, c.traits)}`,
+      `- ${bondLine(c.name, c.affection, c.trust, c.tension, c.stage ?? "stranger", c.romanceDeclined)}`,
     )
   const bondNpcs = memory.npcs
     .filter((n) => n.primary || n.affection >= 2)
-    .map((n) => `- ${bondLine(n.name, n.affection, n.trust, n.tension, n.boundaries, n.voice, n.traits)}`)
-  const bondsBlock = [...bondCompanions, ...bondNpcs].join("\n") || "(none yet)"
+    .map((n) =>
+      `- ${bondLine(n.name, n.affection, n.trust, n.tension, n.stage ?? "stranger", n.romanceDeclined)}`,
+    )
+  const presentBondCtx = buildBondPromptContext(
+    { npcs: memory.npcs, companions: memory.companions, scene: memory.scene },
+    presentNpcIdsFromScene(memory),
+    600,
+  )
+  const bondsBlock =
+    [presentBondCtx, ...bondCompanions, ...bondNpcs].filter(Boolean).join("\n") || "(none yet)"
 
   const openPromises = (memory.promises ?? []).filter((p) => p.status === "open").slice(0, 6)
   const promiseLines = openPromises.map((p) => `- ${p.who}: ${p.text}`).join("\n")
