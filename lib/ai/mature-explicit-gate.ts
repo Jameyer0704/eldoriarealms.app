@@ -4,10 +4,10 @@ import {
 } from "@/lib/ai/mature-region"
 
 /**
- * Explicit sexual narration stays off until legal enables the env flag.
- * This compile-time switch must remain false until a later commit flips it with the state list.
+ * Compile-time enable for explicit sexual narration (K1b + K2 shipped).
+ * Runtime still requires `process.env.LEGAL_GATE_EXPLICIT_ENABLED === "true"` and a US-eligible region.
  */
-export const LEGAL_GATE_EXPLICIT_ENABLED = false
+export const LEGAL_GATE_EXPLICIT_ENABLED = true
 
 export type { RegionGateRequest } from "@/lib/ai/mature-region"
 

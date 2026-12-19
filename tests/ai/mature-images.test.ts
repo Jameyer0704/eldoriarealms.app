@@ -23,7 +23,7 @@ const eligible = {
 describe("steamy image tier flags", () => {
   it("STEAMY_IMAGES_ENABLED defaults true and is independent of explicit text gate", () => {
     expect(STEAMY_IMAGES_ENABLED).toBe(true)
-    expect(LEGAL_GATE_EXPLICIT_ENABLED).toBe(false)
+    expect(LEGAL_GATE_EXPLICIT_ENABLED).toBe(true)
   })
 })
 
