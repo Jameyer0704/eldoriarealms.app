@@ -1,0 +1,129 @@
+/** Static Eldoria location plates and NPC portrait paths (committed WebP under public/images/eldoria). */
+
+export type TimeOfDay = "dawn" | "morning" | "afternoon" | "dusk" | "night"
+
+export type PortraitMood = "neutral" | "warm" | "guarded" | "hurt"
+
+export type LocationPlateVariant = "day" | "dusk" | "night"
+
+const LOCATION_SLUG_BY_ID: Record<string, string> = {
+  loc_harbor_docks: "harbor-docks",
+  loc_lantern_lark: "lantern-and-lark",
+  loc_moon_garden: "moon-garden",
+  loc_tide_observatory: "tide-observatory",
+  loc_salt_market: "salt-market",
+  loc_maren_manor: "maren-manor",
+  loc_moonpetal_grove: "moonpetal-grove",
+  loc_salt_archive: "salt-archive",
+}
+
+/** Portrait file slugs for shipped neutral plates (kebab-case from display names). */
+const PORTRAIT_SLUG_BY_NPC_ID: Record<string, string> = {
+  kael_rivervale: "kael-thornmantle",
+  sera_llerivalen: "seraphine-dumont",
+  theron_frosthold: "theron-ashvein",
+  lyra_silvergale: "lyra-moonwhisper",
+  daren_ember: "daren-coalhand",
+  isyra_veil: "isyra-vale",
+  ysra_venn: "ysra-venn",
+  orren_vale: "orren-vale",
+  miri_lark: "miri",
+  cael_maren: "cael-maren",
+  mara_bell: "mara",
+}
+
+export const ELDORIA_STATIC_PLATE_PATHS = [
+  "/images/eldoria/hero/hero-eldoria-title-desktop.webp",
+  "/images/eldoria/hero/hero-eldoria-title-mobile.webp",
+  "/images/eldoria/locations/location-harbor-docks-day.webp",
+  "/images/eldoria/locations/location-harbor-docks-dusk.webp",
+  "/images/eldoria/locations/location-harbor-docks-night.webp",
+  "/images/eldoria/locations/location-lantern-and-lark-day.webp",
+  "/images/eldoria/locations/location-lantern-and-lark-night.webp",
+  "/images/eldoria/locations/location-moon-garden-day.webp",
+  "/images/eldoria/locations/location-moon-garden-night.webp",
+  "/images/eldoria/locations/location-tide-observatory-day.webp",
+  "/images/eldoria/locations/location-tide-observatory-night.webp",
+  "/images/eldoria/locations/location-salt-market-day.webp",
+  "/images/eldoria/locations/location-salt-market-night.webp",
+  "/images/eldoria/locations/location-maren-manor-day.webp",
+  "/images/eldoria/locations/location-maren-manor-night.webp",
+  "/images/eldoria/locations/location-moonpetal-grove-day.webp",
+  "/images/eldoria/locations/location-moonpetal-grove-night.webp",
+  "/images/eldoria/locations/location-salt-archive-day.webp",
+  "/images/eldoria/locations/location-salt-archive-night.webp",
+  "/images/eldoria/portraits/portrait-ysra-venn-neutral.webp",
+  "/images/eldoria/portraits/portrait-orren-vale-neutral.webp",
+  "/images/eldoria/portraits/portrait-miri-neutral.webp",
+  "/images/eldoria/portraits/portrait-cael-maren-neutral.webp",
+  "/images/eldoria/portraits/portrait-mara-neutral.webp",
+  "/images/eldoria/portraits/portrait-kael-thornmantle-neutral.webp",
+  "/images/eldoria/portraits/portrait-seraphine-dumont-neutral.webp",
+  "/images/eldoria/portraits/portrait-theron-ashvein-neutral.webp",
+  "/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp",
+  "/images/eldoria/portraits/portrait-daren-coalhand-neutral.webp",
+  "/images/eldoria/portraits/portrait-isyra-vale-neutral.webp",
+] as const
+
+export function normalizeTimeOfDay(raw: string): TimeOfDay {
+  const key = raw.trim().toLowerCase()
+  if (key === "evening") return "dusk"
+  if (key === "midnight") return "night"
+  if (key === "day") return "morning"
+  if (
+    key === "dawn" ||
+    key === "morning" ||
+    key === "afternoon" ||
+    key === "dusk" ||
+    key === "night"
+  ) {
+    return key
+  }
+  return "afternoon"
+}
+
+export function locationSlugForId(locationId: string): string {
+  if (LOCATION_SLUG_BY_ID[locationId]) return LOCATION_SLUG_BY_ID[locationId]
+  if (locationId.startsWith("loc_")) {
+    return locationId.slice(4).replaceAll("_", "-")
+  }
+  return locationId.replaceAll("_", "-")
+}
+
+/** Dawn/morning/afternoon → day; dusk/night → night, except Harbor Docks dusk → dusk plate. */
+export function locationPlateVariant(
+  locationId: string,
+  time: TimeOfDay,
+): LocationPlateVariant {
+  if (time === "dawn" || time === "morning" || time === "afternoon") return "day"
+  if (time === "dusk" && locationId === "loc_harbor_docks") return "dusk"
+  return "night"
+}
+
+export function eldoriaLocationPlatePath(
+  locationId: string,
+  time: TimeOfDay | string,
+): string {
+  const bucket = typeof time === "string" ? normalizeTimeOfDay(time) : time
+  const slug = locationSlugForId(locationId)
+  const variant = locationPlateVariant(locationId, bucket)
+  return `/images/eldoria/locations/location-${slug}-${variant}.webp`
+}
+
+export function portraitSlugForNpc(npcSlugOrId: string): string {
+  if (PORTRAIT_SLUG_BY_NPC_ID[npcSlugOrId]) return PORTRAIT_SLUG_BY_NPC_ID[npcSlugOrId]
+  if (npcSlugOrId.includes("-")) return npcSlugOrId
+  return npcSlugOrId.replaceAll("_", "-")
+}
+
+export function eldoriaPortraitPath(
+  npcSlug: string,
+  mood: PortraitMood = "neutral",
+): string {
+  const slug = portraitSlugForNpc(npcSlug)
+  return `/images/eldoria/portraits/portrait-${slug}-${mood}.webp`
+}
+
+export function eldoriaHeroPlatePath(variant: "desktop" | "mobile"): string {
+  return `/images/eldoria/hero/hero-eldoria-title-${variant}.webp`
+}

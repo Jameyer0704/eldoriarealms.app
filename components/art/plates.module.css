@@ -1,0 +1,143 @@
+.plates {
+  --el-plate-gold-deep: #c68a45;
+  --el-plate-gold: #f2be72;
+  --el-plate-rose: #f0a3b5;
+  --el-plate-teal: #7fd1c8;
+  --el-plate-bg: #0e1420;
+  --el-plate-surface: #161e2c;
+  --el-plate-ivory: #f6ecdc;
+  --el-plate-crossfade: 700ms;
+  --el-plate-crossfade-fast: 160ms;
+  --el-plate-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.locationPlate {
+  composes: plates;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--el-plate-bg);
+}
+
+.locationLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.locationActive {
+  z-index: 1;
+}
+
+.locationImage {
+  object-fit: cover;
+  object-position: center;
+}
+
+.locationFadeIn {
+  opacity: 0;
+  transition: opacity var(--el-plate-crossfade) var(--el-plate-ease);
+}
+
+.locationFadeInVisible {
+  opacity: 1;
+}
+
+.locationFadeOut {
+  opacity: 1;
+  transition: opacity var(--el-plate-crossfade) var(--el-plate-ease);
+}
+
+.locationFadeOutHidden {
+  opacity: 0;
+}
+
+.portraitFrame {
+  composes: plates;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1.5px solid var(--el-plate-gold-deep);
+  background: linear-gradient(145deg, var(--el-plate-surface) 0%, var(--el-plate-bg) 100%);
+}
+
+.portraitRect {
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+}
+
+.portraitCircle {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+}
+
+.portraitSpeaking {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--el-plate-gold) 55%, transparent);
+}
+
+.portraitRomance {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--el-plate-rose) 50%, transparent),
+    0 0 20px color-mix(in srgb, var(--el-plate-rose) 28%, transparent);
+}
+
+.portraitImage {
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.portraitTintWarm::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--el-plate-rose) 6%, transparent);
+}
+
+.portraitTintGuarded::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--el-plate-teal) 12%, transparent);
+  mix-blend-mode: multiply;
+  filter: saturate(0.92);
+}
+
+.portraitTintHurt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, #6f8fa8 18%, transparent);
+  mix-blend-mode: multiply;
+  filter: saturate(0.88);
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg, #1a2438 0%, var(--el-plate-bg) 58%, #060910 100%);
+  color: var(--el-plate-ivory);
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locationFadeIn,
+  .locationFadeOut {
+    transition-duration: var(--el-plate-crossfade-fast);
+  }
+
+  .locationLayer:not(.locationActive) {
+    display: none;
+  }
+}
