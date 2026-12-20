@@ -332,6 +332,46 @@ describe("authored JSON batches", () => {
     assertQuestMatureVariantLegalGates(quests)
   })
 
+  it("batch-10-codex includes side quests, romances and item rewards in all eight regions", () => {
+    const quests = readBatchFile<QuestRecord[]>("quests", "batch-10-codex.json", questBatchSchema)
+    const locations = new Map(loadAuthoredLocations().map((loc) => [loc.id, loc]))
+    const regions = new Set(quests.map((quest) => quest.region))
+
+    expect(regions.size).toBe(8)
+    for (const region of regions) {
+      const local = quests.filter((quest) => quest.region === region)
+      expect(local.filter((quest) => quest.kind === "side"), region).toHaveLength(6)
+      expect(local.filter((quest) => quest.kind === "romance"), region).toHaveLength(2)
+    }
+
+    for (const quest of quests) {
+      expect(quest.rating, quest.id).toBe("pg13")
+      expect(quest.start_step_id, quest.id).toBe(quest.steps[0].id)
+      expect(quest.rewards?.item_ids?.length, quest.id).toBeGreaterThan(0)
+      for (const step of quest.steps) {
+        const label = `${quest.id}/${step.id}`
+        const location = locations.get(step.location_id ?? "")
+        expect(location?.region, label).toBe(quest.region)
+        expect(location?.explore, label).toBeDefined()
+        expect(location?.rooms, label).toContain(step.room_id)
+      }
+      if (quest.kind === "romance") {
+        expect(quest.start_when, quest.id).toEqual({
+          type: "bond",
+          npc_id: quest.romance_npc_id,
+          stage: "friend",
+        })
+        expect(quest.steps, quest.id).toHaveLength(5)
+        expect(quest.steps.at(-1), quest.id).toMatchObject({
+          milestone: { skip_if_romance_declined: true },
+          next: { options: { lean_in: [], not_yet: [], friendship: [] } },
+          scene_if_romance_declined: expect.any(String),
+        })
+      }
+    }
+    assertQuestMatureVariantLegalGates(quests)
+  })
+
   it("Theron romance lists wolf-oath prereq and gates step 3 on boss_korr_done", () => {
     const quests = readBatchFile<QuestRecord[]>(
       "quests",
