@@ -23,11 +23,14 @@ import {
   OUTFIT_LAYER_OPTIONS,
   bodyLayerId,
   colorsFromLegacyLook,
+  creatorAssetPath,
   hairFrontLayerId,
   outfitLayerId,
+  type CreatorAssetCategory,
 } from "@/lib/game/cartoon-creator"
 import { cn } from "@/lib/utils"
 import { Gem, Shirt, Smile, Sparkles, User } from "lucide-react"
+import Image from "next/image"
 import { useMemo, useState, type ReactNode } from "react"
 
 export type CartoonCreatorCategory = "body" | "face" | "hair" | "outfit" | "accessory"
@@ -58,34 +61,58 @@ function SwatchCircle({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "size-11 shrink-0 rounded-full border-2 transition-[transform,box-shadow] duration-[160ms] ease-[cubic-bezier(.34,1.56,.64,1)]",
-        selected ? "border-primary ring-2 ring-primary/40 scale-105" : "border-[#2A1B33]",
+        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 p-1.5 transition-[transform,box-shadow] duration-[160ms] ease-[cubic-bezier(.34,1.56,.64,1)]",
+        selected ? "border-primary ring-2 ring-primary/40 scale-105" : "border-[color:var(--el-outline,#2A1B33)]",
       )}
-      style={{ backgroundColor: hex }}
-    />
+    >
+      <span className="block size-8 rounded-full border border-black/10" style={{ backgroundColor: hex }} />
+    </button>
   )
+}
+
+function artThumbSrc(category: CreatorAssetCategory, fileName: string | null | undefined): string | undefined {
+  if (!fileName) return undefined
+  return creatorAssetPath(category, fileName)
+}
+
+function OptionTileGrid({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-3 gap-2 sm:grid-cols-3">{children}</div>
 }
 
 function OptionThumb({
   selected,
   label,
   onClick,
+  imageSrc,
 }: {
   selected: boolean
   label: string
   onClick: () => void
+  imageSrc?: string
 }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
+      aria-label={label}
       onClick={onClick}
       className={cn(
-        "min-h-[72px] min-w-[72px] max-w-[88px] flex-1 rounded-xl border-2 p-1 text-center text-xs transition-[transform,box-shadow] duration-[160ms] ease-[cubic-bezier(.34,1.56,.64,1)]",
-        selected ? "border-primary bg-primary/10 scale-[1.02] shadow-[0_0_0_1px_rgba(242,190,114,.45)]" : "border-[#2A1B33] bg-card/40",
+        "flex min-h-11 flex-col items-center gap-1 rounded-xl border-2 p-1 text-center transition-[transform,box-shadow] duration-[160ms] ease-[cubic-bezier(.34,1.56,.64,1)]",
+        selected
+          ? "border-primary bg-primary/10 shadow-[0_0_0_1px_rgba(242,190,114,.45)]"
+          : "border-[color:var(--el-outline,#2A1B33)] bg-card/40",
       )}
     >
-      <span className="mt-1 block line-clamp-2 leading-tight">{label}</span>
+      <span className="relative size-24 overflow-hidden rounded-lg border border-[color:var(--el-outline,#2A1B33)]/80 bg-muted/30">
+        {imageSrc ? (
+          <Image src={imageSrc} alt="" fill className="object-cover object-top" sizes="96px" />
+        ) : (
+          <span className="flex h-full items-center justify-center px-1 text-[11px] leading-tight text-muted-foreground">
+            {label}
+          </span>
+        )}
+      </span>
+      <span className="line-clamp-2 w-full text-xs leading-tight">{label}</span>
     </button>
   )
 }
@@ -147,7 +174,7 @@ export function CartoonCreatorPanel({
       {category === "body" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Lineage</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <OptionTileGrid>
             {LINEAGES.map((id) => (
               <OptionThumb
                 key={id}
@@ -156,25 +183,24 @@ export function CartoonCreatorPanel({
                 onClick={() => onAppearanceChange({ ...appearance, lineage: id })}
               />
             ))}
-          </div>
-          <p className="text-sm text-muted-foreground">Presentation & build</p>
-          <div className="flex flex-wrap gap-2">
-            {PRESENTATIONS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={appearance.presentation === id}
-                className={cn(
-                  "min-h-11 rounded-full border px-3 text-sm",
-                  appearance.presentation === id ? "border-primary bg-primary/10" : "border-border",
-                )}
-                onClick={() => onAppearanceChange({ ...appearance, presentation: id })}
-              >
-                {PRESENTATION_LABELS[id]}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          </OptionTileGrid>
+          <p className="text-sm text-muted-foreground">Presentation</p>
+          <OptionTileGrid>
+            {PRESENTATIONS.map((id) => {
+              const previewBody = bodyLayerId(id, appearance.build)
+              return (
+                <OptionThumb
+                  key={id}
+                  selected={appearance.presentation === id}
+                  label={PRESENTATION_LABELS[id]}
+                  imageSrc={artThumbSrc("body", previewBody)}
+                  onClick={() => onAppearanceChange({ ...appearance, presentation: id })}
+                />
+              )
+            })}
+          </OptionTileGrid>
+          <p className="text-sm text-muted-foreground">Build</p>
+          <OptionTileGrid>
             {BUILDS.map((id) => (
               <OptionThumb
                 key={id}
@@ -183,7 +209,7 @@ export function CartoonCreatorPanel({
                 onClick={() => onAppearanceChange({ ...appearance, build: id })}
               />
             ))}
-          </div>
+          </OptionTileGrid>
           <p className="text-xs text-muted-foreground">
             Body layer: {activeBodyLayer.replace(/^body-|-base$/g, "").replace(/-/g, " ")}
           </p>
@@ -205,7 +231,7 @@ export function CartoonCreatorPanel({
       {category === "face" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Eye shape</p>
-          <div className="grid grid-cols-2 gap-2">
+          <OptionTileGrid>
             {EYE_SHAPES.map((id) => (
               <OptionThumb
                 key={id}
@@ -214,7 +240,7 @@ export function CartoonCreatorPanel({
                 onClick={() => onAppearanceChange({ ...appearance, eyeShape: id })}
               />
             ))}
-          </div>
+          </OptionTileGrid>
           <p className="text-sm text-muted-foreground">Eye color</p>
           <div className="flex flex-wrap gap-2">
             {CARTOON_EYE_SWATCHES.map((sw) => (
@@ -227,23 +253,23 @@ export function CartoonCreatorPanel({
               />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Face part layers (brows, mouth, marks) are still TODO.</p>
         </div>
       )}
 
       {category === "hair" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Style</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <OptionTileGrid>
             {HAIR_LAYER_OPTIONS.map((row) => (
               <OptionThumb
                 key={row.layerId}
                 selected={activeHairLayer === row.layerId}
                 label={row.label}
+                imageSrc={artThumbSrc("hair", row.layerId)}
                 onClick={() => onAppearanceChange({ ...appearance, hairStyle: row.hairStyle })}
               />
             ))}
-          </div>
+          </OptionTileGrid>
           <p className="text-sm text-muted-foreground">Hair color</p>
           <div className="flex flex-wrap gap-2">
             {CARTOON_HAIR_SWATCHES.map((sw) => (
@@ -262,37 +288,35 @@ export function CartoonCreatorPanel({
       {category === "outfit" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Outfit</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <OptionTileGrid>
             {OUTFIT_LAYER_OPTIONS.map((row) => (
               <OptionThumb
                 key={row.layerId}
                 selected={activeOutfitLayer === row.layerId}
                 label={row.label}
+                imageSrc={artThumbSrc("outfit", row.layerId)}
                 onClick={() => onAppearanceChange({ ...appearance, attire: row.attire })}
               />
             ))}
-          </div>
+          </OptionTileGrid>
         </div>
       )}
 
       {category === "accessory" && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Accessories</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <OptionThumb
-              selected={!accessoryId}
-              label="None"
-              onClick={() => onAccessoryChange(null)}
-            />
+          <OptionTileGrid>
+            <OptionThumb selected={!accessoryId} label="None" onClick={() => onAccessoryChange(null)} />
             {ACCESSORY_OPTIONS.map((row) => (
               <OptionThumb
                 key={row.layerId}
                 selected={accessoryId === row.layerId}
                 label={row.label}
+                imageSrc={artThumbSrc("accessory", row.layerId)}
                 onClick={() => onAccessoryChange(row.layerId)}
               />
             ))}
-          </div>
+          </OptionTileGrid>
         </div>
       )}
     </div>

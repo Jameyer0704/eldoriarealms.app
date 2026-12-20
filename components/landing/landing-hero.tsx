@@ -20,7 +20,7 @@ export function LandingHero({
   const reducedMotion = useReducedMotion()
   const desktop = cartoonHeroPlatePath("desktop")
   const mobile = cartoonHeroPlatePath("mobile")
-  const plateMotion = reducedMotion ? heroMotion.plateReady : `${heroMotion.plateEnter} ${heroMotion.plate}`
+  const plateMotion = reducedMotion ? heroMotion.plateReady : heroMotion.plateEnter
 
   return (
     <picture className={`${plateClassName} ${plateMotion}`}>

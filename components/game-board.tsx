@@ -21,6 +21,7 @@ import { BoardPlayLayout } from "@/components/game/board-play-layout"
 import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
@@ -84,7 +85,6 @@ import {
 import { BondChangeNote } from "@/components/bonds/bond-change-note"
 import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
-import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
 import { LOCATIONS, resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
@@ -190,6 +190,15 @@ import { matchGameShortcut } from "@/lib/game/keyboard-shortcuts"
 import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 import { buildQuickGlance } from "@/lib/game/quick-glance"
 import { QuickGlanceStrip } from "@/components/game/quick-glance-strip"
+import {
+  PlayAlertRail,
+  PlayBottomDock,
+  PlayNarrationSheet,
+  PlayRollStrip,
+  PlayTurnAffordance,
+  PlayWorldStage,
+  type PlayDockAction,
+} from "@/components/game"
 import { buildDiscoveredLocations, travelPrefill } from "@/lib/game/world-map-log"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
@@ -1632,6 +1641,175 @@ export function GameBoard({
     </div>
   )
 
+  useEffect(() => {
+    if (canvas && streamingNarration) setReading(true)
+  }, [canvas, streamingNarration])
+
+  const handlePlayDock = useCallback(
+    (action: PlayDockAction) => {
+      if (action.kind === "focus-play") {
+        setMobileDrawerOpen(false)
+        setRightPanelContent(null)
+        setReading(false)
+        inputRef.current?.focus()
+        return
+      }
+      if (action.kind === "drawer") {
+        setMobileDrawerTab(action.tab)
+        setMobileDrawerOpen(true)
+        return
+      }
+      setMobileDrawerOpen(false)
+      handleSelectPanel(action.panel === "inventory" ? "inventory" : action.panel)
+    },
+    [handleSelectPanel],
+  )
+
+  const worldViewport =
+    canvas && exploreScene ? (
+      <ExploreBoardMount
+        key={exploreScene.locationId}
+        className="h-full w-full"
+        sessionId={initialSession.id}
+        scene={exploreScene}
+        scenesByLocationId={exploreScenesByLocationId}
+        storyMemory={readerMemory as Record<string, unknown> | null}
+        harborLook={character?.harborLook}
+        ancestry={character?.appearance?.lineage}
+        allowMature={initialSession.content_mode === "mature" && nsfwMode}
+        disabled={isSending || isWaitingForRoll || muted || reading}
+        persistProgress={!devThreadFixture}
+        onSubmitExploreTurn={submitExploreTurn}
+      />
+    ) : canvas ? (
+      <WorldCanvas
+        area={canvas.area}
+        id={canvas.id}
+        location={currentLocation}
+        hero={currentPlayer.character_name || "Hero"}
+        look={character?.harborLook}
+        ancestry={character?.appearance?.lineage}
+        companion={sceneCompanion}
+        together={scene.together}
+        item={prize}
+        busy={isSending}
+        blocked={mapBlocked || isOffline}
+        hasDraft={!!playerAction}
+        travel={travelOnCanvas}
+        speak={(name) => draftCourt(`${name}, `)}
+      />
+    ) : null
+
+  const narrationPeekLabel =
+    streamingNarration ? "DM is narrating…" : turnBusy ? "Waiting for DM…" : "Story"
+
+  const adventureLogCard = (
+    <Card
+      className={cn(
+        play.reader,
+        "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none",
+      )}
+    >
+      <CardContent className="flex-1 min-h-0 p-0 relative">
+        {panel === "loading" ? (
+          <NarrationSkeleton label="Summoning your first scene…" />
+        ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
+          <article className={play.firstPage} aria-label={placeLabel(currentLocation)} tabIndex={0}>
+            <div>
+              <h2>{placeLabel(currentLocation)}</h2>
+              <p>
+                {openingPage?.scene ??
+                  (scene.place === "tavern"
+                    ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
+                    : currentLocation === harbor.place
+                      ? harbor.scene
+                      : "You have time to explore before the next bell.")}
+              </p>
+              {(openingPage || currentLocation === harbor.place) && (
+                <blockquote>
+                  {openingPage && <strong>{openingPage.companion}</strong>}
+                  {openingPage?.dialogue ?? harbor.dialogue}
+                </blockquote>
+              )}
+            </div>
+          </article>
+        ) : panel === "return" ? (
+          <CourtReturn
+            blocked={courtBlocked || !!playerAction}
+            draft={draftCourt}
+            onReturn={returnToStory}
+          />
+        ) : panel === "retry" ? (
+          <div className="flex flex-col items-center justify-center gap-4 p-4 h-full overflow-y-auto text-center">
+            <p className="text-sm text-muted-foreground max-w-xs">
+              Your save is safe. Try loading the opening scene again.
+            </p>
+            <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
+              Try again
+            </Button>
+          </div>
+        ) : (
+          <>
+            <NarrationPanel
+              events={displayEvents}
+              isLoading={turnBusy && !streamingNarration}
+              streamingText={streamingNarration}
+              ref={setLogRoot}
+              enableVoice={gameSettings.enableVoice}
+              enableImages={gameSettings.enableImages}
+              characterLook={characterLook}
+              currentPlayer={currentPlayer}
+              sceneLocation={currentLocation}
+              hasLivingScene={hasOpeningNarration && !isInitializing}
+              sessionId={initialSession.id}
+              bookmarks={storyMemory?.bookmarks ?? []}
+              onBookmarksChange={handleBookmarksChange}
+              highlightedMessageId={transcriptJump?.id ?? null}
+              canReact={canReact}
+              turnReactions={storyMemory?.turnReactions}
+              onTurnReactionsChange={handleTurnReactionsChange}
+              allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
+              campaignTitle={initialSession.name || ""}
+              worldName={heroCard.realmTitle}
+              bondLine={
+                harbor && scene.companion && !visibleBondLine(storyMemory)?.startsWith(scene.companion)
+                  ? null
+                  : visibleBondLine(storyMemory)
+              }
+            />
+            {!streamingNarration &&
+              !isWaitingForRoll &&
+              !inCombat &&
+              bondWordNotes.map((note) => (
+                <BondChangeNote
+                  key={note.id}
+                  name={note.name}
+                  meter={note.meter}
+                  direction={note.direction}
+                />
+              ))}
+            {!streamingNarration &&
+              !isWaitingForRoll &&
+              !inCombat &&
+              milestoneNpc &&
+              storyMemory?.scene.beat === "quiet" && (
+                <MilestoneCard
+                  npcName={milestoneNpc.name}
+                  onLeanIn={() => void handleSendAction("Lean in")}
+                  onNotYet={() => void handleSendAction("Not yet")}
+                  onFriendship={() => void handleSendAction("Keep this a friendship")}
+                />
+              )}
+            <JumpToLatestPill
+              visible={!pinnedToEnd && displayEvents.length > 1}
+              onJump={jumpToLatest}
+            />
+          </>
+        )}
+      </CardContent>
+    </Card>
+  )
+
   if (resumeFailed || exitFailed || isExiting) {
     return (
       <main className={cn(play.ink, play.recovery)}>
@@ -1784,52 +1962,37 @@ export function GameBoard({
         />
         <AmbienceHost />
 
-        {!isInitializing && missingScenes && (
-          <p
-            role="status"
-            className="flex shrink-0 items-center gap-2 border-b border-primary/30 bg-primary/10 px-4 py-2 text-sm"
-          >
-            <AlertCircle aria-hidden className="size-4 shrink-0 text-primary" />
-            Some interactive scenes couldn’t load. You can keep playing the story.
-          </p>
-        )}
-
-        {!isInitializing && (
-          <SaveStoryBanner
-            sessionId={initialSession.id}
-            visible={shouldShowSaveStoryBanner({
-              isGuest,
-              playerActionCount: countPlayerActions(events),
-              dismissed: false,
-            })}
-          />
-        )}
-        {!isInitializing && (
-          <ChapterRecapBanner
-            sessionId={initialSession.id}
-            recap={chapterRecap}
-            visible={shouldShowChapterRecap({
-              turnCount: chapterRecapTurnCount(events),
-              dismissed: false,
-            })}
-          />
-        )}
-
-        {/* ── Roll Required Banner ── */}
-        {check && (
-          <div className="mx-3 mt-2 flex shrink-0 items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1">
-            <span className="min-w-0 text-sm break-words" role="status">
-              {check.saved ? `Saved · ${check.saved.data.total}` : check.request.dice +
-                (check.request.modifier ? (check.request.modifier > 0 ? "+" : "") + check.request.modifier : "")}
-              {check.request.dc != null && ` vs DC ${check.request.dc}`}
-              <span className="line-clamp-2 text-xs">{check.request.purpose}</span>
-            </span>
-            <Button size="sm" disabled={isSending || !isMyTurn || !!(check.saved && check.saved.player !== currentPlayer.id)}
-              className="min-h-11 shrink-0" onClick={() => void continueCheck()}>
-              {isSending ? "Resolving…" : check.saved ? "Continue story" : "Roll & continue"}
-            </Button>
-          </div>
-        )}
+        <PlayAlertRail>
+          {!isInitializing && missingScenes ? (
+            <p
+              role="status"
+              className="flex shrink-0 items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm"
+            >
+              <AlertCircle aria-hidden className="size-4 shrink-0 text-primary" />
+              Some interactive scenes couldn’t load. You can keep playing the story.
+            </p>
+          ) : null}
+          {!isInitializing ? (
+            <SaveStoryBanner
+              sessionId={initialSession.id}
+              visible={shouldShowSaveStoryBanner({
+                isGuest,
+                playerActionCount: countPlayerActions(events),
+                dismissed: false,
+              })}
+            />
+          ) : null}
+          {!isInitializing ? (
+            <ChapterRecapBanner
+              sessionId={initialSession.id}
+              recap={chapterRecap}
+              visible={shouldShowChapterRecap({
+                turnCount: chapterRecapTurnCount(events),
+                dismissed: false,
+              })}
+            />
+          ) : null}
+        </PlayAlertRail>
 
         <div className="max-h-[min(45dvh,22rem)] overflow-y-auto overflow-x-hidden shrink min-h-0">
           <BossIntro
@@ -1874,190 +2037,109 @@ export function GameBoard({
           </div>
         )}
 
-        <div className={canvas ? play.explore : "contents"} data-reading={reading} data-scene={!!exploreScene}>
-        {canvas && exploreScene ? (
-          <ExploreBoardMount
-            key={exploreScene.locationId}
-            className={play.exploreStage}
-            sessionId={initialSession.id}
-            scene={exploreScene}
-            scenesByLocationId={exploreScenesByLocationId}
-            storyMemory={readerMemory as Record<string, unknown> | null}
-            harborLook={character?.harborLook}
-            ancestry={character?.appearance?.lineage}
-            allowMature={initialSession.content_mode === "mature" && nsfwMode}
-            disabled={isSending || isWaitingForRoll || muted || reading}
-            persistProgress={!devThreadFixture}
-            onSubmitExploreTurn={submitExploreTurn}
-          />
-        ) : canvas ? (
-          <WorldCanvas
-            area={canvas.area} id={canvas.id} location={currentLocation}
-            hero={currentPlayer.character_name || "Hero"}
-            look={character?.harborLook} ancestry={character?.appearance?.lineage}
-            companion={sceneCompanion} together={scene.together} item={prize}
-            busy={isSending} blocked={mapBlocked || isOffline} hasDraft={!!playerAction}
-            travel={travelOnCanvas} speak={name => draftCourt(name + ", ")}
-          />
-        ) : (hasOpeningNarration || harbor) && !isInitializing && (
-          <>
-          {roomLocationId && readerMemory && (
-            <LocationScene
-              locationId={roomLocationId}
-              memory={readerMemory as unknown as Record<string, unknown>}
-              inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
-              bondStages={bondStages}
-              disabled={locationChipDisabled}
-              onChoose={(label) => void handleSendAction(label)}
-            />
-          )}
-          <BoardLivingScene
-            travel={initialSession.max_players === 1 ? prefillComposer : undefined}
-            inventory={inventory.filter(item => item.player_id === currentPlayer.id)}
-            blocked={mapBlocked}
-            location={scene.location}
-            timeOfDay={
-              storyMemory
-                ? readWorldClock(storyMemory as unknown as Record<string, unknown>).time
-                : undefined
+        {canvas && worldViewport ? (
+          <PlayWorldStage
+            world={worldViewport}
+            chrome={
+              <PlayNarrationSheet
+                expanded={reading}
+                onExpandedChange={setReading}
+                previewLabel={narrationPeekLabel}
+              >
+                {adventureLogCard}
+              </PlayNarrationSheet>
             }
-            place={scene.place}
-            hero={currentPlayer.character_name || "Hero"}
-            look={character?.harborLook}
-            ancestry={character?.appearance?.lineage}
-            beat={scene.beat}
-            companion={sceneCompanion}
-            together={scene.together}
-            item={prize}
-            battle={scene.enemy && {
-              enemy: scene.enemy.name,
-              hp: scene.enemy.current_hp,
-              maxHp: scene.enemy.max_hp,
-              boss: scene.boss,
-              event: currentPlayer.hit_points <= 0 ? "defeat" : scene.event,
-            }}
-            onBossStance={(stance) => void handleSendAction(`Take a ${stance} stance`)}
           />
+        ) : (
+          <>
+            {(hasOpeningNarration || harbor) && !isInitializing && (
+              <>
+                {roomLocationId && readerMemory && (
+                  <LocationScene
+                    locationId={roomLocationId}
+                    memory={readerMemory as unknown as Record<string, unknown>}
+                    inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
+                    bondStages={bondStages}
+                    disabled={locationChipDisabled}
+                    onChoose={(label) => void handleSendAction(label)}
+                  />
+                )}
+                <BoardLivingScene
+                  travel={initialSession.max_players === 1 ? prefillComposer : undefined}
+                  inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
+                  blocked={mapBlocked}
+                  location={scene.location}
+                  timeOfDay={
+                    storyMemory
+                      ? readWorldClock(storyMemory as unknown as Record<string, unknown>).time
+                      : undefined
+                  }
+                  place={scene.place}
+                  hero={currentPlayer.character_name || "Hero"}
+                  look={character?.harborLook}
+                  ancestry={character?.appearance?.lineage}
+                  beat={scene.beat}
+                  companion={sceneCompanion}
+                  together={scene.together}
+                  item={prize}
+                  battle={
+                    scene.enemy && {
+                      enemy: scene.enemy.name,
+                      hp: scene.enemy.current_hp,
+                      maxHp: scene.enemy.max_hp,
+                      boss: scene.boss,
+                      event: currentPlayer.hit_points <= 0 ? "defeat" : scene.event,
+                    }
+                  }
+                  onBossStance={(stance) => void handleSendAction(`Take a ${stance} stance`)}
+                />
+              </>
+            )}
+            <div id="adventure-log" className="flex-1 min-h-0 min-w-0">
+              {adventureLogCard}
+            </div>
           </>
         )}
-        {/* ── Adventure Log ── */}
-        <div id="adventure-log" className={cn(canvas && play.storyLeaf, "flex-1 min-h-0 min-w-0")}>
-          <Card className={cn(play.reader, "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none")}>
-            <CardContent className="flex-1 min-h-0 p-0 relative">
-              {panel === "loading" ? (
-                <NarrationSkeleton label="Summoning your first scene…" />
-              ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
-                <article className={play.firstPage} aria-label={placeLabel(currentLocation)} tabIndex={0}>
-                  <div>
-                    <h2>{placeLabel(currentLocation)}</h2>
-                    <p>{openingPage?.scene ?? (scene.place === "tavern"
-                      ? "Miri raises a glass lantern. Something moves inside the mirror behind the bar."
-                      : currentLocation === harbor.place ? harbor.scene : "You have time to explore before the next bell.")}</p>
-                    {(openingPage || currentLocation === harbor.place) && (
-                      <blockquote>
-                        {openingPage && <strong>{openingPage.companion}</strong>}
-                        {openingPage?.dialogue ?? harbor.dialogue}
-                      </blockquote>
-                    )}
-                  </div>
-                </article>
-              ) : panel === "return" ? (
-                <CourtReturn
-                  blocked={courtBlocked || !!playerAction}
-                  draft={draftCourt}
-                  onReturn={returnToStory}
-                />
-              ) : panel === "retry" ? (
-                <div className="flex flex-col items-center justify-center gap-4 p-4 h-full overflow-y-auto text-center">
-                  <p className="text-sm text-muted-foreground max-w-xs">
-                    Your save is safe. Try loading the opening scene again.
-                  </p>
-                  <Button type="button" className="min-h-11" onClick={() => void startOrRetryStory()}>
-                    Try again
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <NarrationPanel
-                    events={displayEvents}
-                    isLoading={turnBusy && !streamingNarration}
-                    streamingText={streamingNarration}
-                    ref={setLogRoot}
-                    enableVoice={gameSettings.enableVoice}
-                    enableImages={gameSettings.enableImages}
-                    characterLook={characterLook}
-                    currentPlayer={currentPlayer}
-                    sceneLocation={currentLocation}
-                    hasLivingScene={hasOpeningNarration && !isInitializing}
-                    sessionId={initialSession.id}
-                    bookmarks={storyMemory?.bookmarks ?? []}
-                    onBookmarksChange={handleBookmarksChange}
-                    highlightedMessageId={transcriptJump?.id ?? null}
-                    canReact={canReact}
-                    turnReactions={storyMemory?.turnReactions}
-                    onTurnReactionsChange={handleTurnReactionsChange}
-                    allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
-                    campaignTitle={initialSession.name || ""}
-                    worldName={heroCard.realmTitle}
-                    bondLine={harbor && scene.companion && !visibleBondLine(storyMemory)?.startsWith(scene.companion)
-                      ? null : visibleBondLine(storyMemory)}
-                  />
-                  {!streamingNarration &&
-                    !isWaitingForRoll &&
-                    !inCombat &&
-                    bondWordNotes.map((note) => (
-                      <BondChangeNote
-                        key={note.id}
-                        name={note.name}
-                        meter={note.meter}
-                        direction={note.direction}
-                      />
-                    ))}
-                  {!streamingNarration &&
-                    !isWaitingForRoll &&
-                    !inCombat &&
-                    milestoneNpc &&
-                    storyMemory?.scene.beat === "quiet" && (
-                      <MilestoneCard
-                        npcName={milestoneNpc.name}
-                        onLeanIn={() => void handleSendAction("Lean in")}
-                        onNotYet={() => void handleSendAction("Not yet")}
-                        onFriendship={() => void handleSendAction("Keep this a friendship")}
-                      />
-                    )}
-                  <JumpToLatestPill
-                    visible={!pinnedToEnd && displayEvents.length > 1}
-                    onJump={jumpToLatest}
-                  />
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
 
-        {/* ── Multiplayer turn presence ── */}
-        {isMultiplayer && turnPlayer && (
-          <div className={cn(canvas && play.presence, "px-3 pt-2 shrink-0")}>
-            <div
-              className={cn(
-                "rounded-md border px-3 py-1.5 text-xs flex items-center gap-2",
-                isMyTurn
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border bg-muted/40 text-muted-foreground",
-              )}
-            >
-              <span className={cn("size-1.5 rounded-full", isMyTurn ? "bg-primary animate-pulse" : "bg-muted-foreground/60")} />
-              {isMyTurn
-                ? "Your turn — take your action."
-                : `Waiting for ${turnPlayer.character_name || "another adventurer"}…`}
-            </div>
-          </div>
-        )}
+        <PlayTurnAffordance
+          isMultiplayer={isMultiplayer && !!turnPlayer}
+          isMyTurn={isMyTurn}
+          turnPlayerName={turnPlayer?.character_name}
+          turnBusy={turnBusy}
+          streaming={!!streamingNarration}
+          muted={muted}
+        />
+        {check ? (
+          <PlayRollStrip
+            className="mx-3 mt-2 shrink-0"
+            label={
+              check.saved
+                ? `Saved · ${check.saved.data.total}`
+                : `${check.request.dice}${
+                    check.request.modifier
+                      ? (check.request.modifier > 0 ? "+" : "") + check.request.modifier
+                      : ""
+                  }${check.request.dc != null ? ` vs DC ${check.request.dc}` : ""}`
+            }
+            purpose={check.request.purpose}
+            actionLabel={isSending ? "Resolving…" : check.saved ? "Continue story" : "Roll & continue"}
+            disabled={
+              isSending || !isMyTurn || !!(check.saved && check.saved.player !== currentPlayer.id)
+            }
+            onAction={() => void continueCheck()}
+          />
+        ) : null}
 
         {!canvas && rewindControl}
 
         {/* ── Action Input ── */}
-        <div className={cn(play.composer, "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x")}>
+        <div
+          className={cn(
+            play.composer,
+            play.composerWithDock,
+            "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
+          )}
+        >
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
             {recovering && (
               <p role="status" className="text-sm text-primary">
@@ -2124,13 +2206,11 @@ export function GameBoard({
               <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
             ) : null}
             <div className={play.tray}>
-              {canvas ? <>
-                <button type="button" aria-controls="adventure-log" aria-expanded={reading}
-                  className="min-h-11 inline-flex gap-1 items-center" onClick={() => setReading(!reading)}>
-                  {reading ? <Map aria-hidden size={15} /> : <BookOpen aria-hidden size={15} />}
-                  {reading ? "Back to map" : "Read story"}
-                </button>
-              </> : arriving && <label htmlFor="hero-move" className={play.invitation}>What do you do?</label>}
+              {arriving && !canvas && (
+                <label htmlFor="hero-move" className={play.invitation}>
+                  What do you do?
+                </label>
+              )}
               <button
                 type="button"
                 className="min-h-11 inline-flex items-center gap-1 text-sm text-primary"
@@ -2262,7 +2342,18 @@ export function GameBoard({
             </Button>
           </div>
         </div>
-        </div>
+
+        <PlayBottomDock
+          activeDrawerTab={mobileDrawerOpen ? mobileDrawerTab : null}
+          drawerOpen={mobileDrawerOpen}
+          mapSheetOpen={
+            !!rightPanelContent &&
+            (rightPanelContent === "map" || rightPanelContent === "dice")
+          }
+          isWaitingForRoll={isWaitingForRoll}
+          disabled={isInitializing}
+          onAction={handlePlayDock}
+        />
       </BoardPlayLayout>
 
       {/* ══════════════════════════════════════

@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Loader2, Wand2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { portraitLookFingerprint } from "@/lib/client/portrait-look-key"
+import { CartoonPaperDoll } from "@/components/character/cartoon-paper-doll"
+import { creatorPreviewFromPortraitLook } from "@/lib/character-creator/portrait-look-preview"
+import { resolveCreatorPreview } from "@/lib/character-creator/preview-manifest"
 import type {
   AttireId,
   DistinguishingFeatureId,
@@ -54,6 +57,10 @@ export function CharacterPortraitPreview({
 
   const fingerprint = useMemo(() => lookKey ?? portraitLookFingerprint(look), [look, lookKey])
   const portraitReady = Boolean(imageUrl && paintedKey === fingerprint)
+  const livePreview = useMemo(() => {
+    const input = creatorPreviewFromPortraitLook(look)
+    return resolveCreatorPreview(input)
+  }, [look])
 
   useEffect(() => {
     if (paintedKey && paintedKey !== fingerprint) {
@@ -110,9 +117,13 @@ export function CharacterPortraitPreview({
             unoptimized
           />
         ) : (
-          <div className="flex flex-col items-center justify-center h-full gap-2 text-[#f4e5cb] px-4 text-center bg-[linear-gradient(135deg,#231928ef,#1b2531dc),url(/images/eldoria-painted-atlas.webp)] bg-cover bg-center">
-            <Wand2 className="size-7 text-[#d2ad78]" />
-            <p className="text-xs leading-relaxed">Create an oil-style portrait from your chosen features.</p>
+          <div className="absolute inset-0 flex items-center justify-center p-2">
+            <CartoonPaperDoll
+              layers={livePreview.layers}
+              colors={livePreview.colors}
+              breathe={false}
+              className="h-full max-h-full w-auto"
+            />
           </div>
         )}
         {loading && (
@@ -139,7 +150,7 @@ export function CharacterPortraitPreview({
         ) : (
           <>
             <Wand2 className="size-4 mr-2" />
-            Paint portrait
+            Paint optional oil portrait
           </>
         )}
       </Button>

@@ -1,4 +1,4 @@
-.plate {
+.plateEnter {
   opacity: 0;
 }
 
@@ -7,7 +7,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .plateEnter .landmark {
+  .plateEnter {
     animation: landingHeroFade 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
@@ -18,7 +18,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plateEnter .landmark {
+  .plateEnter {
     animation: landingHeroFadeReduced 160ms ease-out forwards;
   }
 
