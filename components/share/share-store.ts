@@ -13,14 +13,15 @@ import {
   type ShareMomentCopy,
 } from "@/components/share/share-excerpt"
 import { isShareId, isSessionUuid } from "@/components/share/share-ids"
-import { sessionEverMature } from "@/components/share/session-ever-mature"
+import { postgresErrorCode } from "@/lib/security/postgres-error"
+import { publicShareAllowed } from "@/components/share/share-eligibility"
 
 export type PublicShareSnapshot = ShareMomentCopy & { id: string }
 
 export type PublicShareView =
   | { kind: "missing" }
   | { kind: "blocked" }
-  | { kind: "ok"; snapshot: PublicShareSnapshot; sessionId: string }
+  | { kind: "ok"; snapshot: PublicShareSnapshot; sessionId: string; turnId: string }
 
 export type ShareStoreError =
   | "NOT_FOUND"
@@ -35,10 +36,7 @@ function newShareId(): string {
 }
 
 function isMissingShareTable(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false
-  const code = "code" in err ? String((err as { code?: unknown }).code ?? "") : ""
-  const message = err instanceof Error ? err.message : String(err)
-  return code === "42P01" || /share_snapshots/i.test(message)
+  return postgresErrorCode(err) === "42P01"
 }
 
 function asRows<T>(result: { rows?: T[] } | T[]): T[] {
@@ -70,7 +68,7 @@ export async function inspectPublicShareSnapshot(id: string): Promise<PublicShar
   if (!isShareId(id)) return { kind: "missing" }
   try {
     const result = await db.execute(sql`
-      SELECT id, session_id, scene_title, scene_location, narration_excerpt, quoted_line, hero_name
+      SELECT id, session_id, turn_id, scene_title, scene_location, narration_excerpt, quoted_line, hero_name
       FROM share_snapshots
       WHERE id = ${id} AND revoked_at IS NULL
       LIMIT 1
@@ -78,11 +76,12 @@ export async function inspectPublicShareSnapshot(id: string): Promise<PublicShar
     const row = asRows<Record<string, unknown>>(result)[0]
     if (!row) return { kind: "missing" }
     const sessionId = typeof row.session_id === "string" ? row.session_id.trim() : ""
-    if (!sessionId) return { kind: "blocked" }
-    if (await sessionEverMature(sessionId)) return { kind: "blocked" }
+    const turnId = typeof row.turn_id === "string" ? row.turn_id.trim() : ""
+    if (!sessionId || !turnId) return { kind: "blocked" }
+    if (!(await publicShareAllowed(sessionId, turnId))) return { kind: "blocked" }
     const snapshot = rowToPublic(row)
     if (!snapshot) return { kind: "missing" }
-    return { kind: "ok", snapshot, sessionId }
+    return { kind: "ok", snapshot, sessionId, turnId }
   } catch (err) {
     if (isMissingShareTable(err)) return { kind: "missing" }
     logger.error("share_snapshot_public_read_failed", { err: String(err) })
@@ -145,7 +144,7 @@ export async function createShareSnapshot(input: {
     throw err
   }
 
-  if (await sessionEverMature(input.sessionId)) {
+  if (!(await publicShareAllowed(input.sessionId, input.turnId))) {
     return { ok: false, code: "MATURE" }
   }
 

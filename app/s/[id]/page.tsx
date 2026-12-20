@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { inspectPublicShareSnapshot } from "@/components/share/share-store"
-import { sessionEverMature } from "@/components/share/session-ever-mature"
+import { publicShareAllowed } from "@/components/share/share-eligibility"
 import { isShareId } from "@/components/share/share-ids"
 import { siteOriginFromEnv } from "@/lib/seo/default-origin"
 
@@ -10,7 +10,7 @@ async function readViewableSnapshot(id: string) {
   if (!isShareId(id)) return null
   const view = await inspectPublicShareSnapshot(id)
   if (view.kind !== "ok") return null
-  if (await sessionEverMature(view.sessionId)) return null
+  if (!(await publicShareAllowed(view.sessionId, view.turnId))) return null
   return view.snapshot
 }
 

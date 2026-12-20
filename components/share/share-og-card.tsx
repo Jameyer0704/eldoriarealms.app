@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 import { notFound } from "next/navigation"
 import { inspectPublicShareSnapshot } from "@/components/share/share-store"
-import { sessionEverMature } from "@/components/share/session-ever-mature"
+import { publicShareAllowed } from "@/components/share/share-eligibility"
 import { PUBLIC_HOST } from "@/lib/seo/default-origin"
 
 export const SHARE_OG_SIZE = { width: 1200, height: 675 }
@@ -63,15 +63,15 @@ function ShareOgCard({
 
 export async function renderShareOgImage(id: string): Promise<ImageResponse> {
   const view = await inspectPublicShareSnapshot(id)
-  if (view.kind === "blocked") notFound()
-  if (view.kind === "ok" && (await sessionEverMature(view.sessionId))) notFound()
-  const snapshot = view.kind === "ok" ? view.snapshot : null
-  const scene = snapshot
-    ? `${snapshot.sceneTitle} · ${snapshot.sceneLocation}`
-    : "A moment from the tale"
-  const quote = snapshot?.quotedLine ?? "Play a free fantasy story that remembers you."
-  const heroName = snapshot?.heroName ?? "Eldoria"
-  return new ImageResponse(<ShareOgCard scene={scene} quote={quote} heroName={heroName} />, {
-    ...SHARE_OG_SIZE,
-  })
+  if (view.kind !== "ok") notFound()
+  if (!(await publicShareAllowed(view.sessionId, view.turnId))) notFound()
+  const snapshot = view.snapshot
+  return new ImageResponse(
+    <ShareOgCard
+      scene={`${snapshot.sceneTitle} · ${snapshot.sceneLocation}`}
+      quote={snapshot.quotedLine}
+      heroName={snapshot.heroName}
+    />,
+    { ...SHARE_OG_SIZE },
+  )
 }
