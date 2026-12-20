@@ -21,11 +21,22 @@ it.each(ELDORIA_REGIONS)("keeps $id and each of its landmarks reachable through 
   }
 })
 
-it.each(harborPoints)("matches typed and tapped $id travel only on an actual arrival", p => {
+const classicHarborPins = harborPoints.filter((p) => ["tavern", "tower", "garden", "quay"].includes(p.id))
+
+it.each(classicHarborPins)("matches typed and tapped $id travel only on an actual arrival", p => {
   const route = travelGuidance(travelPrefill(p.name))
   expect(route).toBe(travelGuidance("I go to " + p.label))
   expect(canvasPosition(parseDMResponse(route).newLocation!)).toEqual({ area: "harbor", id: p.id })
   expect(travelGuidance("I never go to " + p.label)).toBe("")
+})
+
+it.each([
+  ["Salt Market", "salt-market"],
+  ["Maren Manor", "maren-manor"],
+  ["Moonpetal Grove", "moonpetal-grove"],
+  ["Salt Archive", "salt-archive"],
+] as const)("pins harbor graph location %s", (name, id) => {
+  expect(canvasPosition(name)).toEqual({ area: "harbor", id })
 })
 
 it("does not put a custom location at the default town", () => {

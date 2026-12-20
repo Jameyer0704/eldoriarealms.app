@@ -1,6 +1,7 @@
 import { ELDORIA_REGIONS, regionIdForLocation } from "@/lib/world/eldoria-bible"
 import { PLACES, placesInRegion, type PlaceRegionId } from "@/lib/content/places"
 import { placeLabel, savedPlace } from "./place-label"
+import { resolveLocationId, type LocationId } from "./locations"
 import { realmJourney, stops, travelDestinations, type Place } from "./world-view"
 
 export type MapPoint = { id: string; name: string; label: string; x: number; y: number; lx: number; ly: number }
@@ -33,7 +34,25 @@ export const harborPoints = [
   point("tower", stops.tower, "Observatory", 374, 156, 375, 235),
   point("garden", stops.garden, "Moon Garden", 590, 303, 607, 159),
   point("quay", placeLabel(stops.quay), "Harbor Docks", 130, 324, 141, 411),
+  point("salt-market", "Salt Market", "Salt Market", 58, 216, 70, 120),
+  point("maren-manor", "Maren Manor", "Maren Manor", 518, 106, 500, 48),
+  point("moonpetal-grove", "Moonpetal Grove", "Moonpetal Grove", 446, 394, 458, 300),
+  point("salt-archive", "Salt Archive", "Salt Archive", 274, 374, 286, 280),
 ]
+
+const HARBOR_GRAPH_LOCATIONS: ReadonlySet<LocationId> = new Set([
+  "loc_salt_market",
+  "loc_maren_manor",
+  "loc_moonpetal_grove",
+  "loc_salt_archive",
+])
+
+const harborPinByLocationId: Record<string, string> = {
+  loc_salt_market: "salt-market",
+  loc_maren_manor: "maren-manor",
+  loc_moonpetal_grove: "moonpetal-grove",
+  loc_salt_archive: "salt-archive",
+}
 
 const regions: Record<PlaceRegionId, [number, number, Place]> = {
   frosthold: [141, 80, "court"],
@@ -107,6 +126,11 @@ function placeNamedIn(location: string) {
 // confirmed location supplies the marker, including after reload or rewind.
 export function canvasPosition(location: string): { area: MapArea; id: string } | undefined {
   const name = key(savedPlace(location))
+  const locId = resolveLocationId(location) ?? resolveLocationId(savedPlace(location))
+  if (locId && HARBOR_GRAPH_LOCATIONS.has(locId)) {
+    const pinId = harborPinByLocationId[locId]
+    if (pinId) return { area: "harbor", id: pinId }
+  }
   const harbor = harborPoints.find(p => key(savedPlace(p.name)) === name || p.id === name)
   if (harbor) return { area: "harbor", id: harbor.id }
   if (["bar", "inn", "pub", "lantern and lark"].includes(name)) return { area: "harbor", id: "tavern" }
