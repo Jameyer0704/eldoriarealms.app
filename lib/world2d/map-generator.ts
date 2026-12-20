@@ -9,13 +9,33 @@ import { buildCollisionForRegion } from "@/lib/world2d/map-builder"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { WorldRegionJson } from "@/lib/world2d/types"
 
+/**
+ * Props v1.3 appends ids 32–47, so the props sheet is 48 tiles (gids 101–148).
+ * Interiors and decals shift after that range; Rivervale append sheets follow.
+ * Terrain, water, buildings, and props 0–31 keep their previous gids.
+ */
 const G = {
   terrain: (id: number) => id + 1,
   water: (id: number) => 41 + id,
   buildings: (id: number) => 61 + id,
   props: (id: number) => 101 + id,
-  decals: (id: number) => 145 + id,
+  decals: (id: number) => 161 + id,
+  terrainRv: (id: number) => 193 + id,
+  buildingsRv1: (id: number) => 201 + id,
+  buildingsRv2: (id: number) => 233 + id,
 } as const
+
+const TILESET_PACK: Array<{ file: string; firstgid: number }> = [
+  { file: "terrain", firstgid: 1 },
+  { file: "water", firstgid: 41 },
+  { file: "buildings", firstgid: 61 },
+  { file: "props", firstgid: 101 },
+  { file: "interiors", firstgid: 149 },
+  { file: "decals", firstgid: 161 },
+  { file: "terrain-rivervale-append", firstgid: 193 },
+  { file: "buildings-rivervale-append-1", firstgid: 201 },
+  { file: "buildings-rivervale-append-2", firstgid: 233 },
+]
 
 const GRASS = G.terrain(0)
 const COBBLE = G.terrain(3)
@@ -45,7 +65,14 @@ const FACADE_WALL_GIDS = new Set([
   G.buildings(29),
 ])
 
-const ROOF_START_GIDS = new Set([G.buildings(5), G.buildings(13)])
+const ROOF_START_GIDS = new Set([
+  G.buildings(5),
+  G.buildings(13),
+  G.buildingsRv1(0),
+  G.buildingsRv1(4),
+  G.buildingsRv2(0),
+  G.buildingsRv2(4),
+])
 
 type Layers = {
   ground: number[]
@@ -96,13 +123,11 @@ function isWaterGid(gid: number): boolean {
 }
 
 export function loadEmbeddedTilesetsFromSample(): unknown[] {
-  const samplePath = join(process.cwd(), "public/world/maps/harbor-street-sample.tmj")
-  const sample = JSON.parse(readFileSync(samplePath, "utf8")) as { tilesets: unknown[] }
-  return sample.tilesets.map((ts) => {
-    const tileset = { ...(ts as Record<string, unknown>) }
-    if (typeof tileset.image === "string") {
-      tileset.image = tileset.image.replace(/^\.\.\/tilesets\//, "/world/tilesets/")
-    }
+  return TILESET_PACK.map(({ file, firstgid }) => {
+    const tsjPath = join(process.cwd(), "public/world/tilesets/v1.3/rivervale-harbor", `${file}.tsj`)
+    const tileset = JSON.parse(readFileSync(tsjPath, "utf8")) as Record<string, unknown>
+    tileset.firstgid = firstgid
+    tileset.image = `/world/tilesets/v1.3/rivervale-harbor/${file}.png`
     delete tileset.source
     return tileset
   })
@@ -179,7 +204,7 @@ function paintWater(layers: Layers, water: boolean[][], quayRows: Set<number>) {
   }
 }
 
-function paintBeach(layers: Layers, water: boolean[][], depth: number) {
+function paintBeach(layers: Layers, water: boolean[][], depth: number, bankGid = SAND) {
   const dist = Array.from({ length: REGION_ROWS }, () => Array.from({ length: REGION_COLS }, () => 99))
   const q: Array<{ col: number; row: number }> = []
   for (let row = 0; row < REGION_ROWS; row++) {
@@ -215,7 +240,7 @@ function paintBeach(layers: Layers, water: boolean[][], depth: number) {
       if (water[row]?.[col]) continue
       const ground = getTile(layers, "ground", col, row)
       if (ground === QUAY || ground === COBBLE) continue
-      setTile(layers, "ground", col, row, SAND)
+      setTile(layers, "ground", col, row, bankGid)
     }
   }
 }
@@ -315,6 +340,28 @@ function stampLamp(layers: Layers, col: number, row: number) {
   setTile(layers, "props", col, row - 1, G.props(2))
   setTile(layers, "props", col, row, G.props(3))
   setTile(layers, "shadows_and_decals", col, row, G.decals(27))
+}
+
+function stampRivervaleFacade(
+  layers: Layers,
+  col: number,
+  row: number,
+  sheet: "flagon" | "priory" | "toll" | "press",
+) {
+  const origin =
+    sheet === "flagon"
+      ? { gid: G.buildingsRv1, localCol: 0 }
+      : sheet === "priory"
+        ? { gid: G.buildingsRv1, localCol: 4 }
+        : sheet === "toll"
+          ? { gid: G.buildingsRv2, localCol: 0 }
+          : { gid: G.buildingsRv2, localCol: 4 }
+  for (let dr = 0; dr < 4; dr++) {
+    for (let dc = 0; dc < 4; dc++) {
+      const localId = dr * 8 + origin.localCol + dc
+      setTile(layers, "buildings", col + dc, row + dr, origin.gid(localId))
+    }
+  }
 }
 
 function stampStall(layers: Layers, col: number, row: number) {
@@ -485,9 +532,9 @@ function placeHotspotDressing(
       setTile(layers, "props", rc, rr, G.props(28))
     } else if (hs.id === "hs-rope-seller") {
       stampStall(layers, rc, rr - 1)
-    } else if (hs.id === "hs-tide-register" || hs.id === "hs-toll-slate") {
+    } else if (hs.id === "hs-tide-register") {
       setTile(layers, "props", rc, rr, G.props(23))
-    } else if (hs.id === "hs-ferry-gangplank" || hs.id === "hs-midspan-rail") {
+    } else if (hs.id === "hs-ferry-gangplank") {
       setTile(layers, "props", rc, rr, G.props(30))
     } else if (hs.id.startsWith("hs-exit-")) {
       stampLamp(layers, rc + 1, rr)
@@ -612,48 +659,64 @@ function paintRivervale(layers: Layers, walkable: boolean[][], scene: ExploreSce
     [62, 28],
   ])
 
-  paintBeach(layers, water, 2)
+  paintBeach(layers, water, 2, G.terrainRv(4))
   paintWater(layers, water, new Set())
   paintPathMask(layers, path)
 
-  // Stone bridge deck across the west river where the quay road meets town.
+  // Bridge stone decks across both rivers where the crossroads meet town.
+  const bridgeStone = G.terrainRv(0)
   for (let col = 19; col <= 29; col++) {
-    setTile(layers, "ground", col, 28, COBBLE)
-    setTile(layers, "ground", col, 29, COBBLE)
+    setTile(layers, "ground", col, 28, bridgeStone)
+    setTile(layers, "ground", col, 29, bridgeStone)
     setTile(layers, "water_and_edges", col, 28, 0)
     setTile(layers, "water_and_edges", col, 29, 0)
     water[28]![col] = false
     water[29]![col] = false
   }
   for (let col = 66; col <= 76; col++) {
-    setTile(layers, "ground", col, 28, COBBLE)
-    setTile(layers, "ground", col, 29, COBBLE)
+    setTile(layers, "ground", col, 28, bridgeStone)
+    setTile(layers, "ground", col, 29, bridgeStone)
     setTile(layers, "water_and_edges", col, 28, 0)
     setTile(layers, "water_and_edges", col, 29, 0)
     water[28]![col] = false
     water[29]![col] = false
   }
 
+  // Orchard lane and dawn meadow as single fills, not alternating tiles.
+  for (let row = 40; row <= 46; row++) {
+    for (let col = 8; col <= 16; col++) {
+      if (water[row]?.[col]) continue
+      setTile(layers, "ground", col, row, G.terrainRv(6))
+    }
+  }
+  for (let row = 4; row <= 8; row++) {
+    for (let col = 80; col <= 90; col++) {
+      setTile(layers, "ground", col, row, G.terrainRv(7))
+    }
+  }
+
+  stampRivervaleFacade(layers, 40, 16, "priory")
+  stampRivervaleFacade(layers, 28, 21, "toll")
+  stampRivervaleFacade(layers, 64, 18, "flagon")
+  stampRivervaleFacade(layers, 58, 42, "press")
   stampTimberHouse(layers, 32, 16, false)
-  stampStoneHouse(layers, 40, 16)
-  stampTimberHouse(layers, 50, 16, true)
-  stampTimberHouse(layers, 59, 16, false)
+  stampTimberHouse(layers, 52, 16, true)
   stampStoneHouse(layers, 33, 36)
   stampTimberHouse(layers, 52, 36, true)
 
   stampTree(layers, 30, 12, true)
-  stampTree(layers, 30, 21, false)
-  stampTree(layers, 64, 12, false)
-  stampTree(layers, 63, 22, true)
+  stampTree(layers, 30, 26, false)
+  stampTree(layers, 70, 12, false)
+  stampTree(layers, 70, 22, true)
   stampTree(layers, 30, 40, false)
   stampTree(layers, 64, 40, true)
-  stampTree(layers, 42, 8, true)
-  stampTree(layers, 54, 8, false)
+  stampTree(layers, 38, 6, true)
+  stampTree(layers, 56, 6, false)
   stampTree(layers, 8, 10, false)
   stampTree(layers, 6, 22, true)
   stampTree(layers, 86, 14, true)
   stampTree(layers, 88, 30, false)
-  stampTree(layers, 10, 40, true)
+  stampTree(layers, 10, 32, true)
   stampTree(layers, 84, 42, false)
   stampTree(layers, 40, 44, false)
   stampTree(layers, 56, 45, true)
@@ -672,6 +735,50 @@ function paintRivervale(layers: Layers, walkable: boolean[][], scene: ExploreSce
   // Restore dirt paths on walkable hub after any accidental overwrite.
   paintPathMask(layers, path)
   clearWalkable(layers, walkable)
+  dressRivervaleLandmarks(layers, water)
+}
+
+function dressRivervaleLandmarks(layers: Layers, water: boolean[][]) {
+  const rail = G.props(33)
+  const lantern = G.props(34)
+  for (let col = 20; col <= 27; col++) {
+    setTile(layers, "props", col, 28, rail)
+  }
+  for (let col = 68; col <= 75; col++) {
+    setTile(layers, "props", col, 28, rail)
+  }
+  setTile(layers, "props", 19, 28, G.props(32))
+  setTile(layers, "props", 28, 28, G.props(32))
+  setTile(layers, "props", 67, 28, G.props(32))
+  setTile(layers, "props", 76, 28, G.props(32))
+  setTile(layers, "props", 19, 29, lantern)
+  setTile(layers, "props", 28, 29, lantern)
+  setTile(layers, "props", 67, 29, lantern)
+  setTile(layers, "props", 76, 29, lantern)
+
+  // Hotspot props sit on stand tiles, which are walkable, so they are placed after the clear pass.
+  setTile(layers, "props", 37, 26, G.props(35))
+  setTile(layers, "props", 39, 26, G.props(43))
+  setTile(layers, "props", 40, 26, G.props(44))
+  setTile(layers, "props", 48, 26, G.props(33))
+  setTile(layers, "props", 56, 31, G.props(36))
+  setTile(layers, "props", 42, 32, G.props(39))
+
+  setTile(layers, "props", 22, 24, G.props(40))
+  setTile(layers, "props", 23, 24, G.props(41))
+  setTile(layers, "props", 76, 36, G.props(45))
+  setTile(layers, "props", 77, 36, G.props(46))
+  setTile(layers, "props", 36, 34, G.props(37))
+
+  for (let row = 0; row < REGION_ROWS; row++) {
+    for (let col = 0; col < REGION_COLS; col++) {
+      if (water[row]?.[col]) continue
+      if (getTile(layers, "ground", col, row) !== G.terrainRv(4)) continue
+      if (getTile(layers, "props", col, row) || getTile(layers, "buildings", col, row)) continue
+      if (hash2(col, row) >= 12) continue
+      setTile(layers, "props", col, row, G.props(47))
+    }
+  }
 }
 
 function layerToTiled(layer: keyof Layers, id: number, data: number[]) {
@@ -756,7 +863,8 @@ export function classifyBlockedGids(
         type.startsWith("door_") ||
         type.startsWith("window_") ||
         type === "garden_wall" ||
-        type.startsWith("int_wall")
+        type.startsWith("int_wall") ||
+        type.endsWith("_part")
       ) {
         blocked.add(first + tile.id)
       }
@@ -766,7 +874,18 @@ export function classifyBlockedGids(
 }
 
 function isFillGid(gid: number): boolean {
-  return gid === GRASS || gid === G.terrain(1) || gid === G.terrain(2) || gid === COBBLE || gid === SAND || gid === G.terrain(32)
+  return (
+    gid === GRASS ||
+    gid === G.terrain(1) ||
+    gid === G.terrain(2) ||
+    gid === COBBLE ||
+    gid === SAND ||
+    gid === G.terrain(32) ||
+    gid === G.terrainRv(0) ||
+    gid === G.terrainRv(4) ||
+    gid === G.terrainRv(6) ||
+    gid === G.terrainRv(7)
+  )
 }
 
 export function detectGroundCheckerboard(

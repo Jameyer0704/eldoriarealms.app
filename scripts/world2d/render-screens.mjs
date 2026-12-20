@@ -92,10 +92,13 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
             "props",
             "interiors",
             "decals",
+            "terrain-rivervale-append",
+            "buildings-rivervale-append-1",
+            "buildings-rivervale-append-2",
           ]) {
             this.load.image(
               n,
-              `${base}/world/tilesets/v1.1/rivervale-harbor/${n}.png`,
+              `${base}/world/tilesets/v1.3/rivervale-harbor/${n}.png`,
             )
           }
           this.load.tilemapTiledJSON(

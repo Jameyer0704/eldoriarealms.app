@@ -12,12 +12,17 @@ import {
   clampCameraUserZoomMultiplier,
 } from "@/lib/world2d/camera"
 import { ART_SPRITE_SCALE, LOGICAL_TILE_PX, MIN_UI_TAP_TARGET_CSS_PX, PHONE_REFERENCE_CSS_WIDTH } from "@/lib/world2d/constants"
+import { shortenExitLabel } from "@/lib/world2d/exit-arrow"
 import {
-  exitArrowFrameForTile,
-  exitArrowFrameForWarp,
-  exitArrowLabelOffset,
-  shortenExitLabel,
-} from "@/lib/world2d/exit-arrow"
+  doorIconFrame,
+  doorThresholdFrame,
+  hotspotMarkerKind,
+  inspectMarkerFrame,
+  interactSparkleAnim,
+  SLICE_MARKER_HIT_ART_PX,
+  SLICE_MARKERS_ATLAS_KEY,
+  sliceMarkerVariant,
+} from "@/lib/world2d/slice-markers"
 import { createSpritesV1Animations, queueWorld2dSpriteLoads } from "@/lib/world2d/phaser-assets"
 import { questMarkerFrame, questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
@@ -59,6 +64,8 @@ type SceneDeps = {
   dmCtx: Parameters<typeof buildWorld2dHotspotRequest>[0]
   storyMemory: WorldView2DProps["storyMemory"]
   visibleNpcSpawns: HubNpcSpawn[]
+  visibleHotspotIds: Set<string>
+  markerTime: string
   onSubmitExploreTurn: WorldView2DProps["onSubmitExploreTurn"]
   persistPos: (pos: World2dPersistedPosition) => void
   setNearHotspot: (id: string | null) => void
@@ -165,14 +172,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     return chunk ?? { chunkX: 1, chunkY: 1 }
   }, [hubScene.locationId, region.chunks])
 
+  const visibleHotspotIds = useMemo(
+    () =>
+      new Set(filterHotspotsForView(hubScene, conditionContext).map((h) => canonicalHotspotId(h.id))),
+    [conditionContext, hubScene],
+  )
+
   const visibleNpcSpawns = useMemo(() => {
-    const visibleIds = new Set(
-      filterHotspotsForView(hubScene, conditionContext).map((h) => canonicalHotspotId(h.id)),
-    )
     return hubScene.npcSpawns.filter(
-      (s) => visibleIds.has(canonicalHotspotId(s.hotspotId)) || visibleIds.has(s.hotspotId),
+      (s) =>
+        visibleHotspotIds.has(canonicalHotspotId(s.hotspotId)) || visibleHotspotIds.has(s.hotspotId),
     )
-  }, [conditionContext, hubScene])
+  }, [hubScene, visibleHotspotIds])
 
   const onWarp = useCallback(
     async (warp: WorldRegionWarp) => {
@@ -239,6 +250,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         dmCtx,
         storyMemory,
         visibleNpcSpawns,
+        visibleHotspotIds,
+        markerTime: conditionContext.time,
         onSubmitExploreTurn,
         persistPos,
         setNearHotspot,
@@ -273,6 +286,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         tapStartX = 0
         tapStartY = 0
         tapCancelled = false
+        markerClicked = false
 
         constructor() {
           super("WorldScene")
@@ -339,25 +353,82 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
         }
 
-        placeExitArrow(c: { x: number; y: number }, frame: string, label: string) {
-          const short = shortenExitLabel(label)
-          this.add
-            .image(c.x, c.y, WORLD_UI_ATLAS_KEY, frame)
+        bindMarkerHit(
+          target: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite,
+          hotspotId: string | undefined,
+        ) {
+          const hit = SLICE_MARKER_HIT_ART_PX
+          target.setInteractive(
+            new Phaser.Geom.Rectangle(-hit / 2, -hit, hit, hit),
+            Phaser.Geom.Rectangle.Contains,
+          )
+          if (target.input) target.input.cursor = "pointer"
+          target.on("pointerup", () => {
+            this.markerClicked = true
+            if (!hotspotId) return
+            deps.setNearHotspot(canonicalHotspotId(hotspotId))
+            deps.requestInteract()
+          })
+        }
+
+        placeDoorMarker(
+          c: { x: number; y: number },
+          label: string,
+          locked: boolean,
+          hotspotId?: string,
+        ) {
+          const variant = sliceMarkerVariant(deps.markerTime)
+          if (!locked) {
+            this.add
+              .image(c.x, c.y, SLICE_MARKERS_ATLAS_KEY, doorThresholdFrame(variant))
+              .setScale(ART_SPRITE_SCALE)
+              .setOrigin(0.5, 0.5)
+              .setDepth(3)
+          }
+          const icon = this.add
+            .image(c.x, c.y, SLICE_MARKERS_ATLAS_KEY, doorIconFrame(variant, locked))
             .setScale(ART_SPRITE_SCALE)
-            .setDepth(depthFromFeetY(c.y))
-          const off = exitArrowLabelOffset(frame, ART_SPRITE_SCALE)
+            .setOrigin(0.5, 1)
+            .setDepth(depthFromFeetY(c.y) + 2)
+          this.bindMarkerHit(icon, locked ? undefined : hotspotId)
+          const short = shortenExitLabel(label)
           const text = this.add
-            .text(c.x + off.x, c.y + off.y, short, {
+            .text(c.x, c.y + 14, short, {
               fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
               fontSize: `${Math.round(11 * ART_SPRITE_SCALE)}px`,
               color: "#ffe7b8",
               stroke: "#1a1410",
               strokeThickness: 3,
-              align: off.align,
+              align: "center",
             })
-            .setOrigin(off.align === "center" ? 0.5 : off.align === "right" ? 1 : 0, 0.5)
-            .setDepth(depthFromFeetY(c.y) + 1)
+            .setOrigin(0.5, 0)
+            .setDepth(depthFromFeetY(c.y) + 3)
           text.setShadow(0, 1, "#000000", 4, true, true)
+        }
+
+        placeHotspotMarker(
+          c: { x: number; y: number },
+          kind: "inspect" | "interact",
+          hotspotId: string,
+        ) {
+          const variant = sliceMarkerVariant(deps.markerTime)
+          if (kind === "inspect") {
+            const icon = this.add
+              .image(c.x, c.y - 10, SLICE_MARKERS_ATLAS_KEY, inspectMarkerFrame(variant))
+              .setScale(ART_SPRITE_SCALE)
+              .setOrigin(0.5, 1)
+              .setDepth(depthFromFeetY(c.y) + 2)
+            this.bindMarkerHit(icon, hotspotId)
+            return
+          }
+          const sparkle = this.add
+            .sprite(c.x, c.y - 10, SLICE_MARKERS_ATLAS_KEY, `interact-sparkle-${variant}-0`)
+            .setScale(ART_SPRITE_SCALE)
+            .setOrigin(0.5, 1)
+            .setDepth(depthFromFeetY(c.y) + 2)
+          const anim = interactSparkleAnim(variant)
+          if (this.anims.exists(anim)) sparkle.play(anim)
+          this.bindMarkerHit(sparkle, hotspotId)
         }
 
         runWorldCreate() {
@@ -407,20 +478,37 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           createSpritesV1Animations(this.anims)
 
-          const { cols, rows } = deps.region.collision
+          const markedDoors = new Set<string>()
           for (const warp of deps.region.warps) {
             const c = tileCenterPx(warp.tileX, warp.tileY)
-            const frame = exitArrowFrameForWarp(warp, cols, rows)
-            this.placeExitArrow(c, frame, warp.label ?? warp.toRegionId)
+            const hotspotId = warp.exitHotspotId
+            const locked = hotspotId
+              ? !deps.visibleHotspotIds.has(canonicalHotspotId(hotspotId))
+              : false
+            this.placeDoorMarker(c, warp.label ?? warp.toRegionId, locked, hotspotId)
+            if (hotspotId) markedDoors.add(canonicalHotspotId(hotspotId))
           }
 
           for (const exit of deps.hubScene.exits) {
             const hs = deps.hubScene.hotspots.find((h) => h.id === exit.hotspotId)
             if (!hs) continue
+            const id = canonicalHotspotId(hs.id)
+            if (markedDoors.has(id)) continue
             const tile = spawnFromSceneNorm(hs.standAt.x, hs.standAt.y, deps.hubChunk.chunkX, deps.hubChunk.chunkY)
             const c = tileCenterPx(tile.tileX, tile.tileY)
-            const frame = exitArrowFrameForTile(tile.tileX, tile.tileY, cols, rows)
-            this.placeExitArrow(c, frame, exit.label ?? hs.label ?? exit.to)
+            const locked = !deps.visibleHotspotIds.has(id)
+            this.placeDoorMarker(c, exit.label ?? hs.label ?? exit.to, locked, hs.id)
+            markedDoors.add(id)
+          }
+
+          for (const hs of deps.hubScene.hotspots) {
+            const kind = hotspotMarkerKind(hs)
+            if (!kind || kind === "door") continue
+            const id = canonicalHotspotId(hs.id)
+            if (!deps.visibleHotspotIds.has(id)) continue
+            const tile = spawnFromSceneNorm(hs.standAt.x, hs.standAt.y, deps.hubChunk.chunkX, deps.hubChunk.chunkY)
+            const c = tileCenterPx(tile.tileX, tile.tileY)
+            this.placeHotspotMarker(c, kind, hs.id)
           }
 
           for (const spawnRow of deps.visibleNpcSpawns) {
@@ -545,10 +633,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             if (
               this.tapPointerId === pointer.id &&
               !this.tapCancelled &&
-              !this.pinchActive
+              !this.pinchActive &&
+              !this.markerClicked
             ) {
               this.queueTapMove(pointer)
             }
+            this.markerClicked = false
             this.tapPointerId = null
           })
         }
@@ -713,6 +803,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     spawn,
     storyMemory,
     visibleNpcSpawns,
+    visibleHotspotIds,
+    conditionContext.time,
   ])
 
   useEffect(() => {

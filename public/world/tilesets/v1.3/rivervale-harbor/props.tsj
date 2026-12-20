@@ -1,0 +1,251 @@
+{
+  "columns": 8,
+  "image": "props.png",
+  "imageheight": 384,
+  "imagewidth": 512,
+  "margin": 0,
+  "name": "props",
+  "spacing": 0,
+  "tilecount": 48,
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "tileset",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "crate"
+    },
+    {
+      "id": 1,
+      "type": "barrel"
+    },
+    {
+      "id": 2,
+      "type": "lamp_top"
+    },
+    {
+      "id": 3,
+      "type": "lamp_bottom"
+    },
+    {
+      "id": 4,
+      "type": "fence_h"
+    },
+    {
+      "id": 5,
+      "type": "fence_v"
+    },
+    {
+      "id": 6,
+      "type": "fence_post"
+    },
+    {
+      "id": 7,
+      "type": "rope_coil"
+    },
+    {
+      "id": 8,
+      "type": "dock_left"
+    },
+    {
+      "id": 9,
+      "type": "dock_mid"
+    },
+    {
+      "id": 10,
+      "type": "dock_right"
+    },
+    {
+      "id": 11,
+      "type": "piling_cap"
+    },
+    {
+      "id": 12,
+      "type": "boat_left"
+    },
+    {
+      "id": 13,
+      "type": "boat_right"
+    },
+    {
+      "id": 14,
+      "type": "stall_tl"
+    },
+    {
+      "id": 15,
+      "type": "stall_tr"
+    },
+    {
+      "id": 16,
+      "type": "orchard_tree_tl"
+    },
+    {
+      "id": 17,
+      "type": "orchard_tree_tr"
+    },
+    {
+      "id": 18,
+      "type": "pear_tree_tl"
+    },
+    {
+      "id": 19,
+      "type": "pear_tree_tr"
+    },
+    {
+      "id": 20,
+      "type": "stall_bl"
+    },
+    {
+      "id": 21,
+      "type": "stall_br"
+    },
+    {
+      "id": 22,
+      "type": "bush_small"
+    },
+    {
+      "id": 23,
+      "type": "treaty_stone"
+    },
+    {
+      "id": 24,
+      "type": "orchard_tree_bl"
+    },
+    {
+      "id": 25,
+      "type": "orchard_tree_br"
+    },
+    {
+      "id": 26,
+      "type": "pear_tree_bl"
+    },
+    {
+      "id": 27,
+      "type": "pear_tree_br"
+    },
+    {
+      "id": 28,
+      "type": "crate_stack"
+    },
+    {
+      "id": 29,
+      "type": "barrel_pair"
+    },
+    {
+      "id": 30,
+      "type": "signpost"
+    },
+    {
+      "id": 31,
+      "type": "lantern_glow_pool"
+    },
+    {
+      "id": 32,
+      "type": "bridge_rail_corner"
+    },
+    {
+      "id": 33,
+      "type": "bridge_rail_h"
+    },
+    {
+      "id": 34,
+      "type": "bridge_lantern"
+    },
+    {
+      "id": 35,
+      "type": "toll_slate"
+    },
+    {
+      "id": 36,
+      "type": "west_stair"
+    },
+    {
+      "id": 37,
+      "type": "carriage"
+    },
+    {
+      "id": 38,
+      "type": "reserved_empty"
+    },
+    {
+      "id": 39,
+      "type": "tally_sticks"
+    },
+    {
+      "id": 40,
+      "type": "river_barge",
+      "properties": [
+        {
+          "name": "object",
+          "type": "string",
+          "value": "river_barge"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "river_barge_part",
+      "properties": [
+        {
+          "name": "object",
+          "type": "string",
+          "value": "river_barge"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "reserved_empty"
+    },
+    {
+      "id": 43,
+      "type": "coin_tray",
+      "properties": [
+        {
+          "name": "object",
+          "type": "string",
+          "value": "coin_tray"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "coin_tray_part",
+      "properties": [
+        {
+          "name": "object",
+          "type": "string",
+          "value": "coin_tray"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "bargeman_stall",
+      "properties": [
+        {
+          "name": "object",
+          "type": "string",
+          "value": "bargeman_stall"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "bargeman_stall_part",
+      "properties": [
+        {
+          "name": "object",
+          "type": "string",
+          "value": "bargeman_stall"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "bank_reeds"
+    }
+  ]
+}

@@ -55,4 +55,33 @@ describe("world2d region maps", () => {
       }
     }
   })
+
+  it("embeds the v1.3 Rivervale append tilesets on region maps", () => {
+    for (const regionId of ["harbor_estuary", "rivervale"] as const) {
+      const map = JSON.parse(readFileSync(join(mapsDir, `${regionId}.tmj`), "utf8")) as {
+        tilesets: Array<{ name: string; tilecount: number; firstgid: number }>
+        layers: Array<{ name: string; data: number[] }>
+      }
+      const names = map.tilesets.map((ts) => ts.name)
+      expect(names).toEqual([
+        "terrain",
+        "water",
+        "buildings",
+        "props",
+        "interiors",
+        "decals",
+        "terrain-rivervale-append",
+        "buildings-rivervale-append-1",
+        "buildings-rivervale-append-2",
+      ])
+      expect(map.tilesets.find((ts) => ts.name === "props")?.tilecount).toBe(48)
+      expect(map.tilesets.find((ts) => ts.name === "props")?.firstgid).toBe(101)
+      expect(map.tilesets.find((ts) => ts.name === "decals")?.firstgid).toBe(161)
+    }
+    const rivervale = JSON.parse(readFileSync(join(mapsDir, "rivervale.tmj"), "utf8")) as {
+      layers: Array<{ data: number[] }>
+    }
+    const used = new Set(rivervale.layers.flatMap((layer) => layer.data))
+    expect([...used].some((gid) => gid >= 193)).toBe(true)
+  })
 })
