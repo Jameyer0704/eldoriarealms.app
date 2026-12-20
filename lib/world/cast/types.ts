@@ -3,6 +3,33 @@ import type { TimeOfDay } from "@/lib/game/world-clock"
 
 export type CastGender = "woman" | "man" | "nonbinary"
 
+/** Legacy registry row used by story-memory, bonds, and content adapters. */
+export interface CastNpcDefinition {
+  id: string
+  name: string
+  role: string
+  voice: string
+  traits: string[]
+  want: string
+  secret: string
+  gender: "woman" | "man" | "enby"
+  romanceable: boolean
+  region: string
+  faction?: string
+  age?: number
+  archetype?: string
+  flaw?: string
+  tells?: string[]
+  likes?: string[]
+  dislikes?: string[]
+  giftTaste?: {
+    loved: string[]
+    liked: string[]
+    disliked: string[]
+    hated: string[]
+  }
+}
+
 export type GiftTasteLists = {
   loved: string[]
   liked: string[]

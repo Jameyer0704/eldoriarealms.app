@@ -42,3 +42,72 @@ export function assertAudienceParity(leads: CastLeadProfile[]): string[] {
   }
   return errors
 }
+
+export type CastDepthMetrics = {
+  arcSteps: number
+  scheduleEntries: number
+  giftLists: number
+  hasFlaw: boolean
+  hasSecret: boolean
+  hasMatureBeats: boolean
+}
+
+export function leadDepthMetrics(lead: CastLeadProfile): CastDepthMetrics {
+  const gt = lead.giftTaste
+  return {
+    arcSteps: lead.romanceArc.steps.length,
+    scheduleEntries: lead.schedule.length,
+    giftLists:
+      gt.loved.length + gt.liked.length + gt.disliked.length + gt.hated.length,
+    hasFlaw: Boolean(lead.flaw?.trim()),
+    hasSecret: Boolean(lead.secret?.trim()),
+    hasMatureBeats: Boolean(
+      lead.romanceArc.matureBeats.steamy && lead.romanceArc.matureBeats.explicit,
+    ),
+  }
+}
+
+function depthScore(m: CastDepthMetrics): number {
+  return (
+    m.arcSteps * 2 +
+    m.scheduleEntries +
+    Math.min(m.giftLists, 8) +
+    (m.hasFlaw ? 1 : 0) +
+    (m.hasSecret ? 1 : 0) +
+    (m.hasMatureBeats ? 1 : 0)
+  )
+}
+
+/** Women and men leads should carry the same structural depth (steps, schedule, gifts, beats). */
+export function assertGenderDepthParity(leads: CastLeadProfile[]): string[] {
+  const errors: string[] = []
+  const women = leads.filter((l) => l.gender === "woman")
+  const men = leads.filter((l) => l.gender === "man")
+  if (!women.length || !men.length) {
+    errors.push("missing woman or man leads for depth parity")
+    return errors
+  }
+  const avg = (arr: CastLeadProfile[]) =>
+    arr.reduce((sum, l) => sum + depthScore(leadDepthMetrics(l)), 0) / arr.length
+  const womanAvg = avg(women)
+  const manAvg = avg(men)
+  const delta = Math.abs(womanAvg - manAvg)
+  if (delta > 1.5) {
+    errors.push(
+      `woman vs man depth score diverged (avg ${womanAvg.toFixed(1)} vs ${manAvg.toFixed(1)})`,
+    )
+  }
+  for (const gender of ["woman", "man"] as const) {
+    const subset = leads.filter((l) => l.gender === gender)
+    for (const lead of subset) {
+      const m = leadDepthMetrics(lead)
+      if (m.arcSteps !== 5) {
+        errors.push(`${lead.id}: expected 5 arc steps for ${gender} depth parity`)
+      }
+      if (m.scheduleEntries < 1 || m.giftLists < 4) {
+        errors.push(`${lead.id}: thin schedule/gift depth for ${gender} parity`)
+      }
+    }
+  }
+  return errors
+}

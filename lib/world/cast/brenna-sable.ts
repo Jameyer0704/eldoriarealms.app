@@ -1,4 +1,4 @@
-import type { CastNpcDefinition } from "@/lib/world/npc-cast"
+import type { CastNpcDefinition } from "@/lib/world/cast/types"
 
 /**
  * New female romance leads (audience-parity.md §3). Standalone export —
