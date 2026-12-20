@@ -98,3 +98,113 @@ export function createWorld2dInput(): World2dInputController {
 export function readWorld2dInput(controller: World2dInputController): World2dInputSnapshot {
   return controller.snapshot()
 }
+
+const TYPING_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"])
+const WORLD2D_HOTKEYS = new Set([
+  "w",
+  "a",
+  "s",
+  "d",
+  "e",
+  "arrowup",
+  "arrowdown",
+  "arrowleft",
+  "arrowright",
+])
+
+function contentEditableEnabled(el: Element): boolean {
+  const attr = el.getAttribute("contenteditable")
+  return attr !== null && attr.toLowerCase() !== "false"
+}
+
+/** True when the focused node should keep native typing instead of world hotkeys. */
+export function isWorld2dTypingTarget(target: EventTarget | null | undefined): boolean {
+  if (!target || typeof target !== "object") return false
+  const el = target as HTMLElement
+  const tag = typeof el.tagName === "string" ? el.tagName.toUpperCase() : ""
+  if (TYPING_TAGS.has(tag)) return true
+  if (el.isContentEditable) return true
+  if (typeof el.getAttribute === "function" && contentEditableEnabled(el)) return true
+  if (typeof el.closest === "function") {
+    const host = el.closest("[contenteditable]")
+    if (host && contentEditableEnabled(host)) return true
+  }
+  return false
+}
+
+export function shouldIgnoreWorld2dHotkeys(active: EventTarget | null | undefined): boolean {
+  return isWorld2dTypingTarget(active)
+}
+
+export function keyboardFromHeldKeys(
+  keys: KeyboardLike,
+  active: EventTarget | null | undefined,
+): KeyboardLike {
+  if (shouldIgnoreWorld2dHotkeys(active)) return {}
+  return keys
+}
+
+/** Movement and interact keys may be captured only when the player is not typing. */
+export function shouldPreventDefaultWorld2dHotkey(
+  event: { key: string },
+  active: EventTarget | null | undefined,
+): boolean {
+  if (shouldIgnoreWorld2dHotkeys(active)) return false
+  return WORLD2D_HOTKEYS.has(event.key.toLowerCase())
+}
+
+export type World2dKeyboardCapture = {
+  preventDefault?: boolean
+  manager?: unknown
+  disableGlobalCapture?: () => unknown
+  enableGlobalCapture?: () => unknown
+}
+
+export function syncWorld2dKeyboardCapture(
+  keyboard: World2dKeyboardCapture | null | undefined,
+  active: EventTarget | null | undefined,
+): void {
+  if (!keyboard) return
+  const capture = !shouldIgnoreWorld2dHotkeys(active)
+  if (typeof keyboard.disableGlobalCapture === "function" && typeof keyboard.enableGlobalCapture === "function") {
+    if (capture) keyboard.enableGlobalCapture()
+    else keyboard.disableGlobalCapture()
+    return
+  }
+  if (typeof keyboard.preventDefault === "boolean") {
+    keyboard.preventDefault = capture
+    return
+  }
+  const nested = keyboard.manager as { preventDefault?: boolean } | undefined
+  if (nested && typeof nested.preventDefault === "boolean") {
+    nested.preventDefault = capture
+  }
+}
+
+/**
+ * Capture-phase guard so Phaser cannot preventDefault WASD/E while a field is focused.
+ * Returns an unbind function.
+ */
+export function bindWorld2dTypingGuard(
+  getKeyboard: () => World2dKeyboardCapture | null | undefined,
+): () => void {
+  const sync = (event?: Event) => {
+    const target = event?.target ?? null
+    const active = typeof document !== "undefined" ? document.activeElement : null
+    const typing = shouldIgnoreWorld2dHotkeys(target) || shouldIgnoreWorld2dHotkeys(active)
+    syncWorld2dKeyboardCapture(getKeyboard(), typing ? target ?? active : active)
+  }
+  const onKey = (event: KeyboardEvent) => {
+    sync(event)
+  }
+  window.addEventListener("keydown", onKey, true)
+  window.addEventListener("keyup", onKey, true)
+  window.addEventListener("focusin", sync, true)
+  window.addEventListener("focusout", sync, true)
+  return () => {
+    window.removeEventListener("keydown", onKey, true)
+    window.removeEventListener("keyup", onKey, true)
+    window.removeEventListener("focusin", sync, true)
+    window.removeEventListener("focusout", sync, true)
+  }
+}

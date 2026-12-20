@@ -17,6 +17,9 @@ describe("world2d scene host boot and persist", () => {
     expect(src).toContain("@/lib/world2d/location-id")
     expect(src).not.toContain("@/lib/world2d/player/location-id")
     expect(src).not.toContain("@/lib/game/location-id")
+    expect(src).toContain("bindWorld2dTypingGuard")
+    expect(src).toContain("keyboardFromHeldKeys")
+    expect(src).toContain("shouldIgnoreWorld2dHotkeys")
   })
 
   it("does not persist or revalidate from the Phaser update loop", () => {

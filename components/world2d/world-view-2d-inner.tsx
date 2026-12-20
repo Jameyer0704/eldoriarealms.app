@@ -14,7 +14,13 @@ import {
 } from "@/lib/world2d/camera"
 import { LOGICAL_TILE_PX, MIN_UI_TAP_TARGET_CSS_PX, PHONE_REFERENCE_CSS_WIDTH } from "@/lib/world2d/constants"
 import { tileCenterPx } from "@/lib/world2d/collision-grid"
-import { createWorld2dInput } from "@/lib/world2d/input"
+import {
+  bindWorld2dTypingGuard,
+  createWorld2dInput,
+  keyboardFromHeldKeys,
+  shouldIgnoreWorld2dHotkeys,
+  syncWorld2dKeyboardCapture,
+} from "@/lib/world2d/input"
 import { findPath, nearestWalkableTile } from "@/lib/world2d/pathfinding"
 import { createPlayer, queuePlayerSpriteLoads, type PlayerHandle } from "@/lib/world2d/player"
 import { clampFeetMove, feetStepBlocked, feetTile, mergeBlockedRects } from "@/lib/world2d/player/collision"
@@ -745,13 +751,20 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         readKeyboard() {
-          deps.input.setKeyboard({
-            left: Boolean(this.cursors.left?.isDown || this.wasd.A?.isDown),
-            right: Boolean(this.cursors.right?.isDown || this.wasd.D?.isDown),
-            up: Boolean(this.cursors.up?.isDown || this.wasd.W?.isDown),
-            down: Boolean(this.cursors.down?.isDown || this.wasd.S?.isDown),
-            interact: Boolean(this.wasd.E && Phaser.Input.Keyboard.JustDown(this.wasd.E)),
-          })
+          const active = document.activeElement
+          syncWorld2dKeyboardCapture(this.input.keyboard, active)
+          deps.input.setKeyboard(
+            keyboardFromHeldKeys(
+              {
+                left: Boolean(this.cursors.left?.isDown || this.wasd.A?.isDown),
+                right: Boolean(this.cursors.right?.isDown || this.wasd.D?.isDown),
+                up: Boolean(this.cursors.up?.isDown || this.wasd.W?.isDown),
+                down: Boolean(this.cursors.down?.isDown || this.wasd.S?.isDown),
+                interact: Boolean(this.wasd.E && Phaser.Input.Keyboard.JustDown(this.wasd.E)),
+              },
+              active,
+            ),
+          )
         }
 
         update(_time: number, delta: number) {
@@ -883,6 +896,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       gameRef.current = phaserGame
       bootCountRef.current += 1
       applyPixelRatioCap(phaserGame, initialSize.width, initialSize.height)
+      const unbindTypingGuard = bindWorld2dTypingGuard(() => phaserGame?.input.keyboard ?? null)
 
       const onVisibility = () => {
         if (!phaserGame) return
@@ -935,6 +949,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
 
       return () => {
+        unbindTypingGuard()
         window.clearInterval(fpsTimer)
         document.removeEventListener("visibilitychange", onVisibility)
         ro.disconnect()
@@ -962,6 +977,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (shouldIgnoreWorld2dHotkeys(e.target) || shouldIgnoreWorld2dHotkeys(document.activeElement)) {
+        return
+      }
       if (e.key === "e" || e.key === "E") inputRef.current.pressInteract()
       if (e.key === "e" || e.key === "E") void runInteract()
     }
