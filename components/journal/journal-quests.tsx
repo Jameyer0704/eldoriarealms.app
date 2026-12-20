@@ -10,6 +10,7 @@ import { setTrackedQuestId } from "@/lib/game/quests/progress"
 import { QuestCard } from "@/components/journal/quest-card"
 import { QuestFilters, type QuestFilter } from "@/components/journal/quest-filters"
 import { QuestNoteStack } from "@/components/journal/quest-note"
+import { JournalEmpty } from "@/components/journal/journal-empty"
 import type { QuestNotePayload } from "@/lib/game/quests/notes"
 import styles from "./journal.module.css"
 
@@ -94,7 +95,7 @@ export function JournalQuests({
         <QuestNoteStack notes={questNotes} onDismiss={onDismissQuestNote} />
       ) : null}
       <QuestFilters value={filter} onChange={setFilter} />
-      {emptyMsg ? <p className={styles.empty}>{emptyMsg}</p> : null}
+      {emptyMsg ? <JournalEmpty variant="quests" body={emptyMsg} /> : null}
       {filter === "All" && (
         <>
           <Section title="Main story" cards={withTracked(view.main)} onTrack={onTrack} />
@@ -113,7 +114,7 @@ export function JournalQuests({
         </>
       ) : filter !== "All" && activeCards.length > 0 ? null : filter === "All" &&
           view.completed.length === 0 ? (
-        <p className={styles.empty}>Nothing finished yet.</p>
+        <JournalEmpty variant="quests" body="Nothing finished yet." />
       ) : null}
     </div>
   )

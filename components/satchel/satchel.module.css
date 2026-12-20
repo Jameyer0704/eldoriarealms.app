@@ -271,6 +271,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 20px;
+  background: #161e2c;
+  border: 1px solid rgba(185, 196, 210, 0.18);
 }
 
 .emptyVignetteImg {

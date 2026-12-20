@@ -1,6 +1,6 @@
 "use client"
 
-import { ItemIcon } from "@/components/items"
+import { ItemIcon } from "./item-icon"
 import { KIND_LABELS } from "@/lib/content/story-items"
 import { normalizeItemRarity } from "@/lib/game/item-icons"
 import {
