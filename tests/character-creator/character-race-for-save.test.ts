@@ -18,10 +18,11 @@ describe("character_race on createCharacter payloads", () => {
     expect(characterRaceForCreateCharacter(undefined, "Half-Elf")).toBe("Half-Elf")
   })
 
-  it("guided creator wires characterRaceForCreateCharacter into createCharacter", () => {
+  it("guided creator saves the card race from the preset", () => {
     const src = readFileSync(path.join(repoRoot, "components/character-creator.tsx"), "utf8")
-    expect(src).toContain("characterRaceForCreateCharacter(meta, preset.character_race)")
-    expect(src).not.toMatch(/character_race:\s*preset\.character_race\b/)
+    expect(src).toContain("guidedPresetSaveFields(preset)")
+    expect(src).toContain("character_race: saved.character_race")
+    expect(src).not.toContain("characterRaceForCreateCharacter")
   })
 
   it("advanced creator passes the selected ancestry race", () => {

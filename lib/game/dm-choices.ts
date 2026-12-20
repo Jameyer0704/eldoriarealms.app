@@ -1,5 +1,6 @@
 import { quoteShareState } from "@/lib/game/quote-share"
 import { parseRollRequest } from "@/lib/game/roll-request"
+import { PLAYABLE_FALLBACK_PHRASES, expandQuickAction } from "@/lib/game/quick-actions"
 
 const CHOICE_BLOCK = /\[CHOICES\]\s*([\s\S]*)$/i
 const STAKE_PREFIX = /^\s*(risk|heart|wit)\s*:\s*(.*)$/i
@@ -154,6 +155,12 @@ function looksLikeClosedItemList(narration: string): boolean {
   return items.length >= 2 && items.length >= lines.length - 1
 }
 
+function expandPlayableChoice(choice: string): string {
+  const parsed = parseStakedChoice(choice, 0)
+  const expanded = expandQuickAction(parsed.text)
+  return parsed.stake ? `${parsed.stake}: ${expanded}` : expanded
+}
+
 export function playableNarration(message: string) {
   const saved = decodeNarrationMessage(message)
   const cleaned = splitChoicesFromDmText(saved.narration)
@@ -164,7 +171,7 @@ export function playableNarration(message: string) {
     return { narration, choices: [] as string[] }
   }
   if (parsed.length > 0 || looksLikeClosedItemList(narration)) {
-    return { narration, choices: parsed }
+    return { narration, choices: parsed.map(expandPlayableChoice) }
   }
   return {
     narration,
@@ -204,12 +211,7 @@ export function ensureDistinctChoices(choices: string[]): string[] {
   return out
 }
 
-const PLAYABLE_FALLBACKS = [
-  "Look around the scene",
-  "Ask a direct question",
-  "Wait and watch",
-  "Step closer",
-] as const
+const PLAYABLE_FALLBACKS = PLAYABLE_FALLBACK_PHRASES
 
 const PRONOUN_NAMES = new Set([
   "she",
@@ -251,13 +253,13 @@ export function ensurePlayableChoices(
   opts?: { narration?: string; rollPending?: boolean },
 ): string[] {
   if (opts?.rollPending) return []
-  const out = withoutPronounTalk(ensureDistinctChoices(choices))
+  const out = withoutPronounTalk(ensureDistinctChoices(choices)).map((choice) => expandPlayableChoice(choice))
   if (out.length >= 2) return out.slice(0, 4)
 
   const seen = new Set(out.map((c) => c.toLowerCase()))
   const npc = opts?.narration ? sceneNpcHint(opts.narration) : null
   if (npc) {
-    const line = `Talk to ${npc}`
+    const line = expandQuickAction(`Talk to ${npc}`)
     if (!seen.has(line.toLowerCase())) {
       seen.add(line.toLowerCase())
       out.push(line)

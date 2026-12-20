@@ -4,6 +4,7 @@ import type {
   CharacterBackground,
   CharacterAlignment,
 } from "@/lib/types"
+import type { CharacterGender } from "@/lib/game/character-meta"
 
 export interface QuickStartPreset {
   label: string
@@ -19,6 +20,8 @@ export interface QuickStartPreset {
   wisdom: number
   charisma: number
   flavour: string
+  gender: CharacterGender
+  pronouns: "she/her" | "he/him" | "they/them"
 }
 
 export const QUICK_START_PRESETS: QuickStartPreset[] = [
@@ -36,6 +39,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     wisdom: 11,
     charisma: 15,
     flavour: "A court sorceress with a dangerous smile and magic that answers when her heart races.",
+    gender: "woman",
+    pronouns: "she/her",
   },
   {
     label: "Elariel",
@@ -51,6 +56,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     wisdom: 13,
     charisma: 10,
     flavour: "An elven archivist who reads fate in starlight—and in the eyes of strangers.",
+    gender: "woman",
+    pronouns: "she/her",
   },
   {
     label: "Mira Swiftfoot",
@@ -66,6 +73,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     wisdom: 10,
     charisma: 14,
     flavour: "A quick-witted rogue who trusts her instincts, her charm, and very little else.",
+    gender: "woman",
+    pronouns: "she/her",
   },
   {
     label: "Ser Roland",
@@ -81,6 +90,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     wisdom: 12,
     charisma: 10,
     flavour: "A steadfast knight who keeps his vows—and notices who needs protecting.",
+    gender: "man",
+    pronouns: "he/him",
   },
   {
     label: "Brother Aldric",
@@ -96,6 +107,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     wisdom: 15,
     charisma: 12,
     flavour: "A dwarven priest whose divine favour mends wounds and smites the wicked.",
+    gender: "man",
+    pronouns: "he/him",
   },
   {
     label: "Sylvara",
@@ -111,6 +124,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     wisdom: 14,
     charisma: 8,
     flavour: "A half-elven hunter who reads the land and never misses her quarry.",
+    gender: "woman",
+    pronouns: "she/her",
   },
 ]
 

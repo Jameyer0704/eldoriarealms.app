@@ -10,24 +10,30 @@ export function HairRecolorLayer({
   hairHex,
   alt = "",
   className,
+  onError,
 }: {
   src: string
   hairHex: string
   alt?: string
   className?: string
+  onError?: () => void
 }) {
   const [dataUrl, setDataUrl] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
     setDataUrl(null)
-    void cachedHairRecolor(src, hairHex).then((url) => {
-      if (!cancelled) setDataUrl(url)
-    })
+    void cachedHairRecolor(src, hairHex)
+      .then((url) => {
+        if (!cancelled) setDataUrl(url)
+      })
+      .catch(() => {
+        if (!cancelled) onError?.()
+      })
     return () => {
       cancelled = true
     }
-  }, [hairHex, src])
+  }, [hairHex, onError, src])
 
   return (
     <div className={cn("absolute inset-0", className)}>
@@ -37,9 +43,10 @@ export function HairRecolorLayer({
           alt={alt}
           fill
           sizes="(max-width: 768px) 90vw, 45vw"
-          className="object-contain pointer-events-none"
+          className="object-contain object-top pointer-events-none"
           draggable={false}
           unoptimized
+          onError={onError}
         />
       ) : (
         <Image
@@ -47,9 +54,10 @@ export function HairRecolorLayer({
           alt=""
           fill
           sizes="(max-width: 768px) 90vw, 45vw"
-          className="object-contain pointer-events-none opacity-40"
+          className="object-contain object-top pointer-events-none opacity-40"
           draggable={false}
           unoptimized
+          onError={onError}
         />
       )}
     </div>

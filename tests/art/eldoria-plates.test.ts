@@ -57,9 +57,9 @@ describe("eldoria static plates", () => {
     )
   })
 
-  it("flags moon garden day plate size for Lyra (budget note)", () => {
+  it("keeps the moon garden day plate under the 250 KB budget", () => {
     const disk = join(publicRoot, "images/eldoria/locations/location-moon-garden-day.webp")
-    expect(statSync(disk).size).toBe(297654)
-    expect(readFileSync(disk).byteLength).toBeGreaterThan(250 * 1024)
+    expect(statSync(disk).size).toBeGreaterThan(0)
+    expect(readFileSync(disk).byteLength).toBeLessThan(250 * 1024)
   })
 })

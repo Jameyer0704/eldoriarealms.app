@@ -2,13 +2,13 @@ import type { PlaceRegionId } from "@/lib/content/places"
 
 /** Static hero art for public region pages (no text in image). */
 export const REGION_HERO_IMAGE: Record<PlaceRegionId, string> = {
-  rivervale: "/images/hero-banner.png",
-  llerivalen: "/images/hero-action.png",
+  rivervale: "/images/hero-banner.webp",
+  llerivalen: "/images/hero-action.webp",
   silvergale: "/images/hero-desktop-16x9.jpg",
-  frosthold: "/images/world-map.png",
-  emberforge: "/images/dungeons-20-26-20daggers-20in-20action.png",
+  frosthold: "/images/world-map.webp",
+  emberforge: "/images/dungeons-20-26-20daggers-20in-20action.webp",
   silkwood: "/images/hero-mobile-9x16.jpg",
-  ashbound_marches: "/images/hero-banner.png",
+  ashbound_marches: "/images/hero-banner.webp",
 }
 
 export const REGION_INTRO_PARAGRAPHS: Record<PlaceRegionId, readonly [string, string, string]> = {

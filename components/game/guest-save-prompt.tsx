@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
+import { guestSavePromptLimitCopy } from "@/lib/game/guest-limit-copy"
 import {
   saveStoryLoginHref,
   saveStorySignupHref,
@@ -15,7 +16,7 @@ type Props = {
   onDismiss?: () => void
 }
 
-const BODY = "Create a free account to keep this tale."
+const BODY = guestSavePromptLimitCopy()
 
 export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, onDismiss }: Props) {
   const atLimit = guestTurnsUsed >= GUEST_TURN_CAP

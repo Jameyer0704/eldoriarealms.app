@@ -171,7 +171,7 @@ export function WorldMap({
             {/* Map Image with Location Markers */}
             <div className="relative w-full aspect-[3/2] rounded-lg overflow-hidden border border-stone-700">
               <Image
-                src="/images/world-map.png"
+                src="/images/world-map.webp"
                 alt="World Map of Eldoria"
                 fill
                 loading="lazy"

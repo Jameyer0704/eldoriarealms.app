@@ -5,7 +5,7 @@ import { HeroPreview } from "@/components/character/hero-preview"
 export default async function DevHeroPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ step?: string; random?: string; name?: string }>
+  searchParams: Promise<{ step?: string; random?: string; name?: string; mode?: string }>
 }) {
   if (process.env.NODE_ENV === "production") notFound()
   const params = await searchParams
@@ -15,6 +15,7 @@ export default async function DevHeroPreviewPage({
       initialStep={step}
       initialName={params.name ?? (step > 1 ? "Maris" : "")}
       startRandomized={params.random === "1"}
+      initialMode={params.mode === "advanced" ? "advanced" : "guided"}
     />
   )
 }

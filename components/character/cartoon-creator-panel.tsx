@@ -23,6 +23,8 @@ import {
   OUTFIT_LAYER_OPTIONS,
   bodyLayerId,
   colorsFromLegacyLook,
+  creatorDollHasEyeColorLayers,
+  creatorDollHasEyeShapeLayers,
   hairFrontLayerId,
   outfitLayerId,
 } from "@/lib/game/cartoon-creator"
@@ -51,6 +53,8 @@ const CATEGORIES: { id: CartoonCreatorCategory; label: string; icon: ReactNode }
   { id: "outfit", label: "Outfit", icon: <Shirt className="size-5" aria-hidden /> },
   { id: "accessory", label: "Extra", icon: <Gem className="size-5" aria-hidden /> },
 ]
+
+const FACE_CONTROLS_AVAILABLE = creatorDollHasEyeShapeLayers() || creatorDollHasEyeColorLayers()
 
 function SwatchCircle({
   hex,
@@ -159,7 +163,7 @@ export function CartoonCreatorPanel({
   return (
     <div className="space-y-3 min-w-0">
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
-        {CATEGORIES.map((cat) => (
+        {CATEGORIES.filter((cat) => cat.id !== "face" || FACE_CONTROLS_AVAILABLE).map((cat) => (
           <button
             key={cat.id}
             type="button"
@@ -238,32 +242,40 @@ export function CartoonCreatorPanel({
         </div>
       )}
 
-      {category === "face" && (
+      {category === "face" && FACE_CONTROLS_AVAILABLE && (
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">Eye shape</p>
-          <OptionTileGrid>
-            {EYE_SHAPES.map((id) => (
-              <OptionThumb
-                key={id}
-                selected={appearance.eyeShape === id}
-                label={EYE_SHAPE_LABELS[id]}
-                imageSrc={creatorV1EyeShapeIconSrc(id)}
-                onClick={() => onAppearanceChange({ ...appearance, eyeShape: id })}
-              />
-            ))}
-          </OptionTileGrid>
-          <p className="text-sm text-muted-foreground">Eye color</p>
-          <div className="flex flex-wrap gap-2">
-            {CARTOON_EYE_SWATCHES.map((sw) => (
-              <SwatchCircle
-                key={sw.id}
-                hex={sw.hex}
-                label={sw.label}
-                selected={eyes === (CARTOON_EYE_LEGACY[sw.label] ?? sw.label)}
-                onClick={() => onEyesChange(CARTOON_EYE_LEGACY[sw.label] ?? sw.label)}
-              />
-            ))}
-          </div>
+          {creatorDollHasEyeShapeLayers() ? (
+            <>
+              <p className="text-sm text-muted-foreground">Eye shape</p>
+              <OptionTileGrid>
+                {EYE_SHAPES.map((id) => (
+                  <OptionThumb
+                    key={id}
+                    selected={appearance.eyeShape === id}
+                    label={EYE_SHAPE_LABELS[id]}
+                    imageSrc={creatorV1EyeShapeIconSrc(id)}
+                    onClick={() => onAppearanceChange({ ...appearance, eyeShape: id })}
+                  />
+                ))}
+              </OptionTileGrid>
+            </>
+          ) : null}
+          {creatorDollHasEyeColorLayers() ? (
+            <>
+              <p className="text-sm text-muted-foreground">Eye color</p>
+              <div className="flex flex-wrap gap-2">
+                {CARTOON_EYE_SWATCHES.map((sw) => (
+                  <SwatchCircle
+                    key={sw.id}
+                    hex={sw.hex}
+                    label={sw.label}
+                    selected={eyes === (CARTOON_EYE_LEGACY[sw.label] ?? sw.label)}
+                    onClick={() => onEyesChange(CARTOON_EYE_LEGACY[sw.label] ?? sw.label)}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
         </div>
       )}
 

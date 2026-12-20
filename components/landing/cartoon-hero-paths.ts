@@ -1,5 +1,7 @@
-/** Public cartoon hero plates (batch 08). Mirrors shipped paths under public/images/eldoria/hero for lib helpers. */
+/** Harbor Docks night plates for the guest landing. Spec paths live under assets/cartoon/locations. */
 
 export function cartoonHeroPlatePath(variant: "desktop" | "mobile"): string {
-  return `/images/eldoria/cartoon/hero/hero-eldoria-title-${variant}.webp`
+  return variant === "desktop"
+    ? "/images/eldoria/cartoon/locations/location-harbor-docks-night.webp"
+    : "/images/eldoria/cartoon/locations/location-harbor-docks-night-mobile.webp"
 }
