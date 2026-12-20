@@ -32,11 +32,11 @@ function LoadingFallback() {
   )
 }
 
-async function GameContent({ sessionId }: { sessionId: string }) {
+async function GameContent({ sessionId, playUserId }: { sessionId: string; playUserId: string }) {
   const usPurchasesAllowed = usPurchasesAllowedFromHeaders(await headers())
   const [session, player, guest, playStreak] = await Promise.all([
-    getGameSession(sessionId),
-    getMyPlayer(sessionId),
+    getGameSession(sessionId, playUserId),
+    getMyPlayer(sessionId, playUserId),
     isGuest(),
     readPlayStreakDays(),
   ])
@@ -49,7 +49,7 @@ async function GameContent({ sessionId }: { sessionId: string }) {
     redirect(`/join/${sessionId}`)
   }
 
-  const players = await getSessionPlayers(sessionId)
+  const players = await getSessionPlayers(sessionId, playUserId)
 
   return (
     <GameRoom
@@ -78,8 +78,9 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
 }
 
 async function gamePageWithPlayGate(sessionId: string, playOpts: RequirePlayUserOptions | undefined) {
+  let playUserId: string
   try {
-    await requirePlayUser(playOpts)
+    playUserId = (await requirePlayUser(playOpts)).id
   } catch (err) {
     if (err instanceof AuthRequiredError) redirect("/")
     throw err
@@ -87,7 +88,7 @@ async function gamePageWithPlayGate(sessionId: string, playOpts: RequirePlayUser
 
   return (
     <Suspense fallback={<LoadingFallback />}>
-      <GameContent sessionId={sessionId} />
+      <GameContent sessionId={sessionId} playUserId={playUserId} />
     </Suspense>
   )
 }
