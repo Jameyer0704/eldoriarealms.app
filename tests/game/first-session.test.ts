@@ -472,7 +472,7 @@ it.each(["", "sunken-court"])("resumes the active saved hero without a recap for
   )
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(f.create).not.toHaveBeenCalled()
-  expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Resume")
+  expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Continue")
   expect(button("New adventure").disabled).toBe(false)
   expect(document.querySelector('[aria-label="Tale name"]')).toBeTruthy()
   expect(document.querySelector("header")?.textContent).toContain("First evening in Eldoria")

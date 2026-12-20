@@ -540,7 +540,7 @@ function EventMessage({
               return (
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[var(--gold-deep)] bg-gradient-to-b from-[var(--el-raised)] to-[var(--el-bg)] sm:h-14 sm:w-14">
                   <span className="font-display text-lg text-primary sm:text-xl">✦</span>
-                  <span className="sr-only">The Story</span>
+                  <span className="sr-only">{beatTitle || sceneLocation || "Narration"}</span>
                 </div>
               )
             })()}

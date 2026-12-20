@@ -146,7 +146,7 @@ export function GameHeader({
           "min-w-0 font-display text-sm tracking-tight text-foreground break-words md:w-full md:text-xl",
         )}
       >
-        {sessionName || "Eldoria"}
+        {sessionName || "Adventure"}
       </h1>
       <div className={cn(play.mastheadActions, "flex items-center gap-0.5 shrink-0")}>
         <button

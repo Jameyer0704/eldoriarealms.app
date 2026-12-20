@@ -7,7 +7,6 @@ import { blockToPlain } from "@/lib/game/story-text/parse-beat"
 import { STORY_STEP_MS } from "@/lib/game/story-text/pace"
 import styles from "./story-text.module.css"
 import { StoryChoiceDeck } from "./story-choice-deck"
-import { StoryDetail } from "./story-detail"
 import { StoryDialogue } from "./story-dialogue"
 import { StoryParagraph } from "./story-paragraph"
 
@@ -17,7 +16,7 @@ export function StoryBeatView({
   choices,
   choicesDisabled,
   onChoice,
-  isLatest = true,
+  isLatest: _isLatest = true,
 }: {
   narration: string
   streaming?: boolean
@@ -28,19 +27,15 @@ export function StoryBeatView({
 }) {
   const [elapsedMs, setElapsedMs] = useState(0)
   const reducedMotion = useReducedMotion()
-  const expandLatestDetail = isLatest
-
   useEffect(() => {
     setElapsedMs(0)
   }, [narration, streaming])
 
   const blocks = useMemo(() => {
-    const parsed = parseStoryBeat(narration)
-    if (!expandLatestDetail) return parsed
-    return parsed.map((block) =>
+    return parseStoryBeat(narration).map((block) =>
       block.kind === "detail" ? ({ kind: "paragraph" as const, text: blockToPlain(block) }) : block,
     )
-  }, [narration, expandLatestDetail])
+  }, [narration])
 
   const visibleCount = visiblePaceCount({
     blockCount: blocks.length,
@@ -69,20 +64,9 @@ export function StoryBeatView({
               </div>
             )
           }
-          if (block.kind === "dialogue") {
-            return (
-              <div key={key} className={enterClass}>
-                <StoryDialogue speaker={block.speaker} text={block.text} />
-              </div>
-            )
-          }
           return (
             <div key={key} className={enterClass}>
-              <StoryDetail
-                summary={block.summary}
-                body={block.body}
-                defaultOpen={expandLatestDetail}
-              />
+              <StoryDialogue speaker={block.speaker} text={block.text} />
             </div>
           )
         })}

@@ -83,6 +83,21 @@
   }
 }
 
+@media (max-width: 390px) {
+  .exploreStage {
+    min-height: 0;
+    height: 100%;
+  }
+  .sceneBand {
+    min-height: 0;
+  }
+  .dpad {
+    left: 0.4rem;
+    bottom: 0.4rem;
+    max-width: calc(100% - 0.8rem);
+  }
+}
+
 /* Only the artwork pans. Keep controls and scrollable panels in viewport coordinates. */
 .plateViewport {
   position: absolute;
@@ -242,12 +257,24 @@
   pointer-events: auto;
 }
 
-.dpadButton:first-child {
+.dpadButton[aria-label="Walk up"] {
   grid-column: 2;
+  grid-row: 1;
 }
 
-.dpadButton:nth-child(2) {
+.dpadButton[aria-label="Walk left"] {
   grid-column: 1;
+  grid-row: 2;
+}
+
+.dpadButton[aria-label="Walk down"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.dpadButton[aria-label="Walk right"] {
+  grid-column: 3;
+  grid-row: 2;
 }
 
 .padToggle {

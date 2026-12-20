@@ -102,7 +102,8 @@ describe("Wren design review", () => {
     const older = renderToStaticMarkup(
       React.createElement(StoryBeatView, { narration: LONG_BEAT, isLatest: false }),
     )
-    expect(older).toContain("Show more")
+    expect(older).not.toContain("Show more")
+    expect(older).toContain("salt corrosion")
   })
 
   it("treats the guest limit as a save prompt, not an unconfirmed turn", () => {

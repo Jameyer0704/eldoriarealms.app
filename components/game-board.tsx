@@ -1,6 +1,7 @@
 "use client"
 
 import { placeLabel } from "@/lib/game/place-label"
+import { campaignCardDisplayTitle } from "@/lib/game/campaign-display"
 import { savedScene } from "@/lib/game/saved-scene"
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
@@ -2081,7 +2082,11 @@ export function GameBoard({
               turnReactions={storyMemory?.turnReactions}
               onTurnReactionsChange={handleTurnReactionsChange}
               allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
-              campaignTitle={initialSession.name || ""}
+              campaignTitle={campaignCardDisplayTitle({
+                name: initialSession.name || "",
+                characterName: currentPlayer.character_name,
+                scenarioLabel: placeLabel(readerMemory?.scene.where ?? currentPlayer.location ?? ""),
+              })}
               worldName={heroCard.realmTitle}
               bondLine={
                 harbor && scene.companion && !visibleBondLine(storyMemory)?.startsWith(scene.companion)
@@ -2213,7 +2218,11 @@ export function GameBoard({
       >
         {/* ── Top bar ── */}
         <GameHeader
-          sessionName={initialSession.name || ""}
+          sessionName={campaignCardDisplayTitle({
+            name: initialSession.name || "",
+            characterName: currentPlayer.character_name,
+            scenarioLabel: placeLabel(readerMemory?.scene.where ?? currentPlayer.location ?? ""),
+          })}
           currentPlayer={currentPlayer}
           hpPercent={hpPercent}
           leftSidebarOpen={leftSidebarOpen}
@@ -2281,7 +2290,11 @@ export function GameBoard({
         <StorybookReaderModal
           open={storybookOpen}
           onOpenChange={setStorybookOpen}
-          title={initialSession.name || "Eldoria"}
+          title={campaignCardDisplayTitle({
+            name: initialSession.name || "",
+            characterName: currentPlayer.character_name,
+            scenarioLabel: placeLabel(readerMemory?.scene.where ?? currentPlayer.location ?? ""),
+          })}
           messages={timelineMessages}
           voyage={soloCourt ? storyMemory?.tideglass : undefined}
         />

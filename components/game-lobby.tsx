@@ -316,7 +316,7 @@ export function GameLobby({
           <div className={styles.actions}>
             {active ? (
               <a className="w-full sm:w-auto" href={`/game/${active.sessionId}${traveler ? travelQuery : ""}`}>
-                Resume<ArrowRight size={18} aria-hidden />
+                Continue<ArrowRight size={18} aria-hidden />
               </a>
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>

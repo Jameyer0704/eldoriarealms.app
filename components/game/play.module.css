@@ -656,6 +656,19 @@
   padding-bottom: 0.35rem;
 }
 @media (max-width: 47.99rem) {
+  /* Collapsed Story leaves the scene, including the walk pad, uncovered. */
+  .worldShell:has(.narrationSheetPeek) {
+    min-height: min(46dvh, 22rem);
+  }
+  .worldShell:has(.narrationSheetPeek) .worldSlot {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 12.5rem;
+  }
+  .worldShell:has(.narrationSheetPeek) .worldChrome {
+    flex: 0 0 auto;
+  }
   .composerHint {
     display: none;
   }
