@@ -197,6 +197,11 @@ import {
   saveComposerDraft,
 } from "@/lib/game/composer-draft"
 import {
+  clearFailedTurn,
+  loadFailedTurn,
+  saveFailedTurn,
+} from "@/lib/game/failed-turn"
+import {
   TRANSCRIPT_HIGHLIGHT_MS,
   type TranscriptSearchMessage,
 } from "@/lib/game/transcript-search"
@@ -299,7 +304,11 @@ export function GameBoard({
     uncertain: boolean
     narrationCount?: number
     refresh?: "checking" | "checked" | "failed"
-  } | null>(null)
+  } | null>(() => {
+    if (typeof window === "undefined") return null
+    return loadFailedTurn(draftStorage(), initialSession.id)
+  })
+  const skipFailedTurnSaveRef = useRef(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [reading, setReading] = useState(true)
   const storyPeekRef = useRef(false)
@@ -499,8 +508,26 @@ export function GameBoard({
     setRecovering(soloCourt && loaded ? readTurn(nextId) : null)
     playerActionRef.current = loaded
     setPlayerAction(loaded)
-    setFailedAction(null)
+    skipFailedTurnSaveRef.current = true
+    setFailedAction(loadFailedTurn(draftStorage(), nextId))
   }, [initialSession.id, soloCourt, harborDraft])
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    if (skipFailedTurnSaveRef.current) {
+      skipFailedTurnSaveRef.current = false
+      return
+    }
+    if (failedAction?.text.trim()) {
+      saveFailedTurn(draftStorage(), initialSession.id, {
+        text: failedAction.text,
+        uncertain: failedAction.uncertain,
+        narrationCount: failedAction.narrationCount,
+      })
+      return
+    }
+    clearFailedTurn(draftStorage(), initialSession.id)
+  }, [failedAction, initialSession.id])
 
   // A hard reload can land between committing the player's action and the
   // narrator reply. Check the log without submitting anything a second time.
