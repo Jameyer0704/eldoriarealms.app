@@ -49,7 +49,14 @@ import {
 import { presetAppearance, presetLegacyLook } from "@/lib/game/appearance"
 import { presetIdForArchetype, selectionForPreset } from "@/lib/content/hero"
 import { LivePortraitPreview } from "@/components/character-creator/live-portrait-preview"
+import { CreatorSaveErrorCard } from "@/components/character-creator/creator-save-error-card"
 import { CreatorMain, CreatorShell } from "@/components/character-creator/creator-shell"
+import {
+  bonusForStat,
+  effectiveAbilityScores,
+  formatModifier,
+  STAT_KEYS,
+} from "@/lib/character-creator/ability-scores"
 import { cn } from "@/lib/utils"
 
 const CLASS_INFO: Record<
@@ -220,7 +227,9 @@ const STARTING_EQUIPMENT: Record<string, string[]> = {
   Warlock: ["Light Crossbow", "Arcane Focus", "Scholar's Pack", "Leather Armor", "Dagger"],
 }
 
-const TOTAL_STEPS = 3
+/** Advanced builder step count (spells live on step 2; total never changes). */
+export const ADVANCED_CREATOR_STEP_COUNT = 3
+const TOTAL_STEPS = ADVANCED_CREATOR_STEP_COUNT
 
 export interface AdvancedCharacterFlowProps {
   sessionId: string
@@ -247,6 +256,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
   })
   const [pointsRemaining, setPointsRemaining] = useState(27)
   const [isCreating, setIsCreating] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
   const [isRollingStats, setIsRollingStats] = useState(false)
 
   const [gender, setGender] = useState<CharacterGender>("woman")
@@ -368,10 +378,10 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
     }
   }, [appliedHeroId, selectedRace, hair, eyes, skinTone])
 
-  const getModifier = (stat: number) => {
-    const mod = Math.floor((stat - 10) / 2)
-    return mod >= 0 ? `+${mod}` : `${mod}`
-  }
+  const effectiveStats = useMemo(
+    () => effectiveAbilityScores(stats, selectedRace, selectedClass),
+    [stats, selectedClass, selectedRace],
+  )
 
   const canProceed = () => {
     switch (step) {
@@ -393,6 +403,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
     const heart = getStoryHeart(storyHeart)
     const appliedHero = appliedHeroId ? heroArchetypeById(appliedHeroId) : undefined
     const appliedLook = appliedHero ? heroAppearance(appliedHero) : null
+    setSaveFailed(false)
     setIsCreating(true)
     try {
       const savedPlayer = await createCharacter({
@@ -438,7 +449,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
       onComplete(savedPlayer)
     } catch (error) {
       console.error("Failed to create character:", error)
-      toast.error(error instanceof Error ? error.message : "Failed to create character — please try again")
+      setSaveFailed(true)
       setIsCreating(false)
     }
   }
@@ -484,7 +495,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
           disabled={isCreating || !canProceed()}
           onClick={() => void handleSubmit()}
         >
-          {isCreating ? "Creating..." : "Begin Adventure"}
+          {isCreating ? "Creating..." : saveFailed ? "Retry save" : "Begin Adventure"}
         </Button>
       )}
     </div>
@@ -693,39 +704,53 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {Object.entries(stats).map(([stat, value]) => (
-                    <div key={stat} className="rounded-xl border bg-card p-3">
-                      <Label className="mb-2 block text-center text-sm font-semibold capitalize">{stat}</Label>
-                      <div className="flex items-center justify-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="h-11 w-11 shrink-0 bg-transparent"
-                          onClick={() => adjustStat(stat as keyof typeof stats, -1)}
-                          disabled={value <= 8}
-                          aria-label={`Decrease ${stat}`}
-                        >
-                          −
-                        </Button>
-                        <div className="w-12 text-center">
-                          <div className="text-2xl font-bold">{value}</div>
-                          <div className="text-xs text-muted-foreground">{getModifier(value)}</div>
+                  {STAT_KEYS.map((stat) => {
+                    const base = stats[stat]
+                    const effective = effectiveStats[stat]
+                    const bonus = bonusForStat(stat, selectedRace, selectedClass)
+                    return (
+                      <div key={stat} className="rounded-xl border bg-card p-3">
+                        <Label className="mb-2 block text-center text-sm font-semibold capitalize">{stat}</Label>
+                        <div className="flex items-center justify-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="h-11 w-11 shrink-0 bg-transparent"
+                            onClick={() => adjustStat(stat, -1)}
+                            disabled={base <= 8}
+                            aria-label={`Decrease ${stat}`}
+                          >
+                            −
+                          </Button>
+                          <div className="w-14 text-center">
+                            <div className="text-2xl font-bold tabular-nums">{effective}</div>
+                            {bonus > 0 ? (
+                              <div className="text-[10px] text-primary" aria-label={`Includes +${bonus} from race and class`}>
+                                {base}+{bonus}
+                              </div>
+                            ) : (
+                              <div className="text-[10px] text-transparent" aria-hidden>
+                                —
+                              </div>
+                            )}
+                            <div className="text-xs text-muted-foreground">{formatModifier(effective)}</div>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="h-11 w-11 shrink-0 bg-transparent"
+                            onClick={() => adjustStat(stat, 1)}
+                            disabled={base >= 15 || pointsRemaining <= 0}
+                            aria-label={`Increase ${stat}`}
+                          >
+                            +
+                          </Button>
                         </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="h-11 w-11 shrink-0 bg-transparent"
-                          onClick={() => adjustStat(stat as keyof typeof stats, 1)}
-                          disabled={value >= 15 || pointsRemaining <= 0}
-                          aria-label={`Increase ${stat}`}
-                        >
-                          +
-                        </Button>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -780,8 +805,20 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
 
         {step === 3 && (
           <div className="animate-in fade-in slide-in-from-right duration-300">
-            <h2 className="mb-3 font-display text-lg font-semibold text-primary">Review</h2>
-            <div className="mb-4 lg:hidden">{reviewAside}</div>
+            <div className="mb-4 flex items-start gap-3 overflow-hidden">
+              <LivePortraitPreview
+                input={previewInput}
+                breathe={false}
+                variant="bust"
+                className="w-28 shrink-0 lg:hidden"
+              />
+              <h2 className="min-w-0 flex-1 font-display text-lg font-semibold text-primary pt-1 lg:pt-0">
+                Review
+              </h2>
+            </div>
+            {saveFailed ? (
+              <CreatorSaveErrorCard disabled={isCreating} onRetry={() => void handleSubmit()} className="mb-4" />
+            ) : null}
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">{characterName.trim() || "Your hero"}</CardTitle>
@@ -792,9 +829,10 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <ReviewRow label="Ability scores">
-                  {Object.entries(stats)
-                    .map(([key, val]) => `${key.slice(0, 3).toUpperCase()} ${val} (${getModifier(val)})`)
-                    .join(" · ")}
+                  {STAT_KEYS.map((key) => {
+                    const effective = effectiveStats[key]
+                    return `${key.slice(0, 3).toUpperCase()} ${effective} (${formatModifier(effective)})`
+                  }).join(" · ")}
                 </ReviewRow>
                 {isSpellcaster && selectedSpells.length > 0 ? (
                   <ReviewRow label="Spells">{selectedSpells.join(", ")}</ReviewRow>

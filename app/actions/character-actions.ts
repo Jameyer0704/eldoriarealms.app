@@ -11,7 +11,7 @@ import { eq, and } from "drizzle-orm"
 import {
   startingHitPoints,
   startingArmorClass,
-  racialAbilityBonuses,
+  abilityScoresWithBonuses,
   spellSlotsForLevel1,
   abilityModifier,
 } from "@/lib/game/progression"
@@ -87,8 +87,7 @@ async function createHeroInSeat(
     ? readTide(campaign.memory.tideglass) : undefined
   const origin = tide && !tide.moves.length && !tide.outing && !campaign.memory?.lastTurn
     ? arrivals[firstPort(classKey, appearanceLineage ?? "")] : undefined
-  const resolvedRace =
-    appearanceLineage ? lineageToCharacterRace(appearanceLineage) : data.character_race
+  const resolvedRace = data.character_race
   const raceKey = resolvedRace.toLowerCase().replace(/[\s-]/g, "_")
   const metaBg = data.character_meta?.storyBackground
     ? getStoryBackground(data.character_meta.storyBackground).dbBackground
@@ -98,31 +97,18 @@ async function createHeroInSeat(
     : data.alignment
   const backgroundKey = (metaBg ?? "Folk Hero").toLowerCase().replace(/[\s-]/g, "_")
 
-  const raceBonuses = racialAbilityBonuses(raceKey)
-
-  // Short-stat → full name mapping for applying bonuses
-  const shortToFull: Record<string, keyof typeof finalScores> = {
-    str: "strength",
-    dex: "dexterity",
-    con: "constitution",
-    int: "intelligence",
-    wis: "wisdom",
-    cha: "charisma",
-  }
-
-  const finalScores = {
-    strength:     data.strength,
-    dexterity:    data.dexterity,
-    constitution: data.constitution,
-    intelligence: data.intelligence,
-    wisdom:       data.wisdom,
-    charisma:     data.charisma,
-  }
-
-  for (const [short, amount] of Object.entries(raceBonuses)) {
-    const full = shortToFull[short]
-    if (full) finalScores[full] = Math.min(20, finalScores[full] + amount)
-  }
+  const finalScores = abilityScoresWithBonuses(
+    {
+      strength: data.strength,
+      dexterity: data.dexterity,
+      constitution: data.constitution,
+      intelligence: data.intelligence,
+      wisdom: data.wisdom,
+      charisma: data.charisma,
+    },
+    raceKey,
+    classKey,
+  )
 
   // ------------------------------------------------------------------
   // 2. Hit points — use class hit die

@@ -1,4 +1,4 @@
-import { CANONICAL_RACES } from "@/lib/game/content"
+import { CANONICAL_CLASSES, CANONICAL_RACES } from "@/lib/game/content"
 import { slotsForLevel } from "@/lib/game/spell-slots"
 
 export type AbilityScores = {
@@ -94,6 +94,59 @@ export function racialAbilityBonuses(race: string): Record<string, number> {
     }
   }
   return bonuses
+}
+
+const ABILITY_TO_SHORT: Record<string, keyof AbilityScores> = {
+  strength: "strength",
+  dexterity: "dexterity",
+  constitution: "constitution",
+  intelligence: "intelligence",
+  wisdom: "wisdom",
+  charisma: "charisma",
+}
+
+const SHORT_TO_ABILITY: Record<string, keyof AbilityScores> = {
+  str: "strength",
+  dex: "dexterity",
+  con: "constitution",
+  int: "intelligence",
+  wis: "wisdom",
+  cha: "charisma",
+}
+
+/**
+ * Level-1 class training: +1 to each primary ability listed on the class.
+ * Mirrors the creator UI so Dragonborn/Wizard (and every combo) match the saved sheet.
+ */
+export function classAbilityBonuses(charClass: string): Record<string, number> {
+  const classDef = CANONICAL_CLASSES[charClass.toLowerCase()]
+  if (!classDef) return {}
+  const bonuses: Record<string, number> = {}
+  for (const ability of classDef.primaryAbility) {
+    const full = ABILITY_TO_SHORT[ability.toLowerCase()]
+    if (!full) continue
+    const short = full === "strength" ? "str" : full === "dexterity" ? "dex" : full === "constitution" ? "con" : full === "intelligence" ? "int" : full === "wisdom" ? "wis" : "cha"
+    bonuses[short] = (bonuses[short] ?? 0) + 1
+  }
+  return bonuses
+}
+
+/** Apply racial then class bonuses (cap 20), same order as character creation. */
+export function abilityScoresWithBonuses(
+  base: AbilityScores,
+  race: string,
+  charClass: string,
+): AbilityScores {
+  const merged = { ...base }
+  const apply = (bonuses: Record<string, number>) => {
+    for (const [short, amount] of Object.entries(bonuses)) {
+      const full = SHORT_TO_ABILITY[short]
+      if (full) merged[full] = Math.min(20, merged[full] + amount)
+    }
+  }
+  apply(racialAbilityBonuses(race))
+  apply(classAbilityBonuses(charClass))
+  return merged
 }
 
 /**
