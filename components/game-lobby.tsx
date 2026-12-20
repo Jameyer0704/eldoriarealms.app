@@ -1,7 +1,7 @@
 "use client"
 
 import { placeLabel } from "@/lib/game/place-label"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -68,6 +68,8 @@ export function GameLobby({
   const gameSettings = useGameSettingsSafe()
   const [difficulty, setDifficulty] = useState<DifficultyMode>(() => gameSettings.difficulty)
   const [coachNonce, setCoachNonce] = useState(0)
+  const coachTrigger = useRef<HTMLButtonElement>(null)
+  const coachId = useId()
   const [campaigns, setCampaigns] = useState(initialCampaigns)
   const hasAdventures = campaigns.length > 0
   const requested = starterScenarioById(searchParams.get("scenario"))
@@ -310,7 +312,10 @@ export function GameLobby({
               trigger={<>{hasAdventures ? "Saved adventures & options" : "Options"}<ChevronDown size={16} aria-hidden /></>}
               title="More options"
               open={taleSheetOpen}
-              onOpenChange={setTaleSheetOpen}
+              onOpenChange={(open) => {
+                setTaleSheetOpen(open)
+                if (!open) setCoachNonce(0)
+              }}
             >
               <div className={`mx-auto max-w-3xl space-y-5 px-3 pt-2 ${signedIn ? styles.adventureFolio : ""}`}>
                 <ContentWarning />
@@ -414,13 +419,25 @@ export function GameLobby({
                   type="button"
                   variant="ghost"
                   className="min-h-11 w-full text-muted-foreground text-base"
+                  ref={coachTrigger}
+                  aria-expanded={coachNonce > 0}
+                  aria-controls={coachNonce > 0 ? coachId : undefined}
                   onClick={replayLobbyCoach}
                 >
-                  <BookOpen className="size-3.5 mr-1.5" />
+                  <BookOpen className="size-3.5 mr-1.5" aria-hidden />
                   How this works
                 </Button>
+                {coachNonce > 0 ? (
+                  <Onboarding
+                    key={coachNonce}
+                    id={coachId}
+                    onComplete={() => {
+                      setCoachNonce(0)
+                      coachTrigger.current?.focus()
+                    }}
+                  />
+                ) : null}
                 <LobbyPricingTeaser />
-                {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
               </div>
             </DisclosureSheet>
           </div>

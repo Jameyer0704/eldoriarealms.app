@@ -8,6 +8,7 @@ import { chronicleForInstant } from "@/lib/game/daily-chronicle"
 import { devThreadFixturePlayer, devThreadFixtureSession } from "@/lib/game/dev-thread-fixture"
 import { tideStart } from "@/lib/game/tideglass"
 import { toCampaignCard } from "@/lib/game/campaign-library"
+import { coachStorageKey } from "@/lib/game/coach-marks"
 
 const f = vi.hoisted(() => ({
   create: vi.fn(),
@@ -47,12 +48,13 @@ vi.mock("@/components/game/campaign-library", () => ({ CampaignLibrary: () => nu
 vi.mock("@/components/auth/account-menu", () => ({ AccountMenu: () => null }))
 vi.mock("@/components/legal/terms-reaccept-dialog", () => ({ TermsReacceptDialog: () => null }))
 vi.mock("@/components/legal/site-footer", () => ({ SiteFooter: () => null }))
-vi.mock("@/components/marketing/lobby-pricing-teaser", () => ({ LobbyPricingTeaser: () => null }))
+vi.mock("@/components/marketing/lobby-pricing-teaser", () => ({
+  LobbyPricingTeaser: () => React.createElement("section", null, "Plans & Packs"),
+}))
 vi.mock("@/components/character-portrait-preview", () => ({ CharacterPortraitPreview: () => null }))
 vi.mock("@/components/art/cached-art-image", () => ({ CachedArtImage: () => null }))
 vi.mock("@/lib/growth/funnel-client", () => ({ trackFunnel: vi.fn() }))
 vi.mock("@/app/actions/dice-actions", () => ({ performAbilityScoreRolls: vi.fn() }))
-vi.mock("@/components/onboarding", () => ({ Onboarding: () => null }))
 vi.mock("next/link", () => ({ default: "a" }))
 
 let root: ReturnType<typeof createRoot>
@@ -423,9 +425,8 @@ it("retries a failed library on return without assuming there are no saves", asy
   expect(f.create).not.toHaveBeenCalled()
 })
 
-it.each(["", "sunken-court"])("resumes the active saved hero without a recap for scenario %s", async (scenario) => {
-  if (scenario) f.query.set("scenario", scenario)
-  const card = toCampaignCard({
+function savedAdventure() {
+  return toCampaignCard({
     sessionId: session.id,
     name: session.name,
     status: "playing",
@@ -441,6 +442,42 @@ it.each(["", "sunken-court"])("resumes the active saved hero without a recap for
     lastPlayedAt: null,
     nowMs: 0,
   })
+}
+
+it("opens lobby help next to its trigger and returns focus after Got it, including replays", async () => {
+  const key = coachStorageKey("lobby")
+  localStorage.setItem(key, "1")
+  try {
+    await act(async () =>
+      root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [savedAdventure()] })),
+    )
+    await click("Saved adventures & options")
+    const trigger = button("How this works")
+    expect(document.body.textContent).not.toContain("Start on a choice")
+    for (let i = 0; i < 2; i++) {
+      trigger.focus()
+      await click("How this works")
+      const card = trigger.nextElementSibling!
+      expect(card.textContent).toContain("Start on a choice")
+      expect(card.id).toBe(trigger.getAttribute("aria-controls"))
+      expect(trigger.getAttribute("aria-expanded")).toBe("true")
+      expect(document.activeElement).toBe(card)
+      button("Got it").focus()
+      await click("Got it")
+      expect(document.activeElement).toBe(trigger)
+      expect(trigger.getAttribute("aria-expanded")).toBe("false")
+      expect(card.isConnected).toBe(false)
+      expect(localStorage.getItem(key)).toBe("1")
+    }
+    expectNoAutomaticTurn()
+  } finally {
+    localStorage.removeItem(key)
+  }
+})
+
+it.each(["", "sunken-court"])("resumes the active saved hero without a recap for scenario %s", async (scenario) => {
+  if (scenario) f.query.set("scenario", scenario)
+  const card = savedAdventure()
   await act(async () =>
     root.render(
       React.createElement(GameLobby, {
