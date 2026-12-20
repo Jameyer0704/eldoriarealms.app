@@ -154,6 +154,8 @@
 .markerLabel {
   position: absolute;
   top: calc(100% - 4px);
+  left: 50%;
+  translate: -50% 0;
   width: max-content;
   pointer-events: none;
   max-width: 18ch;
@@ -169,6 +171,24 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.markerLabelStart {
+  top: 50%;
+  left: calc(100% - 6px);
+  translate: 0 -50%;
+}
+
+.markerLabelEnd {
+  top: 50%;
+  left: auto;
+  right: calc(100% - 6px);
+  translate: 0 -50%;
+}
+
+.markerLabelAbove {
+  top: auto;
+  bottom: calc(100% - 4px);
 }
 
 .marker_current .markerVisual {

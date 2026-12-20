@@ -177,6 +177,8 @@ export function RegionMapView({
               selected={Boolean(selection && sameLocationId(String(selection.id), String(node.id)))}
               tracked={decor?.tracked}
               romancePresent={decor?.romancePresent}
+              x={node.x}
+              y={node.y}
               style={{
                 left: `clamp(22px, ${node.x * 100}%, 100% - 22px)`,
                 top: `${node.y * 100}%`,

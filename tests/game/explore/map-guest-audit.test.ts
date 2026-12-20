@@ -4,7 +4,7 @@ import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { RegionMapView } from "@/components/explore/map/region-map-view"
-import { mapNodeDisplayLabel, mapNodeStateLabel } from "@/lib/game/explore/map-node-label"
+import { mapNodeDisplayLabel, mapNodeLabelPlacement, mapNodeStateLabel } from "@/lib/game/explore/map-node-label"
 import { buildRegionMapModel } from "@/lib/game/explore/travel-graph"
 import { readExploreTravelWorldState } from "@/lib/game/explore/travel-resolve"
 import type { LocationId } from "@/lib/game/locations"
@@ -19,6 +19,15 @@ describe("guest map labels and travel discovery", () => {
     expect(mapNodeDisplayLabel("undiscovered", "Salt Market")).toBe("Undiscovered")
     expect(mapNodeStateLabel("rumored")).toBe("Undiscovered")
     expect(mapNodeStateLabel("current")).toBe("You are here")
+  })
+
+  it("keeps edge place names inside the chart", () => {
+    expect(mapNodeLabelPlacement(0.15, 0.21)).toBe("start")
+    expect(mapNodeLabelPlacement(0.08, 0.45)).toBe("start")
+    expect(mapNodeLabelPlacement(0.82, 0.63)).toBe("end")
+    expect(mapNodeLabelPlacement(0.5, 0.08)).toBe("start")
+    expect(mapNodeLabelPlacement(0.18, 0.68)).toBe("start")
+    expect(mapNodeLabelPlacement(0.38, 0.78)).toBe("above")
   })
 
   it("keeps a visited tavern discovered when the save used the hyphen id", () => {
@@ -84,6 +93,8 @@ describe("region map enter and legend", () => {
 
 describe("travel panel reachability markup", () => {
   it("puts harbor destinations ahead of the tall region map", () => {
+    const delegate = fs.readFileSync("components/game/board-tool-panels.tsx", "utf8")
+    expect(delegate).toMatch(/min-h-0 flex-1 flex-col/)
     const tool = fs.readFileSync("components/game/tool-panel-body.tsx", "utf8")
     const guideAt = tool.indexOf('part="destinations"')
     const mapAt = tool.indexOf("<RegionMapView")

@@ -55,6 +55,8 @@ export function WorldRegionsMap({
               kind="region_hub"
               state={node.state}
               selected={selection === node.id || node.id === current}
+              x={node.x}
+              y={node.y}
               style={{ left: `${node.x * 100}%`, top: `${node.y * 100}%` }}
               onClick={() => onSelectRegion?.(node.id)}
             />
