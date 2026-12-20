@@ -208,7 +208,7 @@
           "label": "Sunken Court",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -665,7 +665,7 @@
           "label": "Silvergale Road",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -1250,7 +1250,7 @@
           "label": "Moon-Silver Groves",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -1948,7 +1948,7 @@
           "label": "Starfall Conclave",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2306,10 +2306,10 @@
           "label": "Archive Stair",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
+            "x": 0.16,
+            "y": 0.5056,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.08
           },
           "standAt": {
             "x": 0.1719,
@@ -2328,7 +2328,7 @@
           "label": "Starfall Conclave",
           "shape": {
             "kind": "rect",
-            "x": 0.8819,
+            "x": 0.8,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2712,7 +2712,7 @@
           "label": "Moon-Silver Groves",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3135,7 +3135,7 @@
           "label": "Moon-Silver Groves",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14

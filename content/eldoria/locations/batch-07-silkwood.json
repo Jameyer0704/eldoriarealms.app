@@ -254,7 +254,7 @@
           "label": "Caravan Gate",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -621,7 +621,7 @@
           "label": "Silkwood Road",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -1132,7 +1132,7 @@
           "label": "Silkwood Border",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -1832,7 +1832,7 @@
           "label": "Shifting Canopy",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2339,7 +2339,7 @@
           "label": "Silkwood Border",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2687,7 +2687,7 @@
           "label": "Shifting Canopy",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2994,7 +2994,7 @@
           "label": "Weaver's Glade",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3201,10 +3201,10 @@
           "label": "Weaver's Glade",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
+            "x": 0.16,
+            "y": 0.5056,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.08
           },
           "standAt": {
             "x": 0.1719,
@@ -3457,7 +3457,7 @@
           "label": "Shifting Canopy",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3872,7 +3872,7 @@
           "label": "Briar Queen's Court",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
