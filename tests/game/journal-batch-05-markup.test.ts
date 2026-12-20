@@ -12,9 +12,10 @@ describe("journal batch 05 cartoon UI", () => {
   const panel = read("components/hud/journal-panel.tsx")
   const questCard = read("components/journal/quest-card.tsx")
   const questNote = read("components/journal/quest-note.tsx")
+  const journalEmpty = read("components/journal/journal-empty.tsx")
   const places = read("components/empty-states/places-empty.tsx")
   const choices = read("components/empty-states/choices-empty.tsx")
-  const blobs = [css, tabs, panel, questCard, questNote, places, choices].join("\n")
+  const blobs = [css, tabs, panel, questCard, questNote, journalEmpty, places, choices].join("\n")
 
   it("includes Wren Places and Choices empty copy", () => {
     expect(places).toContain("No places remembered yet")
@@ -37,6 +38,8 @@ describe("journal batch 05 cartoon UI", () => {
     expect(questNote).toContain("QuestNoteStack")
     expect(css).toMatch(/questNote/)
     expect(css).toMatch(/min-height:\s*44px/)
+    expect(journalEmpty).toContain("empty-quests.webp")
+    expect(journalEmpty).toContain("JournalEmpty")
   })
 
   it("avoids mature copy on journal surfaces", () => {
