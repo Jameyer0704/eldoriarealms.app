@@ -202,7 +202,7 @@ export function resolveTravel(
     turns: travelClockTurns,
     departingRegionId: departRegion,
   })
-  let placeVisits = recordVisit(state.placeVisits, to)
+  const placeVisits = recordVisit(state.placeVisits, to)
   const timeText = formatTimePassage(before, afterClock.clock)
   const destName = locationById(to).name
 
