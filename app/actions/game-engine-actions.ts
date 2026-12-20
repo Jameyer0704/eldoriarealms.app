@@ -14,6 +14,7 @@ import {
   commitHarborDoorArrivalInMemory,
   commitResolvedExploreArrival,
   confirmMapArrivalInMemory,
+  pendingArrivalFromExploreRequest,
   type ResolvedExploreArrival,
 } from "@/lib/game/explore/travel-resolve"
 import { completeOpeningScene } from "@/lib/game/quests/opening-complete"
@@ -1176,6 +1177,7 @@ async function persistOpeningCompletion(sessionId: string): Promise<void> {
   const fallback = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
   const memory = storyMemoryFromDb(row.story_memory, fallback)
   const next = completeOpeningScene(memory)
+  if (next === memory) return
   await db
     .update(gameSessions)
     .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
@@ -1261,6 +1263,18 @@ async function processPlayerAction(
 
   const isDiceResult = opts.trustedDiceResult === true
 
+  // A Harbor save that already showed the ferry opening may still lack the flag
+  // if the board never streamed narration. Write it before the turn settles.
+  if (!isDiceResult) {
+    await persistOpeningCompletion(session_id)
+    const [opened] = await db
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, session_id))
+      .limit(1)
+    if (opened) session.story_memory = opened.story_memory
+  }
+
   // Multiplayer turn queue: in sessions with more than one seat, only the
   // current-turn player may act. The first actor claims the turn; it advances
   // after a completed DM exchange (not while a roll is pending).
@@ -1337,21 +1351,7 @@ async function processPlayerAction(
       allowMature: effectiveNsfw,
     })
     if (!validation.ok) throw new Error("EXPLORE_REFUSED")
-    if (parsed.data.action.verb === "travel" && parsed.data.action.target?.kind === "location") {
-      pendingArrival = {
-        verb: "travel",
-        fromLocationId: parsed.data.locationId,
-        toLocationId: parsed.data.action.target.id,
-        mode: parsed.data.action.choiceId === "fast" ? "fast" : "walk",
-      }
-    } else if (parsed.data.action.verb === "go_through" && parsed.data.action.target?.id) {
-      pendingArrival = {
-        verb: "go_through",
-        fromLocationId: parsed.data.locationId,
-        hotspotId: parsed.data.action.target.id,
-        scene,
-      }
-    }
+    pendingArrival = pendingArrivalFromExploreRequest(parsed.data, scene)
     dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
     exploreVolatile = buildExplorePromptBlock({
       scene,
@@ -2185,6 +2185,9 @@ export async function prepareGameStoryOpening(
   // The unfinished chapter is already an opening. Re-seeding it would return
   // a player in the garden or tavern to the scenario's court location.
   if (previous.tideglass && !isTideComplete(previous.tideglass)) {
+    // The Harbor board shows the ferry opening itself and never streams this
+    // path. Write opening_done here so the first quest step can finish.
+    await persistOpeningCompletion(session_id)
     return { heroName: firstPlayer.character_name, hasOpening: false }
   }
   const scenario = starterScenarioById(sanitizeStarterScenarioId(previous.starterScenarioId))

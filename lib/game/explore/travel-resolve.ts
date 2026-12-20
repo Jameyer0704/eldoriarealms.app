@@ -339,6 +339,38 @@ export interface ResolvedExploreArrival {
   scene?: ExploreScene
 }
 
+/** Map travel and door travel, including the radial door request the board sends. */
+export function pendingArrivalFromExploreRequest(
+  request: {
+    action: { verb: string; source?: string; target?: { kind: string; id: string }; choiceId?: string }
+    locationId: string
+  },
+  scene: ExploreScene,
+): ResolvedExploreArrival | undefined {
+  const target = request.action.target
+  if (request.action.verb === "travel" && target?.kind === "location") {
+    return {
+      verb: "travel",
+      fromLocationId: request.locationId,
+      toLocationId: target.id,
+      mode: request.action.choiceId === "fast" ? "fast" : "walk",
+    }
+  }
+  if (!target?.id) return undefined
+  const doorTravel = request.action.verb === "travel" && target.kind === "door"
+  const goThrough = request.action.verb === "go_through"
+  if (!doorTravel && !goThrough) return undefined
+  const hotspot = scene.hotspots.find((row) => row.id === target.id || row.refId === target.id)
+  const hotspotId = hotspot?.id ?? target.id
+  if (!scene.exits.some((exit) => exit.hotspotId === hotspotId)) return undefined
+  return {
+    verb: "go_through",
+    fromLocationId: request.locationId,
+    hotspotId,
+    scene,
+  }
+}
+
 function currentTravelId(memory: Record<string, unknown>, fallback: string): LocationId {
   const world = isRecord(memory.world) ? memory.world : {}
   const raw =

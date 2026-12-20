@@ -17,6 +17,7 @@ function openingLocationId(memory: StoryMemory): string {
  * itself so the first Harbor quest step can complete without a model tag.
  */
 export function completeOpeningScene(memory: StoryMemory): StoryMemory {
+  if (!memory.quests?.some((quest) => quest.id === "q_harbor_names_that_fade")) return memory
   const flags = readQuestFlags(memory)
   const withFlag: StoryMemory = flags.includes(OPENING_DONE)
     ? memory

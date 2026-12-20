@@ -653,7 +653,11 @@ export function GameBoard({
             e.event_type === "narration" &&
             decodeNarrationMessage(e.message).narration.trim().length > 0,
         )
-        if (!harbor && !hasNarration && (!record || record.stage === "invited")) {
+        if (harbor) {
+          await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
+          const raw = await getSessionStoryMemory(initialSession.id)
+          setStoryMemory(parseStoryMemory(raw) ?? null)
+        } else if (!hasNarration && (!record || record.stage === "invited")) {
           const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
           if (!prep.hasOpening) {
             await streamOpening()
@@ -1095,8 +1099,10 @@ export function GameBoard({
       narrationBaseline.current = null
       setIsSending(false)
       const message = err instanceof Error ? err.message : ""
+      await loadGameData()
+      const raw = await getSessionStoryMemory(initialSession.id).catch(() => null)
+      if (raw) setStoryMemory(parseStoryMemory(raw) ?? null)
       if (body.roll) {
-        await loadGameData()
         if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
           setError("Narration paused. Continue the saved check or reload to sync.")
           return
