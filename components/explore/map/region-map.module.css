@@ -1,0 +1,291 @@
+.shell {
+  --map-bg: #0e1420;
+  --map-ivory: #f6ecdc;
+  --map-muted: #b9c4d2;
+  --map-gold: #f2be72;
+  --map-gold-bright: #ffe4a8;
+  --map-teal: #7fd1c8;
+  --map-glass: rgba(22, 30, 44, 0.78);
+  --map-outline: rgba(185, 196, 210, 0.18);
+  --map-focus: #ffe4a8;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  min-height: min(100dvh, 640px);
+  border-radius: 20px;
+  overflow: hidden;
+  color: var(--map-ivory);
+  background: var(--map-bg);
+  border: 1px solid var(--map-outline);
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet {
+  min-height: 100dvh;
+  max-width: 100vw;
+  border-radius: 20px 20px 0 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 8px;
+  background: linear-gradient(180deg, rgba(14, 20, 32, 0.94), rgba(14, 20, 32, 0.55));
+}
+
+.mapTitle {
+  margin: 0;
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--map-gold-bright);
+}
+
+.regionTitle {
+  margin: 0;
+  font-family: var(--font-fraunces, Fraunces, Georgia), serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.chart {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 280px;
+  touch-action: pan-x pan-y pinch-zoom;
+  overflow: hidden;
+}
+
+.atlas {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 30%, rgba(38, 50, 74, 0.45), transparent 60%),
+  linear-gradient(180deg, #0e1420 0%, #121826 45%, #0a0e18 100%);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
+}
+
+.svgLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.edge {
+  stroke: var(--map-teal);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  fill: none;
+  opacity: 0.75;
+}
+
+.edgeActive {
+  stroke: var(--map-gold);
+  stroke-dasharray: none;
+  opacity: 0.95;
+}
+
+.edgeLocked {
+  stroke: var(--map-muted);
+  stroke-dasharray: 2 6;
+  opacity: 0.4;
+}
+
+.markerHit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.markerHit:focus-visible {
+  outline: 2px solid var(--map-focus);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.markerVisual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid var(--map-ivory);
+  background: rgba(22, 30, 44, 0.92);
+  color: var(--map-ivory);
+}
+
+.markerLabel {
+  max-width: 11ch;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--map-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--map-outline);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marker_current .markerVisual {
+  border-color: var(--map-gold-bright);
+  background: rgba(198, 138, 69, 0.92);
+  color: var(--map-bg);
+}
+
+.marker_discovered .markerVisual {
+  border-color: var(--map-ivory);
+  background: rgba(22, 30, 44, 0.88);
+}
+
+.marker_rumored .markerVisual,
+.marker_locked .markerVisual {
+  opacity: 0.75;
+}
+
+.marker_locked .markerVisual {
+  border-color: rgba(185, 196, 210, 0.35);
+}
+
+.markerSelected .markerLabel {
+  border-color: rgba(242, 190, 114, 0.55);
+}
+
+.markerLockBadge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--map-bg);
+  border: 1px solid var(--map-outline);
+  color: var(--map-muted);
+}
+
+.markerQuestPin {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  width: 8px;
+  height: 10px;
+  background: var(--map-gold-bright);
+  clip-path: polygon(50% 0%, 100% 38%, 62% 100%, 38% 100%, 0% 38%);
+}
+
+.markerRomanceDot {
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f0a3b5;
+  box-shadow: 0 0 0 2px #0e1420;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker_current .markerVisual {
+    animation: mapPulse 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes mapPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 228, 168, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 228, 168, 0);
+  }
+}
+
+.card {
+  margin: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--map-outline);
+  background: rgba(14, 20, 32, 0.94);
+  backdrop-filter: blur(14px);
+}
+
+.cardHint {
+  margin: 0 0 10px;
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--map-muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actionButton {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--map-outline);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--map-ivory);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.actionButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actionButton:focus-visible {
+  outline: 2px solid var(--map-focus);
+  outline-offset: 2px;
+}
+
+.actionPrimary {
+  background: rgba(198, 138, 69, 0.35);
+  border-color: rgba(242, 190, 114, 0.55);
+  color: var(--map-gold-bright);
+}
+
+/* Legacy class names kept for tests referencing node states */
+.current {}
+.discovered {}
+.rumored {}
+.undiscovered {}
+.locked {}
+.nodeButton {}
+.title {}

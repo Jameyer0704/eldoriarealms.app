@@ -1,0 +1,4673 @@
+[
+  {
+    "id": "loc-harbor-docks",
+    "repo_id": "loc_harbor_docks",
+    "name": "Harbor Docks",
+    "kind": "district",
+    "location_kind": "docks",
+    "region": "harbor-estuary",
+    "saved_name": "Lantern Quay",
+    "art_key": "harbor_docks",
+    "description": "Rope creaks on the pilings and gulls argue over the tide register. Salt wind carries honey smoke from the tavern uphill.",
+    "mood": "Salt wind, rope and the last ferry waiting.",
+    "lede": "The last ferry waits with one lamp lit while twelve names fade from the passenger book in your hands.",
+    "lore": "Harbor Docks is the gateway of the Harbor Estuary, where Crown clerks, smugglers and fallen nobles collide and ferries run on tide-bells. Ysra Venn keeps the gangplank of the last ferry, carrying passengers the court would rather forget. The tide register on the pier is living vellum, and lately its names thin like breath on glass. Beneath the pier, the tide leaves beads of salt glass in the sand. Beneath the quay lie the flooded harbor vaults, where Harbor Bailiff Vane, the Tide-Collector, drowned witnesses.",
+    "hook": "Twelve names fade from the ferry list as you sign it.",
+    "encounter": "Corwin Tamsell, a Crown clerk, counts the passengers twice and lingers on your name.",
+    "npc_ids": [
+      "ysra-venn",
+      "orren-vale",
+      "corwin-tamsell",
+      "nerissa-tide"
+    ],
+    "connection_ids": [
+      "loc-lantern-lark",
+      "loc-moon-garden",
+      "loc-tide-observatory",
+      "loc-salt-market",
+      "loc-ysras-cove",
+      "loc-nerissa-reef-shrine",
+      "loc-harbor-vaults"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-lark",
+        "turns": 0
+      },
+      {
+        "to": "loc-moon-garden",
+        "turns": 1
+      },
+      {
+        "to": "loc-tide-observatory",
+        "turns": 1
+      },
+      {
+        "to": "loc-salt-market",
+        "turns": 0
+      },
+      {
+        "to": "loc-ysras-cove",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "ysra_cove_unlocked",
+        "unlock": {
+          "npc_id": "ysra-venn",
+          "min_stage": "friend",
+          "or_romance_declined": true,
+          "label": "Close friend"
+        }
+      },
+      {
+        "to": "loc-nerissa-reef-shrine",
+        "turns": 1,
+        "hidden": true,
+        "unlock": {
+          "quest_id": "q-harbor-nerissa-salt-gold",
+          "step_id": "outwit-crown-divers"
+        }
+      },
+      {
+        "to": "loc-harbor-vaults",
+        "turns": 1,
+        "hidden": true,
+        "unlock": {
+          "item_id": "archive-key",
+          "flag": "archive_key",
+          "label": "Key to the Harbor Vaults",
+          "also_quest_step": {
+            "questId": "q-harbor-names-that-fade",
+            "stepId": "vane-ambush"
+          }
+        }
+      }
+    ],
+    "rooms": [
+      "pier",
+      "ferry_deck",
+      "under_pier",
+      "sea-stairs",
+      "under-lantern-quay"
+    ],
+    "time_of_day": {
+      "dawn": "Mist lifts off the water in pale sheets. The first ferry bumps the pier, and gulls pick at the rope knots.",
+      "morning": "Rope creaks on the pilings and gulls argue over the tide register. Salt wind carries honey smoke from the tavern uphill.",
+      "afternoon": "Sunlight flashes on wet planks. Dockhands stack crates and trade rope bracelets before the tide turns.",
+      "dusk": "Amber ferry lanterns bloom one by one along the quay. The last ferry waits with one lamp lit.",
+      "night": "Blue ferry lamps cut narrow paths across black water. The quay empties except for footsteps that stop when you look up."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-harbor-docks",
+      "region": "harbor-estuary",
+      "template": "street",
+      "layers": {
+        "background": {
+          "day": "location-harbor-docks-day-sky",
+          "dusk": "location-harbor-docks-dusk-sky",
+          "night": "location-harbor-docks-night-sky"
+        },
+        "midground": {
+          "day": "location-harbor-docks-day-mid",
+          "dusk": "location-harbor-docks-dusk-mid",
+          "night": "location-harbor-docks-night-mid"
+        },
+        "foreground": "location-harbor-docks-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-harbor-docks-day-fg",
+          "dusk": "location-harbor-docks-dusk-fg",
+          "night": "location-harbor-docks-night-fg"
+        }
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "########....####################",
+        "#######......###################",
+        "######........#########.....####",
+        "####........................####",
+        ".##..........................###",
+        ".#............................##",
+        ".#............................##",
+        ".#.....#......................##",
+        ".#....###.....................##",
+        "#............................###",
+        "#.#.............####.........###",
+        "##.#...........######........###",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.1719,
+          "y": 0.8056
+        },
+        "from:loc-lantern-lark": {
+          "x": 0.29,
+          "y": 0.6
+        },
+        "from:loc-moon-garden": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-tide-observatory": {
+          "x": 0.7656,
+          "y": 0.3611
+        },
+        "from:loc-salt-market": {
+          "x": 0.08,
+          "y": 0.58
+        },
+        "from:loc-ysras-cove": {
+          "x": 0.3906,
+          "y": 0.8611
+        },
+        "from:loc-nerissa-reef-shrine": {
+          "x": 0.5156,
+          "y": 0.4167
+        },
+        "from:loc-harbor-vaults": {
+          "x": 0.2656,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-lantern-lark",
+          "type": "door",
+          "label": "Lantern & Lark",
+          "shape": {
+            "kind": "rect",
+            "x": 0.25,
+            "y": 0.47,
+            "w": 0.07,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.29,
+            "y": 0.6
+          },
+          "refId": "loc-harbor-docks->loc-lantern-lark",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-moon-garden",
+          "type": "door",
+          "label": "Moon Garden",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-harbor-docks->loc-moon-garden",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-tide-observatory",
+          "type": "door",
+          "label": "Tide Observatory",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.3611
+          },
+          "refId": "loc-harbor-docks->loc-tide-observatory",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-salt-market",
+          "type": "door",
+          "label": "Salt Market",
+          "shape": {
+            "kind": "rect",
+            "x": 0.01,
+            "y": 0.47,
+            "w": 0.07,
+            "h": 0.16
+          },
+          "standAt": {
+            "x": 0.08,
+            "y": 0.58
+          },
+          "refId": "loc-harbor-docks->loc-salt-market",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ysras-cove",
+          "type": "door",
+          "label": "Ysra's Cove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3819,
+            "y": 0.8011,
+            "w": 0.08,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.8611
+          },
+          "refId": "loc-harbor-docks->loc-ysras-cove",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "flag": "ysra_cove_unlocked"
+          }
+        },
+        {
+          "id": "hs-exit-nerissa-reef-shrine",
+          "type": "door",
+          "label": "Reef Shrine Cove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "refId": "loc-harbor-docks->loc-nerissa-reef-shrine",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "questStep": {
+              "questId": "q-harbor-nerissa-salt-gold",
+              "stepId": "outwit-crown-divers"
+            }
+          }
+        },
+        {
+          "id": "hs-exit-harbor-vaults",
+          "type": "door",
+          "label": "Harbor Vaults",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          },
+          "refId": "loc-harbor-docks->loc-harbor-vaults",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "any": [
+              {
+                "hasItem": "archive-key"
+              },
+              {
+                "flag": "archive_key"
+              },
+              {
+                "questStep": {
+                  "questId": "q-harbor-names-that-fade",
+                  "stepId": "vane-ambush"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-ysra-venn",
+          "type": "npc",
+          "label": "Ysra Venn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1056,
+            "y": 0.4844,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.1406,
+            "y": 0.75
+          },
+          "refId": "ysra-venn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-orren-vale",
+          "type": "npc",
+          "label": "Orren Vale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0744,
+            "y": 0.5956,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.1406,
+            "y": 0.8056
+          },
+          "refId": "orren-vale",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-corwin-tamsell",
+          "type": "npc",
+          "label": "Corwin Tamsell",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1681,
+            "y": 0.54,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2031,
+            "y": 0.8056
+          },
+          "refId": "corwin-tamsell",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-nerissa-tide",
+          "type": "npc",
+          "label": "Nerissa Solis",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.5956,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.8056
+          },
+          "refId": "nerissa-tide",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-tide-register",
+          "type": "object",
+          "label": "Tide register",
+          "shape": {
+            "kind": "rect",
+            "x": 0.17,
+            "y": 0.52,
+            "w": 0.07,
+            "h": 0.07
+          },
+          "standAt": {
+            "x": 0.2,
+            "y": 0.64
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Living vellum. Twelve names have thinned to pale ghosts where ink should be."
+        },
+        {
+          "id": "hs-crates",
+          "type": "container",
+          "label": "Dock crates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.01,
+            "y": 0.66,
+            "w": 0.12,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.15,
+            "y": 0.66
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ferry-rope-bracelet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Salt-stiff crates roped to the pier. One lid sits loose, and something glints in the straw.",
+          "once": true
+        },
+        {
+          "id": "hs-salt-glass-bead",
+          "type": "loot",
+          "label": "Salt glass bead",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3,
+            "y": 0.88,
+            "r": 0.03
+          },
+          "standAt": {
+            "x": 0.32,
+            "y": 0.84
+          },
+          "refId": "i-salt-glass-bead",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-salt-glass-bead",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A bead of sea-green glass, smoothed by the tide, lies in the sand beneath the pier.",
+          "once": true
+        },
+        {
+          "id": "hs-rope-seller",
+          "type": "shop",
+          "label": "Rope-seller's stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.045,
+            "y": 0.79,
+            "w": 0.08,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.8611
+          },
+          "refId": "shop-harbor-rope",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Coils of tarred rope hang beside rope bracelets and a dented harbor lantern."
+        },
+        {
+          "id": "hs-ferry-gangplank",
+          "type": "object",
+          "label": "Ferry gangplank",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.705,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.8056
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The last ferry waits with one lamp lit. The gangplank creaks, and the tide breathes beneath it."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "ysra-venn",
+          "at": {
+            "x": 0.1406,
+            "y": 0.6944
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.1406,
+              "y": 0.6944
+            },
+            "morning": {
+              "x": 0.1406,
+              "y": 0.6944
+            },
+            "afternoon": {
+              "x": 0.1406,
+              "y": 0.6944
+            },
+            "dusk": {
+              "x": 0.1406,
+              "y": 0.6944
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-ysra-venn"
+        },
+        {
+          "npcId": "orren-vale",
+          "at": {
+            "x": 0.1094,
+            "y": 0.8056
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.1094,
+              "y": 0.8056
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-orren-vale"
+        },
+        {
+          "npcId": "corwin-tamsell",
+          "at": {
+            "x": 0.2031,
+            "y": 0.75
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.2031,
+              "y": 0.75
+            },
+            "morning": {
+              "x": 0.2031,
+              "y": 0.75
+            },
+            "afternoon": {
+              "x": 0.2031,
+              "y": 0.75
+            },
+            "dusk": {
+              "x": 0.2031,
+              "y": 0.75
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-corwin-tamsell"
+        },
+        {
+          "npcId": "nerissa-tide",
+          "at": {
+            "x": 0.3906,
+            "y": 0.8056
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.3906,
+              "y": 0.8056
+            },
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.3906,
+              "y": 0.8056
+            }
+          },
+          "hotspotId": "hs-npc-nerissa-tide"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-lantern-lark",
+          "to": "loc-lantern-lark",
+          "exitKey": "loc-harbor-docks->loc-lantern-lark",
+          "label": "Lantern & Lark",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.29,
+            "y": 0.6
+          }
+        },
+        {
+          "hotspotId": "hs-exit-moon-garden",
+          "to": "loc-moon-garden",
+          "exitKey": "loc-harbor-docks->loc-moon-garden",
+          "label": "Moon Garden",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-tide-observatory",
+          "to": "loc-tide-observatory",
+          "exitKey": "loc-harbor-docks->loc-tide-observatory",
+          "label": "Tide Observatory",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.3611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-salt-market",
+          "to": "loc-salt-market",
+          "exitKey": "loc-harbor-docks->loc-salt-market",
+          "label": "Salt Market",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.08,
+            "y": 0.58
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ysras-cove",
+          "to": "loc-ysras-cove",
+          "exitKey": "loc-harbor-docks->loc-ysras-cove",
+          "label": "Ysra's Cove",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.3906,
+            "y": 0.8611
+          },
+          "hidden": true,
+          "revealFlag": "ysra_cove_unlocked",
+          "unlock": {
+            "npc_id": "ysra-venn",
+            "min_stage": "friend",
+            "or_romance_declined": true,
+            "label": "Close friend"
+          }
+        },
+        {
+          "hotspotId": "hs-exit-nerissa-reef-shrine",
+          "to": "loc-nerissa-reef-shrine",
+          "exitKey": "loc-harbor-docks->loc-nerissa-reef-shrine",
+          "label": "Reef Shrine Cove",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "hidden": true,
+          "unlock": {
+            "quest_id": "q-harbor-nerissa-salt-gold",
+            "step_id": "outwit-crown-divers"
+          }
+        },
+        {
+          "hotspotId": "hs-exit-harbor-vaults",
+          "to": "loc-harbor-vaults",
+          "exitKey": "loc-harbor-docks->loc-harbor-vaults",
+          "label": "Harbor Vaults",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          },
+          "hidden": true,
+          "unlock": {
+            "item_id": "archive-key",
+            "flag": "archive_key",
+            "label": "Key to the Harbor Vaults",
+            "also_quest_step": {
+              "questId": "q-harbor-names-that-fade",
+              "stepId": "vane-ambush"
+            }
+          }
+        }
+      ],
+      "shops": [
+        "shop-harbor-rope"
+      ],
+      "combat": {
+        "enabled": true,
+        "enemySpawns": [
+          {
+            "enemyId": "dock-thug",
+            "at": {
+              "x": 0.0781,
+              "y": 0.75
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "nerissa-tide",
+        "times": [
+          "dawn",
+          "night"
+        ],
+        "room_id": "sea-stairs"
+      },
+      {
+        "npc_id": "ysra-venn",
+        "times": [
+          "dawn",
+          "morning",
+          "afternoon",
+          "dusk"
+        ]
+      },
+      {
+        "npc_id": "orren-vale",
+        "times": [
+          "dusk"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-harbor-ferry-deckhand",
+          "title": "Ferry deckhand",
+          "pay_gp": 15,
+          "skill": "Athletics",
+          "dc": 11
+        }
+      ],
+      "crafting": [
+        {
+          "station": "rope-walk bench",
+          "makes": [
+            "gift",
+            "gear"
+          ],
+          "dc": {
+            "common": 12,
+            "uncommon": 14
+          }
+        }
+      ],
+      "procedural_anchor": true,
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Harbor shipwright",
+        "Night-ferry deckhand",
+        "Net-mender on the pier"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
+  },
+  {
+    "id": "loc-lantern-lark",
+    "repo_id": "loc_lantern_lark",
+    "name": "The Lantern & Lark",
+    "kind": "room",
+    "location_kind": "tavern",
+    "region": "harbor-estuary",
+    "art_key": "lantern_lark",
+    "description": "Honey cakes steam behind the bar while dockhands trade rumors at low tables. Miri watches the door as if guests might walk in from yesterday.",
+    "mood": "Honey, hearth smoke and secrets kept behind the bar.",
+    "lede": "Lamplight pools on the timber floor. There's room at the bar and an empty seat by the hearth.",
+    "lore": "The Lantern & Lark is the harbor's warmest room, kept by Miri, who hears everything and repeats nothing. Her guest book holds a signature in your name, written the night before you arrived, though you had never set foot in the city. In the cellar, salt-stiff letters lie wedged between the crates. The forged signature's downstrokes are heavy and even, the pressure of a hand used to pressing seals.",
+    "hook": "The guest book lies open to a page that should not exist.",
+    "encounter": "A broad-shouldered man in a bailiff's coat pays for cider, glances once at the guest book, and leaves without drinking.",
+    "npc_ids": [
+      "miri-lark",
+      "cael-maren"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks",
+      "loc-salt-market"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 0
+      },
+      {
+        "to": "loc-salt-market",
+        "turns": 0
+      }
+    ],
+    "rooms": [
+      "taproom",
+      "upstairs",
+      "cellar"
+    ],
+    "time_of_day": {
+      "dawn": "Chairs stand upturned on tables. Miri sweeps pear petals from the step and hums three notes.",
+      "morning": "Honey cakes steam behind the bar while dockhands trade rumors at low tables. Miri watches the door as if guests might walk in from yesterday.",
+      "afternoon": "Cider and warm bread scent the taproom. Travelers dry their cloaks by the hearth and lower their voices when Miri passes.",
+      "dusk": "Lamps are lit along the bar. A well-dressed figure takes the corner table where the light doesn't quite reach.",
+      "night": "A lark-shaped lantern throws soft gold across empty stools. Someone left a guest book open to a page that should not exist."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-lantern-lark",
+      "region": "harbor-estuary",
+      "template": "tavern",
+      "layers": {
+        "midground": {
+          "day": "location-lantern-and-lark-day",
+          "night": "location-lantern-and-lark-night"
+        },
+        "foreground": "TODO:location-lantern-and-lark-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "########..............##########",
+        "#######................#########",
+        "######..................########",
+        "#####....................#######",
+        "####......................######",
+        "###........................#####",
+        "###........................#####",
+        "####......................######",
+        "####......................######",
+        "#####....................#######",
+        "######..................########",
+        "#######................#########",
+        "########..............##########",
+        "#########............###########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.1094,
+          "y": 0.4722
+        },
+        "from:loc-salt-market": {
+          "x": 0.8281,
+          "y": 0.4722
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          },
+          "refId": "loc-lantern-lark->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-salt-market",
+          "type": "door",
+          "label": "Salt Market",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          },
+          "refId": "loc-lantern-lark->loc-salt-market",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-miri-lark",
+          "type": "npc",
+          "label": "Miri",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "refId": "miri-lark",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-cael-maren",
+          "type": "npc",
+          "label": "Lord Cael Maren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "cael-maren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-guest-book",
+          "type": "object",
+          "label": "Guest book",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The guest book lies open. A signature in your name is dated the night before you arrived."
+        },
+        {
+          "id": "hs-cellar-crates",
+          "type": "container",
+          "label": "Cellar crates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1631,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2031,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-honey-cakes",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Crates of cider and salt. Something papery rustles, wedged between two of them.",
+          "once": true
+        },
+        {
+          "id": "hs-hearth",
+          "type": "object",
+          "label": "Hearth",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The hearth burns low and steady. Honey cakes cool on a tray beside it, still warm."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "miri-lark",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4167
+            }
+          },
+          "hotspotId": "hs-npc-miri-lark"
+        },
+        {
+          "npcId": "cael-maren",
+          "at": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7031,
+              "y": 0.5833
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-cael-maren"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-lantern-lark->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-salt-market",
+          "to": "loc-salt-market",
+          "exitKey": "loc-lantern-lark->loc-salt-market",
+          "label": "Salt Market",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "miri-lark",
+        "times": [
+          "dawn",
+          "morning",
+          "dusk",
+          "night"
+        ]
+      },
+      {
+        "npc_id": "cael-maren",
+        "times": [
+          "dusk"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "homes": [
+        {
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "An upstairs room at the Lantern & Lark, rented by the season."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-harbor-tavern-hand",
+          "title": "Tavern hand at the Lantern & Lark",
+          "pay_gp": 12,
+          "skill": "Persuasion",
+          "dc": 11
+        },
+        {
+          "id": "job-harbor-tavern-bard",
+          "title": "Tavern bard",
+          "pay_gp": 18,
+          "skill": "Performance",
+          "dc": 14
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Traveling fiddler",
+        "Tavern cook"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
+  },
+  {
+    "id": "loc-moon-garden",
+    "repo_id": "loc_moon_garden",
+    "name": "Moon Garden",
+    "kind": "district",
+    "location_kind": "courtyard",
+    "region": "harbor-estuary",
+    "art_key": "moon_garden",
+    "description": "Pear trees hold white blossoms against the bell tower's shadow. Gravel paths remember every hesitant step.",
+    "mood": "Pear blossom, bell shadow and paths made for secrets.",
+    "lede": "A path winds between the trees, out of earshot of the docks.",
+    "lore": "The Moon Garden climbs between the quay and the Tide Observatory, watched by Mara, the bell keeper. Pear trees drop white blossoms over the gravel, and lovers meet by the oldest tree and pretend they came for the view. In the garden wall, ivy hides a gap that leads to Moonpetal Grove.",
+    "hook": "There is a gap in the garden wall that the lamps do not reach.",
+    "encounter": "Mara finds her stair lantern missing and asks if you have seen it.",
+    "npc_ids": [
+      "mara",
+      "cael-maren",
+      "orren-vale",
+      "ysra-venn"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks",
+      "loc-tide-observatory",
+      "loc-moonpetal-grove"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      },
+      {
+        "to": "loc-tide-observatory",
+        "turns": 0
+      },
+      {
+        "to": "loc-moonpetal-grove",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "grove_found"
+      }
+    ],
+    "rooms": [
+      "pear_walk",
+      "bell_stair",
+      "garden_wall"
+    ],
+    "time_of_day": {
+      "dawn": "Dew beads on fallen petals. Mara climbs the bell stair with her key, and the iron steps ring faintly.",
+      "morning": "Pear trees hold white blossoms against the bell tower's shadow. Gravel paths remember every hesitant step.",
+      "afternoon": "Warm light filters through the pear leaves. Bees drift over the blossoms, and the bell rope hangs still.",
+      "dusk": "Pear blossoms drift over the garden wall, and the bell tower throws a long blue shadow across the path. Someone has left a lantern burning on the stair.",
+      "night": "Moonlight catches torn leaves where someone passed through the ivy. The garden smells of pear blossom and cold stone."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-moon-garden",
+      "region": "harbor-estuary",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "location-moon-garden-day",
+          "night": "location-moon-garden-night"
+        },
+        "foreground": "TODO:location-moon-garden-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-tide-observatory": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-moonpetal-grove": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-moon-garden->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-tide-observatory",
+          "type": "door",
+          "label": "Tide Observatory",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-moon-garden->loc-tide-observatory",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-moonpetal-grove",
+          "type": "door",
+          "label": "Moonpetal Grove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-moon-garden->loc-moonpetal-grove",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "flag": "grove_found"
+          }
+        },
+        {
+          "id": "hs-npc-mara",
+          "type": "npc",
+          "label": "Mara",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.1511,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4167
+          },
+          "refId": "mara",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-npc-cael-maren",
+          "type": "npc",
+          "label": "Lord Cael Maren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6389
+          },
+          "refId": "cael-maren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-oldest-pear",
+          "type": "object",
+          "label": "Oldest pear tree",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "White blossoms drift from the oldest tree. The gravel beneath it is worn by hesitant steps."
+        },
+        {
+          "id": "hs-pear-blossom-comb",
+          "type": "loot",
+          "label": "Pear-blossom comb",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3594,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.75
+          },
+          "refId": "i-pear-blossom-comb",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-pear-blossom-comb",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A comb carved with pear blossoms rests among fallen petals by the garden wall.",
+          "once": true
+        },
+        {
+          "id": "hs-ivy-gap",
+          "type": "object",
+          "label": "Ivy-covered gap",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7931,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Ivy hides a gap in the garden wall. Beyond it, the air smells greener and older."
+        },
+        {
+          "id": "hs-bell-stair",
+          "type": "object",
+          "label": "Bell stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2606,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.3611
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The bell stair climbs toward the tower. Mara's stair lantern is missing from its hook."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "mara",
+          "at": {
+            "x": 0.4844,
+            "y": 0.3611
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "dusk": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "night": {
+              "x": 0.4844,
+              "y": 0.3611
+            }
+          },
+          "hotspotId": "hs-npc-mara"
+        },
+        {
+          "npcId": "cael-maren",
+          "at": {
+            "x": 0.2969,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.2969,
+              "y": 0.5833
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-cael-maren"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-moon-garden->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-tide-observatory",
+          "to": "loc-tide-observatory",
+          "exitKey": "loc-moon-garden->loc-tide-observatory",
+          "label": "Tide Observatory",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-moonpetal-grove",
+          "to": "loc-moonpetal-grove",
+          "exitKey": "loc-moon-garden->loc-moonpetal-grove",
+          "label": "Moonpetal Grove",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "hidden": true,
+          "revealFlag": "grove_found"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "open_action_hooks": {
+      "factions": [
+        "crown"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
+  },
+  {
+    "id": "loc-tide-observatory",
+    "repo_id": "loc_tide_observatory",
+    "name": "Tide Observatory",
+    "kind": "room",
+    "location_kind": "tower",
+    "region": "harbor-estuary",
+    "art_key": "tide_observatory",
+    "description": "Brass instruments tick in patient argument with the tide. Orren's charts cover every table like a second sky.",
+    "mood": "Brass, blue glass and careful secrets.",
+    "lede": "Brass instruments and blue glass look out across the harbor.",
+    "lore": "Built by elven archivists and human tide-wrights in the Age of Salt and Silver, the Tide Observatory charts both stars and tides. Orren Vale, royal astronomer, works here and keeps proof that the court has been selling places on the tide register. From the balcony, the harbor lights lie below like a second sky.",
+    "hook": "The tide register seal does not match the harbor die.",
+    "encounter": "A sealed letter waits on Orren's desk, stamped with a hollow circlet.",
+    "npc_ids": [
+      "orren-vale"
+    ],
+    "connection_ids": [
+      "loc-moon-garden",
+      "loc-harbor-docks",
+      "loc-salt-archive"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-garden",
+        "turns": 0
+      },
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      },
+      {
+        "to": "loc-salt-archive",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "dome",
+      "study",
+      "balcony"
+    ],
+    "time_of_day": {
+      "dawn": "The lens catches dawn like a held coin. Orren notes the tide height in a precise hand.",
+      "morning": "Brass instruments tick in patient argument with the tide. Orren's charts cover every table like a second sky.",
+      "afternoon": "Sunlight slides across the dome glass. The study stands empty, notes left open beside a cooling cup.",
+      "dusk": "The dome turns copper as the sun goes down. Orren shutters the great lens and lights a single candle.",
+      "night": "Starlight gathers on the dome glass while harbor lamps mirror below. Someone always seems to be one proof away from sleep."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-tide-observatory",
+      "region": "harbor-estuary",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "location-tide-observatory-day",
+          "night": "location-tide-observatory-night"
+        },
+        "foreground": "TODO:location-tide-observatory-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-moon-garden": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-salt-archive": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-moon-garden",
+          "type": "door",
+          "label": "Moon Garden",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-tide-observatory->loc-moon-garden",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-tide-observatory->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-salt-archive",
+          "type": "door",
+          "label": "Salt Archive",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-tide-observatory->loc-salt-archive",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-orren-vale",
+          "type": "npc",
+          "label": "Orren Vale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "refId": "orren-vale",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-orrens-desk",
+          "type": "object",
+          "label": "Orren's desk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Charts cover the desk like a second sky. A sealed letter waits, stamped with a hollow circlet."
+        },
+        {
+          "id": "hs-chart-cabinet",
+          "type": "container",
+          "label": "Chart cabinet",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6944,
+            "y": 0.4222,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.5278
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-forged-seal-rubbing",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A cabinet of rolled tide charts. One drawer is newer than the rest, and recently opened.",
+          "once": true
+        },
+        {
+          "id": "hs-brass-orrery",
+          "type": "object",
+          "label": "Brass orrery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Brass rings turn in patient argument with the tide, ticking softly as the water rises."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "orren-vale",
+          "at": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.4844,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-orren-vale"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-moon-garden",
+          "to": "loc-moon-garden",
+          "exitKey": "loc-tide-observatory->loc-moon-garden",
+          "label": "Moon Garden",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-tide-observatory->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-salt-archive",
+          "to": "loc-salt-archive",
+          "exitKey": "loc-tide-observatory->loc-salt-archive",
+          "label": "Salt Archive",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "orren-vale",
+        "times": [
+          "dawn",
+          "night"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "loc-salt-market",
+    "repo_id": "loc_salt_market",
+    "name": "Salt Market",
+    "kind": "district",
+    "location_kind": "market",
+    "region": "harbor-estuary",
+    "art_key": "salt_market",
+    "description": "Stalls sell rope charms, honey cakes, and rumors about names scrubbed from the register. Salt grits every plank.",
+    "mood": "Salt grit, bright cloth and rumors for sale.",
+    "lede": "Awnings snap in the salt wind, and every stall sells something someone wants kept quiet.",
+    "lore": "The Salt Market runs between the docks and the road to Maren Manor. By day it sells rope charms and honey cakes; after dusk the night traders set out brass star charts and stranger goods. Traders say twelve names were scraped off the ferry list, and some of them will say who paid.",
+    "hook": "Traders say twelve names were scraped off the ferry list.",
+    "encounter": "A night trader offers a brass-rimmed lens and asks no questions about where it came from.",
+    "npc_ids": [
+      "miri-lark",
+      "pell-ashby",
+      "nerissa-tide"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks",
+      "loc-lantern-lark",
+      "loc-maren-manor"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 0
+      },
+      {
+        "to": "loc-lantern-lark",
+        "turns": 0
+      },
+      {
+        "to": "loc-maren-manor",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "stalls",
+      "night_stalls"
+    ],
+    "time_of_day": {
+      "dawn": "Stall shutters stay closed. Salt crusts the planks, and a lone sweeper hums a ferry song.",
+      "morning": "Stalls sell rope charms, honey cakes, and rumors about names scrubbed from the register. Salt grits every plank.",
+      "afternoon": "Bright cloth and brass trinkets crowd tables against the salt wind. Miri bargains for flour near the honey stall.",
+      "dusk": "Night traders lantern their wares under awnings that flap like tired wings. The market keeps different promises after dusk.",
+      "night": "Lantern smoke sweetens the air above haggled prices. A brass star chart catches moonlight like a secret compass."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-salt-market",
+      "region": "harbor-estuary",
+      "template": "shop",
+      "layers": {
+        "midground": {
+          "day": "location-salt-market-day",
+          "night": "location-salt-market-night"
+        },
+        "foreground": "TODO:location-salt-market-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#######..................#######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########..............#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.1406,
+          "y": 0.5278
+        },
+        "from:loc-lantern-lark": {
+          "x": 0.8594,
+          "y": 0.5278
+        },
+        "from:loc-maren-manor": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1406,
+            "y": 0.5278
+          },
+          "refId": "loc-salt-market->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-lantern-lark",
+          "type": "door",
+          "label": "Lantern & Lark",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8594,
+            "y": 0.5278
+          },
+          "refId": "loc-salt-market->loc-lantern-lark",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-maren-manor",
+          "type": "door",
+          "label": "Maren Manor",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-salt-market->loc-maren-manor",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-miri-lark",
+          "type": "npc",
+          "label": "Miri",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "refId": "miri-lark",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-pell-ashby",
+          "type": "npc",
+          "label": "Pell Ashby",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.4722
+          },
+          "refId": "pell-ashby",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-nerissa-tide",
+          "type": "npc",
+          "label": "Nerissa Solis",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.4844,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.75
+          },
+          "refId": "nerissa-tide",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-pell-stall",
+          "type": "shop",
+          "label": "Pell Ashby's stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5956,
+            "y": 0.3011,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.4167
+          },
+          "refId": "shop-salt-market-pell",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Rope charms and honey cakes by day. After dusk, brass star charts and stranger goods appear."
+        },
+        {
+          "id": "hs-night-trader",
+          "type": "shop",
+          "label": "Night trader's stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7519,
+            "y": 0.5789,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6944
+          },
+          "refId": "shop-salt-market-night",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "A brass-rimmed lens sits on black cloth. The trader asks no questions about where it came from.",
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-rope-bracelet",
+          "type": "loot",
+          "label": "Ferry-rope bracelet",
+          "shape": {
+            "kind": "circle",
+            "x": 0.2969,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.75
+          },
+          "refId": "i-ferry-rope-bracelet",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ferry-rope-bracelet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A bracelet braided from ferry rope lies on the salt-gritted planks, dropped by a careless buyer.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "miri-lark",
+          "at": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.3281,
+              "y": 0.5833
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-miri-lark"
+        },
+        {
+          "npcId": "pell-ashby",
+          "at": {
+            "x": 0.6406,
+            "y": 0.4167
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.6406,
+              "y": 0.4167
+            },
+            "morning": {
+              "x": 0.6406,
+              "y": 0.4167
+            },
+            "afternoon": {
+              "x": 0.6406,
+              "y": 0.4167
+            },
+            "dusk": {
+              "x": 0.6406,
+              "y": 0.4167
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-pell-ashby"
+        },
+        {
+          "npcId": "nerissa-tide",
+          "at": {
+            "x": 0.4531,
+            "y": 0.6944
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.4531,
+              "y": 0.6944
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-nerissa-tide"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-salt-market->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1406,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-lantern-lark",
+          "to": "loc-lantern-lark",
+          "exitKey": "loc-salt-market->loc-lantern-lark",
+          "label": "Lantern & Lark",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8594,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-maren-manor",
+          "to": "loc-maren-manor",
+          "exitKey": "loc-salt-market->loc-maren-manor",
+          "label": "Maren Manor",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "shops": [
+        "shop-salt-market-pell",
+        "shop-salt-market-night"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "nerissa-tide",
+        "times": [
+          "afternoon"
+        ]
+      },
+      {
+        "npc_id": "miri-lark",
+        "times": [
+          "afternoon"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-harbor-market-porter",
+          "title": "Market porter",
+          "pay_gp": 10,
+          "skill": "Athletics",
+          "dc": 11
+        }
+      ],
+      "shops": [
+        "Pell Ashby's stall"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Salt Market spice seller",
+        "Wandering charm-maker"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
+  },
+  {
+    "id": "loc-maren-manor",
+    "repo_id": "loc_maren_manor",
+    "name": "Maren Manor",
+    "kind": "room",
+    "location_kind": "manor",
+    "region": "harbor-estuary",
+    "art_key": "maren_manor",
+    "description": "Portraits follow you with polite suspicion while servants pretend not to listen. Court perfume cannot hide the ledger worry.",
+    "mood": "Old roses, gilt portraits and quiet debt.",
+    "lede": "The manor doors open slowly, and every face in the gallery seems to weigh what you carry.",
+    "lore": "Maren Manor belongs to Lord Cael Maren, heir to a house the court would like to seize. Its library holds more ledgers than poetry, and its gallery keeps the faces of Maren heirs in gilt frames. In the walled garden, moonpetal vines lace a hidden door that leads to Moonpetal Grove.",
+    "hook": "A manor clerk paid for a quiet copy of the register.",
+    "encounter": "A servant hurries past with a salt-stained ledger held close to the chest.",
+    "npc_ids": [
+      "cael-maren"
+    ],
+    "connection_ids": [
+      "loc-salt-market",
+      "loc-moonpetal-grove"
+    ],
+    "connections": [
+      {
+        "to": "loc-salt-market",
+        "turns": 1
+      },
+      {
+        "to": "loc-moonpetal-grove",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "manor_garden_door"
+      }
+    ],
+    "rooms": [
+      "hall",
+      "gallery",
+      "library",
+      "walled_garden"
+    ],
+    "time_of_day": {
+      "dawn": "Servants open the shutters on the gallery. Old roses scent the hall, and the ledgers wait on the library desk.",
+      "morning": "Portraits follow you with polite suspicion while servants pretend not to listen. Court perfume cannot hide the ledger worry.",
+      "afternoon": "Light falls in long bars across the marble hall. Somewhere a clerk's pen scratches and stops.",
+      "dusk": "Candles are lit along the gallery. The house grows quiet, as if listening for footsteps at the gate.",
+      "night": "Candles burn low along a gallery of faces who never rowed a ferry. Somewhere a garden door sticks in humid air."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-maren-manor",
+      "region": "harbor-estuary",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "location-maren-manor-day",
+          "night": "location-maren-manor-night"
+        },
+        "foreground": "TODO:location-maren-manor-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-salt-market": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-moonpetal-grove": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-salt-market",
+          "type": "door",
+          "label": "Salt Market",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-maren-manor->loc-salt-market",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-moonpetal-grove",
+          "type": "door",
+          "label": "Moonpetal Grove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-maren-manor->loc-moonpetal-grove",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "flag": "manor_garden_door"
+          }
+        },
+        {
+          "id": "hs-npc-cael-maren",
+          "type": "npc",
+          "label": "Lord Cael Maren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "cael-maren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-maren-portraits",
+          "type": "object",
+          "label": "Gallery portraits",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Maren heirs watch from gilt frames with polite suspicion. One frame hangs slightly crooked."
+        },
+        {
+          "id": "hs-library-desk",
+          "type": "container",
+          "label": "Library desk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6631,
+            "y": 0.3667,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-court-perfume",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Ledgers outnumber poetry here. A salt-stained ledger lies closed beneath a glass paperweight.",
+          "once": true
+        },
+        {
+          "id": "hs-garden-door",
+          "type": "object",
+          "label": "Vine-laced garden door",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7931,
+            "y": 0.6494,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.75
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Moonpetal vines lace a small door in the garden wall. It looks as if it has not opened in years."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "cael-maren",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-cael-maren"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-salt-market",
+          "to": "loc-salt-market",
+          "exitKey": "loc-maren-manor->loc-salt-market",
+          "label": "Salt Market",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-moonpetal-grove",
+          "to": "loc-moonpetal-grove",
+          "exitKey": "loc-maren-manor->loc-moonpetal-grove",
+          "label": "Moonpetal Grove",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "hidden": true,
+          "revealFlag": "manor_garden_door"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "cael-maren",
+        "times": [
+          "dawn",
+          "morning",
+          "afternoon",
+          "night"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "loc-moonpetal-grove",
+    "repo_id": "loc_moonpetal_grove",
+    "name": "Moonpetal Grove",
+    "kind": "wild",
+    "location_kind": "grove",
+    "region": "harbor-estuary",
+    "art_key": "moonpetal_grove",
+    "description": "Moonpetal vines spill over roots that remember older songs than the harbor bell. Light arrives green and patient.",
+    "mood": "Green light, still water and things said quietly.",
+    "lede": "Beyond the garden wall, the grove holds its breath, and the pool keeps the moon.",
+    "lore": "Moonpetal Grove lies hidden behind the Moon Garden wall and the manor's garden door. Its clearing is where people wait for someone, and sometimes leave a keepsake. Ysra comes here at dusk once she counts you a friend, and Orren comes at night.",
+    "hook": "Someone often waits in the clearing at dusk.",
+    "encounter": "A keepsake rests at the foot of the oldest root, left by someone who did not stay.",
+    "npc_ids": [
+      "ysra-venn",
+      "orren-vale",
+      "nyx-arden",
+      "nerissa-tide"
+    ],
+    "connection_ids": [
+      "loc-moon-garden",
+      "loc-maren-manor"
+    ],
+    "connections": [
+      {
+        "to": "loc-moon-garden",
+        "turns": 1
+      },
+      {
+        "to": "loc-maren-manor",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "clearing",
+      "pool"
+    ],
+    "time_of_day": {
+      "dawn": "Mist hangs between the roots. Moonpetals close slowly as the light turns green.",
+      "morning": "Moonpetal vines spill over roots that remember older songs than the harbor bell. Light arrives green and patient.",
+      "afternoon": "Warm air drifts through the leaves. The pool lies still, reflecting pear blossoms from beyond the wall.",
+      "dusk": "Soft grass yields underfoot; someone often waits here at dusk. Crickets begin, then fall quiet.",
+      "night": "A pool catches the moon whole, as if the sky wanted a private mirror. Footsteps stop at the clearing's edge."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-moonpetal-grove",
+      "region": "harbor-estuary",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "location-moonpetal-grove-day",
+          "night": "location-moonpetal-grove-night"
+        },
+        "foreground": "TODO:location-moonpetal-grove-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-moon-garden": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-maren-manor": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-moon-garden",
+          "type": "door",
+          "label": "Moon Garden",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-moonpetal-grove->loc-moon-garden",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-maren-manor",
+          "type": "door",
+          "label": "Maren Manor",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-moonpetal-grove->loc-maren-manor",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-ysra-venn",
+          "type": "npc",
+          "label": "Ysra Venn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.6389
+          },
+          "refId": "ysra-venn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ],
+            "bondMin": {
+              "npcId": "ysra-venn",
+              "stage": "friend"
+            }
+          }
+        },
+        {
+          "id": "hs-npc-orren-vale",
+          "type": "npc",
+          "label": "Orren Vale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5744,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.5833
+          },
+          "refId": "orren-vale",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-nyx-arden",
+          "type": "npc",
+          "label": "Nyx Arden",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.4844,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.75
+          },
+          "refId": "nyx-arden",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-nerissa-tide",
+          "type": "npc",
+          "label": "Nerissa Solis",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6944
+          },
+          "refId": "nerissa-tide",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-night-bloom",
+          "type": "loot",
+          "label": "Moonpetal Night-Bloom",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.4167,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "refId": "i-moonpetal-night-bloom",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-moonpetal-night-bloom",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A pale bloom opens only in moonlight, silver at the edges. It seems to lean toward you.",
+          "once": true
+        },
+        {
+          "id": "hs-moth-ribbon",
+          "type": "loot",
+          "label": "Moth-marked ribbon",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.75
+          },
+          "refId": "i-moth-marked-ribbon",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-moth-marked-ribbon",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A keepsake rests at the foot of the oldest root, left by someone who did not stay.",
+          "once": true
+        },
+        {
+          "id": "hs-grove-pool",
+          "type": "object",
+          "label": "Grove pool",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.6494,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.75
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The pool holds the moon without a ripple. Moonpetal vines trail into the water like pale hair."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "ysra-venn",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.3906,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-ysra-venn",
+          "visibleWhen": {
+            "bondMin": {
+              "npcId": "ysra-venn",
+              "stage": "friend"
+            }
+          }
+        },
+        {
+          "npcId": "orren-vale",
+          "at": {
+            "x": 0.6094,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.6094,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-orren-vale"
+        },
+        {
+          "npcId": "nyx-arden",
+          "at": {
+            "x": 0.7656,
+            "y": 0.6944
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7656,
+              "y": 0.6944
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-nyx-arden"
+        },
+        {
+          "npcId": "nerissa-tide",
+          "at": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7031,
+              "y": 0.6389
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-nerissa-tide"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-moon-garden",
+          "to": "loc-moon-garden",
+          "exitKey": "loc-moonpetal-grove->loc-moon-garden",
+          "label": "Moon Garden",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-maren-manor",
+          "to": "loc-maren-manor",
+          "exitKey": "loc-moonpetal-grove->loc-maren-manor",
+          "label": "Maren Manor",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "nerissa-tide",
+        "times": [
+          "dusk"
+        ],
+        "room_id": "pool"
+      },
+      {
+        "npc_id": "ysra-venn",
+        "times": [
+          "night"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "factions": [
+        "veiled-circle"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
+  },
+  {
+    "id": "loc-salt-archive",
+    "repo_id": "loc_salt_archive",
+    "name": "Salt Archive",
+    "kind": "room",
+    "location_kind": "archive",
+    "region": "harbor-estuary",
+    "art_key": "salt_archive",
+    "description": "Paper smells of brine and strict hands. Tide records lean in towers that seem to listen.",
+    "mood": "Brine, paper and records that remember.",
+    "lede": "Shelves of tide records rise into the dim, and every page knows someone's name.",
+    "lore": "The Salt Archive keeps the harbor's tide records, shelved by crossing. Loose sheets trace passengers the court swears it never erased. Behind iron chains, the sealed stacks stay locked until the archive key is found.",
+    "hook": "A manor clerk paid for a quiet copy of the register.",
+    "encounter": "A page copied twice slips from a ledger, marked with a hollow circlet.",
+    "npc_ids": [
+      "orren-vale",
+      "dame-ilsa-brennick"
+    ],
+    "connection_ids": [
+      "loc-tide-observatory"
+    ],
+    "connections": [
+      {
+        "to": "loc-tide-observatory",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "reading_room",
+      "sealed_stacks"
+    ],
+    "time_of_day": {
+      "dawn": "Pale light finds dust in the air. The tide clock ticks, and the reading room waits for its first reader.",
+      "morning": "Paper smells of brine and strict hands. Tide records lean in towers that seem to listen. Orren works at a corner desk.",
+      "afternoon": "Lamps burn steady while names wait to be found again. Loose sheets trace passengers the court swears it never erased.",
+      "dusk": "The last readers leave. Shadows climb the shelves, and the sealed stacks hum faintly behind their chains.",
+      "night": "The reading room holds its breath after hours. Only the tide clock ticks, patient as guilt."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-salt-archive",
+      "region": "harbor-estuary",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "location-salt-archive-day",
+          "night": "location-salt-archive-night"
+        },
+        "foreground": "TODO:location-salt-archive-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-tide-observatory": {
+          "x": 0.1094,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-tide-observatory",
+          "type": "door",
+          "label": "Tide Observatory",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-salt-archive->loc-tide-observatory",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-orren-vale",
+          "type": "npc",
+          "label": "Orren Vale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "refId": "orren-vale",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-dame-ilsa-brennick",
+          "type": "npc",
+          "label": "Dame Ilsa Brennick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5278
+          },
+          "refId": "dame-ilsa-brennick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-tide-ledgers",
+          "type": "object",
+          "label": "Tide ledgers",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Tide records lean in towers. A page copied twice slips free, marked with a hollow circlet."
+        },
+        {
+          "id": "hs-sealed-stacks",
+          "type": "container",
+          "label": "Sealed stacks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.4222,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.5278
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ninth-bell-clapper",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Iron chains cross the sealed stacks. Behind them, shelves wait in salt-dry silence.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "archive_stacks_unlocked",
+            "flagValue": false,
+            "reason": "The stacks are chained. You need the archive key."
+          }
+        },
+        {
+          "id": "hs-moon-quill",
+          "type": "loot",
+          "label": "Silver Concord Moon-Quill",
+          "shape": {
+            "kind": "circle",
+            "x": 0.2969,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "refId": "i-concord-moon-quill",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-concord-moon-quill",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A silver quill rests on a reading stand, its feather tipped with a crescent of pale ink.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "orren-vale",
+          "at": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.3906,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.3906,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-orren-vale"
+        },
+        {
+          "npcId": "dame-ilsa-brennick",
+          "at": {
+            "x": 0.6406,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.6406,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.6406,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-dame-ilsa-brennick"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-tide-observatory",
+          "to": "loc-tide-observatory",
+          "exitKey": "loc-salt-archive->loc-tide-observatory",
+          "label": "Tide Observatory",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "orren-vale",
+        "times": [
+          "morning",
+          "afternoon"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-harbor-archive-copyist",
+          "title": "Archive copyist",
+          "pay_gp": 20,
+          "skill": "History",
+          "dc": 11
+        }
+      ],
+      "crafting": [
+        {
+          "station": "copyist's desk",
+          "makes": [
+            "gift"
+          ],
+          "dc": {
+            "common": 12,
+            "uncommon": 14
+          }
+        }
+      ],
+      "factions": [
+        "silver-concord"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
+  },
+  {
+    "id": "loc-ysras-cove",
+    "repo_id": "loc_ysras_cove",
+    "name": "Ysra's Cove",
+    "kind": "wild",
+    "location_kind": "cove",
+    "region": "harbor-estuary",
+    "parent_id": "loc-harbor-docks",
+    "art_key": "ysras_cove",
+    "hidden": true,
+    "unlock": {
+      "from": "loc-harbor-docks",
+      "npc_id": "ysra-venn",
+      "min_stage": "friend",
+      "or_romance_declined": true,
+      "stage_label": "Close friend",
+      "note": "Ruling: unlocks at Ysra's 'Close friend' stage. Implemented as bond stage friend or later, or romanceDeclined (shown in UI as 'Close friend')."
+    },
+    "description": "A narrow channel opens between black rocks into a cove the tide keeps secret. The water lies still as glass, holding the moon.",
+    "mood": "Still water, salt grass and a secret kept.",
+    "lede": "Past the last channel marker, the rocks part on a cove no ferry route names.",
+    "lore": "Ysra Venn's hidden cove lies off Harbor Docks, reached only by a narrow channel at the turning tide. She has brought no one here before. The cove holds the moon in a bowl of still water, and salt grass grows thick along the stones where a small skiff can rest.",
+    "hook": "Ysra asks if you will sail with her past the channel marker.",
+    "encounter": "A salt-glass bead glints among the stones at the waterline.",
+    "npc_ids": [
+      "ysra-venn"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "cove_shore",
+      "skiff"
+    ],
+    "time_of_day": {
+      "dawn": "Mist pools on the still water. Gulls stand on the black rocks, and the channel runs quiet.",
+      "morning": "Sunlight finds the cove late, slipping over the rocks onto clear green water.",
+      "afternoon": "The tide turns, and the channel narrows. Salt grass bends in a warm breeze off the sea.",
+      "dusk": "The rocks turn violet. Ysra ties off the skiff and looks at the water as if it might answer her.",
+      "night": "The cove holds the moon in a bowl of still water. Somewhere beyond the rocks, a ferry bell rings."
+    },
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-ysras-cove",
+      "region": "harbor-estuary",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ysras-cove-day-mid"
+        },
+        "foreground": "TODO:location-ysras-cove-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-ysras-cove->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-ysra-venn",
+          "type": "npc",
+          "label": "Ysra Venn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "ysra-venn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ],
+            "bondMin": {
+              "npcId": "ysra-venn",
+              "stage": "friend"
+            }
+          }
+        },
+        {
+          "id": "hs-cove-bead",
+          "type": "loot",
+          "label": "Salt-glass bead",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3594,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.75
+          },
+          "refId": "i-salt-glass-bead",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-salt-glass-bead",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A salt-glass bead glints among the stones at the waterline, green as the cove itself.",
+          "once": true
+        },
+        {
+          "id": "hs-tide-lens",
+          "type": "loot",
+          "label": "Wakeglass Tide Lens",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6719,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.75
+          },
+          "refId": "i-wakeglass-tide-lens",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-wakeglass-tide-lens",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A lens of wake-blue glass lies in the salt grass, and the tide seems to move inside it.",
+          "once": true
+        },
+        {
+          "id": "hs-skiff",
+          "type": "object",
+          "label": "Ysra's skiff",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5119,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5469,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A small skiff rests against the stones, its rope neatly coiled. It smells of salt and lamp oil."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "ysra-venn",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-ysra-venn",
+          "visibleWhen": {
+            "bondMin": {
+              "npcId": "ysra-venn",
+              "stage": "friend"
+            }
+          }
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-ysras-cove->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-nerissa-reef-shrine",
+    "name": "The Reef Shrine Cove",
+    "kind": "wild",
+    "location_kind": "cove",
+    "region": "harbor-estuary",
+    "parent_id": "loc-harbor-docks",
+    "hidden": true,
+    "unlock": {
+      "quest_id": "q-harbor-nerissa-salt-gold",
+      "step_id": "outwit-crown-divers",
+      "note": "Nerissa leads you there after the Crown divers are outwitted."
+    },
+    "description": "A hidden cove beyond the harbor rocks, where a pale coral shrine rises from a clear pool.",
+    "mood": "Clear tidewater, coral, moonlight on still water.",
+    "lede": "Past the harbor rocks, the water turns clear, and a coral shrine waits in a quiet cove.",
+    "lore": "The reef shrine held the merfolk treaty stone that sealed the old pacts between the shore and the sea, until the Crown's divers took it. Nerissa Solis comes here to remember her reef.",
+    "hook": "The hollow at the heart of the shrine is empty.",
+    "encounter": "Bioluminescent tide glows faintly in a sea-cave at the cove's edge.",
+    "npc_ids": [
+      "nerissa-tide"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1,
+        "hidden": true
+      }
+    ],
+    "rooms": [
+      "shrine-pool",
+      "moonlit-cove",
+      "sea-cave"
+    ],
+    "time_of_day": {
+      "dusk": "The tide draws back from the coral, and the shrine stands pale in the low light.",
+      "night": "The shrine glows faintly, and the sea-cave tide shines blue-green under the moon."
+    },
+    "rating": "pg13",
+    "canon_status": "canon: approved by Wren (reef shrine, moonlit cove; Nerissa's arc)",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-nerissa-reef-shrine",
+      "region": "harbor-estuary",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-nerissa-reef-shrine-day-mid"
+        },
+        "foreground": "TODO:location-nerissa-reef-shrine-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-nerissa-reef-shrine->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ]
+        },
+        {
+          "id": "hs-npc-nerissa-tide",
+          "type": "npc",
+          "label": "Nerissa Solis",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "nerissa-tide",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-coral-shrine",
+          "type": "object",
+          "label": "Coral shrine",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A pale coral shrine rises from the clear pool. The hollow at its heart is empty."
+        },
+        {
+          "id": "hs-sea-cave",
+          "type": "object",
+          "label": "Sea-cave",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Bioluminescent tide glows faintly in a sea-cave at the cove's edge, blue-green under the moon."
+        },
+        {
+          "id": "hs-treaty-stone",
+          "type": "loot",
+          "label": "Merfolk treaty stone",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3594,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.6944
+          },
+          "refId": "i-nerissa-treaty-stone",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-nerissa-treaty-stone",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The merfolk treaty stone rests where the tide left it, worn smooth by centuries of salt water.",
+          "once": true,
+          "questRelevant": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "nerissa-tide",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-nerissa-tide"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-nerissa-reef-shrine->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "hidden": true
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-harbor-vaults",
+    "repo_id": "loc_harbor_vaults",
+    "name": "Harbor Vaults",
+    "kind": "dungeon",
+    "location_kind": "vault",
+    "region": "harbor-estuary",
+    "parent_id": "loc-harbor-docks",
+    "hidden": true,
+    "art_key": "harbor_vaults",
+    "art_layers": "location-harbor-vaults-{day,night}-{mid,fg}",
+    "description": "An arched storehouse vault beneath Lantern Quay, its floodgate chained to an iron winch and a black canal running along the right wall.",
+    "mood": "Dripping stone, cold iron and tidewater rising under the arches.",
+    "lede": "Below the quay, the vault smells of salt and old rope, and the floodgate winch waits to be turned.",
+    "lore": "Beneath Lantern Quay lie the flooded harbor vaults, where Harbor Bailiff Vane, the Tide-Collector, drowned witnesses. The vault gate and the Salt Archive's sealed stacks answer to one key: the Key to the Harbor Vaults (archive-key), which Vane carried.",
+    "hook": "The floodgate winch rattles before anyone steps into the light.",
+    "encounter": "Harbor Bailiff Vane holds the vaults, chain-hook in hand.",
+    "key_item_id": "archive-key",
+    "npc_ids": [],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "vault-floor",
+      "floodgate",
+      "canal"
+    ],
+    "rating": "pg13",
+    "canon_status": "canon: added for Lyra's Harbor Vaults dungeon plates (batch-10 §8) per Wren's ruling to add a location key; boss 1 Vane arena (bosses.md). Not yet linked from loc-harbor-docks connections (needs Wren/engineering).",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-harbor-vaults",
+      "region": "harbor-estuary",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "location-harbor-vaults-day-mid",
+          "dusk": "location-harbor-vaults-dusk-mid",
+          "night": "location-harbor-vaults-night-mid"
+        },
+        "foreground": "location-harbor-vaults-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-harbor-vaults-day-fg",
+          "dusk": "location-harbor-vaults-dusk-fg",
+          "night": "location-harbor-vaults-night-fg"
+        }
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.1719,
+          "y": 0.5278
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-harbor-vaults->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-floodgate-winch",
+          "type": "object",
+          "label": "Floodgate winch",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "An iron winch holds the floodgate chain taut. The handle is worn smooth, and the tide knocks below."
+        },
+        {
+          "id": "hs-canal",
+          "type": "object",
+          "label": "Black canal",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7619,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A black canal runs along the right wall. Something pale turns slowly under the water and is gone."
+        },
+        {
+          "id": "hs-vault-crates",
+          "type": "container",
+          "label": "Vault crates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1631,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-hollow-crown-signet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Crates stacked against wet stone, stamped with a hollow circlet. One lid has been pried and nailed shut again.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-harbor-vaults->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-harbor-bailiff-vane",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-harbor-bailiff-vane",
+            "at": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
+    }
+  }
+]

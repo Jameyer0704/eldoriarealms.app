@@ -1,0 +1,1 @@
+export { KindBadge } from "@/components/satchel/kind-badge"

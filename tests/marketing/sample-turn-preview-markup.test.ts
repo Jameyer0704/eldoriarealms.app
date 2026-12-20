@@ -20,15 +20,7 @@ describe("sample turn preview markup", () => {
     expect(widget).not.toMatch(/mature|nsfw|21\+|18\+|adult/i)
 
     const lobby = read("components/game-lobby.tsx")
-    expect(lobby).toMatch(/<SampleTurnPreview/)
-    expect(lobby).toMatch(/selectPreviewScenario/)
     expect(lobby).toMatch(/starterScenarioById\(searchParams\.get\("scenario"\)\)/)
-
-    const startIdx = lobby.indexOf("const selectPreviewScenario")
-    const startSoloIdx = lobby.indexOf("const startSolo")
-    expect(startIdx).toBeGreaterThan(-1)
-    expect(startSoloIdx).toBeGreaterThan(startIdx)
-    const slice = lobby.slice(startIdx, startSoloIdx)
-    expect(slice).not.toMatch(/startSolo|createGameWithEmptyPlayer/)
+    expect(lobby).not.toMatch(/<SampleTurnPreview/)
   })
 })

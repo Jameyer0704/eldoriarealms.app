@@ -1,0 +1,1521 @@
+[
+  {
+    "id": "q-sg-vault-shard",
+    "repo_id": "q_sg_vault_shard",
+    "title": "The Erased Bloodline",
+    "kind": "main",
+    "repo_kind": "main",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "chapter": 5,
+    "giver_npc_id": "lyra-moonwhisper",
+    "prereq_quest_ids": [
+      "q-ll-glass-masquerade"
+    ],
+    "summary": "Escape the court to Silvergale's moon-silver groves. Lyra Moonwhisper opens the cracked Memory-Vaults and shows you the truth: you were once a witness to the Crown's forging, and someone you loved erased your past to keep you alive.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "silvergale-road"
+    },
+    "rating": "pg13",
+    "start_step_id": "road-north",
+    "steps": [
+      {
+        "id": "road-north",
+        "title": "The road north",
+        "objective": "Follow the Silvergale Road into the moon-silver groves",
+        "journal_text": "Follow the Silvergale Road north from Llerivalen into the moon-silver groves.",
+        "location_id": "silvergale-road",
+        "room_id": "way-chime-stone",
+        "npc_ids": [
+          "concord-courier-elowen-farrow"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-moon-silver-groves"
+        },
+        "next": [
+          "lyra-meeting"
+        ],
+        "scene": "The marble of the capital falls away behind you. White cedar closes over the road, and silver chimes tick in the branches. A Concord courier waits at a way-stone, reins loose in one hand. \"If you are the one who left the masquerade in a hurry,\" she says, \"Lyra Moonwhisper is expecting you. If you are not, the Crown's riders are. Either way, walk quickly.\""
+      },
+      {
+        "id": "lyra-meeting",
+        "title": "The archivist",
+        "objective": "Meet Lyra Moonwhisper at Starfall Conclave",
+        "journal_text": "Meet Lyra Moonwhisper at Starfall Conclave and hear what she knows about your past.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "lyra-moonwhisper"
+        },
+        "next": [
+          "descend-vaults"
+        ],
+        "scene": "The readers' hall smells of ink and cedar. At a table by the stair, a woman with silver pins in her dark hair looks up from a shard-shaped gap in a catalogue. Her gaze is steady, fierce and strangely gentle. \"You came,\" Lyra Moonwhisper says. \"I wasn't sure you would remember the way. You were never meant to.\""
+      },
+      {
+        "id": "descend-vaults",
+        "title": "Down to the vaults",
+        "objective": "Follow Lyra down to the Memory-Vaults",
+        "journal_text": "Follow Lyra down the archive stair to the cracked Memory-Vaults.",
+        "location_id": "loc-silvergale-archive-stair",
+        "room_id": "stair-landing",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silvergale-memory-vault"
+        },
+        "next": [
+          "open-vault"
+        ],
+        "scene": "The shelves lean in until the two of you must choose who turns sideways. Lyra yields first, with a dry smile. \"Down here, the vaults keep living vellum. Records that remember. One of them cracked the year your name vanished from the harbor.\" At the bottom, gold threads of light leak from a split in the stone."
+      },
+      {
+        "id": "open-vault",
+        "title": "The cracked vault",
+        "objective": "Open the cracked Memory-Vault with Lyra",
+        "journal_text": "Open the cracked Memory-Vault with Lyra. Arcana, DC 14.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "cracked-vault",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The seal resists, and a whisper slips past you. Lyra lays her hand over yours on the stone. \"Again, slower. It isn't locked against you. It's waiting for you.\" The crack opens.",
+        "next": [
+          "the-witness"
+        ],
+        "scene": "Lyra sets a cracked prism against the split. Gold light spills across the antechamber, and the whispers rise into words. \"Whatever you see,\" she says quietly, \"it is yours. I only kept it safe.\""
+      },
+      {
+        "id": "the-witness",
+        "title": "What the vault kept",
+        "objective": "Witness the memory the vault kept for you",
+        "journal_text": "Witness the memory the vault kept: you once saw the Hollow Crown being forged.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "cracked-vault",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "vault_memory_seen"
+        },
+        "next": [
+          "vault-truth"
+        ],
+        "scene": "The light gathers into a memory. A forge, a circlet of pale gold, voices raised in fear. You stand among the witnesses. Then a hand you loved takes yours and leads you away, and the world behind you goes quiet and blank. Lyra's voice reaches you from far off. \"You were there. Someone who loved you erased your past so the Crown could never find you. It kept you alive. It also took everything.\""
+      },
+      {
+        "id": "vault-truth",
+        "title": "Remember or seal",
+        "objective": "Choose: reclaim your erased memory, or leave the past sealed",
+        "journal_text": "Choose: reclaim your full erased memory, or leave the past sealed and forge a new identity.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "shard-alcove",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "vault-truth"
+        },
+        "next": {
+          "branch": "vault-truth",
+          "options": {
+            "reclaim_memory": [
+              "frosthold-ravens"
+            ],
+            "seal_past": [
+              "frosthold-ravens"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "reclaim_memory",
+            "text": "wit: Reclaim your full erased memory",
+            "sets_flags": [
+              "vault_truth:reclaim_memory"
+            ],
+            "sets_world_flag": {
+              "vault_truth": "reclaim_memory"
+            },
+            "unlocks": [
+              "tier-3-starweaving"
+            ],
+            "note": "Unlocks Tier-3 Starweaving and raises Corruption risk (magicAffinity.corruption)."
+          },
+          {
+            "branch": "seal_past",
+            "text": "heart: Leave the past sealed and forge a new identity with your companions",
+            "sets_flags": [
+              "vault_truth:seal_past"
+            ],
+            "sets_world_flag": {
+              "vault_truth": "seal_past"
+            },
+            "bond": [
+              {
+                "npc_id": "companion",
+                "kind": "shared_moment"
+              }
+            ]
+          }
+        ],
+        "sets_world_flag": "vault_truth",
+        "scene": "The memory hangs in the gold light, waiting. Lyra stands beside you, close enough that her sleeve brushes yours. \"You can take it all back,\" she says. \"It will make you powerful, and it will cost you. Or you can leave it sealed, and decide who you are from here.\" She does not tell you which to choose. \"Either way, I'll be here when you open your eyes.\""
+      },
+      {
+        "id": "frosthold-ravens",
+        "title": "Ravens from the north",
+        "objective": "Read the summons carried by the ash-black ravens",
+        "journal_text": "Read the summons carried by the ash-black ravens from Frosthold.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "academy-gate",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "frosthold_raven"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "frosthold_raven"
+          },
+          {
+            "type": "give_item",
+            "item_id": "i-sg-vault-prism"
+          }
+        ],
+        "scene": "Outside, the grove chimes ring all at once. Ash-black ravens drop from the sky and settle along the conclave gate, each with a sealed scrap tied to its leg. Lyra unties one and reads it, and her face goes still. \"Frosthold,\" she says. \"The Ashbound Companies have crossed the iron border.\""
+      }
+    ],
+    "rewards": {
+      "xp": 360,
+      "item_ids": [
+        "i-sg-vault-prism"
+      ],
+      "bond": [
+        {
+          "npc_id": "lyra-moonwhisper",
+          "kind": "helped_goal"
+        }
+      ],
+      "unlocks": [
+        "tier-3-starweaving",
+        "frosthold-road"
+      ],
+      "sets_flags": [
+        "chapter_5_complete"
+      ],
+      "text": "360 XP, the Cracked Vault Prism, Tier-3 Starweaving (if you reclaimed your memory), and the road to Frosthold."
+    },
+    "cliffhanger": "Ash-black ravens drop from the sky carrying a summons from Frosthold: the Ashbound Companies have crossed the iron border, and Blackmere Castle is burning.",
+    "notes": "vault_truth values reclaim_memory and seal_past are proposed; main-story.md names the flag but not its values. frosthold-road is a placeholder unlock for batch-05. No boss fight in Silvergale canon."
+  },
+  {
+    "id": "q-sg-lyra-echoes",
+    "repo_id": "q_sg_lyra_echoes",
+    "title": "Starlight & Ash",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "romance_npc_id": "lyra-moonwhisper",
+    "giver_npc_id": "lyra-moonwhisper",
+    "faction_id": "silver-concord",
+    "summary": "Lyra has guarded the memory-vault shards, and a secret about your bloodline, for years. Earn her trust, meet her in the silver groves at dusk, align the twin shards with her, and hear the secret she has never shared.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "lyra-moonwhisper",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "lyra-friend",
+    "steps": [
+      {
+        "id": "lyra-friend",
+        "title": "A friend in the groves",
+        "objective": "Reach Friend with Lyra Moonwhisper",
+        "journal_text": "Grow close enough to Lyra Moonwhisper that she counts you a friend.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "lyra-workroom",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "lyra-moonwhisper",
+          "stage": "friend"
+        },
+        "next": [
+          "grove-at-dusk"
+        ]
+      },
+      {
+        "id": "grove-at-dusk",
+        "title": "Dusk in the grove",
+        "objective": "Meet Lyra in the silver groves at dusk",
+        "journal_text": "Meet Lyra in the Vow Grove, in the moon-silver groves, at dusk.",
+        "location_id": "loc-silvergale-vow-grove",
+        "room_id": "vow-circle",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "requires_time": [
+          "dusk"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silvergale-vow-grove"
+        },
+        "next": [
+          "align-shards"
+        ],
+        "hint": "Lyra walks to the Vow Grove at dusk.",
+        "scene": "Dusk turns the leaves moon-silver. Lyra stands in the vow circle with two thin slivers of crystal in her palm, one pale, one gold-veined. \"Twin shards,\" she says. \"Cut in pairs, so a record kept in one place could be matched to its twin. I need a second pair of hands, and I would rather they were yours.\""
+      },
+      {
+        "id": "align-shards",
+        "title": "Twin shards",
+        "objective": "Align the twin vault shards with Lyra",
+        "journal_text": "Align the twin vault shards with Lyra. History or Arcana, DC 14.",
+        "location_id": "loc-silvergale-vow-grove",
+        "room_id": "vow-circle",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "History/Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The shards slide apart, and the light gutters. Lyra steadies your wrist with cool fingers. \"Again. Together this time.\" The slivers meet, and a thin line of gold runs between them.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-sg-twin-shard"
+          }
+        ],
+        "next": [
+          "secret-under-leaves"
+        ],
+        "scene": "You hold one sliver; she holds the other. As they draw close, they hum, and the silver leaves overhead lean toward the sound. Her hand is warm beside yours."
+      },
+      {
+        "id": "secret-under-leaves",
+        "title": "A secret shared",
+        "objective": "Hear the secret Lyra shares under the silver leaves",
+        "journal_text": "Hear the secret Lyra shares with you under the silver leaves.",
+        "location_id": "loc-silvergale-vow-grove",
+        "room_id": "vow-circle",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "lyra-moonwhisper"
+        },
+        "next": [
+          "lyra-confidant"
+        ],
+        "scene": "The gold line between the shards shows a path, and at its end, a name. Yours, written in an older hand. Lyra watches you read it. \"I knew your bloodline was in the erased records,\" she says. \"I hid it from you. I told myself it was to keep you safe. The truth is I was afraid of what you would think of me.\" She lets the silence stand. \"Now you know what I kept.\""
+      },
+      {
+        "id": "lyra-confidant",
+        "title": "Under the silver leaves",
+        "objective": "Answer Lyra under the silver leaves",
+        "journal_text": "Answer Lyra under the silver leaves, and decide what the two of you are to each other.",
+        "location_id": "loc-silvergale-vow-grove",
+        "room_id": "vow-circle",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "lyra-confidant"
+        },
+        "next": {
+          "branch": "lyra-confidant",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "lyra_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "lyra_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "lyra_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Lyra sets the shards down on the moss and turns to you fully, fierce and open. \"In Silvergale, a vow spoken under these leaves binds the soul,\" she says. \"I'm not asking for a vow. I'm only asking whether you want me to stay close.\" She waits, and the chimes ring softly overhead.",
+        "scene_if_romance_declined": "Lyra sets the shards down on the moss. \"Then friends,\" she says, and smiles without armor. \"I have kept secrets alone for a long time. I'd rather keep this friendship.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Lyra Moonwhisper",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The chimes outside Lyra's rooms fall quiet, one by one. She sets the pendant down and turns to you, fierce composure loosened by candlelight. \"If you would rather not,\" she says softly, \"say so, and I'll walk you to the door myself.\" If you stay, she lifts her ink-stained fingers to your jaw and waits one heartbeat longer. Then she kisses you, slow and certain, as if she has checked every star and found this one true. Fade to black as the last chime stills.",
+            "steamy": "Lyra draws you close beneath the silver leaves painted on her ceiling and stops there, breath warm against your cheek. \"Tell me you want this.\" When you do, the restraint she wears like a cloak slips away. Her kiss deepens; her hands find the fastenings of your collar, patient and sure, and she laughs low when you pull her closer. Heat, breath and cedar-scented candlelight carry the scene until the door closes softly behind you both.",
+            "explicit": "The door of Lyra's rooms closes behind you. Candles burn low, and silver leaves stir at the window. She sets her chart aside and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you with the fierce patience of someone who has waited years to be trusted. She undresses you slowly, pausing whenever you pause, smiling when you reach for her in turn. She guides you down onto soft linen and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and tender, sure and unhurried. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"The stars can keep themselves tonight.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Lyra",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Lyra admits she has known your bloodline since before you reached the harbor. \"I hid it because knowing it could get you killed,\" she says. \"Tonight I would rather you knew, and chose me anyway.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Lyra's private rooms in the silver groves, at night. Adults only (Lyra is 30)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-sg-star-pendant"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "silver-concord",
+          "delta": 2
+        }
+      ],
+      "bond": [
+        {
+          "npc_id": "lyra-moonwhisper",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, +2 Silver Concord standing, the Starfall Memory Pendant, and Lyra's Confidant stage."
+    },
+    "notes": "quest-library lists 4 steps; expanded to 5 to match the 5-step romance quest depth of other leads (audience-parity.md). silvergale.moon-grove is mapped to the Vow Grove."
+  },
+  {
+    "id": "q-sg-moonwell-bracelet",
+    "repo_id": "q_sg_moonwell_bracelet",
+    "title": "The Name on the Rim",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "moonwell-keeper-tamsin-wren",
+    "summary": "A bracelet on the moonwell rim names someone who answers to another name. Help the moonwell keeper learn whose it is, and why the name changed.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silvergale-moonwell"
+    },
+    "rating": "pg13",
+    "start_step_id": "find-bracelet",
+    "steps": [
+      {
+        "id": "find-bracelet",
+        "title": "On the rim",
+        "objective": "Examine the bracelet on the moonwell rim",
+        "journal_text": "Examine the bracelet on the moonwell rim that names someone who answers to another name.",
+        "location_id": "loc-silvergale-moonwell",
+        "room_id": "well-rim",
+        "npc_ids": [
+          "moonwell-keeper-tamsin-wren"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-sg-moonwell-bracelet"
+        },
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-sg-moonwell-bracelet"
+          }
+        ],
+        "next": [
+          "ask-keeper"
+        ],
+        "scene": "Silver leaves float on the moonwell and do not sink. On the cold rim lies a woven silver-thread bracelet. The name stitched inside is clear, and Tamsin Wren, the keeper, shakes their head. \"The woman who left it answers to another name now. She comes every dusk to see if the well kept it.\""
+      },
+      {
+        "id": "ask-keeper",
+        "title": "The keeper's worry",
+        "objective": "Ask Tamsin Wren about the bracelet",
+        "journal_text": "Ask moonwell keeper Tamsin Wren about the bracelet and the woman who left it.",
+        "location_id": "loc-silvergale-moonwell",
+        "room_id": "mint-stones",
+        "npc_ids": [
+          "moonwell-keeper-tamsin-wren"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "moonwell-keeper-tamsin-wren"
+        },
+        "next": [
+          "trace-name"
+        ]
+      },
+      {
+        "id": "trace-name",
+        "title": "Tracing the name",
+        "objective": "Trace the stitched name in the Concord catalogues",
+        "journal_text": "Trace the stitched name in the Concord catalogues at Starfall Conclave. Investigation, DC 13.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The catalogues skip a line where the name should be. The gap itself tells you something: someone paid to have it removed.",
+        "next": [
+          "return-bracelet"
+        ]
+      },
+      {
+        "id": "return-bracelet",
+        "title": "Returned at dusk",
+        "objective": "Return the bracelet to its owner at dusk",
+        "journal_text": "Return the bracelet to its owner at the moonwell at dusk.",
+        "location_id": "loc-silvergale-moonwell",
+        "room_id": "well-rim",
+        "requires_time": [
+          "dusk"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silvergale-moonwell"
+        },
+        "next": [],
+        "scene": "At dusk a woman waits at the rim, older, steady, her hands folded. When you hold out the bracelet, she reads the name inside and breathes out. \"I thought the well had forgotten me too,\" she says. \"Thank you for remembering.\""
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "gold": 40,
+      "item_ids": [
+        "i-sg-moonwell-draught"
+      ],
+      "bond": [
+        {
+          "npc_id": "moonwell-keeper-tamsin-wren",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "120 XP, 40 gp, a Moonwell Draught, and Tamsin Wren's thanks."
+    }
+  },
+  {
+    "id": "q-sg-drawer-indexed-empty",
+    "repo_id": "q_sg_drawer_indexed_empty",
+    "title": "The Drawer Indexed as Empty",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "starfall-archivist-halden-thalas",
+    "summary": "A drawer on the archive stair is locked from the inside, and the index says it is empty. The archivist wants to know what it holds before someone else takes it.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silvergale-archive-stair"
+    },
+    "rating": "pg13",
+    "start_step_id": "archivist-asks",
+    "steps": [
+      {
+        "id": "archivist-asks",
+        "title": "The archivist's request",
+        "objective": "Hear Archivist Halden Thalas's request",
+        "journal_text": "Hear Archivist Halden Thalas's request about the drawer indexed as empty.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": [
+          "starfall-archivist-halden-thalas"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "starfall-archivist-halden-thalas"
+        },
+        "next": [
+          "open-drawer"
+        ]
+      },
+      {
+        "id": "open-drawer",
+        "title": "Locked from inside",
+        "objective": "Open the locked drawer on the archive stair",
+        "journal_text": "Open the drawer on the archive stair that is locked from the inside. Sleight of Hand, DC 13.",
+        "location_id": "loc-silvergale-archive-stair",
+        "room_id": "locked-drawer",
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The lock holds. Then the drawer slides open a finger's width on its own, as if it has decided to trust you.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-sg-drawer-folio"
+          }
+        ],
+        "next": [
+          "read-folio"
+        ]
+      },
+      {
+        "id": "read-folio",
+        "title": "The witnesses",
+        "objective": "Read the folio and tell the archivist what it lists",
+        "journal_text": "Read the folio from the empty drawer and tell Archivist Thalas what it lists.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": [
+          "starfall-archivist-halden-thalas"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "starfall-archivist-halden-thalas"
+        },
+        "next": [],
+        "scene": "The folio lists witnesses to the forging of the Hollow Crown. One entry has been scraped away so carefully that only the pressure of the pen remains. The archivist reads the blank and goes pale. \"Keep this safe,\" he says. \"And do not tell me where.\""
+      }
+    ],
+    "rewards": {
+      "xp": 130,
+      "gold": 45,
+      "item_ids": [
+        "i-sg-drawer-folio"
+      ],
+      "bond": [
+        {
+          "npc_id": "starfall-archivist-halden-thalas",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "130 XP, 45 gp, the Folio from the Empty Drawer, and the archivist's trust."
+    }
+  },
+  {
+    "id": "q-sg-vow-sealed-shut",
+    "repo_id": "q_sg_vow_sealed_shut",
+    "title": "The Vow Sealed Shut",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "vow-keeper-sael-rowan",
+    "summary": "In the Vow Grove, a fresh cut weeps bright sap over a name someone tried to close away. Help the vow-keeper learn who sealed it, and why.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silvergale-vow-grove"
+    },
+    "rating": "pg13",
+    "start_step_id": "sealed-name",
+    "steps": [
+      {
+        "id": "sealed-name",
+        "title": "A name closed over",
+        "objective": "Examine the sealed name in the Vow Grove",
+        "journal_text": "Examine the fresh cut in the Vow Grove that tries to close over a name.",
+        "location_id": "loc-silvergale-vow-grove",
+        "room_id": "sealed-name-tree",
+        "npc_ids": [
+          "vow-keeper-sael-rowan"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "History",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The sap blurs the letters. Sael Rowan takes a careful rubbing, and the pressure marks show through.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-sg-sealed-bark"
+          }
+        ],
+        "next": [
+          "keeper-reads"
+        ]
+      },
+      {
+        "id": "keeper-reads",
+        "title": "What it costs",
+        "objective": "Hear the vow-keeper read the rubbing",
+        "journal_text": "Hear vow-keeper Sael Rowan read the rubbing of the sealed name.",
+        "location_id": "loc-silvergale-vow-grove",
+        "room_id": "vow-circle",
+        "npc_ids": [
+          "vow-keeper-sael-rowan"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "vow-keeper-sael-rowan"
+        },
+        "next": [],
+        "scene": "Sael holds the rubbing to the dusk light. \"A vow to protect someone, sealed by the one who made it,\" Sael says. \"They tried to hide it, not break it.\" Beside the name is a second mark, like a witness's sign. \"Someone stood here and watched.\""
+      }
+    ],
+    "rewards": {
+      "xp": 100,
+      "gold": 30,
+      "item_ids": [
+        "i-sg-sealed-bark",
+        "i-sg-vowbound-star-glass"
+      ],
+      "text": "100 XP, 30 gp, the Rubbing of the Sealed Name, and Vowbound Star-Glass (provisional legendary)."
+    }
+  },
+  {
+    "id": "q-sg-concord-missing-shard",
+    "repo_id": "q_sg_concord_missing_shard",
+    "title": "The Missing Shard",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "faction_id": "silver-concord",
+    "giver_npc_id": "dame-ilsa-brennick",
+    "summary": "Dame Ilsa Brennick brings word that a memory-vault shard was carried north along the Silvergale Road. Track it for the Silver Concord before the Crown's riders find it.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "dame-ilsa-brennick"
+    },
+    "rating": "pg13",
+    "start_step_id": "ilsa-asks",
+    "steps": [
+      {
+        "id": "ilsa-asks",
+        "title": "The Concord's request",
+        "objective": "Hear Dame Ilsa Brennick's request",
+        "journal_text": "Hear Dame Ilsa Brennick's request to track a missing memory-vault shard.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": [
+          "dame-ilsa-brennick"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "dame-ilsa-brennick"
+        },
+        "next": [
+          "road-tracks"
+        ]
+      },
+      {
+        "id": "road-tracks",
+        "title": "Tracks on the road",
+        "objective": "Follow the trail on the Silvergale Road",
+        "journal_text": "Follow the trail of the missing shard on the Silvergale Road. Survival, DC 13.",
+        "location_id": "silvergale-road",
+        "room_id": "lower-bend",
+        "npc_ids": [
+          "concord-courier-elowen-farrow"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The trail fades in the needles. Elowen Farrow points to a chime that hangs silent while the others ring. Something passed beneath it.",
+        "next": [
+          "shard-alcove"
+        ]
+      },
+      {
+        "id": "shard-alcove",
+        "title": "Back to the vaults",
+        "objective": "Search the shard alcove for where the shard went",
+        "journal_text": "Search the shard alcove in the Memory-Vaults to learn where the missing shard went.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "shard-alcove",
+        "npc_ids": [
+          "lyra-moonwhisper"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The niches are empty, but one label is newer than the rest. Lyra reads it twice. \"North,\" she says. \"Toward the iron border.\"",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 190,
+      "gold": 90,
+      "item_ids": [
+        "i-sg-concord-crescent",
+        "i-sg-chime-focus"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "silver-concord",
+          "delta": 2
+        }
+      ],
+      "text": "190 XP, 90 gp, the Concord Crescent Pin, a Grove Chime Focus, and +2 Silver Concord standing."
+    }
+  },
+  {
+    "id": "q-sg-crown-quiet-ledger",
+    "repo_id": "q_sg_crown_quiet_ledger",
+    "title": "The Quiet Ledger",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "faction_id": "crown",
+    "giver_npc_id": "starfall-archivist-halden-thalas",
+    "summary": "A Crown envoy wants the conclave's ledger of erased names copied quietly and handed over. Decide how much the Crown learns, and what it costs.",
+    "start_when": {
+      "type": "flag",
+      "flag": "chapter_5_complete"
+    },
+    "rating": "pg13",
+    "start_step_id": "archivist-envoy",
+    "steps": [
+      {
+        "id": "archivist-envoy",
+        "title": "The envoy's offer",
+        "objective": "Hear about the Crown envoy's offer",
+        "journal_text": "Hear Archivist Thalas explain the Crown envoy's offer for the ledger of erased names.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "academy-gate",
+        "npc_ids": [
+          "starfall-archivist-halden-thalas"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "starfall-archivist-halden-thalas"
+        },
+        "next": [
+          "copy-ledger"
+        ]
+      },
+      {
+        "id": "copy-ledger",
+        "title": "A careful copy",
+        "objective": "Copy the ledger of erased names",
+        "journal_text": "Copy the ledger of erased names in the readers' hall. Deception, DC 14.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "complete_when": {
+          "type": "check",
+          "skill": "Deception",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your hand slips on one line. The copy is usable, but the envoy will notice the blot, and wonder.",
+        "next": [
+          "hand-over"
+        ]
+      },
+      {
+        "id": "hand-over",
+        "title": "What the Crown receives",
+        "objective": "Choose what to give the Crown envoy",
+        "journal_text": "Choose what to give the Crown envoy: the full copy, or a copy with names held back.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "academy-gate",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "sg-crown-ledger"
+        },
+        "next": {
+          "branch": "sg-crown-ledger",
+          "options": {
+            "full_copy": [],
+            "held_back": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "full_copy",
+            "text": "risk: Hand over the full copy and take the Crown's favor",
+            "sets_flags": [
+              "sg_crown_ledger:full_copy"
+            ],
+            "reputation": {
+              "crown": 2,
+              "silver-concord": -1
+            }
+          },
+          {
+            "branch": "held_back",
+            "text": "wit: Hold back the names that matter and give the envoy the rest",
+            "sets_flags": [
+              "sg_crown_ledger:held_back"
+            ],
+            "reputation": {
+              "crown": 1,
+              "silver-concord": 1
+            }
+          }
+        ],
+        "scene": "The envoy waits at the gate, gloved hands folded. \"The Crown values accuracy,\" the envoy says. \"And discretion.\" The copy sits heavy in your satchel."
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "gold": 110,
+      "faction_rep": [
+        {
+          "faction_id": "crown",
+          "delta": 1
+        }
+      ],
+      "text": "170 XP, 110 gp, and Crown standing that depends on what you handed over."
+    }
+  },
+  {
+    "id": "q-sg-daily-letters",
+    "repo_id": "q_sg_daily_letters",
+    "title": "Chimes at Dusk",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "template_id": "q_daily_letters",
+    "summary": "Silvergale version of Whispers at Dusk: carry a sealed letter or a small delivery between the conclave and the groves.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-starfall-academy"
+    },
+    "rating": "pg13",
+    "start_step_id": "pick-up",
+    "steps": [
+      {
+        "id": "pick-up",
+        "title": "A sealed letter",
+        "objective": "Pick up a sealed letter at the conclave gate",
+        "journal_text": "Pick up a sealed letter at the conclave gate.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "academy-gate",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-starfall-academy"
+        },
+        "next": [
+          "deliver"
+        ]
+      },
+      {
+        "id": "deliver",
+        "title": "Through the groves",
+        "objective": "Deliver the letter through the moon-silver groves",
+        "journal_text": "Deliver the letter through the moon-silver groves. Any check, DC 11 to 13.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "grove-path",
+        "complete_when": {
+          "type": "check",
+          "skill": "Any",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You take the long way around a fallen cedar, and arrive late but with the seal unbroken.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 50,
+      "gold": 25,
+      "item_ids": [
+        "i-sg-silver-leaf-vow"
+      ],
+      "text": "50 XP, 25 gp, and a Pressed Silver Leaf."
+    }
+  },
+  {
+    "id": "q-sg-daily-hearth",
+    "repo_id": "q_sg_daily_hearth",
+    "title": "Starlight on the Moonwell",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "template_id": "q_daily_hearth",
+    "summary": "Silvergale version of A Quiet Hour: share a quiet moment with a present friend-or-closer companion, then watch the stars in the moonwell.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silvergale-moonwell"
+    },
+    "rating": "pg13",
+    "start_step_id": "quiet-moment",
+    "steps": [
+      {
+        "id": "quiet-moment",
+        "title": "A quiet hour",
+        "objective": "Share a quiet moment with a present companion",
+        "journal_text": "Share a quiet moment in the groves with a companion who is a friend or closer.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "starlit-pool",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-moon-silver-groves"
+        },
+        "next": [
+          "moonwell-stars"
+        ]
+      },
+      {
+        "id": "moonwell-stars",
+        "title": "Stars in the well",
+        "objective": "Watch the stars in the moonwell together",
+        "journal_text": "Watch the stars in the moonwell together.",
+        "location_id": "loc-silvergale-moonwell",
+        "room_id": "well-rim",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silvergale-moonwell"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "40 XP and a shared moment (+1 affinity, +1 trust, -1 tension) with the companion present.",
+      "bond_note": "npc_id 'companion' means whichever present friend+ companion the player chooses."
+    }
+  },
+  {
+    "id": "q-sg-zephyr-unwritten-maps",
+    "repo_id": "q_sg_zephyr_unwritten_maps",
+    "title": "Maps of the Unwritten",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "romance_npc_id": "zephyr-quill",
+    "giver_npc_id": "zephyr-quill",
+    "summary": "Zephyr Thorne, a fae star-cartographer of the Starfall conclave, wants to map the hidden fae leylines. Earn their trust, chase a rogue star-mote, share a forbidden fae secret, stabilize the leyline breach, and meet them under the observatory dome.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "zephyr-quill",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "zephyr-friend",
+    "steps": [
+      {
+        "id": "zephyr-friend",
+        "title": "A friend among the charts",
+        "objective": "Reach Friend with Zephyr Thorne",
+        "journal_text": "Grow close enough to Zephyr Thorne that they count you a friend.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": [
+          "zephyr-quill"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "zephyr-quill",
+          "stage": "friend"
+        },
+        "next": [
+          "chase-star-mote"
+        ]
+      },
+      {
+        "id": "chase-star-mote",
+        "title": "The rogue star-mote",
+        "objective": "Chase a rogue star-mote with Zephyr",
+        "journal_text": "Chase a rogue star-mote with Zephyr through the grove. Arcana, DC 14.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "grove-path",
+        "npc_ids": [
+          "zephyr-quill"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The mote slips through your fingers and darts into the trees, leaving a trail of tangled paths. Zephyr laughs breathlessly. \"Well, that's a new problem. Come on, we'll catch it at the pool.\"",
+        "next": [
+          "truename-secret"
+        ],
+        "scene": "A mote of starlight zips between the silver leaves, trailing sparks. Zephyr dashes after it, cape flying. \"Don't let it reach the leyline!\" they call."
+      },
+      {
+        "id": "truename-secret",
+        "title": "A forbidden secret",
+        "objective": "Share a forbidden fae truename secret with Zephyr",
+        "journal_text": "Share a forbidden fae truename secret with Zephyr by the starlit pool.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "starlit-pool",
+        "npc_ids": [
+          "zephyr-quill"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "zephyr-quill"
+        },
+        "next": [
+          "leyline-breach"
+        ],
+        "scene": "By the starlit pool, Zephyr grows quiet. \"Fae don't share truenames,\" they say. \"It gives power over us.\" They look at you. \"I'm going to tell you mine anyway. Will you keep it?\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Zephyr Thorne",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "leyline-breach",
+        "title": "The leyline breach",
+        "objective": "Stabilize the leyline breach with Zephyr",
+        "journal_text": "Stabilize the leyline breach in the Moon-Silver Groves with Zephyr. Arcana, DC 15.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "grove-path",
+        "npc_ids": [
+          "zephyr-quill"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The breach flares and throws you both back. Zephyr catches your hand. \"Again,\" they say. \"Together.\" The second try holds, though the grove paths stay tangled for a day.",
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "zephyr_leyline_stable"
+          }
+        ],
+        "next": [
+          "dome-vow"
+        ],
+        "scene": "The leyline splits open in a seam of silver light, and the grove paths twist around it. Zephyr kneels at the edge, hands steady. \"Hold it with me,\" they say."
+      },
+      {
+        "id": "dome-vow",
+        "title": "Observatory dome",
+        "objective": "Meet Zephyr under the observatory dome",
+        "journal_text": "Meet Zephyr under the observatory dome at night and answer what they ask.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "observatory-dome",
+        "npc_ids": [
+          "zephyr-quill"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "zephyr-dome-vow"
+        },
+        "next": {
+          "branch": "zephyr-dome-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "The observatory dome opens to a sky full of stars. Zephyr waits among scattered charts, cape slipping from one shoulder. \"I've mapped every star but this,\" they say, looking at you. \"I'm not asking for a vow. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "zephyr_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "zephyr_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "zephyr_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Zephyr smiles up at the stars. \"Then friends,\" they say. \"The best constellation.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Zephyr Thorne",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Starlight motes drift lazily through the observatory dome. Zephyr stands close, mischief softened into longing. \"If you'd rather not,\" they say softly, \"say so, and I'll walk you back to the grove.\" If you stay, they lift ink-stained fingers to your cheek and wait one heartbeat longer. Then they kiss you, slow and warm. Fade to black as the motes dim.",
+            "steamy": "Floating starlight motes drift around you both as Zephyr tugs your collar closer, playful and breathless. \"Tell me you want this,\" they murmur. When you do, their mischief melts into warmth. Their kiss deepens; their hands find your waist, patient and sure, and they laugh softly when you pull them closer. Heat, breath and drifting starlight carry the scene until the dome falls quiet around you both.",
+            "explicit": "The cushion-strewn astronomer's tower glows under a meteor shower. Zephyr sets aside their star-mapped cape and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" they say. When you draw them close, they kiss you with playful warmth that deepens into something tender. They undress you slowly, pausing whenever you pause, smiling when you reach for them in turn. They draw you down among the cushions and take their time, lips and hands tracing your skin, learning what makes you breathe their name. When you move together it is heated and joyful, tender and sure. Afterward they lie against you, fingers tracing idle lines along your arm as meteors streak overhead. \"Stay,\" they murmur. \"The sky can map itself tonight.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Zephyr",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Zephyr traces a new constellation on your palm. \"I named it for tonight,\" they say softly. \"Only we know what it means.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Cushion-strewn astronomer's tower under a meteor shower; Zephyr is 29."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-zephyr-star-mote-vial"
+      ],
+      "bond": [
+        {
+          "npc_id": "zephyr-quill",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, the Star-Mote Vial keepsake from Zephyr, and Zephyr's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Maps of the Unwritten). New lead for this region.",
+    "chapter": 5
+  },
+  {
+    "id": "q-sg-corvus-hoard-memory",
+    "repo_id": "q_sg_corvus_hoard_memory",
+    "title": "The Hoard of Memory",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "romance_npc_id": "corvus-ash",
+    "giver_npc_id": "corvus-ash",
+    "summary": "Dr. Corvus Sterling, elder fellow and vault warden of the Starfall conclave, guards the Memory-Vaults against his own hoard-instincts. Earn his trust, match his arcane wards, calm his dragon-fire during a vault tremor, learn the memory he hoarded, and meet him on the moonlit cliffside.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "corvus-ash",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "corvus-friend",
+    "steps": [
+      {
+        "id": "corvus-friend",
+        "title": "A friend at the vaults",
+        "objective": "Reach Friend with Dr. Corvus Sterling",
+        "journal_text": "Grow close enough to Dr. Corvus Sterling that he counts you a friend.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": [
+          "corvus-ash"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "corvus-ash",
+          "stage": "friend"
+        },
+        "next": [
+          "match-wards"
+        ]
+      },
+      {
+        "id": "match-wards",
+        "title": "Matching wards",
+        "objective": "Match Corvus's arcane wards",
+        "journal_text": "Match Corvus's arcane wards at the Memory-Vault doors. Arcana, DC 15.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": [
+          "corvus-ash"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ward flares and snaps shut. Corvus steadies the door with one hand. \"Again,\" he says. \"You were close. Closer than most.\"",
+        "next": [
+          "vault-tremor"
+        ],
+        "scene": "Old sigils glow along the vault doors. Corvus traces one with a claw-tipped finger. \"Match this,\" he says. \"If you can.\""
+      },
+      {
+        "id": "vault-tremor",
+        "title": "Dragon-fire",
+        "objective": "Calm Corvus's dragon-fire during a vault tremor",
+        "journal_text": "Calm Corvus's dragon-fire during a vault tremor. Persuasion or Insight, DC 14.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "cracked-vault",
+        "npc_ids": [
+          "corvus-ash"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The tremor throws shelves down, and Corvus's fire flares hot enough to scorch the stone. You pull him back from the flames, and he masters them a moment later, shaken. \"Thank you,\" he says hoarsely.",
+        "next": [
+          "hoarded-memory"
+        ],
+        "scene": "The vault shudders. Dust falls, and heat rolls off Corvus as scales rise along his throat and fire gathers in his chest. \"Stay back,\" he growls. But his eyes find yours, asking for help.",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Dr. Corvus Sterling",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "hoarded-memory",
+        "title": "A hoarded memory",
+        "objective": "Learn the memory Corvus hoarded of you",
+        "journal_text": "Learn the memory Corvus hoarded of you.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "upper-conclave-terrace",
+        "npc_ids": [
+          "corvus-ash"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "corvus-ash"
+        },
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "corvus_hoarded_memory"
+          }
+        ],
+        "next": [
+          "cliffside-vow"
+        ],
+        "scene": "On the upper conclave terrace, Corvus opens a small bronze box. Inside, a single memory glows like an ember. \"I kept this,\" he says quietly. \"A moment of you. Dragons hoard what they fear to lose.\""
+      },
+      {
+        "id": "cliffside-vow",
+        "title": "Moonlit cliffside",
+        "objective": "Meet Corvus on the moonlit cliffside",
+        "journal_text": "Meet Corvus on the moonlit cliffside and answer what he asks.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "cliffside-overlook",
+        "npc_ids": [
+          "corvus-ash"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "corvus-cliffside-vow"
+        },
+        "next": {
+          "branch": "corvus-cliffside-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Moonlight spills over the cliffside above the groves. Corvus waits at the edge, coat stirring in the wind, wings folded close. He carried you here through the night sky, and the flight still hums in your chest. \"I'm not asking for a vow,\" he says. \"I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "corvus_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "corvus_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "corvus_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Corvus inclines his head. \"Then friends,\" he says. \"A treasure I'll guard gladly.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Dr. Corvus Sterling",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Firelight warms the stone spire chamber. Corvus stands close, restraint softening. \"If you'd rather not,\" he says quietly, \"say so, and I'll walk you back to the terrace.\" If you stay, he lifts a warm hand to your cheek and waits one heartbeat longer. Then he kisses you, slow and certain. Fade to black as the fire burns low.",
+            "steamy": "In the cold vault, Corvus stands behind you, radiating furnace warmth, a deep rumble in his chest. \"Tell me you want this,\" he says quietly. When you do, his restraint gives way to warmth. His kiss deepens; his hands settle at your waist, patient and sure. Heat, breath and firelit stone carry the scene until the chamber door closes softly behind you both.",
+            "explicit": "The door of Corvus's private stone spire chamber closes, firelight warm on the walls. He sets aside his obsidian coat and looks at you, restraint finally eased. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with a warmth held back for years. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto warm furs and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, powerful and sure. Afterward he lies against you, warm fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The vaults can guard themselves tonight.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Corvus",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Corvus tells you the memory he hoarded. \"It was the moment you first looked at me without fear,\" he says quietly. \"I kept it because it was precious.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "His private stone spire chamber, firelit; Corvus is 36."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-corvus-bronze-memory-box"
+      ],
+      "bond": [
+        {
+          "npc_id": "corvus-ash",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, the Bronze Memory Box keepsake from Corvus, and Corvus's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (The Hoard of Memory). New lead for this region.",
+    "chapter": 5
+  }
+]

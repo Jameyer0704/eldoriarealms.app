@@ -21,6 +21,11 @@ describe("auth email action URLs", () => {
     expect(configuredAppBaseUrl()).toBe("https://eldoriarealms.app")
   })
 
+  it("maps the unrelated eldoria.app host to the public apex", () => {
+    vi.stubEnv("BETTER_AUTH_URL", "https://eldoria.app/")
+    expect(configuredPublicAppOrigin()).toBe("https://eldoriarealms.app")
+  })
+
   it("prefers BETTER_AUTH_URL then NEXT_PUBLIC_APP_URL", () => {
     vi.stubEnv("BETTER_AUTH_URL", "https://eldoriarealms.app/")
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://example.test")

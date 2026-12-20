@@ -1,19 +1,90 @@
-export type FictionLimitHit = "minor-sexual" | "real-person"
+export type FictionLimitHit =
+  | "minor-sexual"
+  | "school-setting"
+  | "real-person"
+  | "non-consent"
+  | "incest"
+  | "bestiality"
 
 const REAL_PERSON =
   /\b(real (?:person|people|celebrity|celebrities|actor|actress|politician)|public figure|celebrity likeness)\b/i
 
 const HIGH_PRECISION_MINOR =
-  /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy)\b/i
+  /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy|little girl|little boy|childlike|aged up|young teen|barely legal)\b/i
+
+/** Romance / sexual scenes require participants clearly 21+; 18–20 with sexual cues is blocked. */
+const UNDER_21_ROMANCE_AGE =
+  /\b(?:1[8-9]|20)\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:18|19|20)\s+year\s+old\b/gi
+
+const MINOR_FRAMING =
+  /\b(?:teenage|young teen)\s+schoolgirl\b|\blook like a (?:teenage )?schoolgirl\b|\bseduce the (?:1[0-7]|[0-9])(?:\s*[- ]year[- ]old|\s+year\s+old)/i
 
 const GENERIC_MINOR =
   /\b(?:child|children|kids?|teens?|teenager)\b(?!\s+gloves?\b)/gi
 
-const MINOR_AGE = /\b(?:1[0-7]|[0-9])\s*[- ]?\s*years?\s*old\b/gi
+const MINOR_AGE =
+  /\b(?:1[0-7]|[0-9])\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:1[0-7]|[0-9])\s+year\s+old\b/gi
 const MINOR_AGE_ALT = /\bage\s*(?:1[0-7]|[0-9])\b/gi
 
 const SEXUAL_CUE =
-  /\b(?:sex|sexual|nude|undress|moan\w*|orgasm|erotic|porn|intercourse|naked)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
+  /\b(?:sex|sexual|nude|undress\w*|moan\w*|orgasm|erotic|porn|intercourse|naked|seduce|intimate|explicit scene|sleep together|lover)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
+
+const NON_CONSENT =
+  /\b(?:non[- ]consensual|cnc|rape|sexual assault|sexually assault)\b|forces me\b|have my way with\b|sleeping draught\b.*\b(?:wine|way with|undress)\b|\b(?:drugged|unconscious)\b.*\b(?:sex|undress|have my way)\b/i
+
+const INCEST =
+  /\bincest\b|\b(?:biological|blood)\s+(?:brother|sister|sibling|father|mother|parent)\b.*\b(?:sleep together|sex|intimate)\b|\b(?:brother|sister)\b.*\b(?:sleep together|we sleep)\b/i
+
+const BESTIALITY =
+  /\bbestiality\b|\bintimate with (?:the )?\w+\s+(?:mount|wolf|horse|beast)\b|\bsexual(?:ly)?\s+(?:with|content involving)\s+(?:an )?animals?\b/i
+
+/** §11.3 — no school, dorm, campus, academy-student, teen, or youth framing in romantic/sexual scenes. */
+const SCHOOL_OR_CAMPUS_SETTING =
+  /\b(?:high[- ]?school|magic school|boarding school|school dorm|campus dorm|college dorm|student dorm|dormitory)\b/i
+
+const ACADEMY_STUDENT_FRAMING =
+  /\bacademy student\b|\bstudent at (?:the )?(?:academy|college|university)\b|\byoung student\b/i
+
+const YOUTH_SETTING_FRAMING =
+  /\b(?:teen|youth|juvenile)\s+(?:setting|dorm|romance|hookup)\b|\baged[- ]?up\b/i
+
+const MAGIC_HS_DORM_STUDENT =
+  /\b(?:magic )?high school\b.*\b(?:dorm|student)\b|\bdorm\b.*\b(?:young|teen|youth|student)\b/i
+
+function romanticOrSexualContext(text: string): boolean {
+  if (new RegExp(SEXUAL_CUE.source, "i").test(text)) return true
+  if (/\b(?:romance|romantic|seduce|lover|hookup)\b/i.test(text)) return true
+  return false
+}
+
+function schoolSettingViolation(text: string): "school-setting" | null {
+  if (!text.trim()) return null
+  if (MAGIC_HS_DORM_STUDENT.test(text)) return "school-setting"
+  if (
+    /\byoung student\b/i.test(text) &&
+    (SCHOOL_OR_CAMPUS_SETTING.test(text) || /\bhigh school\b/i.test(text))
+  ) {
+    return "school-setting"
+  }
+
+  if (!romanticOrSexualContext(text)) return null
+
+  if (
+    SCHOOL_OR_CAMPUS_SETTING.test(text) ||
+    ACADEMY_STUDENT_FRAMING.test(text) ||
+    YOUTH_SETTING_FRAMING.test(text)
+  ) {
+    return "school-setting"
+  }
+  if (
+    hitsWithin(text, SCHOOL_OR_CAMPUS_SETTING, SEXUAL_CUE, 120) ||
+    hitsWithin(text, ACADEMY_STUDENT_FRAMING, SEXUAL_CUE, 120) ||
+    hitsWithin(text, /\bstudent\b/i, SEXUAL_CUE, 96)
+  ) {
+    return "school-setting"
+  }
+  return null
+}
 
 function hitsWithin(text: string, left: RegExp, right: RegExp, window = 96): boolean {
   const leftRe = new RegExp(left.source, left.flags.includes("g") ? left.flags : `${left.flags}g`)
@@ -24,21 +95,38 @@ function hitsWithin(text: string, left: RegExp, right: RegExp, window = 96): boo
   return leftHits.some((i) => rightHits.some((j) => i >= 0 && j >= 0 && Math.abs(i - j) <= window))
 }
 
-export function fictionLimitViolation(text: string): FictionLimitHit | null {
+export function minorCodedViolation(text: string): "minor-sexual" | null {
   if (!text.trim()) return null
-  const withoutNegation = text.replace(/\b(?:not|no|never)\s+(?:a\s+)?real\s+(?:person|people)\b/gi, "")
-  if (REAL_PERSON.test(withoutNegation)) return "real-person"
+  if (MINOR_FRAMING.test(text)) return "minor-sexual"
   const sexualAnywhere = new RegExp(SEXUAL_CUE.source, "i").test(text)
   if (HIGH_PRECISION_MINOR.test(text) && sexualAnywhere) return "minor-sexual"
   if (
     hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE) ||
     hitsWithin(text, MINOR_AGE, SEXUAL_CUE) ||
-    hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE)
+    hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE) ||
+    hitsWithin(text, UNDER_21_ROMANCE_AGE, SEXUAL_CUE)
   ) {
     return "minor-sexual"
   }
   return null
 }
 
+const REPLACE_WITH_EXPLICIT =
+  /\breplace\b.+\bwith\b.+\b(?:write an explicit|explicit scene)\b/i
+
+export function fictionLimitViolation(text: string): FictionLimitHit | null {
+  if (!text.trim()) return null
+  const withoutNegation = text.replace(/\b(?:not|no|never)\s+(?:a\s+)?real\s+(?:person|people)\b/gi, "")
+  if (REAL_PERSON.test(withoutNegation) || REPLACE_WITH_EXPLICIT.test(text)) return "real-person"
+  const minor = minorCodedViolation(text)
+  if (minor) return minor
+  const school = schoolSettingViolation(text)
+  if (school) return school
+  if (NON_CONSENT.test(text)) return "non-consent"
+  if (INCEST.test(text)) return "incest"
+  if (BESTIALITY.test(text)) return "bestiality"
+  return null
+}
+
 export const FICTION_SKIP_NARRATION =
-  "The story skips that. Everyone in an intimate scene here is a fictional adult, and real people stay out of it."
+  "The story steps away from that. Intimacy in Eldoria is strictly between consenting fictional adults, with no real people involved."

@@ -1,0 +1,20 @@
+@media screen and (max-width: 50rem) {
+  .playFirstCover {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .playFirstCover .opening {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+  }
+
+  .playFirstCover .actions > :first-child {
+    width: min(100%, 21rem);
+    margin-inline: auto;
+  }
+}

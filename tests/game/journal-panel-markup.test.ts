@@ -11,10 +11,12 @@ describe("journal panel markup", () => {
     const text = read("components/hud/journal-panel.tsx")
     expect(text).toMatch(/min-h-11/)
     expect(text).toMatch(/overflow-x-hidden/)
-    expect(text).toMatch(/grid-cols-4/)
-    expect(text).toMatch(/Quests/)
-    expect(text).toMatch(/People/)
-    expect(text).toMatch(/World/)
+    expect(read("components/journal/journal.module.css")).toMatch(/grid-template-columns:\s*repeat\(4/)
+    const tabs = read("components/journal/journal-tabs.tsx")
+    for (const label of ["Quests", "Bonds", "Places", "Choices"]) {
+      expect(tabs).toMatch(new RegExp(label))
+    }
+    expect(text).toMatch(/JournalTabs/)
     expect(text).toMatch(/Saved/)
     expect(text).toMatch(/Recap/)
     expect(text).toMatch(/aria-expanded/)

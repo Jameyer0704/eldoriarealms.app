@@ -1,0 +1,97 @@
+.radialBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: default;
+}
+
+.radialMenu {
+  position: absolute;
+  z-index: 21;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.radialTitle {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  max-width: 160px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 9, 16, 0.72);
+  color: #f6ecdc;
+  font-size: 0.75rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.radialRing {
+  position: absolute;
+  inset: 0;
+}
+
+.radialAction {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  min-width: 44px;
+  min-height: 44px;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border-radius: 999px;
+  border: 1.5px solid #c68a45;
+  background: rgba(22, 30, 44, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.radialAction img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.radialAction span {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f6ecdc;
+  max-width: 52px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radialAction:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.radialAction:focus-visible {
+  outline: 2px solid #ffe4a8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radialMenu {
+    animation: none;
+  }
+}

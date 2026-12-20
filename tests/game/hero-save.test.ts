@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, expect, vi } from "vitest"
 import { createCharacter } from "@/app/actions/character-actions"
+import { gameSessions, players } from "@/lib/db/schema"
 
 const f = vi.hoisted(() => ({
   hero: { id: "seat", character_name: null } as Record<string, unknown> | undefined,
@@ -16,13 +17,18 @@ vi.mock("@/lib/db/index", () => ({
       const items: unknown[] = []
       const result = await run({
         select: () => ({
-          from: () => ({
-            where: () => ({
-              for: (mode: string) => {
-                f.lock(mode)
-                return [seat]
-              },
-            }),
+          from: (table: unknown) => ({
+            where: () => {
+              if (table === gameSessions) {
+                return Promise.resolve([{ memory: {}, seats: 1 }])
+              }
+              return {
+                for: (mode: string) => {
+                  f.lock(mode)
+                  return Promise.resolve(seat ? [seat] : [])
+                },
+              }
+            },
           }),
         }),
         insert: () => ({ values: (rows: unknown[]) => items.push(...rows) }),

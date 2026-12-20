@@ -18,9 +18,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { sessionId, action, nsfwMode = false } = await req.json()
+    const { sessionId, action } = await req.json()
 
-    await sendPlayerAction(sessionId, action, nsfwMode)
+    await sendPlayerAction(sessionId, action)
 
     return Response.json({ success: true })
   } catch (error) {

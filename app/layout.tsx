@@ -2,7 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { AnalyticsGate } from "@/components/legal/analytics-gate"
 import { CookieBanner } from "@/components/legal/cookie-banner"
-import { Fraunces, Outfit } from "next/font/google"
+import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
 import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
@@ -10,14 +10,26 @@ import { SEO_DESCRIPTION, siteOriginFromEnv } from "@/lib/seo/public-routes"
 import { getAuthSession } from "@/lib/auth"
 import { hasValidGuestAcceptCookie } from "@/lib/auth/guest-session"
 
-const fraunces = Fraunces({
+const display = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
 })
 
-const outfit = Outfit({
+const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-outfit",
+  weight: ["400", "500", "600"],
+  variable: "--font-jakarta",
+  display: "swap",
+})
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
+  display: "swap",
 })
 
 export const metadata: Metadata = {
@@ -73,7 +85,7 @@ export default async function RootLayout({
   const guestSession = !session && (await hasValidGuestAcceptCookie())
 
   return (
-    <html lang="en" className={`bg-background ${fraunces.variable} ${outfit.variable}`}>
+    <html lang="en" className={`bg-background ${display.variable} ${sans.variable} ${mono.variable}`}>
       <body className="font-sans antialiased min-h-[100dvh] overflow-x-hidden safe-area-body">
         {children}
         <DeployRecovery />

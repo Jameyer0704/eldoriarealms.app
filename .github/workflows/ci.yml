@@ -2,15 +2,24 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, eldoria-overhaul]
+    paths-ignore: ["**/*.md", "docs/**"]
   push:
     branches:
       - main
+    paths-ignore: ["**/*.md", "docs/**"]
   # The full E2E suite needs live AI + DB, so it is run on demand, not per-PR.
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # Merge gate: lint, typecheck, unit tests (+coverage thresholds), build.
   verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +71,7 @@ jobs:
   # migration invariants live in the verify job's static hygiene tests
   # (tests/scripts/migrations.test.ts).
   migrations:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.base_ref == 'main')
     runs-on: ubuntu-latest
     continue-on-error: true
     services:

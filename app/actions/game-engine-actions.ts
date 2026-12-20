@@ -2,10 +2,24 @@
 
 import { placeLabel } from "@/lib/game/place-label"
 import { harborDoorJourney } from "@/lib/game/harbor-door"
+import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
+import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
+import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
+import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
+import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block"
+import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
+import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
-import { requireSignedInAccount, requireAuth, isAdultAccount, isAdultUserId } from "@/lib/auth"
+import {
+  requireSignedInAccount,
+  requireAuth,
+  isAdultAccount,
+  isAdultUserId,
+  isGuest,
+} from "@/lib/auth"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
 import {
@@ -13,7 +27,6 @@ import {
   isPlayerFacingCondition,
   isPlayerMuted,
   parsePartyGate,
-  tableNarrationMode,
 } from "@/lib/game/party-gate"
 import { recoverDmOutput } from "@/lib/game/dm-output"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
@@ -63,15 +76,47 @@ import {
   AI_NOT_CONFIGURED,
   DEFAULT_MATURE_CRAFT,
   FICTION_ABSOLUTE_LIMITS,
+  parseMatureCraft,
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
+import { guardMatureTurn } from "@/lib/ai/mature-prompt-guard"
+import { getMatureTurnMeter } from "@/lib/ai/mature-turn-meter"
+import {
+  resolveNarrationContentContext,
+  type NarrationContentContext,
+} from "@/lib/ai/narration-content-resolve"
+import type { RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
+import { readMatureOptIn } from "@/lib/mature/mature-opt-in"
+import { headers } from "next/headers"
 import {
   buildCurrentUserMessage,
   buildDmChatHistory,
   buildDmSystemPrompt,
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
+import {
+  applyCanonTags,
+  bumpCanonTurnCount,
+  canonHydrateHeroFields,
+  hydrateCanonFields,
+  type ParseCanonTagsResult,
+  validateTurnAgainstCanon,
+} from "@/lib/game/canon"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { applyBondTagsToMemory, applyRomanceDecline } from "@/lib/game/bonds"
+import type { ParsedBondTag } from "@/lib/game/bonds/types"
+import { MILESTONE_BUTTONS } from "@/lib/game/bonds/milestone-copy"
+import {
+  applyMoveTagsToMemory,
+  parseMoveTags,
+} from "@/lib/game/location-presence"
+import {
+  clockAfterPlayerTurns,
+  readWorldClock,
+  TURNS_PER_CLOCK_STEP,
+} from "@/lib/game/world-clock"
+import { STORY_ITEMS, storyItemById } from "@/lib/content/story-items"
+import { buildStoryInventoryProperties } from "@/lib/game/story-item-inventory"
 import { resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
@@ -501,15 +546,53 @@ interface DMCallResult {
   cachedTokens?: number
 }
 
+async function prepareNarrationContentForSession(input: {
+  userId: string
+  sessionId: string
+  sessionContentMode: string | null | undefined
+  actorAdult: boolean
+  everySeatAdult: boolean
+  storyMemory: StoryMemory
+}): Promise<NarrationContentContext> {
+  const meter = getMatureTurnMeter()
+  const [guest, matureOptIn, siteMetrics, beatCounts, headerList] = await Promise.all([
+    isGuest(),
+    readMatureOptIn(input.userId),
+    meter.loadSiteMetrics(),
+    meter.loadTaleBeatCounts(input.sessionId),
+    headers(),
+  ])
+  const regionReq: RegionGateRequest = {
+    headers: headerList,
+    stripeBillingState: null,
+  }
+  const craft = parseMatureCraft(input.storyMemory.player.craft) ?? undefined
+  return resolveNarrationContentContext({
+    isGuest: guest,
+    isAdult: input.actorAdult,
+    accountMatureOptIn: matureOptIn.enabled,
+    hasRecordedMatureAttestation: matureOptIn.attestedAt != null,
+    sessionContentMode: input.sessionContentMode,
+    everySeatAdult: input.everySeatAdult,
+    actorAdult: input.actorAdult,
+    craft,
+    regionReq,
+    beatCounts,
+    siteMetrics,
+  })
+}
+
 async function callDungeonMasterAI(
   session_id: string,
   player_id: string,
   action: string,
-  nsfwMode = false,
+  narration: NarrationContentContext,
   _tier: Tier = "free",
   onDelta?: (text: string) => void,
   approach?: string,
+  exploreVolatile?: string,
 ): Promise<DMCallResult> {
+  const nsfwMode = narration.contentMode === "mature"
   // One round trip for the context the prompt needs. These used to run one
   // after another, so the model could not start until the slowest of four
   // queries had each paid a database hop.
@@ -659,6 +742,18 @@ Continue with the direct consequence of the player's words or action. Use only t
     : ""
   const systemPrompt = buildDmSystemPrompt({
     mature: nsfwMode,
+    romanceHeat: narration.romanceHeat,
+    regionReq: narration.regionReq,
+    beatCounts: narration.beatCounts,
+    heroGender: activeMeta?.gender,
+    heroPronouns: activeMeta?.pronouns ?? storyMemory.player.pronouns,
+    heroSheet: {
+      name: heroNameForMemory,
+      hp: player.hit_points,
+      maxHp: player.max_hit_points,
+      ac: player.armor_class,
+      spellSlotsLine: spellSlotsStr,
+    },
     loveInterest,
     memory: promptMemory,
     storySummary,
@@ -677,6 +772,7 @@ Continue with the direct consequence of the player's words or action. Use only t
       dexMod,
       playerDying: player.is_dying,
     },
+    exploreVolatile,
     extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${courtContext}${stage}${travelGuidance(action)}${isOpeningBeat ? `\n${((): string => {
       const heroOpening = activeMetaForPrompt?.hero
         ? "The hero card under STORY MEMORY is the only description of this hero. Let the kit and the fear change the first sentence. Do not recite the card.\n"
@@ -898,7 +994,12 @@ export async function sendPlayerAction(
   session_id: string,
   action: string,
   nsfwMode = false,
-  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void; approach?: string },
+  opts?: {
+    onDelta?: (text: string) => void
+    onNarrationReady?: () => void
+    approach?: string
+    exploreTurn?: ExploreActionRequest
+  },
 ): Promise<void> {
   // Server-authoritative dice: clients may NOT submit roll results. Rolls are
   // resolved via resolvePendingRoll(), which rolls server-side (crypto RNG)
@@ -912,6 +1013,7 @@ export async function sendPlayerAction(
     onDelta: opts?.onDelta,
     onNarrationReady: opts?.onNarrationReady,
     approach: opts?.approach,
+    exploreTurn: opts?.exploreTurn,
   })
 }
 
@@ -926,6 +1028,8 @@ interface ProcessActionOpts {
   /** Called once the narration row is saved, before slower follow-up work. */
   onNarrationReady?: () => void
   approach?: string
+  exploreTurn?: ExploreActionRequest
+  exploreVolatile?: string
 }
 
 type DoorTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
@@ -998,8 +1102,9 @@ async function processPlayerAction(
   const { id: userId } = await requireSignedInAccount()
 
   // Task E: Input validation — trim, cap at 2000 chars, reject empty
-  const a = action.trim().slice(0, 2000)
-  if (!a) throw new Error("Action cannot be empty")
+  let dmAction = action.trim().slice(0, 2000)
+  if (!dmAction) throw new Error("Action cannot be empty")
+  let exploreVolatile = opts.exploreVolatile ?? ""
 
   // Get the player for this user in this session
   const [player] = await db.select().from(players)
@@ -1080,25 +1185,70 @@ async function processPlayerAction(
     throw new Error("PARTY_AGE_REQUIRED")
   }
 
-  const narrationMode = tableNarrationMode({
-    contentMode: session.content_mode,
-    everySeatAdult,
+  const playerMetaForMode = characterMetaFromConditions(
+    Array.isArray(player.conditions) ? player.conditions : [],
+  )
+  const memoryForMode = storyMemoryFromDb(
+    session.story_memory,
+    createEmptyStoryMemory({
+      pronouns: playerMetaForMode?.pronouns ?? "she/her",
+      loveInterest: playerMetaForMode?.loveInterest ?? "anyone",
+    }),
+  )
+  const narrationContent = await prepareNarrationContentForSession({
+    userId,
+    sessionId: session_id,
+    sessionContentMode: session.content_mode,
     actorAdult,
+    everySeatAdult,
+    storyMemory: memoryForMode,
   })
-  const effectiveNsfw = narrationMode === "mature"
+  const effectiveNsfw = narrationContent.contentMode === "mature"
+
+  if (opts.exploreTurn && !isDiceResult) {
+    const parsed = exploreActionRequestSchema.safeParse(opts.exploreTurn)
+    if (!parsed.success) throw new Error("EXPLORE_REFUSED")
+    const rawScene = getExploreSceneByLocationId(parsed.data.locationId)
+    if (!rawScene) throw new Error("EXPLORE_REFUSED")
+    const scene = sceneForRenderer(rawScene)
+    const validation = validateExplorePlayerAction(parsed.data, scene)
+    if (!validation.ok) throw new Error("EXPLORE_REFUSED")
+    dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
+    exploreVolatile = buildExplorePromptBlock({
+      scene,
+      action: parsed.data.action,
+      hotspot: validation.hotspot,
+      avatar: parsed.data.exploreState?.pos?.[parsed.data.locationId],
+    })
+    if (parsed.data.exploreState) {
+      const merged = mergeExploreIntoStoryMemory(
+        (session.story_memory ?? {}) as Record<string, unknown>,
+        {
+          pos: parsed.data.exploreState.pos,
+          takenLoot: parsed.data.exploreState.takenLoot,
+          shops: parsed.data.exploreState.shops as Record<string, unknown> | undefined,
+        },
+      )
+      await db
+        .update(gameSessions)
+        .set({ story_memory: merged, updated_at: new Date() })
+        .where(eq(gameSessions.id, session_id))
+      session.story_memory = merged as typeof session.story_memory
+    }
+  }
 
   // Reject disallowed fiction before quota, audit, or the model call.
-  if (!isDiceResult && fictionLimitViolation(a)) {
-    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
+  if (!isDiceResult && fictionLimitViolation(dmAction)) {
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${dmAction}`, player.id)
     await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
     revalidatePath(`/game/${session_id}`, "page")
     return
   }
 
-  if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorJourney(a, player.location ?? "")) {
+  if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorJourney(dmAction, player.location ?? "")) {
     const doorRate = await checkRateLimit(`harbor-door:${userId}`, { limit: 24, windowSeconds: 60 })
     if (!doorRate.allowed) throw new Error("RATE_LIMITED")
-    if (await crossHarborDoor(session_id, player.id, userId, a)) {
+    if (await crossHarborDoor(session_id, player.id, userId, dmAction)) {
       revalidatePath(`/game/${session_id}`)
       opts.onNarrationReady?.()
       return
@@ -1152,10 +1302,10 @@ async function processPlayerAction(
     if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
-  const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a) ? parseStakedChoice(a, 0) : null
+  const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(dmAction) ? parseStakedChoice(dmAction, 0) : null
   const choice =
     staked?.text && staked.stake != null ? { stake: staked.stake, text: staked.text } : undefined
-  const actionForDm = choice?.text ?? a
+  const actionForDm = choice?.text ?? dmAction
   const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, tide)
 
   // Record the action in audit log (token usage + actual model filled in
@@ -1186,10 +1336,11 @@ async function processPlayerAction(
       session_id,
       player.id,
       actionForDm,
-      effectiveNsfw,
+      narrationContent,
       quota.tier,
       opts.onDelta,
       isDiceResult ? undefined : opts.approach,
+      exploreVolatile || undefined,
     )
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -1222,6 +1373,23 @@ async function processPlayerAction(
   let rawNarration = dmResult.text
   if (fictionLimitViolation(rawNarration)) {
     rawNarration = FICTION_SKIP_NARRATION
+  } else if (narrationContent.contentMode === "mature") {
+    const guarded = guardMatureTurn({
+      playerText: actionForDm,
+      modelText: rawNarration,
+      tier: "mature",
+    })
+    if (!guarded.ok) rawNarration = guarded.skip
+  }
+
+  if (narrationContent.heatNotice && !isDiceResult) {
+    await addGameEvent(session_id, "system", narrationContent.heatNotice, player.id)
+  }
+
+  if (!isDiceResult) {
+    await getMatureTurnMeter().recordTurn({
+      explicit: narrationContent.romanceHeat === "explicit",
+    })
   }
 
   if (auditId) {
@@ -1253,6 +1421,7 @@ async function processPlayerAction(
   }
   const recovered = recoverDmOutput(rawNarration)
   const parsed = recovered.parsed
+  const moveTags = parseMoveTags(rawNarration)
   if (opts.claim && (!rawNarration.trim() || recovered.narration === "The scene holds." ||
       (parsed.diceRollRequested && !opts.suppressDeathSaveTags &&
        !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim()))) {
@@ -1704,6 +1873,8 @@ async function processPlayerAction(
           await tx.update(gameSessions)
             .set({ story_memory: { ...current.story_memory, heldItemIds }, updated_at: new Date() })
             .where(eq(gameSessions.id, session_id))
+          const storyGrants = storyItemIdsForGrants(rawNarration, tagged)
+          if (storyGrants.length) await insertStoryItemGrants(tx, livePlayer.id, storyGrants)
         })
       }
     }
@@ -1711,7 +1882,26 @@ async function processPlayerAction(
 
   if (turnStamp) {
     void persistStoryMemoryAfterTurn(
-      session_id, a, recovered.narration, effectiveNsfw, player.id, turnStamp, tagged,
+      session_id,
+      actionForDm,
+      recovered.narration,
+      effectiveNsfw,
+      player.id,
+      turnStamp,
+      tagged,
+      parsed.bondEvents,
+      moveTags,
+      parsed.canonTags,
+      {
+        damageTaken: parsed.damageTaken,
+        healed: parsed.healed,
+        shortRest: parsed.shortRest,
+        longRest: parsed.longRest,
+        newLocation: parsed.newLocation,
+        inventoryStoryItemIds: [
+          ...new Set([...(campaignMemoryFromSession(session).heldItemIds ?? []), ...tagged]),
+        ],
+      },
     )
   }
 
@@ -1955,6 +2145,79 @@ function catalogIdsFromItemTags(text: string): string[] {
   return ids
 }
 
+function storyItemIdsForGrants(text: string, catalogIds: string[]): string[] {
+  const ids = new Set<string>()
+  const re = /\[\s*ITEM_GAINED\s*:\s*([^,\]]+)/gi
+  let match: RegExpExecArray | null
+  while ((match = re.exec(text))) {
+    const token = match[1].trim()
+    const byId = storyItemById(token)
+    if (byId) ids.add(byId.id)
+    const byName = STORY_ITEMS.find(
+      (item) => item.name.toLowerCase() === token.toLowerCase(),
+    )
+    if (byName) ids.add(byName.id)
+  }
+  for (const item of STORY_ITEMS) {
+    if (item.libraryId && catalogIds.includes(item.libraryId)) ids.add(item.id)
+  }
+  return [...ids]
+}
+
+function presentNpcIdsFromMemory(memory: StoryMemory): string[] {
+  const present = memory.scene.present ?? []
+  const ids: string[] = []
+  for (const token of present) {
+    const byId = memory.npcs.find((n) => n.id === token)
+    if (byId) {
+      ids.push(byId.id)
+      continue
+    }
+    const byName = memory.npcs.find((n) => n.name === token)
+    if (byName) {
+      ids.push(byName.id)
+      continue
+    }
+    const comp =
+      memory.companions.find((c) => c.id === token) ??
+      memory.companions.find((c) => c.name === token)
+    if (comp) ids.push(comp.id)
+  }
+  return ids
+}
+
+async function insertStoryItemGrants(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  playerId: string,
+  storyItemIds: string[],
+) {
+  if (!storyItemIds.length) return
+  const owned = await tx.select().from(inventory).where(eq(inventory.player_id, playerId))
+  for (const storyItemId of storyItemIds) {
+    const item = storyItemById(storyItemId)
+    if (!item) continue
+    const existing = owned.find((row) => {
+      const props = row.properties as Record<string, unknown> | null
+      return props?.storyItemId === storyItemId
+    })
+    if (existing) {
+      await tx.update(inventory)
+        .set({ quantity: (existing.quantity ?? 1) + 1 })
+        .where(eq(inventory.id, existing.id))
+      continue
+    }
+    await tx.insert(inventory).values({
+      player_id: playerId,
+      item_name: item.name,
+      item_type: "gear",
+      description: item.story,
+      quantity: 1,
+      is_equipped: false,
+      properties: buildStoryInventoryProperties(storyItemId),
+    })
+  }
+}
+
 async function insertCatalogGrants(
   tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   playerId: string,
@@ -1982,6 +2245,34 @@ async function persistStoryMemoryAfterTurn(
   actorId: string,
   turnStamp: string,
   taggedItemIds: string[],
+  bondEvents: ParsedBondTag[] = [],
+  moveTags: Array<{ npcId: string; locationId: string }> = [],
+  canonTags: ParseCanonTagsResult = {
+    facts: [],
+    wounds: [],
+    vows: [],
+    flags: [],
+    boss: [],
+    itemUsed: [],
+    itemGainedStory: [],
+    quests: [],
+    callbacks: [],
+    rejected: [],
+  },
+  canonMechanics: {
+    damageTaken: number
+    healed: number
+    shortRest: boolean
+    longRest: boolean
+    newLocation?: string
+    inventoryStoryItemIds: string[]
+  } = {
+    damageTaken: 0,
+    healed: 0,
+    shortRest: false,
+    longRest: false,
+    inventoryStoryItemIds: [],
+  },
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
@@ -2017,7 +2308,84 @@ async function persistStoryMemoryAfterTurn(
       dmNarration,
       mature,
     })
-    let updated = memoryResult.memory
+    const withCanon = (memory: StoryMemory) =>
+      hydrateCanonFields(
+        memory,
+        canonHydrateHeroFields({
+          name: actor?.character_name ?? "Hero",
+          pronouns: meta?.pronouns,
+          lookVibe: heroFields.lookVibe,
+        }),
+      )
+    let updated = withCanon(memoryResult.memory)
+    const turn = updated.facts?.length ?? 0
+    const day = readWorldClock(updated as unknown as Record<string, unknown>).day
+    if (playerAction.trim() === MILESTONE_BUTTONS.friendship) {
+      const present = presentNpcIdsFromMemory(updated)
+      const target = [...updated.companions, ...updated.npcs].find(
+        (row) => row.romanceable && present.includes(row.id),
+      )
+      if (target) updated = withCanon(applyRomanceDecline(updated, target.id))
+    }
+    const deadNpcIds = new Set(updated.world?.deadNpcIds ?? [])
+    const filteredBonds = bondEvents.filter((tag) => {
+      if (!deadNpcIds.has(tag.npcId)) return true
+      logger.warn("canon_tag_rejected", {
+        sessionId: session_id,
+        tag: `BOND:${tag.npcId}`,
+        reason: "dead_npc",
+      })
+      return false
+    })
+    const filteredMoves = moveTags.filter((tag) => {
+      if (!deadNpcIds.has(tag.npcId)) return true
+      logger.warn("canon_tag_rejected", {
+        sessionId: session_id,
+        tag: `MOVE:${tag.npcId}`,
+        reason: "dead_npc",
+      })
+      return false
+    })
+
+    updated = withCanon(applyBondTagsToMemory(updated, filteredBonds, {
+      day,
+      turn,
+      presentNpcIds: presentNpcIdsFromMemory(updated),
+    }))
+    if (filteredMoves.length) {
+      updated = withCanon(applyMoveTagsToMemory(
+        updated,
+        filteredMoves as Array<{ npcId: string; locationId: import("@/lib/game/locations").LocationId }>,
+      ))
+    }
+
+    const canonValidation = validateTurnAgainstCanon(updated, canonTags, {
+      damageTaken: canonMechanics.damageTaken,
+      healed: canonMechanics.healed,
+      shortRest: canonMechanics.shortRest,
+      longRest: canonMechanics.longRest,
+      newLocation: canonMechanics.newLocation,
+      inventoryStoryItemIds: canonMechanics.inventoryStoryItemIds,
+    })
+    for (const row of canonValidation.rejected) {
+      logger.warn("canon_tag_rejected", {
+        sessionId: session_id,
+        tag: row.tag.slice(0, 120),
+        reason: row.reason,
+      })
+    }
+    updated = withCanon(applyCanonTags(updated, canonValidation))
+    updated = withCanon(bumpCanonTurnCount(updated))
+
+    const clock = readWorldClock(updated as unknown as Record<string, unknown>)
+    const lastAdvance = updated.lastClockAdvanceTurn ?? 0
+    const nextClock = clockAfterPlayerTurns(clock, turn, lastAdvance)
+    const clockSteps = Math.floor((turn - lastAdvance) / TURNS_PER_CLOCK_STEP)
+    updated = {
+      ...updated,
+      clock: nextClock,
+      ...(clockSteps > 0 ? { lastClockAdvanceTurn: turn } : {}),
+    }
     const clichés = bannedClicheHits(dmNarration)
     if (clichés.length > 0) {
       const prev = updated.avoidPhrases ?? []
@@ -2027,7 +2395,7 @@ async function persistStoryMemoryAfterTurn(
       }
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
-    updated = consumePresentedCues(base, updated)
+    updated = withCanon(consumePresentedCues(base, updated))
     await db.transaction(async (tx) => {
       const [freshRow] = await tx
         .select({ story_memory: gameSessions.story_memory })
@@ -2043,11 +2411,11 @@ async function persistStoryMemoryAfterTurn(
       // Older quest clients may leave the narrator stamp in place. Never
       // attach facts or rewards from a different step or outing revision.
       if (JSON.stringify(base.tideglass) !== JSON.stringify(freshMemory.tideglass)) return
-      updated = replaceBookmarks(updated, freshMemory.bookmarks)
+      updated = withCanon(replaceBookmarks(updated, freshMemory.bookmarks))
       updated.player = { ...updated.player, craft: freshMemory.player.craft }
       if (freshMemory.tideglass) updated.tideglass = freshMemory.tideglass
       if (freshMemory.courtRecord) updated.courtRecord = freshMemory.courtRecord
-      updated = applyFreshTurnReactions(
+      updated = withCanon(applyFreshTurnReactions(
         applyFreshPlayerNotes(
           applyFreshDmLength(
             applyFreshPinnedFacts(
@@ -2059,7 +2427,7 @@ async function persistStoryMemoryAfterTurn(
           freshMemory.playerNotes,
         ),
         freshMemory.turnReactions,
-      )
+      ))
       const before = new Set([...heldBefore, ...(freshMemory.heldItemIds ?? [])])
       const additions = (updated.heldItemIds ?? []).filter((id) => !before.has(id))
       if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {
@@ -2069,6 +2437,8 @@ async function persistStoryMemoryAfterTurn(
         .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
       await insertCatalogGrants(tx, actor.id, additions)
+      const storyGrants = storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds])
+      if (storyGrants.length) await insertStoryItemGrants(tx, actor.id, storyGrants)
     })
 
     const ownerId = session.owner_user_id
@@ -2248,13 +2618,6 @@ async function ensureGameStoryInitialized(
       sessionPlayers.map((p) => (p.user_id ? isAdultUserId(p.user_id) : Promise.resolve(false))),
     )
   ).every(Boolean)
-  const mature =
-    tableNarrationMode({
-      contentMode: sessionRow?.content_mode,
-      everySeatAdult,
-      actorAdult,
-    }) === "mature"
-
   const openingMeta = characterMetaFromConditions(
     Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
   )
@@ -2275,17 +2638,28 @@ async function ensureGameStoryInitialized(
           ? " Romance or flirtation may appear with any consenting adult (18+) the story earns—follow chemistry."
           : ""
 
+  let narration: string
+  let aiUnconfigured = false
+  const { id: actorUserId } = await requireSignedInAccount()
+  const openingNarration = await prepareNarrationContentForSession({
+    userId: actorUserId,
+    sessionId: session_id,
+    sessionContentMode: sessionRow?.content_mode,
+    actorAdult,
+    everySeatAdult,
+    storyMemory: openingMemory,
+  })
+  const mature = openingNarration.contentMode === "mature"
+
   const openingAction = `BEGIN THE ADVENTURE — opening chapter of a romantasy novel. I am ${playerIntro}.
 
 ${sceneLine}${loveHint} ${
     mature
-      ? "Mature mode is on: follow the player's lead for explicit sex, dark romance, and graphic violence — adults 18+ only in sexual content."
+      ? openingNarration.romanceHeat === "explicit"
+        ? "Mature mode is on with explicit romance heat permitted for this verified adult campaign. Follow the player's lead; graphic combat violence is allowed."
+        : "Mature mode is on: open-door romance and graphic combat violence for adults 18+. Follow the player's lead; respect the current romance heat ceiling."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
   } Optionally add [CHOICES] with up to 3 concrete actions grounded in this scene. Omit on rolls or when no action fits. Never speak my dialogue or decide my feelings.`
-
-  let narration: string
-  let aiUnconfigured = false
-  const { id: actorUserId } = await requireSignedInAccount()
   const openingUserId = billableUserId({
     actorUserId,
     ownerUserId: sessionRow?.owner_user_id ?? null,
@@ -2366,7 +2740,7 @@ ${sceneLine}${loveHint} ${
         session_id,
         firstPlayer.id,
         openingAction,
-        mature,
+        openingNarration,
         openingTier,
         streamOpts?.onDelta,
       )

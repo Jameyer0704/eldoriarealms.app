@@ -6,7 +6,11 @@ import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { getImageProps } from "next/image"
+import { LandingHero, landingTitleMotionClass } from "@/components/landing/landing-hero"
+import { DailyStreakChip } from "@/components/landing/daily-streak-chip"
+import { CliffhangerContinueCard } from "@/components/landing/cliffhanger-continue-card"
+import landingMobile from "@/components/landing/landing-mobile.module.css"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import styles from "@/components/marketing/tide-cover.module.css"
 import { HarborPortrait } from "@/components/character/harbor-sprite"
 import { canvasPosition, localMapPaintings } from "@/lib/game/world-canvas"
@@ -58,6 +62,7 @@ export function GameLobby({
   signedIn,
   guestReady = false,
 }: GameLobbyProps) {
+  const reducedMotion = useReducedMotion()
   const router = useRouter()
   const searchParams = useSearchParams()
   const gameSettings = useGameSettingsSafe()
@@ -203,31 +208,13 @@ export function GameLobby({
   const savedArea = active?.location ? canvasPosition(active.location)?.area : undefined
   const savedPainting = savedArea ? localMapPaintings[savedArea] : undefined
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
-  const heroAlt = "Two travelers lean close beside a lantern overlooking a harbor and hilltop castle at dusk."
-  const heroCommon = { alt: heroAlt, sizes: "100vw" }
-  const {
-    props: { srcSet: heroDesktop },
-  } = getImageProps({
-    ...heroCommon,
-    width: 1280,
-    height: 720,
-    quality: 75,
-    src: "/images/hero-desktop-16x9.jpg",
-  })
-  const {
-    props: heroImg,
-  } = getImageProps({
-    ...heroCommon,
-    width: 720,
-    height: 1280,
-    quality: 75,
-    priority: true,
-    src: "/images/hero-mobile-9x16.jpg",
-  })
+  const heroAlt = "Lantern light over the harbor — Eldoria title art."
+  const guestHeroMotion = landingTitleMotionClass(reducedMotion)
+  const coverClass = `${styles.cover}${!signedIn && !active ? ` ${landingMobile.playFirstCover}` : ""}`
 
   return (
     <div className={styles.page} data-eldoria-lobby={signedIn ? "signed-in" : undefined}>
-      <header className={styles.cover}>
+      <header className={coverClass}>
         {signedIn ? (
           <div className={styles.plate} aria-hidden="true">
             {savedPainting ? (
@@ -243,20 +230,19 @@ export function GameLobby({
               </svg>
             )}
           </div>
-        ) : <picture className={styles.plate}>
-          <source type="image/webp" srcSet="/images/eldoria-painted-cover.webp" />
-          <source media="(min-width: 768px)" srcSet={heroDesktop} />
-          <img
-            {...heroImg}
+        ) : (
+          <LandingHero
             alt={heroAlt}
-            sizes="100vw"
-            fetchPriority="high"
-            className={styles.landmark}
+            plateClassName={styles.plate}
+            landmarkClassName={styles.landmark}
           />
-        </picture>}
+        )}
         <div className={styles.masthead}>
-          <h1 className={styles.brand}>Eldoria</h1>
+          <h1 className={`${styles.brand} ${!signedIn ? guestHeroMotion : ""}`}>Eldoria</h1>
           <nav className={styles.navigation} aria-label="Explore">
+            {recap && recap.streak > 0 ? (
+              <DailyStreakChip streak={recap.streak} continuesToday={recap.continuesToday} />
+            ) : null}
             <Link href="/pricing">Pricing</Link>
             <AccountMenu />
           </nav>
@@ -289,7 +275,7 @@ export function GameLobby({
           ) : (
             <>
               <p className={styles.overline}>A living fantasy RPG</p>
-              <h2 className={styles.title}>
+              <h2 className={`${styles.title} ${guestHeroMotion}`}>
                 One world. <em>Your story.</em>
               </h2>
               <p className={styles.summary}>
@@ -297,6 +283,12 @@ export function GameLobby({
               </p>
             </>
           )}
+          {hasContinue && recap?.continueAdventure?.returnLine ? (
+            <CliffhangerContinueCard
+              line={recap.continueAdventure.returnLine}
+              href={`/game/${recap.continueAdventure.sessionId}${traveler ? travelQuery : ""}`}
+            />
+          ) : null}
           <div className={styles.actions}>
             {active ? (
               <a className="w-full sm:w-auto" href={`/game/${active.sessionId}${traveler ? travelQuery : ""}`}>

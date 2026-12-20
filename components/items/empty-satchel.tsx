@@ -1,0 +1,1 @@
+export { EmptySatchel } from "@/components/satchel/empty-satchel"

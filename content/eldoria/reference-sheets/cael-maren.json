@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "cael_maren",
+  "slug": "cael-maren",
+  "name": "Lord Cael Maren",
+  "kind": "love_interest",
+  "age": null,
+  "seed": 410204,
+  "palette": {
+    "skin": "#e7d4c7",
+    "hair": "#2a2528",
+    "eyes": "#8a8f99",
+    "outfitPrimary": "#0b0c12",
+    "outfitSecondary": "#3a1f2b",
+    "accent": "#b9bcc6"
+  },
+  "lockedTokens": [
+    "adult man, clearly 21+",
+    "pale skin",
+    "dark brown-black hair swept back, neat",
+    "grey eyes",
+    "sharp cheekbones, composed guarded expression",
+    "tall lean adult build"
+  ],
+  "outfitSets": {
+    "default": {
+      "tokens": "black high-collared noble coat with silver embroidery on collar and lapels, dark plum brocade waistcoat, black cravat, white gloves",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ]
+    },
+    "travel": {
+      "tokens": "plain dark traveling coat, no signet, no gloves",
+      "tiers": [
+        "pg13",
+        "steamy"
+      ],
+      "when": "incognito scenes (e.g. bridge lantern meetings)"
+    },
+    "steamy_manor": {
+      "tokens": "white shirt with open collar, waistcoat unbuttoned, coat and gloves set aside",
+      "tiers": [
+        "steamy"
+      ],
+      "when": "Steamy tier only"
+    }
+  },
+  "defaultOutfit": "default",
+  "referenceImages": {
+    "neutral": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-cael-maren-neutral.webp",
+    "warm": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-cael-maren-warm.webp",
+    "guarded": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-cael-maren-guarded.webp",
+    "hurt": "/workspace/company/eldoria/assets/cartoon/portraits/portrait-cael-maren-hurt.webp"
+  },
+  "repoReferenceImages": {
+    "neutral": "/images/eldoria/cartoon/portraits/portrait-cael-maren-neutral.webp",
+    "warm": "/images/eldoria/cartoon/portraits/portrait-cael-maren-warm.webp",
+    "guarded": "/images/eldoria/cartoon/portraits/portrait-cael-maren-guarded.webp",
+    "hurt": "/images/eldoria/cartoon/portraits/portrait-cael-maren-hurt.webp"
+  },
+  "doNotChange": [
+    "swept-back dark hair",
+    "pale skin",
+    "silver embroidery on black coat",
+    "white gloves (default outfit)",
+    "adult face"
+  ],
+  "creatorSource": null,
+  "notes": "Heir of Maren Manor. Features read from the cartoon neutral portrait; palette sampled (approximate)."
+}

@@ -1,8 +1,9 @@
 "use client"
 
-import Image from "next/image"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import type { RomanceStage } from "@/lib/game/bonds"
+import { CartoonPortraitFrame } from "./cartoon-portrait-frame"
+import { portraitMoodFromMeters } from "./cartoon-portrait"
 import { StageChip } from "./stage-chip"
 import { MeterChip } from "./meter-chip"
 import styles from "./bonds.module.css"
@@ -20,17 +21,6 @@ export interface NpcDetailData {
   giftsReceived: string[]
 }
 
-function portraitSlug(npcId: string): string {
-  return npcId.replace(/_/g, "-")
-}
-
-function monogramFor(name: string): string {
-  const parts = name.split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return "?"
-  if (parts.length === 1) return parts[0]!.slice(0, 1).toUpperCase()
-  return `${parts[0]!.slice(0, 1)}${parts[parts.length - 1]!.slice(0, 1)}`.toUpperCase()
-}
-
 export function NpcDetailSheet({
   data,
   onClose,
@@ -39,11 +29,10 @@ export function NpcDetailSheet({
   onClose: () => void
 }) {
   const closeRef = useRef<HTMLButtonElement>(null)
-  const [portraitOk, setPortraitOk] = useState(true)
+  const sheetRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!data) return
-    setPortraitOk(true)
     closeRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
@@ -52,39 +41,61 @@ export function NpcDetailSheet({
     return () => window.removeEventListener("keydown", onKey)
   }, [data, onClose])
 
+  useEffect(() => {
+    if (!data || !sheetRef.current) return
+    const sheet = sheetRef.current
+    const focusable = sheet.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    )
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || focusable.length === 0) return
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
+    }
+    sheet.addEventListener("keydown", trap)
+    return () => sheet.removeEventListener("keydown", trap)
+  }, [data])
+
   if (!data) return null
-  const src = `/images/eldoria/portraits/portrait-${portraitSlug(data.id)}-neutral.webp`
+  const mood = portraitMoodFromMeters(data.affection, data.trust, data.tension)
 
   return (
     <>
       <button type="button" className={styles.sheetScrim} aria-label="Close bond details" onClick={onClose} />
-      <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="bond-sheet-title">
+      <div
+        ref={sheetRef}
+        className={styles.sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bond-sheet-title"
+      >
+        <div className={styles.sheetHandle} aria-hidden />
         <div className={styles.sheetHeader}>
-          <div className={styles.cardHeader}>
-            {portraitOk ? (
-              <Image
-                src={src}
-                alt=""
-                width={64}
-                height={64}
-                className={styles.portrait}
-                onError={() => setPortraitOk(false)}
-              />
-            ) : (
-              <div className={`${styles.portrait} ${styles.monogram}`} aria-hidden>
-                {monogramFor(data.name)}
-              </div>
-            )}
-            <div className={styles.nameBlock}>
-              <p id="bond-sheet-title" className={styles.name}>
-                {data.name}
-              </p>
-              <p className={styles.role}>{data.role}</p>
-            </div>
+          <div className={styles.nameBlock}>
+            <p id="bond-sheet-title" className={styles.name}>
+              {data.name}
+            </p>
+            <p className={styles.role}>{data.role}</p>
           </div>
           <button ref={closeRef} type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close">
             ×
           </button>
+        </div>
+        <div className={styles.detailPortraitWrap}>
+          <CartoonPortraitFrame
+            npcId={data.id}
+            name={data.name}
+            mood={mood}
+            size={160}
+            variant="detail"
+          />
         </div>
         <div className={styles.chips}>
           <StageChip stage={data.stage} romanceDeclined={data.romanceDeclined} />

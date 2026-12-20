@@ -33,8 +33,8 @@ describe("narration prompt cache planning", () => {
     memoryB.heldItemIds = ["potion_of_healing"]
     memoryB.lastChoice = { stake: "heart", text: "Stay and listen" }
 
-    const prefixA = buildDmStablePrefix(false)
-    const prefixB = buildDmStablePrefix(false)
+    const prefixA = buildDmStablePrefix({ mature: false })
+    const prefixB = buildDmStablePrefix({ mature: false })
     const hashA = createHash("sha256").update(prefixA).digest("hex")
     const hashB = createHash("sha256").update(prefixB).digest("hex")
     expect(hashA).toBe(hashB)
@@ -63,12 +63,11 @@ describe("narration prompt cache planning", () => {
     })
     expect(tailA).not.toBe(tailB)
 
-    const full = `${prefixA}\n\n${tailA}`
-    expect(full).toMatch(/risk:/)
-    expect(full).toMatch(/heart:/)
-    expect(full).toMatch(/wit:/)
+    expect(tailA).toContain("Earlier choice:")
+    expect(tailA).toContain("Leap the rail")
+    expect(tailB).toContain("Stay and listen")
 
-    const maturePrefix = buildDmStablePrefix(true)
+    const maturePrefix = buildDmStablePrefix({ mature: true })
     expect(createHash("sha256").update(maturePrefix).digest("hex")).not.toBe(hashA)
 
     const women = buildDmVolatileTail({
@@ -93,7 +92,7 @@ describe("narration prompt cache planning", () => {
       identityLine: "Hero",
       mechanics,
     })
-    expect(buildDmStablePrefix(false)).toBe(prefixA)
+    expect(buildDmStablePrefix({ mature: false })).toBe(prefixA)
     expect(prefixA).not.toContain("Lyra")
     expect(women).not.toBe(men)
   })
@@ -129,7 +128,7 @@ describe("narration prompt cache planning", () => {
     })
     expect(rows.length).toBeGreaterThan(0)
     const prompt =
-      buildDmStablePrefix(false) +
+      buildDmStablePrefix({ mature: false }) +
       "\n\n" +
       buildDmVolatileTail({
         mature: false,

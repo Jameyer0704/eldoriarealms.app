@@ -1,0 +1,719 @@
+[
+  {
+    "id": "i-rv-veiled-signet",
+    "repo_id": "i_rv_veiled_signet",
+    "name": "Veiled Moth Signet",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 180,
+    "description": "A silver ring etched with an ink-black moth whose veins are rose-red.",
+    "story": "A silver ring etched with an ink-black moth whose veins are rose-red.",
+    "look": "Ink-black moth etched in silver, rose-red veins catching lamplight.",
+    "lore": "The Veiled Circle's mark, worn openly only by those the Circle trusts. In Rivervale, where debt is currency, the signet buys silence more reliably than coin. It was pressed into your palm when the ledger on the Lantern Bridge was settled.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 2,
+        "condition": "in cities"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 2,
+        "condition": "in cities"
+      }
+    ],
+    "reactions": {
+      "isyra-vale": {
+        "kind": "gift_loved",
+        "text": "\"You wear it like you mean it.\""
+      },
+      "cael-maren": {
+        "kind": "gift_disliked",
+        "text": "\"Dangerous company.\""
+      },
+      "voss-valen": {
+        "kind": "gift_liked",
+        "text": "He turns it over in pale fingers. \"Useful,\" he says. \"And given freely. That is rarer at this court than you know.\""
+      }
+    },
+    "quest_ids": [
+      "q-rv-bridge-ledger"
+    ],
+    "drop_from": "q-rv-bridge-ledger",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Ink-black moth etched in silver, rose-red veins catching lamplight.",
+      "mechanical": "Rare accessory. +2 Stealth in cities.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-rv-cider-locket",
+    "repo_id": "i_rv_cider_locket",
+    "name": "Apple-Blossom Locket",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "keepsake_from": "kael-thornmantle",
+    "description": "A small brass locket holding a dried apple blossom from the Tarnished Flagon.",
+    "story": "A small brass locket holding a dried apple blossom from the Tarnished Flagon.",
+    "look": "Brass, thumb-worn, a dried blossom pressed behind glass.",
+    "lore": "Kael picked the blossom from the tree by the Flagon's press yard the spring his family's debt began. He gives it only when a debt he owes is one he wants to keep.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "kael-thornmantle",
+      "tomas-briar"
+    ],
+    "effects": [
+      {
+        "stat": "persuasion",
+        "amount": 1,
+        "condition": "in Rivervale"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "persuasion",
+        "bonus": 1,
+        "condition": "in Rivervale"
+      }
+    ],
+    "reactions": {
+      "kael-thornmantle": {
+        "kind": "gift_loved",
+        "text": "He closes your fingers over it. \"Keep it. I'll know where it is.\""
+      },
+      "tomas-briar": {
+        "kind": "gift_liked",
+        "text": "He turns it over carefully, mindful of his scarred hands. \"That's kind,\" he says. \"Thank you. I'll keep it close.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "kael-thornmantle",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-rv-kael-debt"
+    ],
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Brass, thumb-worn, a dried blossom pressed behind glass.",
+      "mechanical": "Keepsake from Kael. +1 Persuasion in Rivervale.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-spiced-draught",
+    "repo_id": "i_rv_spiced_draught",
+    "name": "Gran's Spiced Cider",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "value_gp": 12,
+    "description": "Warm clove and river-apple, sold by the flask at the Tarnished Flagon.",
+    "story": "Warm clove and river-apple, sold by the flask at the Tarnished Flagon.",
+    "look": "Amber cider in a stoppered clay flask, smelling of clove.",
+    "lore": "Gran Hesk's recipe, and the reason bargemen winter in Rivervale. She says it mends scrapes and bruised pride in equal measure.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "kael-thornmantle",
+      "miri-lark",
+      "tomas-briar"
+    ],
+    "use": {
+      "label": "Drink",
+      "effect": {
+        "type": "heal",
+        "amount": "2d6+2",
+        "clears": "1 scratch"
+      },
+      "consumes": true
+    },
+    "reactions": {
+      "kael-thornmantle": {
+        "kind": "gift_loved",
+        "text": "\"Gran's best. You know how to win someone over.\""
+      },
+      "miri-lark": {
+        "kind": "gift_liked",
+        "text": "She sips and smiles. \"Better than my honey cakes? Don't answer that.\""
+      },
+      "tomas-briar": {
+        "kind": "gift_loved",
+        "text": "He smiles, slow and surprised, and holds it as if it were warm. \"You remembered what I like,\" he says quietly. \"Most people remember what I am.\""
+      }
+    },
+    "quest_ids": [
+      "q-rv-gran-orchard-tithe",
+      "q-rv-daily-letters"
+    ],
+    "drop_from": "loc-tarnished-flagon",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Amber cider in a stoppered clay flask, smelling of clove.",
+      "mechanical": "Use: heal 2d6+2 HP, clears 1 scratch.",
+      "itemType": "supply"
+    }
+  },
+  {
+    "id": "i-rv-blank-toll-coin",
+    "repo_id": "i_rv_blank_toll_coin",
+    "name": "Blank Toll Coin",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "uncommon",
+    "value_gp": 0,
+    "description": "A silver toll coin stamped with the Lantern Bridge on one side and nothing on the other.",
+    "story": "A silver toll coin stamped with the Lantern Bridge on one side and nothing on the other.",
+    "look": "Silver, bridge-stamped on one face, blank and smooth on the other.",
+    "lore": "The twin of the silver toll-coin found in Bailiff Vane's satchel. Blank coins pay for crossings no one wants recorded, and the memory-ink trade runs on them.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-bridge-ledger",
+      "q-rv-crown-toll-audit"
+    ],
+    "drop_from": "loc-lantern-bridge",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Silver, bridge-stamped on one face, blank and smooth on the other.",
+      "mechanical": "Key item. Marks the memory-ink trade.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-crown-bond",
+    "repo_id": "i_rv_crown_bond",
+    "name": "Crown Bond on the Flagon",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "uncommon",
+    "value_gp": 0,
+    "description": "The mortgage bond on the Tarnished Flagon's cider cellar, sealed with Crown wax.",
+    "story": "The mortgage bond on the Tarnished Flagon's cider cellar, sealed with Crown wax.",
+    "look": "Folded vellum, navy ribbon, a gold hollow circlet pressed in wax.",
+    "lore": "In Rivervale debt is currency, and the Crown spends it freely. This bond kept Gran Hesk's cellar in Crown hands and Kael Thornmantle running night cargo to pay it.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-kael-debt"
+    ],
+    "drop_from": "loc-cider-cellar",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Folded vellum, navy ribbon, a gold hollow circlet pressed in wax.",
+      "mechanical": "Key item. The swapped bond on the Flagon cellar.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-cider-note",
+    "repo_id": "i_rv_cider_note",
+    "name": "Note from the Cider Bung",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "common",
+    "value_gp": 0,
+    "description": "A folded note hidden under a cider barrel's bung, written in a familiar hand.",
+    "story": "A folded note hidden under a cider barrel's bung, written in a familiar hand.",
+    "look": "Cider-stained paper, tight slanted letters, a tiny moth drawn at the bottom.",
+    "lore": "The letters lean the way your signature leaned in Miri's guest book. Whether the moth marks the Veiled Circle or someone imitating it is a question Rivervale only hints at.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-miri-cider-letters"
+    ],
+    "drop_from": "loc-tarnished-flagon",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "canon_note": "Hint only. The forged guest-book signature is revealed at the Act 1 boss (world-bible Canon rulings).",
+    "library": {
+      "sensory": "Cider-stained paper, tight slanted letters, a tiny moth drawn at the bottom.",
+      "mechanical": "Key item. Ties the cider notes to the guest book.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-treaty-page",
+    "repo_id": "i_rv_treaty_page",
+    "name": "Fifth Copy of the Lantern Treaty",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A page of the Lantern Treaty's fifth copy, listing the Maren debt and a receipt marked paid.",
+    "story": "A page of the Lantern Treaty's fifth copy, listing the Maren debt and a receipt marked paid.",
+    "look": "Old vellum, five faded seals, one patch scraped thin as onion skin.",
+    "lore": "Five factions signed the Lantern Treaty at Rivervale, and five copies were made. The fifth was kept at the priory until someone paid to have it moved. Its scraped receipt is proof someone wanted the Maren debt remembered and the payment forgotten.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-cael-treaty-debts",
+      "q-rv-priory-fifth-copy"
+    ],
+    "drop_from": "loc-rivervale-priory",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Old vellum, five faded seals, one patch scraped thin as onion skin.",
+      "mechanical": "Key item. Proof the Maren debt was paid.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-informant-slip",
+    "repo_id": "i_rv_informant_slip",
+    "name": "Informant's Slip",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "uncommon",
+    "value_gp": 0,
+    "description": "A slip of paper bearing the name of the informant who sold names to the Crown's ink-runner.",
+    "story": "A slip of paper bearing the name of the informant who sold names to the Crown's ink-runner.",
+    "look": "Thin paper, one name in memory-ink that seems to drink the light.",
+    "lore": "Kept only if you chose leverage over mercy in the Cider Cellar. Isyra keeps their copy of the choice in their memory either way.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-isyra-veils"
+    ],
+    "drop_from": "loc-cider-cellar",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Thin paper, one name in memory-ink that seems to drink the light.",
+      "mechanical": "Key item. Leverage over the informant, if kept.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-masquerade-invitation",
+    "repo_id": "i_rv_masquerade_invitation",
+    "name": "Velvet Masquerade Invitation",
+    "kind": "key",
+    "story_kind": "relic",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A velvet envelope holding an invitation to the Glass Masquerade, sealed by High Queen Vespera.",
+    "story": "A velvet envelope holding an invitation to the Glass Masquerade, sealed by High Queen Vespera.",
+    "look": "Deep wine velvet, gold edges, a seal of a circlet cut clean through.",
+    "lore": "Seraphine DuMont carried it onto the Lantern Bridge. It is addressed to you by a title you do not remember holding, and it opens the road to Llerivalen.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-bridge-ledger"
+    ],
+    "drop_from": "loc-lantern-bridge",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Deep wine velvet, gold edges, a seal of a circlet cut clean through.",
+      "mechanical": "Key item. Unlocks the Llerivalen carriage.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-treaty-stone-rubbing",
+    "repo_id": "i_rv_treaty_stone_rubbing",
+    "name": "Treaty Stone Rubbing",
+    "kind": "collectible",
+    "story_kind": "relic",
+    "rarity": "common",
+    "value_gp": 10,
+    "description": "A charcoal rubbing of a treaty stone from the Rivervale quays, one name scraped away.",
+    "story": "A charcoal rubbing of a treaty stone from the Rivervale quays, one name scraped away.",
+    "look": "Rough paper, charcoal grey, carved letters and one pale blank.",
+    "lore": "Dame Ilsa Brennick collects these before the Crown's chisels finish their work. The blank belongs to the Veiled Circle.",
+    "giftable": false,
+    "quest_ids": [
+      "q-rv-concord-river-rubbings"
+    ],
+    "drop_from": "loc-rivervale-quays",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Rough paper, charcoal grey, carved letters and one pale blank.",
+      "mechanical": "Collectible. Proof for the Silver Concord.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-pressed-blossom",
+    "repo_id": "i_rv_pressed_blossom",
+    "name": "Miri's Pressed Pear Blossom",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 50,
+    "keepsake_from": "miri-lark",
+    "description": "A pear blossom pressed flat between two pages of the Lantern & Lark guest book.",
+    "story": "A pear blossom pressed flat between two pages of the Lantern & Lark guest book.",
+    "look": "Pale petals pressed thin, faintly sweet, kept between paper.",
+    "lore": "In Harbor and Rivervale custom, a pressed pear blossom or a salt-glass bead seals a tide-vow. Miri gives hers only to someone she has chosen to trust with a secret.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "miri-lark"
+    ],
+    "reactions": {
+      "miri-lark": {
+        "kind": "gift_loved",
+        "text": "She touches the petals. \"You kept it.\""
+      }
+    },
+    "quest_ids": [
+      "q-rv-miri-cider-letters"
+    ],
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Pale petals pressed thin, faintly sweet, kept between paper.",
+      "mechanical": "Keepsake from Miri. Tide-vow token.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-silver-lantern-charm",
+    "repo_id": "i_rv_silver_lantern_charm",
+    "name": "Silver Lantern Charm",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 55,
+    "keepsake_from": "cael-maren",
+    "description": "A tiny silver lantern on a chain, a token from the Lantern Bridge.",
+    "story": "A tiny silver lantern on a chain, a token from the Lantern Bridge.",
+    "look": "Silver filigree shaped like a bridge lantern, no bigger than a thumbnail.",
+    "lore": "Bridge-sellers hang these from the toll posts for travelers heading upriver. Cael bought one the night he told you the truth, and said it was for luck.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "cael-maren"
+    ],
+    "reactions": {
+      "cael-maren": {
+        "kind": "gift_loved",
+        "text": "He turns it in the light. \"You kept it. I wondered.\""
+      }
+    },
+    "quest_ids": [
+      "q-rv-cael-treaty-debts"
+    ],
+    "drop_from": "loc-lantern-bridge",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Silver filigree shaped like a bridge lantern, no bigger than a thumbnail.",
+      "mechanical": "Keepsake from Cael. Gift.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-rope-knot-bracelet",
+    "repo_id": "i_rv_rope_knot_bracelet",
+    "name": "Bargeman's Knot Bracelet",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "common",
+    "value_gp": 8,
+    "description": "A bracelet of wet-dark river rope tied in a bargeman's secret knot.",
+    "story": "A bracelet of wet-dark river rope tied in a bargeman's secret knot.",
+    "look": "Dark rope, tar-scented, knotted in a pattern only river folk read.",
+    "lore": "Rivervale trades in secret handshakes, and the knot is one of them. Bargemen wear it to show which crew they run with.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "kael-thornmantle"
+    ],
+    "reactions": {
+      "kael-thornmantle": {
+        "kind": "gift_loved",
+        "text": "He reads the knot and laughs. \"Where did you learn that?\""
+      },
+      "isyra-vale": {
+        "kind": "gift_liked",
+        "text": "\"A quiet signal. I approve.\""
+      }
+    },
+    "drop_from": "loc-rivervale-quays",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Dark rope, tar-scented, knotted in a pattern only river folk read.",
+      "mechanical": "Gift. Loved by Kael; liked by Isyra.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-moth-veil-pin",
+    "repo_id": "i_rv_moth_veil_pin",
+    "name": "Rose-Veined Veil Pin",
+    "kind": "gift",
+    "story_kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 45,
+    "description": "A black enamel pin shaped like a moth with rose-red veins, made to hold a veil.",
+    "story": "A black enamel pin shaped like a moth with rose-red veins, made to hold a veil.",
+    "look": "Black enamel, rose-red veins, a slender silver pin behind.",
+    "lore": "Sold at the quay stalls as a fashion piece, though everyone in Rivervale knows what a moth means.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "isyra-vale"
+    ],
+    "reactions": {
+      "isyra-vale": {
+        "kind": "gift_loved",
+        "text": "They pin it without a word, and does not look away from you."
+      },
+      "prior-aldrin": {
+        "kind": "gift_disliked",
+        "text": "\"Not under my roof, if you please.\""
+      }
+    },
+    "drop_from": "loc-rivervale-quays",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Black enamel, rose-red veins, a slender silver pin behind.",
+      "mechanical": "Gift. Loved by Isyra.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-bridge-lantern",
+    "repo_id": "i_rv_bridge_lantern",
+    "name": "Lantern Bridge Lamp",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "accessory",
+    "value_gp": 40,
+    "description": "A small hooded lamp of the kind strung along the Lantern Bridge.",
+    "story": "A small hooded lamp of the kind strung along the Lantern Bridge.",
+    "look": "Brass hood, amber glass, warm even in river fog.",
+    "lore": "The bridge lamps burn even at noon, because the fog never quite leaves the river. A carried lamp helps you read what the fog hides.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "perception",
+        "amount": 1,
+        "condition": "in fog or at night"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "perception",
+        "bonus": 1,
+        "condition": "in fog or at night"
+      }
+    ],
+    "drop_from": "loc-lantern-bridge",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Brass hood, amber glass, warm even in river fog.",
+      "mechanical": "Uncommon gear. +1 Perception in fog or at night.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-rv-ferry-rope-cloak",
+    "repo_id": "i_rv_ferry_rope_cloak",
+    "name": "Rivervale River Cloak",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "cloak",
+    "value_gp": 50,
+    "description": "An oiled wool cloak cut for rain and river spray.",
+    "story": "An oiled wool cloak cut for rain and river spray.",
+    "look": "Dark oiled wool, rope-stitched hem, smells faintly of tar and apples.",
+    "lore": "Bargemen wear these through the valley's long wet season. The deep hood hides a face at a toll post.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 1,
+        "condition": "in rain or fog"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 1,
+        "condition": "in rain or fog"
+      }
+    ],
+    "drop_from": "loc-rivervale-quays",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Dark oiled wool, rope-stitched hem, smells faintly of tar and apples.",
+      "mechanical": "Uncommon cloak. +1 Stealth in rain or fog.",
+      "itemType": "armor"
+    }
+  },
+  {
+    "id": "i-rv-lantern-treaty-seal",
+    "repo_id": "i_rv_lantern_treaty_seal",
+    "name": "Seal of the Lantern Treaty",
+    "kind": "legendary",
+    "story_kind": "relic",
+    "rarity": "legendary",
+    "slot": "focus",
+    "value_note": "Priceless (unsellable)",
+    "description": "A bronze seal bearing the five faction marks of the Lantern Treaty, warm to the touch near written vows.",
+    "story": "A bronze seal bearing the five faction marks of the Lantern Treaty, warm near written vows.",
+    "look": "Aged bronze, five small emblems around a lantern, edges worn smooth by hands.",
+    "lore": "Pressed at Rivervale when the five factions signed the Lantern Treaty in the Quiet Concord. It was meant to witness every vow the Treaty bound. In the Fading Year, it grows warm when a written vow has been altered, as if it still remembers what was promised.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "insight",
+        "amount": 3
+      },
+      {
+        "stat": "detect_altered_vow",
+        "amount": 1
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "insight",
+        "bonus": 3
+      }
+    ],
+    "passive_effect": "Once per long rest, reveal whether a written vow, bond or treaty has been altered.",
+    "quest_ids": [
+      "q-rv-priory-fifth-copy"
+    ],
+    "drop_from": "loc-rivervale-priory",
+    "canon_status": "canon: approved Rivervale legendary (Wren ruling, Canon rulings: Rivervale)",
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Aged bronze, five small emblems around a lantern, edges worn smooth by hands.",
+      "mechanical": "Legendary. +3 Insight; reveals altered written vows.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-rv-moth-wing-charm",
+    "repo_id": "i_rv_moth_wing_charm",
+    "name": "Moth-Wing Charm",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "keepsake_from": "isyra-vale",
+    "description": "A charm of dark silk cut like a moth's wing, stitched with a single rose-red vein.",
+    "story": "A charm of dark silk cut like a moth's wing, stitched with a single rose-red vein.",
+    "look": "Dark silk wing, rose-red vein stitched through, cool and light as breath.",
+    "lore": "Isyra cut it from the first veil they ever wore for the Veiled Circle. They give it only to someone they have decided to trust, and they decide slowly.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "isyra-vale"
+    ],
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 1,
+        "condition": "at night"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 1,
+        "condition": "at night"
+      }
+    ],
+    "reactions": {
+      "isyra-vale": {
+        "kind": "gift_loved",
+        "text": "They close their hand around it. \"You kept it. I wondered if you would.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "isyra-vale",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-rv-isyra-veils"
+    ],
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Dark silk wing, rose-red vein stitched through, cool and light as breath.",
+      "mechanical": "Keepsake from Isyra. +1 Stealth at night.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-tomas-moon-herb-charm",
+    "repo_id": "i_tomas_moon_herb_charm",
+    "name": "Moon-Herb Charm",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "keepsake_from": "tomas-briar",
+    "description": "A small linen pouch of dried moon-herb, tied with orchard twine.",
+    "story": "A small linen pouch of dried moon-herb, tied with orchard twine.",
+    "look": "Cream linen, silver-veined leaves pressed inside, twine knotted in a healer's hitch.",
+    "lore": "Tomas sews these charms for patients who fear the night. This one he kept for himself through every full moon, until he found someone he wanted to keep safe more than himself.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "tomas-briar"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "medicine",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "medicine",
+        "amount": 1
+      }
+    ],
+    "reactions": {
+      "tomas-briar": {
+        "kind": "gift_loved",
+        "text": "\"You kept it,\" he says softly. \"I hoped you would.\""
+      }
+    },
+    "quest_ids": [
+      "q-rv-tomas-wolf-moon"
+    ],
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Cream linen, silver-veined leaves pressed inside, twine knotted in a healer's hitch.",
+      "mechanical": "Keepsake from Tomas. +1 medicine.",
+      "itemType": "keepsake"
+    },
+    "canon_status": "proposed in cast backfill; keepsake not named in cast-roster.md"
+  },
+  {
+    "id": "i-tomas-moon-herb",
+    "repo_id": "i_tomas_moon_herb",
+    "name": "Moon-Herb",
+    "kind": "key",
+    "rarity": "uncommon",
+    "description": "Silver-veined leaves from the Hesk orchard that open only near the full moon.",
+    "story": "Silver-veined leaves from the Hesk orchard that open only near the full moon.",
+    "look": "Small silver-veined leaves, cool and faintly luminous.",
+    "lore": "Tomas Redfern brews moon-herb into a draught that keeps his full-moon change gentle. It is not a cure, but it lets him stay himself.",
+    "quest_ids": [
+      "q-rv-tomas-wolf-moon"
+    ],
+    "drop_from": "loc-hesk-orchard",
+    "rating": "pg13",
+    "region_id": "rivervale"
+  }
+]

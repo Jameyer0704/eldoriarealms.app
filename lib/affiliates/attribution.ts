@@ -3,6 +3,7 @@ import { cookies } from "next/headers"
 import { and, count, eq, gte, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
 import {
+  affiliateCampaignLinks,
   affiliateClicks,
   affiliateKnownDevices,
   affiliateReferrals,
@@ -49,15 +50,32 @@ export async function attributeNewUser(input: {
   const payload = verifyAttributionCookie(token, pepper, nowSec)
   if (!payload) return { attributed: false }
 
-  const [affiliate] = await db
+  const codeLower = payload.code.toLowerCase()
+  let [affiliate] = await db
     .select()
     .from(affiliates)
-    .where(and(eq(affiliates.code, payload.code.toLowerCase()), eq(affiliates.status, "active")))
+    .where(and(eq(affiliates.code, codeLower), eq(affiliates.status, "active")))
     .limit(1)
 
   if (!affiliate) {
-    await clearAttributionCookie()
-    return { attributed: false }
+    const [campaignLink] = await db
+      .select()
+      .from(affiliateCampaignLinks)
+      .where(and(eq(affiliateCampaignLinks.code, codeLower), eq(affiliateCampaignLinks.status, "active")))
+      .limit(1)
+    if (!campaignLink) {
+      await clearAttributionCookie()
+      return { attributed: false }
+    }
+    ;[affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(and(eq(affiliates.id, campaignLink.affiliateId), eq(affiliates.status, "active")))
+      .limit(1)
+    if (!affiliate) {
+      await clearAttributionCookie()
+      return { attributed: false }
+    }
   }
 
   const [affiliateUser] = await db.select({ email: user.email }).from(user).where(eq(user.id, affiliate.userId))
@@ -135,7 +153,7 @@ export async function attributeNewUser(input: {
       .values({
         affiliateId: affiliate.id,
         referredUserId: input.userId,
-        code: payload.code.toLowerCase(),
+        code: codeLower,
         campaign: payload.campaign,
         clickId: payload.clickId,
         firstClickAt,

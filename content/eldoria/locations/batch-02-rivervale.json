@@ -1,0 +1,3418 @@
+[
+  {
+    "id": "loc-rivervale",
+    "repo_id": "rivervale",
+    "name": "Rivervale",
+    "kind": "region",
+    "region": "rivervale",
+    "description": "A free-spirited river trade valley of bridges, cider cellars and gossip, where debt is currency.",
+    "mood": "Apple cider, wet rope, fog-softened bells.",
+    "lede": "Upriver from the estuary, the valley narrows into orchards, quays and one lantern-strung bridge.",
+    "lore": "Rivervale is the river trade valley above the Harbor Estuary. Five factions signed the Lantern Treaty here during the Quiet Concord. Today gossips know everything, debt is currency, and the Veiled Circle hunts the Hollow Crown's supplier from inside the valley.",
+    "hook": "A silver toll-coin stamped with the Lantern Bridge was found in Bailiff Vane's satchel.",
+    "encounter": "A bargeman offers you a knot bracelet and asks, too casually, where you're headed.",
+    "npc_ids": [
+      "kael-thornmantle",
+      "isyra-vale",
+      "gran-hesk",
+      "prior-aldrin"
+    ],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "child_ids": [
+      "loc-lantern-bridge",
+      "loc-tarnished-flagon",
+      "loc-cider-cellar",
+      "loc-rivervale-quays",
+      "loc-rivervale-priory",
+      "loc-hesk-orchard"
+    ],
+    "time_of_day": {
+      "dawn": "Mist lies on the river in long white ribbons. Orchard bells ring softly somewhere up the valley.",
+      "morning": "Barges nose into the quays and cider carts rattle over the bridge. The valley smells of apples and wet rope.",
+      "afternoon": "Sun breaks through the fog in patches. Traders haggle on the quays, and every conversation pauses as you pass.",
+      "dusk": "Lanterns bloom along the bridge one by one. Fog softens the bells, and the cider cellars open their doors.",
+      "night": "The river goes black and quiet. Lanterns double in the water, and footsteps on the bridge stop when you look up."
+    },
+    "rooms": [],
+    "rating": "pg13"
+  },
+  {
+    "id": "loc-lantern-bridge",
+    "repo_id": "rivervale.lantern-bridge",
+    "name": "The Lantern Bridge",
+    "kind": "district",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "A stone bridge strung with lanterns that burn even at noon, with a toll house at its eastern end.",
+    "mood": "Fog-softened bells, amber lanterns, wet stone.",
+    "lede": "The Lantern Bridge crosses the river into Rivervale, and everyone who crosses pays a toll or a secret.",
+    "lore": "The Lantern Bridge is Rivervale's crossing and its gossip exchange. Tolls are chalked on a slate by the toll house, and not every coin in the tray has a face. Kael Thornmantle is often found leaning on the toll post. At the end of Chapter 3, a gilded royal carriage stops here.",
+    "hook": "One coin in the toll tray is silver, stamped with the bridge, and blank on the other side.",
+    "encounter": "The toll keeper asks for a copper, then asks who sent you.",
+    "npc_ids": [
+      "kael-thornmantle",
+      "corwin-tamsell",
+      "cael-maren",
+      "seraphine-dumont",
+      "tomas-briar"
+    ],
+    "connection_ids": [
+      "loc-rivervale-quays",
+      "loc-tarnished-flagon",
+      "loc-rivervale-priory",
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 0
+      },
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 0
+      },
+      {
+        "to": "loc-rivervale-priory",
+        "turns": 1
+      },
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "art_key": "lantern_bridge",
+    "time_of_day": {
+      "dawn": "The lanterns are still lit, pale against the mist. A single barge passes beneath without a sound.",
+      "morning": "Carts and foot traffic cross in both directions. The toll keeper chalks tallies without looking up.",
+      "afternoon": "Sunlight catches the lantern glass. Travelers stop at midspan to look downriver toward the estuary.",
+      "dusk": "The lanterns are lit one by one, and the fog turns them into small gold moons.",
+      "night": "The bridge is nearly empty. Lanterns double in the black water, and the fog hides whoever waits at the far end."
+    },
+    "rooms": [
+      "toll-house",
+      "midspan",
+      "west-stair"
+    ],
+    "room_details": [
+      {
+        "id": "toll-house",
+        "name": "Toll House",
+        "atmosphere": {
+          "day": "A narrow stone room with a chalk slate, a tray of coins and a ledger chained to the desk.",
+          "night": "One lamp burns over the slate. The coin tray gleams, and one coin gleams wrong."
+        },
+        "actions": [
+          {
+            "id": "study-slate",
+            "label": "Study the toll slate",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-bridge-ledger",
+              "objective_id": "toll-slate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midspan",
+        "name": "Midspan",
+        "atmosphere": {
+          "dusk": "The rail is cool under your hands. Lanterns sway overhead and the river slides by below.",
+          "night": "Fog wraps the lanterns. It is the quietest place in Rivervale, and the most watched."
+        },
+        "actions": []
+      },
+      {
+        "id": "west-stair",
+        "name": "West Stair",
+        "atmosphere": {
+          "day": "Worn steps lead down to the quays, slick with river spray.",
+          "night": "The steps vanish into fog after the fourth lantern."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-lantern-bridge",
+      "region": "rivervale",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-lantern-bridge-day-mid"
+        },
+        "foreground": "TODO:location-lantern-bridge-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-rivervale-quays": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-tarnished-flagon": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-rivervale-priory": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-rivervale-quays",
+          "type": "door",
+          "label": "Rivervale Quays",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-lantern-bridge->loc-rivervale-quays",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-tarnished-flagon",
+          "type": "door",
+          "label": "Tarnished Flagon",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-lantern-bridge->loc-tarnished-flagon",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-rivervale-priory",
+          "type": "door",
+          "label": "Rivervale Priory",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-lantern-bridge->loc-rivervale-priory",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-lantern-bridge->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-kael-thornmantle",
+          "type": "npc",
+          "label": "Kael Thornmantle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.5278
+          },
+          "refId": "kael-thornmantle",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-corwin-tamsell",
+          "type": "npc",
+          "label": "Corwin Tamsell",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1369,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5833
+          },
+          "refId": "corwin-tamsell",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-cael-maren",
+          "type": "npc",
+          "label": "Lord Cael Maren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "cael-maren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.5278
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-tomas-briar",
+          "type": "npc",
+          "label": "Tomas Redfern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7931,
+            "y": 0.4844,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.75
+          },
+          "refId": "tomas-briar",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-toll-slate",
+          "type": "object",
+          "label": "Toll slate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1369,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Tolls are chalked on the slate by the toll house. The numbers have been rubbed out and rewritten."
+        },
+        {
+          "id": "hs-coin-tray",
+          "type": "container",
+          "label": "Toll coin tray",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1944,
+            "y": 0.3667,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.4722
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-blank-toll-coin",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A tray of copper coins. One coin gleams wrong, smooth on both sides, with no face at all.",
+          "once": true
+        },
+        {
+          "id": "hs-midspan-rail",
+          "type": "object",
+          "label": "Midspan rail",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The rail is cool under your hands. Lanterns sway overhead, and the river slides by below."
+        },
+        {
+          "id": "hs-lantern-charm",
+          "type": "loot",
+          "label": "Silver lantern charm",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7656,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.75
+          },
+          "refId": "i-rv-silver-lantern-charm",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-silver-lantern-charm",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small silver lantern charm hangs from the west stair rail, forgotten by whoever tied it there.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "kael-thornmantle",
+          "at": {
+            "x": 0.2656,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.2656,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-kael-thornmantle"
+        },
+        {
+          "npcId": "corwin-tamsell",
+          "at": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.1719,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.1719,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.1719,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-corwin-tamsell"
+        },
+        {
+          "npcId": "cael-maren",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-cael-maren"
+        },
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.7656,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7656,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        },
+        {
+          "npcId": "tomas-briar",
+          "at": {
+            "x": 0.8281,
+            "y": 0.6944
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.8281,
+              "y": 0.6944
+            },
+            "night": {
+              "x": 0.8281,
+              "y": 0.6944
+            }
+          },
+          "hotspotId": "hs-npc-tomas-briar"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-rivervale-quays",
+          "to": "loc-rivervale-quays",
+          "exitKey": "loc-lantern-bridge->loc-rivervale-quays",
+          "label": "Rivervale Quays",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-tarnished-flagon",
+          "to": "loc-tarnished-flagon",
+          "exitKey": "loc-lantern-bridge->loc-tarnished-flagon",
+          "label": "Tarnished Flagon",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-rivervale-priory",
+          "to": "loc-rivervale-priory",
+          "exitKey": "loc-lantern-bridge->loc-rivervale-priory",
+          "label": "Rivervale Priory",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-lantern-bridge->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "tomas-briar",
+        "times": [
+          "dusk",
+          "night"
+        ],
+        "room_id": "west-stair"
+      },
+      {
+        "npc_id": "kael-thornmantle",
+        "times": [
+          "dusk"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "factions": [
+        "crown"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
+  },
+  {
+    "id": "loc-tarnished-flagon",
+    "repo_id": "rivervale.tarnished-flagon",
+    "name": "The Tarnished Flagon",
+    "kind": "room",
+    "location_kind": "tavern",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Rivervale's riverside inn, warm with cider, gossip and a fire that never quite goes out.",
+    "mood": "Apple cider, woodsmoke, low voices.",
+    "lede": "The Tarnished Flagon sits at the foot of the bridge, and Gran Hesk hears everything said inside it.",
+    "lore": "The Tarnished Flagon is the Thornmantle family's inn, kept by Gran Hesk. Its cider cellar is mortgaged to the Crown, and Kael has been paying the debt in night runs. Bargemen from the estuary drink here, and so do people who would rather not be seen drinking anywhere.",
+    "hook": "Gran's cellar debt is held by the Crown, and the next collection is soon.",
+    "encounter": "A bargeman tells a story about blank coins, then pretends he didn't.",
+    "npc_ids": [
+      "gran-hesk",
+      "kael-thornmantle",
+      "miri-lark"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge",
+      "loc-cider-cellar",
+      "loc-rivervale-quays",
+      "loc-hesk-orchard"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 0
+      },
+      {
+        "to": "loc-cider-cellar",
+        "turns": 0
+      },
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 0
+      },
+      {
+        "to": "loc-hesk-orchard",
+        "turns": 1
+      }
+    ],
+    "art_key": "tarnished_flagon",
+    "time_of_day": {
+      "dawn": "The fire is banked low. Gran sweeps last night's gossip out with the ashes.",
+      "morning": "Cider warms on the hob. Bargemen eat bread and cheese before the tide turns.",
+      "afternoon": "The taproom fills slowly. Dice click in the corner, and Gran listens to all of it.",
+      "dusk": "Lanterns are lit along the beams. The room grows loud, and secrets grow easier to trade.",
+      "night": "The fire burns low and gold. The last drinkers linger, and the stair to the cellar stays unlocked for those who know."
+    },
+    "rooms": [
+      "taproom",
+      "cider-store",
+      "press-yard",
+      "guest-rooms"
+    ],
+    "room_details": [
+      {
+        "id": "taproom",
+        "name": "Taproom",
+        "atmosphere": {
+          "day": "Long tables, a scarred bar, and the smell of warm cider.",
+          "night": "Firelight and low laughter. Every table has someone listening."
+        },
+        "actions": []
+      },
+      {
+        "id": "cider-store",
+        "name": "Cider Store",
+        "atmosphere": {
+          "day": "Barrels stacked to the rafters, cool and sweet-smelling.",
+          "night": "Lamplight gold on wet staves. Something rustles behind the crates."
+        },
+        "actions": [
+          {
+            "id": "search-bungs",
+            "label": "Check the barrel bungs",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-miri-cider-letters",
+              "objective_id": "miri-rv-crates"
+            }
+          }
+        ]
+      },
+      {
+        "id": "press-yard",
+        "name": "Press Yard",
+        "atmosphere": {
+          "day": "The old cider press stands under a beam, sticky with apple.",
+          "night": "One lantern hangs from the press beam. The river moves past the wall."
+        },
+        "actions": []
+      },
+      {
+        "id": "guest-rooms",
+        "name": "Guest Rooms",
+        "atmosphere": {
+          "night": "Low ceilings, quilts, and the warmth of the chimney rising through the floor."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-tarnished-flagon",
+      "region": "rivervale",
+      "template": "tavern",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-tarnished-flagon-day-mid"
+        },
+        "foreground": "TODO:location-tarnished-flagon-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "########..............##########",
+        "#######................#########",
+        "######..................########",
+        "#####....................#######",
+        "####......................######",
+        "###........................#####",
+        "###........................#####",
+        "####......................######",
+        "####......................######",
+        "#####....................#######",
+        "######..................########",
+        "#######................#########",
+        "########..............##########",
+        "#########............###########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.1094,
+          "y": 0.4722
+        },
+        "from:loc-cider-cellar": {
+          "x": 0.8281,
+          "y": 0.4722
+        },
+        "from:loc-rivervale-quays": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-hesk-orchard": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          },
+          "refId": "loc-tarnished-flagon->loc-lantern-bridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-cider-cellar",
+          "type": "door",
+          "label": "Cider Cellar",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          },
+          "refId": "loc-tarnished-flagon->loc-cider-cellar",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-rivervale-quays",
+          "type": "door",
+          "label": "Rivervale Quays",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-tarnished-flagon->loc-rivervale-quays",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-hesk-orchard",
+          "type": "door",
+          "label": "Hesk Orchard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-tarnished-flagon->loc-hesk-orchard",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-gran-hesk",
+          "type": "npc",
+          "label": "Gran Hesk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.1511,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "refId": "gran-hesk",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-npc-kael-thornmantle",
+          "type": "npc",
+          "label": "Kael Thornmantle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "refId": "kael-thornmantle",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-miri-lark",
+          "type": "npc",
+          "label": "Miri",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "miri-lark",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-flagon-bar",
+          "type": "shop",
+          "label": "Gran's bar",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4706,
+            "y": 0.2456,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "refId": "shop-tarnished-flagon",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "A scarred bar, warm with the smell of cider. Gran keeps a jug of spiced cider just beneath it."
+        },
+        {
+          "id": "hs-barrel-bungs",
+          "type": "container",
+          "label": "Cider barrels",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1944,
+            "y": 0.4778,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.5833
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-cider-note",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Barrels stacked to the rafters. One bung sits crooked, and paper is tucked behind it.",
+          "once": true
+        },
+        {
+          "id": "hs-old-press",
+          "type": "object",
+          "label": "Old cider press",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7619,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The old cider press stands under a beam, sticky with apple. One lantern hangs above it."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "gran-hesk",
+          "at": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.3611
+            }
+          },
+          "hotspotId": "hs-npc-gran-hesk"
+        },
+        {
+          "npcId": "kael-thornmantle",
+          "at": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.3281,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-kael-thornmantle"
+        },
+        {
+          "npcId": "miri-lark",
+          "at": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7031,
+              "y": 0.5833
+            },
+            "night": {
+              "x": 0.7031,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-miri-lark"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-tarnished-flagon->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-cider-cellar",
+          "to": "loc-cider-cellar",
+          "exitKey": "loc-tarnished-flagon->loc-cider-cellar",
+          "label": "Cider Cellar",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-rivervale-quays",
+          "to": "loc-rivervale-quays",
+          "exitKey": "loc-tarnished-flagon->loc-rivervale-quays",
+          "label": "Rivervale Quays",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-hesk-orchard",
+          "to": "loc-hesk-orchard",
+          "exitKey": "loc-tarnished-flagon->loc-hesk-orchard",
+          "label": "Hesk Orchard",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "shops": [
+        "shop-tarnished-flagon"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "kael-thornmantle",
+        "times": [
+          "night"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "homes": [
+        {
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "A guest room at the Tarnished Flagon."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-rv-cider-press",
+          "title": "Cider press hand",
+          "pay_gp": 12,
+          "skill": "Athletics",
+          "dc": 11
+        }
+      ],
+      "crafting": [
+        {
+          "station": "press-yard workbench",
+          "makes": [
+            "consumable",
+            "gift"
+          ],
+          "dc": {
+            "common": 12,
+            "uncommon": 14
+          }
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Traveling cider merchant"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
+  },
+  {
+    "id": "loc-cider-cellar",
+    "repo_id": "rivervale.cider-cellar",
+    "name": "The Cider Cellar",
+    "kind": "room",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Vaulted cellars beneath the Tarnished Flagon, where cider ages and other things are kept.",
+    "mood": "Cool stone, sweet cider, candle smoke.",
+    "lede": "Below the Flagon, the Cider Cellar keeps barrels, bonds and the Veiled Circle's Rivervale secrets.",
+    "lore": "The Cider Cellar runs beneath the Tarnished Flagon and out toward the river. Isyra Vale of the Veiled Circle keeps an alcove here, and the Crown's bond on the cellar sits in an iron chest behind the last barrels. Hidden behind a cider rack is the copy-room where names are written in memory-ink.",
+    "hook": "The smuggling ledger lists cider, cider, cider, and then ink.",
+    "encounter": "A barrel is turned the wrong way, its mark facing the wall.",
+    "npc_ids": [
+      "isyra-vale",
+      "nyx-arden",
+      "kael-thornmantle"
+    ],
+    "faction_id": "veiled-circle",
+    "connection_ids": [
+      "loc-tarnished-flagon",
+      "loc-rivervale-quays"
+    ],
+    "connections": [
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 0
+      },
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 1,
+        "hidden": true,
+        "reveal_flag": "cellar_river_door"
+      }
+    ],
+    "art_key": "cider_cellar",
+    "time_of_day": {
+      "dawn": "The cellar is cold and still. Drips fall from the vaults into puddles.",
+      "morning": "Barrels are rolled in from the quay door. The air smells of fresh apple.",
+      "afternoon": "Dim and quiet. A single candle burns in Isyra's alcove.",
+      "dusk": "Shadows lengthen between the barrels. Footsteps on the stair echo twice.",
+      "night": "One hooded lamp glows at the far end. The cellar belongs to whoever knows its doors."
+    },
+    "rooms": [
+      "barrel-vaults",
+      "isyra-alcove",
+      "bond-chest",
+      "copy-room"
+    ],
+    "room_details": [
+      {
+        "id": "barrel-vaults",
+        "name": "Barrel Vaults",
+        "atmosphere": {
+          "day": "Rows of cider barrels under brick arches.",
+          "night": "Dark arches, and the faint smell of ink beneath the cider."
+        },
+        "actions": []
+      },
+      {
+        "id": "isyra-alcove",
+        "name": "Isyra's Alcove",
+        "atmosphere": {
+          "night": "A desk, a ledger, one candle, and a chair set to face the stair."
+        },
+        "actions": []
+      },
+      {
+        "id": "bond-chest",
+        "name": "Bond Chest",
+        "atmosphere": {
+          "night": "An iron-bound chest behind the last row of barrels."
+        },
+        "actions": [
+          {
+            "id": "swap-bond",
+            "label": "Open the bond chest",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-kael-debt",
+              "objective_id": "kael-swap-bond"
+            }
+          }
+        ]
+      },
+      {
+        "id": "copy-room",
+        "name": "Copy-Room",
+        "atmosphere": {
+          "night": "A hidden room behind a cider rack, a table, and lists written in ink that drinks the light."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-cider-cellar",
+      "region": "rivervale",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-cider-cellar-day-mid"
+        },
+        "foreground": "TODO:location-cider-cellar-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-tarnished-flagon": {
+          "x": 0.1719,
+          "y": 0.5278
+        },
+        "from:loc-rivervale-quays": {
+          "x": 0.2969,
+          "y": 0.8056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-tarnished-flagon",
+          "type": "door",
+          "label": "Tarnished Flagon",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-cider-cellar->loc-tarnished-flagon",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-rivervale-quays",
+          "type": "door",
+          "label": "River door",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.8056
+          },
+          "refId": "loc-cider-cellar->loc-rivervale-quays",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "flag": "cellar_river_door"
+          }
+        },
+        {
+          "id": "hs-npc-isyra-vale",
+          "type": "npc",
+          "label": "Isyra Vale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5278
+          },
+          "refId": "isyra-vale",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-nyx-arden",
+          "type": "npc",
+          "label": "Nyx Arden",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "refId": "nyx-arden",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-kael-thornmantle",
+          "type": "npc",
+          "label": "Kael Thornmantle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.4844,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.75
+          },
+          "refId": "kael-thornmantle",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-bond-chest",
+          "type": "container",
+          "label": "Bond chest",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6006,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-crown-bond",
+              "qty": 1
+            }
+          ],
+          "inspectText": "An iron-bound chest behind the last row of barrels. The lock is Crown-made and well oiled.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "bond_chest_opened",
+            "flagValue": false,
+            "reason": "The iron chest is locked."
+          }
+        },
+        {
+          "id": "hs-turned-barrel",
+          "type": "object",
+          "label": "Turned barrel",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A barrel is turned the wrong way, its mark facing the wall. Something behind it smells faintly of ink."
+        },
+        {
+          "id": "hs-isyra-desk",
+          "type": "container",
+          "label": "Isyra's desk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6944,
+            "y": 0.3667,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.4722
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-informant-slip",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A desk, a ledger, one candle, and a chair set to face the stair. A folded slip lies under the ledger.",
+          "once": true
+        },
+        {
+          "id": "hs-copy-room-rack",
+          "type": "object",
+          "label": "Cider rack",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1994,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Behind the rack, a hidden room holds lists written in ink that drinks the light."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "isyra-vale",
+          "at": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7031,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.7031,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-isyra-vale"
+        },
+        {
+          "npcId": "nyx-arden",
+          "at": {
+            "x": 0.2969,
+            "y": 0.6389
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.2969,
+              "y": 0.6389
+            }
+          },
+          "hotspotId": "hs-npc-nyx-arden"
+        },
+        {
+          "npcId": "kael-thornmantle",
+          "at": {
+            "x": 0.4844,
+            "y": 0.6944
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.4844,
+              "y": 0.6944
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-kael-thornmantle"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-tarnished-flagon",
+          "to": "loc-tarnished-flagon",
+          "exitKey": "loc-cider-cellar->loc-tarnished-flagon",
+          "label": "Tarnished Flagon",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-rivervale-quays",
+          "to": "loc-rivervale-quays",
+          "exitKey": "loc-cider-cellar->loc-rivervale-quays",
+          "label": "River door",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2969,
+            "y": 0.8056
+          },
+          "hidden": true,
+          "revealFlag": "cellar_river_door"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "isyra-vale",
+        "times": [
+          "dusk",
+          "night"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "loc-rivervale-quays",
+    "repo_id": "rivervale.quays",
+    "name": "Rivervale Quays",
+    "kind": "district",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Working quays below the bridge, crowded with barges, cider crates and rope.",
+    "mood": "Wet rope, tar, apples, river fog.",
+    "lede": "The quays are where Rivervale's trade lands, and where its secrets change hands.",
+    "lore": "Barges from the estuary unload cider, rope and, hidden in cider casks, memory-ink bound for the capital. Three treaty stones stand at the quay's edge, carved with the names of the factions that signed the Lantern Treaty.",
+    "hook": "A moth is chalked under a mooring ring.",
+    "encounter": "A Crown ink-runner hurries along the quay with a satchel hugged to his chest.",
+    "npc_ids": [
+      "kael-thornmantle",
+      "nyx-arden"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge",
+      "loc-tarnished-flagon",
+      "loc-hesk-orchard"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 0
+      },
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 0
+      },
+      {
+        "to": "loc-hesk-orchard",
+        "turns": 1
+      }
+    ],
+    "art_key": "rivervale_quays",
+    "time_of_day": {
+      "dawn": "Barges arrive with the mist. Ropes slap wet against the pilings.",
+      "morning": "Crates stack high and traders shout prices. The treaty stones drip with dew.",
+      "afternoon": "The quays are busy and loud. Knot bracelets change hands between crews.",
+      "dusk": "Lamps are lit on the barges. The fog rolls in off the water.",
+      "night": "The quays are slick and quiet. A single figure moves between the crates, stopping to listen."
+    },
+    "rooms": [
+      "moorings",
+      "treaty-stones",
+      "crate-stacks"
+    ],
+    "room_details": [
+      {
+        "id": "moorings",
+        "name": "Moorings",
+        "atmosphere": {
+          "day": "Iron rings, wet rope, barges bumping the quay.",
+          "night": "Dark water and the creak of moored barges."
+        },
+        "actions": []
+      },
+      {
+        "id": "treaty-stones",
+        "name": "Treaty Stones",
+        "atmosphere": {
+          "day": "Three carved stones at the quay's edge, one name scraped flat."
+        },
+        "actions": [
+          {
+            "id": "take-rubbing",
+            "label": "Take a rubbing",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-concord-river-rubbings",
+              "objective_id": "quay-rubbings"
+            }
+          }
+        ]
+      },
+      {
+        "id": "crate-stacks",
+        "name": "Crate Stacks",
+        "atmosphere": {
+          "night": "Stacked cider crates, good cover for anyone following someone."
+        },
+        "actions": []
+      }
+    ],
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-rivervale-quays",
+      "region": "rivervale",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-rivervale-quays-day-mid"
+        },
+        "foreground": "TODO:location-rivervale-quays-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-tarnished-flagon": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-hesk-orchard": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-rivervale-quays->loc-lantern-bridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-tarnished-flagon",
+          "type": "door",
+          "label": "Tarnished Flagon",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-rivervale-quays->loc-tarnished-flagon",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-hesk-orchard",
+          "type": "door",
+          "label": "Hesk Orchard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-rivervale-quays->loc-hesk-orchard",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-kael-thornmantle",
+          "type": "npc",
+          "label": "Kael Thornmantle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "refId": "kael-thornmantle",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-nyx-arden",
+          "type": "npc",
+          "label": "Nyx Arden",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6994,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6944
+          },
+          "refId": "nyx-arden",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-treaty-stones",
+          "type": "object",
+          "label": "Treaty stones",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Three carved stones stand at the quay's edge. One faction's name has been scraped flat."
+        },
+        {
+          "id": "hs-treaty-rubbing",
+          "type": "loot",
+          "label": "Treaty stone rubbing",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5781,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.6389
+          },
+          "refId": "i-rv-treaty-stone-rubbing",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-treaty-stone-rubbing",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A charcoal rubbing of the treaty stones lies weighted by a pebble, left to dry on the quay.",
+          "once": true
+        },
+        {
+          "id": "hs-crate-stacks",
+          "type": "container",
+          "label": "Cider crate stacks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1944,
+            "y": 0.5333,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.6389
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-rope-knot-bracelet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Stacked cider crates, good cover for anyone following someone. A knotted bracelet is caught on a nail.",
+          "once": true
+        },
+        {
+          "id": "hs-quay-bargeman",
+          "type": "shop",
+          "label": "Bargeman's stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7519,
+            "y": 0.4122,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.5278
+          },
+          "refId": "shop-rivervale-quays",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "A bargeman sells river cloaks, knot bracelets and moth-veined pins from the deck of a moored barge."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "kael-thornmantle",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "morning": null,
+            "afternoon": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-kael-thornmantle"
+        },
+        {
+          "npcId": "nyx-arden",
+          "at": {
+            "x": 0.7344,
+            "y": 0.6389
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7344,
+              "y": 0.6389
+            },
+            "night": {
+              "x": 0.7344,
+              "y": 0.6389
+            }
+          },
+          "hotspotId": "hs-npc-nyx-arden"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-rivervale-quays->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-tarnished-flagon",
+          "to": "loc-tarnished-flagon",
+          "exitKey": "loc-rivervale-quays->loc-tarnished-flagon",
+          "label": "Tarnished Flagon",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-hesk-orchard",
+          "to": "loc-hesk-orchard",
+          "exitKey": "loc-rivervale-quays->loc-hesk-orchard",
+          "label": "Hesk Orchard",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "shops": [
+        "shop-rivervale-quays"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "kael-thornmantle",
+        "times": [
+          "dawn",
+          "afternoon"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-rv-barge-loader",
+          "title": "Barge loader",
+          "pay_gp": 14,
+          "skill": "Athletics",
+          "dc": 11
+        }
+      ],
+      "factions": [
+        "veiled-circle"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "River barge captain",
+        "Crate-stacker with a secret"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
+  },
+  {
+    "id": "loc-rivervale-priory",
+    "repo_id": "rivervale.priory",
+    "name": "Rivervale Priory",
+    "kind": "room",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "An old priory above the river where the Lantern Treaty was copied and kept.",
+    "mood": "Candle wax, old vellum, river damp.",
+    "lede": "The priory keeps Rivervale's records, and Prior Aldrin keeps the priory.",
+    "lore": "During the Quiet Concord, five factions signed the Lantern Treaty at Rivervale, and five copies were made. Four went to the capital; the fifth was kept here until someone paid to have it moved. A small river chapel stands beside the priory.",
+    "hook": "An empty shelf in the scriptorium is the loudest thing in the priory.",
+    "encounter": "A clerk copies a record and covers it with his sleeve when you pass.",
+    "npc_ids": [
+      "prior-aldrin",
+      "dame-ilsa-brennick",
+      "cael-maren",
+      "tomas-briar"
+    ],
+    "connection_ids": [
+      "loc-lantern-bridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1
+      }
+    ],
+    "art_key": "rivervale_priory",
+    "time_of_day": {
+      "dawn": "Bells ring for the first office. Mist clings to the cloister.",
+      "morning": "Copyists work at slanted desks. The smell of ink and wax fills the scriptorium.",
+      "afternoon": "Light falls through high windows onto the shelves. Prior Aldrin walks the cloister.",
+      "dusk": "Candles are lit along the nave. The river chapel door stands open.",
+      "night": "The priory is dark except for one lamp in the prior's study."
+    },
+    "rooms": [
+      "cloister",
+      "scriptorium",
+      "river-chapel",
+      "apothecary-loft"
+    ],
+    "room_details": [
+      {
+        "id": "cloister",
+        "name": "Cloister",
+        "atmosphere": {
+          "day": "Arched walks around a small garden, quiet but for bells."
+        },
+        "actions": []
+      },
+      {
+        "id": "scriptorium",
+        "name": "Scriptorium",
+        "atmosphere": {
+          "day": "Slanted desks, shelves of records, and one empty shelf."
+        },
+        "actions": [
+          {
+            "id": "read-lending-book",
+            "label": "Read the lending book",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-priory-fifth-copy",
+              "objective_id": "priory-records"
+            }
+          }
+        ]
+      },
+      {
+        "id": "river-chapel",
+        "name": "River Chapel",
+        "atmosphere": {
+          "day": "Small and cold, windows green with old glass.",
+          "night": "Candle stubs, loose floor tiles, and the river audible through the wall."
+        },
+        "actions": [
+          {
+            "id": "search-tiles",
+            "label": "Search the chapel floor",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-cael-treaty-debts",
+              "objective_id": "cael-rv-search"
+            }
+          }
+        ]
+      },
+      {
+        "id": "apothecary-loft",
+        "name": "The Apothecary Loft",
+        "atmosphere": {
+          "morning": "A sun-warmed loft hung with drying herbs above the priory stillroom."
+        }
+      }
+    ],
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-rivervale-priory",
+      "region": "rivervale",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-rivervale-priory-day-mid"
+        },
+        "foreground": "TODO:location-rivervale-priory-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.1094,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-rivervale-priory->loc-lantern-bridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-prior-aldrin",
+          "type": "npc",
+          "label": "Prior Aldrin",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.1511,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "refId": "prior-aldrin",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-npc-dame-ilsa-brennick",
+          "type": "npc",
+          "label": "Dame Ilsa Brennick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "refId": "dame-ilsa-brennick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-cael-maren",
+          "type": "npc",
+          "label": "Lord Cael Maren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "refId": "cael-maren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-tomas-briar",
+          "type": "npc",
+          "label": "Tomas Redfern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.6944
+          },
+          "refId": "tomas-briar",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-lending-book",
+          "type": "object",
+          "label": "Lending book",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The lending book lists every record borrowed from the scriptorium. One empty shelf is noted, then crossed out."
+        },
+        {
+          "id": "hs-chapel-floor",
+          "type": "container",
+          "label": "Loose chapel tiles",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6944,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-treaty-page",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Loose floor tiles in the river chapel. One rocks underfoot, and the river murmurs through the wall.",
+          "once": true
+        },
+        {
+          "id": "hs-treaty-seal",
+          "type": "loot",
+          "label": "Seal of the Lantern Treaty",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6944
+          },
+          "refId": "i-rv-lantern-treaty-seal",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-lantern-treaty-seal",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A seal of dark wax and silver rests in a niche, pressed with five marks, one of them worn smooth.",
+          "once": true,
+          "questRelevant": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "prior-aldrin",
+          "at": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.3611
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.3611
+            }
+          },
+          "hotspotId": "hs-npc-prior-aldrin"
+        },
+        {
+          "npcId": "dame-ilsa-brennick",
+          "at": {
+            "x": 0.3281,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.3281,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.3281,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-dame-ilsa-brennick"
+        },
+        {
+          "npcId": "cael-maren",
+          "at": {
+            "x": 0.7031,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.7031,
+              "y": 0.5278
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-cael-maren"
+        },
+        {
+          "npcId": "tomas-briar",
+          "at": {
+            "x": 0.2656,
+            "y": 0.6389
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.2656,
+              "y": 0.6389
+            },
+            "morning": {
+              "x": 0.2656,
+              "y": 0.6389
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-tomas-briar"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-rivervale-priory->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "tomas-briar",
+        "times": [
+          "dawn",
+          "morning"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-rv-priory-copyist",
+          "title": "Priory copyist",
+          "pay_gp": 18,
+          "skill": "History",
+          "dc": 11
+        }
+      ],
+      "crafting": [
+        {
+          "station": "priory stillroom",
+          "makes": [
+            "consumable"
+          ],
+          "dc": {
+            "common": 12,
+            "uncommon": 14,
+            "rare": 16
+          }
+        }
+      ],
+      "factions": [
+        "silver-concord"
+      ],
+      "homes": [
+        {
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A riverside cottage near the priory."
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
+  },
+  {
+    "id": "loc-hesk-orchard",
+    "repo_id": "rivervale.hesk-orchard",
+    "name": "Hesk Orchard",
+    "kind": "wild",
+    "parent_id": "loc-rivervale",
+    "region": "rivervale",
+    "description": "Gran Hesk's apple orchard sloping down to the river above the Flagon.",
+    "mood": "Apples, wet grass, woodsmoke.",
+    "lede": "The orchard supplies the Flagon's cider, and the Crown's tithe collectors know the way.",
+    "lore": "The Hesk family has grown river-apples here for generations. Split tally sticks hang from the orchard gate, recording each year's tithe, and lately the cuts don't match the harvest.",
+    "hook": "Some tally cuts are fresh over old ones.",
+    "encounter": "An orchard hand hides a tally stick when the collector's name is mentioned.",
+    "npc_ids": [
+      "gran-hesk",
+      "tomas-briar",
+      "isyra-vale"
+    ],
+    "connection_ids": [
+      "loc-tarnished-flagon",
+      "loc-rivervale-quays"
+    ],
+    "connections": [
+      {
+        "to": "loc-tarnished-flagon",
+        "turns": 1
+      },
+      {
+        "to": "loc-rivervale-quays",
+        "turns": 1
+      }
+    ],
+    "art_key": "hesk_orchard",
+    "time_of_day": {
+      "dawn": "Dew on the grass and mist between the trees. Birds argue in the branches.",
+      "morning": "Pickers move through the rows with baskets. The air smells of apples.",
+      "afternoon": "Sun warms the slope. Fallen apples lie sweet in the grass.",
+      "dusk": "The trees turn dark against the river. A lamp is lit at the orchard gate.",
+      "night": "The orchard is quiet. Wind moves the tally sticks on the gate so they click together."
+    },
+    "rooms": [
+      "orchard-rows",
+      "orchard-gate",
+      "press-shed",
+      "dawn-meadow"
+    ],
+    "room_details": [
+      {
+        "id": "orchard-rows",
+        "name": "Orchard Rows",
+        "atmosphere": {
+          "day": "Rows of apple trees sloping to the river."
+        },
+        "actions": []
+      },
+      {
+        "id": "orchard-gate",
+        "name": "Orchard Gate",
+        "atmosphere": {
+          "day": "Split tally sticks hang from the gatepost."
+        },
+        "actions": [
+          {
+            "id": "compare-tallies",
+            "label": "Compare the tally sticks",
+            "effect": {
+              "type": "quest",
+              "quest_id": "q-rv-gran-orchard-tithe",
+              "objective_id": "orchard-tallies"
+            }
+          }
+        ]
+      },
+      {
+        "id": "press-shed",
+        "name": "Press Shed",
+        "atmosphere": {
+          "day": "A small shed with baskets and a hand press."
+        },
+        "actions": []
+      },
+      {
+        "id": "dawn-meadow",
+        "name": "The Dawn Meadow",
+        "atmosphere": {
+          "dawn": "Wet grass beyond the orchard rows, gold with first light."
+        }
+      }
+    ],
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-hesk-orchard",
+      "region": "rivervale",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-hesk-orchard-day-mid"
+        },
+        "foreground": "TODO:location-hesk-orchard-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-tarnished-flagon": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-rivervale-quays": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-tarnished-flagon",
+          "type": "door",
+          "label": "Tarnished Flagon",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-hesk-orchard->loc-tarnished-flagon",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-rivervale-quays",
+          "type": "door",
+          "label": "Rivervale Quays",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-hesk-orchard->loc-rivervale-quays",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-gran-hesk",
+          "type": "npc",
+          "label": "Gran Hesk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.5833
+          },
+          "refId": "gran-hesk",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-tomas-briar",
+          "type": "npc",
+          "label": "Tomas Redfern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "refId": "tomas-briar",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-isyra-vale",
+          "type": "npc",
+          "label": "Isyra Vale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "refId": "isyra-vale",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-tally-sticks",
+          "type": "object",
+          "label": "Split tally sticks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Split tally sticks hang from the gatepost, recording each year's tithe. Lately the cuts don't match the harvest."
+        },
+        {
+          "id": "hs-press-shed",
+          "type": "container",
+          "label": "Press shed baskets",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.5333,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6389
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-rv-spiced-draught",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Baskets of river-apples and a hand press. A stoppered jug sits cooling in the shade.",
+          "once": true
+        },
+        {
+          "id": "hs-orchard-rows",
+          "type": "object",
+          "label": "Orchard rows",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Rows of apple trees slope down to the river. Blossoms drift between them like slow snow."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "gran-hesk",
+          "at": {
+            "x": 0.4531,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.4531,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.4531,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-gran-hesk"
+        },
+        {
+          "npcId": "tomas-briar",
+          "at": {
+            "x": 0.6406,
+            "y": 0.6389
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.6406,
+              "y": 0.6389
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-tomas-briar"
+        },
+        {
+          "npcId": "isyra-vale",
+          "at": {
+            "x": 0.2969,
+            "y": 0.6389
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.2969,
+              "y": 0.6389
+            },
+            "afternoon": {
+              "x": 0.2969,
+              "y": 0.6389
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-isyra-vale"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-tarnished-flagon",
+          "to": "loc-tarnished-flagon",
+          "exitKey": "loc-hesk-orchard->loc-tarnished-flagon",
+          "label": "Tarnished Flagon",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-rivervale-quays",
+          "to": "loc-rivervale-quays",
+          "exitKey": "loc-hesk-orchard->loc-rivervale-quays",
+          "label": "Rivervale Quays",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "tomas-briar",
+        "times": [
+          "afternoon"
+        ]
+      },
+      {
+        "npc_id": "isyra-vale",
+        "times": [
+          "morning",
+          "afternoon"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "crafting": [
+        {
+          "station": "press shed",
+          "makes": [
+            "consumable"
+          ],
+          "dc": {
+            "common": 12
+          }
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Orchard keeper"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
+  }
+]

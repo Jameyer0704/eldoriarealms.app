@@ -1,0 +1,268 @@
+import type { Exit, LocationDef, LocationId } from "@/lib/game/locations"
+import { LOCATIONS, locationById } from "@/lib/game/locations"
+import { hasQuestFlag, isExitRevealed } from "@/lib/game/location-presence"
+import type {
+  ExploreTravelWorldState,
+  MapNodeState,
+  RegionMapEdge,
+  RegionMapModel,
+  RegionMapNode,
+  TravelTurnCost,
+  WorldRegionMapNode,
+} from "@/lib/game/explore/travel-types"
+import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { REGION_CATALOG, regionById } from "@/lib/world/regions/catalog"
+import { isRegionUnlocked } from "@/lib/world/regions/gating"
+import {
+  REGION_TRAVEL_ROUTES,
+  canTravelRoute,
+} from "@/lib/world/regions/travel-graph"
+import type { RegionGateContext } from "@/lib/world/regions/types"
+import type { RegionId } from "@/lib/world/regions/types"
+
+/** Amendment: exits may cost 1–3 travel-clock turns; authored `locations.ts` uses 0|1 until content adds overrides. */
+const EXIT_TURN_OVERRIDES: Partial<Record<string, TravelTurnCost>> = {}
+
+export function exitKey(from: LocationId, to: LocationId): string {
+  return `${from}->${to}`
+}
+
+export function exitTravelTurns(from: LocationId, exit: Exit): TravelTurnCost {
+  const override = EXIT_TURN_OVERRIDES[exitKey(from, exit.to)]
+  if (override !== undefined) return override
+  return exit.turns === 0 ? 0 : 1
+}
+
+const HARBOR_LAYOUT: Record<
+  LocationId,
+  { x: number; y: number; label: string }
+> = {
+  loc_harbor_docks: { x: 0.18, y: 0.68, label: "Harbor Docks" },
+  loc_lantern_lark: { x: 0.15, y: 0.21, label: "Lantern & Lark" },
+  loc_tide_observatory: { x: 0.52, y: 0.33, label: "Observatory" },
+  loc_moon_garden: { x: 0.82, y: 0.63, label: "Moon Garden" },
+  loc_salt_market: { x: 0.08, y: 0.45, label: "Salt Market" },
+  loc_maren_manor: { x: 0.72, y: 0.22, label: "Maren Manor" },
+  loc_moonpetal_grove: { x: 0.62, y: 0.82, label: "Moonpetal Grove" },
+  loc_salt_archive: { x: 0.38, y: 0.78, label: "Salt Archive" },
+}
+
+function locationsInRegion(regionId: RegionId): LocationDef[] {
+  return LOCATIONS.filter((loc) => regionIdForGameLocation(loc.id) === regionId)
+}
+
+function discoveredSet(state: ExploreTravelWorldState): Set<LocationId> {
+  const set = new Set(state.discoveredLocationIds)
+  set.add(state.currentLocationId)
+  return set
+}
+
+function adjacentDiscovered(
+  locId: LocationId,
+  state: ExploreTravelWorldState,
+  memory: Record<string, unknown> | null,
+): boolean {
+  const discovered = discoveredSet(state)
+  const loc = locationById(locId)
+  for (const exit of loc.exits) {
+    if (!isExitRevealed(exit, memory)) continue
+    if (discovered.has(exit.to)) return true
+  }
+  for (const other of LOCATIONS) {
+    for (const exit of other.exits) {
+      if (exit.to !== locId) continue
+      if (!isExitRevealed(exit, memory)) continue
+      if (discovered.has(other.id)) return true
+    }
+  }
+  return false
+}
+
+function nodeState(
+  locId: LocationId,
+  state: ExploreTravelWorldState,
+  memory: Record<string, unknown> | null,
+): MapNodeState {
+  if (locId === state.currentLocationId) return "current"
+  const visits = state.placeVisits.get(locId)?.visits ?? 0
+  if (state.discoveredLocationIds.has(locId) || visits > 0) return "discovered"
+  if (adjacentDiscovered(locId, state, memory)) return "rumored"
+  return "undiscovered"
+}
+
+function lockedReasonForExit(
+  exit: Exit,
+  memory: Record<string, unknown> | null,
+): string | undefined {
+  if (!exit.lockedUntil) return undefined
+  if (hasQuestFlag(memory, exit.lockedUntil)) return undefined
+  return exit.lockedUntil.replace(/_/g, " ")
+}
+
+export function buildRegionMapModel(
+  regionId: RegionId,
+  state: ExploreTravelWorldState,
+  memory: Record<string, unknown> | null = null,
+): RegionMapModel {
+  const region = regionById(regionId)
+  const title = region ? `Around ${region.hubLabel}` : `Around ${regionId}`
+  const locs = locationsInRegion(regionId)
+  const nodes: RegionMapNode[] = []
+  const edges: RegionMapEdge[] = []
+
+  for (const loc of locs) {
+    const layout = HARBOR_LAYOUT[loc.id]
+    if (!layout && regionId === "harbor_estuary") continue
+    const visits = state.placeVisits.get(loc.id)?.visits ?? 0
+    nodes.push({
+      id: loc.id,
+      kind: "location",
+      name: loc.name,
+      label: layout?.label ?? loc.name,
+      regionId,
+      x: layout?.x ?? 0.5,
+      y: layout?.y ?? 0.5,
+      state: nodeState(loc.id, state, memory),
+      visits,
+    })
+  }
+
+  if (nodes.length === 0 && region) {
+    nodes.push({
+      id: regionId,
+      kind: "region_hub",
+      name: region.name,
+      label: region.hubLabel,
+      regionId,
+      x: 0.5,
+      y: 0.5,
+      state: state.reachedRegions.has(regionId) ? "discovered" : "rumored",
+      visits: state.reachedRegions.has(regionId) ? 1 : 0,
+    })
+  }
+
+  for (const loc of locs) {
+    for (const exit of loc.exits) {
+      if (!isExitRevealed(exit, memory)) continue
+      const locked = !!exit.lockedUntil && !hasQuestFlag(memory, exit.lockedUntil)
+      edges.push({
+        from: loc.id,
+        to: exit.to,
+        label: exit.label,
+        travelTurns: exitTravelTurns(loc.id, exit),
+        locked,
+        lockedReason: lockedReasonForExit(exit, memory),
+        hidden: false,
+      })
+    }
+  }
+
+  return {
+    regionId,
+    title,
+    nodes,
+    edges,
+    currentId: state.currentLocationId,
+  }
+}
+
+export function buildWorldRegionMap(
+  state: ExploreTravelWorldState,
+  ctx: RegionGateContext,
+): WorldRegionMapNode[] {
+  const currentRegion = regionIdForGameLocation(state.currentLocationId)
+  const reached = new Set(state.reachedRegions)
+  reached.add(currentRegion)
+
+  const WORLD_LAYOUT: Record<RegionId, { x: number; y: number }> = {
+    harbor_estuary: { x: 0.49, y: 0.83 },
+    rivervale: { x: 0.49, y: 0.24 },
+    llerivalen: { x: 0.48, y: 0.53 },
+    silvergale: { x: 0.15, y: 0.46 },
+    frosthold: { x: 0.2, y: 0.17 },
+    emberforge: { x: 0.74, y: 0.18 },
+    silkwood: { x: 0.18, y: 0.76 },
+    ashbound_marches: { x: 0.83, y: 0.63 },
+  }
+
+  return REGION_CATALOG.map((def) => {
+    const layout = WORLD_LAYOUT[def.id]
+    let nodeState: WorldRegionMapNode["state"] = "undiscovered"
+    if (def.id === currentRegion) nodeState = "current"
+    else if (reached.has(def.id)) nodeState = "discovered"
+    else if (reachableRegionsFrom(currentRegion, ctx).includes(def.id)) nodeState = "rumored"
+
+    let lockedReason: string | undefined
+    if (!isRegionUnlocked(def.id, ctx) && def.id !== currentRegion && nodeState !== "current") {
+      if (nodeState === "rumored" || nodeState === "undiscovered") {
+        nodeState = "locked"
+        lockedReason = "The road is not open yet"
+      }
+    }
+
+    return {
+      id: def.id,
+      name: def.name,
+      x: layout.x,
+      y: layout.y,
+      state: nodeState,
+      lockedReason,
+    }
+  })
+}
+
+function reachableRegionsFrom(from: RegionId, ctx: RegionGateContext): RegionId[] {
+  return REGION_TRAVEL_ROUTES.filter((r) => r.from === from)
+    .filter((r) => canTravelRoute(r, ctx).ok)
+    .map((r) => r.to)
+}
+
+export function neighbors(
+  from: LocationId,
+  memory: Record<string, unknown> | null,
+): Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> {
+  const loc = locationById(from)
+  const out: Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> = []
+  for (const exit of loc.exits) {
+    if (!isExitRevealed(exit, memory)) continue
+    out.push({ to: exit.to, exit, travelTurns: exitTravelTurns(from, exit) })
+  }
+  return out
+}
+
+/** BFS shortest path using revealed, unlocked edges only. */
+export function shortestTravelPath(
+  from: LocationId,
+  to: LocationId,
+  memory: Record<string, unknown> | null,
+): { path: LocationId[]; costs: TravelTurnCost[] } | null {
+  if (from === to) return { path: [from], costs: [] }
+  const queue: LocationId[] = [from]
+  const prev = new Map<LocationId, { from: LocationId; cost: TravelTurnCost }>()
+  const seen = new Set<LocationId>([from])
+
+  while (queue.length) {
+    const id = queue.shift()!
+    for (const edge of neighbors(id, memory)) {
+      if (edge.exit.lockedUntil && !hasQuestFlag(memory, edge.exit.lockedUntil)) continue
+      if (seen.has(edge.to)) continue
+      seen.add(edge.to)
+      prev.set(edge.to, { from: id, cost: edge.travelTurns })
+      if (edge.to === to) {
+        const path: LocationId[] = [to]
+        const costs: TravelTurnCost[] = []
+        let cur: LocationId | undefined = to
+        while (cur && cur !== from) {
+          const step = prev.get(cur)
+          if (!step) break
+          costs.unshift(step.cost)
+          path.unshift(step.from)
+          cur = step.from
+        }
+        return { path, costs }
+      }
+      queue.push(edge.to)
+    }
+  }
+  return null
+}

@@ -1,10 +1,12 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type ReactNode } from "react"
+import { ExploreBoardMount, type ExploreBoardMountProps } from "@/components/explore/explore-board-mount"
 import type { InventoryItem } from "@/lib/types"
 import { HarborSprite } from "../character/harbor-sprite"
 import { WorldCompanion, WorldItem } from "./world-props"
-import { WorldBackdrop } from "./world-backdrop"
+import { LocationPlate } from "@/components/art/location-plate"
+import { resolveLocationId } from "@/lib/game/locations"
 import { WorldBattle } from "./world-battle"
 import { HarborRoutes } from "./harbor-routes"
 import { stops, travelDestinations } from "@/lib/game/world-view"
@@ -16,6 +18,7 @@ import styles from "./world-scene.module.css"
 export interface WorldSceneProps {
   place: Place
   location: string
+  timeOfDay?: string
   hero: string
   look?: string
   ancestry?: string
@@ -33,10 +36,20 @@ export interface WorldSceneProps {
 }
 
 export function WorldScene(props: WorldSceneProps) {
-  const { place, location, hero, look, ancestry, companion, together, item, beat, battle } = props
+  const { place, location, timeOfDay, hero, look, ancestry, companion, together, item, beat, battle } = props
+  const locationId = resolveLocationId(location)
   return (
     <figure className={styles.view} aria-label={placeLabel(location)} data-place={place}>
-      <div className={styles.art}><WorldBackdrop place={place} /></div>
+      <div className={styles.art}>
+        {locationId ? (
+          <LocationPlate
+            locationId={locationId}
+            timeOfDay={timeOfDay ?? "afternoon"}
+            className={styles.plateFill}
+            priority
+          />
+        ) : null}
+      </div>
       {battle ? (
         <WorldBattle {...battle} hero={hero} look={look} ancestry={ancestry} beat={beat} />
       ) : (
@@ -66,10 +79,15 @@ export function WorldScene(props: WorldSceneProps) {
 }
 
 // Opening the reader never submits an action or replays a completed strike.
-export function StoryStage({travel, blocked, inventory, ...props}: WorldSceneProps & {
+export type { ExploreBoardMountProps }
+export { ExploreBoardMount }
+
+export function StoryStage({travel, blocked, inventory, exploreBand, ...props}: WorldSceneProps & {
   inventory?: readonly InventoryItem[]
   travel?: (location: string) => void
   blocked?: boolean
+  /** When set, replaces the static `WorldScene` band (explore mode on the living scene). */
+  exploreBand?: ReactNode
 }) {
   const [folded, setFolded] = useState(false)
   const full = useRef<HTMLDialogElement>(null)
@@ -77,7 +95,7 @@ export function StoryStage({travel, blocked, inventory, ...props}: WorldScenePro
   const [chartOpen, setChartOpen] = useState(false)
   return (
     <section className={styles.dock} data-folded={folded} aria-label="Living scene">
-      {!folded && <WorldScene {...props} />}
+      {!folded && (exploreBand ?? <WorldScene {...props} />)}
       <button type="button" className={styles.fold} aria-expanded={!folded}
         onClick={() => setFolded(!folded)}>{folded ? "Show scene" : "Hide scene"}</button>
       {!folded && <button type="button" className={styles.expand} aria-label="Enlarge scene"

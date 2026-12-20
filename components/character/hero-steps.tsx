@@ -1,7 +1,7 @@
 "use client"
 
 import { placeLabel } from "@/lib/game/place-label"
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Input } from "@/components/ui/input"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { Button } from "@/components/ui/button"
@@ -75,6 +75,15 @@ import {
 } from "@/lib/content/hero"
 import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { cn } from "@/lib/utils"
+import { CartoonPaperDoll } from "@/components/character/cartoon-paper-doll"
+import { CartoonCreatorPanel } from "@/components/character/cartoon-creator-panel"
+import {
+  colorsFromLegacyLook,
+  readCreatorDraft,
+  resolveCreatorLayers,
+  writeCreatorDraft,
+} from "@/lib/game/cartoon-creator"
+
 function LookAccordion({
   title,
   summary,
@@ -232,6 +241,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
   const [love, setLove] = useState<LoveInterestPreference>("anyone")
   const [nameError, setNameError] = useState<string | null>(null)
   const [portraitUrl, setPortraitUrl] = useState<string | undefined>()
+  const [accessoryId, setAccessoryId] = useState<string | null>(null)
   const harborLook = walkingLook(appearance, skinTone, hair, palette, eyes, spriteDetails)
   function editSprite(value: string) {
     const change = editWalkingLook(harborLook, value)
@@ -373,6 +383,42 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
 
   const suggestId = recommended?.id ?? "enchantress"
 
+  const cartoonLayers = useMemo(
+    () => resolveCreatorLayers(appearance, { accessoryId }),
+    [accessoryId, appearance],
+  )
+  const cartoonColors = useMemo(
+    () => colorsFromLegacyLook(skinTone, hair, eyes),
+    [eyes, hair, skinTone],
+  )
+
+  useEffect(() => {
+    if (flow !== "customize") return
+    const draft = readCreatorDraft()
+    if (!draft || draft.archetypeId !== archetypeId) return
+    setAppearance(draft.appearance)
+    setHair(draft.hair)
+    setEyes(draft.eyes)
+    setSkinTone(draft.skinTone)
+    setPalette(draft.palette)
+    if (draft.name.trim()) setName(draft.name)
+    if (draft.accessoryId !== undefined) setAccessoryId(draft.accessoryId)
+  }, [archetypeId, flow])
+
+  useEffect(() => {
+    if (flow !== "customize") return
+    writeCreatorDraft({
+      archetypeId,
+      appearance,
+      hair,
+      eyes,
+      skinTone,
+      palette,
+      name,
+      accessoryId,
+    })
+  }, [accessoryId, appearance, archetypeId, eyes, flow, hair, name, palette, skinTone])
+
   if (flow === "archetype") {
     return (
       <div className="min-h-[100dvh] overflow-x-hidden bg-background">
@@ -496,7 +542,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
     <div className="min-h-[100dvh] overflow-x-hidden bg-background">
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-4">
-          <p className="text-base text-muted-foreground">{quickReview ? "Review preset" : `Step ${step} of 6`}</p>
+          <p className="text-base text-muted-foreground">{quickReview ? "Review preset" : STEP_TITLES[step - 1]}</p>
           <div aria-hidden className="flex flex-1 gap-1">
             {STEP_TITLES.map((title, index) => (
               <span key={title} className={cn("h-1 flex-1 rounded-full", index < step ? "bg-primary" : "bg-muted")} />
@@ -569,11 +615,31 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           )}
 
           {step === 3 && (
-            <div className="space-y-3">
+            <div className="space-y-3 min-w-0">
+              <div className="max-h-[52dvh] min-h-[200px] flex items-center justify-center rounded-2xl border border-border/60 bg-card/25 px-2 py-3">
+                <CartoonPaperDoll layers={cartoonLayers} colors={cartoonColors} />
+              </div>
+              <CartoonCreatorPanel
+                appearance={appearance}
+                onAppearanceChange={setAppearance}
+                hair={hair}
+                eyes={eyes}
+                skinTone={skinTone}
+                accessoryId={accessoryId}
+                onHairChange={setHair}
+                onEyesChange={setEyes}
+                onSkinChange={setSkinTone}
+                onAccessoryChange={setAccessoryId}
+              />
               <Button type="button" variant="outline" className="min-h-11 w-full" onClick={onAdvanced}>
                 <SlidersHorizontal className="size-4" />
                 Advanced builder
               </Button>
+              <details className="rounded-2xl border border-border/80 bg-card/20 px-3">
+                <summary className="min-h-11 flex cursor-pointer list-none items-center py-2 text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
+                  More look options
+                </summary>
+                <div className="space-y-3 pb-3">
               <LookAccordion
                 title="Lineage & body"
                 summary={`${LINEAGE_LABELS[appearance.lineage]}, ${PRESENTATION_LABELS[appearance.presentation]}, ${BUILD_LABELS[appearance.build]}, ${HEIGHT_LABELS[appearance.height]}`}
@@ -864,8 +930,11 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                 <Shuffle className="size-4" />
                 Shuffle look
               </Button>
+                </div>
+              </details>
             </div>
-          )}          {step === 4 && (
+          )}
+          {step === 4 && (
             <>
               <CatalogPick title="Voice" rows={VOICES} selected={selection.voiceId} onPick={(id) => setSelection((s) => ({ ...s, voiceId: id }))} />
               <div>
@@ -998,6 +1067,9 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
                   </details>
                 </section>
               )}
+              <div className="max-h-[40dvh] flex items-center justify-center rounded-2xl border border-border/60 bg-card/20 py-2">
+                <CartoonPaperDoll layers={cartoonLayers} colors={cartoonColors} breathe={false} />
+              </div>
               <section className="rounded-2xl border border-primary/30 bg-card p-4">
                 <h2 className="font-display text-xl text-primary">{archetype.title}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Check your choices before saving this hero to your tale.</p>
@@ -1029,7 +1101,7 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           )}
         </div>
 
-        <div className="shrink-0 flex gap-3 items-center pt-2 border-t border-border/60">
+        <div className="shrink-0 flex gap-2 items-center pt-2 border-t border-border/60">
           {step === 3 && !editingReview ? (
             <button
               type="button"
@@ -1063,6 +1135,16 @@ export function HeroSteps<T extends { id: string; title: string; tagline: string
           ) : (
             <span className="min-h-11 w-12" />
           )}
+          {flow === "customize" && step < 6 && !editingReview ? (
+            <button
+              type="button"
+              className="min-h-11 shrink-0 px-2 text-sm text-muted-foreground"
+              disabled={submitting}
+              onClick={randomizeAll}
+            >
+              Randomize
+            </button>
+          ) : null}
           <PrimaryAction
             disabled={
               submitting ||

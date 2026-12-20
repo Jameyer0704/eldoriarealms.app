@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useCallback, type ReactNode } from "react"
+import { useState, useCallback, useMemo, type ReactNode } from "react"
+import { CartoonPaperDoll } from "@/components/character/cartoon-paper-doll"
+import { colorsFromLegacyLook, resolveCreatorLayers } from "@/lib/game/cartoon-creator"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -174,6 +176,11 @@ export function AppearanceStudio({
   })
 
   const appearance = ensureAppearance(meta)
+  const cartoonLayers = useMemo(() => resolveCreatorLayers(appearance), [appearance])
+  const cartoonColors = useMemo(
+    () => colorsFromLegacyLook(meta.skinTone, meta.hair, meta.eyes),
+    [meta.eyes, meta.hair, meta.skinTone],
+  )
 
   const patchAppearance = useCallback(
     (patch: Partial<CharacterAppearance>) => {
@@ -679,6 +686,9 @@ export function AppearanceStudio({
 
         {tab === "Portrait" && (
           <div className="space-y-4">
+            <div className="rounded-xl border border-primary/20 bg-card/20 py-2">
+              <CartoonPaperDoll layers={cartoonLayers} colors={cartoonColors} breathe={false} className="max-h-56" />
+            </div>
             <div className="aspect-[3/4] max-h-72 mx-auto rounded-xl overflow-hidden border border-primary/20">
               <AppearanceCard meta={meta} name={heroName} className="w-full h-full" />
             </div>

@@ -1,0 +1,78 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.75rem;
+  background: color-mix(in srgb, #040308 55%, transparent);
+}
+
+.panel {
+  width: min(100%, 24rem);
+  max-height: 70%;
+  overflow: auto;
+  border-radius: 1rem 1rem 0.75rem 0.75rem;
+  padding: 0.75rem;
+  background: #12101a;
+  color: var(--foreground, #f5f0e8);
+  border: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 14%, transparent);
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-size: 0.95rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.button {
+  min-height: 44px;
+  min-width: 44px;
+  flex: 1;
+  padding: 0.45rem 0.75rem;
+  border: none;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, #f6d69f 35%, #12101a);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.buttonGhost {
+  background: color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
+}
+
+.toast {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 5.5rem;
+  z-index: 17;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, #0c0a10 88%, #91ede0);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .toast {
+    animation: none;
+  }
+}

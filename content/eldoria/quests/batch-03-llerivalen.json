@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "q-ll-glass-masquerade",
+    "repo_id": "q_ll_glass_masquerade",
+    "title": "The Glass Masquerade",
+    "kind": "main",
+    "repo_kind": "main",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "chapter": 4,
+    "giver_npc_id": "seraphine-dumont",
+    "prereq_quest_ids": [
+      "q-rv-bridge-ledger"
+    ],
+    "summary": "Attend the drowned-marble masquerade at the Sunken Court under Seraphine's guidance, choose whose colors you wear, dance and listen among Vespera's court, and face Lord-Inquisitor Malcor when the chandeliers shatter.",
+    "start_when": {
+      "type": "flag",
+      "flag": "sera_invitation"
+    },
+    "rating": "pg13",
+    "start_step_id": "arrive-masked",
+    "steps": [
+      {
+        "id": "arrive-masked",
+        "title": "Masked at the door",
+        "objective": "Enter the Sunken Court wearing a mask",
+        "journal_text": "Enter the Sunken Court for the Glass Masquerade, wearing a mask.",
+        "location_id": "loc-sunken-court",
+        "room_id": "drowned-stairs",
+        "npc_ids": [
+          "seraphine-dumont",
+          "court-herald-aurelien-moreau"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-sunken-court"
+        },
+        "next": [
+          "sera-guidance"
+        ],
+        "scene": "Lamps stand on whichever marble steps are still dry. The tide breathes at the bottom of the stair. At the doors, the herald reads your invitation aloud, and pauses on the title. Seraphine waits just inside in dove-grey silk, a silver pin gleaming in her hair. \"Stay close,\" she murmurs. \"Smile less than you want to. And never answer to that title.\""
+      },
+      {
+        "id": "sera-guidance",
+        "title": "Seraphine's rules",
+        "objective": "Hear Seraphine's guidance before the first dance",
+        "journal_text": "Hear Seraphine's guidance in the Masked Gallery before the first dance.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "mirror-walk",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "seraphine-dumont"
+        },
+        "next": [
+          "court-mask"
+        ],
+        "scene": "Mirrors repeat the two of you into the distance. \"Three rules,\" Seraphine says, watching the room instead of you. \"A favor given at the left door is a debt by the right. Anyone who laughs two beats late is listening. And the Queen will look at you exactly once. Make it count.\" Her eyes flick to yours in the glass. \"Also, you dance well, I assume. I'll find out.\""
+      },
+      {
+        "id": "court-mask",
+        "title": "Whose colors",
+        "objective": "Choose whose colors to wear: your love interest's favor ribbon, or the Queen's blue",
+        "journal_text": "Choose whose colors to wear: your love interest's favor ribbon, or the Queen's blue.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": [
+          "seraphine-dumont",
+          "companion",
+          "court-herald-aurelien-moreau"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "court-mask"
+        },
+        "next": {
+          "branch": "court-mask",
+          "options": {
+            "li_favor": [
+              "waltz"
+            ],
+            "queens_colors": [
+              "waltz"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "li_favor",
+            "text": "heart: Tie your love interest's favor ribbon around your wrist, openly",
+            "sets_flags": [
+              "court_mask:li_favor"
+            ],
+            "sets_world_flag": {
+              "court_mask": "li_favor"
+            },
+            "bond": [
+              {
+                "npc_id": "companion",
+                "kind": "shared_moment"
+              }
+            ],
+            "reputation": {
+              "crown": -1
+            }
+          },
+          {
+            "branch": "queens_colors",
+            "text": "wit: Wear the Queen's blue and keep every door open",
+            "sets_flags": [
+              "court_mask:queens_colors"
+            ],
+            "sets_world_flag": {
+              "court_mask": "queens_colors"
+            }
+          }
+        ],
+        "sets_world_flag": "court_mask",
+        "scene": "On a silver tray lie two ribbons. One is crimson, and your companion's hand rests beside it. The other is deep navy, stamped with a small gold circlet. Seraphine looks from one to the other. \"One says you belong to someone,\" she says softly. \"The other says you belong to the Crown. Choose before the music starts.\""
+      },
+      {
+        "id": "waltz",
+        "title": "The waltz",
+        "objective": "Dance the waltz among Vespera's court and read what they hide",
+        "journal_text": "Dance the waltz among Vespera's court and read what they hide behind their masks.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "seraphine-dumont",
+          "companion"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight/Deception",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You miss the whispered exchange, but Seraphine catches it. \"Later,\" she says against the turn of the dance. \"I'll tell you what they said.\"",
+        "next": [
+          "queen-and-crown"
+        ],
+        "scene": "The orchestra lifts into a waltz. Silk turns under the chandeliers, glass drops chiming faintly overhead. Your partner's hand is steady at your back. As you turn, two masked nobles trade a sentence meant for no one else, and a third laughs two beats late."
+      },
+      {
+        "id": "queen-and-crown",
+        "title": "The Hollow Crown",
+        "objective": "Witness High Queen Vespera wearing the Hollow Crown",
+        "journal_text": "Witness High Queen Vespera wearing the Hollow Crown, and see how it reacts to you.",
+        "location_id": "loc-llerivalen-queens-stair",
+        "room_id": "landing",
+        "npc_ids": [
+          "high-queen-vespera",
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "crown_recognized_hero"
+        },
+        "next": [
+          "malcor-fight"
+        ],
+        "scene": "The music stops. High Queen Vespera descends the Queen's Stair, and the Hollow Crown sits on her brow like a ring of cold gold. She looks at you exactly once. The Crown brightens, just for a breath, the way a lamp brightens when a door opens. Seraphine goes very still beside you. \"It knows you,\" she whispers."
+      },
+      {
+        "id": "malcor-fight",
+        "title": "The Ink-Warden",
+        "objective": "Defeat Lord-Inquisitor Malcor when the chandeliers shatter",
+        "journal_text": "Defeat Lord-Inquisitor Malcor, the Ink-Warden, after the masquerade chandeliers shatter.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "lord-inquisitor-malcor",
+          "seraphine-dumont",
+          "companion"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_malcor_done"
+        },
+        "next": [],
+        "boss_id": "boss-lord-inquisitor-malcor",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-boss-ink-signet"
+          }
+        ],
+        "scene": "The chandeliers shatter. Glass rains across the marble, and the ballroom doors seal with a sound like a vault. Lord-Inquisitor Malcor steps through the glittering dark, a hollow-needle rapier in one hand and a black-gold quill in the other. \"Your memories are overdue,\" he says. Behind him, Seraphine's hand closes on the curtain rope."
+      }
+    ],
+    "rewards": {
+      "xp": 320,
+      "gold": 120,
+      "item_ids": [
+        "i-boss-ink-signet"
+      ],
+      "unlocks": [
+        "silvergale-road"
+      ],
+      "sets_flags": [
+        "chapter_4_complete"
+      ],
+      "text": "320 XP, 120 gp, the Ink-Warden's Signet, and the road to Silvergale."
+    },
+    "cliffhanger": "The masquerade chandeliers shatter. Boss 2: Lord-Inquisitor Malcor (The Ink-Warden) seals the ballroom doors to harvest your memories alive.",
+    "notes": "court_mask values li_favor and queens_colors follow main-story.md Ch 4. Boss 2 phases are in bosses.md. Seraphine or the chosen partner slashes the ballroom curtains to cut Malcor's chandelier rigging."
+  },
+  {
+    "id": "q-ll-sera-catalogue",
+    "repo_id": "q_ll_sera_catalogue",
+    "title": "The Unmade List",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "romance_npc_id": "seraphine-dumont",
+    "giver_npc_id": "seraphine-dumont",
+    "summary": "Seraphine has been quietly cataloguing everyone the Hollow Crown has unmade. Earn her trust, bring a favor ribbon, slip with her into the Privy Gallery, and hear what she has never told anyone on the balcony.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "seraphine-dumont",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "sera-friend",
+    "steps": [
+      {
+        "id": "sera-friend",
+        "title": "A friend at court",
+        "objective": "Reach Friend with Seraphine",
+        "journal_text": "Grow close enough to Seraphine that she counts you a friend.",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "seraphine-dumont",
+          "stage": "friend"
+        },
+        "next": [
+          "ribbon"
+        ]
+      },
+      {
+        "id": "ribbon",
+        "title": "A crimson ribbon",
+        "objective": "Bring the Crimson Favor Ribbon",
+        "journal_text": "Bring the Crimson Favor Ribbon. Seraphine asked for it without saying why.",
+        "location_id": "loc-marble-spires",
+        "room_id": "favor-market",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-ll-masquerade-ribbon"
+        },
+        "hint": "Favor ribbons are sold in the Favor Market of the Marble Spires.",
+        "next": [
+          "privy-gallery-stealth"
+        ],
+        "scene": "Seraphine turns the ribbon over in her gloved fingers. \"Court Favor,\" she says. \"A ribbon on the wrist means an open claim. I need one that isn't mine.\" She hands it back. \"If anyone asks, you bought it for someone else.\""
+      },
+      {
+        "id": "privy-gallery-stealth",
+        "title": "The Privy Gallery",
+        "objective": "Slip into the Privy Gallery unseen",
+        "journal_text": "Slip into the Privy Gallery unseen with Seraphine, and find her catalogue.",
+        "location_id": "loc-privy-gallery",
+        "room_id": "locked-cabinets",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A guard's lantern swings past the door. Seraphine pulls you into the shadow of a turned portrait and holds perfectly still, close enough that you feel her breath. The light moves on.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ll-unmade-list"
+          }
+        ],
+        "next": [
+          "malcor-trap"
+        ],
+        "scene": "The secret lock clicks under her silver hairpin. Inside, portraits watch from the walls, and one is turned to the stone. Seraphine kneels by a cabinet and draws out a slim bundle of pages. \"Everyone the Crown unmade,\" she says quietly. \"Someone should remember them. I decided it would be me.\""
+      },
+      {
+        "id": "malcor-trap",
+        "title": "Malcor's trap",
+        "objective": "Survive Malcor's trap in the Privy Gallery",
+        "journal_text": "Get yourself and Seraphine out of the trap Malcor set in the Privy Gallery. Insight or Athletics, DC 14.",
+        "location_id": "loc-privy-gallery",
+        "room_id": "portrait-wall",
+        "npc_ids": [
+          "seraphine-dumont",
+          "lord-inquisitor-malcor"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight/Athletics",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The cabinet door slams and a needle-thin blade scores your sleeve. Seraphine pulls you through the portrait passage a heartbeat before the guards arrive. You escape with the catalogue, but Malcor now knows someone has read it.",
+        "next": [
+          "balcony-confession"
+        ],
+        "scene": "A soft click behind you. The gallery door locks, and thin wires glint across the portrait wall, strung like a harp. \"Malcor,\" Seraphine breathes. \"He knew.\" Footsteps approach on the stair. She looks at you, calm cracking for the first time. \"Together, then.\"",
+        "fantasy_beats": [
+          "protection_both_ways",
+          "power"
+        ]
+      },
+      {
+        "id": "balcony-confession",
+        "title": "On the balcony",
+        "objective": "Hear Seraphine's confession on the Masquerade Balcony",
+        "journal_text": "Meet Seraphine on the Masquerade Balcony and hear what she has never told anyone.",
+        "location_id": "loc-glass-masquerade-balcony",
+        "room_id": "balcony-rail",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "sera-balcony"
+        },
+        "next": {
+          "branch": "sera-balcony",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "sera_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "sera_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "sera_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Cool air, distant music, the sea dark beyond the rail. Seraphine takes off her mask and sets it on the marble. \"I keep everyone at a distance because distance is safe,\" she says. \"You keep walking through it.\" She doesn't move closer. She waits, and for once she is the one who looks uncertain.",
+        "scene_if_romance_declined": "Seraphine sets her mask on the rail. \"Then friends,\" she says, and smiles without armor. \"I have very few. I'd like to keep this one.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Seraphine DuMont",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ]
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The music below softens, and Seraphine's mask lies forgotten on the rail. She steps closer, polished calm loosened by one breath. \"If you'd rather I didn't,\" she says quietly, \"tell me, and I'll walk you back inside.\" If you stay, she lifts a hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and sure, every careful distance finally closed. Fade to black as the sea wind moves over the balcony.",
+            "steamy": "Seraphine draws you into the shadow of the balcony doors, one hand resting lightly at your waist, and stops there. \"Tell me you want this.\" When you do, the patience in her gives way to something warmer. Her kiss is slow and deep; her fingers slide into your hair, and the cool composure she wears at court melts into open hunger. She laughs softly against your mouth when you pull her closer. Heat, breath and the hush of distant music carry the scene until it moves indoors, away from the watching windows.",
+            "explicit": "The door of Seraphine's rooms closes softly. Candles burn low, and the sea wind stirs the curtains. She sets her mask down and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you like someone who has waited years to be chosen. She undresses you slowly, attentive to every breath, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto cool silk sheets and takes her time, lips and hands tracing your skin, learning what makes you sigh her name. When you move together it is tender and heated, patient and sure. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"No one at this court needs me before morning.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Seraphine",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Seraphine admits she wrote your forgotten title in her catalogue the night before you reached the harbor. \"I didn't know who you were,\" she says. \"I only knew someone wanted you forgotten. I decided I wouldn't let them.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "item_ids": [
+        "i-ll-silver-hairpin"
+      ],
+      "bond": [
+        {
+          "npc_id": "seraphine-dumont",
+          "kind": "confided"
+        }
+      ],
+      "text": "200 XP, the Razor Silver Hairpin, and Seraphine's Confidant gate."
+    },
+    "notes": "quest-library step 4 names spark/confidant; rewards name the confidant gate, so the milestone is confidant. Mature variant allowed at confidant. Cast backfill: extended from 4 to 5 steps to match the roster arc (4) Survive Malcor's trap; new step id malcor-trap inserted before balcony-confession."
+  },
+  {
+    "id": "q-ll-crown-favor",
+    "repo_id": "q_ll_crown_favor",
+    "title": "Velvet & Wax",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "faction_id": "crown",
+    "giver_npc_id": "seraphine-dumont",
+    "prereq_quest_ids": [
+      "q-ll-glass-masquerade"
+    ],
+    "summary": "The Crown wants a dangerous rumor silenced before it reaches the Queen. Seraphine asks you to handle it, and the court's favor is sealed in velvet and wax.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "seraphine-dumont"
+    },
+    "rating": "pg13",
+    "start_step_id": "sera-asks",
+    "steps": [
+      {
+        "id": "sera-asks",
+        "title": "A quiet request",
+        "objective": "Speak with Seraphine about the rumor",
+        "journal_text": "Speak with Seraphine about a rumor the Crown wants silenced.",
+        "location_id": "loc-llerivalen-queens-stair",
+        "room_id": "landing",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "seraphine-dumont"
+        },
+        "next": [
+          "silence-rumor"
+        ],
+        "scene": "Seraphine stands on the landing where the carpet swallows sound. \"Someone is saying the Queen's Crown drinks more than it should,\" she says. \"They're not wrong. That's the problem. Silence it, and the Crown will owe you. Refuse, and someone else will do it less kindly.\""
+      },
+      {
+        "id": "silence-rumor",
+        "title": "Velvet words",
+        "objective": "Silence the noble rumor",
+        "journal_text": "Silence the noble rumor in the Champagne Gallery with persuasion, or choose another way.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The noble smiles and promises nothing. By dusk the rumor is quieter, but it is not gone, and someone has noticed you asking.",
+        "next": [
+          "herald-ribbon"
+        ]
+      },
+      {
+        "id": "herald-ribbon",
+        "title": "Sealed in wax",
+        "objective": "Give the Crimson Favor Ribbon to the court herald",
+        "journal_text": "Give the Crimson Favor Ribbon to the court herald to seal the Crown's favor.",
+        "location_id": "loc-sunken-court",
+        "room_id": "drowned-stairs",
+        "npc_ids": [
+          "court-herald-aurelien-moreau"
+        ],
+        "complete_when": {
+          "type": "give_item",
+          "item_id": "i-ll-masquerade-ribbon",
+          "npc_id": "court-herald-aurelien-moreau"
+        },
+        "next": [],
+        "scene": "The herald accepts the ribbon on a velvet cushion and seals a note with navy wax. \"The Crown remembers its friends,\" he says. Somewhere behind a fan, someone writes your name down."
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 100,
+      "faction_rep": [
+        {
+          "faction_id": "crown",
+          "delta": 2
+        },
+        {
+          "faction_id": "veiled-circle",
+          "delta": -1
+        }
+      ],
+      "text": "180 XP, 100 gp, +2 Crown standing, -1 Veiled Circle standing."
+    }
+  },
+  {
+    "id": "q-ll-ledger-without-a-name",
+    "repo_id": "q_ll_ledger_without_a_name",
+    "title": "A Sum and No Name",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "tide-clerk-celeste-renard",
+    "summary": "A tide clerk finds a line in the ledger with a sum and no name. Help her learn whose life was priced, before the tide takes the page.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "tide-clerk-celeste-renard"
+    },
+    "rating": "pg13",
+    "start_step_id": "clerk-asks",
+    "steps": [
+      {
+        "id": "clerk-asks",
+        "title": "The tide clerk",
+        "objective": "Speak with Celeste Renard at the Tide Ledger",
+        "journal_text": "Speak with tide clerk Celeste Renard about a ledger line with a sum and no name.",
+        "location_id": "loc-llerivalen-tide-ledger",
+        "room_id": "ledger-desk",
+        "npc_ids": [
+          "tide-clerk-celeste-renard"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tide-clerk-celeste-renard"
+        },
+        "next": [
+          "read-page"
+        ],
+        "scene": "The river-bell rings, and Celeste waits for it to stop. \"Every payment has a name,\" she says. \"This one has a sum. I copied it before the damp could take it.\" She slides the slip across the desk."
+      },
+      {
+        "id": "read-page",
+        "title": "The newest page",
+        "objective": "Study the newest ledger page",
+        "journal_text": "Study the newest ledger page and match the sum to a payment.",
+        "location_id": "loc-llerivalen-tide-ledger",
+        "room_id": "ledger-desk",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ink has thinned, but the date is still clear. Celeste finds the same date on a sealed case bound for the Privy Vault.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-ll-ledger-slip"
+          }
+        ],
+        "next": [
+          "tell-celeste"
+        ]
+      },
+      {
+        "id": "tell-celeste",
+        "title": "What the sum bought",
+        "objective": "Tell Celeste what you found",
+        "journal_text": "Tell Celeste what the sum bought, and decide whether she should keep looking.",
+        "location_id": "loc-llerivalen-tide-ledger",
+        "npc_ids": [
+          "tide-clerk-celeste-renard"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tide-clerk-celeste-renard"
+        },
+        "next": [],
+        "scene": "Celeste reads the slip again. \"A person,\" she says softly. \"They paid for a person to be forgotten.\" She folds it carefully. \"I'll keep copying. Someone should.\""
+      }
+    ],
+    "rewards": {
+      "xp": 110,
+      "gold": 35,
+      "item_ids": [
+        "i-ll-ledger-slip"
+      ],
+      "bond": [
+        {
+          "npc_id": "tide-clerk-celeste-renard",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "110 XP, 35 gp, the Tide Ledger Slip, and Celeste's trust."
+    }
+  },
+  {
+    "id": "q-ll-mask-on-the-chair",
+    "repo_id": "q_ll_mask_on_the_chair",
+    "title": "The Mask on the Chair",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "seraphine-dumont",
+    "summary": "A mask left on a chair in the Masked Gallery is a message. Read the gallery's fan language and learn who left it, and for whom.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-llerivalen-masked-gallery"
+    },
+    "rating": "pg13",
+    "start_step_id": "find-mask",
+    "steps": [
+      {
+        "id": "find-mask",
+        "title": "A message",
+        "objective": "Examine the mask left on a chair",
+        "journal_text": "Examine the mask left on a chair in the Masked Gallery.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "mirror-walk",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You see nothing at first. Then a fan taps twice on a wrist across the room, and you look again.",
+        "next": [
+          "read-fans"
+        ]
+      },
+      {
+        "id": "read-fans",
+        "title": "The language of fans",
+        "objective": "Read the fans of the guests nearby",
+        "journal_text": "Read the fans of the guests nearby to learn who left the mask.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "left-door",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The fans move too quickly. Seraphine passes behind you and murmurs the answer without turning her head.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 90,
+      "gold": 30,
+      "item_ids": [
+        "i-ll-gallery-fan"
+      ],
+      "text": "90 XP, 30 gp, and a Gallery Fan."
+    }
+  },
+  {
+    "id": "q-ll-concord-turned-portraits",
+    "repo_id": "q_ll_concord_turned_portraits",
+    "title": "Faces to the Wall",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "faction_id": "silver-concord",
+    "giver_npc_id": "dame-ilsa-brennick",
+    "prereq_quest_ids": [
+      "q-ll-sera-catalogue"
+    ],
+    "summary": "Dame Ilsa Brennick asks you to record which portraits in the Privy Gallery have been turned to the wall, before the court forgets those houses entirely.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "dame-ilsa-brennick"
+    },
+    "rating": "pg13",
+    "start_step_id": "ilsa-asks",
+    "steps": [
+      {
+        "id": "ilsa-asks",
+        "title": "The Concord's request",
+        "objective": "Hear Dame Ilsa Brennick's request",
+        "journal_text": "Hear Dame Ilsa Brennick's request to record the turned portraits.",
+        "location_id": "loc-marble-spires",
+        "room_id": "spire-bridge",
+        "npc_ids": [
+          "dame-ilsa-brennick"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "dame-ilsa-brennick"
+        },
+        "next": [
+          "record-portraits"
+        ],
+        "scene": "Wind moves along the high bridge. Dame Ilsa keeps her voice low. \"The Concord keeps history the court would rather lose. The turned portraits are houses someone wants forgotten. Write down what you can.\""
+      },
+      {
+        "id": "record-portraits",
+        "title": "Turned faces",
+        "objective": "Record the turned portraits in the Privy Gallery",
+        "journal_text": "Record the turned portraits in the Privy Gallery without being seen.",
+        "location_id": "loc-privy-gallery",
+        "room_id": "portrait-wall",
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth/Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Footsteps stop at the door. You hide the list in your sleeve and leave with only half the names, but half is more than the court meant anyone to keep.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "gold": 80,
+      "item_ids": [
+        "i-ll-spire-glass-rose"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "silver-concord",
+          "delta": 1
+        }
+      ],
+      "text": "170 XP, 80 gp, the Spire Glass Rose (legendary), +1 Silver Concord standing."
+    }
+  },
+  {
+    "id": "q-ll-daily-letters",
+    "repo_id": "q_ll_daily_letters",
+    "title": "Favors at Dusk",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "template_id": "q_daily_letters",
+    "giver_npc_id": "court-herald-aurelien-moreau",
+    "summary": "Llerivalen version of Whispers at Dusk: collect a sealed favor or rumor from the court herald and carry it to the right guest.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "variants": [
+      "A glove on the landing is addressed to one guest.",
+      "A mask was left on a chair by the left door.",
+      "A note sealed in navy wax has no name on it."
+    ],
+    "start_when": {
+      "type": "talk",
+      "npc_id": "court-herald-aurelien-moreau"
+    },
+    "rating": "pg13",
+    "start_step_id": "herald-favor",
+    "steps": [
+      {
+        "id": "herald-favor",
+        "title": "From the herald",
+        "objective": "Collect a favor or rumor from the court herald",
+        "journal_text": "Collect a sealed favor or rumor from the court herald at the Sunken Court.",
+        "location_id": "loc-sunken-court",
+        "room_id": "drowned-stairs",
+        "npc_ids": [
+          "court-herald-aurelien-moreau"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "court-herald-aurelien-moreau"
+        },
+        "next": [
+          "deliver-favor"
+        ]
+      },
+      {
+        "id": "deliver-favor",
+        "title": "To the right guest",
+        "objective": "Deliver it in the Masked Gallery",
+        "journal_text": "Deliver the favor or rumor to the right guest in the Masked Gallery.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You give it to the wrong guest. They read it, smile, and hand it back with a favor owed.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 50,
+      "gold": 25,
+      "item_ids": [
+        "i-ll-spire-champagne"
+      ],
+      "text": "50 XP, 25 gp, and a bottle of Cold Spires Champagne."
+    }
+  },
+  {
+    "id": "q-ll-daily-hearth",
+    "repo_id": "q_ll_daily_hearth",
+    "title": "Champagne on the Balcony",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "template_id": "q_daily_hearth",
+    "summary": "Llerivalen version of A Quiet Hour: share a quiet glass with a present friend-or-closer companion, then step out onto the Masquerade Balcony.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-sunken-court"
+    },
+    "rating": "pg13",
+    "start_step_id": "quiet-glass",
+    "steps": [
+      {
+        "id": "quiet-glass",
+        "title": "A quiet glass",
+        "objective": "Share a quiet glass with a present companion",
+        "journal_text": "Share a quiet glass in the Champagne Gallery with a companion who is a friend or closer.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-sunken-court"
+        },
+        "next": [
+          "balcony-walk"
+        ]
+      },
+      {
+        "id": "balcony-walk",
+        "title": "Night air",
+        "objective": "Step out onto the Masquerade Balcony together",
+        "journal_text": "Step out onto the Masquerade Balcony together after the drink.",
+        "location_id": "loc-glass-masquerade-balcony",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-glass-masquerade-balcony"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "40 XP and a shared moment (+1 affinity, +1 trust, -1 tension) with the companion present.",
+      "bond_note": "npc_id 'companion' means whichever present friend+ companion the player chooses."
+    }
+  },
+  {
+    "id": "q-ll-cassian-blood-velvet",
+    "repo_id": "q_ll_cassian_blood_velvet",
+    "title": "Blood & Velvet",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "romance_npc_id": "voss-valen",
+    "giver_npc_id": "voss-valen",
+    "summary": "Lord Cassian Valen trades barbs with you at court, then proposes a forced alliance at the masquerade. Earn his trust, accept the alliance, let him ask permission before tasting a drop of blood, help him break Vespera's hold over his sire-bond, and meet him on the rooftop at midnight.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "voss-valen",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "cassian-friend",
+    "steps": [
+      {
+        "id": "cassian-friend",
+        "title": "Barbs at court",
+        "objective": "Trade verbal barbs with Cassian and reach Friend",
+        "journal_text": "Trade verbal barbs with Lord Cassian Valen until he counts you a friend.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "voss-valen",
+          "stage": "friend"
+        },
+        "next": [
+          "masquerade-alliance"
+        ]
+      },
+      {
+        "id": "masquerade-alliance",
+        "title": "A forced alliance",
+        "objective": "Accept Cassian's alliance at the masquerade",
+        "journal_text": "Meet Cassian at the masquerade and decide whether to accept his alliance.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "voss-valen"
+        },
+        "next": [
+          "permission-drop"
+        ],
+        "scene": "Behind a pillar of drowned marble, Cassian catches your sleeve. \"The Queen's guards are asking about you,\" he murmurs. \"And about me. I'd rather we were a problem together than separately.\" He offers his arm, and waits."
+      },
+      {
+        "id": "permission-drop",
+        "title": "A drop, asked for",
+        "objective": "Answer Cassian when he asks permission before tasting a drop of blood",
+        "journal_text": "Cassian asks permission before tasting a drop of your blood. Answer him. Persuasion or Insight, DC 14.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "mirror-walk",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You hesitate, and Cassian steps back at once, hands open. \"Then no,\" he says quietly. \"Never without your word.\" The moment passes, and he does not ask again tonight.",
+        "choices_note": "Refusing costs nothing.",
+        "next": [
+          "break-sire-bond"
+        ],
+        "scene": "In the mirror-walk, Cassian stops a careful distance away. \"I need a drop,\" he says softly. \"To read the Queen's hold on me. But I will not take it.\" He meets your eyes. \"May I? Say no, and it's no.\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Lord Cassian Valen",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "break-sire-bond",
+        "title": "The sire-bond",
+        "objective": "Help Cassian destroy Vespera's hold over his sire-bond",
+        "journal_text": "Help Cassian break Vespera's hold over his sire-bond in the Privy Vault. Arcana, DC 15.",
+        "location_id": "loc-privy-vault",
+        "room_id": "ink-wells",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bond snaps partway and lashes back. Cassian staggers, and you catch him. The hold is weakened, not broken, and Vespera will feel the strain. You will need another chance.",
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "cassian_sire_bond_broken"
+          }
+        ],
+        "next": [
+          "rooftop-vow"
+        ],
+        "scene": "In the cold of the Privy Vault, black ink trembles in the wells. Cassian kneels beside them, jaw tight. \"Her hold runs through this,\" he says. \"Break it with me.\""
+      },
+      {
+        "id": "rooftop-vow",
+        "title": "Rooftop midnight",
+        "objective": "Meet Cassian on the rooftop at midnight",
+        "journal_text": "Meet Cassian on the rooftop above the Sunken Court at midnight and answer what he asks.",
+        "location_id": "loc-glass-masquerade-balcony",
+        "room_id": "balcony-rail",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cassian-rooftop-vow"
+        },
+        "next": {
+          "branch": "cassian-rooftop-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Midnight lays silver over the drowned spires. Cassian waits at the balcony rail, coat unfastened, the city quiet below. \"I am free of her,\" he says. \"And I find I want to spend that freedom with you.\" He doesn't move closer. \"I'm not asking for a vow. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "cassian_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "cassian_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "cassian_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Cassian inclines his head. \"Then friends,\" he says. \"I have had few worth keeping.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Lord Cassian Valen",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Candlelight flickers in the shadowed gallery. Cassian stands close, velvet voice low. \"If you'd rather not,\" he says softly, \"say so, and I'll see you safely to your door.\" If you stay, he lifts cool fingers to your cheek and waits one heartbeat longer. Then he kisses you, slow and certain. Fade to black as the candles gutter.",
+            "steamy": "In a shadowed gallery, Cassian's cool lips brush your cheek, and he stops there. \"May I?\" he asks softly. \"Tell me you want this.\" When you do, his restraint gives way to something warmer. His kiss deepens; his hands settle at your waist, patient and sure. Heat, breath and candlelit shadow carry the scene until the gallery door closes softly behind you both.",
+            "explicit": "The door of Cassian's candlelit crimson suite closes behind you. He sets aside his evening coat and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with a hunger held back for years. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto crimson silk and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, possessive only in the way you welcome. Afterward he lies against you, cool fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The night is long, and I would spend it with you.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Cassian",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Cassian tells you the sire-bond is broken. \"I chose you freely,\" he says quietly. \"Remember that, when the court says otherwise.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Candlelit crimson suite in the Sunken Court, at night; Cassian is 34."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-cassian-crimson-signet"
+      ],
+      "bond": [
+        {
+          "npc_id": "voss-valen",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, the Crimson Signet Ring keepsake from Cassian, and Cassian's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Blood & Velvet). New lead for this region.",
+    "chapter": 4
+  },
+  {
+    "id": "q-ll-calista-thorns-wine",
+    "repo_id": "q_ll_calista_thorns_wine",
+    "title": "Crown of Thorns & Wine",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "romance_npc_id": "calista-vane",
+    "giver_npc_id": "calista-vane",
+    "summary": "Duchess Calista Moreau starts as your political rival at court. Outmaneuver her, accept her wicked truce, debate her in the wine cellar, stand by her when she defects from Vespera to save you, and meet her in the palace garden.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "calista-vane",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "calista-outmaneuver",
+    "steps": [
+      {
+        "id": "calista-outmaneuver",
+        "title": "A rival at court",
+        "objective": "Outmaneuver Duchess Calista at court",
+        "journal_text": "Outmaneuver Duchess Calista Moreau at court. Persuasion, DC 14.",
+        "location_id": "loc-marble-spires",
+        "room_id": "spire-bridge",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Calista wins the exchange with a smile, and the salon applauds her. But she lingers afterward, curious. \"Again tomorrow,\" she says. \"I want to see if you learn.\"",
+        "next": [
+          "calista-truce"
+        ]
+      },
+      {
+        "id": "calista-truce",
+        "title": "A wicked truce",
+        "objective": "Hear Calista's proposal of a wicked truce",
+        "journal_text": "Meet Calista in the Sunken Court salon and hear her offer of a truce.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": [
+          "wine-cellar-debate"
+        ],
+        "scene": "Calista lifts a glass in the champagne gallery. \"A truce,\" she says. \"You stop embarrassing me in public, and I'll stop arranging embarrassments for you. Mostly.\""
+      },
+      {
+        "id": "wine-cellar-debate",
+        "title": "Wine-cellar debate",
+        "objective": "Debate Calista in the wine cellar",
+        "journal_text": "Debate Calista in the wine cellar beneath the Sunken Court.",
+        "location_id": "loc-sunken-court",
+        "room_id": "wine-cellar",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": [
+          "calista-defects"
+        ],
+        "scene": "Below the salon, the wine cellar is cool and candlelit. Calista leans against a rack of dusty bottles. \"Tell me why you're really here,\" she says. \"And don't lie. I'll know.\" The debate turns quieter, and closer.",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Duchess Calista Moreau",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "calista-defects",
+        "title": "The burned decree",
+        "objective": "Stand by Calista when she defects from Vespera to save you",
+        "journal_text": "Stand by Calista when she defects from Vespera to save you.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "calista_defected"
+          }
+        ],
+        "fantasy_beats": [
+          "being_chosen",
+          "protection_both_ways"
+        ],
+        "next": [
+          "palace-garden-vow"
+        ],
+        "scene": "Guards close in across the ballroom. Calista steps between you and them, holding a sealed decree. She tears it in half. \"No,\" she says to the Queen's captain. \"Not this one.\""
+      },
+      {
+        "id": "palace-garden-vow",
+        "title": "Palace garden",
+        "objective": "Meet Calista in the palace garden",
+        "journal_text": "Meet Calista in the palace garden and answer what she asks.",
+        "location_id": "loc-marble-spires",
+        "room_id": "palace-garden",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "calista-garden-vow"
+        },
+        "next": {
+          "branch": "calista-garden-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Night-blooming flowers open along the palace garden paths. Calista waits by a marble fountain, crown of gold pins set aside. \"I've spent my life playing games,\" she says. \"This isn't one.\" She doesn't move closer. \"I'm not asking for a vow. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "calista_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "calista_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "calista_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Calista smiles at the fountain. \"Then friends,\" she says. \"I've never had one worth keeping.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Duchess Calista Moreau",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Candlelight glows in the quiet wine cellar. Calista sets down her glass and looks at you, languid smile softening. \"If you'd rather not,\" she says softly, \"say so, and I'll walk you back to the salon.\" If you stay, she lifts a jeweled hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and certain. Fade to black as the candles gutter.",
+            "steamy": "Calista sets down her champagne glass and unties the silk ribbon from her wrist, looping it loosely around yours. \"Tell me you want this,\" she says. When you do, her teasing gives way to warmth. Her kiss deepens; her hands find your collar, patient and sure, and she laughs softly when you pull her closer. Heat, breath and candlelight carry the scene until the door closes softly behind you both.",
+            "explicit": "The door of Calista's private marble bath-chamber closes, steam curling through lamplight. She sets aside her court decree, burned at the edges, and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you with a warmth she never shows the court. She undresses you slowly, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto warm silk and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and tender, languid and sure. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"The court can wait until morning.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Calista",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Calista tells you she burned her court decree. \"No more orders,\" she says quietly. \"Only choices. And I choose this.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Her private marble bath-chamber after she burns her court decree; Calista is 32."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-calista-emerald-hair-comb"
+      ],
+      "bond": [
+        {
+          "npc_id": "calista-vane",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, the Emerald Court Comb keepsake from Calista, and Calista's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Crown of Thorns & Wine). New lead for this region.",
+    "chapter": 4
+  }
+]

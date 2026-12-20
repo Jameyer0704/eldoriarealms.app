@@ -1,0 +1,2086 @@
+[
+  {
+    "id": "q-rv-miri-cider-letters",
+    "repo_id": "q_rv_miri_cider_letters",
+    "title": "Letters in the Cider",
+    "kind": "romance",
+    "region": "rivervale",
+    "chapter": "Act I, Chapter 3 (romance side quest)",
+    "romance_npc_id": "miri-lark",
+    "giver_npc_id": "miri-lark",
+    "summary": "Miri follows the cider barges upriver to Rivervale, chasing the hand that signed your name in her guest book. Help her read what the Lark's cellar letters were answering, and decide how close you want to stand while she does.",
+    "prereq_quest_ids": [
+      "q-harbor-miri-signed-yesterday"
+    ],
+    "start_when": {
+      "type": "bond",
+      "npc_id": "miri-lark",
+      "stage": "spark"
+    },
+    "rating": "pg13",
+    "start_step_id": "miri-rv-arrive",
+    "steps": [
+      {
+        "id": "miri-rv-arrive",
+        "title": "Miri upriver",
+        "objective": "Find Miri at the Tarnished Flagon",
+        "journal_text": "Find Miri at the Tarnished Flagon in Rivervale. She came upriver after the letters.",
+        "location_id": "loc-tarnished-flagon",
+        "npc_ids": [
+          "miri-lark",
+          "gran-hesk"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "miri-lark"
+        },
+        "next": [
+          "miri-rv-gran"
+        ],
+        "scene": "The Flagon smells of cider and wet wool. Miri sits at the end of the bar with her traveling cloak still on, as if she hasn't decided to stay. \"The letters in my cellar were answers,\" she says quietly. \"The questions came from upriver. Gran pours for half the bargemen in the valley, and every one of them talks.\" She slides a cup toward you. \"I didn't ask you to follow me. I'm glad you did.\""
+      },
+      {
+        "id": "miri-rv-gran",
+        "title": "What Gran hears",
+        "objective": "Ask Gran Hesk about the cider barges from the Lark",
+        "journal_text": "Ask Gran Hesk about the cider barges that ran between the Lark and Rivervale.",
+        "location_id": "loc-tarnished-flagon",
+        "npc_ids": [
+          "gran-hesk",
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "gran-hesk"
+        },
+        "next": [
+          "miri-rv-crates"
+        ],
+        "scene": "Gran Hesk polishes a cup that was clean an hour ago. \"Lark cider came up with the tide, and something else came with it. Sealed notes, tucked under the bung.\" She glances at Miri. \"Your barrels, innkeep. Your cellar. Don't look at me like that.\""
+      },
+      {
+        "id": "miri-rv-crates",
+        "title": "Crates by lamplight",
+        "objective": "Search the Flagon's cider store for the sealed notes",
+        "journal_text": "Search the Flagon's cider store with Miri for notes hidden under the barrel bungs.",
+        "location_id": "loc-tarnished-flagon",
+        "room_id": "cider-store",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bungs are clean. Then a crate shifts, and a folded note slides out from beneath it, straight to Miri's boot. She picks it up and doesn't open it yet.",
+        "next": [
+          "miri-rv-read"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-rv-cider-note"
+          }
+        ],
+        "scene": "Barrels stacked to the rafters, lamplight gold on wet staves. Miri holds the lantern steady while you test each bung. \"Whoever wrote these knew my cellar better than my regulars,\" she murmurs. \"That bothers me more than the ink.\""
+      },
+      {
+        "id": "miri-rv-read",
+        "title": "The hand she knows",
+        "objective": "Read the cider note with Miri and choose how to answer her",
+        "journal_text": "Read the cider note with Miri. The hand matches your forged signature. Choose how to answer her.",
+        "location_id": "loc-tarnished-flagon",
+        "room_id": "cider-store",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "miri-rv-read"
+        },
+        "next": {
+          "branch": "miri-rv-read",
+          "options": {
+            "listen": "miri-rv-confession",
+            "deflect": "miri-rv-confession"
+          }
+        },
+        "choices": [
+          {
+            "branch": "listen",
+            "text": "heart: Let Miri read it aloud and listen",
+            "sets_flags": [
+              "miri_rv_listened"
+            ],
+            "bond": [
+              {
+                "npc_id": "miri-lark",
+                "kind": "kept_secret"
+              }
+            ]
+          },
+          {
+            "branch": "deflect",
+            "text": "wit: Joke that at least the forger has nice handwriting",
+            "sets_flags": [
+              "miri_rv_deflected"
+            ],
+            "bond": [
+              {
+                "npc_id": "miri-lark",
+                "kind": "ignored"
+              }
+            ]
+          }
+        ],
+        "scene": "Miri unfolds the note against the barrel. The letters lean the same way your signature leaned in her guest book. \"Same hand,\" she says. \"And look at the bottom. A moth, drawn small.\" She lowers the page. \"Someone used my house to carry messages about you. I'd like to know why, and I'd like you beside me when I find out. If you want to be.\""
+      },
+      {
+        "id": "miri-rv-confession",
+        "title": "Behind the Flagon",
+        "objective": "Meet Miri behind the Tarnished Flagon at night",
+        "journal_text": "Meet Miri behind the Tarnished Flagon at night, where the cider press stands quiet.",
+        "location_id": "loc-tarnished-flagon",
+        "room_id": "press-yard",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "miri-rv-confession"
+        },
+        "next": {
+          "branch": "miri-rv-confession",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "miri_rv_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "miri_rv_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "miri_romance_declined"
+            ]
+          }
+        ],
+        "scene": "The press yard is quiet except for the river moving past the wall. One lantern hangs from the press beam. Miri has the note folded in her palm. \"I told you once that someone sold my guests' secrets,\" she says. \"I never told you it was someone I loved.\" She looks up. \"So I stopped letting people close. Then you came in and listened.\" She waits, the lantern swinging gently between you.",
+        "scene_if_romance_declined": "Miri unfolds the note one last time, then tucks it into your hand. \"Friends who listen,\" she says, smiling. \"Keep it safe for me.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A secret with Miri",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The lantern sways above the cider press, and Miri's confession still hangs in the cool air between you. She steps closer, close enough that you can smell river-apple and clove on her. \"If you'd rather I didn't, say so,\" she says softly. \"I'll walk you back inside and pour you something warm.\" If you stay, she lifts a hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and sure, the teasing gone from it. Fade to black as the lantern swings and the river keeps moving.",
+            "steamy": "Miri backs against the old cider press and draws you with her by the edge of your cloak. \"Say you want this,\" she murmurs, and only when you answer does she pull you in. Her kiss is warm and unhurried, then deeper, her fingers sliding into your hair. She laughs softly against your mouth when you press closer, and her hands find the laces at your collar, patient and attentive. The lantern light moves over both of you. Heat, breath and closeness carry the scene until it moves indoors, away from the river chill.",
+            "explicit": "Upstairs, the Flagon's guest room is warm from the chimney below. Miri closes the door and leans against it, watching you with open fondness. \"Tell me to stop and I'm gone,\" she says. When you cross the room to her, she kisses you like she has wanted to since the first night at the Lark. She undresses you slowly, attentive to every breath, smiling when you reach for her in turn. She draws you down onto the quilt and takes her time, lips and hands tracing your skin, learning what makes you sigh her name. When you move together it is tender and heated, unhurried and sure. Afterward she curls against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"I'll bring cider up in the morning. The good kind.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Miri",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Miri tells you the name of the person who sold her guests' secrets, and that she forgave them years ago. \"I just never told anyone I'd forgiven them,\" she says. \"Until now.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 0,
+      "item_ids": [
+        "i-rv-pressed-blossom"
+      ],
+      "bond": [
+        {
+          "npc_id": "miri-lark",
+          "kind": "confided"
+        }
+      ],
+      "unlocks": [
+        "miri-confidant-gate"
+      ],
+      "text": "Pressed pear blossom keepsake from Miri; her bond moves toward Confidant."
+    },
+    "notes": "Second Miri romance quest (Harbor arc ends at Spark in q-harbor-miri-signed-yesterday). Leads Confidant milestone. Approved by Wren as a follow-up to Harbor."
+  },
+  {
+    "id": "q-rv-cael-treaty-debts",
+    "repo_id": "q_rv_cael_treaty_debts",
+    "title": "Debts of the Lantern Treaty",
+    "kind": "romance",
+    "region": "rivervale",
+    "chapter": "Act I, Chapter 3 (romance side quest)",
+    "romance_npc_id": "cael-maren",
+    "giver_npc_id": "cael-maren",
+    "summary": "The Crown's claim on Maren Manor rests on a debt recorded when the Lantern Treaty was signed at Rivervale. Travel upriver with Lord Cael Maren to find the original page, and learn what he is willing to owe you.",
+    "prereq_quest_ids": [
+      "q-harbor-cael-garden-door"
+    ],
+    "start_when": {
+      "type": "bond",
+      "npc_id": "cael-maren",
+      "stage": "spark"
+    },
+    "rating": "pg13",
+    "start_step_id": "cael-rv-arrive",
+    "steps": [
+      {
+        "id": "cael-rv-arrive",
+        "title": "A lord on the bridge",
+        "objective": "Meet Lord Cael Maren on the Lantern Bridge",
+        "journal_text": "Meet Lord Cael Maren on the Lantern Bridge. He has traced the manor's debt to Rivervale.",
+        "location_id": "loc-lantern-bridge",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "cael-maren"
+        },
+        "next": [
+          "cael-rv-priory"
+        ],
+        "scene": "Fog softens the bridge lanterns to blurred gold. Cael stands at the rail in a plain traveling coat, no signet, no servants. \"The Crown says my family owes a debt signed at the Lantern Treaty,\" he says. \"Two centuries of interest, conveniently. If the original page exists, it's here.\" He glances at you sidelong. \"I didn't expect company. I'm not complaining.\""
+      },
+      {
+        "id": "cael-rv-priory",
+        "title": "The treaty archive",
+        "objective": "Ask Prior Aldrin about the Lantern Treaty records",
+        "journal_text": "Ask Prior Aldrin at the Rivervale priory about the Lantern Treaty records.",
+        "location_id": "loc-rivervale-priory",
+        "npc_ids": [
+          "prior-aldrin",
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "prior-aldrin"
+        },
+        "next": [
+          "cael-rv-search"
+        ],
+        "scene": "Prior Aldrin keeps his hands folded in his sleeves. \"The Treaty was copied five times, my lord. Four copies are in the capital. The fifth was kept here, until someone paid to have it moved.\" His eyes rest on you. \"The river chapel keeps what the priory forgets.\""
+      },
+      {
+        "id": "cael-rv-search",
+        "title": "Under the chapel floor",
+        "objective": "Search the river chapel for the fifth treaty copy",
+        "journal_text": "Search the river chapel beside the priory for the fifth copy of the Lantern Treaty.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "river-chapel",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chapel yields dust and candle stubs. Then Cael kneels by the altar rail, presses a loose tile, and the page is there, wrapped in oilcloth. He doesn't smile. \"Someone hid it well. Not well enough.\"",
+        "next": [
+          "cael-rv-page"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-rv-treaty-page"
+          }
+        ],
+        "scene": "The river chapel is small and cold, its windows green with old glass. Cael runs a gloved hand along the pew backs. \"My father used to say the Marens never owed anyone. I think he meant we never admitted it.\""
+      },
+      {
+        "id": "cael-rv-page",
+        "title": "What the page says",
+        "objective": "Read the treaty page with Cael and choose how to answer him",
+        "journal_text": "Read the treaty page with Cael. Choose candor or comfort when he sees what it says.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "river-chapel",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cael-rv-page"
+        },
+        "next": {
+          "branch": "cael-rv-page",
+          "options": {
+            "candor": "cael-rv-bridge-night",
+            "comfort": "cael-rv-bridge-night"
+          }
+        },
+        "choices": [
+          {
+            "branch": "candor",
+            "text": "heart: Tell him plainly: the debt is real, but it was paid",
+            "sets_flags": [
+              "cael_rv_candor"
+            ],
+            "bond": [
+              {
+                "npc_id": "cael-maren",
+                "kind": "confided"
+              }
+            ]
+          },
+          {
+            "branch": "comfort",
+            "text": "Smooth it over and tell him it doesn't matter",
+            "sets_flags": [
+              "cael_rv_smoothed"
+            ],
+            "bond": [
+              {
+                "npc_id": "cael-maren",
+                "kind": "ignored"
+              }
+            ]
+          }
+        ],
+        "scene": "By lantern light the page is clear: the Maren debt, and beside it a receipt in a different ink, marked paid. Below the receipt, someone has scraped the vellum thin, as if trying to erase it. Cael's jaw tightens. \"They knew it was paid. They scraped the proof.\" He looks at you. \"Tell me what you see. I'd rather hear it from you.\""
+      },
+      {
+        "id": "cael-rv-bridge-night",
+        "title": "Lanterns on the water",
+        "objective": "Walk the Lantern Bridge with Cael at night",
+        "journal_text": "Walk the Lantern Bridge with Cael at night and hear what he has never said aloud.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "midspan",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cael-rv-bridge-night"
+        },
+        "next": {
+          "branch": "cael-rv-bridge-night",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "cael_rv_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "cael_rv_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "cael_romance_declined"
+            ]
+          }
+        ],
+        "scene": "The bridge is empty at night, lanterns doubled in the black water below. Cael holds the oilcloth page against his chest. \"All my life I've been the heir of a house everyone wanted something from,\" he says. \"You are the first person who looked at that page and told me the truth.\" He turns to you, formal even now. \"I don't know how to repay that. I'd like to try, if you'll let me.\"",
+        "scene_if_romance_declined": "Cael offers you his arm for the walk back, courtly and warm. \"A friend who tells the truth,\" he says. \"Rarer than any title.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Lord Cael Maren",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Fog drifts between the bridge lanterns, and Cael's careful composure loosens by a single breath. \"If you'd rather I didn't,\" he says quietly, \"say so, and I'll walk you back to the inn.\" If you step toward him, he takes your hand and presses a kiss to your knuckles, then waits. The second kiss, when you allow it, is nothing like court manners: warm, unhurried, and a little unsteady. Fade to black beneath the lanterns, with the river moving dark below.",
+            "steamy": "Cael draws you into the shadow of a bridge lantern, one hand braced on the stone rail beside you, and stops there. \"Tell me you want this.\" When you do, the guardedness leaves him all at once. His kiss is slow and deep; his fingers slide into your hair, and the careful lord gives way to someone fierce and devoted. He shrugs off his traveling coat and draws it around your shoulders against the river wind, pulling you close beneath it. Heat and breath and the hush of the fog carry the scene until it moves indoors.",
+            "explicit": "The door of his rented rooms above the Flagon closes softly. Candles burn low on the sill, and fog presses pale against the glass. Cael stands close, elegant even now, and asks, \"Say you want this. I need to hear it.\" When you answer, he kisses you as if he has been holding his breath for years. His hands are sure at the laces of your bodice, pausing at every knot for the smallest sign from you, and each pause ends in a deeper kiss. Silk and linen fall to the floor. He lays you back against cool sheets and worships you slowly, mouth and hands tracing every place that makes you arch toward him, murmuring your name like a vow. When he finally moves with you, it is with a devotion that strips away every polished defense he owns. Afterward he pulls the coverlet over you both and traces idle circles on your shoulder. \"Stay tonight,\" he says. \"In the morning we can decide what to do with the page. Tonight, just stay.\""
+          },
+          "consent": {
+            "check_in": "Say you want this. I need to hear it.",
+            "choices": [
+              "heart: Stay with Cael",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Cael admits he came to Rivervale alone because he didn't want his household to see him beg. \"I didn't beg,\" he says. \"You didn't make me.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 0,
+      "item_ids": [
+        "i-rv-treaty-page",
+        "i-rv-silver-lantern-charm"
+      ],
+      "bond": [
+        {
+          "npc_id": "cael-maren",
+          "kind": "confided"
+        }
+      ],
+      "unlocks": [
+        "cael-confidant-gate"
+      ],
+      "text": "The treaty page and a silver lantern charm from Cael; his bond moves toward Confidant."
+    },
+    "notes": "Second Cael romance quest (Harbor arc ends at Confidant gate in q-harbor-cael-garden-door; this quest assumes Spark+ and leads the Confidant milestone if not yet reached). Approved by Wren as a follow-up to Harbor. The paid Maren debt is confirmed canon."
+  },
+  {
+    "id": "q-rv-bridge-ledger",
+    "repo_id": "q_rv_bridge_ledger",
+    "title": "Ink on the Lantern Bridge",
+    "kind": "main",
+    "region": "rivervale",
+    "chapter": "Act I, Chapter 3",
+    "chapter_index": 3,
+    "giver_npc_id": "kael-thornmantle",
+    "summary": "Cross upriver into Rivervale. Meet Kael Thornmantle on the Lantern Bridge and Isyra Vale in the Cider Cellar, uncover the smuggling ledger moving memory-ink toward the capital, and choose where your loyalty lies.",
+    "prereq_quest_ids": [
+      "q-harbor-names-that-fade"
+    ],
+    "start_when": {
+      "type": "flag",
+      "flag": "chapter_2_complete"
+    },
+    "rating": "pg13",
+    "start_step_id": "bridge-meet-kael",
+    "steps": [
+      {
+        "id": "bridge-meet-kael",
+        "title": "The Lantern Bridge",
+        "objective": "Cross into Rivervale and meet Kael Thornmantle on the Lantern Bridge",
+        "journal_text": "Cross upriver into Rivervale and meet Kael Thornmantle on the Lantern Bridge.",
+        "location_id": "loc-lantern-bridge",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-lantern-bridge"
+        },
+        "next": [
+          "toll-slate"
+        ],
+        "scene": "The road climbs out of the estuary mist and the Lantern Bridge appears, strung with lamps that burn even at noon. A man leans against the toll post with a coil of wet rope over one shoulder. \"Toll's a copper,\" he says, \"unless you're carrying something interesting.\" His eyes drop to your satchel, then back to your face, amused. \"Kael Thornmantle. And you are the one the harbor can't stop talking about.\""
+      },
+      {
+        "id": "toll-slate",
+        "title": "The blank coin",
+        "objective": "Study the toll slate and spot the blank coin",
+        "journal_text": "Study the toll slate on the Lantern Bridge and spot the blank coin among the tolls.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "toll-house",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The slate is a mess of tallies. Kael sighs, reaches past you, and flips one coin over with a fingertip. It has no face at all. \"That one,\" he says. \"Paid by someone who didn't want to be counted.\"",
+        "next": [
+          "cellar-isyra"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-rv-blank-toll-coin"
+          }
+        ],
+        "scene": "The toll slate hangs by the toll house door, chalk tallies beside a tray of coins. Most are copper. One, near the bottom, catches the lantern light wrong: silver, stamped with the bridge on one side, and on the other, nothing. No face, no crown, no year."
+      },
+      {
+        "id": "cellar-isyra",
+        "title": "Down in the cider",
+        "objective": "Go to the Cider Cellar and talk to Isyra Vale",
+        "journal_text": "Go down to the Cider Cellar beneath the Tarnished Flagon and talk to Isyra Vale.",
+        "location_id": "loc-cider-cellar",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "isyra-vale"
+        },
+        "next": [
+          "smuggling-ledger"
+        ],
+        "scene": "The stair down to the Cider Cellar is slick and sweet-smelling. Barrels line the vaults, and at the far end a veiled figure in dark clothes sits with a ledger open before them. \"You carry a blank coin,\" Isyra says without looking up. \"So you have met Kael, and he has decided to trust you a little.\" They lift their eyes. \"I am Isyra Vale. I decide more slowly.\""
+      },
+      {
+        "id": "smuggling-ledger",
+        "title": "Memory-ink",
+        "objective": "Read the smuggling ledger with Isyra",
+        "journal_text": "Read the smuggling ledger with Isyra: memory-ink moving from the estuary toward the capital.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "isyra-alcove",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ledger's columns blur into cider tallies. Isyra turns it around and taps a line. \"Cider, cider, cider. And here: ink. Twelve casks, bound for the capital, sealed with a Crown stamp.\"",
+        "next": [
+          "bridge-lantern-scene"
+        ],
+        "scene": "Isyra slides the ledger across. Most lines are ordinary: apples, barrels, rope. But some entries are written in ink that seems to drink the lamplight. \"Memory-ink,\" Isyra says. \"Carried up from the estuary in cider casks, bound for Llerivalen. Someone is feeding the Crown names.\" Their voice stays calm. Their hand on the page does not."
+      },
+      {
+        "id": "bridge-lantern-scene",
+        "title": "A quiet lantern",
+        "objective": "Share a quiet moment on the Lantern Bridge",
+        "journal_text": "Share a quiet moment under the bridge lanterns before the courier arrives.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "midspan",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-lantern-bridge"
+        },
+        "next": [
+          "rivervale-loyalty"
+        ],
+        "requires_time": [
+          "dusk",
+          "night"
+        ],
+        "scene": "At dusk the bridge lanterns are lit one by one, and the fog turns them into small gold moons. Whoever stands beside you leans on the rail and says very little. Below, a barge slides past without a lamp.",
+        "scene_variants": {
+          "spark_partner_present": "Your companion's shoulder brushes yours at the rail. Neither of you moves away.",
+          "two_spark_partners": "Across the bridge, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if you are juggling two spark+ love interests.)",
+          "no_partner": "You stand alone at the rail. The river carries the smell of apples and rain."
+        },
+        "notes": "Romance intersection from main-story.md ch 3: quiet bridge-lantern scene; jealousy/rivalry cue if two spark+ LIs."
+      },
+      {
+        "id": "rivervale-loyalty",
+        "title": "Where your loyalty lies",
+        "objective": "Choose: save Kael's family inn, or let Isyra hijack the Crown courier",
+        "journal_text": "Choose: expose the Crown's courier to save Kael's family inn, or let Isyra hijack the shipment.",
+        "location_id": "loc-lantern-bridge",
+        "npc_ids": [
+          "kael-thornmantle",
+          "isyra-vale"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "rivervale_loyalty"
+        },
+        "next": {
+          "branch": "rivervale_loyalty",
+          "options": {
+            "save_inn": [
+              "sera-carriage"
+            ],
+            "hijack_courier": [
+              "sera-carriage"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "save_inn",
+            "text": "heart: Expose the Crown's courier and save Kael's family inn",
+            "sets_flags": [
+              "rivervale_loyalty:save_inn"
+            ],
+            "bond": [
+              {
+                "npc_id": "kael-thornmantle",
+                "kind": "helped_goal"
+              }
+            ],
+            "reputation": {
+              "veiled_circle": 0
+            }
+          },
+          {
+            "branch": "hijack_courier",
+            "text": "risk: Let Isyra hijack the memory-ink shipment for the Veiled Circle",
+            "sets_flags": [
+              "rivervale_loyalty:hijack_courier"
+            ],
+            "bond": [
+              {
+                "npc_id": "isyra-vale",
+                "kind": "helped_goal"
+              }
+            ],
+            "reputation": {
+              "veiled_circle": 1,
+              "crown": -1
+            }
+          }
+        ],
+        "scene": "The courier's barge ties up under the bridge at midnight. Kael finds you first. \"The Crown pinned the ink on the Flagon,\" he says, low. \"If the courier reaches the capital, Gran loses the inn.\" Isyra waits in the fog at the far end, the moth pin at their throat catching the light. \"Or we take the shipment,\" Isyra says. \"And learn who it's for.\" Both of them are waiting for you.",
+        "sets_world_flag": "rivervale_loyalty"
+      },
+      {
+        "id": "sera-carriage",
+        "title": "The gilded carriage",
+        "objective": "See who steps out of the gilded carriage on the bridge",
+        "journal_text": "A gilded royal carriage stops on the Lantern Bridge. See who steps out.",
+        "location_id": "loc-lantern-bridge",
+        "npc_ids": [
+          "seraphine-dumont"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "sera_invitation"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-rv-masquerade-invitation"
+          }
+        ],
+        "scene": "Hooves on wet stone. A gilded carriage rolls onto the bridge and stops beneath the brightest lantern. The door opens, and a woman in dove-grey silk steps down holding a velvet envelope. \"Seraphine DuMont,\" she says, \"handmaiden to High Queen Vespera.\" She offers the envelope. The invitation inside is sealed with the Hollow Crown, and addressed to you by a title you do not remember holding."
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "gold": 60,
+      "item_ids": [
+        "i-rv-veiled-signet"
+      ],
+      "bond": [
+        {
+          "npc_id": "kael-thornmantle",
+          "kind": "helped_goal",
+          "when_branch": {
+            "decision_id": "rivervale_loyalty",
+            "branch": "save_inn"
+          }
+        },
+        {
+          "npc_id": "isyra-vale",
+          "kind": "helped_goal",
+          "when_branch": {
+            "decision_id": "rivervale_loyalty",
+            "branch": "hijack_courier"
+          }
+        }
+      ],
+      "unlocks": [
+        "llerivalen-carriage",
+        "loc-sunken-court"
+      ],
+      "sets_flags": [
+        "chapter_3_complete",
+        "sera_invitation"
+      ],
+      "text": "220 XP, 60 gp, the Veiled Moth Signet, and a carriage to Llerivalen."
+    },
+    "cliffhanger": "A gilded royal carriage stops on the bridge. Seraphine DuMont steps out holding a velvet masquerade invitation sealed by High Queen Vespera, addressed to you by a title you do not remember holding.",
+    "notes": "Branch flag rivervale_loyalty stored in world.worldFlags (main-story.md). Steps 4 (ledger), 5 (bridge lantern) and 7 (carriage) expand the compact entry to the 5-6 step main band."
+  },
+  {
+    "id": "q-rv-kael-debt",
+    "repo_id": "q_rv_kael_debt",
+    "title": "The Price of the Flagon",
+    "kind": "romance",
+    "region": "rivervale",
+    "chapter": "Act I, Chapter 3 (romance)",
+    "romance_npc_id": "kael-thornmantle",
+    "giver_npc_id": "kael-thornmantle",
+    "summary": "The Crown holds a bond on the Tarnished Flagon, and Kael Thornmantle has been paying it in favors he won't name. Help him swap the bond before the next collection, and meet him on the Lantern Bridge at night.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "kael-thornmantle",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "kael-friend",
+    "steps": [
+      {
+        "id": "kael-friend",
+        "title": "Earning a smuggler",
+        "objective": "Reach Friend with Kael Thornmantle",
+        "journal_text": "Earn Kael's trust. He jokes about everything except what he owes.",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "kael-thornmantle",
+          "stage": "friend"
+        },
+        "next": [
+          "kael-gran-debt"
+        ]
+      },
+      {
+        "id": "kael-gran-debt",
+        "title": "The cellar debt",
+        "objective": "Talk to Gran Hesk about the cellar debt",
+        "journal_text": "Talk to Gran Hesk at the Tarnished Flagon about the cellar debt.",
+        "location_id": "loc-tarnished-flagon",
+        "npc_ids": [
+          "gran-hesk",
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "gran-hesk"
+        },
+        "next": [
+          "kael-swap-bond"
+        ],
+        "scene": "Gran sets a cup down harder than she needs to. \"The cellar's mortgaged to the Crown,\" she says. \"Kael's been paying it off in runs. Night runs. He thinks I don't know.\" She looks toward the door where Kael pretends not to listen. \"Tell him I know. And tell him to stop.\""
+      },
+      {
+        "id": "kael-swap-bond",
+        "title": "A lighter bond",
+        "objective": "Swap the Crown bond for a copy before the collector comes",
+        "journal_text": "Swap the Crown bond on the Flagon cellar for a copy before the collector comes.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "bond-chest",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Sleight of Hand",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The collector's clerk glances up at the wrong moment. Kael laughs, loud and charming, and buys you three heartbeats. You make the swap, but the clerk pockets the blank coin you meant to leave as a decoy. Someone will notice.",
+        "next": [
+          "kael-collector-escape"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-rv-crown-bond"
+          }
+        ],
+        "scene": "The bond chest sits behind the last row of cider barrels, iron-bound and smug. Kael crouches beside you, close enough that his shoulder brushes yours. \"You talk, I'll switch,\" he whispers, \"or the other way round. Your call. Just don't let them see your hands shake.\" He grins. \"Mine never do. Mostly.\""
+      },
+      {
+        "id": "kael-collector-escape",
+        "title": "Out the river door",
+        "objective": "Get out of the Cider Cellar with Kael before the collector's guards arrive",
+        "journal_text": "Get out of the Cider Cellar with Kael and the swapped bond before the collector's guards arrive.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "barrel-vaults",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Stealth",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A guard catches your sleeve at the river door. Kael hits the lamp with a flung cider cork, and in the dark you both tumble out onto the quay, scraped and breathless, the bond still safe inside Kael's coat.",
+        "next": [
+          "kael-bridge-night"
+        ],
+        "scene": "Boots on the cellar stair. Kael grabs your hand. \"River door,\" he whispers. \"Past the barrels, left at the broken cask. If they see us, you talk and I run. Or the other way.\" He grins, but his grip is tight. \"Stay close.\"",
+        "fantasy_beats": [
+          "power",
+          "protection_both_ways"
+        ]
+      },
+      {
+        "id": "kael-bridge-night",
+        "title": "Lanterns and rope",
+        "objective": "Meet Kael on the Lantern Bridge at night",
+        "journal_text": "Meet Kael on the Lantern Bridge at night. He has something to tell you.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "midspan",
+        "npc_ids": [
+          "kael-thornmantle"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "kael-bridge-night"
+        },
+        "next": {
+          "branch": "kael-bridge-night",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "kael_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "kael_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "kael_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Kael waits at the middle of the bridge, the swapped bond rolled in his fist. \"Gran's free of it,\" he says. \"For now.\" He looks out at the fog. \"I've spent years owing people. Tonight's the first night I owe someone something I want to repay.\" He turns to you, and for once he isn't smiling. \"Your move.\"",
+        "scene_if_romance_declined": "Kael bumps your shoulder with his. \"Partners, then,\" he says. \"Best kind of debt.\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Kael Thornmantle",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": null,
+        "mature_variant_note": "Spark stage: stays closed-door (PG-13) per world-systems-spec §1; Mature Mode intimacy begins at Confidant."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 0,
+      "item_ids": [
+        "i-rv-cider-locket"
+      ],
+      "bond": [
+        {
+          "npc_id": "kael-thornmantle",
+          "kind": "shared_moment"
+        }
+      ],
+      "unlocks": [
+        "kael-spark-milestone"
+      ],
+      "text": "160 XP, the Apple-Blossom Locket keepsake; Kael's bond reaches Spark."
+    },
+    "notes": "Expanded to 5 steps for the romance band and parity with Isyra's quest (audience-parity.md)."
+  },
+  {
+    "id": "q-rv-isyra-veils",
+    "repo_id": "q_rv_isyra_veils",
+    "title": "Names in the Cellar",
+    "kind": "romance",
+    "secondary_kind": "faction",
+    "region": "rivervale",
+    "chapter": "Act I, Chapter 3 (romance / faction)",
+    "romance_npc_id": "isyra-vale",
+    "giver_npc_id": "isyra-vale",
+    "faction_id": "veiled-circle",
+    "summary": "Isyra Vale of the Veiled Circle has traced a Crown ink-runner through Rivervale. Help them follow him to the cellar where the names are copied, and decide what happens to the informant who sold them.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "isyra-vale",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "isyra-friend",
+    "steps": [
+      {
+        "id": "isyra-friend",
+        "title": "Behind the veil",
+        "objective": "Reach Friend with Isyra Vale",
+        "journal_text": "Earn Isyra's trust. They decide slowly, and watches everything.",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "isyra-vale",
+          "stage": "friend"
+        },
+        "next": [
+          "isyra-cellar-night"
+        ]
+      },
+      {
+        "id": "isyra-cellar-night",
+        "title": "The Cellar at night",
+        "objective": "Meet Isyra in the Cider Cellar at night",
+        "journal_text": "Meet Isyra Vale in the Cider Cellar at night.",
+        "location_id": "loc-cider-cellar",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-cider-cellar"
+        },
+        "next": [
+          "isyra-tail"
+        ],
+        "scene": "The Cider Cellar is dark except for one hooded lamp. Isyra stands beside it, veil pushed back. It is the first time you have seen their whole face. \"A Crown ink-runner comes through here after the last bell,\" Isyra says. \"He carries the names before they are erased. Tonight, I want you with me.\" A pause. \"I don't say that often.\""
+      },
+      {
+        "id": "isyra-tail",
+        "title": "Following the ink-runner",
+        "objective": "Tail the Crown ink-runner through Rivervale",
+        "journal_text": "Tail the Crown ink-runner through Rivervale without being seen.",
+        "location_id": "loc-rivervale-quays",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A loose board cracks underfoot. The ink-runner turns, lamp swinging, and Isyra pulls you into a doorway, their hand flat against your shoulder until his footsteps fade. \"He saw something,\" Isyra breathes. \"Not us. Not quite.\"",
+        "next": [
+          "isyra-informant"
+        ],
+        "scene": "The quays are slick with fog. The ink-runner walks fast, a satchel hugged to his chest, stopping at every corner to listen. Isyra moves like smoke beside you, and once, when you both freeze behind a stack of barrels, they are close enough that you feel their breath."
+      },
+      {
+        "id": "isyra-informant",
+        "title": "The informant's name",
+        "objective": "Choose: keep or burn the informant's name",
+        "journal_text": "In the cellar, choose whether to keep the informant's name or burn it.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "copy-room",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "isyra-informant"
+        },
+        "next": {
+          "branch": "isyra-informant",
+          "options": {
+            "keep": [
+              "isyra-spark"
+            ],
+            "burn": [
+              "isyra-spark"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "keep",
+            "text": "wit: Keep the informant's name as leverage",
+            "sets_flags": [
+              "isyra_informant:keep"
+            ],
+            "on_complete": [
+              {
+                "type": "grant_item",
+                "item_id": "i-rv-informant-slip"
+              }
+            ]
+          },
+          {
+            "branch": "burn",
+            "text": "heart: Burn the informant's name so no one can erase them",
+            "sets_flags": [
+              "isyra_informant:burn"
+            ],
+            "bond": [
+              {
+                "npc_id": "isyra-vale",
+                "kind": "kept_secret"
+              }
+            ]
+          }
+        ],
+        "scene": "The copy-room is hidden behind a cider rack. On the table lies a list of names in memory-ink, and at the bottom, the name of the person who sold them. Isyra holds the lamp over it. \"If we keep it, we have leverage,\" Isyra says. \"If we burn it, no one can use it to erase them. Even us.\" They look at you. \"I want to know what you would do.\""
+      },
+      {
+        "id": "isyra-spark",
+        "title": "Unveiled",
+        "objective": "Stay with Isyra after the list is settled",
+        "journal_text": "Stay with Isyra after the list is settled. They have lowered their veil.",
+        "location_id": "loc-cider-cellar",
+        "npc_ids": [
+          "isyra-vale"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "isyra-spark"
+        },
+        "next": {
+          "branch": "isyra-spark",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "isyra_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "isyra_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "isyra_romance_declined"
+            ]
+          }
+        ],
+        "scene": "The lamp burns low. Isyra folds their veil in their lap, a small, deliberate surrender. \"I have spent years deciding who to trust,\" Isyra says. \"Tonight you chose, and I watched you choose carefully.\" Their voice softens. \"That matters to me more than I expected.\"",
+        "scene_if_romance_declined": "Isyra inclines their head. \"Then we are allies,\" Isyra says. \"I value those more than I admit.\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Isyra Vale",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": null,
+        "mature_variant_note": "Spark stage: stays closed-door (PG-13). Step added beyond the compact entry so the quest reaches the 5-step romance band and the spark milestone."
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 0,
+      "items_by_branch": {
+        "keep": [
+          "i-rv-informant-slip"
+        ]
+      },
+      "faction_rep": [
+        {
+          "faction_id": "veiled-circle",
+          "delta": 2
+        }
+      ],
+      "bond": [
+        {
+          "npc_id": "isyra-vale",
+          "kind": "shared_moment"
+        }
+      ],
+      "unlocks": [
+        "isyra-spark-milestone"
+      ],
+      "text": "180 XP, +2 Veiled Circle reputation, the Moth-Wing Charm keepsake, the informant's slip (if kept); Isyra's bond reaches Spark.",
+      "item_ids": [
+        "i-rv-moth-wing-charm"
+      ]
+    }
+  },
+  {
+    "id": "q-rv-gran-orchard-tithe",
+    "repo_id": "q_rv_gran_orchard_tithe",
+    "title": "The Orchard Tithe",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "giver_npc_id": "gran-hesk",
+    "summary": "Gran Hesk's cider orchard owes a tithe to the Crown, and the collector's tally keeps growing. Find out who is padding the count before the harvest is seized.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "rating": "pg13",
+    "start_step_id": "gran-asks",
+    "steps": [
+      {
+        "id": "gran-asks",
+        "title": "Gran's complaint",
+        "objective": "Hear Gran Hesk's complaint about the orchard tithe",
+        "journal_text": "Hear Gran Hesk's complaint about the orchard tithe at the Tarnished Flagon.",
+        "location_id": "loc-tarnished-flagon",
+        "npc_ids": [
+          "gran-hesk"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "gran-hesk"
+        },
+        "next": [
+          "orchard-tallies"
+        ],
+        "scene": "Gran slaps a tally stick on the bar. \"Forty baskets last year. Sixty this year, and the trees didn't grow any more apples. Someone's counting twice.\""
+      },
+      {
+        "id": "orchard-tallies",
+        "title": "Tally sticks",
+        "objective": "Compare the tally sticks in the cider orchard",
+        "journal_text": "Compare the tally sticks in Gran's cider orchard above the river.",
+        "location_id": "loc-hesk-orchard",
+        "npc_ids": [],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The tallies blur together. A orchard hand takes pity and shows you a stick cut with two different knives.",
+        "next": [
+          "collector-confront"
+        ],
+        "scene": "Rows of apple trees slope down to the river, heavy with late fruit. Split tally sticks hang from the gate, and some of the cuts are fresh over old ones."
+      },
+      {
+        "id": "collector-confront",
+        "title": "The collector",
+        "objective": "Confront the tithe collector at the orchard gate",
+        "journal_text": "Confront the tithe collector at the orchard gate with what the tallies show.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "orchard-gate",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "tithe-collector"
+        },
+        "next": {
+          "branch": "tithe-collector",
+          "options": {
+            "expose": [],
+            "bargain": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "expose",
+            "text": "wit: Show the double cuts and demand the tithe be recounted",
+            "sets_flags": [
+              "tithe_exposed"
+            ],
+            "bond": [
+              {
+                "npc_id": "gran-hesk",
+                "kind": "helped_goal"
+              }
+            ]
+          },
+          {
+            "branch": "bargain",
+            "text": "risk: Let the collector keep his cut in exchange for what he knows about the Crown's ink",
+            "sets_flags": [
+              "tithe_bargained"
+            ]
+          }
+        ],
+        "scene": "The collector arrives with a ledger and two guards. He sees the tally sticks in your hand and stops smiling."
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "gold": 40,
+      "item_ids": [
+        "i-rv-spiced-draught"
+      ],
+      "branch_rewards": {
+        "expose": {
+          "bond": [
+            {
+              "npc_id": "gran-hesk",
+              "kind": "helped_goal"
+            }
+          ]
+        },
+        "bargain": {
+          "sets_flags": [
+            "knows_ink_route_hint"
+          ]
+        }
+      },
+      "text": "120 XP, 40 gp, and a flask of Gran's Spiced Cider."
+    }
+  },
+  {
+    "id": "q-rv-priory-fifth-copy",
+    "repo_id": "q_rv_priory_fifth_copy",
+    "title": "The Fifth Copy",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "giver_npc_id": "prior-aldrin",
+    "summary": "Prior Aldrin says the fifth copy of the Lantern Treaty went missing from the priory. Trace who paid to move it, and decide whether the priory or the river keeps it.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-rivervale-priory"
+    },
+    "rating": "pg13",
+    "start_step_id": "aldrin-asks",
+    "steps": [
+      {
+        "id": "aldrin-asks",
+        "title": "The prior's loss",
+        "objective": "Ask Prior Aldrin about the missing treaty copy",
+        "journal_text": "Ask Prior Aldrin about the missing fifth copy of the Lantern Treaty.",
+        "location_id": "loc-rivervale-priory",
+        "npc_ids": [
+          "prior-aldrin"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "prior-aldrin"
+        },
+        "next": [
+          "priory-records"
+        ],
+        "scene": "Prior Aldrin touches an empty shelf. \"Five factions signed the Lantern Treaty here. Five copies. One is gone, and the gap in my shelf is the loudest thing in this priory.\""
+      },
+      {
+        "id": "priory-records",
+        "title": "The lending book",
+        "objective": "Search the priory lending book",
+        "journal_text": "Search the priory lending book for who paid to move the treaty copy.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "scriptorium",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The lending book has a torn page. A scrap caught in the binding shows a payment in blank silver coins.",
+        "next": [
+          "fifth-copy-choice"
+        ],
+        "scene": "The scriptorium smells of wax and river damp. The lending book lies open, and one entry has been scraped so thin the vellum glows when held to the window."
+      },
+      {
+        "id": "fifth-copy-choice",
+        "title": "Where it rests",
+        "objective": "Decide where the treaty copy should rest",
+        "journal_text": "Decide whether the treaty copy returns to the priory or stays hidden in the river chapel.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "river-chapel",
+        "npc_ids": [
+          "prior-aldrin"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "fifth-copy"
+        },
+        "next": {
+          "branch": "fifth-copy",
+          "options": {
+            "priory": [],
+            "chapel": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "priory",
+            "text": "heart: Return the copy to Prior Aldrin's shelf",
+            "sets_flags": [
+              "fifth_copy:priory"
+            ],
+            "bond": [
+              {
+                "npc_id": "prior-aldrin",
+                "kind": "promise_kept"
+              }
+            ]
+          },
+          {
+            "branch": "chapel",
+            "text": "wit: Leave it hidden in the river chapel, where the Crown won't look",
+            "sets_flags": [
+              "fifth_copy:chapel"
+            ]
+          }
+        ],
+        "scene": "Prior Aldrin waits by the chapel door. \"It belongs on my shelf,\" he says. \"But shelves can be emptied.\"",
+        "notes": "If q-rv-cael-treaty-debts already recovered i-rv-treaty-page, this step decides its fate; otherwise the search here finds it."
+      }
+    ],
+    "rewards": {
+      "xp": 140,
+      "gold": 30,
+      "item_ids": [
+        "i-rv-treaty-page"
+      ],
+      "text": "140 XP, 30 gp, and the fifth treaty copy (kept or returned by your choice)."
+    }
+  },
+  {
+    "id": "q-rv-concord-river-rubbings",
+    "repo_id": "q_rv_concord_river_rubbings",
+    "title": "Rubbings for the Concord",
+    "kind": "faction",
+    "region": "rivervale",
+    "faction_id": "silver-concord",
+    "giver_npc_id": "dame-ilsa-brennick",
+    "summary": "Dame Ilsa Brennick of the Silver Concord wants rubbings of the treaty stones along the Rivervale quays before the Crown's clerks scrape them clean.",
+    "prereq_quest_ids": [
+      "q-rv-bridge-ledger"
+    ],
+    "start_when": {
+      "type": "talk",
+      "npc_id": "dame-ilsa-brennick"
+    },
+    "rating": "pg13",
+    "start_step_id": "ilsa-asks",
+    "steps": [
+      {
+        "id": "ilsa-asks",
+        "title": "The Dame's request",
+        "objective": "Hear Dame Ilsa Brennick's request",
+        "journal_text": "Hear Dame Ilsa Brennick's request for rubbings of the Rivervale treaty stones.",
+        "location_id": "loc-rivervale-priory",
+        "npc_ids": [
+          "dame-ilsa-brennick"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "dame-ilsa-brennick"
+        },
+        "next": [
+          "quay-rubbings"
+        ],
+        "scene": "Dame Ilsa Brennick wears the silver crescent and quill at her collar. \"History is being edited with a chisel,\" she says. \"Take rubbings before the stones forget what they were told.\""
+      },
+      {
+        "id": "quay-rubbings",
+        "title": "Stones by the river",
+        "objective": "Take rubbings of the treaty stones on the quays",
+        "journal_text": "Take rubbings of the treaty stones along the Rivervale quays.",
+        "location_id": "loc-rivervale-quays",
+        "room_id": "treaty-stones",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The first rubbing tears. The second holds, and shows a line that has been freshly chipped away.",
+        "next": [
+          "ilsa-return"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-rv-treaty-stone-rubbing"
+          }
+        ],
+        "scene": "Three old stones stand at the quay's edge, carved with the names of the factions that signed the Lantern Treaty. One name has been scraped flat."
+      },
+      {
+        "id": "ilsa-return",
+        "title": "Return the rubbings",
+        "objective": "Bring the rubbings to Dame Ilsa Brennick",
+        "journal_text": "Bring the treaty stone rubbings back to Dame Ilsa Brennick.",
+        "location_id": "loc-rivervale-priory",
+        "npc_ids": [
+          "dame-ilsa-brennick"
+        ],
+        "complete_when": {
+          "type": "give_item",
+          "item_id": "i-rv-treaty-stone-rubbing",
+          "npc_id": "dame-ilsa-brennick"
+        },
+        "next": [],
+        "scene": "Ilsa holds the rubbing to the light. \"They scraped the Veiled Circle's name,\" she says quietly. \"As if a rebellion can be unmade by stone.\""
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 60,
+      "item_ids": [
+        "i-concord-moon-quill"
+      ],
+      "faction_rep": [
+        {
+          "faction_id": "silver-concord",
+          "delta": 1
+        }
+      ],
+      "text": "150 XP, 60 gp, the Silver Concord Moon-Quill, +1 Silver Concord reputation."
+    }
+  },
+  {
+    "id": "q-rv-crown-toll-audit",
+    "repo_id": "q_rv_crown_toll_audit",
+    "title": "The Toll Audit",
+    "kind": "faction",
+    "region": "rivervale",
+    "faction_id": "crown",
+    "giver_npc_id": "corwin-tamsell",
+    "summary": "Crown clerk Corwin Tamsell has come upriver to audit the Lantern Bridge tolls. Help him, mislead him, or find out why the Crown cares about blank coins.",
+    "prereq_quest_ids": [
+      "q-rv-bridge-ledger"
+    ],
+    "start_when": {
+      "type": "talk",
+      "npc_id": "corwin-tamsell"
+    },
+    "rating": "pg13",
+    "start_step_id": "corwin-asks",
+    "steps": [
+      {
+        "id": "corwin-asks",
+        "title": "A polite clerk",
+        "objective": "Hear Crown clerk Corwin Tamsell's request",
+        "journal_text": "Hear Crown clerk Corwin Tamsell's request to audit the Lantern Bridge tolls.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "toll-house",
+        "npc_ids": [
+          "corwin-tamsell"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "corwin-tamsell"
+        },
+        "next": [
+          "audit-slate"
+        ],
+        "scene": "Corwin Tamsell writes with a silver nib and never raises his voice. \"The Crown audits every toll from here to the capital,\" he says. \"A formality. Unless someone has been paying with coins that have no face.\""
+      },
+      {
+        "id": "audit-slate",
+        "title": "The toll slate again",
+        "objective": "Check the toll slate before Corwin does",
+        "journal_text": "Check the toll slate before Corwin Tamsell finishes his audit.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "toll-house",
+        "complete_when": {
+          "type": "check",
+          "skill": "Deception/Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Corwin reaches the slate first. He notes something in his book and smiles politely.",
+        "next": [
+          "audit-answer"
+        ]
+      },
+      {
+        "id": "audit-answer",
+        "title": "Answer the audit",
+        "objective": "Decide how to answer Corwin Tamsell",
+        "journal_text": "Decide how to answer Corwin Tamsell's audit: cooperate, or protect the bridge.",
+        "location_id": "loc-lantern-bridge",
+        "npc_ids": [
+          "corwin-tamsell"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "toll-audit"
+        },
+        "next": {
+          "branch": "toll-audit",
+          "options": {
+            "cooperate": [],
+            "protect": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "cooperate",
+            "text": "wit: Cooperate with the audit and earn the Crown's goodwill",
+            "sets_flags": [
+              "toll_audit:cooperate"
+            ],
+            "reputation": {
+              "crown": 1,
+              "veiled_circle": -1
+            }
+          },
+          {
+            "branch": "protect",
+            "text": "heart: Protect the bridge folk and send Corwin away with clean tallies",
+            "sets_flags": [
+              "toll_audit:protect"
+            ],
+            "reputation": {
+              "crown": -1
+            },
+            "bond": [
+              {
+                "npc_id": "kael-thornmantle",
+                "kind": "kept_secret"
+              }
+            ]
+          }
+        ],
+        "scene": "Corwin closes his book. \"Well?\" he asks pleasantly. \"What did you find?\""
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 70,
+      "item_ids": [
+        "i-rv-blank-toll-coin"
+      ],
+      "text": "150 XP, 70 gp, and a blank toll coin; the Crown's and the Circle's standing shift with your answer."
+    }
+  },
+  {
+    "id": "q-rv-circle-moth-drops",
+    "repo_id": "q_rv_circle_moth_drops",
+    "title": "Moths Along the River",
+    "kind": "faction",
+    "region": "rivervale",
+    "faction_id": "veiled-circle",
+    "giver_npc_id": "nyx-arden",
+    "summary": "Nyx Arden of the Veiled Circle leaves moth marks at dead drops along the river. Follow them to learn where the memory-ink goes next.",
+    "prereq_quest_ids": [
+      "q-rv-bridge-ledger"
+    ],
+    "start_when": {
+      "type": "flag",
+      "flag": "chapter_3_complete"
+    },
+    "rating": "pg13",
+    "start_step_id": "first-river-moth",
+    "steps": [
+      {
+        "id": "first-river-moth",
+        "title": "A moth on the quay",
+        "objective": "Find the first moth mark on the Rivervale quays",
+        "journal_text": "Find the first moth mark on the Rivervale quays.",
+        "location_id": "loc-rivervale-quays",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You miss the mark, but a bargeman points out a moth chalked under the mooring ring.",
+        "next": [
+          "nyx-meet"
+        ]
+      },
+      {
+        "id": "nyx-meet",
+        "title": "Nyx Arden",
+        "objective": "Meet Nyx Arden at the dead drop",
+        "journal_text": "Follow the moth marks and meet Nyx Arden of the Veiled Circle.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "copy-room",
+        "npc_ids": [
+          "nyx-arden"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "nyx-meet"
+        },
+        "next": {
+          "branch": "nyx-meet",
+          "options": {
+            "aid": [],
+            "refuse": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "aid",
+            "text": "heart: Agree to carry the Circle's next message downriver",
+            "sets_flags": [
+              "nyx_aided"
+            ],
+            "reputation": {
+              "veiled_circle": 1
+            }
+          },
+          {
+            "branch": "refuse",
+            "text": "wit: Refuse and keep your own counsel",
+            "sets_flags": [
+              "nyx_refused"
+            ]
+          }
+        ],
+        "scene": "Nyx Arden waits behind the cider rack, moth pin glinting. \"Isyra says you can be trusted,\" Nyx says. \"Isyra is careful. I'm curious.\""
+      }
+    ],
+    "rewards": {
+      "xp": 130,
+      "gold": 40,
+      "item_ids": [
+        "i-moth-marked-ribbon"
+      ],
+      "text": "130 XP, 40 gp, and a moth-marked ribbon."
+    }
+  },
+  {
+    "id": "q-rv-daily-letters",
+    "repo_id": "q_rv_daily_letters",
+    "title": "Bargemen's Whispers",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "rivervale",
+    "template_id": "q_daily_letters",
+    "giver_npc_id": "gran-hesk",
+    "summary": "Rivervale version of Whispers at Dusk: pick up a rumor or delivery at the Tarnished Flagon and carry it where it needs to go.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "variants": [
+      "A bargeman left a sealed note under his cup.",
+      "A cider crate arrived with no name on it.",
+      "Someone asked after you at the toll house."
+    ],
+    "start_when": {
+      "type": "talk",
+      "npc_id": "gran-hesk"
+    },
+    "rating": "pg13",
+    "start_step_id": "flagon-rumor",
+    "steps": [
+      {
+        "id": "flagon-rumor",
+        "title": "A rumor at the bar",
+        "objective": "Pick up a rumor or delivery at the Tarnished Flagon",
+        "journal_text": "Pick up a rumor or delivery at the Tarnished Flagon.",
+        "location_id": "loc-tarnished-flagon",
+        "npc_ids": [
+          "gran-hesk"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Insight",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "No one talks, but Gran slides a note across the bar anyway.",
+        "next": [
+          "deliver-upriver"
+        ]
+      },
+      {
+        "id": "deliver-upriver",
+        "title": "Carry it on",
+        "objective": "Deliver the note or crate along the quays",
+        "journal_text": "Deliver the note or crate along the Rivervale quays.",
+        "location_id": "loc-rivervale-quays",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-rivervale-quays"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 50,
+      "gold": 25,
+      "item_ids": [
+        "i-rv-spiced-draught"
+      ],
+      "text": "50 XP, 25 gp, and a regional gift."
+    }
+  },
+  {
+    "id": "q-rv-daily-hearth",
+    "repo_id": "q_rv_daily_hearth",
+    "title": "Cider by the Fire",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "rivervale",
+    "template_id": "q_daily_hearth",
+    "summary": "Rivervale version of A Quiet Hour: share a quiet drink or a walk on the Lantern Bridge with a present friend-or-closer companion.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "rating": "pg13",
+    "start_step_id": "quiet-cider",
+    "steps": [
+      {
+        "id": "quiet-cider",
+        "title": "A quiet hour",
+        "objective": "Share a quiet drink with a present companion",
+        "journal_text": "Share a quiet cider by the Flagon's fire with a companion who is a friend or closer.",
+        "location_id": "loc-tarnished-flagon",
+        "room_id": "taproom",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-tarnished-flagon"
+        },
+        "next": [
+          "bridge-walk"
+        ]
+      },
+      {
+        "id": "bridge-walk",
+        "title": "Lanterns afterward",
+        "objective": "Walk the Lantern Bridge together",
+        "journal_text": "Walk the Lantern Bridge together after the drink.",
+        "location_id": "loc-lantern-bridge",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-lantern-bridge"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "40 XP and a shared moment (+1 affinity, +1 trust, -1 tension) with the companion present.",
+      "bond_note": "npc_id 'companion' means whichever present friend+ companion the player chooses."
+    }
+  },
+  {
+    "id": "q-rv-tomas-wolf-moon",
+    "repo_id": "q_rv_tomas_wolf_moon",
+    "title": "Beneath the Wolf-Moon",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "romance_npc_id": "tomas-briar",
+    "giver_npc_id": "tomas-briar",
+    "summary": "Tomas Redfern, the priory healer, carries a full-moon curse. Earn his trust, gather moon-herb in the Hesk orchard, stay with him through a controlled shift, face the hunter tracking him, and meet him in the meadow at dawn.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "tomas-briar",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "tomas-friend",
+    "steps": [
+      {
+        "id": "tomas-friend",
+        "title": "A friend at the priory",
+        "objective": "Reach Friend with Tomas Redfern",
+        "journal_text": "Grow close enough to Tomas Redfern that he counts you a friend.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "cloister",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "tomas-briar",
+          "stage": "friend"
+        },
+        "next": [
+          "gather-moon-herb"
+        ]
+      },
+      {
+        "id": "gather-moon-herb",
+        "title": "Moon-herb",
+        "objective": "Gather moon-herb in the Hesk orchard with Tomas",
+        "journal_text": "Gather moon-herb with Tomas in the Hesk orchard before the full moon. Survival, DC 13.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "orchard-rows",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The leaves close as you reach for them, and the patch you find is thin. Tomas kneels beside you. \"Not enough for a gentle night,\" he says quietly, \"but enough to try. We'll be careful.\"",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-tomas-moon-herb"
+          }
+        ],
+        "next": [
+          "controlled-shift"
+        ],
+        "scene": "Silver-veined leaves hide among the orchard grass, only visible when the light slants low. Tomas kneels and brushes the soil away with gentle fingers. \"Moon-herb,\" he says. \"It opens for the moon. Pick it before the light goes.\""
+      },
+      {
+        "id": "controlled-shift",
+        "title": "The controlled shift",
+        "objective": "Stay with Tomas through a controlled shift",
+        "journal_text": "Stay with Tomas through a controlled shift under the full moon, and keep him calm.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "press-shed",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tomas-briar"
+        },
+        "next": [
+          "confront-hunter"
+        ],
+        "scene": "The full moon rises over the orchard. In the press shed, Tomas drinks the moon-herb draught and grips the workbench, breathing slowly. Fur ripples along his arms, and his eyes turn bright gold. He looks at you, afraid and hopeful. \"Stay,\" he says, voice rough. \"Please. If you stay, I can hold on.\" The change comes and goes like a tide, and he stays himself.",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Tomas Redfern",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "confront-hunter",
+        "title": "The hunter",
+        "objective": "Confront the hunter tracking Tomas",
+        "journal_text": "Confront the hunter tracking Tomas before he reaches the priory. Persuasion or Intimidation, DC 14.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "west-stair",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Intimidation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The hunter laughs off your warning and slips away into the fog with a silver-tipped bolt in hand. He will be back, but now Tomas knows he is not facing him alone.",
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "tomas_hunter_faced"
+          }
+        ],
+        "next": [
+          "dawn-meadow"
+        ],
+        "scene": "A stranger waits at the west stair of the Lantern Bridge, a silver-tipped bolt held loose in one hand. \"The wolf comes here,\" he says. \"Step aside.\" Tomas stands behind you, very still."
+      },
+      {
+        "id": "dawn-meadow",
+        "title": "Dawn meadow",
+        "objective": "Meet Tomas in the meadow at dawn",
+        "journal_text": "Meet Tomas in the meadow beyond the orchard at dawn and answer what he asks.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "dawn-meadow",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "requires_time": [
+          "dawn"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "tomas-dawn-meadow"
+        },
+        "next": {
+          "branch": "tomas-dawn-meadow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Dawn spills gold across the meadow beyond the orchard. Tomas waits among the wet grass, sleeves rolled, scars pale in the light. \"I used to dread the morning after,\" he says. \"Now I look for you in it.\" He doesn't move closer. \"I'm not asking for a promise. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "tomas_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "tomas_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "tomas_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Tomas smiles into the dawn. \"Then friends,\" he says. \"That's more than I ever hoped for.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Tomas Redfern",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The loft is warm with the scent of drying herbs. Tomas sits beside you, fever-warm from the change, and looks at you with quiet longing. \"If you'd rather not,\" he says softly, \"say so, and I'll walk you down to the garden.\" If you stay, he lifts a careful hand to your cheek and waits one heartbeat longer. Then he kisses you, slow and gentle. Fade to black as the rain softens on the roof.",
+            "steamy": "During the storm, Tomas holds your hands in his fever-warm ones, a low plea in his voice to stay close. \"Tell me you want this,\" he says. When you do, the careful gentleness in him gives way to something warmer. His kiss deepens; his hands find your waist, patient and sure, and he breathes your name like a promise. Heat, breath and the sound of rain carry the scene until the door closes softly behind you both.",
+            "explicit": "Morning light fills the sun-warmed apothecary loft, the day after the full moon. Tomas sits beside you on soft linen, calm now, and looks at you with open tenderness. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you slowly, as if he has all the time in the world. He undresses you gently, pausing whenever you pause, smiling when you reach for him in turn. He draws you down into the warm linen and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, gentle and sure. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The moon is gone, and I'm still here.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Tomas",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Tomas tells you he has not slept through a full moon in years. \"Last night I did,\" he says quietly. \"Because you stayed.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Sun-warmed apothecary loft, morning after the full moon; Tomas is 31."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "item_ids": [
+        "i-tomas-moon-herb-charm"
+      ],
+      "bond": [
+        {
+          "npc_id": "tomas-briar",
+          "kind": "confided"
+        }
+      ],
+      "text": "200 XP, the Moon-Herb Charm keepsake from Tomas, and Tomas's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Beneath the Wolf-Moon). New lead for this region."
+  }
+]

@@ -28,9 +28,18 @@ export function MeterChip({
       : kind === "trust"
         ? trustWord(value)
         : tensionWord(value)
+  const filled = Math.max(0, Math.min(5, Math.round(value / 2)))
   return (
     <span className={`${styles.chip} ${KIND_CLASS[kind]}`}>
       {KIND_LABEL[kind]} · {word}
+      <span className={styles.meterSegments} aria-hidden>
+        {Array.from({ length: 5 }, (_, i) => (
+          <span
+            key={i}
+            className={`${styles.meterSegment} ${i < filled ? styles.meterSegmentOn : ""}`}
+          />
+        ))}
+      </span>
     </span>
   )
 }

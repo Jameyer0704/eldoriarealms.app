@@ -53,18 +53,104 @@
   min-width: 0;
 }
 
-.portrait {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+.portraitFrame,
+.portraitDetail,
+.portraitMilestone,
+.portraitCircle {
+  position: relative;
   flex-shrink: 0;
-  object-fit: cover;
-  background: rgba(30, 40, 56, 0.9);
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1.5px #c68a45;
+  background: linear-gradient(160deg, #26324a 0%, #0e1420 55%, #1a3a42 100%);
+}
+
+.portraitCircle {
+  border-radius: 50%;
 }
 
 .portraitDesktop {
-  width: 64px;
-  height: 64px;
+  border-radius: 11px;
+}
+
+.portraitDetail {
+  width: 160px;
+  height: 200px;
+  border-radius: 14px;
+}
+
+.portraitMilestone {
+  width: 72px;
+  height: 90px;
+  border-radius: 11px;
+}
+
+.portraitSpeaking {
+  box-shadow:
+    inset 0 0 0 1.5px #c68a45,
+    0 0 0 2px rgba(242, 190, 114, 0.55);
+}
+
+.portraitSpark {
+  box-shadow:
+    inset 0 0 0 1.5px #c68a45,
+    0 0 0 2px rgba(240, 163, 181, 0.35),
+    0 0 18px rgba(240, 163, 181, 0.22);
+}
+
+.portraitImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.portraitSwap {
+  animation: bond-swap var(--el-dur-base) var(--el-ease-out);
+}
+
+.portraitMoodWarm::after,
+.portraitMoodGuarded::after,
+.portraitMoodHurt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.portraitMoodWarm::after {
+  background: rgba(240, 163, 181, 0.06);
+}
+
+.portraitMoodGuarded::after {
+  background: rgba(127, 209, 200, 0.08);
+  mix-blend-mode: multiply;
+}
+
+.portraitMoodHurt::after {
+  background: rgba(120, 140, 170, 0.14);
+  filter: saturate(0.88);
+}
+
+@keyframes portrait-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.008);
+  }
+}
+
+.portraitFrame:not(.portraitSpeaking) .portraitImg {
+  animation: portrait-breathe 3.2s var(--el-ease-in-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portraitFrame:not(.portraitSpeaking) .portraitImg {
+    animation: none;
+  }
 }
 
 .monogram {
@@ -74,8 +160,114 @@
   font-family: var(--font-display), "Fraunces", serif;
   font-size: 20px;
   color: var(--bonds-gold);
-  background: linear-gradient(145deg, rgba(38, 50, 74, 0.95), rgba(22, 30, 44, 0.95));
-  border: 1px solid rgba(242, 190, 114, 0.25);
+  border: 1.5px solid #2a1b33;
+}
+
+.meterSegments {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.meterSegment {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(185, 196, 210, 0.22);
+}
+
+.meterSegmentOn {
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.emptyVignette {
+  width: 140px;
+  height: 120px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  border: 1.5px solid #2a1b33;
+  background: linear-gradient(165deg, #26324a, #0e1420 50%, #1a3a42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-display), "Fraunces", serif;
+  font-size: 28px;
+  color: #f2be72;
+}
+
+.emptyMonogramPair span {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(30, 40, 56, 0.92);
+  box-shadow: inset 0 0 0 1.5px #c68a45;
+}
+
+.sheetHandle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(185, 196, 210, 0.35);
+  margin: 0 auto 12px;
+}
+
+.milestoneHeader {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.milestoneLabel {
+  font-family: var(--font-display), "Fraunces", serif;
+  font-size: 20px;
+  font-style: italic;
+  margin: 0;
+  word-break: break-word;
+}
+
+.milestone {
+  animation: milestone-enter var(--el-dur-slow) var(--el-ease-out);
+}
+
+@keyframes milestone-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes milestone-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(240, 163, 181, 0);
+  }
+  40% {
+    box-shadow: 0 0 24px rgba(240, 163, 181, 0.28);
+  }
+}
+
+.milestonePulse {
+  animation: milestone-glow 1.2s var(--el-ease-out) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .milestone {
+    animation: none;
+  }
+  .milestonePulse {
+    animation: none;
+  }
 }
 
 .nameBlock {
@@ -143,11 +335,21 @@
   color: var(--bonds-danger);
 }
 
+.emptyBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 4px 16px;
+}
+
 .empty {
-  font-size: 14px;
+  font-size: 15px;
   color: #b9c4d2;
-  padding: 8px 4px;
+  padding: 0 4px;
   word-break: break-word;
+  margin: 0;
+  max-width: 32ch;
 }
 
 .sheetScrim {
@@ -173,6 +375,12 @@
   border: 1px solid var(--bonds-border);
   z-index: 51;
   min-width: 0;
+}
+
+.detailPortraitWrap {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 12px;
 }
 
 .sheetHeader {
@@ -252,7 +460,7 @@
   min-width: 0;
 }
 
-.milestoneLabel {
+.milestoneLabelLegacy {
   font-family: var(--font-display), "Fraunces", serif;
   font-size: 18px;
   margin: 0 0 12px;
@@ -283,8 +491,9 @@
 }
 
 @media (min-width: 768px) {
-  .portrait {
+  .portraitFrame.portraitDesktop,
+  .portraitDesktop.portraitFrame {
     width: 64px;
-    height: 64px;
+    height: 80px;
   }
 }

@@ -1,0 +1,2292 @@
+[
+  {
+    "id": "q-harbor-names-that-fade",
+    "repo_id": "q_harbor_names_that_fade",
+    "title": "The Names That Fade",
+    "kind": "main",
+    "region": "harbor-estuary",
+    "summary": "Twelve names fade from the ferry list as you sign it. Trace the forged wax to Maren Manor, learn who really used Lord Cael Maren's seal, and survive Harbor Bailiff Vane.",
+    "start_when": "campaign_start",
+    "rating": "pg13",
+    "start_step_id": "sign-list",
+    "steps": [
+      {
+        "id": "sign-list",
+        "title": "The fading list",
+        "objective": "Sign the ferry list",
+        "journal_text": "Sign the ferry list at the pier and see twelve names fade beneath your ink.",
+        "location_id": "loc-harbor-docks",
+        "npc_ids": [
+          "ysra-venn",
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "opening_done"
+        },
+        "next": [
+          "trust-register"
+        ],
+        "scene": "The quill scratches. Under your name, twelve others thin like breath on glass. Ysra's hand tightens on the gangplank rope. From the lantern post, Orren says quietly, \"Someone is paying to make them disappear.\"",
+        "sets_flags": []
+      },
+      {
+        "id": "trust-register",
+        "title": "Whom to trust",
+        "objective": "Choose whom to trust with the register: Ysra or Orren",
+        "journal_text": "Choose whom to trust with the register: Ysra Venn, who wants the twelve across, or Orren Vale.",
+        "location_id": "loc-harbor-docks",
+        "npc_ids": [
+          "ysra-venn",
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "trust-register"
+        },
+        "next": {
+          "branch": "trust-register",
+          "options": {
+            "ysra": "cross-ysra",
+            "orren": "copy-orren"
+          }
+        },
+        "choices": [
+          {
+            "branch": "ysra",
+            "text": "Give the register to Ysra and cast off",
+            "sets_flags": [
+              "trusted_ysra"
+            ],
+            "bond": [
+              {
+                "npc_id": "ysra-venn",
+                "kind": "helped_goal"
+              }
+            ]
+          },
+          {
+            "branch": "orren",
+            "text": "Hold the ferry and trust Orren with the book",
+            "sets_flags": [
+              "trusted_orren"
+            ],
+            "bond": [
+              {
+                "npc_id": "orren-vale",
+                "kind": "helped_goal"
+              }
+            ]
+          }
+        ],
+        "scene": "\"Last ferry,\" Ysra says. \"Those names go with you, or they stay here and vanish.\" Orren adjusts his cuff. \"Hold the ferry. I can prove who cut the list.\" Both of them are waiting for you to choose."
+      },
+      {
+        "id": "cross-ysra",
+        "title": "The crossing",
+        "objective": "Cross with the twelve and recover the salt glass bead",
+        "journal_text": "Cross with Ysra and the twelve, then recover the salt glass bead from under the pier.",
+        "location_id": "loc-harbor-docks",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-salt-glass-bead"
+        },
+        "next": [
+          "archive-search"
+        ],
+        "hint": "Under the pier, the tide leaves glass in the sand. A harbor lantern makes the search easier.",
+        "scene": "The ferry pulls into black water. Behind you the quay shrinks to a string of lamps. Ysra does not look back until the far bank lanterns rise. When you return, she presses a bead of salt glass into your palm, still warm from the tide.",
+        "on_complete_flags": [
+          "twelve_crossed"
+        ]
+      },
+      {
+        "id": "copy-orren",
+        "title": "The forged seal",
+        "objective": "Hold the ferry and copy the forged seal",
+        "journal_text": "Hold the ferry while Orren works, and copy the forged seal at the Tide Observatory.",
+        "location_id": "loc-tide-observatory",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-forged-seal-rubbing"
+        },
+        "next": [
+          "archive-search"
+        ],
+        "hint": "In the dome, compare the register's seal with the harbor die. The notch gives it away.",
+        "scene": "Orren unpins his seal and lets you into the copper dome. Far below, twelve lanterns wait on the quay under guard. He lays the register beside the harbor die. \"Look at the notch. Every honest stamp lacks it.\" Charcoal over paper catches the proof.",
+        "on_complete_flags": [
+          "seal_copied",
+          "twelve_held"
+        ]
+      },
+      {
+        "id": "archive-search",
+        "title": "The reading room",
+        "objective": "Search the Salt Archive reading room",
+        "journal_text": "Search the Salt Archive reading room for whoever altered the register.",
+        "location_id": "loc-salt-archive",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception/Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "hint": "The tide records are shelved by crossing. Look for a page copied twice.",
+        "fail_forward_text": "The shelves give up nothing at first. Then a clerk's dropped receipt slides from between two ledgers: a manor seal, and a payment for 'a quiet copy.'",
+        "next": [
+          "trace-buyer"
+        ],
+        "on_complete_flags": [
+          "rumour_manor_buyer"
+        ]
+      },
+      {
+        "id": "trace-buyer",
+        "title": "The lord in the rain",
+        "objective": "Confront Lord Cael Maren at Maren Manor",
+        "journal_text": "Confront Lord Cael Maren at Maren Manor during the moonlit rainstorm about the forged wax.",
+        "location_id": "loc-maren-manor",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "cael-maren"
+        },
+        "next": [
+          "vane-ambush"
+        ],
+        "scene": "Rain sheets down the manor steps. Cael reads the receipt twice, and his half-smile goes out like a pinched candle. \"That is my seal,\" he says quietly. \"I did not press it. The Crown is seizing my estate with my own wax, and someone in this harbor is paid to make sure no one asks.\" Thunder rolls over the cliffs."
+      },
+      {
+        "id": "vane-ambush",
+        "title": "The Tide-Collector",
+        "objective": "Survive Harbor Bailiff Vane in the flooded harbor vaults",
+        "journal_text": "Survive the ambush by Harbor Bailiff Vane, the Tide-Collector, in the flooded harbor vaults.",
+        "location_id": "loc-harbor-docks",
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_vane_done"
+        },
+        "next": [
+          "manor-pact"
+        ],
+        "boss": {
+          "id": "boss-harbor-bailiff-vane",
+          "name": "Harbor Bailiff Vane",
+          "title": "The Tide-Collector",
+          "ac": 14,
+          "hp": 48,
+          "phases": 2,
+          "drops": [
+            "i-hollow-crown-signet",
+            "archive-key"
+          ],
+          "flag": "boss_vane_done"
+        },
+        "hint": "In Phase 2 the vault floods knee-deep. Jam the floodgate winch and drop a harbor lantern into the oil slick.",
+        "scene": "The vault beneath the quay is already ankle-deep. A bronze chain-hook rattles against the floodgate winch, and Harbor Bailiff Vane steps into the lantern light. \"Names that fade stay faded,\" he says. \"Witnesses too.\" The water begins to rise."
+      },
+      {
+        "id": "manor-pact",
+        "title": "The manor pact",
+        "objective": "Choose: ally publicly with Cael, or trade the proof to the Veiled Circle",
+        "journal_text": "Decide the manor pact: ally publicly with Cael against the Crown clerks, or trade the proof to the Veiled Circle.",
+        "location_id": "loc-maren-manor",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "manor_pact"
+        },
+        "next": {
+          "branch": "manor_pact",
+          "options": {
+            "ally_cael": [],
+            "trade_circle": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "ally_cael",
+            "text": "heart: Ally publicly with Cael against the Crown clerks",
+            "sets_flags": [
+              "manor_pact_ally_cael",
+              "faction_hook"
+            ],
+            "bond": [
+              {
+                "npc_id": "cael-maren",
+                "kind": "defended"
+              }
+            ]
+          },
+          {
+            "branch": "trade_circle",
+            "text": "wit: Keep Cael's name out of the ledger and trade the proof to the Veiled Circle",
+            "sets_flags": [
+              "manor_pact_trade_circle",
+              "faction_hook"
+            ]
+          }
+        ],
+        "scene": "Vane's chain-hook lies still in the draining vault. The proof is wet but readable. At the manor, Cael waits by the rain-streaked window. Somewhere in the harbor, Nyx Arden, hood drawn low, leaves a moth inked in black on a folded note. Both are waiting to learn what you will do with the truth."
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-forged-seal-rubbing"
+      ],
+      "items_by_branch": {
+        "ysra": [
+          "i-salt-glass-bead"
+        ],
+        "orren": [
+          "i-forged-seal-rubbing"
+        ]
+      },
+      "bond": [
+        {
+          "npc_id": "ysra-venn",
+          "kind": "shared_moment",
+          "when_branch": {
+            "decision_id": "trust-register",
+            "branch": "ysra"
+          }
+        },
+        {
+          "npc_id": "orren-vale",
+          "kind": "shared_moment",
+          "when_branch": {
+            "decision_id": "trust-register",
+            "branch": "orren"
+          }
+        }
+      ],
+      "unlocks": [
+        "faction-hook"
+      ],
+      "sets_flags": [
+        "faction_hook",
+        "chapter_2_complete"
+      ],
+      "text": "The relic stays with you, Vane's drops are yours, your trusted ally stands closer, and a faction takes notice.",
+      "bond_note": "Apply shared_moment only to the ally chosen at trust-register.",
+      "branch_rewards": {
+        "ally_cael": {
+          "faction_rep": [
+            {
+              "faction_id": "crown",
+              "delta": -1
+            }
+          ]
+        },
+        "trade_circle": {
+          "faction_rep": [
+            {
+              "faction_id": "veiled-circle",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      "xp": 150,
+      "gold": 30
+    },
+    "cliffhanger": "In the Bailiff's satchel sits a silver toll-coin stamped with Rivervale's Lantern Bridge, and a list of the next twelve names to be erased. Your chosen love interest's name is number one.",
+    "notes": "Runs beside the live tideglass outing (do not rewrite it). Steps 5-7 follow main-story.md Ch 2 (manor_pact); spec §5 step 6 (Sunken Court approach, publish/trade) is superseded because the Sunken Court belongs to Llerivalen (batch later).",
+    "chapter": "Act I, Chapters 1-2",
+    "chapter_cliffhangers": {
+      "chapter_1": "The midnight bell in Moon Garden swings by itself, and a sealed letter addressed to your erased name slips under your tavern door.",
+      "chapter_2": "In the Bailiff's satchel sits a silver toll-coin stamped with Rivervale's Lantern Bridge, and a list of the next twelve names to be erased. Your chosen love interest's name is number one."
+    },
+    "region_id": "harbor_estuary",
+    "repo_kind": "main"
+  },
+  {
+    "id": "q-harbor-ysra-crossing",
+    "repo_id": "q_harbor_ysra_crossing",
+    "title": "The Crossing She Won't Make",
+    "kind": "romance",
+    "region": "harbor-estuary",
+    "romance_npc_id": "ysra-venn",
+    "giver_npc_id": "ysra-venn",
+    "summary": "Ysra has carried everyone across the river but herself. Earn her trust, keep your word, and sail with her to the cove she tells no one about.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "ysra-venn",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "ysra-friend",
+    "steps": [
+      {
+        "id": "ysra-friend",
+        "title": "A friend on the ferry",
+        "objective": "Reach Friend with Ysra",
+        "journal_text": "Grow close enough to Ysra that she counts you a friend.",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "ysra-venn",
+          "stage": "friend"
+        },
+        "next": [
+          "grove-dusk"
+        ]
+      },
+      {
+        "id": "grove-dusk",
+        "title": "Moonpetal Grove at dusk",
+        "objective": "Find Ysra at Moonpetal Grove at dusk",
+        "journal_text": "Find Ysra at Moonpetal Grove at dusk. She has something she has never said aloud.",
+        "location_id": "loc-moonpetal-grove",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-moonpetal-grove"
+        },
+        "requires_time": [
+          "dusk"
+        ],
+        "next": [
+          "ysra-trust"
+        ],
+        "scene": "Pear-white petals drift over the clearing. Ysra stands at the pool's edge with her boots in the moss, looking anywhere but at the path that leads inland. \"I've crossed this river ten thousand times,\" she says. \"I've never once gone past the far bank. Everyone leaves once they reach dry land.\""
+      },
+      {
+        "id": "ysra-trust",
+        "title": "A gift or a kept word",
+        "objective": "Give Ysra a loved gift or keep a promise to her",
+        "journal_text": "Give Ysra a gift she loves, or keep a promise you made to her.",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "give_item",
+          "item_id": "i-pear-blossom-comb",
+          "npc_id": "ysra-venn"
+        },
+        "complete_when_any": [
+          {
+            "type": "give_item",
+            "item_id": "i-pear-blossom-comb",
+            "npc_id": "ysra-venn"
+          },
+          {
+            "type": "give_item",
+            "item_id": "i-salt-glass-bead",
+            "npc_id": "ysra-venn"
+          },
+          {
+            "type": "flag",
+            "flag": "promise_kept_ysra"
+          }
+        ],
+        "hint": "The pear-blossom comb and the salt glass bead are the gifts Ysra loves most.",
+        "next": [
+          "sail-cove"
+        ]
+      },
+      {
+        "id": "sail-cove",
+        "title": "The hidden cove",
+        "objective": "Sail to Ysra's hidden cove",
+        "journal_text": "Sail with Ysra to her hidden cove. The channel is narrow and the tide is turning.",
+        "location_id": "loc-ysras-cove",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Dexterity/Sailing",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The skiff scrapes a rock and swings wide. Ysra laughs, breathless, and hauls the line in hand over hand. You reach the cove soaked, and somehow closer.",
+        "next": [
+          "cove-spark"
+        ]
+      },
+      {
+        "id": "cove-spark",
+        "title": "The almost-moment",
+        "objective": "At the cove, lean in, wait, or keep this a friendship",
+        "journal_text": "At the cove, the tide goes quiet. Lean in, wait, or keep this a friendship.",
+        "location_id": "loc-ysras-cove",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cove-spark"
+        },
+        "next": {
+          "branch": "cove-spark",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "ysra_cove_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "ysra_cove_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "ysra_romance_declined"
+            ]
+          }
+        ],
+        "scene": "The cove holds the moon in a bowl of still water. Ysra sits close enough that her sleeve brushes yours. \"No one ever stays once we reach dry land,\" she says softly. \"Would you?\" She doesn't move closer. She waits.",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Ysra Venn",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ]
+        },
+        "mature_variant": null,
+        "mature_variant_note": "Spark stage: spec allows mature intimacy only at confidant or beloved, so this stays closed-door."
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-pear-blossom-comb"
+      ],
+      "bond": [
+        {
+          "npc_id": "ysra-venn",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "Pear-blossom comb keepsake; Ysra's bond reaches toward Spark.",
+      "xp": 120
+    },
+    "notes": "loc-ysras-cove is canon (Wren ruling): hidden off Harbor Docks, unlocks at Ysra's Close friend stage. complete_when_any is a batch extension for OR conditions.",
+    "region_id": "harbor_estuary",
+    "repo_kind": "romance"
+  },
+  {
+    "id": "q-harbor-orren-star",
+    "repo_id": "q_harbor_orren_star",
+    "title": "A Star Under the Water",
+    "kind": "romance",
+    "region": "harbor-estuary",
+    "romance_npc_id": "orren-vale",
+    "giver_npc_id": "orren-vale",
+    "summary": "Orren hides what he feels behind calculations. Help him prove the forged seal, and he may show you the star he watches reflected in the harbor.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "orren-vale",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "orren-friend",
+    "steps": [
+      {
+        "id": "orren-friend",
+        "title": "A friend in the dome",
+        "objective": "Reach Friend with Orren",
+        "journal_text": "Grow close enough to Orren that he counts you a friend.",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "orren-vale",
+          "stage": "friend"
+        },
+        "next": [
+          "prove-seal"
+        ]
+      },
+      {
+        "id": "prove-seal",
+        "title": "Proof of the forgery",
+        "objective": "Help Orren prove the forged seal",
+        "journal_text": "Help Orren prove the forged seal: bring the rubbing, or copy the seal with him.",
+        "location_id": "loc-tide-observatory",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-forged-seal-rubbing"
+        },
+        "complete_when_any": [
+          {
+            "type": "have_item",
+            "item_id": "i-forged-seal-rubbing"
+          },
+          {
+            "type": "flag",
+            "flag": "seal_copied"
+          }
+        ],
+        "next": [
+          "pier-night"
+        ]
+      },
+      {
+        "id": "pier-night",
+        "title": "The reflected star",
+        "objective": "Meet Orren on the pier at night",
+        "journal_text": "Meet Orren on the pier at night. He wants to show you something in the water.",
+        "location_id": "loc-harbor-docks",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-harbor-docks"
+        },
+        "requires_time": [
+          "night"
+        ],
+        "next": [
+          "recover-lens"
+        ],
+        "scene": "The pier is empty but for Orren and one blue ferry lamp. He points down. \"There. The evening star, caught under the water. I check it every night, the way other people check a lock.\" He glances at you, then away. \"I've never shown anyone.\""
+      },
+      {
+        "id": "recover-lens",
+        "title": "The lost dawn lens",
+        "objective": "Recover Orren's lost dawn lens from the night stalls",
+        "journal_text": "Recover Orren's lost dawn lens from the Salt Market night stalls. Trade for it, or try your luck.",
+        "location_id": "loc-salt-market",
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-dawn-lens"
+        },
+        "complete_when_any": [
+          {
+            "type": "have_item",
+            "item_id": "i-dawn-lens"
+          },
+          {
+            "type": "check",
+            "skill": "Persuasion/Investigation",
+            "dc": 12
+          }
+        ],
+        "fail_forward": true,
+        "requires_time": [
+          "dusk",
+          "night"
+        ],
+        "hint": "The night traders deal after dusk. One of them keeps brass-rimmed glass under the counter.",
+        "fail_forward_text": "The trader smiles and names a price you don't have. Then she mentions who sold her the lens: a clerk in manor gray.",
+        "next": [
+          "give-lens"
+        ]
+      },
+      {
+        "id": "give-lens",
+        "title": "The balcony secret",
+        "objective": "Give Orren the dawn lens",
+        "journal_text": "Give Orren the dawn lens. If he trusts you enough, he will share a secret on the balcony.",
+        "location_id": "loc-tide-observatory",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "give_item",
+          "item_id": "i-dawn-lens",
+          "npc_id": "orren-vale"
+        },
+        "next": [],
+        "scene": "On the observatory balcony, Orren turns the lens to the first pale line of dawn. \"I hide behind calculations,\" he says. \"It's easier than saying what I want.\" He lowers the lens. \"What I want is for you to stay and watch the morning with me.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Orren Vale",
+          "note": "Confidant gate is checked by the bonds engine (affinity >= 6, trust >= 5, a secret shared)."
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on, signed-in 18+ account with attestation, player initiates or clearly accepts; explicit additionally needs the explicit-text gate",
+          "heat": {
+            "slow_burn": "Dawn turns the balcony rail rose-gold. Orren sets the lens down with exaggerated care, as if his hands need something to do. \"Tell me to stop,\" he says, formal even now, \"and I will. Gladly. Well. Not gladly. But I will.\" If you close the distance, his breath catches against your hair. His fingers find your jaw, precise as a measurement, and the kiss he gives you is slow, wondering, nothing like a calculation. When the observatory bell sounds below, he rests his forehead to yours. Fade to black as the morning brightens.",
+            "steamy": "The first light spills across the balcony stones. Orren waits, close enough that you feel the warmth of him through his coat. \"Say you want this,\" he murmurs, and only when you do does he draw you in. The kiss deepens; his careful hands forget their caution, sliding to your waist, pulling you against him as the wind lifts the edges of your cloak. Buttons give way beneath his fingers, one precise surrender at a time, and his composure breaks in the way he says your name. The scene stays with heat, breath and closeness, then moves inside, out of the morning cold.",
+            "explicit": "Orren has measured every tide this year, and none of it prepared him for this. \"Tell me to stop and I'm gone,\" he says against your mouth, and waits for your answer. When you pull him closer, he lifts you onto the broad chart table inside the dome, scattering star maps to the floor. His mouth traces your throat, your collarbone, unhurried and reverent, while his hands learn you the way he learns the sky: patiently, thoroughly, returning to anything that makes you gasp. Clothes fall away in the pale gold light. He moves with you slowly at first, then with a hunger he has hidden for weeks, whispering your name like a proof he finally believes. Afterward he gathers you against his chest beneath his coat, heart still racing. \"Stay,\" he says. \"Watch the morning with me.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with him until morning",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Orren finds a fallen star chart and smooths it flat. \"I'll have to redraw that one,\" he says, and smiles like he doesn't mind at all.",
+          "pg13_base": {
+            "rating": "pg13",
+            "text": "On the observatory balcony, Orren turns the lens to the first pale line of dawn. \"I hide behind calculations,\" he says. \"It's easier than saying what I want.\" He lowers the lens. \"What I want is for you to stay and watch the morning with me.\"",
+            "note": "The step's scene is the PG-13 base and is always kept."
+          },
+          "explicit_gate": {
+            "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+            "fallback_when_gate_off": "steamy",
+            "guidelines_block": "M3",
+            "note": "heat.explicit only when LEGAL_GATE_EXPLICIT_ENABLED is true; otherwise fall back to heat.steamy."
+          },
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
+        }
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-dawn-lens"
+      ],
+      "bond": [
+        {
+          "npc_id": "orren-vale",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "Dawn lens; Orren's bond moves toward Confidant.",
+      "xp": 120
+    },
+    "region_id": "harbor_estuary",
+    "repo_kind": "romance"
+  },
+  {
+    "id": "q-harbor-miri-signed-yesterday",
+    "repo_id": "q_harbor_miri_signed_yesterday",
+    "title": "The Name She Kept",
+    "kind": "romance",
+    "region": "harbor-estuary",
+    "romance_npc_id": "miri-lark",
+    "giver_npc_id": "miri-lark",
+    "summary": "Someone signed your name in Miri's guest book the night before you arrived. Help Miri learn who, and she may let you past the welcome she gives everyone.",
+    "start_when": {
+      "type": "have_item",
+      "item_id": "i-guest-book-page"
+    },
+    "rating": "pg13",
+    "start_step_id": "miri-page",
+    "steps": [
+      {
+        "id": "miri-page",
+        "title": "Yesterday's signature",
+        "objective": "Show Miri the guest book page",
+        "journal_text": "Show Miri the page from her guest book, signed with your name the night before you came.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "miri-lark"
+        },
+        "next": [
+          "miri-friend"
+        ],
+        "scene": "Miri slides the page across the bar and taps the glass rim beside it. \"That's your hand. Or close enough to fool me, which is worse.\" Her smile is quick and careful. \"Someone wanted me to think you'd already been here. I'd like to know who.\"",
+        "hint": "Look closely at the ink: the downstrokes are pressed hard and even, and a fleck of harbor-blue wax clings to the corner."
+      },
+      {
+        "id": "miri-friend",
+        "title": "A slower trust",
+        "objective": "Reach Friend with Miri",
+        "journal_text": "Earn Miri's trust. She gives it slowly, and never to someone who asks after her guests' secrets.",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "miri-lark",
+          "stage": "friend"
+        },
+        "next": [
+          "miri-cellar"
+        ]
+      },
+      {
+        "id": "miri-cellar",
+        "title": "Letters in the crates",
+        "objective": "Search the Lantern & Lark cellar with Miri",
+        "journal_text": "Search the cellar crates with Miri for letters tucked between the salt-stiff boards.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The crates hold only ale and dust. Miri finds the letter herself, wedged behind a cask, and goes very quiet when she reads the seal.",
+        "scene": "Cool stone, casks, and the smell of cider. Miri holds the lantern while you pry at the crates. \"People leave things here when they don't want them found upstairs,\" she says. \"Including me.\" Behind a cask, a stub of harbor-blue sealing wax lies in the dust.",
+        "next": [
+          "miri-listen"
+        ]
+      },
+      {
+        "id": "miri-listen",
+        "title": "What gossip cost her",
+        "objective": "Listen while Miri tells you why she guards her guests",
+        "journal_text": "Sit with Miri after closing and listen. She may tell you why she trusts so slowly.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "miri-listen"
+        },
+        "requires_time": [
+          "night"
+        ],
+        "next": {
+          "branch": "miri-listen",
+          "options": {
+            "listen": "miri-song",
+            "boast": "miri-song"
+          }
+        },
+        "choices": [
+          {
+            "branch": "listen",
+            "text": "heart: Let her tell it in her own time",
+            "sets_flags": [
+              "miri_listened"
+            ],
+            "bond": [
+              {
+                "npc_id": "miri-lark",
+                "kind": "kept_secret"
+              }
+            ]
+          },
+          {
+            "branch": "boast",
+            "text": "Promise loudly that you'll fix it for her",
+            "sets_flags": [
+              "miri_boasted"
+            ],
+            "bond": [
+              {
+                "npc_id": "miri-lark",
+                "kind": "ignored"
+              }
+            ]
+          }
+        ],
+        "scene": "The hearth breathes slower once the night crowd thins. Miri sets down two cups. \"Someone I trusted once sold my guests' secrets for a warm bed and a drink.\" She tilts her head. \"So I keep the book closed now. Mostly.\""
+      },
+      {
+        "id": "miri-song",
+        "title": "Three notes",
+        "objective": "Share a quiet moment with Miri after closing",
+        "journal_text": "After closing, Miri hums three notes of a dock song. Stay, or let the night end.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "miri-song"
+        },
+        "next": {
+          "branch": "miri-song",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "miri_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "miri_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "miri_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Miri hums the dock song under her breath as she turns the chairs up. At the third note she stops beside you, close enough that the lantern gold catches in her eyes. \"You listened,\" she says. \"Do you know how rare that is?\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Miri",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ]
+        },
+        "mature_variant": null,
+        "mature_variant_note": "Spark stage: stays closed-door per spec."
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-lark-song-box"
+      ],
+      "bond": [
+        {
+          "npc_id": "miri-lark",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "Lark song box; Miri's bond reaches toward Spark.",
+      "xp": 120
+    },
+    "notes": "Spec: the guest book page starts Miri's thread. Canon: Bailiff Vane forged the signature on a superior's orders (see world-bible Canon rulings), revealed at the Act 1 boss. Harbor only seeds subtle hints (seal-like pressure, harbor-blue wax, a bailiff's coat); do not reveal the forger here.",
+    "region_id": "harbor_estuary",
+    "repo_kind": "romance"
+  },
+  {
+    "id": "q-harbor-cael-garden-door",
+    "repo_id": "q_harbor_cael_garden_door",
+    "title": "The Door Behind the Ivy",
+    "kind": "romance",
+    "region": "harbor-estuary",
+    "romance_npc_id": "cael-maren",
+    "giver_npc_id": "cael-maren",
+    "summary": "Lord Cael Maren is charming, guarded, and quietly afraid of losing his house. Find the garden door he keeps hidden, and see who he is when no one is watching.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "cael-maren",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "cael-friend",
+    "steps": [
+      {
+        "id": "cael-friend",
+        "title": "Past the charm",
+        "objective": "Reach Friend with Cael",
+        "journal_text": "Get past Lord Cael Maren's charm and earn his friendship.",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "cael-maren",
+          "stage": "friend"
+        },
+        "next": [
+          "cael-dusk"
+        ]
+      },
+      {
+        "id": "cael-dusk",
+        "title": "A lord at the Lark",
+        "objective": "Meet Cael at the Lantern & Lark at dusk",
+        "journal_text": "Meet Cael at the Lantern & Lark at dusk, away from the manor's listening walls.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-lantern-lark"
+        },
+        "requires_time": [
+          "dusk"
+        ],
+        "next": [
+          "cael-ledgers"
+        ],
+        "scene": "Cael sits in the corner where the lantern light doesn't quite reach, a cup untouched in front of him. \"The court would like my house,\" he says lightly. \"They would like it very much, and very soon.\" His half-smile doesn't reach his eyes."
+      },
+      {
+        "id": "cael-ledgers",
+        "title": "The unbalanced columns",
+        "objective": "Search the manor library ledgers",
+        "journal_text": "Search the ledgers in the Maren Manor library for the court's claim on the house.",
+        "location_id": "loc-maren-manor",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The columns blur into debt and interest. Cael closes the ledger gently. \"You'll find it faster if I stop pretending it isn't there.\" He opens to a page marked with a faded ribbon.",
+        "next": [
+          "cael-door"
+        ]
+      },
+      {
+        "id": "cael-door",
+        "title": "The walled garden",
+        "objective": "Find the garden door in the manor's walled garden",
+        "journal_text": "Find the garden door hidden in the manor's walled garden. It opens toward Moonpetal Grove.",
+        "location_id": "loc-maren-manor",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "manor_garden_door"
+        },
+        "next": [
+          "cael-secret"
+        ],
+        "on_complete_flags": [],
+        "scene": "Moonpetal vines lace the wall where a door should not be. Cael brushes the leaves aside with the back of his hand. \"My mother planted these,\" he says. \"She said every house needs one way out that no one else knows.\""
+      },
+      {
+        "id": "cael-secret",
+        "title": "What he keeps",
+        "objective": "Hear Cael's secret in the grove",
+        "journal_text": "In Moonpetal Grove, Cael offers you a truth he has told no one. Answer him honestly.",
+        "location_id": "loc-moonpetal-grove",
+        "npc_ids": [
+          "cael-maren"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cael-secret"
+        },
+        "next": {
+          "branch": "cael-secret",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Share the truth between you.",
+            "sets_flags": [
+              "cael_secret_shared"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Hold the secret a little longer.",
+            "sets_flags": [
+              "cael_secret_held"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "cael_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Beyond the garden door the grove is hushed. Cael stands very still, the way he does when he is deciding whether to be honest. \"I deflect with charm,\" he says. \"It's a poor habit. The truth is, I am tired of being alone in that house.\" He waits for your answer.",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Lord Cael Maren"
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on, signed-in 18+ account with attestation, player initiates or clearly accepts; explicit additionally needs the explicit-text gate",
+          "heat": {
+            "slow_burn": "Moonlight pools on the grove path. Cael's formality loosens by a single breath. \"If you'd rather I didn't,\" he says quietly, \"say so, and I'll walk you back to the door.\" If you step toward him, he lifts your hand and presses a kiss to your knuckles, then waits. The second kiss, when you allow it, is nothing like court manners: warm, unhurried, and a little unsteady. Fade to black beneath the moonpetal vines.",
+            "steamy": "Cael backs you gently against the garden door, one hand braced beside your head, and stops there. \"Tell me you want this.\" When you do, the guardedness leaves him all at once. His kiss is slow and deep; his fingers slide into your hair, and the careful lord gives way to someone fierce and devoted. He shrugs off his coat and draws it around your shoulders against the night air, pulling you close beneath it. Heat and breath and the hush of the grove carry the scene until it moves indoors.",
+            "explicit": "The garden door closes behind you both. In the quiet of his rooms, candles burn low along the gallery beyond. Cael stands close, elegant even now, and asks, \"Say you want this. I need to hear it.\" When you answer, he kisses you as if he has been holding his breath for years. His hands are sure at the laces of your bodice, pausing at every knot for the smallest sign from you, and each pause ends in a deeper kiss. Silk and linen fall to the floor. He lays you back against cool sheets and worships you slowly, mouth and hands tracing every place that makes you arch toward him, murmuring your name like a vow. When he finally moves with you, it is with a devotion that strips away every polished defense he owns. Afterward he pulls the coverlet over you both and traces idle circles on your shoulder. \"Stay tonight,\" he says. \"No one in this house will say a word.\""
+          },
+          "consent": {
+            "check_in": "Say you want this. I need to hear it.",
+            "choices": [
+              "heart: Stay the night",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Cael tells you about his mother's garden, and the one summer the moonpetals bloomed twice. It is the first story he has told without a smile to hide behind.",
+          "pg13_base": {
+            "rating": "pg13",
+            "text": "Beyond the garden door the grove is hushed. Cael stands very still, the way he does when he is deciding whether to be honest. \"I deflect with charm,\" he says. \"It's a poor habit. The truth is, I am tired of being alone in that house.\" He waits for your answer.",
+            "note": "The step's scene is the PG-13 base and is always kept."
+          },
+          "explicit_gate": {
+            "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+            "fallback_when_gate_off": "steamy",
+            "guidelines_block": "M3",
+            "note": "heat.explicit only when LEGAL_GATE_EXPLICIT_ENABLED is true; otherwise fall back to heat.steamy."
+          },
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy"
+        }
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-court-perfume"
+      ],
+      "bond": [
+        {
+          "npc_id": "cael-maren",
+          "kind": "confided"
+        }
+      ],
+      "unlocks": [
+        "loc-moonpetal-grove"
+      ],
+      "text": "Court perfume; the manor garden door to Moonpetal Grove opens.",
+      "xp": 120
+    },
+    "region_id": "harbor_estuary",
+    "repo_kind": "romance"
+  },
+  {
+    "id": "q-harbor-bell-keepers-lantern",
+    "title": "The Bell Keeper's Lantern",
+    "kind": "side",
+    "region": "harbor-estuary",
+    "giver_npc_id": "mara",
+    "summary": "Mara, keeper of the Moon Garden bell, has lost the lantern she hangs on the stair each dusk. Find it before night falls on the garden.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-moon-garden"
+    },
+    "rating": "pg13",
+    "start_step_id": "ask-mara",
+    "steps": [
+      {
+        "id": "ask-mara",
+        "title": "An empty hook",
+        "objective": "Ask Mara about the missing lantern",
+        "journal_text": "Ask Mara, the bell keeper, about the lantern missing from the garden stair.",
+        "location_id": "loc-moon-garden",
+        "npc_ids": [
+          "mara"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "mara"
+        },
+        "next": [
+          "climb-bell"
+        ],
+        "scene": "Mara comes down the iron steps with her key at her belt and frowns at an empty hook. \"Someone takes it every few nights,\" she says. \"And every few nights it comes back smelling of river mud.\""
+      },
+      {
+        "id": "climb-bell",
+        "title": "From the bell",
+        "objective": "Climb to the bell and look for the lantern",
+        "journal_text": "Climb to the Moon Garden bell and look out over the garden for a stray light.",
+        "location_id": "loc-moon-garden",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The mist hides the paths. But you hear glass chime against stone, somewhere below the garden wall.",
+        "next": [
+          "under-pier-lantern"
+        ]
+      },
+      {
+        "id": "under-pier-lantern",
+        "title": "River mud",
+        "objective": "Search under the pier",
+        "journal_text": "Search under the pier, where the tide leaves river mud on the pilings.",
+        "location_id": "loc-harbor-docks",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-harbor-docks"
+        },
+        "next": [
+          "return-lantern"
+        ],
+        "scene": "Under the pier the tide curls through the pilings. Wedged above the waterline, a blue-glass lantern swings on a frayed rope handle, its base crusted with river mud."
+      },
+      {
+        "id": "return-lantern",
+        "title": "Back on the stair",
+        "objective": "Return the lantern to Mara",
+        "journal_text": "Return the lantern to Mara at the Moon Garden.",
+        "location_id": "loc-moon-garden",
+        "npc_ids": [
+          "mara"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "mara"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-harbor-lantern"
+      ],
+      "text": "Harbor lantern; Mara leaves a light burning on the stair for you.",
+      "xp": 100,
+      "gold": 30
+    },
+    "repo_id": "q_harbor_bell_keepers_lantern",
+    "region_id": "harbor_estuary",
+    "repo_kind": "world"
+  },
+  {
+    "id": "q-harbor-letters-never-sent",
+    "title": "Letters Never Sent",
+    "kind": "side",
+    "region": "harbor-estuary",
+    "giver_npc_id": "miri-lark",
+    "summary": "Salt-stiff letters are wedged in the Lantern & Lark cellar crates, addressed but never delivered. Find out who they were meant for.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-lantern-lark"
+    },
+    "rating": "pg13",
+    "start_step_id": "search-crates",
+    "steps": [
+      {
+        "id": "search-crates",
+        "title": "Salt-stiff paper",
+        "objective": "Search the cellar crates",
+        "journal_text": "Search the crates in the Lantern & Lark cellar for the letters hidden in the gaps.",
+        "location_id": "loc-lantern-lark",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 11
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You find only one letter, its ink blurred. The address is still readable: the Salt Archive reading room.",
+        "next": [
+          "read-letters"
+        ]
+      },
+      {
+        "id": "read-letters",
+        "title": "Court ink",
+        "objective": "Read the letters",
+        "journal_text": "Read the letters. The ink refuses to fade, and every one stops mid-sentence.",
+        "location_id": "loc-lantern-lark",
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-ink-and-quill"
+        },
+        "complete_when_any": [
+          {
+            "type": "have_item",
+            "item_id": "i-ink-and-quill"
+          },
+          {
+            "type": "talk",
+            "npc_id": "miri-lark"
+          }
+        ],
+        "next": [
+          "archive-address"
+        ],
+        "hint": "Miri knows which travelers stayed in the rooms above the cellar."
+      },
+      {
+        "id": "archive-address",
+        "title": "The reading room",
+        "objective": "Take the letters to the Salt Archive",
+        "journal_text": "Take the letters to the Salt Archive reading room, where they were addressed.",
+        "location_id": "loc-salt-archive",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-salt-archive"
+        },
+        "next": [
+          "deliver-letters"
+        ]
+      },
+      {
+        "id": "deliver-letters",
+        "title": "A name in the margin",
+        "objective": "Match the letters to a tide record",
+        "journal_text": "Match the letters to a tide record and learn whose name they were meant to carry.",
+        "location_id": "loc-salt-archive",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The record is gone, scraped clean. In the margin, though, someone pressed hard enough to leave the shape of a name.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-ink-and-quill"
+      ],
+      "text": "Ink and silver quill; a lead toward the erased names.",
+      "xp": 100,
+      "gold": 30
+    },
+    "repo_id": "q_harbor_letters_never_sent",
+    "region_id": "harbor_estuary",
+    "repo_kind": "world"
+  },
+  {
+    "id": "q-harbor-gap-in-the-ivy",
+    "title": "The Gap in the Ivy",
+    "kind": "side",
+    "region": "harbor-estuary",
+    "summary": "There is a gap in the Moon Garden wall that the lamps do not reach. Follow it to the grove beyond, and see who leaves keepsakes in the clearing.",
+    "start_when": {
+      "type": "flag",
+      "flag": "grove_found"
+    },
+    "prereq_note": "Also starts from rumour r_grove_path. grove_found is revealed by the Garden wall action 'Look for a gap in the ivy'.",
+    "rating": "pg13",
+    "start_step_id": "find-gap",
+    "steps": [
+      {
+        "id": "find-gap",
+        "title": "Torn leaves",
+        "objective": "Look for a gap in the ivy",
+        "journal_text": "Look for a gap in the ivy on the Moon Garden wall.",
+        "location_id": "loc-moon-garden",
+        "complete_when": {
+          "type": "flag",
+          "flag": "grove_found"
+        },
+        "next": [
+          "enter-grove"
+        ]
+      },
+      {
+        "id": "enter-grove",
+        "title": "Moonpetal Grove",
+        "objective": "Follow the hidden path to Moonpetal Grove",
+        "journal_text": "Follow the hidden path through the wall to Moonpetal Grove.",
+        "location_id": "loc-moonpetal-grove",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-moonpetal-grove"
+        },
+        "next": [
+          "clearing-keepsake"
+        ]
+      },
+      {
+        "id": "clearing-keepsake",
+        "title": "Left in the clearing",
+        "objective": "Look for what was left in the clearing",
+        "journal_text": "Search the clearing. Someone has been leaving small things here.",
+        "location_id": "loc-moonpetal-grove",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You find nothing but petals, until the pool ripples and shows a glint at its edge.",
+        "next": [
+          "pool-moon"
+        ]
+      },
+      {
+        "id": "pool-moon",
+        "title": "The moonlit water",
+        "objective": "Look into the moonlit water",
+        "journal_text": "Look into the moonlit water of the grove pool.",
+        "location_id": "loc-moonpetal-grove",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-moonpetal-grove"
+        },
+        "requires_time": [
+          "dusk",
+          "night"
+        ],
+        "next": [],
+        "scene": "The pool catches the moon whole. Beneath the surface, pale petals turn slowly, and for a moment the reflection looking back at you is not quite alone."
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-moonpetal-night-bloom"
+      ],
+      "unlocks": [
+        "loc-moonpetal-grove"
+      ],
+      "text": "Moonpetal night-bloom; Moonpetal Grove stays open to you.",
+      "xp": 100,
+      "gold": 30
+    },
+    "repo_id": "q_harbor_gap_in_the_ivy",
+    "region_id": "harbor_estuary",
+    "repo_kind": "world"
+  },
+  {
+    "id": "q-harbor-salt-market-ledger",
+    "title": "The Trader's Missing Ledger",
+    "kind": "side",
+    "region": "harbor-estuary",
+    "summary": "Pell Ashby, a Salt Market trader, has lost the ledger that lists every stall's debts. She suspects it was taken by someone who wanted the erased names kept quiet.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-salt-market"
+    },
+    "rating": "pg13",
+    "start_step_id": "ask-trader",
+    "steps": [
+      {
+        "id": "ask-trader",
+        "title": "An empty stall drawer",
+        "objective": "Ask about the missing ledger at the stalls",
+        "journal_text": "Ask at the Salt Market stalls about Pell Ashby's missing ledger.",
+        "location_id": "loc-salt-market",
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "pell-ashby"
+        },
+        "next": [
+          "night-stalls"
+        ]
+      },
+      {
+        "id": "night-stalls",
+        "title": "After dusk",
+        "objective": "Visit the night stalls",
+        "journal_text": "Visit the night stalls after dusk, where the quieter traders set their tables.",
+        "location_id": "loc-salt-market",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-salt-market"
+        },
+        "requires_time": [
+          "dusk",
+          "night"
+        ],
+        "next": [
+          "manor-library"
+        ]
+      },
+      {
+        "id": "manor-library",
+        "title": "Among the ledgers",
+        "objective": "Search the Maren Manor library",
+        "journal_text": "Search the ledgers in the Maren Manor library for a market book that doesn't belong.",
+        "location_id": "loc-maren-manor",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A servant moves the book before you reach it. You glimpse a salt-stained cover, and the servant's guilty glance toward the hall.",
+        "next": [
+          "return-ledger"
+        ]
+      },
+      {
+        "id": "return-ledger",
+        "title": "Back to the stalls",
+        "objective": "Return the ledger to Pell Ashby",
+        "journal_text": "Return the ledger to Pell Ashby at the Salt Market.",
+        "location_id": "loc-salt-market",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "return-ledger"
+        },
+        "next": {
+          "branch": "return-ledger",
+          "options": {
+            "return": [],
+            "read": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "return",
+            "text": "heart: Return it unopened",
+            "sets_flags": [
+              "ledger_returned_unopened"
+            ]
+          },
+          {
+            "branch": "read",
+            "text": "wit: Read the debts before you return it",
+            "sets_flags": [
+              "ledger_read"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-ferry-rope-bracelet"
+      ],
+      "text": "Ferry-rope bracelet from a grateful Pell Ashby; the ledger's debts hint at who bought the names.",
+      "branch_rewards": {
+        "read": {
+          "sets_flags": [
+            "knows_market_debts"
+          ]
+        }
+      },
+      "xp": 100,
+      "gold": 30
+    },
+    "repo_id": "q_harbor_salt_market_ledger",
+    "region_id": "harbor_estuary",
+    "repo_kind": "world",
+    "giver_npc_id": "pell-ashby"
+  },
+  {
+    "id": "q-harbor-crown-quiet-copies",
+    "title": "Quiet Copies",
+    "kind": "faction",
+    "region": "harbor-estuary",
+    "faction_id": "crown",
+    "summary": "Corwin Tamsell, a Crown clerk, offers you a bargain: bring the proof of the forged seal to the customs gate, and the Crown will reward your discretion. Or refuse.",
+    "start_when": {
+      "type": "flag",
+      "flag": "faction_hook"
+    },
+    "prereq_quest_ids": [
+      "q-harbor-names-that-fade"
+    ],
+    "rating": "pg13",
+    "start_step_id": "clerk-offer",
+    "steps": [
+      {
+        "id": "clerk-offer",
+        "title": "An offer at the gate",
+        "objective": "Hear the Crown clerk's offer",
+        "journal_text": "Corwin Tamsell, a Crown clerk, waits near the customs gate with an offer about the proof you carry.",
+        "location_id": "loc-harbor-docks",
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "corwin-tamsell"
+        },
+        "next": [
+          "clerk-choice"
+        ]
+      },
+      {
+        "id": "clerk-choice",
+        "title": "Discretion or defiance",
+        "objective": "Decide how to answer Corwin Tamsell",
+        "journal_text": "Decide how to answer Corwin Tamsell: hand over a copy, bargain, or refuse.",
+        "location_id": "loc-harbor-docks",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "clerk-choice"
+        },
+        "next": {
+          "branch": "clerk-choice",
+          "options": {
+            "cooperate": "clerk-archive",
+            "refuse": "clerk-archive"
+          }
+        },
+        "choices": [
+          {
+            "branch": "cooperate",
+            "text": "Hear the terms and keep your options open",
+            "sets_flags": [
+              "crown_terms_heard"
+            ]
+          },
+          {
+            "branch": "refuse",
+            "text": "Refuse Corwin Tamsell outright",
+            "sets_flags": [
+              "crown_refused"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "clerk-archive",
+        "title": "The sealed stacks",
+        "objective": "Find the Crown's quiet copies in the Salt Archive",
+        "journal_text": "Find the Crown's quiet copies in the Salt Archive sealed stacks.",
+        "location_id": "loc-salt-archive",
+        "complete_when": {
+          "type": "flag",
+          "flag": "archive_key"
+        },
+        "next": [
+          "sealed-stacks"
+        ],
+        "hint": "The sealed stacks stay locked until you have the archive key."
+      },
+      {
+        "id": "sealed-stacks",
+        "title": "Chains and copies",
+        "objective": "Search the sealed stacks",
+        "journal_text": "Search the sealed stacks for the copies the Crown paid for.",
+        "location_id": "loc-salt-archive",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chains rattle as you search. You find a single copy, torn, with Corwin Tamsell's hand in the margin.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-hollow-crown-signet"
+      ],
+      "text": "Hollow Crown signet; the Crown's standing toward you changes with your answer.",
+      "branch_rewards": {
+        "cooperate": {
+          "reputation": {
+            "crown": 1
+          }
+        },
+        "refuse": {
+          "reputation": {
+            "crown": -1
+          }
+        }
+      },
+      "xp": 120,
+      "gold": 60
+    },
+    "repo_id": "q_harbor_crown_quiet_copies",
+    "region_id": "harbor_estuary",
+    "repo_kind": "faction",
+    "giver_npc_id": "corwin-tamsell"
+  },
+  {
+    "id": "q-harbor-concord-star-ledger",
+    "title": "The Star Ledger",
+    "kind": "faction",
+    "region": "harbor-estuary",
+    "faction_id": "silver-concord",
+    "giver_npc_id": "orren-vale",
+    "summary": "Orren keeps a private ledger matching stars to the names on the tide register. The Silver Concord wants it kept safe, and someone else wants it gone.",
+    "start_when": {
+      "type": "flag",
+      "flag": "faction_hook"
+    },
+    "prereq_quest_ids": [
+      "q-harbor-names-that-fade"
+    ],
+    "rating": "pg13",
+    "start_step_id": "orren-ledger",
+    "steps": [
+      {
+        "id": "orren-ledger",
+        "title": "A ledger of stars",
+        "objective": "Ask Orren about his star ledger",
+        "journal_text": "Ask Orren about the ledger that matches stars to the names on the tide register.",
+        "location_id": "loc-tide-observatory",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "orren-vale"
+        },
+        "next": [
+          "study-notes"
+        ]
+      },
+      {
+        "id": "study-notes",
+        "title": "Orren's notes",
+        "objective": "Read Orren's notes in his study",
+        "journal_text": "Read Orren's notes in his study and find where the ledger was hidden.",
+        "location_id": "loc-tide-observatory",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The notes are in cipher. One line is underlined twice: 'below, where the bell used to ring.'",
+        "next": [
+          "concord-meet"
+        ]
+      },
+      {
+        "id": "concord-meet",
+        "title": "A silver crescent",
+        "objective": "Meet Dame Ilsa Brennick of the Silver Concord",
+        "journal_text": "Meet Dame Ilsa Brennick of the Silver Concord at the Salt Archive and agree on where the ledger goes.",
+        "location_id": "loc-salt-archive",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "concord-meet"
+        },
+        "next": {
+          "branch": "concord-meet",
+          "options": {
+            "concord": [],
+            "orren": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "concord",
+            "text": "Entrust the ledger to Dame Ilsa Brennick",
+            "sets_flags": [
+              "ledger_to_concord"
+            ]
+          },
+          {
+            "branch": "orren",
+            "text": "heart: Leave the ledger in Orren's keeping",
+            "sets_flags": [
+              "ledger_with_orren"
+            ],
+            "bond": [
+              {
+                "npc_id": "orren-vale",
+                "kind": "kept_secret"
+              }
+            ]
+          }
+        ],
+        "npc_ids": [
+          "dame-ilsa-brennick"
+        ],
+        "scene": "Dame Ilsa Brennick waits between the tide-record shelves, a silver crescent pin at her collar. \"The Concord keeps what kings would rather rewrite,\" she says. \"Where should Orren's ledger rest?\""
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-concord-moon-quill"
+      ],
+      "text": "Silver Concord moon-quill; the Concord remembers who protected the ledger.",
+      "xp": 120,
+      "gold": 60
+    },
+    "repo_id": "q_harbor_concord_star_ledger",
+    "region_id": "harbor_estuary",
+    "repo_kind": "faction"
+  },
+  {
+    "id": "q-harbor-veiled-moth-mark",
+    "title": "The Moth in the Margin",
+    "kind": "faction",
+    "region": "harbor-estuary",
+    "faction_id": "veiled-circle",
+    "summary": "A moth inked in black, with rose veins, keeps appearing in the margins of harbor papers. Someone in the Veiled Circle is hunting the same secret you are.",
+    "start_when": {
+      "type": "flag",
+      "flag": "faction_hook"
+    },
+    "prereq_quest_ids": [
+      "q-harbor-names-that-fade"
+    ],
+    "rating": "pg13",
+    "start_step_id": "first-moth",
+    "steps": [
+      {
+        "id": "first-moth",
+        "title": "Ink and rose veins",
+        "objective": "Find the first moth mark",
+        "journal_text": "Find the inked moth in the margin of a harbor paper at the Salt Market.",
+        "location_id": "loc-salt-market",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You miss it at first. A child selling pear slices points at the corner of a dropped receipt: a small black moth.",
+        "next": [
+          "cellar-moth"
+        ]
+      },
+      {
+        "id": "cellar-moth",
+        "title": "The cellar letters",
+        "objective": "Look for the moth mark in the Lark cellar",
+        "journal_text": "Look for the moth mark among the letters hidden in the Lantern & Lark cellar.",
+        "location_id": "loc-lantern-lark",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-lantern-lark"
+        },
+        "next": [
+          "circle-meet"
+        ]
+      },
+      {
+        "id": "circle-meet",
+        "title": "A whisper in the grove",
+        "objective": "Meet Nyx Arden of the Veiled Circle",
+        "journal_text": "Follow the marks to Moonpetal Grove and meet whoever has been leaving them.",
+        "location_id": "loc-moonpetal-grove",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "circle-meet"
+        },
+        "next": {
+          "branch": "circle-meet",
+          "options": {
+            "aid": [],
+            "refuse": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "aid",
+            "text": "Agree to share what you learn about the erased names",
+            "sets_flags": [
+              "circle_aided"
+            ]
+          },
+          {
+            "branch": "refuse",
+            "text": "Keep your findings to yourself",
+            "sets_flags": [
+              "circle_refused"
+            ]
+          }
+        ],
+        "scene": "Nyx Arden waits at the edge of the clearing, face shadowed by a hood. \"We hunt the one who supplies the Crown its names,\" they say. \"You have been asking the same questions. Quietly, I hope.\"",
+        "npc_ids": [
+          "nyx-arden"
+        ]
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-moth-marked-ribbon"
+      ],
+      "text": "Moth-marked ribbon; the Veiled Circle knows your face now.",
+      "xp": 120,
+      "gold": 60
+    },
+    "repo_id": "q_harbor_veiled_moth_mark",
+    "region_id": "harbor_estuary",
+    "repo_kind": "faction"
+  },
+  {
+    "id": "q-harbor-daily-ferry-watch",
+    "title": "Watching the Ferries",
+    "kind": "daily",
+    "region": "harbor-estuary",
+    "giver_npc_id": "ysra-venn",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "summary": "Ysra asks you to watch the ferries for a while. Count the lamps, note who boards, and tell her what you saw.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "ysra-venn"
+    },
+    "rating": "pg13",
+    "start_step_id": "watch",
+    "steps": [
+      {
+        "id": "watch",
+        "title": "Lamps on the water",
+        "objective": "Watch the ferries from the pier",
+        "journal_text": "Watch the ferries from the pier and note who boards.",
+        "location_id": "loc-harbor-docks",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-harbor-docks"
+        },
+        "next": [
+          "report-ysra"
+        ]
+      },
+      {
+        "id": "report-ysra",
+        "title": "Tell Ysra",
+        "objective": "Tell Ysra what you saw",
+        "journal_text": "Tell Ysra what you saw on the water.",
+        "location_id": "loc-harbor-docks",
+        "npc_ids": [
+          "ysra-venn"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "ysra-venn"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "bond": [
+        {
+          "npc_id": "ysra-venn",
+          "kind": "kindness"
+        }
+      ],
+      "text": "A small kindness to Ysra; sometimes a dockside rumor.",
+      "xp": 50,
+      "gold": 20,
+      "bond_note": "Bond reward capped at once per day."
+    },
+    "variants": [
+      "A manor servant boards alone, hood up.",
+      "Corwin Tamsell, a Crown clerk, counts passengers twice.",
+      "A ferry returns with one lamp dark."
+    ],
+    "repo_id": "q_harbor_daily_ferry_watch",
+    "region_id": "harbor_estuary",
+    "repo_kind": "repeatable"
+  },
+  {
+    "id": "q-harbor-daily-honey-cakes",
+    "title": "Cakes for the Night Crew",
+    "kind": "daily",
+    "region": "harbor-estuary",
+    "giver_npc_id": "miri-lark",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "summary": "Miri bakes honey cakes for the dockhands on the night shift. Carry a warm parcel down to the quay and bring back the empty cloth.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "miri-lark"
+    },
+    "rating": "pg13",
+    "start_step_id": "collect-cakes",
+    "steps": [
+      {
+        "id": "collect-cakes",
+        "title": "Warm from the oven",
+        "objective": "Collect the honey cakes from Miri",
+        "journal_text": "Collect the honey cakes from Miri at the Lantern & Lark.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-honey-cakes"
+        },
+        "next": [
+          "deliver-cakes"
+        ]
+      },
+      {
+        "id": "deliver-cakes",
+        "title": "Down to the quay",
+        "objective": "Deliver the cakes to the night crew",
+        "journal_text": "Deliver the honey cakes to the night crew at the Harbor Docks.",
+        "location_id": "loc-harbor-docks",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-harbor-docks"
+        },
+        "next": [
+          "return-cloth"
+        ]
+      },
+      {
+        "id": "return-cloth",
+        "title": "The empty cloth",
+        "objective": "Bring the empty cloth back to Miri",
+        "journal_text": "Bring the empty cloth back to Miri.",
+        "location_id": "loc-lantern-lark",
+        "npc_ids": [
+          "miri-lark"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "miri-lark"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "item_ids": [
+        "i-honey-cakes"
+      ],
+      "bond": [
+        {
+          "npc_id": "miri-lark",
+          "kind": "kindness"
+        }
+      ],
+      "text": "Honey cakes for the road, and Miri's thanks.",
+      "xp": 50,
+      "gold": 20,
+      "bond_note": "Bond reward capped at once per day."
+    },
+    "repo_id": "q_harbor_daily_honey_cakes",
+    "region_id": "harbor_estuary",
+    "repo_kind": "repeatable"
+  },
+  {
+    "id": "q-harbor-daily-tide-charts",
+    "title": "The Evening Charts",
+    "kind": "daily",
+    "region": "harbor-estuary",
+    "giver_npc_id": "orren-vale",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "summary": "Orren needs the evening tide heights checked against his star charts. Help him in the dome, and stay for the first stars if you like.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "orren-vale"
+    },
+    "rating": "pg13",
+    "start_step_id": "check-charts",
+    "steps": [
+      {
+        "id": "check-charts",
+        "title": "Brass and ink",
+        "objective": "Check the star charts in the dome",
+        "journal_text": "Check the star charts in the observatory dome against the evening tide.",
+        "location_id": "loc-tide-observatory",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 11
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your numbers disagree with his. Orren smiles faintly. \"Then we check them together.\"",
+        "next": [
+          "balcony-stars"
+        ]
+      },
+      {
+        "id": "balcony-stars",
+        "title": "First stars",
+        "objective": "Watch the harbor from the balcony",
+        "journal_text": "Watch the harbor from the observatory balcony as the first stars come out.",
+        "location_id": "loc-tide-observatory",
+        "npc_ids": [
+          "orren-vale"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-tide-observatory"
+        },
+        "requires_time": [
+          "dusk",
+          "night"
+        ],
+        "next": []
+      }
+    ],
+    "rewards": {
+      "bond": [
+        {
+          "npc_id": "orren-vale",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "A quiet shared moment with Orren.",
+      "xp": 50,
+      "gold": 20,
+      "bond_note": "Bond reward capped at once per day."
+    },
+    "repo_id": "q_harbor_daily_tide_charts",
+    "region_id": "harbor_estuary",
+    "repo_kind": "repeatable"
+  },
+  {
+    "id": "q-harbor-nerissa-salt-gold",
+    "repo_id": "q_harbor_nerissa_salt_gold",
+    "title": "Salt & Sunken Gold",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "romance_npc_id": "nerissa-tide",
+    "giver_npc_id": "nerissa-tide",
+    "summary": "Nerissa Solis wants the sunken merfolk treaty stone the Crown stole from her reef. Earn her trust, dive beneath Lantern Quay, outwit the Crown's divers, return the stone to the reef shrine, and meet her in the moonlit cove.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "nerissa-tide",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "nerissa-friend",
+    "steps": [
+      {
+        "id": "nerissa-friend",
+        "title": "A friend on the sea-stairs",
+        "objective": "Reach Friend with Nerissa Solis",
+        "journal_text": "Grow close enough to Nerissa Solis that she counts you a friend.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "sea-stairs",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "nerissa-tide",
+          "stage": "friend"
+        },
+        "next": [
+          "dive-lantern-quay"
+        ]
+      },
+      {
+        "id": "dive-lantern-quay",
+        "title": "Beneath Lantern Quay",
+        "objective": "Dive beneath Lantern Quay with Nerissa",
+        "journal_text": "Dive beneath Lantern Quay with Nerissa and find the sunken treaty stone. Athletics, DC 13.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "under-lantern-quay",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The cold takes your breath and the current spins you sideways. Nerissa catches your wrist and pulls you into a pocket of still water beneath the stones. \"Breathe. Again, with me.\" Together you reach the hollow where the stone lies.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-nerissa-treaty-stone"
+          }
+        ],
+        "next": [
+          "outwit-crown-divers"
+        ],
+        "scene": "The water under Lantern Quay is green and cold, lit in wavering stripes by the lamps above. Nerissa moves through it as if it were air, scales flashing teal. She points down to a hollow in the old stones, where something pale and carved waits under silt."
+      },
+      {
+        "id": "outwit-crown-divers",
+        "title": "Crown divers",
+        "objective": "Outwit the Crown's divers in the flooded vault passage",
+        "journal_text": "Outwit the Crown's divers searching the flooded passage for the treaty stone. Stealth or Deception, DC 13.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "under-lantern-quay",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth/Deception",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A diver's lamp swings toward you. Nerissa kicks up a cloud of silt and pulls you behind a fallen arch; the light passes, but one diver shouts that someone else is down here. They will be watching the quay now.",
+        "next": [
+          "reef-shrine"
+        ],
+        "scene": "Lantern beams cut through the water ahead. Three Crown divers comb the passage, weighted belts gleaming. Nerissa presses close to the stone beside you. \"They think the sea belongs to them,\" she whispers through a bubble of charmed air. \"Let's teach them otherwise.\""
+      },
+      {
+        "id": "reef-shrine",
+        "title": "The reef shrine",
+        "objective": "Return the treaty stone to the reef shrine",
+        "journal_text": "Carry the treaty stone to the reef shrine in the hidden cove and set it back in place.",
+        "location_id": "loc-nerissa-reef-shrine",
+        "room_id": "shrine-pool",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-nerissa-treaty-stone"
+        },
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "nerissa_stone_returned"
+          }
+        ],
+        "next": [
+          "cove-vow"
+        ],
+        "scene": "The reef shrine rises from a clear pool in the hidden cove, pale coral carved with tide-marks. The hollow at its heart is empty. As Nerissa lifts the treaty stone, the water around it brightens, and the carved marks begin to glow faintly, one by one."
+      },
+      {
+        "id": "cove-vow",
+        "title": "Moonlit cove",
+        "objective": "Meet Nerissa in the moonlit cove",
+        "journal_text": "Meet Nerissa in the moonlit cove and answer what she asks.",
+        "location_id": "loc-nerissa-reef-shrine",
+        "room_id": "moonlit-cove",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "nerissa-cove-vow"
+        },
+        "next": {
+          "branch": "nerissa-cove-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Moonlight lies on the cove like silk. The shrine glows softly behind her. Nerissa stands at the water's edge, cutlass set aside. \"My people seal promises with salt and tide,\" she says. \"I'm not asking for a promise. I'm asking whether you want me close.\" She waits, fearless and very still.",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "nerissa_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "nerissa_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "nerissa_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Nerissa smiles out at the moonlit water. \"Then friends,\" she says. \"The best kind of crew.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Nerissa Solis",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The tidewater is warm and lit gold by the harbor lanterns. Nerissa brushes wet hair back from her face and looks at you, fearless and a little unguarded. \"If you'd rather not,\" she says softly, \"say so, and I'll swim you back to the stairs myself.\" If you stay, she rests her cool fingers at your jaw and waits one heartbeat longer. Then she kisses you, slow and salt-sweet. Fade to black as the tide rises around you both.",
+            "steamy": "Waist-deep in warm lantern-lit tidewater, Nerissa draws you close and stops there, sea-silk clinging, breath warm against your cheek. \"Tell me you want this.\" When you do, her laughter turns low and delighted. Her kiss deepens; her hands slide to your collar, patient and sure, and she pulls you closer as the water moves around you. Heat, breath and salt-sweet lantern light carry the scene until the tide carries you both toward the quiet of the cove.",
+            "explicit": "The hidden sea-cave grotto glows blue-green with bioluminescent tide. Nerissa leads you inside, water lapping warm at the stone, and turns to you with the lantern light caught in her scales. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you like the tide coming in, sure and unhurried. She slips the sea-silk from her shoulders, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto soft sea-grass bedding and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and joyful, salt-warm and tender. Afterward she lies against you, tracing idle lines along your arm as the glowing tide pulses softly. \"Stay,\" she murmurs. \"The sea can keep its secrets tonight.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Nerissa",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Nerissa tells you the name her people gave the reef before the Crown came. \"No one on land knows it,\" she says. \"Now you do.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Hidden sea-cave grotto lit by bioluminescent tide; Nerissa is 29."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "item_ids": [
+        "i-nerissa-tide-pearl"
+      ],
+      "bond": [
+        {
+          "npc_id": "nerissa-tide",
+          "kind": "confided"
+        }
+      ],
+      "text": "200 XP, the Tide-Pearl keepsake from Nerissa, and Nerissa's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Salt & Sunken Gold). New lead for this region."
+  }
+]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { buildDmChatHistory, buildDmSystemPrompt, buildDmVolatileTail } from "@/lib/ai/dm-context"
 import { bondContextBlockForNpc } from "@/lib/game/bonds/prompt-context"
-import { createEmptyStoryMemory } from "@/lib/game/story-memory"
+import { createEmptyStoryMemory, parseStoryMemory } from "@/lib/game/story-memory"
 import { syncRelationshipJournal } from "@/lib/game/relationship-arcs"
 
 describe("buildDmChatHistory", () => {
@@ -44,6 +44,8 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toMatch(/Hollow Crown/)
     expect(prompt).toMatch(/Never narrate the player/i)
     expect(prompt).toMatch(/Kael Thornmantle/)
+    expect(prompt).toMatch(/HERO AND ROMANCE FRAMING/)
+    expect(prompt).toMatch(/CONTENT MODE: STANDARD \(PG-13 · CLOSED DOOR\)/)
   })
 
   it("puts the hero card in memory once and does not repeat the look", () => {
@@ -80,6 +82,39 @@ describe("buildDmSystemPrompt", () => {
     expect(prompt).toContain("Slow-burn tension")
     expect(prompt).toContain("Kael Thornmantle")
     expect(prompt).not.toContain('"lineage"')
+  })
+
+  it("injects canon tag instructions and state when heroSheet is provided", () => {
+    const raw = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "women" })
+    const memory = parseStoryMemory(JSON.parse(JSON.stringify(raw)))!
+    const prompt = buildDmSystemPrompt({
+      mature: false,
+      loveInterest: "women",
+      memory,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "Rivervale",
+      identityLine: "Lyra",
+      heroSheet: {
+        name: "Lyra",
+        hp: 18,
+        maxHp: 22,
+        ac: 14,
+        spellSlotsLine: "1st×2",
+      },
+      mechanics: {
+        skillBlock: "  Stealth: +2",
+        classFeatures: "  - Sneak Attack",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(prompt).toContain("### CANON TAGS")
+    expect(prompt).toContain("CANON STATE")
+    expect(prompt).toContain("HP 18/22")
   })
 
   it("focuses the bible on Frosthold instead of listing every realm", () => {

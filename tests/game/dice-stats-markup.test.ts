@@ -20,7 +20,7 @@ describe("dice luck markup", () => {
     const tool = read("components/game/tool-panel-body.tsx")
     expect(tool).toMatch(/diceMessages/)
     const board = read("components/game-board.tsx")
-    const mounts = board.split("<ToolPanelBody").length - 1
+    const mounts = board.split("<BoardToolPanels").length - 1
     expect(mounts).toBe(2)
     expect(board).toMatch(/diceMessages=\{events\}/)
     expect(read("components/dice-roller.tsx")).toMatch(/min-h-11 min-w-11/)

@@ -19,7 +19,15 @@ export {
   trustWord,
 } from "./meter-words"
 export { parseBondTags, stripBondTags } from "./parse-bond-tags"
-export { nextRomanceStage, qualifiesConfession, stageIndex } from "./stage-gates"
+export {
+  findRomanceMilestoneNpc,
+  nextRomanceStage,
+  qualifiesConfession,
+  romanceMilestoneReady,
+  stageIndex,
+} from "./stage-gates"
+export { diffBondWordNotes, type BondWordNote } from "./bond-word-deltas"
+export { applyRomanceDecline } from "./romance-decline"
 export { bondDefaultsFromRaw } from "./defaults"
 export { resolveGiftKind, isGiftOfferText } from "./gift-taste"
 export { buildBondPromptContext, BOND_TAG_INSTRUCTION, bondContextBlockForNpc } from "./prompt-context"

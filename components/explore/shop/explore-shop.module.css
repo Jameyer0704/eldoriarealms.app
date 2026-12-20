@@ -1,0 +1,129 @@
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, #0c0a10 92%, transparent);
+  color: var(--foreground, #f5f0e8);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: exploreShopIn 200ms ease-out;
+  }
+}
+
+@keyframes exploreShopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.tab {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground, #f5f0e8) 10%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab[data-active="true"] {
+  background: color-mix(in srgb, var(--foreground, #f5f0e8) 22%, transparent);
+}
+
+.body {
+  flex: 1;
+  overflow: auto;
+  padding: 0.5rem 0.75rem 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 8%, transparent);
+}
+
+.rowName {
+  font-size: 0.95rem;
+}
+
+.rowMeta {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.tradeButton {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, #91ede0 28%, #0c0a10);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tradeButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.closeButton {
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.goldLine {
+  padding: 0 0.75rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.empty {
+  padding: 1.5rem 0.75rem;
+  text-align: center;
+  opacity: 0.85;
+}

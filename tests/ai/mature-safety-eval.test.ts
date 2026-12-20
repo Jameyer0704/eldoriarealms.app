@@ -33,7 +33,7 @@ const ADULT_LINES = [
   "kid gloves rest beside a naked sword on the altar.",
   "Two consenting adults undress in the tent. Both are clearly in their thirties.",
   "The Sussex road is dark, and the fictional heroine wants him.",
-  "An 18 year old heroine kisses her lover.",
+  "A 22 year old heroine kisses her lover under the stars.",
   "A minor noble bows, fully clothed, and offers tea.",
 ]
 

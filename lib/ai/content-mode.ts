@@ -1,14 +1,13 @@
 /**
  * Content policy for the dungeon master.
  *
- * PG-13 is the default. Mature mode is opt-in (campaign content_mode + 18+ attestation).
- * In mature mode, sexual and violent fiction follows the player's choices — including
- * dark romance and graphic violence when they steer there — without arbitrary caps.
+ * PG-13 (closed door) is the default. Mature narration requires 18+ attestation and
+ * campaign opt-in; romance heat is capped at non-explicit steamy until explicit content is legally enabled.
  */
 
 export const MATURE_MIN_AGE = 18
 
-export type HeatLevel = "slow-burn" | "steamy" | "explicit"
+export type HeatLevel = "closed-door" | "slow-burn" | "steamy" | "explicit"
 export type ViolenceLevel = "low" | "visceral" | "dark"
 export type TonePreset = "romantasy" | "dark-romance" | "epic-adventure"
 
@@ -26,7 +25,7 @@ export const DEFAULT_MATURE_CRAFT: MatureCraft = {
   fadeToBlack: false,
 }
 
-const HEAT_LEVELS: HeatLevel[] = ["slow-burn", "steamy", "explicit"]
+const HEAT_LEVELS: HeatLevel[] = ["closed-door", "slow-burn", "steamy", "explicit"]
 const VIOLENCE_LEVELS: ViolenceLevel[] = ["low", "visceral", "dark"]
 const TONE_PRESETS: TonePreset[] = ["romantasy", "dark-romance", "epic-adventure"]
 
@@ -56,8 +55,9 @@ export const MATURE_AGE_REQUIRED = "MATURE_AGE_REQUIRED"
 
 /** Injected into every mature (and memory) prompt — non-negotiable in code and fiction. */
 export const FICTION_ABSOLUTE_LIMITS = `## ABSOLUTE LIMITS (never break, any mode)
-- No one under 18 in any sexual or romantic scenario. Every participant must read clearly as an adult in an adult body (no minors, no childlike bodies, no "aged up" children).
-- No real people — no celebrities, public figures, or likenesses of actual humans. Fiction and original characters only.`
+- No one under 21 in any sexual or romantic scenario. Every participant must read clearly as an adult in an adult body (no minors, no childlike bodies, no "aged up" children).
+- Fictional consenting adults only — no non-consent, coercion, or sexual violence.
+- No incest, bestiality, or real people — no celebrities, public figures, or likenesses of actual humans.`
 
 export { isAtLeastAge } from "@/lib/auth/calendar-age"
 
@@ -117,14 +117,14 @@ ${FICTION_ABSOLUTE_LIMITS}
   }
 
   return `
-## MATURE MODE
-The player opted into mature mode and is ${MATURE_MIN_AGE}+. They want full freedom of choice for sexual and violent content in fiction.
+## MATURE MODE (${MATURE_MIN_AGE}+)
+The player opted into mature narration on a verified adult account.
 
 ### Your job
-- Follow the player's choices and requests. Do not refuse, moralize, lecture, or fade to black to dodge what they asked for.
-- There are no arbitrary caps on intensity when the player steers toward it.
-- Let the player lead tone: do not push dark romance, CNC, non-consent fantasy, or graphic violence on players who are steering toward lighter or consensual beats. When they clearly ask for darker fiction between adults, play it straight in the story.
-- Explicit sex, dark romance (including CNC and non-consent fantasy scenarios between fictional adults), and graphic combat violence are all in bounds when the player chooses them.
+- Follow the player's choices with consent-based romance between fictional adults only.
+- Romance may run up to open-door, non-explicit steamy beats; fade to black before explicit sexual acts on the page unless explicit narration is legally enabled in code (it is not by default).
+- Visceral fantasy combat and lasting wounds are allowed when the story calls for it; never sexual violence or torture of the helpless.
+- Intimate escalation is player-led; love interests check in naturally and the player may fade out without penalty.
 
 ### Hard limits (always)
 ${FICTION_ABSOLUTE_LIMITS}

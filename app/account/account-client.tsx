@@ -40,6 +40,7 @@ import type { MilestoneStatus } from "@/lib/game/milestones"
 import { CampaignStatsSummary } from "@/components/game/campaign-stats-summary"
 import type { AdventurerStats } from "@/lib/game/campaign-stats"
 import { PrimaryAction } from "@/components/ui/primary-action"
+import { MatureOptInControl } from "@/components/account/mature-opt-in"
 
 interface AccountClientProps {
   talePrimaryHref: string
@@ -54,6 +55,7 @@ interface AccountClientProps {
   emailVerified: boolean
   dobSet: boolean
   adult: boolean
+  matureEnabled: boolean
   legalStatus: LegalAcceptanceStatus
 }
 
@@ -78,6 +80,7 @@ export function AccountClient({
   emailVerified,
   dobSet,
   adult,
+  matureEnabled,
   legalStatus,
 }: AccountClientProps) {
   const router = useRouter()
@@ -517,6 +520,13 @@ export function AccountClient({
             </div>
           </form>
         )}
+
+        {adult ? (
+          <>
+            <div className="divider-ornate my-4 opacity-40" />
+            <MatureOptInControl enabled={matureEnabled} adult={adult} />
+          </>
+        ) : null}
       </section>
 
       {/* Devices / sessions */}

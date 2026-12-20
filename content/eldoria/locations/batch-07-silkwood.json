@@ -1,0 +1,3980 @@
+[
+  {
+    "id": "loc-silkwood",
+    "repo_id": "silkwood",
+    "name": "Silkwood",
+    "kind": "region",
+    "description": "A fae-touched forest where paths rearrange at dusk and every price is paid in stories.",
+    "mood": "Night-blooming orchids, silk mist, whispered bargains.",
+    "lede": "The trees close behind you like a curtain of green silk, and the road you came by is already gone.",
+    "lore": "Silkwood lies between Emberforge and the Ashbound Marches, and it is the only shortcut that can reach the border before the final eclipse. Its paths rearrange at dusk, and strangers in the trees never ask for coin. They ask for a memory, a secret, or a name. The forest is ruled by Sylphira, the Briar Queen, who traps travelers in sweet, painless dreams. Rowan Belladonna and the ranger Sylva Nightbloom both want her grip on the paths broken, and Marrow Wick guides travelers for a price.",
+    "hook": "A lantern hangs from a branch that was empty a moment ago, and its light is the color of moonlit silk.",
+    "encounter": "A soft voice from the mist asks, pleasantly, what you would give to find your way.",
+    "npc_ids": [
+      "marrow-wick",
+      "rowan-belladonna",
+      "sylva-nightbloom"
+    ],
+    "child_ids": [
+      "silkwood-road",
+      "loc-silkwood-border",
+      "loc-shifting-canopy",
+      "loc-weavers-glade",
+      "loc-lantern-path",
+      "loc-rowan-treehouse",
+      "loc-sylva-forest-shrine",
+      "loc-silkwood-grotto",
+      "loc-briar-queens-court",
+      "loc-silkwood-red-ridge"
+    ],
+    "connection_ids": [
+      "silkwood-road",
+      "loc-shifting-canopy"
+    ],
+    "connections": [
+      {
+        "to": "silkwood-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-shifting-canopy",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Mist lifts off the moss in pale ribbons. Somewhere above, birds start singing in a language that sounds almost like words.",
+      "morning": "Green light filters through the canopy. Orchids close, and the paths look almost ordinary.",
+      "afternoon": "The forest is warm and hushed. Silk threads hang between branches, catching the light.",
+      "dusk": "The paths begin to move. Lanterns appear one by one among the trees, and the mist thickens to silk.",
+      "night": "Night-blooming orchids open, pale and glowing. Whispers drift between the trunks, offering bargains."
+    },
+    "room_details": [],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a mossy hollow where the mist pools",
+        "a ring of pale mushrooms off the path"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "silkwood-road",
+    "repo_id": "silkwood.road",
+    "name": "The Silkwood Road",
+    "kind": "wild",
+    "parent_id": "loc-silkwood",
+    "description": "The forest road that runs south from the Emberforge Caravan Gate to the edge of Silkwood, where the trees begin to move.",
+    "mood": "Warm ash fading into moss, orchid scent on the wind, the far drum of the border.",
+    "lede": "South of the Caravan Gate the ash gives way to moss, and the first silk-pale trunks rise out of the green.",
+    "lore": "The Silkwood Road is the caravan route south from Emberforge, marked on every route map at the Caravan Gate as the shortest way to the Ashbound Marches, and the most dangerous. Caravans stop at the forest edge. Few drivers will go further, because beyond the border the paths rearrange at dusk.",
+    "hook": "A caravan sits abandoned at the roadside, its horses gone and its lanterns still lit.",
+    "encounter": "A wood elf with a silver longbow steps out of the ferns, quiet as falling leaves. \"Turn back before dusk,\" she says softly. \"Or stay close to me.\"",
+    "npc_ids": [
+      "sylva-nightbloom"
+    ],
+    "connection_ids": [
+      "loc-emberforge-caravan-gate",
+      "loc-silkwood",
+      "loc-silkwood-border"
+    ],
+    "connections": [
+      {
+        "to": "loc-emberforge-caravan-gate",
+        "turns": 3,
+        "locked_until": "silkwood_road_open"
+      },
+      {
+        "to": "loc-silkwood",
+        "turns": 1
+      },
+      {
+        "to": "loc-silkwood-border",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Dew beads on the moss. The road is pale and quiet, and the forest ahead breathes mist.",
+      "morning": "A few traders hurry north with empty carts, glancing back at the trees.",
+      "afternoon": "Warm light lies across the road. Orchid scent drifts down from the forest edge.",
+      "dusk": "The trees at the forest edge seem to lean closer. Lantern light flickers where no one walks.",
+      "night": "The road is lit only by starlight and the faint glow of orchids. Something whispers a name, almost yours."
+    },
+    "room_details": [
+      {
+        "id": "abandoned-caravan",
+        "name": "The Abandoned Caravan",
+        "atmosphere": {
+          "dusk": "A caravan with torn canvas, lanterns still burning, and no horses in the traces."
+        },
+        "actions": [
+          {
+            "id": "search-caravan",
+            "label": "Search the abandoned caravan",
+            "check": {
+              "skill": "Investigation",
+              "dc": 12
+            },
+            "effect": {
+              "text": "A courier's satchel lies under the bench, its seal unbroken and its strap cut clean.",
+              "quest_id": "q-sw-sylva-arrow"
+            }
+          }
+        ]
+      },
+      {
+        "id": "roadside-milestone",
+        "name": "The Mossy Milestone",
+        "atmosphere": {
+          "morning": "A milestone furred with moss, its carving nearly worn away: SILKWOOD, and a warning beneath."
+        },
+        "actions": [
+          {
+            "id": "read-milestone",
+            "label": "Read the warning",
+            "check": {
+              "skill": "History",
+              "dc": 11
+            },
+            "effect": {
+              "text": "Never give your true name to a stranger in the trees. Trade a memory or a secret instead."
+            }
+          }
+        ]
+      }
+    ],
+    "notes": "Defines the placeholder unlock silkwood-road from batch-06 quest q-ef-cindervow (rewards.unlocks). Connects north to batch-06's loc-emberforge-caravan-gate, whose lore says caravan masters post routes south toward Silkwood; batch-06 has no location exit to silkwood-road and is not edited.",
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "abandoned-caravan",
+      "roadside-milestone"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a trader's camp at the forest edge",
+        "a moss-covered ruin beside the road"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Hesper Lune",
+        "age": 33,
+        "gender": "woman",
+        "pronouns": "she/her",
+        "species": "Human",
+        "role": "Caravan driver who won't enter the forest",
+        "look": "Moss-green scarf, reins in hand, wary eyes",
+        "personality": "Practical, superstitious, kind",
+        "want": "Get her cargo to the border without losing her name",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "silkwood-road",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silkwood-road-day-mid"
+        },
+        "foreground": "TODO:location-silkwood-road-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-emberforge-caravan-gate": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-silkwood": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-silkwood-border": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-emberforge-caravan-gate",
+          "type": "door",
+          "label": "Caravan Gate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "silkwood-road->loc-emberforge-caravan-gate",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "silkwood_road_open",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-silkwood",
+          "type": "door",
+          "label": "Silkwood",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "silkwood-road->loc-silkwood",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silkwood-border",
+          "type": "door",
+          "label": "Silkwood Border",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "silkwood-road->loc-silkwood-border",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-abandoned-caravan",
+          "type": "object",
+          "label": "Abandoned caravan",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A caravan sits abandoned at the roadside, its horses gone and its lanterns still lit."
+        },
+        {
+          "id": "hs-roadside-milestone",
+          "type": "object",
+          "label": "Roadside milestone",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A mossy milestone points south. Someone has scratched out the distance and carved a small leaf."
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-emberforge-caravan-gate",
+          "to": "loc-emberforge-caravan-gate",
+          "exitKey": "silkwood-road->loc-emberforge-caravan-gate",
+          "label": "Caravan Gate",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "silkwood_road_open"
+        },
+        {
+          "hotspotId": "hs-exit-silkwood",
+          "to": "loc-silkwood",
+          "exitKey": "silkwood-road->loc-silkwood",
+          "label": "Silkwood",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silkwood-border",
+          "to": "loc-silkwood-border",
+          "exitKey": "silkwood-road->loc-silkwood-border",
+          "label": "Silkwood Border",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-silkwood-border",
+    "repo_id": "silkwood.border",
+    "name": "The Silkwood Border",
+    "kind": "wild",
+    "parent_id": "loc-silkwood",
+    "description": "The forest edge where travelers wait for a guide, with a ranger's shelter and a ring of old way-lanterns.",
+    "mood": "Fern and damp bark, lantern oil, low voices, the hush before a bargain.",
+    "lede": "At the forest edge, a line of old lanterns hangs between the trunks, and beyond them the mist begins.",
+    "lore": "The Silkwood Border is where travelers hire guides or turn back. Sylva Nightbloom keeps watch here at dawn and in the morning, guarding lost travelers from the Briar Queen's illusions. The way-lanterns are said to have been hung by the first guides, before the Briar Queen took the paths.",
+    "hook": "One way-lantern swings gently, though there is no wind.",
+    "encounter": "Travelers huddle by a small fire, arguing about whether to wait for a guide or risk the mist alone.",
+    "npc_ids": [
+      "sylva-nightbloom",
+      "marrow-wick"
+    ],
+    "connection_ids": [
+      "silkwood-road",
+      "loc-shifting-canopy",
+      "loc-lantern-path"
+    ],
+    "connections": [
+      {
+        "to": "silkwood-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-shifting-canopy",
+        "turns": 1
+      },
+      {
+        "to": "loc-lantern-path",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Pale light touches the way-lanterns. A ranger checks the ferns for tracks, bow unslung.",
+      "morning": "Travelers gather, waiting for a guide. The mist hangs low between the trunks.",
+      "afternoon": "The border is quiet. Lanterns sway, unlit, and the forest hums with insects.",
+      "dusk": "The way-lanterns light themselves, one after another. The paths beyond begin to shift.",
+      "night": "Orchids glow along the edge. The fire burns low, and voices in the mist offer trades."
+    },
+    "room_details": [
+      {
+        "id": "ranger-shelter",
+        "name": "The Ranger's Shelter",
+        "atmosphere": {
+          "dawn": "A lean-to of woven branches with a bow rack, a kettle, and a neat bedroll."
+        },
+        "actions": [
+          {
+            "id": "ask-sylva",
+            "label": "Ask the ranger about the missing courier",
+            "effect": {
+              "text": "Sylva points to tracks leading into the ferns. \"A courier went in two nights ago. The forest kept them.\"",
+              "quest_id": "q-sw-sylva-arrow"
+            }
+          }
+        ]
+      },
+      {
+        "id": "way-lanterns",
+        "name": "The Way-Lantern Ring",
+        "atmosphere": {
+          "dusk": "A ring of old lanterns hung between trunks, glowing pale green as dusk falls."
+        },
+        "actions": [
+          {
+            "id": "light-lantern",
+            "label": "Light a cold way-lantern",
+            "check": {
+              "skill": "Arcana",
+              "dc": 12
+            },
+            "effect": {
+              "text": "The lantern flares soft green, and a path opens through the mist for a moment."
+            }
+          }
+        ]
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "ranger-shelter",
+      "way-lanterns"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A ranger's cottage at the forest edge, with a moss roof.",
+          "decor_suggestions": [
+            "way-lantern",
+            "fern pressing"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-sw-border-guide",
+          "title": "Forest guide's helper",
+          "pay_gp": 20,
+          "skill": "Survival",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        },
+        {
+          "id": "job-sw-lantern-keeper",
+          "title": "Way-lantern keeper",
+          "pay_gp": 15,
+          "skill": "Arcana",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Odran Moss",
+        "age": 38,
+        "gender": "man",
+        "pronouns": "he/him",
+        "species": "Half-Elf",
+        "role": "Way-lantern keeper",
+        "look": "Grey-green cloak, lantern pole over one shoulder",
+        "personality": "Quiet, watchful, tells old stories",
+        "want": "Relight every way-lantern before the paths shift for good",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silkwood-border",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silkwood-border-day-mid"
+        },
+        "foreground": "TODO:location-silkwood-border-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:silkwood-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-shifting-canopy": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-lantern-path": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silkwood-road",
+          "type": "door",
+          "label": "Silkwood Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-silkwood-border->silkwood-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-shifting-canopy",
+          "type": "door",
+          "label": "Shifting Canopy",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-silkwood-border->loc-shifting-canopy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-lantern-path",
+          "type": "door",
+          "label": "Lantern Path",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-silkwood-border->loc-lantern-path",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-sylva-nightbloom",
+          "type": "npc",
+          "label": "Sylva Nightbloom",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "refId": "sylva-nightbloom",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-marrow-wick",
+          "type": "npc",
+          "label": "Marrow Wick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "marrow-wick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-way-lanterns",
+          "type": "object",
+          "label": "Ring of way-lanterns",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "One way-lantern swings gently, though there is no wind. The others hang still and green."
+        },
+        {
+          "id": "hs-ranger-shelter",
+          "type": "object",
+          "label": "Ranger's shelter",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A low shelter of woven branches, with a cold fire ring and a folded blanket."
+        },
+        {
+          "id": "hs-way-lantern-oil",
+          "type": "loot",
+          "label": "Way-lantern oil",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7344,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6944
+          },
+          "refId": "i-sw-way-lantern-oil",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-way-lantern-oil",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small flask of pale green oil stands beneath a lantern hook, stoppered with moss.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "sylva-nightbloom",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-sylva-nightbloom"
+        },
+        {
+          "npcId": "marrow-wick",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "morning": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "afternoon": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "dusk": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "night": {
+              "x": 0.6719,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-marrow-wick"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silkwood-road",
+          "to": "silkwood-road",
+          "exitKey": "loc-silkwood-border->silkwood-road",
+          "label": "Silkwood Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-shifting-canopy",
+          "to": "loc-shifting-canopy",
+          "exitKey": "loc-silkwood-border->loc-shifting-canopy",
+          "label": "Shifting Canopy",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-lantern-path",
+          "to": "loc-lantern-path",
+          "exitKey": "loc-silkwood-border->loc-lantern-path",
+          "label": "Lantern Path",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-shifting-canopy",
+    "repo_id": "silkwood.shifting-canopy",
+    "name": "The Shifting Canopy",
+    "kind": "wild",
+    "parent_id": "loc-silkwood",
+    "description": "The heart of Silkwood, where paths rearrange at dusk and Marrow Wick bargains with travelers.",
+    "mood": "Silk mist, orchid perfume, creaking branches, soft laughter from nowhere.",
+    "lede": "The canopy closes overhead, and the path behind you curls away into mist like a ribbon pulled loose.",
+    "lore": "The Shifting Canopy is the heart of Silkwood. Here Marrow Wick meets travelers and names the forest's toll: a true secret or a cherished memory. The paths rearrange at dusk, and anyone who gives their true name to a stranger in the trees is bound to the forest's bargains. Rowan Belladonna walks the canopy from dawn to night.",
+    "hook": "Three lanterns bob ahead through the mist, then drift apart.",
+    "encounter": "A figure in a long coat steps from behind a trunk, smiling. \"Welcome to Silkwood. I'm Marrow Wick. And you are...? Don't answer that.\"",
+    "npc_ids": [
+      "marrow-wick",
+      "rowan-belladonna"
+    ],
+    "connection_ids": [
+      "loc-silkwood-border",
+      "loc-silkwood",
+      "loc-weavers-glade",
+      "loc-lantern-path",
+      "loc-rowan-treehouse",
+      "loc-briar-queens-court"
+    ],
+    "connections": [
+      {
+        "to": "loc-silkwood-border",
+        "turns": 1
+      },
+      {
+        "to": "loc-silkwood",
+        "turns": 1
+      },
+      {
+        "to": "loc-weavers-glade",
+        "turns": 1
+      },
+      {
+        "to": "loc-lantern-path",
+        "turns": 1
+      },
+      {
+        "to": "loc-rowan-treehouse",
+        "turns": 1
+      },
+      {
+        "to": "loc-briar-queens-court",
+        "turns": 2,
+        "locked_until": "silkwood_toll_chosen"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Mist pools in the hollows. The paths lie still, as if resting after a long night of moving.",
+      "morning": "Green light falls in long shafts. Silk threads glitter between the branches.",
+      "afternoon": "The canopy is warm and dim. Somewhere, someone hums a tune you almost remember.",
+      "dusk": "The trunks seem to turn. Paths curl and split, and lanterns bloom in the mist.",
+      "night": "Orchids glow pale along the branches. Whispers weave through the dark, naming prices."
+    },
+    "room_details": [
+      {
+        "id": "bargain-hollow",
+        "name": "The Bargain Hollow",
+        "atmosphere": {
+          "dusk": "A hollow of moss and roots where a lantern hangs low, and a guide waits with a patient smile."
+        },
+        "actions": [
+          {
+            "id": "bargain-marrow",
+            "label": "Bargain with Marrow Wick",
+            "effect": {
+              "text": "Marrow tilts the lantern. \"A secret about the Crown,\" comes the offer, \"or a memory you love. Or you can refuse. The forest loves a refusal.\"",
+              "quest_id": "q-sw-story-price"
+            }
+          }
+        ]
+      },
+      {
+        "id": "shifting-fork",
+        "name": "The Shifting Fork",
+        "atmosphere": {
+          "night": "Three paths meet under a knot of roots, and none of them is where it was a moment ago."
+        },
+        "actions": [
+          {
+            "id": "choose-path",
+            "label": "Choose a path at the fork",
+            "check": {
+              "skill": "Survival/Wisdom",
+              "dc": 13
+            },
+            "effect": {
+              "text": "The left path smells of orchids. The right smells of rain. The middle one smells of woodsmoke from far away."
+            }
+          }
+        ]
+      },
+      {
+        "id": "orchid-bough",
+        "name": "The Orchid Bough",
+        "atmosphere": {
+          "night": "A low bough heavy with night-blooming orchids, pale as moonlight."
+        },
+        "actions": [
+          {
+            "id": "gather-orchid",
+            "label": "Gather a night-blooming orchid",
+            "check": {
+              "skill": "Nature",
+              "dc": 12
+            },
+            "effect": {
+              "text": "The orchid comes free with a sigh, cool and faintly glowing."
+            }
+          }
+        ]
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "bargain-hollow",
+      "shifting-fork",
+      "orchid-bough"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [
+        {
+          "faction_id": "silver-concord",
+          "contact_npc_id": null,
+          "join_note": "Concord scholars study the fae leylines; join via reputation >= 1 or initiation check DC 13."
+        }
+      ],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-shifting-canopy",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-shifting-canopy-day-mid"
+        },
+        "foreground": "TODO:location-shifting-canopy-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-silkwood-border": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-silkwood": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-weavers-glade": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-lantern-path": {
+          "x": 0.5156,
+          "y": 0.8611
+        },
+        "from:loc-rowan-treehouse": {
+          "x": 0.2656,
+          "y": 0.3056
+        },
+        "from:loc-briar-queens-court": {
+          "x": 0.7656,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silkwood-border",
+          "type": "door",
+          "label": "Silkwood Border",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-shifting-canopy->loc-silkwood-border",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silkwood",
+          "type": "door",
+          "label": "Silkwood",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-shifting-canopy->loc-silkwood",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-weavers-glade",
+          "type": "door",
+          "label": "Weaver's Glade",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-shifting-canopy->loc-weavers-glade",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-lantern-path",
+          "type": "door",
+          "label": "Lantern Path",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-shifting-canopy->loc-lantern-path",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-rowan-treehouse",
+          "type": "door",
+          "label": "Rowan's Treehouse",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "loc-shifting-canopy->loc-rowan-treehouse",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-briar-queens-court",
+          "type": "door",
+          "label": "Briar Queen's Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          },
+          "refId": "loc-shifting-canopy->loc-briar-queens-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "silkwood_toll_chosen",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-marrow-wick",
+          "type": "npc",
+          "label": "Marrow Wick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5833
+          },
+          "refId": "marrow-wick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-npc-rowan-belladonna",
+          "type": "npc",
+          "label": "Rowan Belladonna",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "rowan-belladonna",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-shifting-fork",
+          "type": "object",
+          "label": "Shifting fork",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Three paths meet here. When you look away, the left one seems to have moved."
+        },
+        {
+          "id": "hs-night-orchid",
+          "type": "loot",
+          "label": "Silkwood night-orchid",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7656,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6944
+          },
+          "refId": "i-sw-night-orchid",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-night-orchid",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A pale orchid grows from the orchid bough. It opens only after dusk and glows faintly.",
+          "once": true
+        },
+        {
+          "id": "hs-bargain-hollow",
+          "type": "container",
+          "label": "Bargain hollow",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-toll-thread",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A hollow in an old trunk holds knotted threads, one for every bargain paid.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "marrow-wick",
+          "at": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.4219,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-marrow-wick"
+        },
+        {
+          "npcId": "rowan-belladonna",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "morning": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "afternoon": null,
+            "dusk": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-rowan-belladonna"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silkwood-border",
+          "to": "loc-silkwood-border",
+          "exitKey": "loc-shifting-canopy->loc-silkwood-border",
+          "label": "Silkwood Border",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silkwood",
+          "to": "loc-silkwood",
+          "exitKey": "loc-shifting-canopy->loc-silkwood",
+          "label": "Silkwood",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-weavers-glade",
+          "to": "loc-weavers-glade",
+          "exitKey": "loc-shifting-canopy->loc-weavers-glade",
+          "label": "Weaver's Glade",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-lantern-path",
+          "to": "loc-lantern-path",
+          "exitKey": "loc-shifting-canopy->loc-lantern-path",
+          "label": "Lantern Path",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-rowan-treehouse",
+          "to": "loc-rowan-treehouse",
+          "exitKey": "loc-shifting-canopy->loc-rowan-treehouse",
+          "label": "Rowan's Treehouse",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-briar-queens-court",
+          "to": "loc-briar-queens-court",
+          "exitKey": "loc-shifting-canopy->loc-briar-queens-court",
+          "label": "Briar Queen's Court",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          },
+          "lockedUntil": "silkwood_toll_chosen"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-weavers-glade",
+    "repo_id": "silkwood.weavers-glade",
+    "name": "Weaver's Glade",
+    "kind": "wild",
+    "parent_id": "loc-silkwood",
+    "description": "A glade strung with silk threads where fae weavers and travelers trade stories, with a fire ring and a silk loom.",
+    "mood": "Silk rustling, fire crackle, laughter, the soft click of a loom.",
+    "lede": "Threads of silk stretch across the glade like harp strings, and the light turns them silver.",
+    "lore": "Weaver's Glade is the one place in Silkwood where the paths stay still. Travelers, traders and fae meet here to trade stories instead of coin. Rowan Belladonna and Sylva Nightbloom both spend afternoons and nights here.",
+    "hook": "A half-woven tapestry hangs on the loom, showing a forest path that ends in thorns.",
+    "encounter": "A weaver looks up from the loom. \"A story for a thread,\" the weaver says. \"A good one.\"",
+    "npc_ids": [
+      "rowan-belladonna",
+      "sylva-nightbloom"
+    ],
+    "connection_ids": [
+      "loc-shifting-canopy",
+      "loc-sylva-forest-shrine",
+      "loc-silkwood-grotto",
+      "loc-rowan-treehouse"
+    ],
+    "connections": [
+      {
+        "to": "loc-shifting-canopy",
+        "turns": 1
+      },
+      {
+        "to": "loc-sylva-forest-shrine",
+        "turns": 1
+      },
+      {
+        "to": "loc-silkwood-grotto",
+        "turns": 1
+      },
+      {
+        "to": "loc-rowan-treehouse",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Dew hangs on the silk threads like beads. The loom is still, the fire banked.",
+      "morning": "Weavers stretch new threads across the glade. Light turns them gold.",
+      "afternoon": "The glade fills with travelers trading stories by the fire ring.",
+      "dusk": "Lanterns are hung in the threads. Music starts, soft and strange.",
+      "night": "The silk glows faintly. Dancers move between the threads, and the fire burns blue-white."
+    },
+    "room_details": [
+      {
+        "id": "silk-loom",
+        "name": "The Silk Loom",
+        "atmosphere": {
+          "afternoon": "A tall loom strung with mist-silk, a half-finished tapestry hanging from its beam."
+        },
+        "actions": [
+          {
+            "id": "weave-silk",
+            "label": "Weave mist-silk at the loom",
+            "check": {
+              "skill": "Sleight of Hand",
+              "dc": 13
+            },
+            "effect": {
+              "text": "The threads slide together, soft as breath, and hold.",
+              "quest_id": "q-sw-daily-threads"
+            }
+          }
+        ]
+      },
+      {
+        "id": "fire-ring",
+        "name": "The Story Fire Ring",
+        "atmosphere": {
+          "night": "A ring of smooth stones around a low fire, logs set for listeners."
+        },
+        "actions": [
+          {
+            "id": "trade-story",
+            "label": "Trade a story at the fire",
+            "check": {
+              "skill": "Performance",
+              "dc": 12
+            },
+            "effect": {
+              "text": "The listeners lean in. Your story earns a nod, and a thread of silk pressed into your palm."
+            }
+          }
+        ]
+      },
+      {
+        "id": "glade-camp",
+        "name": "The Glade Camp",
+        "atmosphere": {
+          "night": "Bedrolls and small tents at the glade's edge, a campfire glowing between them."
+        },
+        "actions": [
+          {
+            "id": "tend-campfire",
+            "label": "Tend the campfire with Sylva",
+            "effect": {
+              "text": "Sylva feeds the fire a dry branch and glances at you, quiet and steady.",
+              "quest_id": "q-sw-sylva-arrow"
+            }
+          }
+        ]
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "silk-loom",
+      "fire-ring",
+      "glade-camp"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "A silk-curtained room in the weavers' lodge.",
+          "decor_suggestions": [
+            "silk hanging",
+            "orchid vase"
+          ]
+        },
+        {
+          "available": true,
+          "tier": "townhouse",
+          "cost_gp": 280,
+          "note": "A tree-house lodge on the glade's edge, granted by weaver favor.",
+          "decor_suggestions": [
+            "woven tapestry",
+            "firefly lamp"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-sw-silk-weaver",
+          "title": "Silk weaver",
+          "pay_gp": 18,
+          "skill": "Sleight of Hand",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        },
+        {
+          "id": "job-sw-story-teller",
+          "title": "Storyteller at the fire ring",
+          "pay_gp": 15,
+          "skill": "Performance",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [
+        {
+          "id": "craft-sw-orchid-comb",
+          "name": "Night-Orchid Hair Comb",
+          "kind": "gift",
+          "rarity": "uncommon",
+          "dc": 14,
+          "materials": [
+            "night-orchid",
+            "silk thread"
+          ],
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        },
+        {
+          "id": "craft-sw-mist-salve",
+          "name": "Mist Salve",
+          "kind": "consumable",
+          "rarity": "common",
+          "dc": 12,
+          "materials": [
+            "moss",
+            "spring water"
+          ],
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        },
+        {
+          "id": "craft-sw-silk-wraps",
+          "name": "Mist-Silk Arm Wraps",
+          "kind": "gear",
+          "rarity": "uncommon",
+          "dc": 14,
+          "materials": [
+            "mist-silk",
+            "leather"
+          ],
+          "bonus": {
+            "scope": "stealth",
+            "bonus": 1
+          },
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        }
+      ],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Linnea Thorne",
+        "age": 29,
+        "gender": "woman",
+        "pronouns": "she/her",
+        "species": "Fae-Touched Human",
+        "role": "Silk weaver",
+        "look": "Silver-threaded braid, fingers stained green",
+        "personality": "Warm, curious, sharp bargainer",
+        "want": "Finish the tapestry that shows the way out of the thorns",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-weavers-glade",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-weavers-glade-day-mid"
+        },
+        "foreground": "TODO:location-weavers-glade-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-shifting-canopy": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-sylva-forest-shrine": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-silkwood-grotto": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-rowan-treehouse": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-shifting-canopy",
+          "type": "door",
+          "label": "Shifting Canopy",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-weavers-glade->loc-shifting-canopy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-sylva-forest-shrine",
+          "type": "door",
+          "label": "Forest Shrine",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-weavers-glade->loc-sylva-forest-shrine",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silkwood-grotto",
+          "type": "door",
+          "label": "Spring Grotto",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-weavers-glade->loc-silkwood-grotto",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-rowan-treehouse",
+          "type": "door",
+          "label": "Rowan's Treehouse",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-weavers-glade->loc-rowan-treehouse",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-rowan-belladonna",
+          "type": "npc",
+          "label": "Rowan Belladonna",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "refId": "rowan-belladonna",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-sylva-nightbloom",
+          "type": "npc",
+          "label": "Sylva Nightbloom",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "sylva-nightbloom",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon",
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-silk-loom",
+          "type": "object",
+          "label": "Silk loom",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A half-woven tapestry hangs on the loom, showing a forest path that ends in thorns."
+        },
+        {
+          "id": "hs-fire-ring",
+          "type": "object",
+          "label": "Fire ring",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A ring of stones around a low fire, with logs drawn close for listeners."
+        },
+        {
+          "id": "hs-glade-trader",
+          "type": "shop",
+          "label": "Glade trader's stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7519,
+            "y": 0.4122,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.5278
+          },
+          "refId": "shop-weavers-glade",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "A stall hung with mist-silk, salves and carved combs. The trader smiles and names a fair price."
+        },
+        {
+          "id": "hs-woven-story",
+          "type": "loot",
+          "label": "Woven story strip",
+          "shape": {
+            "kind": "circle",
+            "x": 0.4531,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.75
+          },
+          "refId": "i-sw-woven-story",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-woven-story",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A strip of silk lies by the loom, a story woven into it in tiny knots.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "rowan-belladonna",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-rowan-belladonna"
+        },
+        {
+          "npcId": "sylva-nightbloom",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "dusk": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "night": {
+              "x": 0.6719,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-sylva-nightbloom"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-shifting-canopy",
+          "to": "loc-shifting-canopy",
+          "exitKey": "loc-weavers-glade->loc-shifting-canopy",
+          "label": "Shifting Canopy",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-sylva-forest-shrine",
+          "to": "loc-sylva-forest-shrine",
+          "exitKey": "loc-weavers-glade->loc-sylva-forest-shrine",
+          "label": "Forest Shrine",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silkwood-grotto",
+          "to": "loc-silkwood-grotto",
+          "exitKey": "loc-weavers-glade->loc-silkwood-grotto",
+          "label": "Spring Grotto",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-rowan-treehouse",
+          "to": "loc-rowan-treehouse",
+          "exitKey": "loc-weavers-glade->loc-rowan-treehouse",
+          "label": "Rowan's Treehouse",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "shops": [
+        "shop-weavers-glade"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-lantern-path",
+    "repo_id": "silkwood.lantern-path",
+    "name": "The Lantern Path",
+    "kind": "wild",
+    "parent_id": "loc-silkwood",
+    "description": "A winding path marked by three shifting lanterns that lead travelers who keep silent.",
+    "mood": "Floating light, moss underfoot, held breath, mist curling.",
+    "lede": "Three lanterns drift ahead of you through the mist, and every time you blink, they are somewhere new.",
+    "lore": "The Lantern Path is Marrow Wick's test for travelers. Follow the three shifting lanterns without speaking your true name, and the path leads true. Speak it, and the lanterns lead into the Briar Queen's thorns.",
+    "hook": "The nearest lantern pauses, as if waiting for you to follow.",
+    "encounter": "Marrow Wick leans on a crooked staff. \"Follow the lights,\" Marrow says. \"And whatever you do, don't tell them who you are.\"",
+    "npc_ids": [
+      "marrow-wick"
+    ],
+    "connection_ids": [
+      "loc-silkwood-border",
+      "loc-shifting-canopy",
+      "loc-briar-queens-court"
+    ],
+    "connections": [
+      {
+        "to": "loc-silkwood-border",
+        "turns": 1
+      },
+      {
+        "to": "loc-shifting-canopy",
+        "turns": 1
+      },
+      {
+        "to": "loc-briar-queens-court",
+        "turns": 2,
+        "locked_until": "silkwood_toll_chosen"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "The lanterns are dim in the morning light, drifting slowly.",
+      "morning": "Sunlight filters through. The lanterns glow faintly, easy to follow.",
+      "afternoon": "The path is quiet. Lanterns hang still among the leaves.",
+      "dusk": "The lanterns brighten and begin to wander.",
+      "night": "The three lanterns glow pale green, weaving through the mist."
+    },
+    "room_details": [
+      {
+        "id": "first-lantern",
+        "name": "The First Lantern",
+        "atmosphere": {
+          "dusk": "A lantern of green glass hanging from a crooked branch."
+        },
+        "actions": [
+          {
+            "id": "follow-lanterns",
+            "label": "Follow the three shifting lanterns",
+            "check": {
+              "skill": "Survival/Wisdom",
+              "dc": 15
+            },
+            "effect": {
+              "text": "The lanterns drift ahead, and you keep your name behind your teeth.",
+              "quest_id": "q-sw-marrow-lanterns"
+            }
+          }
+        ]
+      },
+      {
+        "id": "thorn-turn",
+        "name": "The Thorn Turn",
+        "atmosphere": {
+          "night": "A bend in the path where black briars creep across the moss."
+        },
+        "actions": []
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "first-lantern",
+      "thorn-turn"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-lantern-path",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-lantern-path-day-mid"
+        },
+        "foreground": "TODO:location-lantern-path-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-silkwood-border": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-shifting-canopy": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-briar-queens-court": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silkwood-border",
+          "type": "door",
+          "label": "Silkwood Border",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-lantern-path->loc-silkwood-border",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-shifting-canopy",
+          "type": "door",
+          "label": "Shifting Canopy",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-lantern-path->loc-shifting-canopy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-briar-queens-court",
+          "type": "door",
+          "label": "Briar Queen's Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-lantern-path->loc-briar-queens-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "silkwood_toll_chosen",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-marrow-wick",
+          "type": "npc",
+          "label": "Marrow Wick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "marrow-wick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-first-lantern",
+          "type": "object",
+          "label": "First lantern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The nearest lantern pauses, as if waiting for you to follow."
+        },
+        {
+          "id": "hs-thorn-turn",
+          "type": "object",
+          "label": "Thorn turn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The path bends past a wall of thorns. Beyond it, the mist smells faintly of roses."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "marrow-wick",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-marrow-wick"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silkwood-border",
+          "to": "loc-silkwood-border",
+          "exitKey": "loc-lantern-path->loc-silkwood-border",
+          "label": "Silkwood Border",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-shifting-canopy",
+          "to": "loc-shifting-canopy",
+          "exitKey": "loc-lantern-path->loc-shifting-canopy",
+          "label": "Shifting Canopy",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-briar-queens-court",
+          "to": "loc-briar-queens-court",
+          "exitKey": "loc-lantern-path->loc-briar-queens-court",
+          "label": "Briar Queen's Court",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "lockedUntil": "silkwood_toll_chosen"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-rowan-treehouse",
+    "repo_id": "silkwood.rowan-treehouse",
+    "name": "Rowan's Treehouse Canopy",
+    "kind": "room",
+    "parent_id": "loc-shifting-canopy",
+    "description": "A moss-soft treehouse high in the canopy, strung with silk and lit by fireflies, where Rowan Belladonna lives.",
+    "mood": "Moss, orchid perfume, firefly light, warm wood.",
+    "lede": "A rope ladder of braided silk leads up into the branches, to a platform soft with moss.",
+    "lore": "Rowan Belladonna's treehouse sits high in the Shifting Canopy, hidden by mist. It is moss-soft, lit by fireflies at night, and full of small treasures traded for stories.",
+    "hook": "A night-orchid is tucked into the ladder's top rung, fresh.",
+    "encounter": "Rowan leans over the edge, dark curls spilling, and smiles. \"You found me. Clever. Or lucky. I'll take either.\"",
+    "npc_ids": [
+      "rowan-belladonna"
+    ],
+    "connection_ids": [
+      "loc-shifting-canopy",
+      "loc-weavers-glade"
+    ],
+    "connections": [
+      {
+        "to": "loc-shifting-canopy",
+        "turns": 1
+      },
+      {
+        "to": "loc-weavers-glade",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "Mist drifts through the branches. Fireflies fade as the sky pales.",
+      "morning": "Sunlight dapples the moss floor. The silk curtains stir.",
+      "afternoon": "The treehouse is warm and quiet, orchids closing in the heat.",
+      "dusk": "Fireflies begin to rise. The canopy turns violet.",
+      "night": "Fireflies light the moss-soft canopy. Orchids open, pale and sweet."
+    },
+    "room_details": [
+      {
+        "id": "moss-platform",
+        "name": "The Moss Platform",
+        "atmosphere": {
+          "night": "A wide platform of living moss, cushions of woven silk, fireflies drifting."
+        },
+        "actions": []
+      },
+      {
+        "id": "treasure-nook",
+        "name": "The Treasure Nook",
+        "atmosphere": {
+          "dusk": "Shelves of small traded things: combs, ribbons, a cracked music box."
+        },
+        "actions": []
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "moss-platform",
+      "treasure-nook"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-rowan-treehouse",
+      "region": "silkwood",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-rowan-treehouse-day-mid"
+        },
+        "foreground": "TODO:location-rowan-treehouse-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-shifting-canopy": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-weavers-glade": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-shifting-canopy",
+          "type": "door",
+          "label": "Shifting Canopy",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-rowan-treehouse->loc-shifting-canopy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-weavers-glade",
+          "type": "door",
+          "label": "Weaver's Glade",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-rowan-treehouse->loc-weavers-glade",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-rowan-belladonna",
+          "type": "npc",
+          "label": "Rowan Belladonna",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "rowan-belladonna",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-moss-platform",
+          "type": "object",
+          "label": "Moss platform",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A moss-soft platform high in the canopy, strung with silk and lit by fireflies."
+        },
+        {
+          "id": "hs-treasure-nook",
+          "type": "container",
+          "label": "Treasure nook",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6631,
+            "y": 0.4778,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-orchid-comb",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A nook of small treasures traded for stories: ribbons, shells, and a carved comb.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "rowan-belladonna",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-rowan-belladonna"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-shifting-canopy",
+          "to": "loc-shifting-canopy",
+          "exitKey": "loc-rowan-treehouse->loc-shifting-canopy",
+          "label": "Shifting Canopy",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-weavers-glade",
+          "to": "loc-weavers-glade",
+          "exitKey": "loc-rowan-treehouse->loc-weavers-glade",
+          "label": "Weaver's Glade",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-sylva-forest-shrine",
+    "repo_id": "silkwood.forest-shrine",
+    "name": "The Forest Shrine",
+    "kind": "wild",
+    "parent_id": "loc-weavers-glade",
+    "description": "An old stone shrine deep in the trees, carved with leaves, where rangers leave offerings for travelers lost in Silkwood.",
+    "mood": "Old stone, moss, candle wax, quiet.",
+    "lede": "Moss-covered stones stand in a ring, carved with leaves, and candles burn in their hollows.",
+    "lore": "The Forest Shrine is older than the Briar Queen's rule. Rangers leave offerings here for travelers lost in Silkwood. Sylva Nightbloom comes here to remember those she could not bring home.",
+    "hook": "A silver arrowhead lies on the altar stone, polished by many hands.",
+    "encounter": "Sylva kneels by the stones, head bowed. She rises without a sound.",
+    "npc_ids": [
+      "sylva-nightbloom"
+    ],
+    "connection_ids": [
+      "loc-weavers-glade"
+    ],
+    "connections": [
+      {
+        "to": "loc-weavers-glade",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Mist curls around the stones. Candles flicker, still burning from the night.",
+      "morning": "Light falls through the leaves onto the carved stone.",
+      "afternoon": "The shrine is cool and green. Birds sing softly.",
+      "dusk": "Candles are lit in the hollows. Shadows lengthen.",
+      "night": "Candlelight glows on mossy stone. The forest is silent around it."
+    },
+    "room_details": [
+      {
+        "id": "altar-stone",
+        "name": "The Altar Stone",
+        "atmosphere": {
+          "night": "A flat stone carved with leaves, a silver arrowhead at its center."
+        },
+        "actions": [
+          {
+            "id": "leave-offering",
+            "label": "Leave an offering for the lost",
+            "effect": {
+              "text": "The candle flames lean toward your offering, then stand straight again."
+            }
+          }
+        ]
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "altar-stone"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [
+        {
+          "faction_id": "veiled-circle",
+          "contact_npc_id": null,
+          "join_note": "Silkwood whispers reach the Veiled Circle; join via initiation check DC 13 or reputation >= 1."
+        }
+      ],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-sylva-forest-shrine",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-sylva-forest-shrine-day-mid"
+        },
+        "foreground": "TODO:location-sylva-forest-shrine-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-weavers-glade": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-weavers-glade",
+          "type": "door",
+          "label": "Weaver's Glade",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-sylva-forest-shrine->loc-weavers-glade",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-altar-stone",
+          "type": "object",
+          "label": "Altar stone",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "An old stone altar carved with leaves. Rangers leave offerings here for travelers lost in the forest."
+        },
+        {
+          "id": "hs-fern-charm",
+          "type": "loot",
+          "label": "Fern-knot charm",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3594,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.6944
+          },
+          "refId": "i-sw-fern-charm",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-fern-charm",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A charm of knotted fern stems rests among the offerings, still green.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-weavers-glade",
+          "to": "loc-weavers-glade",
+          "exitKey": "loc-sylva-forest-shrine->loc-weavers-glade",
+          "label": "Weaver's Glade",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-silkwood-grotto",
+    "repo_id": "silkwood.grotto",
+    "name": "The Spring Grotto",
+    "kind": "wild",
+    "parent_id": "loc-weavers-glade",
+    "description": "A mossy grotto by a warm forest spring, hung with lanterns.",
+    "mood": "Warm water, moss, lantern glow, dripping stone.",
+    "lede": "Warm steam rises from a spring in a mossy hollow, and lanterns hang from the roots above.",
+    "lore": "The Spring Grotto is a hidden place where the forest's water runs warm. Rangers rest here after long watches. It is where Sylva Nightbloom brings the one she trusts most.",
+    "hook": "A bow leans against the mossy wall, unstrung.",
+    "encounter": "The grotto is empty, lanterns lit, the water steaming softly.",
+    "npc_ids": [
+      "sylva-nightbloom"
+    ],
+    "connection_ids": [
+      "loc-weavers-glade"
+    ],
+    "connections": [
+      {
+        "to": "loc-weavers-glade",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "Steam drifts over the spring. Lanterns burn low.",
+      "morning": "Light filters through the roots. The water glows green.",
+      "afternoon": "The grotto is warm and still.",
+      "dusk": "Lanterns brighten. Steam turns gold.",
+      "night": "Lantern light moves on the warm water. Moss is soft underfoot."
+    },
+    "room_details": [
+      {
+        "id": "warm-spring",
+        "name": "The Warm Spring",
+        "atmosphere": {
+          "night": "A pool of warm water edged with moss, lanterns reflected on its surface."
+        },
+        "actions": []
+      }
+    ],
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "warm-spring"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silkwood-grotto",
+      "region": "silkwood",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silkwood-grotto-day-mid"
+        },
+        "foreground": "TODO:location-silkwood-grotto-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-weavers-glade": {
+          "x": 0.1719,
+          "y": 0.5278
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-weavers-glade",
+          "type": "door",
+          "label": "Weaver's Glade",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-silkwood-grotto->loc-weavers-glade",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-warm-spring",
+          "type": "object",
+          "label": "Warm spring",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The forest's water runs warm here, steaming softly under hanging lanterns."
+        },
+        {
+          "id": "hs-spring-flask",
+          "type": "loot",
+          "label": "Warm spring flask",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7031,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6944
+          },
+          "refId": "i-sw-spring-water",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-spring-water",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A flask of warm spring water stands on a mossy ledge, corked and waiting.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-weavers-glade",
+          "to": "loc-weavers-glade",
+          "exitKey": "loc-silkwood-grotto->loc-weavers-glade",
+          "label": "Weaver's Glade",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-briar-queens-court",
+    "repo_id": "silkwood.briar-court",
+    "name": "The Briar Queen's Court",
+    "kind": "dungeon",
+    "parent_id": "loc-silkwood",
+    "description": "The thorned heart of Silkwood, where Sylphira, the Briar Queen, holds her court of black roses and sweet illusions.",
+    "mood": "Black roses, thorn and perfume, sweet dreams, danger under silk.",
+    "lede": "Black roses climb walls of woven thorn, and the air is thick with a sweetness that makes your eyes heavy.",
+    "lore": "The Briar Queen's Court is where Sylphira traps travelers in painless dreams of everything they want. She wears the face of the one you love and offers a dream with no pain. Spotting the false face breaks the glamour. She can be defeated by blade or outwitted by Marrow Wick's riddle.",
+    "hook": "A voice you know calls to you from deeper in the thorns.",
+    "encounter": "Someone who looks like the one you love steps from the roses, smiling.",
+    "npc_ids": [
+      "briar-queen-sylphira",
+      "rowan-belladonna",
+      "sylva-nightbloom"
+    ],
+    "connection_ids": [
+      "loc-shifting-canopy",
+      "loc-lantern-path",
+      "loc-silkwood-red-ridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-shifting-canopy",
+        "turns": 2,
+        "locked_until": "silkwood_toll_chosen"
+      },
+      {
+        "to": "loc-lantern-path",
+        "turns": 2,
+        "locked_until": "silkwood_toll_chosen"
+      },
+      {
+        "to": "loc-silkwood-red-ridge",
+        "turns": 2,
+        "locked_until": "boss_briar_done"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "The black roses are closed. Thorns glisten with dew.",
+      "morning": "Dim light filters through the thorns. The sweetness lingers.",
+      "afternoon": "The court is hushed. Petals drift down.",
+      "dusk": "The roses open, black and shining. The air grows heavy.",
+      "night": "The court glows faintly red. Whispers promise rest."
+    },
+    "room_details": [
+      {
+        "id": "mirage-hall",
+        "name": "The Mirage Hall",
+        "atmosphere": {
+          "night": "A hall of black roses where the air shimmers like heat."
+        },
+        "actions": [
+          {
+            "id": "spot-tell",
+            "label": "Look for the tell in the false face",
+            "check": {
+              "skill": "Insight/Wisdom",
+              "dc": 15
+            },
+            "effect": {
+              "text": "Something is wrong with the smile. You know it, because you know the real one.",
+              "quest_id": "q-sw-story-price"
+            }
+          }
+        ]
+      },
+      {
+        "id": "thorn-throne",
+        "name": "The Thorn Throne",
+        "atmosphere": {
+          "dusk": "A throne woven of black briars and roses, empty and waiting."
+        },
+        "actions": []
+      }
+    ],
+    "boss": {
+      "boss_id": "boss-briar-queen-sylphira",
+      "name": "Sylphira, the Briar Queen"
+    },
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "mirage-hall",
+      "thorn-throne"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": true
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-briar-queens-court",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-briar-queens-court-day-mid"
+        },
+        "foreground": "TODO:location-briar-queens-court-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-shifting-canopy": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-lantern-path": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-silkwood-red-ridge": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-shifting-canopy",
+          "type": "door",
+          "label": "Shifting Canopy",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-briar-queens-court->loc-shifting-canopy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "silkwood_toll_chosen",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-lantern-path",
+          "type": "door",
+          "label": "Lantern Path",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-briar-queens-court->loc-lantern-path",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "silkwood_toll_chosen",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-silkwood-red-ridge",
+          "type": "door",
+          "label": "Red Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-briar-queens-court->loc-silkwood-red-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "boss_briar_done",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-briar-queen-sylphira",
+          "type": "enemy",
+          "label": "Sylphira, the Briar Queen",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "briar-queen-sylphira",
+          "defaultAction": "attack",
+          "actions": [
+            "attack",
+            "cast",
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_briar_done"
+            }
+          }
+        },
+        {
+          "id": "hs-thorn-throne",
+          "type": "object",
+          "label": "Thorn throne",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2606,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A throne woven of black briars and roses, empty and waiting."
+        },
+        {
+          "id": "hs-briar-petal",
+          "type": "loot",
+          "label": "Black rose petal",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "refId": "i-sw-briar-petal",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sw-briar-petal",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A petal from a black rose lies on the moss, dark as ink and soft as breath.",
+          "once": true
+        },
+        {
+          "id": "hs-briar-thorn",
+          "type": "loot",
+          "label": "Briar Thorn",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6406,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "refId": "i-boss-briar-thorn",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-boss-briar-thorn",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The thorned stiletto lies where Sylphira fell, its edge blooming rose-red in the dim light.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_briar_done"
+          }
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "briar-queen-sylphira",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-briar-queen-sylphira",
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_briar_done"
+            }
+          }
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-shifting-canopy",
+          "to": "loc-shifting-canopy",
+          "exitKey": "loc-briar-queens-court->loc-shifting-canopy",
+          "label": "Shifting Canopy",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "silkwood_toll_chosen"
+        },
+        {
+          "hotspotId": "hs-exit-lantern-path",
+          "to": "loc-lantern-path",
+          "exitKey": "loc-briar-queens-court->loc-lantern-path",
+          "label": "Lantern Path",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "lockedUntil": "silkwood_toll_chosen"
+        },
+        {
+          "hotspotId": "hs-exit-silkwood-red-ridge",
+          "to": "loc-silkwood-red-ridge",
+          "exitKey": "loc-briar-queens-court->loc-silkwood-red-ridge",
+          "label": "Red Ridge",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "lockedUntil": "boss_briar_done"
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-briar-queen-sylphira",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-briar-queen-sylphira",
+            "at": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-silkwood-red-ridge",
+    "repo_id": "silkwood.red-ridge",
+    "name": "The Red Ridge",
+    "kind": "wild",
+    "parent_id": "loc-silkwood",
+    "description": "The ridge at the far edge of Silkwood, overlooking the Ashbound Marches.",
+    "mood": "Red dust, wind, distant war-drums, mist behind.",
+    "lede": "You step out of the mist onto a red ridge, and the land opens below.",
+    "lore": "The Red Ridge is the way out of Silkwood toward the Ashbound Marches. From here the border war can be seen.",
+    "hook": "Smoke rises from the plain below.",
+    "encounter": "The wind carries the sound of drums.",
+    "npc_ids": [],
+    "connection_ids": [
+      "loc-briar-queens-court",
+      "ashbound-road"
+    ],
+    "connections": [
+      {
+        "to": "loc-briar-queens-court",
+        "turns": 2,
+        "locked_until": "boss_briar_done"
+      },
+      {
+        "to": "ashbound-road",
+        "turns": 3,
+        "locked_until": "ashbound_road_open"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Red light spills over the ridge. Mist clings to the forest behind.",
+      "morning": "The plain below is dusty and wide.",
+      "afternoon": "Heat rises from the red earth.",
+      "dusk": "The sky turns red over the Marches.",
+      "night": "Fires burn on the plain below. Drums carry on the wind."
+    },
+    "room_details": [
+      {
+        "id": "ridge-overlook",
+        "name": "The Ridge Overlook",
+        "atmosphere": {
+          "dusk": "A shelf of red stone looking out over the borderlands."
+        },
+        "actions": []
+      }
+    ],
+    "notes": "Exit toward the Ashbound Marches. Reciprocal link to ashbound-road added for batch-08 (turns 3, locked until ashbound_road_open); ashbound-road is defined in batch-08 and connects back here.",
+    "region": "silkwood",
+    "rating": "pg13",
+    "rooms": [
+      "ridge-overlook"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [
+        {
+          "faction_id": "ashbound-companies",
+          "contact_npc_id": null,
+          "join_note": "Company scouts watch the ridge from the Marches side; hook for batch-08."
+        }
+      ],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silkwood-red-ridge",
+      "region": "silkwood",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silkwood-red-ridge-day-mid"
+        },
+        "foreground": "TODO:location-silkwood-red-ridge-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-briar-queens-court": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:ashbound-road": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-briar-queens-court",
+          "type": "door",
+          "label": "Briar Queen's Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-silkwood-red-ridge->loc-briar-queens-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "boss_briar_done",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-ashbound-road",
+          "type": "door",
+          "label": "Ashbound Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-silkwood-red-ridge->ashbound-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "ashbound_road_open",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-ridge-overlook",
+          "type": "object",
+          "label": "Ridge overlook",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The ridge opens onto the Ashbound Marches. Smoke rises from the plain below, and drums carry on the wind."
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-briar-queens-court",
+          "to": "loc-briar-queens-court",
+          "exitKey": "loc-silkwood-red-ridge->loc-briar-queens-court",
+          "label": "Briar Queen's Court",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "boss_briar_done"
+        },
+        {
+          "hotspotId": "hs-exit-ashbound-road",
+          "to": "ashbound-road",
+          "exitKey": "loc-silkwood-red-ridge->ashbound-road",
+          "label": "Ashbound Road",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "lockedUntil": "ashbound_road_open"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  }
+]

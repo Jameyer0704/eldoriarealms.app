@@ -22,6 +22,9 @@ export const user = pgTable('user', {
   termsAcceptedAt: timestamp('termsAcceptedAt'),
   termsVersion: text('termsVersion'),
   privacyVersion: text('privacyVersion'),
+  signupLegalCheckboxText: text('signupLegalCheckboxText'),
+  matureOptIn: boolean('matureOptIn').notNull().default(false),
+  matureAttestedAt: timestamp('matureAttestedAt'),
 })
 
 export const session = pgTable('session', {
@@ -288,6 +291,30 @@ export const guestIpTurns = pgTable(
   (t) => [primaryKey({ columns: [t.ipHash, t.utcDay] })],
 )
 
+export const explicitAttestationAudit = pgTable('explicit_attestation_audit', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  acceptedAt: timestamp('accepted_at').notNull().defaultNow(),
+  termsVersion: text('terms_version').notNull(),
+  termsTextHash: text('terms_text_hash').notNull(),
+  contentPolicyVersion: text('content_policy_version').notNull(),
+  contentPolicyTextHash: text('content_policy_text_hash').notNull(),
+  ipHash: text('ip_hash').notNull(),
+  userAgent: text('user_agent'),
+  checkboxText: text('checkbox_text').notNull(),
+  dobConfirmedAdult: boolean('dob_confirmed_adult').notNull().default(true),
+})
+
+export const explicitUsageDaily = pgTable('explicit_usage_daily', {
+  utcDay: date('utc_day').primaryKey(),
+  explicitTurns: integer('explicit_turns').notNull().default(0),
+  totalTurns: integer('total_turns').notNull().default(0),
+  explicitPageViews: integer('explicit_page_views').notNull().default(0),
+  totalPageViews: integer('total_page_views').notNull().default(0),
+})
+
 export const billingRevenueLedger = pgTable('billing_revenue_ledger', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   stripeEventId: text('stripe_event_id').notNull().unique(),
@@ -480,6 +507,54 @@ export const affiliateAuditLog = pgTable('affiliate_audit_log', {
   action: text('action').notNull(),
   detail: text('detail').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const affiliateCampaignLinks = pgTable('affiliate_campaign_links', {
+  id: text('id').primaryKey(),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique(),
+  label: text('label').notNull(),
+  campaign: text('campaign'),
+  landingPath: text('landing_path').notNull().default('/'),
+  status: text('status').notNull().default('active'),
+  createdByUserId: text('created_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export const affiliateCampaignClicks = pgTable('affiliate_campaign_clicks', {
+  id: text('id').primaryKey(),
+  linkId: text('link_id')
+    .notNull()
+    .references(() => affiliateCampaignLinks.id, { onDelete: 'cascade' }),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'cascade' }),
+  code: text('code').notNull(),
+  campaign: text('campaign'),
+  landingPath: text('landing_path').notNull().default('/'),
+  ipHash: text('ip_hash').notNull(),
+  uaHash: text('ua_hash').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const affiliateConversions = pgTable('affiliate_conversions', {
+  id: text('id').primaryKey(),
+  referralId: text('referral_id')
+    .notNull()
+    .unique()
+    .references(() => affiliateReferrals.id, { onDelete: 'restrict' }),
+  affiliateId: text('affiliate_id')
+    .notNull()
+    .references(() => affiliates.id, { onDelete: 'restrict' }),
+  referredUserId: text('referred_user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'restrict' }),
+  stripeSubscriptionId: text('stripe_subscription_id').notNull(),
+  plan: text('plan'),
+  convertedAt: timestamp('converted_at').notNull().defaultNow(),
 })
 
 // Inventory: Items carried by players

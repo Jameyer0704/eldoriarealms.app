@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { eq } from "drizzle-orm"
 import { auth } from "@/lib/auth-server"
 import { db } from "@/lib/db/index"
-import { affiliateClicks, affiliates } from "@/lib/db/schema"
+import { affiliateCampaignClicks, affiliateClicks, affiliates } from "@/lib/db/schema"
 import { isAffiliateCode, sanitizeCampaign } from "@/lib/affiliates/code"
 import {
   AFFILIATE_COOKIE_NAME,
@@ -14,6 +14,7 @@ import { upsertKnownDeviceForAffiliate } from "@/lib/affiliates/attribution"
 import { affiliatePepper } from "@/lib/affiliates/pepper"
 import { ATTRIBUTION_WINDOW_SECONDS, CLICK_RATE_LIMIT_PER_MINUTE } from "@/lib/affiliates/constants"
 import { checkRateLimit, clientIp } from "@/lib/security/rate-limit"
+import { resolveReferralCode } from "@/lib/affiliates/director-links"
 
 export const dynamic = "force-dynamic"
 
@@ -24,18 +25,33 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
 
   if (!isAffiliateCode(code)) return redirectHome()
 
-  const [affiliate] = await db
+  const url = new URL(req.url)
+  const campaignFromQuery =
+    sanitizeCampaign(url.searchParams.get("c")) ??
+    sanitizeCampaign(url.searchParams.get("utm_campaign"))
+
+  const [directAffiliate] = await db
     .select()
     .from(affiliates)
     .where(eq(affiliates.code, code))
     .limit(1)
 
-  if (!affiliate || affiliate.status !== "active") return redirectHome()
+  let affiliateId: string
+  let cookieCode = code
+  let campaign: string | null = campaignFromQuery
+  let campaignLinkId: string | null = null
+  const landingPath = "/"
 
-  const url = new URL(req.url)
-  const campaign =
-    sanitizeCampaign(url.searchParams.get("c")) ??
-    sanitizeCampaign(url.searchParams.get("utm_campaign"))
+  if (directAffiliate?.status === "active") {
+    affiliateId = directAffiliate.id
+  } else {
+    const resolved = await resolveReferralCode(code)
+    if (!resolved || resolved.kind !== "campaign") return redirectHome()
+    affiliateId = resolved.affiliateId
+    cookieCode = resolved.code
+    campaign = resolved.campaign ?? campaignFromQuery
+    campaignLinkId = resolved.linkId
+  }
 
   const ip = clientIp(req)
   const ua = req.headers.get("user-agent") ?? ""
@@ -52,25 +68,43 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
   const clickId = crypto.randomUUID()
   await db.insert(affiliateClicks).values({
     id: clickId,
-    affiliateId: affiliate.id,
-    code,
+    affiliateId,
+    code: cookieCode,
     campaign,
-    landingPath: "/",
+    landingPath,
     ipHash,
     uaHash,
   })
 
+  if (campaignLinkId) {
+    await db.insert(affiliateCampaignClicks).values({
+      id: crypto.randomUUID(),
+      linkId: campaignLinkId,
+      affiliateId,
+      code: cookieCode,
+      campaign,
+      landingPath,
+      ipHash,
+      uaHash,
+    })
+  }
+
+  const affiliateRow =
+    directAffiliate?.status === "active"
+      ? directAffiliate
+      : (await db.select().from(affiliates).where(eq(affiliates.id, affiliateId)).limit(1))[0]
+
   const session = await auth.api.getSession({ headers: req.headers })
-  if (session?.user?.id === affiliate.userId) {
-    await upsertKnownDeviceForAffiliate({ affiliateId: affiliate.id, ip, userAgent: ua })
+  if (session?.user?.id && affiliateRow && session.user.id === affiliateRow.userId) {
+    await upsertKnownDeviceForAffiliate({ affiliateId, ip, userAgent: ua })
   }
 
   const res = redirectHome()
   const existing = req.headers.get("cookie")?.match(new RegExp(`${AFFILIATE_COOKIE_NAME}=([^;]+)`))?.[1]
   const nowSec = Math.floor(Date.now() / 1000)
-  const decision = decideCookieWrite({ existingToken: existing, pepper, now: nowSec, incomingCode: code })
+  const decision = decideCookieWrite({ existingToken: existing, pepper, now: nowSec, incomingCode: cookieCode })
   if (decision.set) {
-    const token = buildNewAttributionCookie({ code, campaign, clickId, nowSec }, pepper)
+    const token = buildNewAttributionCookie({ code: cookieCode, campaign, clickId, nowSec }, pepper)
     res.cookies.set(AFFILIATE_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

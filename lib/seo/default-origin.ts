@@ -2,8 +2,16 @@ export const PUBLIC_HOST = "eldoriarealms.app"
 export const DEFAULT_PUBLIC_ORIGIN = `https://${PUBLIC_HOST}`
 
 const previousPublicHost = "v0-dungeons-and-dragons-game-silk.vercel.app"
+/** Unrelated legacy hostname — never emit links or canonicals to it. */
+const FORBIDDEN_PUBLIC_HOSTS = new Set(["eldoria.app", "www.eldoria.app"])
+
 const isPublicHost = (host: string) =>
   host === PUBLIC_HOST || host === `www.${PUBLIC_HOST}` || host === previousPublicHost
+
+function normalizeConfiguredOrigin(hostname: string, origin: string): string {
+  if (FORBIDDEN_PUBLIC_HOSTS.has(hostname.toLowerCase())) return DEFAULT_PUBLIC_ORIGIN
+  return isPublicHost(hostname) ? DEFAULT_PUBLIC_ORIGIN : origin
+}
 
 /** Public marketing URLs are independent of the OAuth callback host. */
 export function siteOriginFromEnv(): string {
@@ -11,7 +19,7 @@ export function siteOriginFromEnv(): string {
   if (!configured) return DEFAULT_PUBLIC_ORIGIN
   try {
     const { hostname, origin } = new URL(configured)
-    return isPublicHost(hostname) ? DEFAULT_PUBLIC_ORIGIN : origin
+    return normalizeConfiguredOrigin(hostname, origin)
   } catch {
     return DEFAULT_PUBLIC_ORIGIN
   }

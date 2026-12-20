@@ -1,0 +1,1 @@
+export { ItemIcon } from "@/components/satchel/item-icon"

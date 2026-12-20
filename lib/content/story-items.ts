@@ -1,4 +1,4 @@
-import type { NpcEventKind } from "@/lib/game/bonds-stub"
+import type { NpcEventKind } from "@/lib/game/bonds/types"
 import type { RoomEffect } from "@/lib/game/locations"
 
 export type ItemKind = "gift" | "keepsake" | "gear" | "consumable" | "relic"

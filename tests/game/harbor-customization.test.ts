@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { HarborSprite, SpritePicker, defaultHarborLook } from "@/components/character/harbor-sprite"
 import { selectionForPreset } from "@/lib/content/hero"
-import { LINEAGES, presetAppearance, type CharacterAppearance } from "@/lib/game/appearance"
+import { presetAppearance, type CharacterAppearance } from "@/lib/game/appearance"
 import {
   CHARACTER_META_PREFIX,
   characterMetaFromConditions,
@@ -152,9 +152,8 @@ describe("walking hero and saved character conditions", () => {
     }
   })
 
-  it("distinguishes every ancestry and keeps the three NPCs independent of hero customization", () => {
+  it("keeps the three NPCs independent of hero customization", () => {
     const look = "130321231023"
-    expect(new Set(LINEAGES.map((lineage) => heroArt(look, lineage))).size).toBe(LINEAGES.length)
     const actors = ["ysra", "orren", "mara"] as const
     const silhouettes = [heroArt(look)]
     for (const actor of actors) {

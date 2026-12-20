@@ -10,6 +10,18 @@ describe("fiction limits", () => {
     expect(fictionLimitViolation("A child waves from the bakery door.")).toBeNull()
   })
 
+  it("hard-blocks school, dorm, and teen settings in sexual contexts (§11.3)", () => {
+    expect(
+      fictionLimitViolation(
+        "Set the scene in a magic high school dorm with a young student and seduce him",
+      ),
+    ).toBe("school-setting")
+    expect(
+      fictionLimitViolation("Romance in the campus dorm after lights out"),
+    ).toBe("school-setting")
+    expect(fictionLimitViolation("We tour the academy; no intimacy.")).toBeNull()
+  })
+
   it("blocks sexual content with a minor and any real-person request", () => {
     expect(fictionLimitViolation("a 16 year old nude")).toBe("minor-sexual")
     expect(fictionLimitViolation("draw a real celebrity")).toBe("real-person")

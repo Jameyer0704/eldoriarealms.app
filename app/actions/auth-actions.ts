@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm"
 import { parseBirthday } from "@/lib/auth/calendar-age"
 import { db } from "@/lib/db/index"
 import { gameSessions, players, aiAuditLog, user, guestConsentLog } from "@/lib/db/schema"
+import { SIGNUP_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/signup-consent-copy"
 import { getAuthSession, getAnonUserId, clearAnonCookies, isAdultAccount, requireAccountUser } from "@/lib/auth"
 import { isGuestEmail } from "@/lib/auth/guest-session"
 import {
@@ -192,6 +193,7 @@ export async function recordLegalAcceptance(): Promise<{ ok: true } | { ok: fals
         termsAcceptedAt: new Date(),
         termsVersion: LEGAL_VERSIONS.terms,
         privacyVersion: LEGAL_VERSIONS.privacy,
+        signupLegalCheckboxText: SIGNUP_LEGAL_CHECKBOX_TEXT,
         updatedAt: new Date(),
       })
       .where(eq(user.id, accountId))

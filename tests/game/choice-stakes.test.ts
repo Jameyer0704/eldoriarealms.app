@@ -46,8 +46,8 @@ describe("choice stakes", () => {
 
   it("places the bond line above the choice cards", () => {
     const panel = readFileSync("components/hud/narration-panel.tsx", "utf8")
-    expect(panel.indexOf("bondLine ?")).toBeGreaterThan(-1)
-    expect(panel.indexOf("bondLine ?")).toBeLessThan(panel.indexOf("<StoryChoiceCards"))
+    expect(panel.indexOf("bondLine &&")).toBeGreaterThan(-1)
+    expect(panel.indexOf("bondLine &&")).toBeLessThan(panel.indexOf("<StoryChoiceCards"))
     const board = readFileSync("components/game-board.tsx", "utf8")
     expect(board).toMatch(/bondLine=\{harbor && scene\.companion/)
     expect(board).toContain("? null : visibleBondLine(storyMemory)}")

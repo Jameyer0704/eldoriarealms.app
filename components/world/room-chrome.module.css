@@ -1,0 +1,213 @@
+.headerPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--el-glass, rgba(22, 30, 44, 0.78));
+  backdrop-filter: blur(var(--el-glass-blur, 14px));
+  border: 1px solid var(--el-outline, rgba(185, 196, 210, 0.18));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.timeIcon {
+  flex-shrink: 0;
+  color: var(--el-ivory, #f6ecdc);
+}
+
+.headerText {
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--el-ivory, #f6ecdc);
+  line-height: 1.3;
+}
+
+.headerLocation {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presenceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 14px;
+  color: var(--el-muted, #b9c4d2);
+}
+
+.presenceLabel {
+  font-weight: 500;
+}
+
+.avatarStack {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -10px;
+  border-radius: 999px;
+  border: 2px solid var(--el-cartoon-outline, #2a1b33);
+  background: var(--el-raised, #1e2838);
+  color: var(--el-ivory, #f6ecdc);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.avatarStack li:last-child {
+  margin-left: 0;
+}
+
+.presenceNames {
+  flex: 1 1 100%;
+  font-size: 13px;
+}
+
+.presenceEmpty {
+  margin: 0;
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 14px;
+  color: var(--el-muted, #b9c4d2);
+}
+
+.chipSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.chipHeading {
+  margin: 0;
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--el-muted, #b9c4d2);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.actionChip {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--el-radius-chip, 12px);
+  border: 1px solid rgba(242, 190, 114, 0.35);
+  background: var(--el-glass, rgba(22, 30, 44, 0.78));
+  backdrop-filter: blur(var(--el-glass-blur, 14px));
+  color: var(--el-gold-bright, #ffe4a8);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.actionChip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actionChip:focus-visible {
+  outline: 2px solid var(--el-focus, #ffe4a8);
+  outline-offset: 2px;
+}
+
+.exitChip {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--el-radius-chip, 12px);
+  border: 1px dashed var(--el-outline, rgba(185, 196, 210, 0.18));
+  background: transparent;
+  color: var(--el-ivory, #f6ecdc);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.exitChip::after {
+  content: " →";
+  color: var(--el-muted, #b9c4d2);
+}
+
+.exitChipLocked {
+  opacity: 0.62;
+  cursor: pointer;
+}
+
+.exitChipLocked::after {
+  content: none;
+}
+
+.lockInline {
+  margin: 0;
+  font-size: 13px;
+  color: var(--el-muted, #b9c4d2);
+}
+
+.exitLockedInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exitLockIcon {
+  flex-shrink: 0;
+  color: var(--el-muted, #b9c4d2);
+}
+
+.roomStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.overlayHeader {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.overlayHeader > * {
+  pointer-events: auto;
+  width: fit-content;
+  max-width: 100%;
+}

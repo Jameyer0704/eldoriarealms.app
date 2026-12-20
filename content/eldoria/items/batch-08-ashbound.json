@@ -1,0 +1,466 @@
+[
+  {
+    "id": "i-am-war-draught",
+    "repo_id": "i_am_war_draught",
+    "name": "Cinderwatch Elixir",
+    "kind": "consumable",
+    "rarity": "rare",
+    "value_gp": 150,
+    "description": "A bitter iron-root brew used by border captains, which heals wounds and steadies the arm.",
+    "story": "Bitter iron-root brew used by border captains.",
+    "look": "Stoppered clay flask of dark bitter brew smelling of iron-root.",
+    "lore": "Brewed in the mercenary camps of the Ashbound Marches from iron-root, red dust and spring water. Border captains drink it before a charge. This item resolves the pending gift tastes in earlier batches: loved by Sable Marr, Theron Ashvein and Brenna Kestrel, liked by Freya Stonehelm, disliked by Rowan Belladonna, Lyra Moonwhisper and Zephyr Quill, and hated by Calista Vane. The catalog also names Commander Venn and Theron as liking it.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sable-marr",
+      "garrick-vance",
+      "theron-ashvein",
+      "brenna-kestrel",
+      "freya-stonehelm"
+    ],
+    "craftable": true,
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 0,
+        "dice": "4d6+4"
+      },
+      {
+        "stat": "attack",
+        "amount": 2,
+        "duration": "3 turns"
+      }
+    ],
+    "reactions": {
+      "sable-marr": {
+        "kind": "gift_loved",
+        "text": "Sable turns the flask over once, then tucks it into her coat. For the siege, she says. Or for whoever stands beside me."
+      },
+      "garrick-vance": {
+        "kind": "gift_loved",
+        "text": "Garrick weighs the flask in a scarred hand. Iron-root, he says. You know what a captain needs. Thank you."
+      }
+    },
+    "drop_from": "loc-mercenary-camps",
+    "canon_status": "items-catalog.md entry",
+    "mech": "Consumable (rare). Use: heal 4d6+4 HP, +2 attack for 3 turns.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Stoppered clay flask of dark bitter brew smelling of iron-root.",
+      "mechanical": "Consumable (rare). Use: heal 4d6+4 HP, +2 attack for 3 turns.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-leg-crown-shard",
+    "repo_id": "i_leg_crown_shard",
+    "name": "Shard of the Remade Crown",
+    "kind": "legendary",
+    "rarity": "legendary",
+    "slot": "focus",
+    "value_gp": 0,
+    "description": "A shard of the Hollow Crown, remade, that holds memory instead of drinking it.",
+    "story": "Claimed at the finale; reflects your chosen ending.",
+    "look": "Curved shard of pale gold metal with faint names glimmering inside.",
+    "lore": "Claimed at the finale on the Sunken Dais. The shard reflects the ending you choose: shattering the Crown, claiming and remaking it, or sailing beyond the Register.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "spell",
+        "amount": 3
+      },
+      {
+        "stat": "persuasion",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "spell",
+        "bonus": 3
+      },
+      {
+        "scope": "persuasion",
+        "bonus": 2
+      }
+    ],
+    "passive_effect": "Once per long rest, turn a failed d20 roll into a narrow success (Memory Rewrite).",
+    "drop_from": "boss-high-queen-vespera",
+    "quest_ids": [
+      "q-am-hollow-crown"
+    ],
+    "canon_status": "items-catalog.md legendary",
+    "mech": "Legendary focus. +3 spell, +2 Persuasion; Memory Rewrite once per long rest.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Curved shard of pale gold metal with faint names glimmering inside.",
+      "mechanical": "Legendary focus. +3 spell, +2 Persuasion; Memory Rewrite once per long rest.",
+      "itemType": "legendary"
+    }
+  },
+  {
+    "id": "i-boss-vespera-diadem",
+    "repo_id": "i_boss_vespera_diadem",
+    "name": "Vespera's Diadem",
+    "kind": "boss",
+    "rarity": "epic",
+    "slot": "accessory",
+    "value_gp": 0,
+    "description": "The silenced circlet of Llerivalen, cool, weightless, and finally quiet.",
+    "story": "The silenced circlet of Llerivalen, cool, weightless, and finally quiet.",
+    "look": "Slim circlet of pale gold, cool and weightless, silent.",
+    "lore": "Taken from High Queen Vespera when the Hollow Crown falls. It no longer drinks memory.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "all_checks",
+        "amount": 3,
+        "cap": 4
+      }
+    ],
+    "passive_effect": "Unlocks postgame Royal Audience and epilogue dialogue with every faction.",
+    "drop_from": "boss-high-queen-vespera",
+    "quest_ids": [
+      "q-am-hollow-crown"
+    ],
+    "canon_status": "items-catalog.md boss drop",
+    "mech": "Boss drop. +3 all checks (capped at +4 total); unlocks postgame Royal Audience.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Slim circlet of pale gold, cool and weightless, silent.",
+      "mechanical": "Boss drop. +3 all checks (capped at +4 total); unlocks postgame Royal Audience.",
+      "itemType": "boss"
+    }
+  },
+  {
+    "id": "i-am-garrick-company-badge",
+    "repo_id": "i_am_garrick_company_badge",
+    "name": "Garrick's Company Badge",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 80,
+    "description": "A dented iron badge stamped with a wolf, worn smooth by a captain's thumb.",
+    "story": "Dented iron badge stamped with a wolf, worn smooth.",
+    "look": "Dented iron badge with a worn wolf stamp.",
+    "lore": "Captain Garrick Vance gives this badge from his own coat at the eve-of-siege vow. Proposed keepsake; not named in canon.",
+    "keepsake_from": "garrick-vance",
+    "giftable": true,
+    "gift_npc_ids": [
+      "garrick-vance"
+    ],
+    "canon_status": "proposed by Sage; needs Wren approval",
+    "mech": "Keepsake from Garrick Vance.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dented iron badge with a worn wolf stamp.",
+      "mechanical": "Keepsake from Garrick Vance.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-am-sable-star-cord",
+    "repo_id": "i_am_sable_star_cord",
+    "name": "Sable's Star Cord",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 80,
+    "description": "A cord of leather and gold wire knotted with a small silver star.",
+    "story": "Leather and gold cord knotted with a small silver star.",
+    "look": "Braided leather and gold cord with a small silver star knot.",
+    "lore": "On the eve of the siege, Sable Marr adds a silver star knot to the watch cord she gave you at Emberforge. It is her keepsake for the eve-of-battle vow. Proposed keepsake; not named in canon.",
+    "keepsake_from": "sable-marr",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sable-marr"
+    ],
+    "canon_status": "proposed by Sage; needs Wren approval",
+    "mech": "Keepsake from Sable Marr (Ashbound vow).",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Braided leather and gold cord with a small silver star knot.",
+      "mechanical": "Keepsake from Sable Marr (Ashbound vow).",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-am-marr-charter-freed",
+    "repo_id": "i_am_marr_charter_freed",
+    "name": "Freed Marr Charter",
+    "kind": "key",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A debt charter torn across, the red-ink name struck through.",
+    "story": "Debt charter torn across, the name struck through.",
+    "look": "Scorched parchment torn in two, a wolf stamp split down the middle.",
+    "lore": "The charter that bound Sable's brother, ended. It continues the Marr debt charter from batch-06.",
+    "giftable": false,
+    "quest_ids": [
+      "q-am-sable-eve-vow"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Quest key.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Scorched parchment torn in two, a wolf stamp split down the middle.",
+      "mechanical": "Quest key.",
+      "itemType": "key"
+    }
+  },
+  {
+    "id": "i-am-allied-banner",
+    "repo_id": "i_am_allied_banner",
+    "name": "Allied Vanguard Banner",
+    "kind": "collectible",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A banner stitched from the colors of every allied faction.",
+    "story": "Banner stitched from every allied faction's colors.",
+    "look": "Patchwork banner of many colors, edges scorched.",
+    "lore": "Raised when the allied factions march together at Cinderwatch.",
+    "giftable": false,
+    "quest_ids": [
+      "q-am-cinderwatch"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible marking the allied vanguard flag.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Patchwork banner of many colors, edges scorched.",
+      "mechanical": "Collectible marking the allied vanguard flag.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-am-crown-supply-seal",
+    "repo_id": "i_am_crown_supply_seal",
+    "name": "Crown Supply Seal",
+    "kind": "collectible",
+    "rarity": "uncommon",
+    "value_gp": 20,
+    "description": "A wax seal from a Crown supply wagon.",
+    "story": "Wax seal from a Crown supply wagon.",
+    "look": "Cracked red wax seal stamped with a hollow circlet.",
+    "lore": "Taken from a broken Crown supply column.",
+    "giftable": false,
+    "quest_ids": [
+      "q-am-venn-contract"
+    ],
+    "drop_from": "loc-ashbound-supply-road",
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Cracked red wax seal stamped with a hollow circlet.",
+      "mechanical": "Collectible.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-am-dust-salve",
+    "repo_id": "i_am_dust_salve",
+    "name": "Red Dust Salve",
+    "kind": "consumable",
+    "rarity": "common",
+    "value_gp": 12,
+    "description": "A salve of aloe and ash for cracked skin and small wounds.",
+    "story": "Salve of aloe and ash.",
+    "look": "Tin of pale salve smelling of ash and aloe.",
+    "lore": "Made by camp medics in the Cinderwatch camp.",
+    "craftable": true,
+    "giftable": false,
+    "canon_status": "proposed by Sage",
+    "mech": "Consumable. Heals a scratch wound.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Tin of pale salve smelling of ash and aloe.",
+      "mechanical": "Consumable. Heals a scratch wound.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-am-leather-bracer",
+    "repo_id": "i_am_leather_bracer",
+    "name": "Oiled Leather Bracer",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "slot": "arms",
+    "value_gp": 40,
+    "description": "A bracer of oiled leather, worn by border soldiers.",
+    "story": "Bracer of oiled leather.",
+    "look": "Dark oiled leather bracer with brass studs.",
+    "lore": "Crafted in the mercenary camps.",
+    "craftable": true,
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "ac",
+        "amount": 1
+      }
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Gear. +1 AC.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dark oiled leather bracer with brass studs.",
+      "mechanical": "Gear. +1 AC.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-am-wolf-banner-scrap",
+    "repo_id": "i_am_wolf_banner_scrap",
+    "name": "Scorched Wolf-Banner Scrap",
+    "kind": "collectible",
+    "rarity": "common",
+    "value_gp": 5,
+    "description": "A scrap of scorched cloth with a wolf stitched on it.",
+    "story": "Scrap of scorched cloth with a stitched wolf.",
+    "look": "Scorched grey cloth with a faded wolf.",
+    "lore": "The Ashbound Companies' banner is a scorched wolf.",
+    "giftable": false,
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Scorched grey cloth with a faded wolf.",
+      "mechanical": "Collectible.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-am-border-rations",
+    "repo_id": "i_am_border_rations",
+    "name": "Border Rations",
+    "kind": "consumable",
+    "rarity": "common",
+    "value_gp": 4,
+    "description": "Hard bread and dried meat wrapped in cloth.",
+    "story": "Hard bread and dried meat.",
+    "look": "Cloth bundle of hard bread and dried meat.",
+    "lore": "Standard issue in the Cinderwatch camp.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "garrick-vance"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Consumable.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Cloth bundle of hard bread and dried meat.",
+      "mechanical": "Consumable.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-am-signal-mirror",
+    "repo_id": "i_am_signal_mirror",
+    "name": "Scout Signal Mirror",
+    "kind": "gear",
+    "rarity": "common",
+    "value_gp": 10,
+    "description": "A small polished mirror used to send signals along the ridge.",
+    "story": "Small polished signal mirror.",
+    "look": "Palm-sized mirror in a leather case.",
+    "lore": "Used by scouts on the Border Ridge.",
+    "giftable": false,
+    "drop_from": "loc-ashbound-border-ridge",
+    "canon_status": "proposed by Sage",
+    "mech": "Gear.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Palm-sized mirror in a leather case.",
+      "mechanical": "Gear.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-am-erased-name-shard",
+    "repo_id": "i_am_erased_name_shard",
+    "name": "Shard of an Erased Name",
+    "kind": "collectible",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A sliver of gold glass with a faint name inside.",
+    "story": "Sliver of gold glass with a faint name inside.",
+    "look": "Thin sliver of gold glass, a name glimmering within.",
+    "lore": "Found on the Sunken Dais after the Crown falls.",
+    "giftable": false,
+    "drop_from": "loc-sunken-dais",
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Thin sliver of gold glass, a name glimmering within.",
+      "mechanical": "Collectible.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-am-vanguard-map",
+    "repo_id": "i_am_vanguard_map",
+    "name": "Vanguard Route Map",
+    "kind": "key",
+    "rarity": "uncommon",
+    "value_gp": 0,
+    "description": "A map of the Sunken Dais marked with two routes.",
+    "story": "Map of the dais marked with two routes.",
+    "look": "Creased map marked in red and black ink.",
+    "lore": "Used to choose the vanguard plan on the eve of battle.",
+    "giftable": false,
+    "quest_ids": [
+      "q-am-cinderwatch"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Quest key.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Creased map marked in red and black ink.",
+      "mechanical": "Quest key.",
+      "itemType": "key"
+    }
+  },
+  {
+    "id": "i-am-captain-flask",
+    "repo_id": "i_am_captain_flask",
+    "name": "Captain's Dent Flask",
+    "kind": "gift",
+    "rarity": "common",
+    "value_gp": 9,
+    "description": "A dented tin flask that once held border spirits.",
+    "story": "Dented tin flask.",
+    "look": "Dented tin flask with a worn cap.",
+    "lore": "Common among company captains.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "garrick-vance"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Gift.",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dented tin flask with a worn cap.",
+      "mechanical": "Gift.",
+      "itemType": "gift"
+    }
+  }
+]

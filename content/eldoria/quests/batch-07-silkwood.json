@@ -1,0 +1,1315 @@
+[
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-story-price",
+    "repo_id": "q_sw_story_price",
+    "title": "The Price of a Story",
+    "kind": "main",
+    "repo_kind": "main",
+    "chapter": 8,
+    "giver_npc_id": "marrow-wick",
+    "prereq_quest_ids": [
+      "q-ef-cindervow"
+    ],
+    "summary": "Enter Silkwood with the uncanny guide Marrow Wick. The forest demands a toll: a true secret or a cherished memory. Pay Marrow with a secret about the Crown, or defy the bargain, then outwit or defeat Sylphira, the Briar Queen, who tempts you with a painless dream of everything you want.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "silkwood-road"
+    },
+    "start_step_id": "silk-road",
+    "steps": [
+      {
+        "id": "silk-road",
+        "title": "The Silkwood Road",
+        "objective": "Follow the Silkwood Road to the forest edge",
+        "journal_text": "Follow the Silkwood Road south from Emberforge to the edge of the forest.",
+        "location_id": "silkwood-road",
+        "room_id": "roadside-milestone",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silkwood-border"
+        },
+        "next": [
+          "forest-edge"
+        ],
+        "scene": "South of the Caravan Gate the ash gives way to moss, and the first silk-pale trunks rise out of the green. A mossy milestone reads: never give your true name to a stranger in the trees. At the roadside, a wood elf with a silver longbow watches from the ferns. Turn back before dusk, she says softly. Or stay close to me."
+      },
+      {
+        "id": "forest-edge",
+        "title": "Into the Shifting Canopy",
+        "objective": "Enter the Shifting Canopy and find Marrow Wick",
+        "journal_text": "Enter the Shifting Canopy and find the guide Marrow Wick.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "bargain-hollow",
+        "npc_ids": [
+          "marrow-wick"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "marrow-wick"
+        },
+        "next": [
+          "the-toll"
+        ],
+        "scene": "The canopy closes overhead, and the path behind you curls away into mist. A figure in a long coat steps from behind a trunk, lantern swinging, smiling. Welcome to Silkwood. I'm Marrow Wick. And you are? Don't answer that. Names are expensive here."
+      },
+      {
+        "id": "the-toll",
+        "title": "The forest's toll",
+        "objective": "Choose: pay Marrow with a secret about the Crown, or defy the bargain",
+        "journal_text": "Choose: pay Marrow Wick with a secret about the Crown, or defy the forest's bargain.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "bargain-hollow",
+        "npc_ids": [
+          "marrow-wick"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "silkwood-toll"
+        },
+        "next": {
+          "branch": "silkwood-toll",
+          "options": {
+            "pay_secret": [
+              "briar-court"
+            ],
+            "defy": [
+              "briar-court"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "pay_secret",
+            "text": "heart: Pay the toll with a secret about the Crown",
+            "sets_flags": [
+              "silkwood_toll:pay_secret",
+              "silkwood_toll_chosen"
+            ],
+            "sets_world_flag": {
+              "silkwood_toll": "pay_secret"
+            },
+            "on_complete": [
+              {
+                "type": "give_item",
+                "item_id": "i-sw-toll-thread"
+              }
+            ]
+          },
+          {
+            "branch": "defy",
+            "text": "risk: Defy the forest's bargain and fight your way through",
+            "sets_flags": [
+              "silkwood_toll:defy",
+              "silkwood_toll_chosen"
+            ],
+            "sets_world_flag": {
+              "silkwood_toll": "defy"
+            },
+            "check": {
+              "type": "check",
+              "skill": "Athletics/Intimidation",
+              "dc": 14
+            },
+            "fail_forward": true,
+            "fail_forward_text": "The briars close in and tear at your sleeves, but you break through, scratched and unbowed. The forest remembers the refusal."
+          }
+        ],
+        "sets_world_flag": "silkwood_toll",
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "silkwood_toll_chosen"
+          }
+        ],
+        "scene": "Marrow tilts the lantern. The forest demands a toll, they say. A true secret, or a cherished memory. I'll take a secret about the Crown. Or you can refuse. The forest loves a refusal. The mist thickens, waiting."
+      },
+      {
+        "id": "briar-court",
+        "title": "The Briar Queen's court",
+        "objective": "Enter the Briar Queen's Court",
+        "journal_text": "Follow the path to the Briar Queen's Court, where Sylphira waits among black roses.",
+        "location_id": "loc-briar-queens-court",
+        "room_id": "mirage-hall",
+        "npc_ids": [
+          "briar-queen-sylphira"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-briar-queens-court"
+        },
+        "next": [
+          "briar-fight"
+        ],
+        "scene": "Black roses climb walls of woven thorn, and the air is thick with a sweetness that makes your eyes heavy. A voice you know calls to you from deeper in the thorns."
+      },
+      {
+        "id": "briar-fight",
+        "title": "The Briar Queen",
+        "objective": "Defeat or outwit Sylphira, the Briar Queen",
+        "journal_text": "Defeat or outwit Sylphira, the Briar Queen. Spot the false face: Insight or Wisdom, DC 15.",
+        "location_id": "loc-briar-queens-court",
+        "room_id": "mirage-hall",
+        "npc_ids": [
+          "briar-queen-sylphira",
+          "rowan-belladonna",
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_briar_done"
+        },
+        "next": [
+          "after-briar"
+        ],
+        "boss_id": "boss-briar-queen-sylphira",
+        "boss": {
+          "boss_id": "boss-briar-queen-sylphira",
+          "name": "Sylphira, the Briar Queen",
+          "ac": 15,
+          "hp": 88,
+          "phases": [
+            {
+              "phase": 1,
+              "name": "The Velvet Mirage",
+              "text": "Appears wearing your love interest's face and voice; offers a painless dream.",
+              "save": "DC 15 Insight/Wisdom to spot the tell from NpcProfile.tells and break the glamour"
+            },
+            {
+              "phase": 2,
+              "name": "Thorned Canopy",
+              "threshold_hp": 44,
+              "text": "Sheds the mirage into a towering silhouette of black roses and razor-vines.",
+              "save": "DC 15 Dex/Str to avoid ensnarement",
+              "damage": "2d8 slashing",
+              "weakness": "Vulnerable to fire (Cindervow / Emberforging deals +1d8)"
+            }
+          ],
+          "alternate_resolution": {
+            "name": "Outwit with Marrow Wick's riddle",
+            "check": {
+              "type": "check",
+              "skill": "Persuasion/Arcana",
+              "dc": 16
+            },
+            "item_id": "i-sw-riddle-leaf"
+          },
+          "romance_tie": "Spotting the false love interest proves how deeply you know your partner: +2 trust, permanent beloved blessing.",
+          "sets_flag": "boss_briar_done",
+          "drops": [
+            "i-boss-briar-thorn"
+          ]
+        },
+        "scene": "Someone who looks like the one you love steps from the roses, smiling, and offers you a dream with no pain, everything you want, forever. Look closer. Something in the smile is wrong, and you know it, because you know the real one.",
+        "combat_text": {
+          "pg13": "The mirage shatters into petals, and the Briar Queen rises in a towering shape of black roses and razor-vines. Thorns lash across the court. Fire catches on the vines, and the roses begin to close.",
+          "mature": "The mirage tears apart, and razor-thorns slice through silk and flesh. Crimson sap and blood tangle across the forest floor as the Briar Queen lashes out with vines like whips. Fire roars up the black roses, and the court burns down to ash and thorn.",
+          "mature_rating": "mature",
+          "violence_note": "Mature Mode violence only. Strictly martial, zero sexualized violence. Follows bosses.md Boss 5 mature violence note."
+        },
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-boss-briar-thorn"
+          },
+          {
+            "type": "set_flag",
+            "flag": "boss_briar_done"
+          }
+        ]
+      },
+      {
+        "id": "after-briar",
+        "title": "After the thorns",
+        "objective": "Tend wounds with your companions after the fight",
+        "journal_text": "Tend wounds with your companions after the fight with the Briar Queen.",
+        "location_id": "loc-briar-queens-court",
+        "room_id": "thorn-throne",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_briar_done"
+        },
+        "next": [
+          "red-ridge"
+        ],
+        "scene": "The thorn throne stands empty, black petals drifting down like slow ash. Someone binds a cut on your arm. The dream is gone, and what remains is real, and warm, and beside you.",
+        "wound_callback": "[WOUND] callback: companions tend wounds from the Briar Queen fight."
+      },
+      {
+        "id": "red-ridge",
+        "title": "The red ridge",
+        "objective": "Step out of the mist onto the red ridge",
+        "journal_text": "Step out of the mist onto the red ridge overlooking the Ashbound Marches.",
+        "location_id": "loc-silkwood-red-ridge",
+        "room_id": "ridge-overlook",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silkwood-red-ridge"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "ashbound_road_open"
+          }
+        ],
+        "scene": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown."
+      }
+    ],
+    "rewards": {
+      "xp": 520,
+      "item_ids": [
+        "i-boss-briar-thorn"
+      ],
+      "unlocks": [
+        "ashbound-road"
+      ],
+      "sets_flags": [
+        "chapter_8_complete",
+        "boss_briar_done"
+      ],
+      "text": "520 XP, the Briar Thorn, and the road to the Ashbound Marches."
+    },
+    "cliffhanger": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown.",
+    "notes": "silkwood_toll values pay_secret and defy follow main-story.md (pay with a secret about the Crown, or defy). Prereq q-ef-cindervow is batch-06's main quest, which unlocks silkwood-road. ashbound-road is a placeholder unlock for batch-08."
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-rowan-orchids",
+    "repo_id": "q_sw_rowan_orchids",
+    "title": "Orchids in the Mist",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "rowan-belladonna",
+    "giver_npc_id": "rowan-belladonna",
+    "summary": "Rowan Belladonna, a flirtatious fae trickster, wants to free Silkwood's paths from the Briar Queen's grip. Earn their trust without giving your true name, dance through a shifting glade, trade secrets, help break Sylphira's illusion, and meet them for a vow at dawn.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "rowan-belladonna"
+    },
+    "start_step_id": "no-true-name",
+    "steps": [
+      {
+        "id": "no-true-name",
+        "title": "No true names",
+        "objective": "Reach Friend with Rowan without giving your true name",
+        "journal_text": "Grow close to Rowan Belladonna and reach Friend without giving your true name.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "orchid-bough",
+        "npc_ids": [
+          "rowan-belladonna"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "rowan-belladonna",
+          "stage": "friend"
+        },
+        "next": [
+          "glade-dance"
+        ],
+        "scene": "Rowan drops from a branch in a drift of orchid petals, moss-emerald silk slipping off one shoulder. Tell me your name, they say, smiling. Or don't. I like a mystery that talks back."
+      },
+      {
+        "id": "glade-dance",
+        "title": "Dance through the glade",
+        "objective": "Dance through a shifting glade with Rowan",
+        "journal_text": "Dance through a shifting glade with Rowan Belladonna. Dexterity, DC 14.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "fire-ring",
+        "npc_ids": [
+          "rowan-belladonna"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Dexterity",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ground shifts under your feet and you stumble. Rowan catches your hand, laughing, and spins you back into the dance. Again, they say. The glade likes you clumsy.",
+        "next": [
+          "traded-secrets"
+        ],
+        "scene": "Music rises from the silk threads. Rowan holds out a hand. Dance with me. The glade moves, so you have to move with it."
+      },
+      {
+        "id": "traded-secrets",
+        "title": "A secret for a secret",
+        "objective": "Trade a secret with Rowan",
+        "journal_text": "Trade a real secret with Rowan Belladonna.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "shifting-fork",
+        "npc_ids": [
+          "rowan-belladonna"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "rowan-belladonna"
+        },
+        "next": [
+          "break-illusion"
+        ],
+        "scene": "At the shifting fork, Rowan leans close. I'll trade you a real secret for one of yours, they say, and for once they aren't smiling. I used to guide for the Briar Queen. I led people into her dreams. I'm trying to lead them out now."
+      },
+      {
+        "id": "break-illusion",
+        "title": "Breaking the illusion",
+        "objective": "Help Rowan break Sylphira's illusion",
+        "journal_text": "Help Rowan Belladonna break Sylphira's illusion in the Briar Queen's Court.",
+        "location_id": "loc-briar-queens-court",
+        "room_id": "mirage-hall",
+        "npc_ids": [
+          "rowan-belladonna"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_briar_done"
+        },
+        "next": [
+          "dawn-canopy-vow"
+        ],
+        "scene": "In the mirage hall, Rowan grips your sleeve. She'll wear a face you love, they whisper. Don't believe the dream. Believe what you know."
+      },
+      {
+        "id": "dawn-canopy-vow",
+        "title": "Rowan at dawn in the canopy",
+        "objective": "Answer Rowan at dawn in the canopy",
+        "journal_text": "Answer Rowan at dawn in the canopy, and decide what the two of you are to each other.",
+        "location_id": "loc-rowan-treehouse",
+        "room_id": "moss-platform",
+        "npc_ids": [
+          "rowan-belladonna"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "dawn-canopy-vow"
+        },
+        "next": {
+          "branch": "dawn-canopy-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "rowan_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "rowan_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "rowan_romance_declined"
+            ]
+          }
+        ],
+        "scene": "At dawn the mist lifts through the treehouse canopy. Rowan holds out a silver orchid pin. No bargains, they say. No trades. Just this, if you want it.",
+        "scene_if_romance_declined": "Rowan smiles and tucks the pin away. Friends, then, they say. The best kind of bargain.",
+        "milestone": {
+          "stage": "beloved",
+          "label": "A moment with Rowan at dawn in the canopy",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Fireflies drift through the moss-soft canopy. Rowan steps close, orchid-sweet and warm, and stops a breath away. If you want me to stop, they murmur, just say it. I'll listen. If you stay, they lean in, and the kiss is teasing at first, then unexpectedly tender. Fade to black as the fireflies dim.",
+            "steamy": "Silk mist curls around bare shoulders in a hidden hollow. Rowan draws you in, rain and night-orchids in the air, and pauses. Tell me you want this. When you do, their laughter turns soft. The kiss deepens, slow and hungry, and their fingers trace the line of your collar. Heat and mist carry the scene until the hollow goes quiet.",
+            "explicit": "The moss-soft treehouse canopy is lit by fireflies. Rowan closes the silk curtain and turns to you, teasing gone soft. Say you want this, and mean it, they say. When you draw them close, they kiss you slowly, pausing whenever you pause, smiling when you reach for them in turn. They undress you gently, unhurried, learning what makes you say their name. When you move together it is warm and passionate, playful and tender by turns, firefly light moving over you both. Afterward Rowan lies against you, fingers tracing idle lines along your arm. Stay, they murmur. I don't trade this away."
+          },
+          "consent": {
+            "check_in": "If you want me to stop, just say it. I'll listen.",
+            "choices": [
+              "heart: Stay with Rowan",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Rowan admits they kept everyone at a trade's length because they were afraid of being known. You know me now, they say. I'm not running.",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Rowan's moss-soft treehouse canopy lit by fireflies, at night. Adults only (Rowan Belladonna is 28)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 250,
+      "item_ids": [
+        "i-sw-rowan-orchid-pin"
+      ],
+      "bond": [
+        {
+          "npc_id": "rowan-belladonna",
+          "kind": "confided"
+        }
+      ],
+      "text": "250 XP, Rowan's Night-Orchid Pin, and Rowan's vow."
+    },
+    "notes": "Follows the roster's 5-step arc Orchids in the Mist."
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-sylva-arrow",
+    "repo_id": "q_sw_sylva_arrow",
+    "title": "Arrow in the Dark",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "sylva-nightbloom",
+    "giver_npc_id": "sylva-nightbloom",
+    "summary": "Sylva Nightbloom, a stoic wood elf ranger, guards travelers lost in Silkwood from the Briar Queen. Earn her trust, track a missing courier with her, share a quiet campfire, stand beside her against the Briar Queen, and meet her at the forest shrine.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "sylva-nightbloom"
+    },
+    "start_step_id": "sylva-friend",
+    "steps": [
+      {
+        "id": "sylva-friend",
+        "title": "The quiet ranger",
+        "objective": "Reach Friend with Sylva Nightbloom",
+        "journal_text": "Grow close enough to Sylva Nightbloom that she counts you a friend.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "ranger-shelter",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "sylva-nightbloom",
+          "stage": "friend"
+        },
+        "next": [
+          "track-courier"
+        ],
+        "scene": "Sylva checks the ferns for tracks, bow unslung. She glances at you. You walk loudly, she says softly. But you walk toward trouble, not away. I notice that."
+      },
+      {
+        "id": "track-courier",
+        "title": "The missing courier",
+        "objective": "Track a missing courier with Sylva",
+        "journal_text": "Track a missing courier through Silkwood with Sylva Nightbloom. Survival, DC 14.",
+        "location_id": "silkwood-road",
+        "room_id": "abandoned-caravan",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The trail fades in the moss. Sylva kneels, brushes a broken fern, and finds it again. Here, she says. Stay close.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-sw-courier-satchel"
+          }
+        ],
+        "next": [
+          "campfire-tending"
+        ],
+        "scene": "An abandoned caravan sits by the road, lanterns still lit. A courier's satchel lies under the bench, strap cut clean. Sylva studies the tracks leading into the trees. Two nights ago, she says. The forest kept them."
+      },
+      {
+        "id": "campfire-tending",
+        "title": "Quiet campfire",
+        "objective": "Share a quiet campfire with Sylva",
+        "journal_text": "Share a quiet campfire with Sylva Nightbloom at the glade camp.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "glade-camp",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-weavers-glade"
+        },
+        "next": [
+          "stand-beside"
+        ],
+        "scene": "The campfire burns low. Sylva cleans a scrape on your hand with careful fingers. I couldn't bring all of them home, she says quietly. I keep trying anyway."
+      },
+      {
+        "id": "stand-beside",
+        "title": "Beside her",
+        "objective": "Stand beside Sylva against the Briar Queen",
+        "journal_text": "Stand beside Sylva Nightbloom against the Briar Queen.",
+        "location_id": "loc-briar-queens-court",
+        "room_id": "mirage-hall",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_briar_done"
+        },
+        "next": [
+          "forest-shrine-vow"
+        ],
+        "scene": "Sylva nocks a silver arrow and stands at your shoulder. Whatever face she wears, she says softly, look at me when you're unsure. I'll be real."
+      },
+      {
+        "id": "forest-shrine-vow",
+        "title": "Sylva at the forest shrine",
+        "objective": "Answer Sylva at the forest shrine",
+        "journal_text": "Answer Sylva at the forest shrine, and decide what the two of you are to each other.",
+        "location_id": "loc-sylva-forest-shrine",
+        "room_id": "altar-stone",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "forest-shrine-vow"
+        },
+        "next": {
+          "branch": "forest-shrine-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "sylva_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "sylva_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "sylva_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Candlelight glows on mossy stone. Sylva holds out a silver arrowhead on a braided cord. I leave these for the ones I couldn't save, she says. This one I want to give to someone who stayed. Will you keep it?",
+        "scene_if_romance_declined": "Sylva nods, calm and kind. Then I'll watch your back as a friend, she says. Always.",
+        "milestone": {
+          "stage": "beloved",
+          "label": "A moment with Sylva at the forest shrine",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Lantern light moves on the warm spring. Sylva unstraps her quiver and sets it aside, then brushes a strand of hair from your neck with steady fingers. If you'd rather I didn't, she says softly, tell me, and I'll keep watch outside. If you stay, she leans in, and her kiss is careful, then sure. Fade to black as the lanterns burn low.",
+            "steamy": "Sylva's steady fingers brush hair from your neck, and a rare breathless smile crosses her face. Tell me you want this. When you do, she draws you close, quiet and intent. Her kiss deepens; her hands, sure and gentle, find the fastenings of your collar. Warm water and lantern glow carry the scene until the grotto goes still.",
+            "explicit": "The mossy grotto is lit by lanterns beside the warm forest spring. Sylva sets her bow aside and looks at you, calm and open. Tell me to stop and I'll stop, she says softly. When you draw her close, she kisses you with quiet hunger, pausing whenever you pause, smiling when you reach for her in turn. She undresses you slowly, steady hands gentle, learning what makes you say her name. When you move together it is heated and tender, patient and deep, lantern light moving over you both. Afterward she lies against you, fingers tracing idle lines along your arm. Stay, she murmurs. I'll keep watch over us both."
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'll stop.",
+            "choices": [
+              "heart: Stay with Sylva",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Sylva admits she kept watch alone because she feared losing anyone else. You stayed, she says. I'll stop standing guard alone.",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "The lantern-lit mossy grotto by the warm forest spring, at night. Adults only (Sylva Nightbloom is 30)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 250,
+      "item_ids": [
+        "i-sw-sylva-arrowhead"
+      ],
+      "bond": [
+        {
+          "npc_id": "sylva-nightbloom",
+          "kind": "confided"
+        }
+      ],
+      "text": "250 XP, Sylva's Silver Arrowhead, and Sylva's vow."
+    },
+    "notes": "Follows the roster's 5-step arc Arrow in the Dark. The roster places Sylva's explicit milestone at beloved."
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-marrow-lanterns",
+    "repo_id": "q_sw_marrow_lanterns",
+    "title": "Paths That Shift",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "marrow-wick",
+    "summary": "Marrow Wick offers a test: follow three shifting lanterns along the Lantern Path without speaking your true name.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "marrow-wick"
+    },
+    "start_step_id": "meet-marrow",
+    "steps": [
+      {
+        "id": "meet-marrow",
+        "title": "Marrow's test",
+        "objective": "Hear Marrow Wick's test",
+        "journal_text": "Talk to Marrow Wick about the three shifting lanterns.",
+        "location_id": "loc-lantern-path",
+        "room_id": "first-lantern",
+        "npc_ids": [
+          "marrow-wick"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "marrow-wick"
+        },
+        "next": [
+          "follow-lanterns"
+        ]
+      },
+      {
+        "id": "follow-lanterns",
+        "title": "Three lanterns",
+        "objective": "Follow three shifting lanterns without speaking your true name",
+        "journal_text": "Follow three shifting lanterns without speaking your true name. Survival or Wisdom, DC 15.",
+        "location_id": "loc-lantern-path",
+        "room_id": "first-lantern",
+        "npc_ids": [
+          "marrow-wick"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival/Wisdom",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A lantern drifts toward the thorns, and a whisper asks your name. You bite it back and find the path again.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "item_ids": [
+        "i-sw-silk-cloak"
+      ],
+      "text": "200 XP and the Shifting Canopy Cloak."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-courier-letters",
+    "repo_id": "q_sw_courier_letters",
+    "title": "Letters Lost in Silk",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "sylva-nightbloom",
+    "summary": "The missing courier's satchel holds sealed letters bound for the border. Find where the courier went, and decide who receives the letters.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "sylva-nightbloom"
+    },
+    "start_step_id": "read-trail",
+    "steps": [
+      {
+        "id": "read-trail",
+        "title": "The courier's trail",
+        "objective": "Follow the missing courier's trail",
+        "journal_text": "Follow the missing courier's trail from the Silkwood Border. Survival, DC 13.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "ranger-shelter",
+        "npc_ids": [
+          "sylva-nightbloom"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The trail circles, but a scrap of wax seal clings to a thorn.",
+        "next": [
+          "deliver-letters"
+        ]
+      },
+      {
+        "id": "deliver-letters",
+        "title": "The sealed letters",
+        "objective": "Decide who receives the sealed letters",
+        "journal_text": "Decide who receives the courier's sealed letters.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "fire-ring",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "courier-letters"
+        },
+        "next": {
+          "branch": "courier-letters",
+          "options": {
+            "deliver": [],
+            "open": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "deliver",
+            "text": "heart: Deliver the letters sealed",
+            "sets_flags": [
+              "courier_letters:deliver"
+            ]
+          },
+          {
+            "branch": "open",
+            "text": "risk: Open the letters to learn what they say",
+            "sets_flags": [
+              "courier_letters:open"
+            ]
+          }
+        ],
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-sw-courier-satchel"
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 40,
+      "text": "150 XP and 40 gp."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-lost-traveler",
+    "repo_id": "q_sw_lost_traveler",
+    "title": "Lost in the Mist",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "marrow-wick",
+    "summary": "A traveler wandered off the path at dusk and the mist closed behind them. Find them before the Briar Queen's dreams do.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "marrow-wick"
+    },
+    "start_step_id": "find-traveler",
+    "steps": [
+      {
+        "id": "find-traveler",
+        "title": "Into the mist",
+        "objective": "Find the lost traveler",
+        "journal_text": "Find the lost traveler in the Shifting Canopy. Perception, DC 13.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "shifting-fork",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You hear humming, faint and sleepy, from deeper in the mist.",
+        "next": [
+          "lead-out"
+        ]
+      },
+      {
+        "id": "lead-out",
+        "title": "Leading them out",
+        "objective": "Lead the traveler back to Weaver's Glade",
+        "journal_text": "Lead the traveler back to Weaver's Glade. Survival, DC 12.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "fire-ring",
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The path turns twice, but the fire ring's light guides you in.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 140,
+      "item_ids": [
+        "i-sw-mist-salve"
+      ],
+      "text": "140 XP and Mist Salve."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-concord-leylines",
+    "repo_id": "q_sw_concord_leylines",
+    "title": "Leylines Under Silk",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "silver-concord",
+    "giver_npc_id": "marrow-wick",
+    "summary": "The Silver Concord wants the hidden fae leylines of Silkwood mapped. Chart them, and decide how much the Concord learns.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "marrow-wick"
+    },
+    "start_step_id": "chart-lines",
+    "steps": [
+      {
+        "id": "chart-lines",
+        "title": "Charting the lines",
+        "objective": "Chart the fae leylines",
+        "journal_text": "Chart the fae leylines in the Shifting Canopy for the Silver Concord. Arcana, DC 14.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "shifting-fork",
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The lines shimmer and slip, but one holds long enough to mark.",
+        "next": [
+          "concord-report"
+        ]
+      },
+      {
+        "id": "concord-report",
+        "title": "What the Concord learns",
+        "objective": "Choose what to report to the Concord",
+        "journal_text": "Choose what to report to the Silver Concord about the leylines.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "silk-loom",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "concord-leylines"
+        },
+        "next": {
+          "branch": "concord-leylines",
+          "options": {
+            "full": [],
+            "partial": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "full",
+            "text": "Give the Concord the full chart",
+            "sets_flags": [
+              "concord_leylines:full"
+            ]
+          },
+          {
+            "branch": "partial",
+            "text": "heart: Keep the forest's secrets and share only part",
+            "sets_flags": [
+              "concord_leylines:partial"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "faction_rep": [
+        {
+          "faction_id": "silver-concord",
+          "delta": 2
+        }
+      ],
+      "text": "180 XP and +2 Silver Concord standing."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-veiled-whispers",
+    "repo_id": "q_sw_veiled_whispers",
+    "title": "Whispers at the Shrine",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "veiled-circle",
+    "giver_npc_id": "sylva-nightbloom",
+    "summary": "The Veiled Circle leaves messages hidden at the Forest Shrine. Find them, and decide whether to pass them on.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-sylva-forest-shrine"
+    },
+    "start_step_id": "find-messages",
+    "steps": [
+      {
+        "id": "find-messages",
+        "title": "Hidden messages",
+        "objective": "Find the hidden messages at the shrine",
+        "journal_text": "Find the Veiled Circle's hidden messages at the Forest Shrine. Investigation, DC 13.",
+        "location_id": "loc-sylva-forest-shrine",
+        "room_id": "altar-stone",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Moss hides the marks, but one knot of thread is tied in a moth pattern.",
+        "next": [
+          "pass-on"
+        ]
+      },
+      {
+        "id": "pass-on",
+        "title": "Passing it on",
+        "objective": "Choose whether to pass the messages on",
+        "journal_text": "Choose whether to pass the Veiled Circle's messages on.",
+        "location_id": "loc-sylva-forest-shrine",
+        "room_id": "altar-stone",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "veiled-whispers"
+        },
+        "next": {
+          "branch": "veiled-whispers",
+          "options": {
+            "pass": [],
+            "keep": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "pass",
+            "text": "Pass the messages to the Veiled Circle",
+            "sets_flags": [
+              "veiled_whispers:pass"
+            ]
+          },
+          {
+            "branch": "keep",
+            "text": "risk: Keep the messages and tell no one",
+            "sets_flags": [
+              "veiled_whispers:keep"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "faction_rep": [
+        {
+          "faction_id": "veiled-circle",
+          "delta": 2
+        }
+      ],
+      "text": "170 XP and +2 Veiled Circle standing."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-company-scouts",
+    "repo_id": "q_sw_company_scouts",
+    "title": "Scouts on the Ridge",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "ashbound-companies",
+    "giver_npc_id": "sylva-nightbloom",
+    "summary": "Ashbound Company scouts have been seen near the forest's far edge. Learn what they are watching for, and decide whether to deal with them.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "sylva-nightbloom"
+    },
+    "start_step_id": "scout-signs",
+    "steps": [
+      {
+        "id": "scout-signs",
+        "title": "Signs of scouts",
+        "objective": "Find signs of Company scouts",
+        "journal_text": "Find signs of Ashbound Company scouts near the Silkwood Border. Survival, DC 13.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "way-lanterns",
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Boot prints, heavy and iron-shod, lead toward the ridge.",
+        "next": [
+          "scout-choice"
+        ]
+      },
+      {
+        "id": "scout-choice",
+        "title": "Dealing with scouts",
+        "objective": "Choose how to deal with the scouts",
+        "journal_text": "Choose how to deal with the Ashbound Company scouts.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "way-lanterns",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "company-scouts"
+        },
+        "next": {
+          "branch": "company-scouts",
+          "options": {
+            "deal": [],
+            "warn": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "deal",
+            "text": "Deal with the Company scouts",
+            "sets_flags": [
+              "company_scouts:deal"
+            ]
+          },
+          {
+            "branch": "warn",
+            "text": "heart: Warn the forest's guides about the scouts",
+            "sets_flags": [
+              "company_scouts:warn"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "gold": 60,
+      "text": "170 XP and 60 gp."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-daily-threads",
+    "repo_id": "q_sw_daily_threads",
+    "title": "Threads for the Weavers",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_threads",
+    "summary": "Gather mist-silk threads and weave them at the loom in Weaver's Glade.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-weavers-glade"
+    },
+    "start_step_id": "weave",
+    "steps": [
+      {
+        "id": "weave",
+        "title": "At the loom",
+        "objective": "Weave mist-silk at the loom",
+        "journal_text": "Weave mist-silk at the loom in Weaver's Glade. Sleight of Hand, DC 12.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "silk-loom",
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A thread snaps, and the weaver hands you another with a smile.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "gold": 18,
+      "item_ids": [
+        "i-sw-woven-story"
+      ],
+      "text": "40 XP, 18 gp, and a Woven Story Strip."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-daily-lanterns",
+    "repo_id": "q_sw_daily_lanterns",
+    "title": "Lighting the Way-Lanterns",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_lanterns",
+    "summary": "Help keep the way-lanterns lit at the Silkwood Border.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silkwood-border"
+    },
+    "start_step_id": "light",
+    "steps": [
+      {
+        "id": "light",
+        "title": "The lantern ring",
+        "objective": "Light the way-lanterns",
+        "journal_text": "Light the way-lanterns at the Silkwood Border. Arcana, DC 12.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "way-lanterns",
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "One lantern sputters, then catches.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "gold": 15,
+      "item_ids": [
+        "i-sw-way-lantern-oil"
+      ],
+      "text": "40 XP, 15 gp, and Way-Lantern Oil."
+    }
+  },
+  {
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "id": "q-sw-daily-hearth",
+    "repo_id": "q_sw_daily_hearth",
+    "title": "A Quiet Hour by the Fire",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_hearth",
+    "summary": "Silkwood version of A Quiet Hour: spend a quiet hour with a companion by the story fire ring.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-weavers-glade"
+    },
+    "start_step_id": "sit-by-fire",
+    "steps": [
+      {
+        "id": "sit-by-fire",
+        "title": "By the fire ring",
+        "objective": "Spend a quiet hour with a companion by the fire ring",
+        "journal_text": "Spend a quiet hour with a companion by the story fire ring in Weaver's Glade.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "fire-ring",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-weavers-glade"
+        },
+        "next": [],
+        "scene": "The fire crackles. Silk threads stir overhead. Your companion settles beside you, and for an hour nothing needs doing."
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "item_ids": [
+        "i-sw-mist-salve"
+      ],
+      "text": "40 XP, a shared moment with a companion, and Mist Salve."
+    }
+  }
+]

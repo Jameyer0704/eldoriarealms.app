@@ -1,0 +1,1724 @@
+[
+  {
+    "id": "garrick-vance-ashbound-greeting-stranger",
+    "npc_id": "garrick-vance",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "State your business. The ridge isn't safe for wanderers."
+      },
+      {
+        "speaker": "npc",
+        "text": "Garrick Vance. Captain. Keep your head down."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-greeting-acquaintance",
+    "npc_id": "garrick-vance",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You again. Still alive. Good."
+      },
+      {
+        "speaker": "npc",
+        "text": "Need something? Make it quick."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-greeting-friend",
+    "npc_id": "garrick-vance",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Saved you a spot by the fire."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk the ridge with me?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-greeting-spark",
+    "npc_id": "garrick-vance",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I keep looking for you at muster. Don't let it go to my head."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stand close. Wind's cold up here."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-greeting-confidant",
+    "npc_id": "garrick-vance",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You know what I've buried. And you're still here."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay a while. The tent's warmer with you in it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-greeting-beloved",
+    "npc_id": "garrick-vance",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Come back to me, remember?"
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. Let me see you're in one piece."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-dialogue-options",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Garrick about his company",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Garrick about Venn's war contract",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Garrick what you're fighting for",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Garrick about looking for you at muster",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Garrick to a sparring match",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand with Garrick against the Crown conspirator",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Garrick he doesn't have to carry this alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Garrick a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-am-war-draught",
+        "i-rv-spiced-draught"
+      ],
+      "liked": [
+        "i-harbor-lantern",
+        "i-fh-iron-ring"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "garrick_ash",
+      "name": "Garrick Vance",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 35,
+      "species": "Werewolf",
+      "role": "Scarred mercenary captain of the Cinderwatch camp",
+      "look": "Weathered jaw with silver stubble, oiled leather war-coat, scarred forearms, sharp wolf-gold eyes, commanding build.",
+      "voice": "gruff, pragmatic, fiercely tender behind the armor",
+      "want": "Keep his company alive and break Commander Venn's war contract",
+      "flaw": "Keeps everyone at arm's length because he has buried too many friends",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-am-garrick-hold-line"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "garrick-vance-ashbound-milestone-acquaintance",
+        "garrick-vance-ashbound-milestone-friend",
+        "garrick-vance-ashbound-milestone-spark",
+        "garrick-vance-ashbound-milestone-confidant",
+        "garrick-vance-ashbound-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-am-garrick-company-badge",
+      "schedule": {
+        "dawn": "loc-ashbound-border-ridge",
+        "morning": "loc-cinderwatch-camp",
+        "afternoon": "loc-cinderwatch-camp",
+        "dusk": "loc-ashbound-border-ridge",
+        "night": "loc-garrick-tent"
+      },
+      "schedule_note": "cast-roster.md: Dawn-Night Cinderwatch Camp & Border Ridge.",
+      "portrait_brief": "Garrick Vance, adult man, 35, Werewolf, Scarred mercenary captain of the Cinderwatch camp. Weathered jaw with silver stubble, oiled leather war-coat, scarred forearms, sharp wolf-gold eyes, commanding build. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "prefers exclusivity",
+      "relationship_preference_note": "open-actions.md §2.4: prefers exclusivity; declines polyamory cleanly.",
+      "vow_ceremony": "Eve-of-battle vow, or private vow ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-gift-loved",
+    "npc_id": "garrick-vance",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick turns it over in a scarred hand, and his gruff face softens. You know what I need, he says. Thank you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-gift-liked",
+    "npc_id": "garrick-vance",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick nods. Useful, he says. I'll keep it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-gift-disliked",
+    "npc_id": "garrick-vance",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick wrinkles his nose. Court perfume. Smells like people who send others to die."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-gift-hated",
+    "npc_id": "garrick-vance",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick's eyes go cold. Forged papers. I've buried soldiers over less. Take it away."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-milestone-acquaintance",
+    "npc_id": "garrick-vance",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick shows you the Company lines from the ridge. Watch them, he says. They don't move without a reason."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-milestone-friend",
+    "npc_id": "garrick-vance",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick hands you a spare blade. Don't lose it, he says. Then, gruffly: Glad you're here."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-milestone-spark",
+    "npc_id": "garrick-vance",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the skirmish, Garrick lets you bind his ribs. Don't stop, he says quietly. It's been a long time since anyone bothered."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-milestone-confidant",
+    "npc_id": "garrick-vance",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In his tent, Garrick tells you about the soldiers he buried. I keep my company alive, he says. I'd like to keep you, too."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-milestone-beloved",
+    "npc_id": "garrick-vance",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the eve of the siege, Garrick holds out a dented wolf badge. Come back to me, he says. Promise me that."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-beat-competence",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Company captain who doubted you watches you read the enemy lines from the ridge. Garrick grunts. Told them."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-beat-power",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When the captains argue, you lay out the truth of Venn's contract, and the hall goes quiet and listens."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-beat-chosen",
+    "npc_id": "garrick-vance",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick turns down a rich offer to switch companies. My company stays, he says, looking at you. So do I."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-beat-tenderness",
+    "npc_id": "garrick-vance",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the skirmish, Garrick binds the cut on your arm by the cairn, voice dropping low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-beat-protection",
+    "npc_id": "garrick-vance",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A blade swings toward Garrick, and you knock it aside. Later he shields you from a volley."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-romance-closed-door",
+    "npc_id": "garrick-vance",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In his tent, Garrick takes your hand. If you lean in, he kisses you, gruff and gentle. Fade to black as the lamp burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-romance-confidant-closed-door",
+    "npc_id": "garrick-vance",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Lamplight fills the tent. Garrick takes your hand. Stay, he says. If you lean in, he kisses you slowly. Fade to black as the camp goes quiet."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-memory-garrick-lean-in",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "garrick_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Garrick asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You leaned in, he says softly. I keep thinking about it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-memory-garrick-romance-declined",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "garrick_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Garrick a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Friends, he says, and smiles. I'm glad of it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-quest-garrick-hold-line",
+    "npc_id": "garrick-vance",
+    "context": "quest:q-am-garrick-hold-line",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick hands you a spare blade. Don't lose it, he says. Then, gruffly: Glad you're here."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-ashbound-mature-slow-burn",
+    "npc_id": "garrick-vance",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "region": "ashbound"
+    },
+    "consent": {
+      "check_in": "If you want me to stop, say it. I'll step outside.",
+      "choices": [
+        "heart: Stay with Garrick",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "garrick-vance-ashbound-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Lamplight fills the tent. Garrick takes your hand. Stay, he says. If you lean in, he kisses you slowly. Fade to black as the camp goes quiet."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Lamplight glows through the canvas of the tent. Garrick draws you out of the red dust and stops, close enough that his breath stirs your hair. If you want me to stop, he says, rough and quiet, say it. I'll step outside. If you stay, he leans in, and his kiss is careful at first, then sure. Fade to black as the lamp burns low."
+      }
+    ],
+    "afterglow": "Garrick admits he kept everyone at arm's length because he buried too many friends. Not you, he says. I'm not letting go of you.",
+    "setting_note": "Garrick's tent at the edge of Cinderwatch Camp; the explicit beat is a quiet dawn in Cinderwatch after the Crown falls. Adults only (Garrick Vance is 35).",
+    "m3_conformance": "Adults 21+ (Garrick Vance 35 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "garrick-vance-ashbound-mature-steamy",
+    "npc_id": "garrick-vance",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "region": "ashbound"
+    },
+    "consent": {
+      "check_in": "If you want me to stop, say it. I'll step outside.",
+      "choices": [
+        "heart: Stay with Garrick",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "garrick-vance-ashbound-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Lamplight fills the tent. Garrick takes your hand. Stay, he says. If you lean in, he kisses you slowly. Fade to black as the camp goes quiet."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick pulls you into his tent out of the red dust, forehead pressed to yours, his rough voice breaking on your name. Tell me you want this. When you do, the gruffness falls away. His kiss deepens; his scarred hands, careful and warm, find the fastenings of your collar. Heat and lamplight carry the scene until the camp goes quiet."
+      }
+    ],
+    "afterglow": "Garrick admits he kept everyone at arm's length because he buried too many friends. Not you, he says. I'm not letting go of you.",
+    "setting_note": "Garrick's tent at the edge of Cinderwatch Camp; the explicit beat is a quiet dawn in Cinderwatch after the Crown falls. Adults only (Garrick Vance is 35).",
+    "m3_conformance": "Adults 21+ (Garrick Vance 35 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "garrick-vance-ashbound-mature-explicit",
+    "npc_id": "garrick-vance",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "region": "ashbound",
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "If you want me to stop, say it. I'll step outside.",
+      "choices": [
+        "heart: Stay with Garrick",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "garrick-vance-ashbound-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Lamplight fills the tent. Garrick takes your hand. Stay, he says. If you lean in, he kisses you slowly. Fade to black as the camp goes quiet."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At quiet dawn in Cinderwatch, after the Crown falls, pale light seeps through the canvas. Garrick turns to you, armor set aside, open and unguarded. Say you want this, and mean it, he says. When you draw him close, he kisses you with slow, fierce tenderness, pausing whenever you pause, smiling when you reach for him in turn. He undresses you carefully, rough hands gentle, learning what makes you say his name. When you move together it is heated and tender, strong and unhurried, dawn light moving over you both. Afterward he lies against you, fingers tracing idle lines along your arm. Stay, he murmurs. The war can wait."
+      }
+    ],
+    "afterglow": "Garrick admits he kept everyone at arm's length because he buried too many friends. Not you, he says. I'm not letting go of you.",
+    "setting_note": "Garrick's tent at the edge of Cinderwatch Camp; the explicit beat is a quiet dawn in Cinderwatch after the Crown falls. Adults only (Garrick Vance is 35).",
+    "m3_conformance": "Adults 21+ (Garrick Vance 35 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sable-marr-ashbound-greeting-stranger",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Border's rough. If you want a guard, I charge fair."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sable Marr. I keep people alive for a living."
+      }
+    ],
+    "rating": "pg13",
+    "continues_from": "batch-06 sable-marr records",
+    "note": "Ashbound Act IV lines; batch-06 Emberforge lines remain the earlier arc."
+  },
+  {
+    "id": "sable-marr-ashbound-greeting-acquaintance",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You made it through Silkwood. Good."
+      },
+      {
+        "speaker": "npc",
+        "text": "Need someone to watch your back?"
+      }
+    ],
+    "rating": "pg13",
+    "continues_from": "batch-06 sable-marr records",
+    "note": "Ashbound Act IV lines; batch-06 Emberforge lines remain the earlier arc."
+  },
+  {
+    "id": "sable-marr-ashbound-greeting-friend",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I saved you a place by the fire."
+      },
+      {
+        "speaker": "npc",
+        "text": "I kept watch, like I promised."
+      }
+    ],
+    "rating": "pg13",
+    "continues_from": "batch-06 sable-marr records",
+    "note": "Ashbound Act IV lines; batch-06 Emberforge lines remain the earlier arc."
+  },
+  {
+    "id": "sable-marr-ashbound-greeting-spark",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I kept looking down the road for you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stand close. Desert nights are cold. That's my excuse."
+      }
+    ],
+    "rating": "pg13",
+    "continues_from": "batch-06 sable-marr records",
+    "note": "Ashbound Act IV lines; batch-06 Emberforge lines remain the earlier arc."
+  },
+  {
+    "id": "sable-marr-ashbound-greeting-confidant",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "My brother's free because of you. I won't forget that."
+      },
+      {
+        "speaker": "npc",
+        "text": "Share the watch with me tonight?"
+      }
+    ],
+    "rating": "pg13",
+    "continues_from": "batch-06 sable-marr records",
+    "note": "Ashbound Act IV lines; batch-06 Emberforge lines remain the earlier arc."
+  },
+  {
+    "id": "sable-marr-ashbound-greeting-beloved",
+    "npc_id": "sable-marr",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Come back to me, remember?"
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. I've been watching for you."
+      }
+    ],
+    "rating": "pg13",
+    "continues_from": "batch-06 sable-marr records",
+    "note": "Ashbound Act IV lines; batch-06 Emberforge lines remain the earlier arc."
+  },
+  {
+    "id": "sable-marr-ashbound-dialogue-options",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Sable about her brother",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Sable what she'll do after the siege",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Sable you kept watch for her",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Sable about watching the road for you",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Sable to a blade drill",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand with Sable at the siege",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Sable she doesn't have to carry this alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Sable a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-am-war-draught",
+        "i-ef-ember-cuff"
+      ],
+      "liked": [
+        "i-harbor-lantern",
+        "i-honey-cakes"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "sable_marr",
+      "name": "Sable Marr",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 26,
+      "species": "Tiefling",
+      "role": "Loyal mercenary and bodyguard, returned to the Ashbound border",
+      "look": "Dusky plum skin, curved obsidian horns wrapped in gold wire, fitted dark leather duster, twin curved blades, steady golden eyes.",
+      "voice": "calm, capable, quietly funny, deeply protective",
+      "want": "See her brother freed from his debt contract, and choose her own road",
+      "flaw": "Carries guilt for leaving him",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ef-sable-contract",
+        "q-am-sable-eve-vow"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "sable-marr-ashbound-milestone-acquaintance",
+        "sable-marr-ashbound-milestone-friend",
+        "sable-marr-ashbound-milestone-spark",
+        "sable-marr-ashbound-milestone-confidant",
+        "sable-marr-ashbound-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-am-sable-star-cord",
+      "schedule": {
+        "dawn": "loc-cinderwatch-camp",
+        "morning": "loc-cinderwatch-camp",
+        "afternoon": "ashbound-road",
+        "dusk": "loc-cinderwatch-camp",
+        "night": "loc-cinderwatch-camp"
+      },
+      "schedule_note": "cast-roster.md: Ashbound Cinderwatch Camp (Act IV). Afternoon on the Ashbound Road is a batch-08 addition.",
+      "portrait_brief": "Sable Marr, adult woman, 26, Tiefling, Loyal mercenary and bodyguard, returned to the Ashbound border. Dusky plum skin, curved obsidian horns wrapped in gold wire, fitted dark leather duster, twin curved blades, steady golden eyes. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "conditional",
+      "relationship_preference_note": "open-actions.md §2.4: conditional; needs trust >= 6 and reassurance.",
+      "vow_ceremony": "Eve-of-battle vow, or private vow ([BOND_VOW] at beloved)",
+      "continues_from": "batch-06 q-ef-sable-contract",
+      "earlier_keepsake_item_id": "i-ef-sable-watch-cord"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-gift-loved",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable turns it over once, then tucks it into her coat. For the siege, she says. Or for whoever stands beside me."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-gift-liked",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Thank you, she says, and means it. I'll keep it for the road."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-gift-disliked",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable smiles politely. Court perfume. Not much use on a battlefield."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-gift-hated",
+    "npc_id": "sable-marr",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated",
+      "region": "ashbound"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her golden eyes go cold. Forged papers put my brother in chains. Take it away."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-milestone-acquaintance",
+    "npc_id": "sable-marr",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the Ashbound Road, Sable nods to you. You came through the forest, she says. Not many do."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-milestone-friend",
+    "npc_id": "sable-marr",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable shares her water flask. You kept watch, she says. So did I."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-milestone-spark",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Under desert stars, Sable pulls her cloak over both of you. Her tail curls softly around your wrist."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-milestone-confidant",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable tells you her brother is free. I don't know who I am without that weight, she says. I'd like to find out with you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-milestone-beloved",
+    "npc_id": "sable-marr",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved",
+      "region": "ashbound"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the eve of battle, Sable ties a silver star knot into the cord at your wrist. Come back to me, she says. I'll be watching for you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-beat-competence",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Company sergeant who doubted a hired blade watches you break an ambush before it springs. Sable nods once. See?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-beat-power",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When a broker tries to sell a forged debt, you face him down, and the camp watches."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-beat-chosen",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable turns down a contract to guard a Company captain. I already chose who I guard, she says, looking at you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-beat-tenderness",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After a skirmish, Sable binds the graze on your arm by the fire, hands steady and gentle."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-beat-protection",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend",
+      "region": "ashbound"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A bolt flies toward Sable, and you pull her behind the rocks. Later she stands between you and the dark."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-romance-closed-door",
+    "npc_id": "sable-marr",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the watchfire, Sable sits close under the stars. If you lean in, she kisses you, calm and warm. Fade to black as the fire burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-romance-confidant-closed-door",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "region": "ashbound"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the command tent, Sable takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lamp burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-memory-sable-lean-in",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sable_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Sable asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You leaned in, she says softly. I keep thinking about it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-memory-sable-romance-declined",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sable_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Sable a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Friends, she says, and smiles. I'm glad of it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-quest-sable-eve-vow",
+    "npc_id": "sable-marr",
+    "context": "quest:q-am-sable-eve-vow",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable shares her water flask. You kept watch, she says. So did I."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sable-marr-ashbound-mature-slow-burn",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "region": "ashbound"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'll stop.",
+      "choices": [
+        "heart: Stay with Sable",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "sable-marr-ashbound-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In the command tent, Sable takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lamp burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Stars crowd the sky over the camp, clear of smoke. Sable sits close by the watchfire and stops, calm and quiet. If you'd rather I didn't, she says, tell me, and I'll keep watch from over there. If you stay, she leans in, and her kiss is calm and warm. Fade to black as the fire burns low."
+      }
+    ],
+    "afterglow": "Sable admits she kept everyone at a distance because she was afraid of leaving someone behind. Not you, she says. I'm staying.",
+    "setting_note": "The command tent on the eve of the Ashbound siege, at night; the steamy beat is a shared watch under desert stars. Adults only (Sable Marr is 26).",
+    "m3_conformance": "Adults 21+ (Sable Marr 26 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sable-marr-ashbound-mature-steamy",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "region": "ashbound"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'll stop.",
+      "choices": [
+        "heart: Stay with Sable",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "sable-marr-ashbound-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In the command tent, Sable takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lamp burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On a shared watch under desert stars, Sable pulls her cloak over both of you, her tail curling softly around your wrist. Tell me you want this. When you do, her calm turns warm. Her kiss deepens; her hands, steady and gentle, find the fastenings of your collar. Starlight and the low fire carry the scene until the watch ends."
+      }
+    ],
+    "afterglow": "Sable admits she kept everyone at a distance because she was afraid of leaving someone behind. Not you, she says. I'm staying.",
+    "setting_note": "The command tent on the eve of the Ashbound siege, at night; the steamy beat is a shared watch under desert stars. Adults only (Sable Marr is 26).",
+    "m3_conformance": "Adults 21+ (Sable Marr 26 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sable-marr-ashbound-mature-explicit",
+    "npc_id": "sable-marr",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "region": "ashbound",
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'll stop.",
+      "choices": [
+        "heart: Stay with Sable",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "sable-marr-ashbound-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In the command tent, Sable takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lamp burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "roster_stage": "beloved",
+    "roster_stage_note": "cast-roster.md places Sable's explicit milestone at beloved; min_stage stays confidant to match the shared Mature eligibility gate.",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The command tent is lit by a single lamp on the eve of the Ashbound siege, maps spread across the table. Sable sets her blades aside and looks at you, calm and open. Tell me to stop and I'll stop, she says softly. When you draw her close, she kisses you with quiet hunger, pausing whenever you pause, smiling when you reach for her in turn. She undresses you slowly, steady hands gentle, learning what makes you say her name. When you move together it is heated and tender, patient and deep, lamplight moving over you both. Afterward she lies against you, fingers tracing idle lines along your arm. Come back to me, she murmurs. I'll be watching for you."
+      }
+    ],
+    "afterglow": "Sable admits she kept everyone at a distance because she was afraid of leaving someone behind. Not you, she says. I'm staying.",
+    "setting_note": "The command tent on the eve of the Ashbound siege, at night; the steamy beat is a shared watch under desert stars. Adults only (Sable Marr is 26).",
+    "m3_conformance": "Adults 21+ (Sable Marr 26 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sable-marr-ashbound-memory-return",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sable_returns_ashbound"
+    },
+    "memory": {
+      "text": "Sable promised at the Emberforge gate to find you again at the border.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I said I'd find you at the border, Sable says. Here I am."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "garrick-vance-memory-boss-vespera-done",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_vespera_done"
+    },
+    "memory": {
+      "text": "The Hollow Crown fell, and Garrick's company survived.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "My company's alive, Garrick says. So are you. That's a good day."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "commander-venn-ashbound-greeting",
+    "npc_id": "commander-venn",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Commander Venn. If you're here to bargain, bring something worth more than promises."
+      },
+      {
+        "speaker": "npc",
+        "text": "The Companies fight for the charter. Remember that."
+      }
+    ],
+    "rating": "pg13",
+    "npc_note": "Commander Venn's gender and pronouns are not stated in canon; lines avoid pronouns."
+  },
+  {
+    "id": "commander-venn-ashbound-quest-q-am-cinderwatch",
+    "npc_id": "commander-venn",
+    "context": "quest:q-am-cinderwatch",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Terms. Everyone wants terms. Tell me why yours are worth more than the Crown's coin."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "commander-venn-ashbound-quest-q-am-venn-contract",
+    "npc_id": "commander-venn",
+    "context": "quest:q-am-venn-contract",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A Crown supply column comes up the north road. Break it, and the Companies will remember you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "commander-venn-ashbound-idle",
+    "npc_id": "commander-venn",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "War is a business. Someone always pays."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corin-marr-ashbound-greeting",
+    "npc_id": "corin-marr",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I'm Corin. Sable's brother. She talked about you, you know."
+      },
+      {
+        "speaker": "npc",
+        "text": "Three years on this contract. I stopped counting the days."
+      }
+    ],
+    "rating": "pg13",
+    "npc_note": "Proposed name for Sable's unnamed brother; age 24, adult, not romanceable."
+  },
+  {
+    "id": "corin-marr-ashbound-quest-q-am-sable-eve-vow",
+    "npc_id": "corin-marr",
+    "context": "quest:q-am-sable-eve-vow",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable came back for me. I didn't think she would."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corin-marr-ashbound-quest-q-am-debt-board",
+    "npc_id": "corin-marr",
+    "context": "quest:q-am-debt-board",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Some of these contracts are forged. Help me prove it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "high-queen-vespera-ashbound-idle",
+    "npc_id": "high-queen-vespera",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I remember every name the Crown took. I will not remember mine."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "high-queen-vespera-defeated",
+    "npc_id": "high-queen-vespera",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_vespera_done"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Vespera's eyes clear at the end. My name, she whispers. I remember my name."
+      }
+    ],
+    "rating": "pg13"
+  }
+]
