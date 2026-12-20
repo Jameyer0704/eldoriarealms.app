@@ -45,6 +45,8 @@ export type ExploreBoardMountProps = {
   playerGold?: number
   composerFocused?: boolean
   onViewModeChange?: (mode: "explore" | "read") => void
+  viewMode?: "explore" | "read"
+  hideSceneChrome?: boolean
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
 
@@ -62,6 +64,8 @@ export function ExploreBoardMount({
   playerGold,
   composerFocused = false,
   onViewModeChange,
+  viewMode,
+  hideSceneChrome = false,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
   const [travelSceneId, setTravelSceneId] = useState<LocationId | null>(null)
@@ -264,6 +268,8 @@ export function ExploreBoardMount({
       composerFocused={composerFocused}
       playerGold={playerGold}
       onViewModeChange={onViewModeChange}
+      viewMode={viewMode}
+      hideSceneChrome={hideSceneChrome}
       onArriveAtHotspot={onArriveAtHotspot}
       onActionResult={onActionResult}
       onTravel={async (exit, actionId, departure) => {

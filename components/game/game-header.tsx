@@ -47,6 +47,12 @@ export interface GameHeaderProps {
   onOpenGuide?: () => void
   onOpenMap?: () => void
   onOpenQuests?: () => void
+  placeName?: string
+  gold?: number
+  sceneView?: "explore" | "read" | null
+  onSceneView?: (mode: "explore" | "read") => void
+  onOpenSatchel?: () => void
+  onOpenBonds?: () => void
 }
 
 /**
@@ -82,6 +88,12 @@ export function GameHeader({
   onOpenGuide,
   onOpenMap,
   onOpenQuests,
+  placeName,
+  gold,
+  sceneView = null,
+  onSceneView,
+  onOpenSatchel,
+  onOpenBonds,
 }: GameHeaderProps) {
   const interactive = useSyncExternalStore(subscribe, ready, starting)
   return (
@@ -104,7 +116,14 @@ export function GameHeader({
             <Menu className="size-4" />
           </Button>
         )}
-        <HeroPortrait player={currentPlayer} size={36} className="md:hidden shrink-0" />
+        <button
+          type="button"
+          className="md:hidden shrink-0 min-h-11 min-w-11 inline-flex items-center justify-center"
+          aria-label="Hero"
+          onClick={onOpenMobileDrawer}
+        >
+          <HeroPortrait player={currentPlayer} size={36} />
+        </button>
         <HeroPortrait player={currentPlayer} size={32} className="hidden md:block shrink-0" />
 
         <div
@@ -118,13 +137,19 @@ export function GameHeader({
             Math.min(currentPlayer.max_hit_points, currentPlayer.hit_points),
           )}
         >
+          {placeName ? (
+            <span className={cn(play.mastheadPlace, "md:hidden text-sm font-display text-[#F2BE72]")}>
+              {placeName}
+            </span>
+          ) : null}
           <span
             aria-hidden
-            className="text-xs text-muted-foreground tabular-nums break-words max-w-full"
+            className={cn(play.mastheadHp, "text-xs tabular-nums text-[#7FD1C8]")}
           >
             {currentPlayer.hit_points} / {currentPlayer.max_hit_points} HP
+            {typeof gold === "number" ? ` · ${gold}g` : ""}
           </span>
-          <div className="w-16 md:w-full max-w-60 h-1.5 bg-muted rounded-full overflow-hidden min-w-0">
+          <div className="hidden md:block w-16 md:w-full max-w-60 h-1.5 bg-muted rounded-full overflow-hidden min-w-0">
             <div
               className={cn(
                 "h-full rounded-full motion-safe:transition-[width] duration-500",
@@ -143,7 +168,7 @@ export function GameHeader({
         className={cn(
           play.title,
           play.mastheadTitle,
-          "min-w-0 font-display text-sm tracking-tight text-foreground break-words md:w-full md:text-xl",
+          "hidden md:block min-w-0 font-display text-sm tracking-tight text-foreground break-words md:w-full md:text-xl",
         )}
       >
         {sessionName || "Adventure"}
@@ -162,15 +187,63 @@ export function GameHeader({
         </button>
         <button
           type="button"
-          aria-label="Quests"
+          aria-label="Journal"
           className="hidden md:inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 text-[10px] font-medium text-muted-foreground hover:text-primary sm:flex-row sm:gap-1.5 sm:text-xs"
           onClick={() => (onOpenQuests ? onOpenQuests() : openPlayChromeNav("quests"))}
         >
           <span className="inline-flex size-11 items-center justify-center rounded-xl sm:size-9">
             <BookOpen className="size-5 shrink-0 sm:size-4" aria-hidden />
           </span>
-          <span className="leading-none">Quests</span>
+          <span className="leading-none">Journal</span>
         </button>
+        {sceneView && onSceneView ? (
+          <div className="inline-flex h-[52px] shrink-0 items-center rounded-full border border-[#6F7E93] bg-[#0E1420] p-1" role="tablist" aria-label="Scene view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sceneView === "explore"}
+              className={cn(
+                "min-h-11 min-w-11 rounded-full px-2.5 text-sm font-semibold",
+                sceneView === "explore" ? "bg-[#F2BE72] text-[#1A1208]" : "bg-[#26324A] text-[#F6ECDC]",
+              )}
+              onClick={() => onSceneView("explore")}
+            >
+              Explore
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sceneView === "read"}
+              className={cn(
+                "min-h-11 min-w-11 rounded-full px-2.5 text-sm font-semibold",
+                sceneView === "read" ? "bg-[#F2BE72] text-[#1A1208]" : "bg-[#26324A] text-[#F6ECDC]",
+              )}
+              onClick={() => onSceneView("read")}
+            >
+              Read
+            </button>
+          </div>
+        ) : null}
+        {onOpenSatchel ? (
+          <button
+            type="button"
+            aria-label="Satchel"
+            className="hidden md:inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-medium bg-[#26324A] text-[#F6ECDC]"
+            onClick={onOpenSatchel}
+          >
+            Satchel
+          </button>
+        ) : null}
+        {onOpenBonds ? (
+          <button
+            type="button"
+            aria-label="Bonds"
+            className="hidden md:inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-medium text-muted-foreground hover:text-primary"
+            onClick={onOpenBonds}
+          >
+            Bonds
+          </button>
+        ) : null}
         {turnsLabel && onTurnsPillClick && (
           <TurnsPill label={turnsLabel} exhausted={turnsExhausted} onClick={onTurnsPillClick} />
         )}
@@ -178,7 +251,7 @@ export function GameHeader({
           <button
             type="button"
             aria-label="Guide"
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-base font-display text-muted-foreground hover:text-primary"
+            className="hidden md:inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-base font-display text-muted-foreground hover:text-primary"
             onClick={onOpenGuide}
           >
             <CircleHelp aria-hidden className="size-[18px]" />

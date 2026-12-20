@@ -312,6 +312,7 @@ export function GameBoard({
   const skipFailedTurnSaveRef = useRef(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [reading, setReading] = useState(true)
+  const [sceneView, setSceneView] = useState<"explore" | "read">("explore")
   const storyPeekRef = useRef(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
@@ -1943,6 +1944,7 @@ export function GameBoard({
       setMobileDrawerTab("story")
       setMobileDrawerOpen(true)
     } else {
+      setRightPanelContent(null)
       setLeftSidebarOpen(true)
       window.setTimeout(() => {
         const journal = document.getElementById("play-journal")
@@ -1990,7 +1992,10 @@ export function GameBoard({
         disabled={isSending || isWaitingForRoll || muted}
         persistProgress={!devThreadFixture}
         playerGold={currentPlayer.gold}
+        viewMode={sceneView}
+        hideSceneChrome
         onViewModeChange={(mode) => {
+          setSceneView(mode)
           if (mode === "read") setReading(false)
         }}
         onSubmitExploreTurn={submitExploreTurn}
@@ -2315,8 +2320,42 @@ export function GameBoard({
             setStoryMemory((prev) => (prev ? applyFreshDmLength(prev, dmLength) : prev))
           }}
           onOpenGuide={() => setGuideOpen(true)}
-          onOpenMap={() => handleSelectPanel("map")}
+          onOpenMap={() => {
+            setLeftSidebarOpen(false)
+            handleSelectPanel("map")
+          }}
           onOpenQuests={openQuestJournal}
+          placeName={placeLabel(readerMemory?.scene.where ?? currentLocation ?? "")}
+          gold={currentPlayer.gold}
+          sceneView={canvas && exploreScene ? sceneView : null}
+          onSceneView={(mode) => {
+            setSceneView(mode)
+            if (mode === "read") setReading(false)
+          }}
+          onOpenSatchel={() => {
+            if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+              setMobileDrawerTab("inventory")
+              setMobileDrawerOpen(true)
+            } else {
+              setLeftSidebarOpen(false)
+              handleSelectPanel("inventory")
+            }
+          }}
+          onOpenBonds={() => {
+            if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+              setMobileDrawerTab("bonds")
+              setMobileDrawerOpen(true)
+            } else {
+              setRightPanelContent(null)
+              setLeftSidebarOpen(true)
+              window.setTimeout(() => {
+                const bonds = document.getElementById("play-bonds")
+                const viewport = bonds?.closest("[data-slot='scroll-area']")?.querySelector<HTMLElement>("[data-slot='scroll-area-viewport']")
+                if (!bonds || !viewport) return
+                viewport.scrollTop += bonds.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+              }, 320)
+            }
+          }}
         />
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
         <StorybookReaderModal
@@ -2513,7 +2552,7 @@ export function GameBoard({
           className={cn(
             play.composer,
             play.composerWithDock,
-            "game-composer story-composer-bar max-h-[62dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
+            "game-composer story-composer-bar max-h-[62dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink md:shrink-0 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
           )}
         >
           <div className="max-w-3xl mx-auto w-full min-w-0 space-y-1 md:space-y-2">

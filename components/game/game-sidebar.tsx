@@ -168,7 +168,9 @@ export function GameSidebar({
                 journalTabNonce={journalTabNonce}
               />
               </div>
-              <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
+              <div id="play-bonds">
+                <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
+              </div>
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
 
               {/* Tool Buttons */}

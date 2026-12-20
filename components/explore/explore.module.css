@@ -13,6 +13,10 @@
   color: var(--foreground, #f5f0e8);
 }
 
+.sceneHeader[hidden] {
+  display: none;
+}
+
 .sceneHeader {
   position: relative;
   z-index: 1;

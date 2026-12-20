@@ -79,6 +79,8 @@ export type ExploreStageProps = {
   onCombatPlayerAction?: (action: PlayerAction) => void
   onRequestCombat?: (hotspot: ExploreHotspot) => void
   onViewModeChange?: (mode: ExploreViewMode) => void
+  viewMode?: ExploreViewMode
+  hideSceneChrome?: boolean
 }
 
 function defaultContext(timeOfDay: string, partial?: Partial<ConditionContext>): ConditionContext {
@@ -117,15 +119,18 @@ export function ExploreStage({
   onCombatPlayerAction,
   onRequestCombat,
   onViewModeChange,
+  viewMode: viewModeProp,
+  hideSceneChrome = false,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
   const spawn = initialPosition ?? scene.spawns.default
   const [avatar, setAvatar] = useState<NormPoint>(spawn)
   const [facing, setFacing] = useState<"left" | "right">("right")
   const [walking, setWalking] = useState(false)
-  const [viewMode, setViewMode] = useState<ExploreViewMode>("explore")
+  const [uncontrolledViewMode, setViewMode] = useState<ExploreViewMode>("explore")
+  const viewMode = viewModeProp ?? uncontrolledViewMode
   const chooseViewMode = (mode: ExploreViewMode) => {
-    setViewMode(mode)
+    if (viewModeProp === undefined) setViewMode(mode)
     onViewModeChange?.(mode)
   }
   const [dpadVisible, setDpadVisible] = useState(false)
@@ -140,9 +145,7 @@ export function ExploreStage({
   const [bandSize, setBandSize] = useState<{ width: number; height: number } | null>(null)
   const headingId = useId()
 
-  const isMobile =
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false
-  const [mobileLayout, setMobileLayout] = useState(isMobile)
+  const [mobileLayout, setMobileLayout] = useState(false)
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)")
     const update = () => setMobileLayout(mq.matches)
@@ -396,7 +399,7 @@ export function ExploreStage({
       aria-labelledby={headingId}
       data-view-mode={viewMode}
     >
-      <header className={styles.sceneHeader}>
+      <header className={styles.sceneHeader} hidden={hideSceneChrome}>
         <h2 id={headingId} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
           {placeTitle}
         </h2>
@@ -426,7 +429,7 @@ export function ExploreStage({
       </header>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
-      <ExploreInventoryBar goldGp={shownGold} stacks={economy.inventory.stacks} />
+      {hideSceneChrome ? null : <ExploreInventoryBar goldGp={shownGold} stacks={economy.inventory.stacks} />}
 
       <div
         ref={bandRef}

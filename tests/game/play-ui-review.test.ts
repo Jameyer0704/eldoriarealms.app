@@ -53,7 +53,7 @@ describe("play UI review regressions", () => {
   it("hides duplicate header Map and Quests on mobile and fills the desktop story rail", () => {
     const header = read("components/game/game-header.tsx")
     expect(header).toMatch(/aria-label="Map"[\s\S]*hidden md:inline-flex/)
-    expect(header).toMatch(/aria-label="Quests"[\s\S]*hidden md:inline-flex/)
+    expect(header).toMatch(/aria-label="Journal"[\s\S]*hidden md:inline-flex/)
     expect(header).toMatch(/mastheadBar/)
     const board = read("components/game-board.tsx")
     expect(board).toMatch(/PlayStoryRail/)

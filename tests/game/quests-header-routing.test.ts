@@ -5,7 +5,7 @@ describe("header Quests routing", () => {
   it("wires GameHeader quests to the journal, not the character drawer default", () => {
     const board = fs.readFileSync("components/game-board.tsx", "utf8")
     expect(board).toMatch(/onOpenQuests=\{openQuestJournal\}/)
-    expect(board).toMatch(/onOpenMap=\{\(\) => handleSelectPanel\("map"\)\}/)
+    expect(board).toMatch(/handleSelectPanel\("map"\)/)
     expect(board).toMatch(/setLeftSidebarOpen\(true\)/)
     expect(board).toMatch(/play-journal/)
     expect(board).toMatch(/scroll-area-viewport/)

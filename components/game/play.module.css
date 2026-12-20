@@ -49,15 +49,26 @@
   grid-area: actions;
 }
 @media (max-width: 47.99rem) {
+  .mastheadBar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .mastheadStatus {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .mastheadActions {
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
   .mastheadTitle.title {
-    display: block;
-    text-align: left;
-    gap: 0;
+    display: none;
   }
-  .mastheadTitle.title::before,
-  .mastheadTitle.title::after {
-    content: none;
-  }
+}
+.mastheadPlace,
+.mastheadHp {
+  white-space: nowrap;
 }
 @media (min-width: 48rem) {
   .mastheadBar {
@@ -639,6 +650,8 @@
   display: none;
 }
 .composerWithDock {
+  flex-shrink: 1;
+  min-height: 0;
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
 }
 .ink .composer .write,
