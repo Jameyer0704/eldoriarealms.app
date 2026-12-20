@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
 
@@ -51,5 +52,12 @@ describe("shouldClearD20BannerForLogEvent", () => {
     expect(shouldClearD20BannerForLogEvent("narration")).toBe(true)
     expect(shouldClearD20BannerForLogEvent("player_action")).toBe(true)
     expect(shouldClearD20BannerForLogEvent("dice_roll")).toBe(false)
+  })
+
+  it("is wired into game-board stream and log handling", () => {
+    const board = readFileSync("components/game-board.tsx", "utf8")
+    const streamTurn = board.match(/const streamTurn = useCallback\([\s\S]*?^  \}, \[/m)?.[0] ?? ""
+    expect(streamTurn).toMatch(/!body\.roll[\s\S]*setLiveRoll\(null\)/)
+    expect(board).toMatch(/shouldClearD20BannerForLogEvent\(event\.event_type\)/)
   })
 })

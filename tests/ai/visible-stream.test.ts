@@ -94,6 +94,24 @@ describe("readDmStream", () => {
     expect(seen).toEqual(["The ferry"])
   })
 
+  it("clears visible text when the server sends reset before a quality retry", async () => {
+    const seen: string[] = []
+    await readDmStream(
+      sseResponse([
+        'data: {"type":"delta","text":"Orren grips the rail, his knuckles white where"}\n\n',
+        'data: {"type":"reset"}\n\n',
+        'data: {"type":"delta","text":"Orren grips the rail and waits."}\n\n',
+        'data: {"type":"done"}\n\n',
+      ]),
+      (text) => seen.push(text),
+    )
+    expect(seen).toEqual([
+      "Orren grips the rail, his knuckles white where",
+      "",
+      "Orren grips the rail and waits.",
+    ])
+  })
+
   it("forwards authoritative roll payloads before narration deltas", async () => {
     const rolls: unknown[] = []
     await readDmStream(

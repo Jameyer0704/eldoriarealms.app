@@ -165,7 +165,7 @@ import { RewindLastTurnButton } from "@/components/game/rewind-last-turn"
 import { BossIntro } from "@/components/motion/boss-intro"
 import { JumpToLatestPill } from "@/components/game/jump-to-latest"
 import { playDiceSfx, playMilestoneSfx, playSfx, unlockSfx } from "@/lib/audio/sfx"
-import { d20BannerModel } from "@/lib/game/dice-summary"
+import { d20BannerModel, shouldClearD20BannerForLogEvent } from "@/lib/game/dice-summary"
 import type { ApproachId } from "@/lib/game/approach"
 import { ApproachPills } from "@/components/game/approach-pills"
 import { D20RollBanner } from "@/components/game/d20-roll-banner"
@@ -801,6 +801,9 @@ export function GameBoard({
     for (const event of events) {
       if (seenSfxIds.current.has(event.id)) continue
       seenSfxIds.current.add(event.id)
+      if (shouldClearD20BannerForLogEvent(event.event_type)) {
+        setLiveRoll(null)
+      }
       if (event.event_type === "dice_roll") {
         playDiceSfx(prefs.sfxEnabled)
         if (event.dice_data && d20BannerModel(event.dice_data)) {
@@ -998,6 +1001,7 @@ export function GameBoard({
     setFailedAction(null)
     pendingTurnRef.current = { body, restore, mapClick: opts?.mapClick }
     setStreamingNarration("")
+    if (!body.roll) setLiveRoll(null)
     dmStreamAbortRef.current?.abort()
     const abort = new AbortController()
     dmStreamAbortRef.current = abort
@@ -1005,6 +1009,12 @@ export function GameBoard({
     let paint: number | undefined
     const showText = (text: string) => {
       queued = text
+      if (text === "") {
+        window.clearTimeout(paint)
+        paint = undefined
+        if (!abort.signal.aborted && narrationBaseline.current !== null) setStreamingNarration("")
+        return
+      }
       if (paint !== undefined) return
       paint = window.setTimeout(() => {
         paint = undefined

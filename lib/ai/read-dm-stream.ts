@@ -49,7 +49,10 @@ export async function readDmStream(
       code?: string
       roll?: DmStreamRollPayload
     }
-    if (msg.type === "delta" && msg.text) {
+    if (msg.type === "reset") {
+      visible = ""
+      onText("")
+    } else if (msg.type === "delta" && msg.text) {
       visible += msg.text
       onText(visible)
     } else if (msg.type === "roll" && msg.roll) {
