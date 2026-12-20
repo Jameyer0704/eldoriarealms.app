@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import { cluster, createFixtureTables, db, engine } from "./database.mjs"
 import { user, players, gameSessions, inventory, gameEvents } from "@/lib/db/schema"
 import {
+  advanceTurn,
   createGameWithEmptyPlayer,
   getGameSession,
   getMyGameSessions,
@@ -10,6 +11,7 @@ import {
   pauseGameSession,
   resumeGameSession,
 } from "@/app/actions/game-actions"
+import { kickPlayer } from "@/app/actions/party-actions"
 import { listCampaignLibrary } from "@/app/actions/campaign-library-actions"
 import { createCharacter } from "@/app/actions/character-actions"
 import { courtLetter } from "@/lib/game/court-letter"
@@ -19,6 +21,10 @@ import { chooseTide, restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { parseStoryMemory } from "@/lib/game/story-memory"
 import { useInventoryItem, dropInventoryItem } from "@/app/actions/inventory-actions"
 import { rewindLastTurn } from "@/app/actions/rewind-actions"
+import { checkAndLevelUp } from "@/app/actions/progression-actions"
+import { takeExploreCombatTurn, patchExploreState } from "@/app/actions/explore-state-actions"
+import { COMBAT_END_TURN_CHOICE, COMBAT_FLEE_CHOICE } from "@/lib/game/explore/combat-types"
+import { getRoundSummary, performCombatAction, startCombat } from "@/app/actions/combat-actions"
 import {
   sendPlayerAction,
   prepareGameStoryOpening,
@@ -59,6 +65,8 @@ const actor = vi.hoisted(() => ({ id: "fixture-owner" }))
 vi.mock("@/lib/db/index", () => import("./database.mjs"))
 vi.mock("@/lib/db", () => import("./database.mjs"))
 vi.mock("@/lib/auth", () => ({
+  requirePlayUser: async () => actor,
+  requireAccountUser: async () => actor,
   requireSignedInAccount: async () => actor,
   getUserId: async () => actor.id,
   requireAuth: async () => undefined,
@@ -67,6 +75,7 @@ vi.mock("@/lib/auth", () => ({
   isGuest: async () => false,
 }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
 vi.mock("@/lib/billing/entitlements", () => ({ assertCanCreateAdventure: async () => undefined }))
 vi.mock("@/lib/security/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }))
 
@@ -153,13 +162,14 @@ it("rolls back the loadout if the hero write fails, then recovers", async () => 
 
 it("rolls back a saved chapter if the seat cannot move", async () => {
   await hero()
+  const from = (await seat()).location
   await engine.exec(
     "ALTER TABLE players ADD CONSTRAINT fixture_reject_location CHECK (location <> 'Tide Observatory') NOT VALID",
   )
   try {
     await expect(choose(0, "writ")).rejects.toThrow()
     expect((await saved()).tideglass.moves).toEqual([])
-    expect((await seat()).location).toBe("Lantern Quay")
+    expect((await seat()).location).toBe(from)
   } finally {
     await engine.exec("ALTER TABLE players DROP CONSTRAINT fixture_reject_location")
   }
@@ -366,11 +376,11 @@ const memoryUpdate = {
   usage: { inputTokens: 0, outputTokens: 0 },
 }
 
-function streamFare(withGift) {
+function streamFare(withGift, tags = "") {
   const gift = withGift ? " [ITEM_GAINED: Potion of Climbing, type:potion, value:5]" : ""
   const text =
     "Seraphine returns your winter fare. [GOLD_GAINED: 3]" +
-    gift +
+    gift + tags +
     "\n[CHOICES]\n" +
     options.join("\n")
   narrator.stream.mockImplementationOnce(() => ({
@@ -381,6 +391,72 @@ function streamFare(withGift) {
     usage: Promise.resolve({ inputTokens: 0, outputTokens: 0 }),
   }))
 }
+
+it("keeps level-up HP when the same combat exchange deals damage", async () => {
+  await hero()
+  const before = await seat()
+  await db.update(players).set({ experience_points: 910 }).where(eq(players.id, before.id))
+  streamFare(false, " [XP_GAINED: 100] [DAMAGE: 2]")
+  narrator.memory.mockResolvedValueOnce(memoryUpdate)
+  await sendPlayerAction(sessionId, "I disarm the smuggler.")
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  const after = await seat()
+  expect(after.hit_points).toBe(after.max_hit_points - 2)
+  expect(after.level).toBe(2)
+  expect(after.experience_points).toBe(1030)
+  expect(after.spell_slots_max).toEqual({ 1: 3 })
+  expect((await eventsForSeat()).filter(e => e.event_type === "level_up")).toMatchObject([
+    { player_id: before.id },
+  ])
+})
+
+it("applies banked XP and spell slots once across concurrent level checks", async () => {
+  const player = await hero()
+  await db.update(players).set({ experience_points: 2200 }).where(eq(players.id, player.id))
+  const check = () => checkAndLevelUp(sessionId)
+  const results = await Promise.all([check(), check()])
+  expect(results.filter(Boolean)).toHaveLength(1)
+  expect(await seat()).toMatchObject({
+    level: 3, spell_slots_max: { 1: 4, 2: 2 }, spell_slots: { 1: 4, 2: 2 },
+  })
+  expect((await eventsForSeat()).filter(e => e.event_type === "level_up")).toHaveLength(1)
+})
+
+it("shows the same difficulty-adjusted armor class when starting and attacking", async () => {
+  await hero()
+  const memory = await saved()
+  await db.update(gameSessions)
+    .set({ story_memory: { ...memory, player: { ...memory.player, difficulty: "hard" } } })
+    .where(eq(gameSessions.id, sessionId))
+  const combat = await startCombat({ session_id: sessionId, enemyNames: ["Goblin lookout"] })
+  expect(combat.combat.enemies[0].ac).toBe(17)
+  const roll = vi.spyOn(crypto, "getRandomValues").mockImplementation(array => array.fill(0xffffffff))
+  try {
+    const hit = await performCombatAction({
+      session_id: sessionId, action: "attack", targetEnemyName: "Goblin lookout", weaponType: "RaPiEr",
+    })
+    // Natural 20 rolls 2d8, adds the higher of DEX and STR only once.
+    const player = await seat()
+    expect(hit.damage).toBe(16 + Math.floor((player.dexterity - 10) / 2))
+    expect(hit.message).toContain("AC 17")
+  } finally {
+    roll.mockRestore()
+  }
+})
+
+it("offers only carried weapons and unarmed strikes, even with an empty weapon inventory", async () => {
+  const player = await hero()
+  await db.update(inventory).set({ quantity: 0 }).where(eq(inventory.player_id, player.id))
+  await db.insert(inventory).values({ player_id: player.id, item_name: "Greatsword", item_type: "misc" })
+  const round = await getRoundSummary(sessionId)
+  expect(round.availableActions.find(a => a.action === "attack").weapons).toEqual(["unarmed"])
+  const attack = weaponType => performCombatAction({ session_id: sessionId, action: "attack", weaponType })
+  expect((await attack("greatsword")).success).toBe(false)
+  expect((await attack("rapier")).success).toBe(false)
+  expect((await attack("unarmed")).success).toBe(true)
+  await db.delete(inventory).where(eq(inventory.player_id, player.id))
+  expect((await attack("longsword")).success).toBe(false)
+})
 
 it.each([false, true])(
   "rewinds a staked court action exactly once with a tagged gift = %s",
@@ -1056,4 +1132,343 @@ it("drops delayed narrator facts and grants after an outing even with the old tu
   expect((await saved()).facts).not.toContain("Winter fares are waived.")
   expect((await saved()).tideglass.outing.at).toBe("tavern")
   expect(await kit()).toEqual(gear)
+})
+
+async function prepareDuel(overrides = {}, difficulty = "standard") {
+  const player = await hero()
+  await db
+    .update(players)
+    .set({
+      location: "Lantern Quay",
+      hit_points: 100,
+      max_hit_points: 100,
+      armor_class: 30,
+      charisma: 30,
+      experience_points: 950,
+      ...overrides,
+    })
+    .where(eq(players.id, player.id))
+  const memory = await saved()
+  await db
+    .update(gameSessions)
+    .set({
+      story_memory: {
+        ...memory,
+        player: { ...memory.player, difficulty },
+        questFlags: ["old_flag"],
+      },
+    })
+    .where(eq(gameSessions.id, sessionId))
+  return seat()
+}
+
+const startDuel = () => takeExploreCombatTurn(sessionId, { kind: "start" })
+function duelMove(combat, verb, choiceId) {
+  const target = combat.fighters.find((f) => f.team === "enemy")
+  return {
+    kind: "act",
+    encounterId: combat.encounterId,
+    revision: combat.revision,
+    action: {
+      id: "move",
+      source: "combat",
+      sessionId,
+      verb,
+      choiceId,
+      clientTurn: combat.revision,
+      target: { kind: "enemy", id: target.id },
+    },
+  }
+}
+
+it("only starts an authored encounter for the current active seat at its saved location", async () => {
+  const player = await hero()
+  await expect(startDuel()).rejects.toThrow("NO_ENCOUNTER")
+  await db.update(players).set({ location: "Lantern Quay" }).where(eq(players.id, player.id))
+  actor.id = "other-seat"
+  await expect(startDuel()).rejects.toThrow("NO_SEAT")
+  await expect(patchExploreState(sessionId, { takenLoot: ["spoof"] })).rejects.toThrow("NO_SEAT")
+  actor.id = "fixture-owner"
+  await db.update(players).set({ hit_points: 0, is_dying: true }).where(eq(players.id, player.id))
+  await expect(startDuel()).rejects.toThrow("COMBAT_UNAVAILABLE")
+  expect((await saved()).explore?.combat).toBeUndefined()
+})
+
+it("saves only server-resolved turns, blocks stale actions and pays a victory once", async () => {
+  const before = await prepareDuel({}, "hard")
+  const gear = await kit()
+  let { combat } = await startDuel()
+  expect(combat.ownerPlayerId).toBe(before.id)
+  expect(combat.fighters[1].ac).toBe(14)
+  expect(combat.order[combat.turnIndex]).toBe("player")
+  await expect(startDuel()).rejects.toThrow("COMBAT_ACTIVE")
+  await expect(sendPlayerAction(sessionId, "I step away.")).rejects.toThrow("COMBAT_ACTIVE")
+  await patchExploreState(sessionId, { mode: "read", combat: { status: "victory" } })
+  expect((await saved()).explore.combat).toMatchObject({
+    status: "active",
+    revision: combat.revision,
+  })
+  let last
+  for (let i = 0; i < 40 && combat.status === "active"; i++) {
+    last = combat.actionRemaining
+      ? duelMove(combat, "cast")
+      : duelMove(combat, "wait", COMBAT_END_TURN_CHOICE)
+    const move = () => takeExploreCombatTurn(sessionId, last)
+    const responses = await Promise.allSettled([move(), move()])
+    const accepted = responses.filter((r) => r.status === "fulfilled")
+    expect(accepted).toHaveLength(1)
+    expect(responses.find((r) => r.status === "rejected").reason.message).toBe("STALE_COMBAT")
+    combat = accepted[0].value.combat
+    if (combat.status === "active")
+      expect((await saved()).explore.combat.revision).toBe(combat.revision)
+  }
+  expect(combat.status).toBe("victory")
+  await expect(takeExploreCombatTurn(sessionId, last)).rejects.toThrow("STALE_COMBAT")
+  await expect(startDuel()).rejects.toThrow("ENCOUNTER_CLEARED")
+  expect((await saved()).explore.combat).toBeUndefined()
+  expect((await saved()).questFlags).toMatchObject({ old_flag: true, dock_thug_done: true })
+  expect(await seat()).toMatchObject({ experience_points: 1100, level: 2, gold: before.gold + 8 })
+  expect((await kit()).filter((row) => row.properties?.catalogItemId)).toHaveLength(1)
+  expect(await kit()).toHaveLength(gear.length + 1)
+  const events = await eventsForSeat()
+  expect(events.filter((e) => e.event_type === "level_up")).toHaveLength(1)
+  expect(events.filter((e) => e.event_type === "loot")).toMatchObject([
+    { player_id: before.id, message: expect.stringContaining("150 XP") },
+  ])
+})
+
+it("keeps the prior turn intact if the victory drop fails, then allows a retry", async () => {
+  const player = await prepareDuel({
+    level: 17,
+    experience_points: 16000,
+    location: "Harbor Vaults",
+  })
+  let { combat } = await startDuel()
+  expect(combat.bossDef.id).toBe("boss-harbor-bailiff-vane")
+  await engine.exec(
+    "ALTER TABLE inventory ADD CONSTRAINT fixture_reject_drop CHECK (properties->>'catalogItemId' IS NULL) NOT VALID",
+  )
+  let rejected = false
+  try {
+    for (let i = 0; i < 60 && combat.status === "active"; i++) {
+      const step =
+        i === 0
+          ? duelMove(combat, "move")
+          : combat.actionRemaining
+            ? duelMove(combat, "cast")
+            : duelMove(combat, "wait", COMBAT_END_TURN_CHOICE)
+      try {
+        combat = (await takeExploreCombatTurn(sessionId, step)).combat
+      } catch (error) {
+        expect(String(error.cause ?? error)).toContain("fixture_reject_drop")
+        rejected = true
+        break
+      }
+    }
+    expect(rejected).toBe(true)
+    expect((await saved()).explore.combat.revision).toBe(combat.revision)
+    expect((await saved()).questFlags).toEqual(["old_flag"])
+    expect(await seat()).toMatchObject({
+      gold: player.gold,
+      experience_points: player.experience_points,
+    })
+    expect((await eventsForSeat()).some((e) => e.event_type === "loot")).toBe(false)
+  } finally {
+    await engine.exec("ALTER TABLE inventory DROP CONSTRAINT fixture_reject_drop")
+  }
+  for (let i = 0; i < 30 && combat.status === "active"; i++) {
+    const step = combat.actionRemaining
+      ? duelMove(combat, "cast")
+      : duelMove(combat, "wait", COMBAT_END_TURN_CHOICE)
+    combat = (await takeExploreCombatTurn(sessionId, step)).combat
+  }
+  expect(combat.status).toBe("victory")
+  expect((await saved()).questFlags.boss_vane_done).toBe(true)
+  expect(
+    (await kit()).some((row) => row.properties?.catalogItemId === "i_hollow_crown_signet"),
+  ).toBe(true)
+})
+
+it.each(["fled", "defeat"])("ends a %s encounter without loot or progress", async (outcome) => {
+  const before = await prepareDuel(outcome === "defeat" ? { hit_points: 1, armor_class: 1 } : {})
+  const bag = await kit()
+  let { combat } = await startDuel()
+  for (let i = 0; i < 10 && combat.status === "active"; i++) {
+    const choice = outcome === "fled" ? COMBAT_FLEE_CHOICE : COMBAT_END_TURN_CHOICE
+    combat = (await takeExploreCombatTurn(sessionId, duelMove(combat, "wait", choice))).combat
+  }
+  expect(combat.status).toBe(outcome)
+  const memory = await saved()
+  expect(memory.explore.combat).toBeUndefined()
+  expect(memory.questFlags).toEqual(["old_flag"])
+  if (outcome === "defeat") {
+    expect(memory.player.rescuesUsed).toBe(1)
+    expect((await seat()).hit_points).toBe(10)
+  }
+  expect(await seat()).toMatchObject({
+    experience_points: before.experience_points,
+    gold: before.gold,
+  })
+  expect(await kit()).toEqual(bag)
+  expect((await eventsForSeat()).some((e) => e.event_type === "loot")).toBe(false)
+})
+
+it("keeps a pending story roll or an unfinished narrated fight out of Explore", async () => {
+  const before = await prepareDuel()
+  for (const message of ["🎲 ROLL: d20+3 for Athletics (DC 12)", "Cutpurse (AC 12, HP 4/10)"]) {
+    await db.insert(gameEvents).values({ session_id: sessionId, event_type: "narration", message })
+    await expect(startDuel()).rejects.toThrow("STORY_TURN_PENDING")
+    await db.delete(gameEvents).where(eq(gameEvents.session_id, sessionId))
+  }
+  expect((await seat()).hit_points).toBe(before.hit_points)
+  expect((await saved()).explore?.combat).toBeUndefined()
+})
+
+it("does not let a second tab travel or rewind past an active fight", async () => {
+  const player = await prepareDuel()
+  await startDuel()
+  await expect(choose(0, "writ")).rejects.toThrow("UNAVAILABLE")
+  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: false, code: "NO_TURN" })
+  expect((await seat()).location).toBe(player.location)
+  expect((await saved()).explore.combat.ownerPlayerId).toBe(player.id)
+})
+
+async function addCombatSeat() {
+  const owner = await prepareDuel()
+  const second = "guest-" + sessionId
+  await db.insert(user).values({ id: second, name: "Guest", email: second + "@example.invalid" })
+  const [guest] = await db
+    .insert(players)
+    .values({
+      user_id: second,
+      session_id: sessionId,
+      location: "Lantern Quay",
+      character_name: "Lee",
+      character_class: "Ranger",
+      hit_points: 40,
+      max_hit_points: 40,
+    })
+    .returning()
+  await db
+    .update(gameSessions)
+    .set({ max_players: 2, current_turn_player_id: owner.id })
+    .where(eq(gameSessions.id, sessionId))
+  return { owner, guest }
+}
+
+it("hands a party fight back to the next seat and clears it on a host skip", async () => {
+  const { owner, guest } = await addCombatSeat()
+  const { combat } = await startDuel()
+  const leave = duelMove(combat, "wait", COMBAT_FLEE_CHOICE)
+  actor.id = guest.user_id
+  await expect(takeExploreCombatTurn(sessionId, leave)).rejects.toThrow("NOT_YOUR_TURN")
+  actor.id = owner.user_id
+  await takeExploreCombatTurn(sessionId, leave)
+  await expect(startDuel()).rejects.toThrow("NOT_YOUR_TURN")
+  actor.id = guest.user_id
+  expect((await startDuel()).combat.ownerPlayerId).toBe(guest.id)
+  actor.id = owner.user_id
+  await advanceTurn(sessionId)
+  expect((await saved()).explore.combat).toBeUndefined()
+  expect((await startDuel()).combat.ownerPlayerId).toBe(owner.id)
+})
+
+it("removing a combatant cannot strand the table in their turn", async () => {
+  const { owner, guest } = await addCombatSeat()
+  await advanceTurn(sessionId)
+  actor.id = guest.user_id
+  await startDuel()
+  actor.id = owner.user_id
+  expect(await kickPlayer(sessionId, guest.id)).toEqual({ ok: true })
+  expect((await saved()).explore.combat).toBeUndefined()
+  expect((await startDuel()).combat.ownerPlayerId).toBe(owner.id)
+})
+
+it("heals the catalog amount for a food drop and never spends a buff as a potion", async () => {
+  const player = await hero()
+  await db.update(players).set({ hit_points: 1 }).where(eq(players.id, player.id))
+  const [cakes, elixir] = await db
+    .insert(inventory)
+    .values([
+      {
+        player_id: player.id,
+        item_name: "Honey cakes",
+        item_type: "consumable",
+        quantity: 2,
+        properties: { catalogItemId: "i_honey_cakes" },
+      },
+      {
+        player_id: player.id,
+        item_name: "Cinderwatch Elixir",
+        item_type: "consumable",
+        quantity: 1,
+        properties: { catalogItemId: "i_am_war_draught" },
+      },
+    ])
+    .returning()
+  expect(await useInventoryItem(sessionId, cakes.id)).toMatchObject({ used: true })
+  expect((await seat()).hit_points).toBe(3)
+  expect((await kit()).find((item) => item.id === cakes.id).quantity).toBe(1)
+  await expect(useInventoryItem(sessionId, elixir.id)).rejects.toThrow("no healing effect")
+  expect((await kit()).some((item) => item.id === elixir.id)).toBe(true)
+})
+
+it("keeps combat rewards through a delayed story update, the next turn and its rewind", async () => {
+  await prepareDuel()
+  let finish
+  narrator.memory.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
+  streamFare(false)
+  await sendPlayerAction(sessionId, "I call for the dock guard.")
+  await vi.waitFor(() => expect(narrator.memory).toHaveBeenCalledOnce())
+  const before = await seat()
+  let { combat } = await startDuel()
+  for (let i = 0; i < 40 && combat.status === "active"; i++) {
+    const move = combat.actionRemaining
+      ? duelMove(combat, "cast")
+      : duelMove(combat, "wait", COMBAT_END_TURN_CHOICE)
+    combat = (await takeExploreCombatTurn(sessionId, move)).combat
+  }
+  expect(combat.status).toBe("victory")
+  expect((await seat()).gold).toBe(before.gold + 8)
+  const won = await seat()
+  const wonKit = await kit()
+  expect(combat.fighters[0].maxHp).toBe(won.max_hit_points)
+  expect(combat.fighters[0].hp).toBe(won.hit_points)
+  finish(memoryUpdate)
+  await vi.waitFor(() =>
+    expect(narrator.audit).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "memory", sessionId }),
+    ),
+  )
+  expect((await saved()).questFlags.dock_thug_done).toBe(true)
+  streamFare(false)
+  narrator.memory.mockResolvedValueOnce(memoryUpdate)
+  await sendPlayerAction(sessionId, "I ask about the ferryman.")
+  await vi.waitFor(async () => expect((await saved()).facts).toContain("Winter fares are waived."))
+  await expect(startDuel()).rejects.toThrow("ENCOUNTER_CLEARED")
+  expect(await rewindLastTurn(sessionId)).toMatchObject({ ok: true })
+  expect((await saved()).questFlags.dock_thug_done).toBe(true)
+  expect(await seat()).toMatchObject({
+    level: won.level,
+    experience_points: won.experience_points,
+    gold: won.gold,
+  })
+  expect(await kit()).toHaveLength(wonKit.length)
+  await expect(startDuel()).rejects.toThrow("ENCOUNTER_CLEARED")
+})
+
+it("does not offer or execute combat actions for a downed character", async () => {
+  const player = await hero()
+  await db.update(players).set({ hit_points: 0, is_dying: true }).where(eq(players.id, player.id))
+  expect((await getRoundSummary(sessionId)).availableActions).toEqual([])
+  await expect(startCombat({ session_id: sessionId, enemyNames: ["Bandit"] })).rejects.toThrow(
+    "COMBAT_UNAVAILABLE",
+  )
+  for (const action of ["attack", "help", "dodge", "disengage"]) {
+    expect((await performCombatAction({ session_id: sessionId, action })).success).toBe(false)
+  }
 })

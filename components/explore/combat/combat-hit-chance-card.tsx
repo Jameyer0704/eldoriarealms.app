@@ -4,11 +4,15 @@ import styles from "./combat.module.css"
 
 export interface CombatHitChanceCardProps {
   line: string
-  rollResult?: { d20: number; total: number; success: boolean }
+  rollResult?: { d20: number; total: number; success: boolean; label?: string }
   reducedMotion?: boolean
 }
 
-export function CombatHitChanceCard({ line, rollResult, reducedMotion = false }: CombatHitChanceCardProps) {
+export function CombatHitChanceCard({
+  line,
+  rollResult,
+  reducedMotion = false,
+}: CombatHitChanceCardProps) {
   return (
     <div
       className={styles.hitCard}
@@ -19,7 +23,8 @@ export function CombatHitChanceCard({ line, rollResult, reducedMotion = false }:
       <div>{line}</div>
       {rollResult ? (
         <div>
-          Result: {rollResult.d20} → {rollResult.total} ({rollResult.success ? "hit" : "miss"})
+          {rollResult.label ?? "Roll"} · {rollResult.d20} → {rollResult.total} (
+          {rollResult.success ? "hit" : "miss"})
         </div>
       ) : null}
     </div>

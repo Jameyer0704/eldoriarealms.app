@@ -1,6 +1,6 @@
 /**
  * Compact SRD-derived monster stat block lookup for combat resolution.
- * Matching is fuzzy (case-insensitive substring) so DM-named enemies like
+ * Matching is fuzzy (case-insensitive words) so DM-named enemies like
  * "Goblin Ambusher" resolve to the goblin block. Unknown enemies get a
  * level-banded default instead of a hardcoded AC 12.
  */
@@ -40,30 +40,28 @@ const MONSTERS: MonsterStats[] = [
   { name: "young dragon", ac: 18, hitDice: "13d10+39", avgHp: 110, cr: 8 },
 ]
 
-/** Look up monster stats by (fuzzy) name; null when unknown. */
+// Match whole words in decorated names, so a pirate never inherits rat stats.
+const names = MONSTERS.map(stats => ({
+  stats,
+  pattern: new RegExp(`\\b${stats.name.replace(/wolf$/, "wol(?:f|ves)")}s?\\b`),
+})).sort((a, b) => b.stats.name.length - a.stats.name.length)
+
 export function lookupMonster(name: string): MonsterStats | null {
-  const needle = name.toLowerCase()
-  // Longest-name match wins so "dire wolf" beats "wolf".
-  let best: MonsterStats | null = null
-  for (const m of MONSTERS) {
-    if (needle.includes(m.name) && (!best || m.name.length > best.name.length)) {
-      best = m
-    }
-  }
-  return best
+  const needle = name.toLowerCase().replace(/[\s_-]+/g, " ")
+  return names.find(({ pattern }) => pattern.test(needle))?.stats ?? null
 }
 
-/** Stats for enemies not in the table, banded by party level. */
+/** AC tracks proficiency. Spread the old four-level HP jumps over individual levels. */
 export function defaultMonsterStats(name: string, partyLevel: number): MonsterStats {
-  const band = Math.min(4, Math.max(0, Math.floor((partyLevel - 1) / 4)))
-  const acByBand = [12, 13, 14, 15, 16]
-  const hpDiceByBand = ["2d8+2", "5d8+5", "8d8+16", "11d8+33", "14d8+56"]
-  const avgByBand = [11, 27, 52, 82, 119]
+  const steps = Math.max(0, Math.min(19, Math.trunc(partyLevel) - 1 || 0))
+  const band = Math.floor(steps / 4)
+  const dice = 2 + Math.floor((steps * 3) / 4)
+  const bonus = 2 + Math.ceil((steps * steps) / 5)
   return {
     name: name.toLowerCase(),
-    ac: acByBand[band],
-    hitDice: hpDiceByBand[band],
-    avgHp: avgByBand[band],
+    ac: 12 + band,
+    hitDice: `${dice}d8+${bonus}`,
+    avgHp: Math.floor(dice * 4.5 + bonus),
     cr: band + 0.5,
   }
 }

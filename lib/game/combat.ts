@@ -1,4 +1,5 @@
 /** D&D 5e Combat System */
+import { CANONICAL_WEAPONS } from "@/lib/game/content/items"
 
 export interface CombatEncounter {
   id: string
@@ -81,29 +82,37 @@ export function applyResistance(damage: number, resistance: boolean, immunity: b
   return damage
 }
 
-// Weapon damage tables (die + modifier applied by caller)
+// Keep the legacy weapon keys alongside the equipment used by character creation.
 export const WEAPON_DAMAGE: Record<string, { die: number; numDice: number }> = {
-  // Melee
-  dagger: { die: 4, numDice: 1 },
-  shortsword: { die: 6, numDice: 1 },
-  longsword: { die: 8, numDice: 1 },
-  greatsword: { die: 6, numDice: 2 },
-  handaxe: { die: 6, numDice: 1 },
-  mace: { die: 6, numDice: 1 },
   morningstar: { die: 8, numDice: 1 },
-  rapier: { die: 8, numDice: 1 },
-  scimitar: { die: 6, numDice: 1 },
-  spear: { die: 6, numDice: 1 },
-  warhammer: { die: 8, numDice: 1 },
-
-  // Ranged
-  shortbow: { die: 6, numDice: 1 },
-  longbow: { die: 8, numDice: 1 },
   crossbow: { die: 8, numDice: 1 },
   handcrossbow: { die: 6, numDice: 1 },
+  unarmed: { die: 4, numDice: 1 },
+}
+for (const { id, damage } of Object.values(CANONICAL_WEAPONS)) {
+  const [numDice, die] = damage.split("d").map(Number)
+  WEAPON_DAMAGE[id] = { die, numDice }
+}
 
-  // Unarmed
-  unarmed: { die: 4, numDice: 1 }, // monk gets bonus with martial arts
+const weaponKeys = new Map(Object.keys(WEAPON_DAMAGE).map(key => [key.replaceAll("_", ""), key]))
+
+export function weaponKey(name: string): string {
+  const key = name.trim().toLowerCase().replace(/[ _-]+/g, "_")
+  return weaponKeys.get(key.replaceAll("_", "")) ?? key
+}
+
+export function damageExpression(count: number, die: number, modifier: number): string {
+  return `${count}d${die}${modifier > 0 ? "+" : ""}${modifier || ""}`
+}
+
+export function weaponAttack(name: string, strMod: number, dexMod: number, critical = false) {
+  const key = weaponKey(name)
+  if (!Object.hasOwn(WEAPON_DAMAGE, key)) return null
+  const { numDice, die } = WEAPON_DAMAGE[key]
+  const properties = CANONICAL_WEAPONS[key]?.properties ?? []
+  const ranged = properties.includes("ammunition") || key.endsWith("crossbow")
+  const modifier = ranged ? dexMod : properties.includes("finesse") ? Math.max(strMod, dexMod) : strMod
+  return { modifier, damage: damageExpression(numDice * (critical ? 2 : 1), die, modifier) }
 }
 
 // Saving throws by ability
@@ -172,7 +181,7 @@ export interface RoundActions {
 
 export function getDefaultRoundActions(characterClass?: string): RoundActions {
   // Some classes get bonus actions by default (monks, etc)
-  const hasExtraBonus = ["Monk", "Rogue"].includes(characterClass || "")
+  const hasExtraBonus = ["monk", "rogue"].includes(characterClass?.toLowerCase() ?? "")
 
   return {
     actions: 1,

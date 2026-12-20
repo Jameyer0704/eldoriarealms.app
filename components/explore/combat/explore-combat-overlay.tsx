@@ -1,11 +1,17 @@
 "use client"
 
-import { useMemo } from "react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
-import { EXPLORE_COMBAT_COPY } from "@/lib/game/explore/combat-copy"
+import { chebyshevDistance, inAttackRange } from "@/lib/game/explore/combat-grid"
+import { attackHitChancePercent } from "@/lib/game/explore/combat-hit"
 import { activeFighter, playerFighter } from "@/lib/game/explore/combat-initiative"
-import { previewHitChanceForTarget } from "@/lib/game/explore/combat-resolve"
-import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
+import { CANTRIP_RANGE, stanceBonus } from "@/lib/game/explore/combat-resolve"
+import {
+  COMBAT_DASH_CHOICE,
+  COMBAT_END_TURN_CHOICE,
+  COMBAT_FLEE_CHOICE,
+  type CombatActionResult,
+  type ExploreCombatPhase,
+} from "@/lib/game/explore/combat-types"
 import type { PlayerAction } from "@/lib/game/explore/schema"
 import { CombatActionDock, type CombatDockAction } from "./combat-action-dock"
 import { CombatHitChanceCard } from "./combat-hit-chance-card"
@@ -15,121 +21,124 @@ import styles from "./combat.module.css"
 
 export interface ExploreCombatOverlayProps {
   combat: ExploreCombatPhase
+  walkable: string[]
   banner?: string
-  hitChanceLine?: string
-  rollResult?: { d20: number; total: number; success: boolean }
-  gearDiceBonus?: number
-  selectedTargetId?: string
-  onPlayerAction?: (action: PlayerAction) => void
+  hint?: string
+  rollResult?: CombatActionResult["roll"]
+  disabled: boolean
+  onPlayerAction: (action: PlayerAction) => void
   sessionId: string
-  clientTurn: number
-}
-
-function uuid(): string {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID()
-  return `combat-${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
 export function ExploreCombatOverlay({
   combat,
+  walkable,
   banner,
-  hitChanceLine,
+  hint,
   rollResult,
-  gearDiceBonus = 0,
-  selectedTargetId,
+  disabled,
   onPlayerAction,
   sessionId,
-  clientTurn,
 }: ExploreCombatOverlayProps) {
   const reducedMotion = useReducedMotion()
-  const actor = activeFighter(combat)
-  const isPlayerTurn = actor?.team === "player"
-  const bossFighter = combat.fighters.find((f) => f.bossId && f.hp > 0)
+  const player = playerFighter(combat)!
+  const foe = combat.fighters.find((f) => f.team === "enemy" && f.hp > 0)
+  const target = foe && { kind: "enemy" as const, id: foe.id }
+  const active = combat.status === "active" && !!foe
+  const blocked = disabled || !active || activeFighter(combat)?.id !== player.id || !player.hp
+  const distance = foe ? chebyshevDistance(player.cell, foe.cell) : 0
+  const adjacent = !!foe && inAttackRange(walkable, player.cell, foe.cell)
+  const canCast =
+    !!foe &&
+    !!player.cantrip &&
+    !!combat.actionRemaining &&
+    inAttackRange(walkable, player.cell, foe.cell, CANTRIP_RANGE)
+  const canAttack = adjacent && !!(combat.actionRemaining || combat.extraAttacksRemaining)
+  const attacks = combat.actionRemaining
+    ? (player.attacksPerAction ?? 1)
+    : combat.extraAttacksRemaining
 
-  const line = useMemo(() => {
-    if (hitChanceLine) return hitChanceLine
-    const targetId = selectedTargetId ?? combat.fighters.find((f) => f.team === "enemy" && f.hp > 0)?.id
-    if (!targetId) return null
-    return previewHitChanceForTarget(combat, targetId, gearDiceBonus)
-  }, [combat, gearDiceBonus, hitChanceLine, selectedTargetId])
-
-  const turnBanner =
-    banner ??
-    (isPlayerTurn ? EXPLORE_COMBAT_COPY.yourTurn : EXPLORE_COMBAT_COPY.theirTurn(actor?.name ?? "Foe"))
-
-  const dispatch = (verb: PlayerAction["verb"], extra?: Partial<PlayerAction>) => {
-    onPlayerAction?.({
-      id: uuid(),
+  function dispatch(verb: PlayerAction["verb"], choiceId?: string) {
+    if (blocked) return
+    onPlayerAction({
+      id: `${combat.encounterId}-${combat.revision}`,
       sessionId,
       source: "combat",
+      clientTurn: combat.revision,
       verb,
-      clientTurn,
-      ...extra,
+      target,
+      choiceId,
     })
   }
 
-  const onDock = (dock: CombatDockAction) => {
-    if (!isPlayerTurn) return
-    switch (dock) {
-      case "attack": {
-        const target = combat.fighters.find((f) => f.team === "enemy" && f.hp > 0)
-        if (!target) return
-        dispatch("attack", { target: { kind: "enemy", id: target.id } })
-        break
-      }
-      case "cast":
-        dispatch("cast")
-        break
-      case "item":
-        dispatch("use_item")
-        break
-      case "dash":
-        dispatch("move", {
-          choiceId: "explore_combat_dash",
-          target: { kind: "cell", id: `${actor?.cell.row ?? 0},${actor?.cell.col ?? 0}` },
-        })
-        break
-      case "talk":
-        dispatch("talk")
-        break
+  function onDock(action: CombatDockAction) {
+    switch (action) {
       case "end_turn":
-        dispatch("wait", { choiceId: "explore_combat_end_turn" })
-        break
+        return dispatch("wait", COMBAT_END_TURN_CHOICE)
+      case "withdraw":
+        return dispatch("wait", COMBAT_FLEE_CHOICE)
+      case "dash":
+        return dispatch("move", COMBAT_DASH_CHOICE)
       default:
-        break
+        return dispatch(action)
     }
   }
 
-  const player = playerFighter(combat)
-
+  const ability = canCast ? player.cantrip! : player
+  const odds =
+    foe && (canCast || canAttack)
+      ? (bonus: number) => attackHitChancePercent(ability.attackBonus + bonus, foe.ac)
+      : null
   return (
     <div className={styles.overlay} data-testid="explore-combat-overlay" aria-label="Combat">
-      <p className={styles.banner} role="status">
-        {turnBanner}
-      </p>
       <CombatInitiativeStrip combat={combat} />
-      {combat.bossDef && bossFighter ? (
-        <ExploreBossArena
-          boss={combat.bossDef}
-          hpCurrent={bossFighter.hp}
-          reducedMotion={reducedMotion}
-          onStance={(stance) => {
-            dispatch("attack", {
-              choiceId: `boss_stance_${stance}`,
-              target: { kind: "enemy", id: bossFighter.id },
-            })
-          }}
-        />
-      ) : null}
-      {line ? <CombatHitChanceCard line={line} rollResult={rollResult} reducedMotion={reducedMotion} /> : null}
-      {combat.status === "victory" ? (
-        <p className={styles.banner}>{EXPLORE_COMBAT_COPY.victory}</p>
-      ) : combat.status === "fled" ? (
-        <button type="button" className={styles.dockBtn} onClick={() => dispatch("wait", { choiceId: "explore_combat_recover" })}>
-          {EXPLORE_COMBAT_COPY.catchBreath}
-        </button>
-      ) : (
-        <CombatActionDock disabled={!isPlayerTurn || !player || player.hp <= 0} onAction={onDock} />
+      <div role="status" className={styles.banner}>
+        {banner && <strong>{banner}</strong>}
+        {hint && <p>{hint.replaceAll("**", "")}</p>}
+      </div>
+      {active && foe && combat.bossDef && (
+        <fieldset disabled={blocked || (!canAttack && !canCast)}>
+          <ExploreBossArena
+            boss={combat.bossDef}
+            hpCurrent={foe.hp}
+            reducedMotion={reducedMotion}
+            stanceChance={(stance) => odds?.(stanceBonus(combat, foe, `boss_stance_${stance}`))}
+            onStance={(stance) => dispatch(canCast ? "cast" : "attack", `boss_stance_${stance}`)}
+          />
+        </fieldset>
+      )}
+      {active && foe && (
+        <>
+          <p className="text-center text-sm">
+            {distance * 5} ft away · {combat.movementRemaining * 5} ft left · {attacks}{" "}
+            {attacks === 1 ? "attack" : "attacks"} left
+          </p>
+          <CombatHitChanceCard
+            line={[
+              canAttack &&
+                `Attack ${player.damageExpr} · ${attackHitChancePercent(player.attackBonus, foe.ac)}% to hit`,
+              canCast && `Cantrip ${player.cantrip!.damageExpr} · ${odds!(0)}% to hit`,
+              !attacks && "End your turn to act again.",
+              !!attacks && !canAttack && !canCast && "Close the distance or end your turn.",
+            ]
+              .filter(Boolean)
+              .join(" / ")}
+            rollResult={rollResult}
+            reducedMotion={reducedMotion}
+          />
+          <CombatActionDock
+            disabled={blocked}
+            onAction={onDock}
+            enabled={{
+              attack: canAttack,
+              cast: player.cantrip ? canCast : undefined,
+              move: !adjacent && combat.movementRemaining > 0,
+              dash: !adjacent && !!(combat.actionRemaining || combat.bonusActionRemaining),
+              end_turn: true,
+              withdraw: true,
+            }}
+          />
+        </>
       )}
     </div>
   )

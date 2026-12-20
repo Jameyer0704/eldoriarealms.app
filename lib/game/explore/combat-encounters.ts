@@ -4,7 +4,7 @@ import type { ExploreScene } from "@/lib/game/explore/schema"
 import { normToWalkCell } from "@/lib/game/explore/schema"
 import type { ExploreCombatFighter } from "@/lib/game/explore/combat-types"
 
-export type MockEnemyTemplate = {
+export type EnemyTemplate = {
   id: string
   name: string
   ac: number
@@ -15,16 +15,15 @@ export type MockEnemyTemplate = {
   canTalk?: boolean
 }
 
-/** Mocks only — no live content imports. */
-export const MOCK_EXPLORE_ENEMIES: Record<string, MockEnemyTemplate> = {
+export const EXPLORE_ENEMIES: Record<string, EnemyTemplate> = {
   "dock-thug": {
     id: "dock-thug",
     name: "Dock thug",
     ac: 12,
-    maxHp: 14,
+    maxHp: 10,
     dexMod: 1,
-    attackBonus: 4,
-    damageExpr: "1d6+2",
+    attackBonus: 3,
+    damageExpr: "1d6+1",
     canTalk: true,
   },
   "harbor-enforcer": {
@@ -46,8 +45,8 @@ export const HARBOR_VAULTS_BOSS_ARENA = {
   bossSpawn: { row: 8, col: 20 } satisfies GridCell,
 }
 
-export function enemyTemplate(id: string): MockEnemyTemplate | null {
-  return MOCK_EXPLORE_ENEMIES[id] ?? null
+export function enemyTemplate(id: string): EnemyTemplate | null {
+  return Object.hasOwn(EXPLORE_ENEMIES, id) ? EXPLORE_ENEMIES[id] : null
 }
 
 export function fightersFromBoss(
@@ -65,8 +64,8 @@ export function fightersFromBoss(
     hp: boss.hpMax,
     initiative,
     dexMod: 1,
-    attackBonus: 5,
-    damageExpr: "1d8+3",
+    attackBonus: boss.attackBonus,
+    damageExpr: boss.damageExpr,
     bossId: boss.id,
     enemyTemplateId: boss.id,
     canTalk: false,
@@ -74,7 +73,7 @@ export function fightersFromBoss(
 }
 
 export function fightersFromTemplate(
-  tpl: MockEnemyTemplate,
+  tpl: EnemyTemplate,
   cell: GridCell,
   initiative: number,
   instanceId?: string,

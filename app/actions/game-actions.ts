@@ -983,9 +983,18 @@ export async function advanceTurn(session_id: string): Promise<void> {
   if (sessionPlayers.length > 1) {
     const idx = sessionPlayers.findIndex(p => p.id === session.current_turn_player_id)
     const next = sessionPlayers[(idx + 1) % sessionPlayers.length]
-    await db.update(gameSessions)
-      .set({ current_turn_player_id: next.id, updated_at: new Date() })
-      .where(eq(gameSessions.id, session_id))
+    // A host skip ends the outgoing seat's encounter without granting a victory.
+    const [advanced] = await db.update(gameSessions)
+      .set({
+        current_turn_player_id: next.id,
+        story_memory: sql`${gameSessions.story_memory} #- '{explore,combat}'`,
+        updated_at: new Date(),
+      })
+      .where(and(
+        eq(gameSessions.id, session_id),
+        sql`${gameSessions.current_turn_player_id} IS NOT DISTINCT FROM ${session.current_turn_player_id}::text`,
+      )).returning({ id: gameSessions.id })
+    if (!advanced) throw new Error("TURN_ALREADY_ADVANCED")
   }
 
   await db.insert(gameEvents).values({

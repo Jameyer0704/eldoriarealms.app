@@ -1,6 +1,7 @@
 "use server"
 
 import { randomInt, randomUUID } from "node:crypto"
+import { activeEncounter } from "@/lib/game/explore/combat-memory"
 import { courtArrival } from "@/lib/game/court-arrival"
 import { encodeNarrationMessage } from "@/lib/game/dm-choices"
 import { and, eq, inArray, or, sql } from "drizzle-orm"
@@ -58,6 +59,7 @@ export async function chooseTide(input: z.infer<typeof inputSchema>) {
       session.max_players !== 1 ||
       session.status !== "playing" ||
       raw?.archivedAt ||
+      activeEncounter(raw) ||
       raw?.starterScenarioId !== "sunken-court" ||
       !current
     )

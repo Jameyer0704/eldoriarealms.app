@@ -66,6 +66,7 @@ Only when the current scene supports a concrete action, optionally end with [CHO
 
 const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
 Only in combat, show each opponent on its own line as Name (AC 12, HP 8/10), using actual values and updating HP after each exchange. Show 0 HP on defeat. Name the person speaking in a shared scene.
+Award combat XP once on resolution. Use 50–100 base XP for a minor threat, 150–250 for a major one and 300–550 for a boss. The engine scales damage and XP for difficulty and progression. Emit base amounts only. Do not repeat Explore rewards or grant loot on retreat or defeat.
 [XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]
 Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.`
 

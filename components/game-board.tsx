@@ -20,6 +20,8 @@ import { BoardLivingScene } from "@/components/game/board-living-scene"
 import { BoardPlayLayout } from "@/components/game/board-play-layout"
 import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
+import { ExploreEncounter } from "@/components/explore/combat/explore-encounter"
+import { encounterLocation } from "@/lib/game/explore/combat-rewards"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
@@ -86,7 +88,7 @@ import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
-import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
+import { readWorldClock } from "@/lib/game/world-clock"
 import {
   giveStoryItem,
   useStoryItem as consumeStoryItem,
@@ -845,18 +847,17 @@ export function GameBoard({
       .reverse()
       .find(
         (e) =>
-          e.event_type === "level_up" ||
-          (e.event_type === "system" && e.message.includes("reached Level")),
+          (!e.player_id || e.player_id === currentPlayer.id) &&
+          (e.event_type === "level_up" || (e.event_type === "system" && e.message.includes("reached Level"))),
       )
     if (!candidate || candidate.id === lastLevelUpEventId.current) return
     const message = candidate.message
     const level = Number(message.match(/Level (\d+)/)?.[1] ?? 0)
     const hpGain = Number(message.match(/\(\+(\d+) HP\)/)?.[1] ?? 0)
     if (level < 1) return
-  lastLevelUpEventId.current = candidate.id
-    const base = generateLevelUpReward(level, currentPlayer.character_class || "Fighter")
-    setLevelUpReward({ ...base, level, hp_gain: hpGain })
-  }, [events, currentPlayer.character_class])
+    lastLevelUpEventId.current = candidate.id
+    setLevelUpReward(generateLevelUpReward(level, currentPlayer.character_class || "Fighter", hpGain))
+  }, [events, currentPlayer.character_class, currentPlayer.id])
 
 
   /**
@@ -1508,6 +1509,9 @@ export function GameBoard({
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
   const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
+  const [encounterRequested, setEncounterRequested] = useState(false)
+  const encounterId = encounterLocation(currentLocation)
+  const encounterScene = encounterId ? exploreScenesByLocationId[encounterId] : undefined
   const exploreScene = exploreLocationId ? exploreScenesByLocationId[exploreLocationId] : undefined
 
   const submitExploreTurn = useCallback(
@@ -1868,6 +1872,7 @@ export function GameBoard({
             ancestry={character?.appearance?.lineage}
             allowMature={initialSession.content_mode === "mature" && nsfwMode}
             disabled={isSending || isWaitingForRoll || muted}
+            onRequestCombat={encounterScene ? () => setEncounterRequested(true) : undefined}
             onSubmitExploreTurn={submitExploreTurn}
           />
         ) : canvas ? (
@@ -2138,6 +2143,21 @@ export function GameBoard({
               )}
               <div className="flex flex-wrap items-center gap-x-4 text-sm">
                 {(arriving || canvas) && extraActions}
+                {encounterScene && (
+                  <ExploreEncounter
+                    key={encounterScene.locationId}
+                    sessionId={initialSession.id}
+                    playerId={currentPlayer.id}
+                    memory={storyMemory}
+                    scene={encounterScene}
+                    level={currentPlayer.level}
+                    difficulty={storyMemory?.player.difficulty ?? "standard"}
+                    disabled={courtBlocked || inCombat || isOffline || muted || !!currentPlayer.is_dying || currentPlayer.hit_points <= 0}
+                    requested={encounterRequested}
+                    onDismiss={() => setEncounterRequested(false)}
+                    onRefresh={async () => { await Promise.all([loadGameData(), refreshStoryMemory()]) }}
+                  />
+                )}
                 <button
                   type="button"
                   className="inline-flex min-h-11 items-center gap-2"
@@ -2508,10 +2528,10 @@ function parseBossIntroFromMessage(message: string): { title: string; subtitle?:
   }
 }
 
-function generateLevelUpReward(level: number, characterClass: string): LevelUpReward {
+function generateLevelUpReward(level: number, characterClass: string, hpGain: number): LevelUpReward {
   const reward: LevelUpReward = {
     level,
-    hp_gain: Math.floor(Math.random() * 10) + 1,
+    hp_gain: hpGain,
     new_abilities: [],
     new_spells: [],
     stat_increases: {},

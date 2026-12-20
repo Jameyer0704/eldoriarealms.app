@@ -7,6 +7,7 @@ import {
   getConditionEffect,
   WEAPON_DAMAGE,
   rollInitiative,
+  weaponAttack,
 } from "@/lib/game/combat"
 
 // ── rollAttack ───────────────────────────────────────────────────────────────
@@ -41,6 +42,23 @@ describe("rollAttack", () => {
 
   it("reports the correct total", () => {
     expect(rollAttack(12, 4, 10).total).toBe(16)
+  })
+})
+
+describe("weaponAttack", () => {
+  it("uses DEX for bows and the better modifier for finesse weapons", () => {
+    expect(weaponAttack("Longbow", 4, -1)).toEqual({ modifier: -1, damage: "1d8-1" })
+    expect(weaponAttack("LightCrossbow", 1, 3)).toEqual({ modifier: 3, damage: "1d8+3" })
+    expect(weaponAttack("heavy-crossbow", 3, -2)).toEqual({ modifier: -2, damage: "1d10-2" })
+    expect(weaponAttack("light_crossbow", 1, 3)).toEqual({ modifier: 3, damage: "1d8+3" })
+    expect(weaponAttack("Dagger", 1, 3)).toEqual({ modifier: 3, damage: "1d4+3" })
+    expect(weaponAttack("rapier", 3, 1)).toEqual({ modifier: 3, damage: "1d8+3" })
+  })
+
+  it("rolls twice the dice on critical hits and keeps negative modifiers valid", () => {
+    expect(weaponAttack("greatsword", -2, 3, true)).toEqual({ modifier: -2, damage: "4d6-2" })
+    expect(weaponAttack("greataxe", 3, 2)).toEqual({ modifier: 3, damage: "1d12+3" })
+    expect(weaponAttack("sword", 1, 1)).toBeNull()
   })
 })
 

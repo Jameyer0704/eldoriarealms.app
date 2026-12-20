@@ -1,5 +1,7 @@
-import { CANONICAL_RACES } from "@/lib/game/content"
-import { slotsForLevel } from "@/lib/game/spell-slots"
+import { CANONICAL_CLASSES, CANONICAL_RACES } from "@/lib/game/content"
+import { roll } from "@/lib/game/dice"
+import { scaleXpGain, type DifficultyMode } from "@/lib/game/difficulty"
+import { slotsForLevel, type SlotMap } from "@/lib/game/spell-slots"
 
 export type AbilityScores = {
   strength: number
@@ -106,10 +108,8 @@ export function spellSlotsForLevel1(charClass: string): Record<string, number> {
 }
 
 /**
- * XP curve — DELIBERATE HOUSE RULE (documented in docs/GAME_RULES.md):
- * level × 1000 XP per level instead of the SRD table. Chosen for a smooth,
- * predictable pace in AI-narrated sessions where the DM awards XP in small
- * increments; the SRD's steep late-game curve would stall progression.
+ * The house rule in docs/GAME_RULES.md uses a cumulative XP threshold.
+ * Each new level requires another 1,000 XP. Existing saves keep their progress.
  */
 export function xpForNextLevel(level: number): number {
   return Math.max(1, level) * 1000
@@ -119,21 +119,65 @@ export function shouldLevelUp(level: number, experiencePoints: number): boolean 
   return level < 20 && experiencePoints >= xpForNextLevel(level)
 }
 
-/**
- * XP accumulated into the *current* level (i.e. since the last level-up).
- * Consistent with `shouldLevelUp`: a character reaches level N after earning
- * xpForNextLevel(N-1) total XP, so the floor of the current level is the sum
- * of all previous thresholds.
- *
- * xpFloorForLevel(1) = 0
- * xpFloorForLevel(2) = 1000  (level 1 threshold)
- * xpFloorForLevel(3) = 3000  (1000 + 2000)
- */
+/** Cumulative XP on entering a level. Level 3 starts at 2,000 XP. */
 export function xpFloorForLevel(level: number): number {
-  // Total XP at which a character has just reached `level`. Consistent with
-  // shouldLevelUp (advance from level L once total XP >= xpForNextLevel(L)),
-  // so the floor of level L is the threshold crossed to get here: (L-1)*1000.
   return level <= 1 ? 0 : xpForNextLevel(level - 1)
+}
+
+/** Ease the first two levels. Bound a turn to a major quest before the Hard bonus. */
+export function xpForAward(level: number, base: number, mode: DifficultyMode): number {
+  if (level >= 20 || !Number.isSafeInteger(base) || base <= 0) return 0
+  const percent = level === 1 ? 120 : level === 2 ? 110 : 100
+  return scaleXpGain(mode, Math.min(600, Math.floor((base * percent) / 100)))
+}
+
+type ProgressionSheet = {
+  level: number
+  experience_points: number
+  constitution: number
+  character_class: string | null
+  hit_points: number
+  max_hit_points: number
+  is_dying: boolean
+  spell_slots: SlotMap
+  spell_slots_max: SlotMap
+}
+
+/** Resolve earned XP and damage from the same snapshot. Both amounts are already scaled. */
+export function resolveProgression(
+  player: ProgressionSheet,
+  { xp, damage = 0 }: { xp: number; damage?: number },
+  random?: () => number,
+) {
+  const cls = player.character_class?.toLowerCase() ?? ""
+  const experience = player.experience_points + (player.level < 20 ? xp : 0)
+  let level = player.level
+  let gained = 0
+  while (shouldLevelUp(level, experience)) {
+    gained += rollHitPointIncrease(player.constitution, CANONICAL_CLASSES[cls]?.hitDie ?? 10, random)
+    level++
+  }
+  let slots = player.spell_slots
+  let maxSlots = player.spell_slots_max
+  if (level > player.level) {
+    // Pact slots all move to the new rank together. Count expenditures at the old rank.
+    const previous = Object.keys(maxSlots).length ? maxSlots : slotsForLevel(cls, player.level)
+    maxSlots = slotsForLevel(cls, level)
+    slots = {}
+    for (const [rank, max] of Object.entries(maxSlots)) {
+      const oldRank = cls === "warlock" ? Object.keys(previous)[0] : rank
+      const spent = Math.max(0, (previous[oldRank] ?? 0) - (player.spell_slots[oldRank] ?? 0))
+      slots[rank] = Math.max(0, max - spent)
+    }
+  }
+  return {
+    level,
+    experience_points: experience,
+    max_hit_points: player.max_hit_points + gained,
+    hit_points: player.is_dying ? 0 : Math.max(0, player.hit_points + gained - damage),
+    spell_slots: slots,
+    spell_slots_max: maxSlots,
+  }
 }
 
 /**
@@ -161,7 +205,8 @@ export function proficiencyBonus(level: number): number {
   return 6
 }
 
-export function rollHitPointIncrease(constitution: number, hitDie = 10, random: () => number = Math.random): number {
-  return Math.max(1, Math.floor(random() * hitDie) + 1 + abilityModifier(constitution))
+export function rollHitPointIncrease(constitution: number, hitDie = 10, random?: () => number): number {
+  const die = random ? Math.floor(random() * hitDie) + 1 : roll({ expression: `1d${hitDie}`, rollType: "hit_dice" }).total
+  return Math.max(1, die + abilityModifier(constitution))
 }
 
