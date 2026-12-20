@@ -124,3 +124,94 @@ export async function voidFailedDmTurn(input: VoidFailedDmTurnInput): Promise<bo
   }
   return refunded
 }
+/** System rows earlier builds saved when a DM turn failed. */
+export function isDmFailureNotice(event: { event_type: string; message: string }): boolean {
+  return (
+    event.event_type === "system" &&
+    /momentarily unavailable|isn't connected yet/.test(event.message)
+  )
+}
+
+type TailRow = {
+  id: string
+  event_type: string
+  message: string
+  player_id: string | null
+}
+
+function tailAfterLastNarration(events: TailRow[]): TailRow[] {
+  let lastNarration = -1
+  for (let i = events.length - 1; i >= 0; i--) {
+    if (events[i].event_type === "narration") {
+      lastNarration = i
+      break
+    }
+  }
+  return events.slice(lastNarration + 1)
+}
+
+/**
+ * Rows left by failed turns after the last narration: this player's unanswered
+ * player actions, plus legacy failure notices. Other players' rows, dice rolls
+ * and moderation reports are kept. With `legacyNoticesOnly`, only the old
+ * failure notices are dropped.
+ */
+export function unansweredFailureIds(
+  events: TailRow[],
+  playerId: string,
+  opts?: { legacyNoticesOnly?: boolean },
+): string[] {
+  return tailAfterLastNarration(events)
+    .filter((e) => {
+      if (isDmFailureNotice(e)) return true
+      if (opts?.legacyNoticesOnly) return false
+      return e.event_type === "player_action" && e.player_id === playerId
+    })
+    .map((e) => e.id)
+}
+
+async function loadTailRows(sessionId: string): Promise<TailRow[]> {
+  return db
+    .select({
+      id: gameEvents.id,
+      event_type: gameEvents.event_type,
+      message: gameEvents.message,
+      player_id: gameEvents.player_id,
+    })
+    .from(gameEvents)
+    .where(eq(gameEvents.session_id, sessionId))
+    .orderBy(asc(gameEvents.created_at), asc(gameEvents.id))
+}
+
+async function deleteRows(ids: string[]): Promise<void> {
+  if (ids.length > 0) await db.delete(gameEvents).where(inArray(gameEvents.id, ids))
+}
+
+/**
+ * Fallback when the turn snapshot could not be voided: remove the failed
+ * player action (and legacy failure notices) so the log never keeps it.
+ */
+export async function discardUnansweredPlayerAction(sessionId: string, playerId: string): Promise<void> {
+  try {
+    const rows = await loadTailRows(sessionId)
+    await deleteRows(unansweredFailureIds(rows, playerId))
+  } catch (err) {
+    logger.error("discard_unanswered_player_action_failed", { sessionId, err: String(err) })
+  }
+}
+
+/**
+ * Before recording a player action, drop this player's unanswered attempts
+ * left by failed turns (and legacy failure notices), so a retry or a new
+ * action replaces the failed attempt instead of stacking player lines.
+ * If a dice check is pending after the action, the action itself is kept.
+ */
+export async function clearFailedAttemptForRetry(sessionId: string, playerId: string): Promise<void> {
+  try {
+    const rows = await loadTailRows(sessionId)
+    const pendingRoll = tailAfterLastNarration(rows).some((e) => e.event_type === "dice_roll")
+    await deleteRows(unansweredFailureIds(rows, playerId, { legacyNoticesOnly: pendingRoll }))
+  } catch (err) {
+    logger.error("clear_failed_attempt_for_retry_failed", { sessionId, err: String(err) })
+  }
+}
