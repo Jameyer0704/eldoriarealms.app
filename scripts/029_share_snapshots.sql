@@ -2,7 +2,7 @@
 
 CREATE TABLE IF NOT EXISTS share_snapshots (
   id text PRIMARY KEY,
-  session_id text NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
+  session_id uuid NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
   owner_user_id text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
   turn_id text NOT NULL,
   scene_title text NOT NULL,
