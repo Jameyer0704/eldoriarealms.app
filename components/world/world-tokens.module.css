@@ -1,0 +1,32 @@
+/* Batch-03 local tokens (mirrors art-direction §2; global tokens land in batch 01/02). */
+.shell {
+  --el-bg: #0e1420;
+  --el-surface: #161e2c;
+  --el-raised: #1e2838;
+  --el-overlay: #26324a;
+  --el-scrim: rgba(6, 9, 16, 0.72);
+  --el-glass: rgba(22, 30, 44, 0.78);
+  --el-glass-blur: 14px;
+  --el-ivory: #f6ecdc;
+  --el-muted: #b9c4d2;
+  --el-ink-gold: #1a1208;
+  --el-gold: #f2be72;
+  --el-gold-bright: #ffe4a8;
+  --el-gold-deep: #c68a45;
+  --el-rose: #f0a3b5;
+  --el-teal: #7fd1c8;
+  --el-moon: #a9bdf2;
+  --el-outline: rgba(185, 196, 210, 0.18);
+  --el-focus: #ffe4a8;
+  --el-cartoon-outline: #2a1b33;
+  --el-radius-chip: 12px;
+  --el-radius-card: 14px;
+  --el-radius-sheet: 20px;
+  --el-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --el-ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --el-motion-fast: 160ms;
+  --el-motion-base: 240ms;
+  --el-motion-slow: 420ms;
+  --el-motion-scene: 700ms;
+  color: var(--el-ivory);
+}

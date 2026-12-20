@@ -11,7 +11,14 @@ import {
   travelCostLabel,
 } from "@/lib/game/explore/travel-index"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { MapNodeMarker } from "@/components/explore/map/map-node-marker"
 import styles from "@/components/explore/map/region-map.module.css"
+import { cn } from "@/lib/utils"
+
+export type RegionMapNodeDecor = {
+  tracked?: boolean
+  romancePresent?: boolean
+}
 
 export type RegionMapViewProps = {
   state: ExploreTravelWorldState
@@ -22,21 +29,8 @@ export type RegionMapViewProps = {
   onFastTravel?: (to: LocationId) => void
   onEnter?: (locationId: LocationId) => void
   travelBlocked?: boolean
-}
-
-function stateClass(state: string): string {
-  switch (state) {
-    case "current":
-      return styles.current
-    case "discovered":
-      return styles.discovered
-    case "rumored":
-      return styles.rumored
-    case "locked":
-      return styles.locked
-    default:
-      return styles.undiscovered
-  }
+  layout?: "sheet" | "embedded"
+  nodeDecor?: Partial<Record<string, RegionMapNodeDecor>>
 }
 
 function edgePath(x1: number, y1: number, x2: number, y2: number, width: number, height: number): string {
@@ -52,6 +46,8 @@ export function RegionMapView({
   onFastTravel,
   onEnter,
   travelBlocked = false,
+  layout = "embedded",
+  nodeDecor = {},
 }: RegionMapViewProps) {
   const regionId = regionIdForGameLocation(state.currentLocationId)
   const model: RegionMapModel = React.useMemo(
@@ -77,11 +73,19 @@ export function RegionMapView({
     const b = nodesById.get(edge.to)
     if (!a || !b) return null
     if (a.state === "undiscovered" && b.state === "undiscovered") return null
+    const active =
+      (edge.from === state.currentLocationId && edge.to === selection?.id) ||
+      (edge.to === state.currentLocationId && edge.from === selection?.id)
+    const className = edge.locked
+      ? `${styles.edge} ${styles.edgeLocked}`
+      : active
+        ? `${styles.edge} ${styles.edgeActive}`
+        : styles.edge
     return (
       <path
         key={`${edge.from}-${edge.to}`}
         d={edgePath(a.x, a.y, b.x, b.y, width, height)}
-        className={edge.locked ? `${styles.edge} ${styles.edgeLocked}` : styles.edge}
+        className={className}
       />
     )
   })
@@ -117,28 +121,47 @@ export function RegionMapView({
     state.discoveredLocationIds.has(selection!.id as LocationId) &&
     !travelBlocked
 
-  const hint = selection ? destinationCardCopy(selection.state, selection.lockedReason) : null
+  const hint =
+    selection && selection.state === "locked"
+      ? "Not yet. Something still bars the way."
+      : selection
+        ? destinationCardCopy(selection.state, selection.lockedReason)
+        : null
 
   return (
-    <section className={styles.shell} aria-label={model.title}>
-      <h2 className={styles.title}>{model.title}</h2>
+    <section
+      className={cn(styles.shell, layout === "sheet" && styles.sheet)}
+      aria-label="Map"
+      data-testid="region-map-view"
+    >
+      <header className={styles.toolbar}>
+        <p className={styles.mapTitle}>Map</p>
+        <h2 className={styles.regionTitle}>{model.title}</h2>
+      </header>
       <div className={styles.chart} role="group" aria-label="Region map">
-        <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
+        <div className={styles.atlas} aria-hidden />
+        <div className={styles.vignette} aria-hidden />
+        <svg className={styles.svgLayer} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
           {edgeLines}
         </svg>
-        {visibleNodes.map((node) => (
-          <button
-            key={String(node.id)}
-            type="button"
-            className={`${styles.nodeButton} ${stateClass(node.state)}`}
-            style={{ left: `${node.x * 100}%`, top: `${node.y * 100}%` }}
-            aria-label={`${node.label}${node.state === "current" ? ", you are here" : ""}`}
-            aria-pressed={selection?.id === node.id}
-            onClick={() => onSelectNode?.(node.id as LocationId)}
-          >
-            {node.state === "rumored" ? "?" : node.label}
-          </button>
-        ))}
+        {visibleNodes.map((node) => {
+          const decor = nodeDecor[String(node.id)]
+          return (
+            <MapNodeMarker
+              key={String(node.id)}
+              id={String(node.id)}
+              label={node.label}
+              name={node.name}
+              kind={node.kind}
+              state={node.state}
+              selected={selection?.id === node.id}
+              tracked={decor?.tracked}
+              romancePresent={decor?.romancePresent}
+              style={{ left: `${node.x * 100}%`, top: `${node.y * 100}%` }}
+              onClick={() => onSelectNode?.(node.id as LocationId)}
+            />
+          )
+        })}
       </div>
       {selection ? (
         <div className={styles.card} aria-label={`Destination: ${selection.name}`}>
@@ -153,10 +176,15 @@ export function RegionMapView({
                 Enter
               </button>
             ) : null}
-            <button type="button" className={styles.actionButton} disabled={!canWalk} onClick={() => onTravelHere?.(selection.id as LocationId)}>
+            <button
+              type="button"
+              className={`${styles.actionButton} ${canWalk ? styles.actionPrimary : ""}`}
+              disabled={!canWalk}
+              onClick={() => onTravelHere?.(selection.id as LocationId)}
+            >
               {canWalk && walkEdge
-                ? `Travel here · ${travelCostLabel(walkEdge.travelTurns)}`
-                : "Travel here"}
+                ? `Travel · ${travelCostLabel(walkEdge.travelTurns)}`
+                : "Travel"}
             </button>
             <button
               type="button"
