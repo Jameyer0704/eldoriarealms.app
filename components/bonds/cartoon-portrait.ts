@@ -1,6 +1,7 @@
 import { affinityWord, tensionWord, trustWord } from "@/lib/game/bonds"
 import { portraitSlugForNpc } from "@/lib/art/eldoria-plates"
 import { portraitSlugForCastId } from "@/lib/world/cast/portraits"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 
 export type CartoonPortraitMood = "neutral" | "warm" | "guarded" | "hurt"
 
@@ -39,6 +40,7 @@ export function portraitFallbackChain(
   mood: CartoonPortraitMood,
 ): string[] {
   const urls: string[] = []
+  if (isBlockedSpeakerName(npcId) || isBlockedSpeakerName(portraitSlugFromNpcId(npcId))) return urls
   const cartoon = cartoonPortraitPath(npcId, mood)
   urls.push(cartoon)
   if (mood !== "neutral") {

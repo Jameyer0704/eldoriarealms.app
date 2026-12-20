@@ -698,6 +698,9 @@
   }
 }
 @media (min-width: 48rem) {
+  .worldShell {
+    min-height: min(56dvh, 32rem);
+  }
   .worldChrome {
     max-width: 28rem;
     margin-left: auto;

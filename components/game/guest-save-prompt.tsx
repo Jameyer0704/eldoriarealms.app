@@ -15,7 +15,7 @@ type Props = {
   onDismiss?: () => void
 }
 
-const BODY = "Save your tale and keep playing: free accounts get 12 turns a day."
+const BODY = "Create a free account to keep this tale."
 
 export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, onDismiss }: Props) {
   const atLimit = guestTurnsUsed >= GUEST_TURN_CAP
@@ -26,17 +26,17 @@ export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, onDismis
 
   return (
     <aside
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg"
+      className="guest-save-compact fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg"
       role="dialog"
       aria-labelledby="guest-save-heading"
     >
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="guest-save-heading" className="text-lg font-semibold">
-              Save your story
+            <h2 id="guest-save-heading" className="text-base font-semibold">
+              {atLimit ? "Guest turns used up" : "Save your story"}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{BODY}</p>
+            <p className="text-sm text-muted-foreground">{BODY}</p>
           </div>
           {!atLimit && onDismiss ? (
             <button type="button" className="min-h-11 shrink-0 px-2 text-sm underline" onClick={onDismiss}>
@@ -44,16 +44,16 @@ export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, onDismis
             </button>
           ) : null}
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex gap-2">
           <Link
             href={signupHref}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-primary px-4 text-base font-medium text-primary-foreground"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
           >
             Create free account
           </Link>
           <Link
             href={loginHref}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-md border border-border px-4 text-base"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border border-border px-3 text-sm"
           >
             Log in
           </Link>

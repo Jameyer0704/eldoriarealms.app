@@ -88,3 +88,24 @@ export function returningTurn(
   }
   return age < 90_000 ? "waiting" : "unknown"
 }
+
+/** A saved reply wins over a later stream or reload error for the same words. */
+export function savedReplyFollowsAction(
+  events: GameEvent[],
+  playerId: string,
+  name: string | null | undefined,
+  draft: string,
+): boolean {
+  const words = draft.trim()
+  if (!words) return false
+  const accepted = [words, parseStakedChoice(words, 0).text]
+  for (let i = events.length - 1; i >= 0; i -= 1) {
+    const event = events[i]
+    if (event.event_type !== "player_action" || event.player_id !== playerId) continue
+    if (!accepted.some((value) => event.message === formatPlayerActionMessage(name, value))) continue
+    return events.slice(i + 1).some(
+      (later) => later.event_type === "narration" && later.player_id === playerId && later.message.trim(),
+    )
+  }
+  return false
+}

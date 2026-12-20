@@ -93,6 +93,8 @@ import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
 import { composerDraftBlocksTravel } from "@/lib/game/composer-travel-guard"
+import { guestTurnMeterLabel } from "@/lib/game/guest-turn-meter"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { isStoryAdvancingEventType, pinEligibleD20Roll } from "@/lib/game/d20-banner-pin"
 import type { JournalTabId } from "@/components/journal/journal-tabs"
 import type { RomanceStage } from "@/lib/game/bonds/types"
@@ -115,7 +117,7 @@ import {
   STORY_INIT_FAILED,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { markTurn, readTurn, returningTurn, storyPanel } from "@/lib/game/returning-turn"
+import { markTurn, readTurn, returningTurn, savedReplyFollowsAction, storyPanel } from "@/lib/game/returning-turn"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -162,6 +164,7 @@ import {
   countPlayerActions,
   shouldOpenStoryOnLoad,
   shouldOpenStoryOnTurnOne,
+  shouldShowGuestSavePrompt,
 } from "@/lib/game/save-story"
 import {
   evaluateMilestones,
@@ -254,8 +257,8 @@ export function GameBoard({
   exploreScenesByLocationId,
   onGuestTurnSettled,
   onGuestTurnLimit,
-  guestTurnsUsed: _guestTurnsUsed = 0,
-  guestSavePromptDismissed: _guestSavePromptDismissed = false,
+  guestTurnsUsed = 0,
+  guestSavePromptDismissed = false,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
   const searchParams = useSearchParams()
@@ -421,8 +424,9 @@ export function GameBoard({
         players: allPlayers,
         events,
         focusPlayerId: currentPlayer.id,
+        currentLocation,
       }),
-    [storyMemory, allPlayers, events, currentPlayer.id],
+    [storyMemory, allPlayers, events, currentPlayer.id, currentLocation],
   )
 
   const heroCard = useMemo(
@@ -511,7 +515,8 @@ export function GameBoard({
       stopped = true
       markTurn(initialSession.id)
       setRecovering(null)
-      if (status === "answered") {
+      const replySaved = savedReplyFollowsAction(events, currentPlayer.id, currentPlayer.character_name, playerAction)
+      if (status === "answered" || replySaved) {
         const stored = loadComposerDraft(draftStorage(), initialSession.id)
         if (stored && stored !== playerAction) {
           setPlayerAction(stored)
@@ -521,7 +526,11 @@ export function GameBoard({
         playerActionRef.current = ""
         setPlayerAction("")
         setFailedAction(null)
+        setError(null)
       } else {
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
         setFailedAction({text: playerAction, uncertain: status !== "failed"})
       }
     }
@@ -1011,19 +1020,31 @@ export function GameBoard({
     setUpgradeOpen(true)
   }, [quotaView, initialSession.id, isGuest, isSending, streamingNarration])
 
+  const releaseFailedDraft = useCallback((text?: string, uncertain = true) => {
+    clearComposerDraft(draftStorage(), initialSession.id)
+    playerActionRef.current = ""
+    setPlayerAction("")
+    if (text?.trim()) {
+      setFailedAction({
+        text,
+        uncertain,
+        narrationCount: countNarrationEvents(events),
+      })
+    } else {
+      setFailedAction(null)
+    }
+  }, [events, initialSession.id])
+
   const applyTurnError = useCallback((err: unknown, restore?: string) => {
     const message = err instanceof Error ? err.message : ""
-    if (message === "GUEST_TURN_LIMIT") {
-      clearComposerDraft(draftStorage(), initialSession.id)
-      playerActionRef.current = ""
-      setPlayerAction("")
-      setFailedAction(null)
+    if (message === "GUEST_TURN_LIMIT" || message.includes("GUEST_TURN_LIMIT")) {
+      releaseFailedDraft()
       setError(null)
       onGuestTurnLimit?.()
       onGuestTurnSettled?.()
       return
     }
-    if (restore) setPlayerAction(restore)
+    if (restore) releaseFailedDraft(restore, message !== "DM_UNAVAILABLE")
     if (message === "CHARACTER_DEATH") {
       setError("You fell. Your save is still here.")
       return
@@ -1031,6 +1052,7 @@ export function GameBoard({
     if (message === "AI_QUOTA_EXCEEDED") {
       if (isGuest) {
         setError(null)
+        onGuestTurnLimit?.()
         onGuestTurnSettled?.()
         return
       }
@@ -1069,7 +1091,7 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }, [currentPlayer.user_id, initialSession.id, initialSession.owner_user_id, isGuest, isMultiplayer, onGuestTurnLimit, onGuestTurnSettled])
+  }, [currentPlayer.user_id, initialSession.id, initialSession.owner_user_id, isGuest, isMultiplayer, onGuestTurnLimit, onGuestTurnSettled, releaseFailedDraft])
 
   const streamTurn = useCallback(async (
     body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
@@ -1139,11 +1161,26 @@ export function GameBoard({
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       setOptimisticAction(null)
       setStreamingNarration(null)
+      const narrationBaselineAtFailure = narrationBaseline.current
       narrationBaseline.current = null
       setIsSending(false)
       const message = err instanceof Error ? err.message : ""
-      if (message === "GUEST_TURN_LIMIT") {
+      if (message === "GUEST_TURN_LIMIT" || message.includes("GUEST_TURN_LIMIT")) {
         applyTurnError(err, restore)
+        return
+      }
+      const narrationLandedAfterFailure = await getGameEvents(initialSession.id)
+        .then((rows) => narrationBaselineAtFailure != null && countNarrationEvents(rows) > narrationBaselineAtFailure)
+        .catch(() => false)
+      if (narrationLandedAfterFailure) {
+        await loadGameData()
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
+        setFailedAction(null)
+        setError(null)
+        pendingTurnRef.current = null
+        onGuestTurnSettled?.()
         return
       }
       if (body.roll) {
@@ -1153,16 +1190,14 @@ export function GameBoard({
           return
         }
       }
+      if (message === "EXPLORE_REFUSED") {
+        releaseFailedDraft(restore, false)
+        setError("That move was refused. You can try something else or travel.")
+        return
+      }
       if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
       if (restore && isTransportTurnFailure(message)) {
-        clearComposerDraft(draftStorage(), initialSession.id)
-        playerActionRef.current = ""
-        setPlayerAction("")
-        setFailedAction({
-          text: restore,
-          uncertain: message !== "DM_UNAVAILABLE",
-          narrationCount: narrationBaseline.current ?? countNarrationEvents(events),
-        })
+        releaseFailedDraft(restore, message !== "DM_UNAVAILABLE")
       } else if (restore && opts?.mapClick && (message === "AI_QUOTA_EXCEEDED" || message === "RATE_LIMITED")) {
         // A rejected pin click is not a player draft. Keep quota fulfillment's
         // explicit retry, but let the player choose a different destination.
@@ -1181,7 +1216,7 @@ export function GameBoard({
         setIsSending(false)
       }
     }
-  }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSettled, refreshQuota])
+  }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSettled, refreshQuota, releaseFailedDraft])
 
   const dismissPendingRollPanel = useCallback(() => {
     setRightPanelContent(panel => panel === "dice" ? null : panel)
@@ -1481,10 +1516,9 @@ export function GameBoard({
   )
 
   const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
-  const unsentDraftBlocksTravel = composerDraftBlocksTravel(
-    playerAction,
-    failedAction?.text,
-  )
+  const unsentDraftBlocksTravel = failedAction
+    ? false
+    : composerDraftBlocksTravel(playerAction, null)
   const mapBlocked = travelPrefillDisabled || unsentDraftBlocksTravel || streamingNarration !== null ||
     (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
 
@@ -1814,6 +1848,10 @@ export function GameBoard({
   }, [canvas, streamingNarration])
 
   useEffect(() => {
+    if (isGuest && guestTurnsUsed >= GUEST_TURN_CAP) setReading(true)
+  }, [guestTurnsUsed, isGuest])
+
+  useEffect(() => {
     if (!logRoot) return
     const frame = window.requestAnimationFrame(() => {
       if (canvas && !reading) {
@@ -1949,7 +1987,7 @@ export function GameBoard({
       <CardContent
         className={cn(
           "flex-1 min-h-0 p-0 relative",
-          !pinnedToEnd && displayEvents.length > 1 && "pb-14",
+          !pinnedToEnd && displayEvents.length > 1 && "pt-14",
         )}
       >
         {panel === "loading" ? (
@@ -2078,7 +2116,7 @@ export function GameBoard({
       hero={currentPlayer.character_name ?? null}
       playerId={currentPlayer.id}
     >
-    <div className={cn(play.ink, arriving || canvas ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden")}>
+    <div className={cn(play.ink, arriving || canvas ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden", isGuest && shouldShowGuestSavePrompt({ isGuest, guestTurnsUsed, dismissed: guestSavePromptDismissed }) && "pb-[7.25rem]")}>
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -2169,13 +2207,22 @@ export function GameBoard({
           }}
           sessionId={initialSession.id}
           turnsLabel={
-            quotaView && quotaView.limit !== null
-              ? `${quotaView.payer === "host" ? "Party " : ""}${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
+            isGuest
+              ? guestTurnMeterLabel({ isGuest: true, used: guestTurnsUsed, limit: GUEST_TURN_CAP })
               : quotaView
-                ? "Unlimited turns"
+                ? guestTurnMeterLabel({
+                    isGuest: false,
+                    used: quotaView.used,
+                    limit: quotaView.limit,
+                    party: quotaView.payer === "host",
+                  })
                 : null
           }
-          turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
+          turnsExhausted={
+            isGuest
+              ? guestTurnsUsed >= GUEST_TURN_CAP
+              : !!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit
+          }
           onTurnsPillClick={() => setUpgradeOpen(true)}
           onUpgrade={() => setUpgradeOpen(true)}
           onDifficultyChange={(mode) => {
@@ -2286,7 +2333,7 @@ export function GameBoard({
             worldView={world2dView}
             chrome={
               <>
-                {!reading ? (
+                {!reading || !hasOpeningNarration ? (
                   <PlayStoryRail
                     player={currentPlayer}
                     hero={heroCard}

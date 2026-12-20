@@ -31,6 +31,8 @@ export interface ChapterRecapInput {
   players: ChapterRecapPlayer[]
   events: ChapterRecapEvent[]
   focusPlayerId?: string
+  /** Board header location. When set, the recap names the same place. */
+  currentLocation?: string | null
 }
 
 export function shouldShowChapterRecap(input: { turnCount: number; dismissed: boolean }): boolean {
@@ -67,6 +69,9 @@ function labelForLocationId(id: string): string {
 }
 
 function locationLine(input: ChapterRecapInput): string {
+  const current = input.currentLocation?.trim()
+  if (current) return `You are in ${clip(placeLabel(current), 80)}.`
+
   const memoryRecord = input.memory as (StoryMemory & { world?: { currentLocationId?: string } }) | null
   const focused = input.players.find((player) => player.id === input.focusPlayerId)
   const fromPlayer = focused?.location?.trim() ?? ""

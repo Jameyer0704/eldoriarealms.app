@@ -57,6 +57,18 @@ export function CartoonPortraitFrame({
     className,
   )
 
+  if (chain.length === 0) {
+    return (
+      <div
+        className={cn(frameClass, styles.monogram)}
+        style={{ width: size, height }}
+        aria-hidden
+      >
+        {monogramForName(name)}
+      </div>
+    )
+  }
+
   if (failedAll) {
     return (
       <div
