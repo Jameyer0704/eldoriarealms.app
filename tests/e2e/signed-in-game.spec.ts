@@ -29,9 +29,9 @@ async function startAdventure(page: Page) {
 }
 
 async function createHero(page: Page) {
-  await expect(page.getByRole("heading", { name: "Choose your hero" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Create your hero" })).toBeVisible()
   await page.getByRole("button", { name: /The Knight/ }).click()
-  await page.getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("button", { name: "Continue to appearance", exact: true }).click()
   await page.getByRole("textbox", { name: "Hero name" }).fill("Mira Vale")
   await page.getByRole("button", { name: "Begin", exact: true }).click()
 }
@@ -58,7 +58,7 @@ test("signed-in Resume reopens the existing unfinished hero", async ({ page }) =
   await expect(page.getByText(/Hero in progress · Harbor Docks/)).toBeVisible()
   await page.getByRole("link", { name: "Resume", exact: true }).click()
   await expect(page).toHaveURL(url)
-  await expect(page.getByRole("heading", { name: "Choose your hero" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Create your hero" })).toBeVisible()
 })
 
 // Opt in with a free loopback port. These cases start their own Next process.

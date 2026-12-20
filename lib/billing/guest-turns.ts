@@ -8,8 +8,9 @@ import { hashGuestConsentIpFromHeaders } from "@/lib/auth/guest-legal"
 import { isGuestEmail } from "@/lib/auth/guest-session"
 import { logger } from "@/lib/logger"
 import { postgresErrorCode } from "@/lib/security/postgres-error"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 
-export const GUEST_TURN_CAP = 4
+export { GUEST_TURN_CAP }
 export const GUEST_IP_DAILY_CAP = 12
 export const GUEST_TURN_LIMIT = "GUEST_TURN_LIMIT"
 

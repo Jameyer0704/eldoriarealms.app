@@ -138,17 +138,34 @@
   color: var(--map-ivory);
 }
 
+.legendPanel {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--map-muted);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
   margin: 0;
-  padding: 0 16px 8px;
+  padding: 0;
   list-style: none;
-  color: var(--map-muted);
-  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
-  font-size: 12px;
-  line-height: 1.3;
+}
+
+.legendNotes {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.legendNotes span {
+  color: var(--map-ivory);
 }
 
 .legend li {

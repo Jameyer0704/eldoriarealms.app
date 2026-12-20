@@ -1,4 +1,6 @@
 import { ORGANIC_PLAY_LANDINGS } from "@/lib/seo/organic-play-landings"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
+import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 
 export interface PlayFaq {
   question: string
@@ -117,7 +119,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "How do I keep the story?",
         answer:
-          "You can start as a guest with 4 turns after a quick 13+ confirmation. Create a free account for 12 turns a day and to keep the tale on your login.",
+          `You can start as a guest with ${GUEST_TURN_CAP} turns in total after a quick 13+ confirmation. Create a free account for ${FREE_DAILY_AI_TURNS} turns a day and to keep the tale on your login.`,
       },
     ],
   },
@@ -210,7 +212,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "Do we each need an account first?",
         answer:
-          "You can start as a guest with 4 turns after a quick 13+ confirmation. A free account gets 12 turns a day and keeps the campaign on your login.",
+          `You can start as a guest with ${GUEST_TURN_CAP} turns in total after a quick 13+ confirmation. A free account gets ${FREE_DAILY_AI_TURNS} turns a day and keeps the campaign on your login.`,
       },
     ],
   },

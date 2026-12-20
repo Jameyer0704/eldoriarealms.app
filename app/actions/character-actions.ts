@@ -26,6 +26,7 @@ import { type CharacterMeta, encodeCharacterMeta } from "@/lib/game/character-me
 import { lineageToCharacterRace, parseAppearance } from "@/lib/game/appearance"
 import { getStoryBackground, getStoryHeart } from "@/lib/game/story-picks"
 import { heroNameDecision, kitItems, parseHeroSelection } from "@/lib/content/hero"
+import { parseCreateCharacterActionInput } from "@/lib/game/schemas"
 
 interface CreateCharacterData {
   session_id: string
@@ -52,6 +53,8 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
     throw new Error("That name can't be used.")
   }
   data = { ...data, character_name: nameDecision.name }
+
+  parseCreateCharacterActionInput(data)
 
   const player = await db.transaction(tx => createHeroInSeat(tx, userId, data))
   revalidatePath(`/game/${data.session_id}`)

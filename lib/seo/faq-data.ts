@@ -1,4 +1,5 @@
 import { FREE_DAILY_AI_TURNS, PLANS, TURN_PACK } from "@/lib/billing/plans"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { PARTY_HOST_OUT_OF_TURNS } from "@/lib/game/party-gate"
 import {
   PLAYER_REFERRAL_BONUS_TURNS,
@@ -36,7 +37,7 @@ export function faqGuide(): {
           id: "start",
           question: "How do I start?",
           answer:
-            "Tap Play Eldoria, confirm you are 13 or older, choose a hero, and begin. There is no download. Guests get 4 turns.",
+            `Tap Play Eldoria, confirm you are 13 or older, choose a hero, and begin. There is no download. Guests get ${GUEST_TURN_CAP} turns in total.`,
         },
         {
           id: "sign-in",
@@ -47,7 +48,7 @@ export function faqGuide(): {
         {
           id: "first-turns",
           question: "How many free turns do I start with?",
-          answer: `Guests get 4 turns. Signed-in players with no plan get ${FREE_DAILY_AI_TURNS} turns each UTC day. The daily allowance refills the next UTC day.`,
+          answer: `Guests get ${GUEST_TURN_CAP} turns in total. Signed-in players with no plan get ${FREE_DAILY_AI_TURNS} turns each UTC day. The daily allowance refills the next UTC day.`,
         },
       ],
     },

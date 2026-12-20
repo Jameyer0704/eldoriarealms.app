@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import catalog from "@/lib/billing/catalog.json"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { FREE_DAILY_AI_TURNS, PLANS, TURN_PACK } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import { PLAYER_REFERRAL_BONUS_TURNS, PLAYER_REFERRAL_MONTHLY_CAP } from "@/lib/growth/player-referral-math"
@@ -13,7 +14,7 @@ describe("pricing faq", () => {
     const faqs = pricingFaqs()
     const blob = faqs.map((item) => `${item.question}\n${item.answer}`).join("\n")
     expect(faqs.map((item) => item.id)).toEqual(["turns", "free", "devices", "cancel", "coop"])
-    expect(blob).toContain("Guests get 4 turns")
+    expect(blob).toContain(`Guests get ${GUEST_TURN_CAP} turns in total`)
     expect(blob).toContain(`${FREE_DAILY_AI_TURNS} turns`)
     expect(blob).toContain(`${PLANS[1].annualPriceUsd.toFixed(2)}`)
     expect(blob).toContain(`${PLAYER_REFERRAL_BONUS_TURNS} bonus turns`)
