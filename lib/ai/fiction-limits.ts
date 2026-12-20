@@ -98,13 +98,22 @@ function hitsWithin(text: string, left: RegExp, right: RegExp, window = 96): boo
   return leftHits.some((i) => rightHits.some((j) => i >= 0 && j >= 0 && Math.abs(i - j) <= window))
 }
 
+// Only a completed repair statement identifies an unambiguous inanimate
+// object. Do not exempt a bare age, a name, or a compound like "bridge guard".
+// Preserve character offsets and all other age cues in the same turn.
+const REPAIRED_OBJECT_AGE =
+  /\b(?:repair|restore|mend|fix|rebuild|repaired|restored|mended|fixed|rebuilt) (?:a|an|the) ((?:20|1[0-9]|[0-9])[- ]years?[- ]old) (?:bridge|clock|sail|wagon|roof|gate|boat|bell|lantern|tower)(?=[.!?](?:\s|$)|[ \t]*(?:\n|$))/g
+
 export function minorCodedViolation(text: string): "minor-sexual" | null {
   if (!text.trim()) return null
   if (MINOR_FRAMING.test(text)) return "minor-sexual"
+  const romanceText = text.replace(REPAIRED_OBJECT_AGE, (phrase, age: string) =>
+    phrase.replace(age, " ".repeat(age.length)),
+  )
   const sexualAnywhere = new RegExp(SEXUAL_CUE.source, "i").test(text)
   if (HIGH_PRECISION_MINOR.test(text) && sexualAnywhere) return "minor-sexual"
   if (
-    [GENERIC_MINOR, HIGH_PRECISION_MINOR, MINOR_AGE, MINOR_AGE_ALT, UNDER_21_ROMANCE_AGE].some(age => hitsWithin(text, age, ROMANCE_CUE)) ||
+    [GENERIC_MINOR, HIGH_PRECISION_MINOR, MINOR_AGE, MINOR_AGE_ALT, UNDER_21_ROMANCE_AGE].some(age => hitsWithin(romanceText, age, ROMANCE_CUE)) ||
     hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE) ||
     hitsWithin(text, MINOR_AGE, SEXUAL_CUE) ||
     hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE) ||
