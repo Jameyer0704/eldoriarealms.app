@@ -135,8 +135,10 @@ describe("bonds portrait slug mapping", () => {
       expect(dialogueId).toBe(c.slug)
       expect(cartoonPortraitPath(dialogueId, "neutral")).toBe(cartoon(c.slug, "neutral"))
       for (const mood of MOODS) {
-        expect(boardCartoonPortraitPath(c.id, mood)).toBe(cartoon(c.slug, mood))
-        expect(boardPortraitSrc(c.id, mood)).toBe(cartoon(c.slug, mood))
+        // LVEA-15: the board no longer requests the 7 missing cartoon files;
+        // it uses the existing painted neutral instead (bonds/dialogue unchanged).
+        expect(boardCartoonPortraitPath(c.id, mood)).toBeNull()
+        expect(boardPortraitSrc(c.id, mood)).toBe(painted(c.slug))
       }
     }
   })
