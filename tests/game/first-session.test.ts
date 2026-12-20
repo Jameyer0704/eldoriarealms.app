@@ -101,7 +101,21 @@ function button(text: string) {
   if (!node) throw new Error("Missing button " + text)
   return node
 }
-const click = (text: string) => act(async () => button(text).click())
+function playControl() {
+  const node = Array.from(document.querySelectorAll("a, button")).find((b) =>
+    b.textContent?.includes("Play Eldoria"),
+  )
+  if (!node) throw new Error("Missing Play Eldoria")
+  return node as HTMLAnchorElement | HTMLButtonElement
+}
+const click = (text: string) =>
+  act(async () => {
+    if (text === "Play Eldoria") {
+      playControl().click()
+      return
+    }
+    button(text).click()
+  })
 
 function expectNoAutomaticTurn() {
   expect(f.turn).not.toHaveBeenCalled()
@@ -130,9 +144,9 @@ it("keeps the signed-out painted cover linked to signup", async () => {
   expect(cover.querySelector("picture img")?.getAttribute("src")).toContain(
     "hero-eldoria-title-mobile",
   )
-  const play = button("Play Eldoria")
-  expect(play.tagName).toBe("BUTTON")
-  expect(play.getAttribute("type")).toBe("button")
+  const play = playControl()
+  expect(play.tagName).toBe("A")
+  expect(play.getAttribute("href")).toBe("/")
   expectNoAutomaticTurn()
 })
 
@@ -141,7 +155,7 @@ it("lets a first-time host invite friends from Options without opening a solo sa
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
-  expect(button("Play Eldoria").disabled).toBe(false)
+  expect(playControl().getAttribute("aria-disabled")).not.toBe("true")
   expect(document.body.textContent).not.toContain("Host a party")
   await click("Options")
   await click("Join or host a party")
@@ -408,7 +422,7 @@ it("keeps consent ahead of the signed-in opening", async () => {
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, legalStatus: "required", initialCampaigns: [] })),
   )
-  expect(button("Play Eldoria").disabled).toBe(true)
+  expect(playControl().getAttribute("aria-disabled")).toBe("true")
   await click("Play Eldoria")
   expect(f.create).not.toHaveBeenCalled()
 })
@@ -466,6 +480,6 @@ it("keeps creation failures recoverable without exposing internal messages", asy
   await click("Play Eldoria")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t confirm your new tale")
   expect(document.body.textContent).not.toContain("Synthetic backend error")
-  expect(button("Play Eldoria").disabled).toBe(false)
+  expect(playControl().getAttribute("aria-disabled")).not.toBe("true")
   expect(f.push).not.toHaveBeenCalled()
 })

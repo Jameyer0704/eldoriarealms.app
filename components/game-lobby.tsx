@@ -43,6 +43,7 @@ import { PrimaryAction } from "@/components/ui/primary-action"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { GuestAgeGate } from "@/components/game/guest-age-gate"
+import { HOME_H1, POSITIONING_LINE } from "@/lib/seo/positioning"
 
 interface GameLobbyProps {
   libraryFailed?: boolean
@@ -246,11 +247,13 @@ export function GameLobby({
           />
         )}
         <div className={styles.masthead}>
-          <h1 className={`${styles.brand} ${!signedIn ? guestHeroMotion : ""}`}>Eldoria</h1>
+          <p className={`${styles.brand} ${!signedIn ? guestHeroMotion : ""}`}>Eldoria</p>
           <nav className={styles.navigation} aria-label="Explore">
             {recap && recap.streak > 0 ? (
               <DailyStreakChip streak={recap.streak} continuesToday={recap.continuesToday} />
             ) : null}
+            <Link href="/worlds">Worlds</Link>
+            <Link href="/guides">Guides</Link>
             <Link href="/pricing">Pricing</Link>
             <AccountMenu />
           </nav>
@@ -258,6 +261,7 @@ export function GameLobby({
         <div className={styles.opening}>
           {active ? (
             <>
+              <h1 className="sr-only">{HOME_H1}</h1>
               <p className={styles.overline}>Your adventure</p>
               <h2 className={`${styles.title} ${styles.resume}`}>{active.name}</h2>
               <div className={active.traveler ? styles.returning : undefined}>
@@ -283,12 +287,8 @@ export function GameLobby({
           ) : (
             <>
               <p className={styles.overline}>A living fantasy RPG</p>
-              <h2 className={`${styles.title} ${guestHeroMotion}`}>
-                One world. <em>Your story.</em>
-              </h2>
-              <p className={styles.summary}>
-                Choose a hero and take the first choice. Start at the Harbor Docks, the Tide Observatory, the Moon Garden, or the Lantern and Lark.
-              </p>
+              <h1 className={`${styles.title} ${guestHeroMotion}`}>{HOME_H1}</h1>
+              <p className={styles.summary}>{POSITIONING_LINE}</p>
             </>
           )}
           {hasContinue && recap?.continueAdventure?.returnLine ? (
@@ -305,14 +305,33 @@ export function GameLobby({
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>
             ) : signedIn ? (
-              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void playEldoria()}>
-                {isCreating ? "Opening your tale…" : "Play Eldoria"}<ArrowRight size={18} aria-hidden />
-              </PrimaryAction>
-            ) : (
-              <PrimaryAction disabled={busy} onClick={() => startGuestOrSignedPlay()}>
+              <Link
+                href="/"
+                aria-disabled={busy || !legalResolved || undefined}
+                className={busy || !legalResolved ? "pointer-events-none opacity-50" : undefined}
+                onClick={(event) => {
+                  event.preventDefault()
+                  if (busy || !legalResolved) return
+                  void playEldoria()
+                }}
+              >
                 {isCreating ? "Opening your tale…" : "Play Eldoria"}
                 <ArrowRight size={18} aria-hidden />
-              </PrimaryAction>
+              </Link>
+            ) : (
+              <Link
+                href="/"
+                aria-disabled={busy || undefined}
+                className={busy ? "pointer-events-none opacity-50" : undefined}
+                onClick={(event) => {
+                  event.preventDefault()
+                  if (busy) return
+                  startGuestOrSignedPlay()
+                }}
+              >
+                {isCreating ? "Opening your tale…" : "Play Eldoria"}
+                <ArrowRight size={18} aria-hidden />
+              </Link>
             )}
             <DisclosureSheet
               trigger={<>{hasAdventures ? "Saved adventures & options" : "Options"}<ChevronDown size={16} aria-hidden /></>}
@@ -432,6 +451,14 @@ export function GameLobby({
               </div>
             </DisclosureSheet>
           </div>
+          {!active && !signedIn && (
+            <p className={styles.mobileGuestNote}>Free · 4 guest turns · no download</p>
+          )}
+          {!active && (
+            <p className={styles.keyword}>
+              Eldoria Realms is a free AI fantasy RPG in your browser. Choose a hero, make a choice, roll the dice, and keep a story that remembers you. No download.
+            </p>
+          )}
           {!active && !signedIn && (
             <p className={styles.fine}>
               Guests get 4 turns after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.

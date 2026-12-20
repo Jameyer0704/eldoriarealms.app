@@ -6,19 +6,34 @@ const nextConfig = {
   poweredByHeader: false,
   async redirects() {
     // Redirect old player-facing links, not the legacy OAuth/API callbacks.
-    return ["/game/:path*", "/join/:path*", "/invite/:path*"].map((source) => ({
-      source,
-      has: [{ type: "host", value: "v0-dungeons-and-dragons-game-silk\\.vercel\\.app" }],
-      destination: `https://eldoriarealms.app${source}`,
-      permanent: false,
-    }));
+    return [
+      ...["/game/:path*", "/join/:path*", "/invite/:path*"].map((source) => ({
+        source,
+        has: [{ type: "host", value: "v0-dungeons-and-dragons-game-silk\\.vercel\\.app" }],
+        destination: `https://eldoriarealms.app${source}`,
+        permanent: false,
+      })),
+    ];
   },
   async headers() {
+    const longCache = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     return [
       {
         source: "/:path*",
         headers: LAUNCH_SECURITY_HEADERS,
       },
+      { source: "/og.png", headers: longCache },
+      { source: "/opengraph-image", headers: longCache },
+      { source: "/favicon.ico", headers: longCache },
+      { source: "/images/:path*", headers: longCache },
+      { source: "/:path*.png", headers: longCache },
+      { source: "/:path*.jpg", headers: longCache },
+      { source: "/:path*.jpeg", headers: longCache },
+      { source: "/:path*.webp", headers: longCache },
+      { source: "/:path*.gif", headers: longCache },
+      { source: "/:path*.svg", headers: longCache },
+      { source: "/:path*.ico", headers: longCache },
+      { source: "/:path*.avif", headers: longCache },
     ];
   },
   experimental: {

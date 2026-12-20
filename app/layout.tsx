@@ -6,7 +6,13 @@ import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font
 import { Toaster } from "sonner"
 import { DeployRecovery } from "@/components/deploy-recovery"
 import "./globals.css"
-import { SEO_DESCRIPTION, siteOriginFromEnv } from "@/lib/seo/public-routes"
+import {
+  OG_IMAGE,
+  OG_IMAGE_PATH,
+  POSITIONING_LINE,
+  SHARE_SITE_NAME,
+  siteOriginFromEnv,
+} from "@/lib/seo/public-routes"
 import { getAuthSession } from "@/lib/auth"
 import { hasValidGuestAcceptCookie } from "@/lib/auth/guest-session"
 
@@ -34,19 +40,21 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOriginFromEnv()),
-  title: "Eldoria",
-  description: SEO_DESCRIPTION,
+  title: POSITIONING_LINE,
+  description: POSITIONING_LINE,
   openGraph: {
-    title: "Eldoria",
-    description: SEO_DESCRIPTION,
-    siteName: "Eldoria",
+    title: POSITIONING_LINE,
+    description: POSITIONING_LINE,
+    siteName: SHARE_SITE_NAME,
     type: "website",
     locale: "en_US",
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Eldoria",
-    description: SEO_DESCRIPTION,
+    title: POSITIONING_LINE,
+    description: POSITIONING_LINE,
+    images: [OG_IMAGE_PATH],
   },
   icons: {
     icon: [

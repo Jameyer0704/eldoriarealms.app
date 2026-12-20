@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   PUBLIC_SITEMAP_PATHS,
+  ROBOTS_ALLOW,
   ROBOTS_DISALLOW,
   SEO_DESCRIPTION,
   allPublicSitemapPaths,
@@ -57,11 +58,12 @@ describe("public seo routes", () => {
       "/invite/",
       "/adventures",
     ])
+    expect([...ROBOTS_ALLOW]).toEqual(["/", "/s/"])
   })
 
   it("description is PG-13", () => {
     expect(SEO_DESCRIPTION).not.toMatch(/mature|nsfw|21\+/i)
-    expect(SEO_DESCRIPTION).toMatch(/Twelve turns/)
+    expect(SEO_DESCRIPTION).toBe("Eldoria: a free AI fantasy RPG in your browser")
   })
 
   it("adds lore urls without app surfaces", () => {

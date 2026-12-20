@@ -6,16 +6,31 @@ import { listCampaignLibrary } from "./actions/campaign-library-actions"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
 import { HomePageClient } from "@/components/home-page-client"
 import { loadLobbyRecap } from "@/app/actions/retention-actions"
-import { publicPageMetadata } from "@/lib/seo/public-routes"
+import {
+  HOME_H1,
+  POSITIONING_LINE,
+  SHARE_SITE_NAME,
+  publicPageMetadata,
+  siteOriginFromEnv,
+} from "@/lib/seo/public-routes"
 import { chronicleForInstant } from "@/lib/game/daily-chronicle"
 import { lobbyPlanTeaserRows } from "@/lib/billing/plans"
+import { ExploreEldoria } from "@/components/marketing/explore-eldoria"
+import {
+  homepageVideoGameJsonLd,
+  organizationJsonLd,
+  serializeJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo/json-ld"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 
 export const metadata = publicPageMetadata({
-  title: "Eldoria",
+  title: POSITIONING_LINE,
   path: "/",
+  description: POSITIONING_LINE,
+  image: true,
 })
 
 export default async function Home() {
@@ -60,17 +75,37 @@ export default async function Home() {
 
   const chronicle = chronicleForInstant(new Date())
   const pricingTeaserPlans = lobbyPlanTeaserRows()
+  const origin = siteOriginFromEnv()
+  const graph = [
+    websiteJsonLd({ origin, name: SHARE_SITE_NAME, description: POSITIONING_LINE }),
+    organizationJsonLd({ origin }),
+    homepageVideoGameJsonLd({
+      origin,
+      name: SHARE_SITE_NAME,
+      description: `${HOME_H1}.`,
+    }),
+  ]
 
   return (
-    <HomePageClient
-      initialCampaigns={campaigns}
-      libraryFailed={libraryFailed}
-      legalStatus={legalStatus}
-      recap={recap}
-      chronicle={chronicle}
-      signedIn={signedIn}
-      guestReady={guestReady}
-      pricingTeaserPlans={pricingTeaserPlans}
-    />
+    <>
+      {graph.map((node) => (
+        <script
+          key={String(node["@type"])}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(node) }}
+        />
+      ))}
+      <HomePageClient
+        initialCampaigns={campaigns}
+        libraryFailed={libraryFailed}
+        legalStatus={legalStatus}
+        recap={recap}
+        chronicle={chronicle}
+        signedIn={signedIn}
+        guestReady={guestReady}
+        pricingTeaserPlans={pricingTeaserPlans}
+      />
+      <ExploreEldoria />
+    </>
   )
 }

@@ -1,12 +1,27 @@
 import type { Metadata } from "next"
 import { siteOriginFromEnv } from "@/lib/seo/default-origin"
+import { OG_IMAGE_ALT, OG_IMAGE_PATH, SEO_DESCRIPTION, SHARE_SITE_NAME } from "@/lib/seo/positioning"
 import { worldRealmPaths } from "@/lib/seo/world-realms"
 import { lorePages } from "@/lib/world/lore-pages"
 
 export { siteOriginFromEnv }
+export {
+  HOME_H1,
+  OG_IMAGE_ALT,
+  OG_IMAGE_PATH,
+  POSITIONING_LINE,
+  SEO_DESCRIPTION,
+  SHARE_SITE_NAME,
+} from "@/lib/seo/positioning"
 
-export const SEO_DESCRIPTION =
-  "Play a free AI fantasy RPG in your browser. You are the hero of Eldoria: make choices, roll dice, and keep a story that remembers you. Twelve turns a day, no download."
+export const SITEMAP_LASTMOD = "2026-12-20"
+
+export const OG_IMAGE = {
+  url: OG_IMAGE_PATH,
+  width: 1200,
+  height: 630,
+  alt: OG_IMAGE_ALT,
+} as const
 
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
@@ -51,6 +66,8 @@ export const ROBOTS_DISALLOW = [
   "/adventures",
 ] as const
 
+export const ROBOTS_ALLOW = ["/", "/s/"] as const
+
 export function allPublicSitemapPaths(): string[] {
   const lore = lorePages().map((page) => `/world/${page.slug}`)
   return [...PUBLIC_SITEMAP_PATHS, ...lore, ...worldRealmPaths()]
@@ -60,10 +77,12 @@ export function publicPageMetadata(input: {
   title: string
   path: string
   description?: string
+  image?: boolean
 }): Metadata {
   const origin = siteOriginFromEnv()
   const canonical = input.path === "/" ? origin : `${origin}${input.path}`
   const description = input.description ?? SEO_DESCRIPTION
+  const images = input.image ? [OG_IMAGE] : undefined
   return {
     title: input.title,
     description,
@@ -72,14 +91,16 @@ export function publicPageMetadata(input: {
       title: input.title,
       description,
       url: canonical,
-      siteName: "Eldoria",
+      siteName: SHARE_SITE_NAME,
       type: "website",
       locale: "en_US",
+      ...(images ? { images } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: input.title,
       description,
+      ...(images ? { images: [OG_IMAGE_PATH] } : {}),
     },
   }
 }
