@@ -2,7 +2,9 @@ import { headers } from "next/headers"
 import { readPlayStreakDays } from "@/app/actions/milestone-actions"
 import { usPurchasesAllowedFromHeaders } from "@/lib/billing/us-purchase"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
-import { isGuest, requirePlayUser, AuthRequiredError } from "@/lib/auth"
+import { isGuest, requirePlayUser, AuthRequiredError, type RequirePlayUserOptions } from "@/lib/auth"
+import { verifyGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
+import { runWithPlayUserBootstrap } from "@/lib/auth/play-user-store"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
 import { Suspense } from "react"
@@ -13,6 +15,7 @@ export const revalidate = 0
 
 interface GamePageProps {
   params: Promise<{ sessionId: string }>
+  searchParams: Promise<{ guest_play?: string }>
 }
 
 function LoadingFallback() {
@@ -29,11 +32,11 @@ function LoadingFallback() {
   )
 }
 
-async function GameContent({ sessionId }: { sessionId: string }) {
+async function GameContent({ sessionId, playUserId }: { sessionId: string; playUserId: string }) {
   const usPurchasesAllowed = usPurchasesAllowedFromHeaders(await headers())
   const [session, player, guest, playStreak] = await Promise.all([
-    getGameSession(sessionId),
-    getMyPlayer(sessionId),
+    getGameSession(sessionId, playUserId),
+    getMyPlayer(sessionId, playUserId),
     isGuest(),
     readPlayStreakDays(),
   ])
@@ -46,7 +49,7 @@ async function GameContent({ sessionId }: { sessionId: string }) {
     redirect(`/join/${sessionId}`)
   }
 
-  const players = await getSessionPlayers(sessionId)
+  const players = await getSessionPlayers(sessionId, playUserId)
 
   return (
     <GameRoom
@@ -60,11 +63,24 @@ async function GameContent({ sessionId }: { sessionId: string }) {
   )
 }
 
-export default async function GamePage({ params }: GamePageProps) {
+export default async function GamePage({ params, searchParams }: GamePageProps) {
   const { sessionId } = await params
+  const query = await searchParams
 
+  let playOpts: RequirePlayUserOptions | undefined
+  const secret = process.env.BETTER_AUTH_SECRET?.trim()
+  if (query.guest_play && secret) {
+    const guestId = verifyGuestPlayTicket(query.guest_play, sessionId, secret)
+    if (guestId) playOpts = { attestedGuestUserId: guestId }
+  }
+
+  return runWithPlayUserBootstrap(playOpts, () => gamePageWithPlayGate(sessionId, playOpts))
+}
+
+async function gamePageWithPlayGate(sessionId: string, playOpts: RequirePlayUserOptions | undefined) {
+  let playUserId: string
   try {
-    await requirePlayUser()
+    playUserId = (await requirePlayUser(playOpts)).id
   } catch (err) {
     if (err instanceof AuthRequiredError) redirect("/")
     throw err
@@ -72,7 +88,7 @@ export default async function GamePage({ params }: GamePageProps) {
 
   return (
     <Suspense fallback={<LoadingFallback />}>
-      <GameContent sessionId={sessionId} />
+      <GameContent sessionId={sessionId} playUserId={playUserId} />
     </Suspense>
   )
 }

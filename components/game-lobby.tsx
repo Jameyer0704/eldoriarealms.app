@@ -452,11 +452,16 @@ export function GameLobby({
           <div className="flex min-h-full items-end justify-center p-4 pb-[max(1rem,calc(1rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))] sm:items-center">
             <GuestAgeGate
               difficulty={difficulty}
-              onContinue={async (sessionId) => {
+              onContinue={async (sessionId, playTicket) => {
                 setGuestGateOpen(false)
-                // Full navigation so Set-Cookie from beginGuestSoloPlay is on the request.
-                const path = `/game/${sessionId}${travelQuery}`
-                window.location.assign(path)
+                const url = new URL(`/game/${sessionId}`, window.location.origin)
+                url.searchParams.set("guest_play", playTicket)
+                if (travelQuery.startsWith("?")) {
+                  for (const [key, value] of new URLSearchParams(travelQuery.slice(1))) {
+                    url.searchParams.set(key, value)
+                  }
+                }
+                window.location.assign(`${url.pathname}${url.search}`)
               }}
             />
           </div>

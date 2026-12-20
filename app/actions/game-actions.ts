@@ -531,8 +531,11 @@ export async function setSessionInviteOnly(session_id: string, inviteOnly: boole
 }
 
 // Get a single game session
-export async function getGameSession(session_id: string): Promise<GameSession | null> {
-  const { id: userId } = await requireSignedInAccount()
+export async function getGameSession(
+  session_id: string,
+  actorUserId?: string,
+): Promise<GameSession | null> {
+  const userId = actorUserId ?? (await requirePlayUser()).id
   
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, session_id))
@@ -872,11 +875,9 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
 }
 
 // Get players in a session
-export async function getSessionPlayers(session_id: string): Promise<Player[]> {
-  await requireSignedInAccount()
-  
+export async function getSessionPlayers(session_id: string, actorUserId?: string): Promise<Player[]> {
   // Verify user has access
-  await getGameSession(session_id) // This will throw if no access
+  await getGameSession(session_id, actorUserId) // This will throw if no access
   
   const sessionPlayers = await db.select().from(players)
     .where(eq(players.session_id, session_id))
@@ -886,8 +887,8 @@ export async function getSessionPlayers(session_id: string): Promise<Player[]> {
 }
 
 // Get current user's player in a session
-export async function getMyPlayer(session_id: string): Promise<Player | null> {
-  const { id: userId } = await requireSignedInAccount()
+export async function getMyPlayer(session_id: string, actorUserId?: string): Promise<Player | null> {
+  const userId = actorUserId ?? (await requirePlayUser()).id
   
   const [player] = await db.select().from(players)
     .where(and(
