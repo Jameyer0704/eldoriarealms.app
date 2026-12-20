@@ -22,12 +22,19 @@ import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
 import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { conditionsForLocation } from "@/lib/game/explore/conditions"
+import type { LocationId } from "@/lib/game/locations"
+import {
+  resolveActiveExploreScene,
+  storyMemoryBoardLocationId,
+} from "@/lib/game/explore/sync-board-scene"
 
 const DM_VERBS = new Set<RadialActionVerb>(["inspect", "talk", "flirt", "cast"])
 
 export type ExploreBoardMountProps = {
   sessionId: string
   scene: ExploreScene
+  /** Full catalog so the board can follow story memory / travel without a full page reload. */
+  scenesByLocationId?: Record<string, ExploreScene>
   storyMemory: Record<string, unknown> | null | undefined
   harborLook?: string
   ancestry?: string
@@ -41,6 +48,7 @@ export type ExploreBoardMountProps = {
 export function ExploreBoardMount({
   sessionId,
   scene,
+  scenesByLocationId,
   storyMemory,
   harborLook,
   ancestry,
@@ -50,8 +58,21 @@ export function ExploreBoardMount({
   className,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
+  const [travelSceneId, setTravelSceneId] = useState<LocationId | null>(null)
+  const activeScene = useMemo(
+    () => resolveActiveExploreScene(scene, storyMemory, scenesByLocationId, travelSceneId),
+    [scene, scenesByLocationId, storyMemory, travelSceneId],
+  )
   const exploreState = useMemo(() => parseExploreState(storyMemory?.explore), [storyMemory])
-  const pos = exploreState.pos[scene.locationId] ?? scene.spawns.default
+  const pos = exploreState.pos[activeScene.locationId] ?? activeScene.spawns.default
+
+  useEffect(() => {
+    if (!travelSceneId) return
+    const memoryId = storyMemoryBoardLocationId(storyMemory, scene.locationId)
+    if (memoryId === travelSceneId || activeScene.locationId === travelSceneId) {
+      setTravelSceneId(null)
+    }
+  }, [activeScene.locationId, scene.locationId, storyMemory, travelSceneId])
   const [clientTurn, setClientTurn] = useState(0)
   const [combat, setCombat] = useState<ExploreCombatPhase | null>(() =>
     readCombatFromMemory(storyMemory ?? {}),
@@ -70,8 +91,8 @@ export function ExploreBoardMount({
   }, [storyMemory])
 
   const conditionContext = useMemo(
-    () => conditionsForLocation(scene, storyMemory, allowMature),
-    [allowMature, scene, storyMemory],
+    () => conditionsForLocation(activeScene, storyMemory, allowMature),
+    [activeScene, allowMature, storyMemory],
   )
 
   const schedulePersist = useCallback(
@@ -102,7 +123,7 @@ export function ExploreBoardMount({
 
   const buildRequest = useCallback(
     (verb: RadialActionVerb | "travel", hotspotId: string, actionId?: string): ExploreActionRequest => {
-      const hotspot = scene.hotspots.find((h) => h.id === hotspotId)
+      const hotspot = activeScene.hotspots.find((h) => h.id === hotspotId)
       const action = makeHotspotPlayerAction({
         actionId,
         sessionId,
@@ -114,7 +135,7 @@ export function ExploreBoardMount({
       })
       return {
         action,
-        locationId: scene.locationId,
+        locationId: activeScene.locationId,
         exploreState: {
           takenLoot: exploreState.takenLoot,
           pos: exploreState.pos,
@@ -127,7 +148,7 @@ export function ExploreBoardMount({
         },
       }
     },
-    [clientTurn, conditionContext, exploreState, scene, sessionId],
+    [activeScene, clientTurn, conditionContext, exploreState, sessionId],
   )
 
   const onActionResult = useCallback(
@@ -145,10 +166,10 @@ export function ExploreBoardMount({
   const onArriveAtHotspot = useCallback(
     (_hotspotId: string, position: NormPoint) => {
       schedulePersist({
-        pos: { ...exploreState.pos, [scene.locationId]: position },
+        pos: { ...exploreState.pos, [activeScene.locationId]: position },
       })
     },
-    [exploreState.pos, scene.locationId, schedulePersist],
+    [activeScene.locationId, exploreState.pos, schedulePersist],
   )
 
   const runRadialToDm = useCallback(
@@ -165,7 +186,7 @@ export function ExploreBoardMount({
     (phase: ExploreCombatPhase) => {
       const actor = phase.fighters.find((f) => f.id === phase.order[phase.turnIndex])
       if (!actor || actor.team !== "enemy" || phase.status !== "active") return
-      const er = resolveExploreCombatEnemyTurn(phase, scene.walkable)
+      const er = resolveExploreCombatEnemyTurn(phase, activeScene.walkable)
       const next = er.combat ?? phase
       setCombat(next.status === "active" ? next : null)
       setCombatUi({ banner: er.ui?.banner ?? er.narrationHint, hitChanceLine: er.roll?.label, rollResult: er.roll })
@@ -174,14 +195,14 @@ export function ExploreBoardMount({
         window.setTimeout(() => runEnemyTurns(next), 400)
       }
     },
-    [persistCombat, scene.walkable],
+    [activeScene.walkable, persistCombat],
   )
 
   const onCombatPlayerAction = useCallback(
     (action: PlayerAction) => {
       if (!combat) return
       const contentMode = allowMature ? "mature" : "standard"
-      const res = resolveExploreCombatAction({ action, combat, contentMode }, scene.walkable)
+      const res = resolveExploreCombatAction({ action, combat, contentMode }, activeScene.walkable)
       const next = res.combat ?? combat
       const active = next.status === "active" ? next : null
       setCombat(active)
@@ -195,7 +216,7 @@ export function ExploreBoardMount({
         window.setTimeout(() => runEnemyTurns(active), 300)
       }
     },
-    [allowMature, combat, persistCombat, runEnemyTurns, scene.walkable],
+    [activeScene.walkable, allowMature, combat, persistCombat, runEnemyTurns],
   )
 
   const onRequestCombat = useCallback(
@@ -204,28 +225,28 @@ export function ExploreBoardMount({
       const cell = normToWalkCell(pos.x, pos.y)
       const input = combatStartFromHotspot({
         sessionId,
-        scene,
+        scene: activeScene,
         hotspot,
         clientTurn,
         seed: `${sessionId}-${clientTurn}-${hotspot.id}`,
         playerCell: cell,
       })
       if (!input) return
-      const { combat: started } = startExploreCombat(input, scene)
+      const { combat: started } = startExploreCombat(input, activeScene)
       setCombat(started)
       setCombatUi({ banner: started.status === "active" ? undefined : undefined })
       persistCombat(started)
       setClientTurn((t) => t + 1)
       window.setTimeout(() => runEnemyTurns(started), 300)
     },
-    [clientTurn, combat, disabled, persistCombat, pos.x, pos.y, runEnemyTurns, scene, sessionId],
+    [activeScene, clientTurn, combat, disabled, persistCombat, pos.x, pos.y, runEnemyTurns, sessionId],
   )
 
   return (
     <ExploreStage
-      key={scene.locationId}
+      key={activeScene.locationId}
       className={className}
-      scene={scene}
+      scene={activeScene}
       sessionId={sessionId}
       timeOfDay={conditionContext.time}
       initialPosition={pos}
@@ -243,9 +264,10 @@ export function ExploreBoardMount({
         // The travel turn carries the last approach. Don't replay a stale patch after arrival.
         if (persistTimer.current) clearTimeout(persistTimer.current)
         persistTimer.current = null
-        req.exploreState = { ...pending.current, pos: { [scene.locationId]: departure } }
+        req.exploreState = { ...pending.current, pos: { [activeScene.locationId]: departure } }
         pending.current = {}
-        const hint = buildExploreCanonicalSentence(scene, req.action)
+        setTravelSceneId(exit.to as LocationId)
+        const hint = buildExploreCanonicalSentence(activeScene, req.action)
         await onSubmitExploreTurn(req, hint)
         setClientTurn((t) => t + 1)
       }}

@@ -167,7 +167,7 @@ export function oldSave(): StoryMemory {
   const base = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
   const cast = ["ysra_venn", "freya_iron"].map((id) => ({
     ...base.npcs.find((n) => n.id === id)!,
-    stage: "spark" as const,
+    stage: id === "ysra_venn" ? ("acquaintance" as const) : ("spark" as const),
     affection: 6,
     trust: 4,
     tension: 1,
