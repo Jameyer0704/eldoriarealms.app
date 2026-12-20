@@ -63,8 +63,6 @@ export function createMemoryImportWalkerFs(
   const map = new Map<string, string>()
   for (const [k, v] of Object.entries(files)) map.set(norm(k), v)
 
-  const absForRel = (rel: string) => path.join(rootDir, norm(rel))
-
   return {
     rootDir,
     readFile: (abs) => {
@@ -98,21 +96,127 @@ export function createMemoryImportWalkerFs(
   }
 }
 
-/** Walk runtime import edges; skip import type–only statements and export type … from. */
+/** Remove // and block comments without altering string/template literal contents. */
+export function stripCommentsPreservingStrings(source: string): string {
+  let out = ""
+  let i = 0
+  while (i < source.length) {
+    const ch = source[i]!
+    if (ch === '"' || ch === "'") {
+      const quote = ch
+      out += ch
+      i++
+      while (i < source.length) {
+        const c = source[i]!
+        if (c === "\\" && i + 1 < source.length) {
+          out += c + source[i + 1]
+          i += 2
+          continue
+        }
+        if (c === quote) {
+          out += c
+          i++
+          break
+        }
+        out += c
+        i++
+      }
+      continue
+    }
+    if (ch === "`") {
+      out += ch
+      i++
+      while (i < source.length) {
+        const c = source[i]!
+        if (c === "\\" && i + 1 < source.length) {
+          out += c + source[i + 1]
+          i += 2
+          continue
+        }
+        if (c === "`") {
+          out += c
+          i++
+          break
+        }
+        if (c === "$" && source[i + 1] === "{") {
+          out += "${"
+          i += 2
+          let depth = 1
+          while (i < source.length && depth > 0) {
+            const t = source[i]!
+            if (t === "{") depth++
+            else if (t === "}") depth--
+            if (depth > 0) out += t
+            i++
+          }
+          continue
+        }
+        out += c
+        i++
+      }
+      continue
+    }
+    if (ch === "/" && source[i + 1] === "*") {
+      i += 2
+      while (i < source.length - 1 && !(source[i] === "*" && source[i + 1] === "/")) i++
+      i += 2
+      out += " "
+      continue
+    }
+    if (ch === "/" && source[i + 1] === "/") {
+      while (i < source.length && source[i] !== "\n") i++
+      continue
+    }
+    out += ch
+    i++
+  }
+  return out
+}
+
+function isTypeOnlyNamedImportClause(clause: string): boolean {
+  const trimmed = clause.trim()
+  const braceStart = trimmed.indexOf("{")
+  if (braceStart === -1) return false
+  const braceEnd = trimmed.lastIndexOf("}")
+  if (braceEnd <= braceStart) return false
+  const inner = trimmed.slice(braceStart + 1, braceEnd)
+  const parts = inner
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0)
+  if (parts.length === 0) return false
+  return parts.every((p) => /^type\s+/.test(p))
+}
+
+/** Walk runtime import edges; skip import type and inline-type-only named imports. */
 export function parseRuntimeImportSpecs(source: string): string[] {
+  const stripped = stripCommentsPreservingStrings(source)
   const specs: string[] = []
-  const fromRe =
-    /^\s*import\s+(?!type\s)(?:[\w*{][\s\S]*?)\s+from\s+["']([^"']+)["']/gm
   let m: RegExpExecArray | null
-  while ((m = fromRe.exec(source)) !== null) specs.push(m[1]!)
-  const sideEffect = /^\s*import\s+["']([^"']+)["']/gm
-  while ((m = sideEffect.exec(source)) !== null) specs.push(m[1]!)
-  const dynamicRe = /import\s*\(\s*["']([^"']+)["']\s*\)/g
-  while ((m = dynamicRe.exec(source)) !== null) specs.push(m[1]!)
-  const exportFrom = /^\s*export\s+(?!type\s)(?:[\w*{][\s\S]*?)\s+from\s+["']([^"']+)["']/gm
-  while ((m = exportFrom.exec(source)) !== null) specs.push(m[1]!)
-  const exportStar = /^\s*export\s+\*\s+from\s+["']([^"']+)["']/gm
-  while ((m = exportStar.exec(source)) !== null) specs.push(m[1]!)
+
+  const fromRe = /\bimport\s+(?!type\b)([\s\S]*?)\s+from\s+["']([^"']+)["']/g
+  while ((m = fromRe.exec(stripped)) !== null) {
+    if (isTypeOnlyNamedImportClause(m[1]!)) continue
+    specs.push(m[2]!)
+  }
+
+  const sideEffect = /\bimport\s+["']([^"']+)["']/g
+  while ((m = sideEffect.exec(stripped)) !== null) {
+    const idx = m.index
+    const after = stripped.slice(idx + m[0].length).trimStart()
+    if (after.startsWith("from ")) continue
+    specs.push(m[1]!)
+  }
+
+  const dynamicRe = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g
+  while ((m = dynamicRe.exec(stripped)) !== null) specs.push(m[1]!)
+
+  const exportFrom = /\bexport\s+(?!type\b)(?:[\w*{][\s\S]*?)\s+from\s+["']([^"']+)["']/g
+  while ((m = exportFrom.exec(stripped)) !== null) specs.push(m[1]!)
+
+  const exportStar = /\bexport\s+\*\s+from\s+["']([^"']+)["']/g
+  while ((m = exportStar.exec(stripped)) !== null) specs.push(m[1]!)
+
   return specs
 }
 
@@ -401,9 +505,50 @@ export const bridge = true
       ),
     ).toBe(true)
 
+    // U3: block comment before import on the same line
+    expect(
+      hasChain(
+        run({
+          "components/violation-u3.tsx": `"use client"
+/* probe */ import "@/lib/growth/player-referral-crypto"
+`,
+        }),
+        "components/violation-u3.tsx",
+      ),
+    ).toBe(true)
+
+    // U4: import not first statement on the line
+    expect(
+      hasChain(
+        run({
+          "components/violation-u4.tsx": `"use client"
+const q = 1; import "@/lib/growth/player-referral-crypto"
+`,
+        }),
+        "components/violation-u4.tsx",
+      ),
+    ).toBe(true)
+
+    // U9: comment inside import() parentheses
+    expect(
+      hasChain(
+        run({
+          "components/violation-u9.tsx": `"use client"
+async function load() {
+  await import(/* webpackChunkName: "x" */ "@/lib/growth/player-referral-crypto")
+}
+`,
+        }),
+        "components/violation-u9.tsx",
+      ),
+    ).toBe(true)
+
     const cleanFs = plantedMemoryFs({
       "components/clean-type.tsx": `"use client"
 import type { secret } from "@/lib/growth/player-referral-crypto"
+`,
+      "components/clean-inline-type.tsx": `"use client"
+import { type secret } from "@/lib/growth/player-referral-crypto"
 `,
       "components/clean-safe.tsx": `"use client"
 import "@/lib/content/items"
