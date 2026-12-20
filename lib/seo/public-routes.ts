@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 import { siteOriginFromEnv } from "@/lib/seo/default-origin"
 import { worldRealmPaths } from "@/lib/seo/world-realms"
 import { lorePages } from "@/lib/world/lore-pages"
@@ -6,7 +7,7 @@ import { lorePages } from "@/lib/world/lore-pages"
 export { siteOriginFromEnv }
 
 export const SEO_DESCRIPTION =
-  "Play a free AI fantasy RPG in your browser. You are the hero of Eldoria: make choices, roll dice, and keep a story that remembers you. Twelve turns a day, no download."
+  `Play a free AI fantasy RPG in your browser. You are the hero of Eldoria: make choices, roll dice, and keep a story that remembers you. Try 4 turns as a guest; a free account gets ${FREE_DAILY_AI_TURNS} turns a day. No download.`
 
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
