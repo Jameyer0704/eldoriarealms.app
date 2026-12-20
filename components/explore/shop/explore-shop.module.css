@@ -1,13 +1,18 @@
 .sheet {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  background: color-mix(in srgb, #0c0a10 92%, transparent);
-  color: var(--foreground, #f5f0e8);
-  backdrop-filter: blur(6px);
+  margin: auto;
+  width: min(32rem, 95vw);
+  max-height: 92dvh;
+  border: 1px solid #a0b6cd;
+  border-radius: .875rem;
+  background: #100f18;
+  color: #fff7e7;
+  overflow: auto;
 }
+.sheet[open] { display: flex; flex-direction: column; }
+.sheet::backdrop { background: #040911cf; }
+.sheet button:focus-visible { outline: 3px solid #ffdd99; outline-offset: 2px; }
+.notice { padding: .75rem; color: #ffdfa9; }
+.sheet form { flex-shrink: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .sheet {
@@ -65,6 +70,7 @@
 
 .body {
   flex: 1;
+  min-height: 8rem;
   overflow: auto;
   padding: 0.5rem 0.75rem 1rem;
   -webkit-overflow-scrolling: touch;
@@ -72,7 +78,8 @@
 
 .row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
   gap: 0.5rem;
   align-items: center;
   padding: 0.5rem 0;
@@ -102,7 +109,7 @@
 }
 
 .tradeButton:disabled {
-  opacity: 0.45;
+  opacity: 0.78;
   cursor: not-allowed;
 }
 

@@ -31,7 +31,9 @@ import { backdropFor } from "@/lib/game/world-view"
 import { HarborCommand, HarborWalk } from "./harbor-walk"
 import { outingCode, type OutingAction } from "@/lib/game/harbor-outing"
 import { HarborTrail } from "./quest-path"
-import { HarborMeeting, type HarborVisit } from "./harbor-meeting"
+import { navigateButtons } from "./command-form"
+import type { HarborVisit } from "@/lib/game/tide-command"
+import { HarborMeeting } from "./harbor-meeting"
 import { QuayInterlude } from "./quay-interlude"
 import styles from "./tideglass.module.css"
 
@@ -61,7 +63,7 @@ export function CourtNote({
           <CourtCrossing scene={note.crossing} blocked={blocked} draft={draft} />
         ) : (
           <div className={styles.actions}>
-            <button type="button" disabled={blocked} onClick={() => draft(note.draft)}>
+            <button type="button" disabled={blocked} data-reply={note.deferred ? "Return to the invitation" : "Draft the next step"} onClick={() => draft(note.draft)}>
               <span>
                 <strong>
                   {note.deferred ? "Return to the invitation" : "Draft the next step"}
@@ -78,7 +80,7 @@ export function CourtNote({
             {morning.answered ? (
               <small>Reply delivered · The borrowed hour is complete.</small>
             ) : (
-              <button type="button" disabled={blocked} onClick={() => draft(morning.draft)}>
+              <button type="button" disabled={blocked} data-reply="Draft a personal reply" onClick={() => draft(morning.draft)}>
                 <span>
                   <strong>Draft a personal reply</strong>
                   <small>{morning.draft}</small>
@@ -139,6 +141,7 @@ export function TideJournal({
                     type="button"
                     key={draft}
                     disabled={blocked}
+                    data-reply={index === 0 ? "Draft a reply" : "Ask for time"}
                     onClick={() => onReply(draft)}
                   >
                     <span>
@@ -263,6 +266,8 @@ export function Tideglass({
   const [mapFolded, setMapFolded] = useState<boolean | null>(null)
   const [foldedClue, setFoldedClue] = useState<number | null>(null)
   const decisions = useRef<HTMLDivElement>(null)
+  const commandInput = useRef<HTMLInputElement>(null)
+  const quayNote = useRef<HTMLElement>(null)
   const [order, setOrder] = useState("")
   const lock = useRef(false)
   const title = useRef<HTMLHeadingElement>(null)
@@ -379,10 +384,28 @@ export function Tideglass({
     setPending(false)
   }
   const explore = (action: OutingAction) => void choose(outingCode(action, save.outing))
+  const setMapOpen = (open: boolean) => {
+    if (showingClue) setFoldedClue(open ? null : view.step)
+    else setMapFolded(!open)
+  }
   const commandProps = {
     save, pending: pending || !!unconfirmed, act: explore, meet: setVisit,
+    inputRef: commandInput,
+    disclosureRef: quayNote,
+    onChoices: focusChoices,
+    onJournal: openJournal,
+    onMap: (open: boolean) => {
+      if (phoneOpening) {
+        if (open) openJournal()
+        return
+      }
+      setMapOpen(open)
+      // On desktop the input moves between the atlas and the reading column.
+      requestAnimationFrame(() => commandInput.current?.focus())
+    },
     narrate: onNarrate ? (draft?: string) => onNarrate(save, draft) : undefined,
     decide: (id: string) => void choose(id),
+    archive: view.step === 9 ? { order, setOrder } : undefined,
   }
   const lastStop = useRef(save.outing?.at ?? "story")
   useLayoutEffect(() => {
@@ -478,10 +501,7 @@ export function Tideglass({
                     type="button"
                     aria-expanded={!folded}
                     aria-controls="tide-atlas"
-                    onClick={() => {
-                      if (showingClue) setFoldedClue(folded ? null : view.step)
-                      else setMapFolded(!folded)
-                    }}
+                    onClick={() => setMapOpen(folded)}
                   >
                     <MapIcon size={17} aria-hidden />
                     {folded ? "Show map" : "Fold map"}
@@ -521,7 +541,7 @@ export function Tideglass({
                     onTavern={() => explore("tavern")}
                   />
                 )}
-                {!mobile && view.step <= 4 && <HarborCommand {...commandProps} />}
+                {!mobile && !readingOnly && view.step <= 4 && <HarborCommand {...commandProps} />}
                 {view.step > 4 && !showingClue && (
                   <WorldScene place={backdropFor(view.place)} location={placeLabel(view.place)}
                     hero={hero} ancestry={ancestry} look={look} beat={String(view.step)}
@@ -658,7 +678,7 @@ export function Tideglass({
                     : view.scene}
                 </p>
                 <p className={styles.dialogue}>{view.dialogue}</p>
-                {view.step === 3 && <QuayInterlude save={save} />}
+                {view.step === 3 && <QuayInterlude save={save} summaryRef={quayNote} />}
                 {view.step === 3 && save.moves[2] === "dance" && !save.outing?.date && (
                   <button type="button" className="min-h-12 text-amber-200 underline underline-offset-4"
                     disabled={pending || !!unconfirmed} onClick={() => explore("garden")}>
@@ -702,7 +722,7 @@ export function Tideglass({
                       choose={(choice) => void choose(choice)}
                     />
                   ) : (
-                    <div className={styles.actions} aria-label="Choose your next move" role="group">
+                    <div className={styles.actions} aria-label="Choose your next move" role="group" onKeyDown={event => navigateButtons(event)}>
                       {view.step === 0 && (
                         <h2 className={styles.dilemma}>Who gets the register?</h2>
                       )}

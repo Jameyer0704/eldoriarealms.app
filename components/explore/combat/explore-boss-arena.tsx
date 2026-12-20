@@ -14,6 +14,7 @@ export interface ExploreBossArenaProps {
   boss: BossDef
   hpCurrent: number
   reducedMotion?: boolean
+  disabled?: boolean
   onStance?: (stance: PlayerStance) => void
 }
 
@@ -21,6 +22,7 @@ export function ExploreBossArena({
   boss,
   hpCurrent,
   reducedMotion = false,
+  disabled,
   onStance,
 }: ExploreBossArenaProps) {
   const phase = phaseFromHp(hpCurrent, boss.hpMax, boss.phaseMode)
@@ -37,6 +39,7 @@ export function ExploreBossArena({
         telegraph={telegraph}
         reducedMotion={reducedMotion}
         onStance={onStance}
+        disabled={disabled}
       />
     </div>
   )

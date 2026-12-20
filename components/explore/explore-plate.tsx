@@ -50,7 +50,7 @@ export function ExplorePlate({ scene, timeOfDay = "afternoon", parallax, classNa
 
   const skyWren = scene.layers.background ? layerKeyForTime(scene.layers.background, bucket) : undefined
   const midWren = layerKeyForTime(scene.layers.midground, bucket)
-  const fgWren = scene.layers.foreground
+  const fgWren = scene.layers.foregroundByTime?.[plateTime] ?? scene.layers.foreground
 
   const layers = useMemo(() => {
     const out: Array<{ slot: "sky" | "mid" | "fg"; src: string }> = []

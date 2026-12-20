@@ -75,7 +75,7 @@ export function CourtCrossing({
           {spent ? (
             <p>{route.ending}</p>
           ) : (
-            <button type="button" disabled={blocked} onClick={() => draft(route.spend)}>
+            <button type="button" data-reply={route.use} disabled={blocked} onClick={() => draft(route.spend)}>
               <strong>{route.use}</strong>
               {route.effect}
             </button>
@@ -90,6 +90,7 @@ export function CourtCrossing({
             <button
               type="button"
               key={option.id}
+              data-reply={option.title}
               disabled={blocked}
               onClick={() => draft(option.draft)}
             >

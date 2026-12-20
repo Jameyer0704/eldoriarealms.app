@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { QuickGlanceModel } from "@/lib/game/quick-glance"
+import { navigateButtons } from "./command-form"
 
 export function QuickGlanceStrip({
   model,
@@ -32,7 +33,8 @@ export function QuickGlanceStrip({
             <p className="min-w-0 break-words text-base text-muted-foreground">{model.quest.line}</p>
           ) : null}
           {model.actions.length > 0 ? (
-            <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
+            <div role="group" aria-label="Prepare an action" onKeyDown={event => navigateButtons(event)}
+              className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
               {model.actions.map((action) => (
                 <button
                   key={action.id}

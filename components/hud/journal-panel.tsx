@@ -290,6 +290,19 @@ export function JournalPanel({
               <p className={journalStyles.bondsEmpty}>No one has taken your measure yet.</p>
             ) : null}
             <CompanionsPanel memory={memory} />
+            {journal.voyage && (
+              <section aria-label="Voyage witnesses" className="mt-3 space-y-2">
+                <h3 className="font-display text-lg text-primary">Voyage witnesses</h3>
+                <ul className="space-y-2 text-sm">
+                  {journal.voyage.people.map(person => (
+                    <li key={person.name} className="break-words">
+                      <strong>{person.name}</strong> · {person.role}
+                      <p>{placeLabel(person.whereabouts)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </>
         }
         places={

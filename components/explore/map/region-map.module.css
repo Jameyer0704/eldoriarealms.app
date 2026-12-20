@@ -12,7 +12,6 @@
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  min-height: min(100dvh, 640px);
   border-radius: 20px;
   overflow: hidden;
   color: var(--map-ivory);
@@ -58,7 +57,8 @@
   position: relative;
   flex: 1 1 auto;
   width: 100%;
-  min-height: 280px;
+  min-height: 18rem;
+  flex-shrink: 0;
   touch-action: pan-x pan-y pinch-zoom;
   overflow: hidden;
 }
@@ -91,7 +91,7 @@
   stroke-width: 2;
   stroke-dasharray: 6 5;
   fill: none;
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .edgeActive {
@@ -123,7 +123,9 @@
 }
 
 .markerHit:focus-visible {
-  outline: 2px solid var(--map-focus);
+  outline: 3px solid var(--map-focus);
+  box-shadow: 0 0 0 7px #071627;
+  z-index: 2;
   outline-offset: 3px;
   border-radius: 12px;
 }
@@ -141,10 +143,10 @@
 }
 
 .markerLabel {
-  max-width: 11ch;
+  max-width: 10ch;
   padding: 3px 8px;
   border-radius: 999px;
-  background: var(--map-glass);
+  background: #152135;
   backdrop-filter: blur(14px);
   border: 1px solid var(--map-outline);
   font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
@@ -169,11 +171,11 @@
 
 .marker_rumored .markerVisual,
 .marker_locked .markerVisual {
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .marker_locked .markerVisual {
-  border-color: rgba(185, 196, 210, 0.35);
+  border-color: #b9c4d2;
 }
 
 .markerSelected .markerLabel {
@@ -249,11 +251,12 @@
 
 .actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .actionButton {
+  flex: 1 1 auto;
   min-height: 44px;
   border-radius: 12px;
   border: 1px solid var(--map-outline);
@@ -271,7 +274,9 @@
 }
 
 .actionButton:focus-visible {
-  outline: 2px solid var(--map-focus);
+  outline: 3px solid var(--map-focus);
+  box-shadow: 0 0 0 7px #071627;
+  z-index: 2;
   outline-offset: 2px;
 }
 
@@ -289,3 +294,8 @@
 .locked {}
 .nodeButton {}
 .title {}
+.markerHit:is(:hover, :focus-visible) .markerLabel, .markerSelected .markerLabel {
+  background: #ffdb98;
+  color: #121920;
+  border-color: #ffdb98;
+}

@@ -32,6 +32,7 @@ export interface BoardLivingSceneProps {
   inventory?: readonly InventoryItem[]
   travel?: (location: string) => void
   blocked?: boolean
+  actionsDisabled?: boolean
   onBossStance?: (stance: string) => void
 }
 
@@ -46,6 +47,7 @@ export function BoardLivingScene({
   inventory,
   travel,
   blocked,
+  actionsDisabled,
   onBossStance,
 }: BoardLivingSceneProps) {
   const [folded, setFolded] = useState(false)
@@ -74,6 +76,7 @@ export function BoardLivingScene({
           {bossDef ? (
             <BoardBossBand
               boss={bossDef}
+              disabled={actionsDisabled}
               hpCurrent={battle?.hp ?? BOARD_MOCK_BOSS_HP}
               onStance={
                 onBossStance
@@ -121,6 +124,7 @@ export function BoardLivingScene({
                 ancestry={ancestry}
                 inventory={inventory}
                 blocked={blocked}
+                onClose={() => chart.current?.close()}
                 travel={(name) => {
                   chart.current?.close()
                   travel(name)

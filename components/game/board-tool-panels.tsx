@@ -7,10 +7,12 @@ import { BOARD_MOCK_GRIMOIRE } from "./board-mocks"
 
 export type BoardToolPanelsProps = ToolPanelBodyProps & {
   useMockGrimoire?: boolean
+  castDisabled?: boolean
 }
 
 export function BoardToolPanels({
   useMockGrimoire = true,
+  castDisabled = false,
   ...toolProps
 }: BoardToolPanelsProps) {
   const { content, onCastSpell, onClose } = toolProps
@@ -35,7 +37,7 @@ export function BoardToolPanels({
           presentNpcIds={mock?.presentNpcIds ?? []}
           bondStages={mock?.bondStages ?? {}}
           onCast={
-            onCastSpell
+            !castDisabled && onCastSpell
               ? (spellId) => {
                   const def = SPELL_CATALOG.find((row) => row.id === spellId)
                   onCastSpell(def?.name ?? spellId)
@@ -55,7 +57,7 @@ export function BoardToolPanels({
   }
 
   return (
-    <div data-testid="board-tool-delegate">
+    <div data-testid="board-tool-delegate" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <ToolPanelBody {...toolProps} includeInventory />
     </div>
   )

@@ -2,6 +2,8 @@
 
 import { useId } from "react"
 import { Bell, Lamp, Moon, Undo2 } from "lucide-react"
+import { toggleSeal } from "@/lib/game/tide-command"
+import { navigateButtons } from "./command-form"
 import { seals, describeOrder, type Seal } from "@/lib/game/salt-archive"
 import type { TideOption } from "@/lib/game/tideglass"
 import styles from "./tideglass.module.css"
@@ -120,7 +122,7 @@ export function ArchivePress({
   return (
     <section className={styles.press} aria-label="Archive press">
       <p>Choose all three seals in order. You can undo a mark before pressing.</p>
-      <div className={styles.seals}>
+      <div className={styles.seals} role="group" aria-label="Seals" onKeyDown={event => navigateButtons(event)}>
         {(Object.keys(seals) as Seal[]).map((mark) => {
           const Icon = symbols[mark]
           const position = order.indexOf(mark)
@@ -131,7 +133,7 @@ export function ArchivePress({
               disabled={pending || retry}
               aria-pressed={position >= 0}
               aria-label={`${seals[mark]} seal${position >= 0 ? ", position " + (position + 1) : ""}`}
-              onClick={() => setOrder(position < 0 ? order + mark : order.replace(mark, ""))}
+              onClick={() => setOrder(toggleSeal(order, mark))}
             >
               <Icon size={25} aria-hidden />
               <span>{seals[mark]}</span>

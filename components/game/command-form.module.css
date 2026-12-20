@@ -1,0 +1,45 @@
+.commands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem .5rem;
+  padding: .65rem .8rem;
+  background: #131c2a;
+  color: #f8f4e9;
+  border-radius: .75rem;
+  text-align: left;
+  font-size: .9rem;
+}
+
+.commands label, .commands span {
+  grid-column: 1 / -1;
+}
+
+.commands label { font-weight: 700; }
+.commands span { color: #d0d9e7; }
+.commands [role="alert"] { color: #ffbcb3; }
+
+.commands input, .commands button {
+  min-height: 44px;
+  min-width: 0;
+  background: #080f1b;
+  color: #fff;
+  border: 1px solid #acb9c9;
+  border-radius: .5rem;
+  padding: .4rem .7rem;
+  font-size: 1rem;
+}
+
+.commands button {
+  min-width: 48px;
+  background: #ffdb9d;
+  color: #231708;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.commands :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #0c1019;
+}

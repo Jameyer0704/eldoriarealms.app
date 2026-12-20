@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import type { DiceRoll, Player, InventoryItem } from "@/lib/types"
 import { WorldMap } from "@/components/world-map"
 import { TravelGuide } from "@/components/game/world-scene"
@@ -46,8 +47,10 @@ export interface ToolPanelBodyProps {
   onStoryItemGift?: (storyItemId: string, npcId: string) => Promise<void>
   exploreRegionMap?: {
     currentLocationId: LocationId
-    onTravelHere: (to: LocationId) => void
-    onFastTravel: (to: LocationId) => void
+    selectedId?: LocationId
+    onSelectNode: (id: LocationId) => void
+    onTravelHere: (to: LocationId, source: "map" | "typed") => void
+    onFastTravel: (to: LocationId, source: "map" | "typed") => void
   }
 }
 
@@ -84,6 +87,12 @@ export function ToolPanelBody({
   onStoryItemGift,
   exploreRegionMap,
 }: ToolPanelBodyProps) {
+  const landmarks = useRef<HTMLDetailsElement>(null)
+  function showLandmarks() {
+    if (!landmarks.current) return
+    landmarks.current.open = true
+    landmarks.current.querySelector("input")?.focus()
+  }
   const character = content === "map" ? characterMetaFromConditions(currentPlayer.conditions) : undefined
   const playerItems = inventory.filter((item) => item.player_id === currentPlayer.id)
   const clock = readWorldClock(storyMemory)
@@ -116,6 +125,11 @@ export function ToolPanelBody({
                 memory={storyMemory}
                 layout="embedded"
                 travelBlocked={travelDisabled}
+                selectedId={exploreRegionMap.selectedId}
+                onSelectNode={exploreRegionMap.onSelectNode}
+                onEnter={onClose}
+                onClose={onClose}
+                onLandmarks={showLandmarks}
                 onTravelHere={exploreRegionMap.onTravelHere}
                 onFastTravel={exploreRegionMap.onFastTravel}
               />
@@ -129,9 +143,11 @@ export function ToolPanelBody({
             ancestry={character?.appearance?.lineage}
             inventory={playerItems}
             blocked={travelDisabled}
+            onClose={onClose}
+            onLandmarks={showLandmarks}
             travel={onTravel}
           />
-          <details className="mt-2 border-t border-amber-200/30">
+          <details ref={landmarks} className="mt-2 border-t border-amber-200/30">
             <summary className="min-h-11 cursor-pointer py-3 text-amber-100">Landmarks & discovered places</summary>
             <WorldMap
               currentLocation={currentLocation}

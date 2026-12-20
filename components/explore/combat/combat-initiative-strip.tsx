@@ -15,7 +15,7 @@ export function CombatInitiativeStrip({ combat }: CombatInitiativeStripProps) {
       {combat.order.map((id) => {
         const f = combat.fighters.find((x) => x.id === id)
         if (!f || f.hp <= 0) return null
-        const label = f.team === "player" ? "You" : f.name.split(/\s+/)[0] ?? f.name
+        const label = f.team === "player" ? "You" : f.name
         const isActive = active?.id === f.id
         return (
           <div
@@ -31,7 +31,8 @@ export function CombatInitiativeStrip({ combat }: CombatInitiativeStripProps) {
             aria-current={isActive ? "true" : undefined}
             title={f.name}
           >
-            {label.slice(0, 3)}
+            {label} · {f.hp}/{f.maxHp} HP
+            <span>Row {f.cell.row + 1}, column {f.cell.col + 1}</span>
           </div>
         )
       })}

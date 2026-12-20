@@ -9,10 +9,11 @@ import styles from "./board-shell.module.css"
 export interface BoardBossBandProps {
   boss: BossDef
   hpCurrent?: number
+  disabled?: boolean
   onStance?: (stance: PlayerStance) => void
 }
 
-export function BoardBossBand({ boss, hpCurrent, onStance }: BoardBossBandProps) {
+export function BoardBossBand({ boss, hpCurrent, disabled, onStance }: BoardBossBandProps) {
   const reducedMotion = useReducedMotion()
   return (
     <div className={styles.bossBand} data-testid="board-boss-band">
@@ -21,6 +22,7 @@ export function BoardBossBand({ boss, hpCurrent, onStance }: BoardBossBandProps)
         hpCurrent={hpCurrent}
         reducedMotion={reducedMotion}
         onStance={onStance}
+        disabled={disabled}
       />
     </div>
   )

@@ -20,6 +20,7 @@ export type ShopUiState = {
   shopId: string
   hotspot: ExploreHotspot
   mode: "buy" | "sell"
+  notice?: string
 } | null
 
 type EconomyState = {
@@ -84,7 +85,7 @@ export function useExploreEconomyActions(args: {
     async (
       hotspot: ExploreHotspot,
       verb: PlayerAction["verb"],
-      extra?: Partial<{ itemId: string; confirmQuestSell: boolean }>,
+      extra?: Partial<{ source: "typed" | "radial"; itemId: string; confirmQuestSell: boolean }>,
     ): Promise<ActionResult | undefined> => {
       if (actionInFlight.current) return
       actionInFlight.current = true
@@ -93,7 +94,7 @@ export function useExploreEconomyActions(args: {
       const actionId = crypto.randomUUID()
       const action = makeHotspotPlayerAction({
         sessionId: args.sessionId,
-        source: "radial",
+        source: extra?.source ?? "radial",
         verb,
         hotspotId: hotspot.id,
         kind: hotspotTargetKind(hotspot),
@@ -134,38 +135,27 @@ export function useExploreEconomyActions(args: {
   )
 
   const onRadialVerb = useCallback(
-    async (hotspot: ExploreHotspot, verb: RadialActionVerb) => {
+    async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "typed" | "radial") => {
       if (verb === "buy") {
         const shopId = hotspot.refId
         if (!shopId) return
         setShopUi({ shopId, hotspot, mode: "buy" })
         return
       }
-      return submitAction(hotspot, verb)
+      return submitAction(hotspot, verb, { source })
     },
     [submitAction],
   )
 
-  const onShopBuy = useCallback(
-    (contentItemId: string) => {
-      if (!shopUi) return
-      void submitAction(shopUi.hotspot, "buy", { itemId: contentItemId }).then((result) => {
-        if (result && !result.refused) setShopUi(null)
-        if (result?.refused?.reason) setLootToast(result.refused.reason)
-      })
-    },
-    [shopUi, submitAction],
-  )
-
-  const onShopSell = useCallback(
-    (contentItemId: string) => {
-      if (!shopUi) return
-      void submitAction(shopUi.hotspot, "sell", { itemId: contentItemId }).then((result) => {
-        if (result && !result.refused) setShopUi(null)
-      })
-    },
-    [shopUi, submitAction],
-  )
+  function trade(verb: "buy" | "sell", itemId: string, source: "typed" | "radial") {
+    if (!shopUi || actionInFlight.current) return
+    function report(notice?: string) {
+      setShopUi(current => current !== shopUi ? current : notice ? { ...current!, notice } : null)
+    }
+    void submitAction(shopUi.hotspot, verb, { itemId, source })
+      .then(result => report(result?.refused?.reason))
+      .catch(() => report("The merchant didn’t respond. Try again."))
+  }
 
   const pendingLootLines = useCallback((hotspot: ExploreHotspot): LootPopupLine[] => {
     return lootLinesFromHotspot(hotspot).map((l) => ({ itemId: l.itemId, qty: l.qty }))
@@ -180,8 +170,8 @@ export function useExploreEconomyActions(args: {
     lootToast,
     busy,
     onRadialVerb,
-    onShopBuy,
-    onShopSell,
+    onShopBuy: (id: string, source: "typed" | "radial") => trade("buy", id, source),
+    onShopSell: (id: string, source: "typed" | "radial") => trade("sell", id, source),
     submitAction,
     pendingLootLines,
   }

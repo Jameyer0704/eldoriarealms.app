@@ -20,6 +20,14 @@ import { BoardLivingScene } from "@/components/game/board-living-scene"
 import { BoardPlayLayout } from "@/components/game/board-play-layout"
 import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
+import { choiceIndex, commandText, stanceForCommand, type CommandHandler, type CommandResult } from "@/lib/game/action-commands"
+import { navigateButtons } from "@/components/game/command-form"
+import { MILESTONE_BUTTONS } from "@/lib/game/bonds/milestone-copy"
+import { matchMapCommand } from "@/lib/game/explore/map-commands"
+import { buildRegionMapModel, readExploreTravelWorldState, resolveTravel } from "@/lib/game/explore/travel-index"
+import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { questFlagsFromMemory } from "@/lib/game/explore/conditions"
+import { buildRoomUiState, LOCKED_EXIT_MESSAGE } from "@/lib/game/room-actions"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
@@ -86,7 +94,7 @@ import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
-import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
+import { readWorldClock } from "@/lib/game/world-clock"
 import {
   giveStoryItem,
   useStoryItem as consumeStoryItem,
@@ -97,7 +105,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
 import { CombatPanel, NarrationPanel } from "@/components/hud"
-import { CombatActionBar } from "@/components/hud/combat-action-bar"
+import { CombatActionBar, STORY_COMBAT_ACTIONS } from "@/components/hud/combat-action-bar"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import {
   contentModeErrorMessage,
@@ -261,6 +269,13 @@ export function GameBoard({
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
+  const exploreCommands = useRef<CommandHandler>(null)
+  const canvasCommands = useRef<CommandHandler>(null)
+  const openCourtJournal = useRef<() => void>(null)
+  const [chartAt, setChartAt] = useState<{ location: string; view: "local" | "atlas" }>()
+  const [exploreCombat, setExploreCombat] = useState(false)
+  const [mapSelection, setMapSelection] = useState<LocationId>()
+  const [commandError, setCommandError] = useState("")
   const [reading, setReading] = useState(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
@@ -291,7 +306,7 @@ export function GameBoard({
     plans: UpgradePlanCard[]
     pack: UpgradePackCard
   } | null>(null)
-  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean }; restore?: string; mapClick?: boolean } | null>(null)
+  const pendingTurnRef = useRef<{ body: { action?: string; roll?: boolean; exploreAction?: ExploreActionRequest }; restore?: string; mapClick?: boolean } | null>(null)
   const turnSheetStorageFailed = useRef(false)
   const devThreadFixture =
     process.env.NODE_ENV !== "production" && initialSession.id === DEV_THREAD_FIXTURE_ID
@@ -413,6 +428,29 @@ export function GameBoard({
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const returnFocusToComposer = useRef(false)
   const focusComposerAfterPanelClose = useRef(false)
+  const panelRef = useRef<HTMLElement>(null)
+  const mapOpener = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (rightPanelContent !== "map") {
+      setMapSelection(undefined)
+      return
+    }
+    const opener = document.activeElement as HTMLElement | null
+    mapOpener.current = opener
+    if (!window.matchMedia("(min-width: 768px)").matches) return
+    const panel = panelRef.current
+    const composer = inputRef.current
+    const current = panel?.querySelector<HTMLButtonElement>('[aria-label="Region map"] [aria-pressed="true"]')
+    const close = panel?.querySelector<HTMLButtonElement>('button[aria-label="Close panel"]')
+    if (current) current.focus()
+    else close?.focus()
+    return () => {
+      if (panel?.contains(document.activeElement) || document.activeElement === document.body) {
+        if (opener?.isConnected && opener !== document.body) opener.focus()
+        else composer?.focus()
+      }
+    }
+  }, [rightPanelContent])
   const playerActionRef = useRef(playerAction)
   const draftSessionRef = useRef(initialSession.id)
   const isSendingRef = useRef(false)
@@ -741,6 +779,8 @@ export function GameBoard({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || (event.target instanceof Element &&
+          event.target.closest('dialog, [role="dialog"], [role="menu"]'))) return
       const shortcut = matchGameShortcut({
         key: event.key,
         metaKey: event.metaKey,
@@ -1160,8 +1200,10 @@ export function GameBoard({
     }
   }, [transcriptJump, scrollTranscriptMessage])
 
+  const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
   const handleSendAction = useCallback(
-    async (actionText?: string, mapClick = false) => {
+    async (actionText?: string, mapClick = false, exploreAction?: ExploreActionRequest) => {
+      if (isOffline || !isMyTurn || exploreCombat || streamingNarration !== null) return
       if (muted) {
         setError(PARTY_MUTED_MESSAGE)
         return
@@ -1181,12 +1223,12 @@ export function GameBoard({
       setLiveRoll(null)
       setOptimisticAction(action)
       try {
-        await streamTurn({ action, approach: approach ?? undefined }, action, { mapClick })
+        await streamTurn({ action, approach: approach ?? undefined, exploreAction }, action, { mapClick })
       } finally {
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events],
+    [isOffline, isMyTurn, exploreCombat, streamingNarration, muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
@@ -1342,12 +1384,11 @@ export function GameBoard({
     [initialSession.id, loadGameData, refreshStoryMemory],
   )
 
-  const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
-  const mapBlocked = travelPrefillDisabled || !!playerAction || streamingNarration !== null ||
-    (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
-
-  const locationChipDisabled =
-    mapBlocked || isSending || streamingNarration !== null || isWaitingForRoll
+  const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted || isOffline ||
+    !isMyTurn || streamingNarration !== null || exploreCombat
+  const actionsBlocked = travelPrefillDisabled || !!playerAction
+  const mapBlocked = actionsBlocked || inCombat
+  const locationChipDisabled = mapBlocked
 
   const prefillComposer = (placeName: string) => {
     if (mapBlocked) return
@@ -1493,13 +1534,12 @@ export function GameBoard({
   const turnPlayer = currentTurnPlayerId
     ? allPlayers.find((p) => p.id === currentTurnPlayerId)
     : null
-  const isMyTurn = !currentTurnPlayerId || currentTurnPlayerId === currentPlayer.id
-  const courtBlocked = travelPrefillDisabled || !isMyTurn || streamingNarration !== null
+  const courtBlocked = travelPrefillDisabled
   function returnToStory() {
     requestAnimationFrame(() => inputRef.current?.focus())
   }
-  function draftCourt(prompt: string) {
-    if (courtBlocked || playerAction) return
+  function draftCourt(prompt: string, typed = false) {
+    if (courtBlocked || (playerAction && !typed)) return
     setPlayerAction(prompt)
     returnToStory()
   }
@@ -1510,67 +1550,63 @@ export function GameBoard({
   const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
   const exploreScene = exploreLocationId ? exploreScenesByLocationId[exploreLocationId] : undefined
 
-  const submitExploreTurn = useCallback(
-    async (exploreRequest: ExploreActionRequest, hint: string) => {
-      if (muted || isWaitingForRoll || isSending || isInitializing) return
-      setOptimisticAction(hint)
-      await streamTurn({ action: hint, exploreAction: exploreRequest }, hint)
-    },
-    [isInitializing, isSending, isWaitingForRoll, muted, streamTurn],
-  )
+  function submitExploreTurn(request: ExploreActionRequest, hint: string) {
+    return handleSendAction(hint, request.action.source === "map", request)
+  }
 
-  const submitExploreMapTravel = useCallback(
-    async (to: LocationId, mode: "walk" | "fast") => {
-      if (!exploreLocationId || !exploreScene || mapBlocked || isOffline) return
-      const mem = readerMemory as Record<string, unknown> | null | undefined
-      const exploreState = parseExploreState(mem?.explore)
-      const clock = mem ? readWorldClock(mem) : { time: "afternoon" as const }
-      const questFlags =
-        mem?.questFlags && typeof mem.questFlags === "object"
-          ? (mem.questFlags as Record<string, boolean | string | number>)
-          : {}
-      const { request, hint } = buildMapTravelExploreRequest({
-        sessionId: initialSession.id,
-        fromLocationId: exploreLocationId,
-        toLocationId: to,
-        mode,
-        clientTurn: 0,
-        exploreState,
-        fromScene: exploreScene,
-        conditionContext: {
-          time: clock.time,
-          allowMature: initialSession.content_mode === "mature" && nsfwMode,
-          questFlags,
-        },
-      })
-      setRightPanelContent(null)
-      setMobileDrawerOpen(false)
-      await submitExploreTurn(request, hint)
-    },
-    [
-      exploreLocationId,
-      exploreScene,
-      initialSession.content_mode,
-      initialSession.id,
-      isOffline,
-      mapBlocked,
-      nsfwMode,
-      readerMemory,
-      submitExploreTurn,
-    ],
-  )
+  function submitExploreMapTravel(to: LocationId, mode: "walk" | "fast", source: "map" | "typed"): CommandResult {
+    if (!exploreLocationId || !exploreScene || travelPrefillDisabled || inCombat ||
+        (source === "map" && mapBlocked)) return "Travel is unavailable right now."
+    const memory = readerMemory as Record<string, unknown> | null
+    const state = readExploreTravelWorldState(memory, exploreLocationId)
+    const route = resolveTravel({ from: exploreLocationId, to, mode }, state, memory)
+    if (!route.ok) return route.refused
+    const { request, hint } = buildMapTravelExploreRequest({
+      sessionId: initialSession.id,
+      fromLocationId: exploreLocationId,
+      toLocationId: to,
+      source,
+      mode,
+      clientTurn: countPlayerActions(events),
+      exploreState: parseExploreState(memory?.explore),
+      fromScene: exploreScene,
+      conditionContext: {
+        time: readWorldClock(memory).time,
+        allowMature: initialSession.content_mode === "mature" && nsfwMode,
+        questFlags: questFlagsFromMemory(memory),
+      },
+    })
+    setRightPanelContent(null)
+    setMobileDrawerOpen(false)
+    setJourney(undefined)
+    void submitExploreTurn(request, hint)
+    return true
+  }
 
   const position = useMemo(() => canvasPosition(currentLocation), [currentLocation])
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
-  const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
+  const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && !!(position || exploreScene)
+  const chartView = !exploreCombat && chartAt?.location === currentLocation ? chartAt?.view : undefined
+  const showChart = canvas && !!position && (!exploreScene || !!chartView)
+  function switchChart(view?: "local" | "atlas") {
+    setReading(false)
+    setChartAt(view ? { location: currentLocation, view } : undefined)
+  }
+  const exploreRegionMap = canvas && exploreScene && exploreLocationId ? {
+    currentLocationId: exploreLocationId,
+    selectedId: mapSelection,
+    onSelectNode: setMapSelection,
+    onTravelHere: (id: LocationId, source: "map" | "typed") => submitExploreMapTravel(id, "walk", source),
+    onFastTravel: (id: LocationId, source: "map" | "typed") => submitExploreMapTravel(id, "fast", source),
+  } : undefined
   const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
     scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
       harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)
-  const travelOnCanvas = (name: string) => {
-    if (mapBlocked || isOffline || sendInFlightRef.current) return
+  const travelOnCanvas = (name: string, typed: boolean) => {
+    if (travelPrefillDisabled || inCombat || (!typed && playerAction) || sendInFlightRef.current) return
     setJourney(undefined)
-    void handleSendAction(travelPrefill(name), true)
+    void handleSendAction(travelPrefill(name), !typed)
   }
   const rewindControl = <RewindLastTurnButton
     sessionId={initialSession.id}
@@ -1595,16 +1631,24 @@ export function GameBoard({
     }
   }
 
+  function openQuest(draft: string) {
+    if (!onQuest || !harbor) return false
+    if (courtBlocked) return "Wait until the story is ready."
+    saveComposerDraft(draftStorage(), initialSession.id, draft)
+    onQuest(draft)
+    return true
+  }
+
   const extraActions = <>
     {onQuest && harbor ? (
       <button type="button" className="min-h-11 inline-flex items-center gap-1 text-primary text-sm"
-        disabled={courtBlocked} onClick={() => {
-          saveComposerDraft(draftStorage(), initialSession.id, playerAction)
-          onQuest(playerAction)
-        }}><Map aria-hidden className="size-4" /> Map</button>
+        disabled={courtBlocked} onClick={() => openQuest(playerAction)}>
+        <Map aria-hidden className="size-4" /> Quest map
+      </button>
     ) : storyMemory?.tideglass && (
       <CourtThreads
         save={storyMemory.tideglass}
+        openRef={openCourtJournal}
         blocked={courtBlocked}
         hasDraft={playerAction.length > 0}
         onDraft={draftCourt}
@@ -1615,16 +1659,161 @@ export function GameBoard({
       <Dice6 aria-hidden className="size-4"/> Dice
     </button>
   </>
-  const actionButtons = !!suggestions.length && !check && !isInitializing && !isSending && streamingNarration === null && !optimisticAction && (
-    <div role="group" aria-label="Scene actions" className={play.moves}>
-      {suggestions.map((choice, index) => (
-        <button key={index} type="button" disabled={courtBlocked || mapBlocked || isOffline}
-          onClick={() => void handleSendAction(parseStakedChoice(choice, index).text)}>
-          {parseStakedChoice(choice, index).text}
+  const choices = !check && !isInitializing && !isSending && streamingNarration === null && !optimisticAction &&
+    !exploreCombat && (!journey || journey === currentLocation)
+    ? suggestions.map((choice, index) => parseStakedChoice(choice, index).text) : []
+  const actionButtons = choices.length > 0 && (
+    <div role="group" aria-label="Dialogue choices" className={play.moves} onKeyDown={event => navigateButtons(event)}>
+      {choices.map((choice, index) => (
+        <button key={index} type="button" disabled={actionsBlocked} onClick={() => void handleSendAction(choice)}>
+          <span>{index + 1}. </span>{choice}
         </button>
       ))}
     </div>
   )
+  const showMilestone = !streamingNarration && !isWaitingForRoll && !inCombat && !exploreCombat &&
+    milestoneNpc && storyMemory?.scene.beat === "quiet"
+
+  function runCommand(text: string): CommandResult {
+    const command = commandText(text)
+    if (command === "read story" || command === "back to map") {
+      if (!canvas) return false
+      setReading(command === "read story")
+      return true
+    }
+    if (["options", "actions", "commands", "help", "hide options"].includes(command)) {
+      setToolsOpen(command !== "hide options")
+      return true
+    }
+    if (command === "quest map" || command === "tideglass map") {
+      return openQuest("") || "There is no active quest map."
+    }
+    if (command === "tideglass journal" && openCourtJournal.current) {
+      openCourtJournal.current()
+      return true
+    }
+    if (["spells", "spellbook", "open spellbook", "grimoire"].includes(command)) {
+      if (!playerSpells.length) return "No spells learned yet."
+      setRightPanelContent("spellbook")
+      return true
+    }
+    if (command === "map" || command === "world map" || command === "travel log and places") {
+      setRightPanelContent("map")
+      return true
+    }
+    if (command === "close map" && rightPanelContent === "map") {
+      setRightPanelContent(null)
+      return true
+    }
+
+    if (exploreCombat) {
+      setReading(false)
+      return exploreCommands.current?.run(text) ?? "Finish this combat turn first."
+    }
+
+    function send(action: string) {
+      void handleSendAction(action)
+      return true
+    }
+    const index = choiceIndex(text, choices)
+    if (index >= 0) return send(choices[index]!)
+    if (/^(?:choose|option|choice) #?\d+$/.test(command)) return "Choose one of the current options."
+    if (showMilestone) {
+      const milestone = Object.values(MILESTONE_BUTTONS).find(label => commandText(label) === command)
+      if (milestone) return send(milestone)
+    }
+    if (inCombat && enemies.length) {
+      const action = STORY_COMBAT_ACTIONS.find(a => commandText(a.label) === command || commandText(a.action) === command)
+      if (action) return send(action.action)
+    }
+    const stance = scene.boss && scene.enemy && stanceForCommand(text)
+    if (stance) return send(`Take a ${stance} stance`)
+
+    if (showChart) {
+      if (exploreScene && command === "explore") {
+        switchChart()
+        return true
+      }
+      const result = canvasCommands.current?.run(text)
+      if (result) {
+        if (result === true) setReading(false)
+        return result
+      }
+    } else if (canvas && position && (command === "local map" || command === "all regions")) {
+      switchChart(command === "local map" ? "local" : "atlas")
+      return true
+    }
+
+    const memory = readerMemory as Record<string, unknown> | null
+    if (exploreRegionMap && exploreLocationId) {
+      const state = readExploreTravelWorldState(memory, exploreLocationId)
+      const model = buildRegionMapModel(regionIdForGameLocation(exploreLocationId), state, memory)
+      const choice = matchMapCommand(text, model, rightPanelContent === "map" ? mapSelection ?? exploreLocationId : undefined)
+      if (choice?.action === "walk" || choice?.action === "fast") {
+        return submitExploreMapTravel(choice.id, choice.action, "typed")
+      }
+      if (choice?.action === "enter" && choice.id === exploreLocationId) {
+        setRightPanelContent(null)
+        setReading(false)
+        return true
+      }
+      if (choice?.action === "select" && (rightPanelContent === "map" || /^(?:map|select|show) /.test(command))) {
+        setMapSelection(choice.id)
+        setRightPanelContent("map")
+        return true
+      }
+    }
+    if (canvas && exploreScene && !showChart) {
+      const result = exploreCommands.current?.run(text)
+      if (result) {
+        if (result === true) setReading(false)
+        return result
+      }
+    } else if (!canvas && roomLocationId && readerMemory) {
+      const room = buildRoomUiState({ locationId: roomLocationId, memory,
+        inventory: inventory.filter(item => item.player_id === currentPlayer.id) })
+      const exit = room.exits.find(item => [item.label, item.costLabel, "Travel to " + item.label]
+        .some(label => commandText(label) === command))
+      if (exit) return exit.locked || inCombat ? LOCKED_EXIT_MESSAGE : send("Travel to " + exit.label)
+      const action = [...room.actions.map(a => a.label), room.waitLabel].find(label => commandText(label) === command)
+      if (action) return inCombat ? "Finish combat first." : send(action)
+    }
+    const prepare = quickGlance.actions.find(action => commandText(action.label) === command.replace(/^prepare /, ""))
+    if (prepare) {
+      setToolsOpen(false)
+      draftCourt(prepare.prefill, true)
+      return true
+    }
+    return false
+  }
+
+  function submitComposer() {
+    const text = playerAction.trim()
+    if (!text || isSending || sendInFlightRef.current || isInitializing || isWaitingForRoll || muted || !isMyTurn || isOffline) return
+    setCommandError("")
+    const pending = pendingTurnRef.current
+    if (failedAction && !failedAction.uncertain && failedAction.text === text &&
+        pending?.restore === text && pending.body.exploreAction && !exploreCombat) {
+      // A retry must retain the target, travel mode, and original action id.
+      void handleSendAction(text, pending.mapClick, pending.body.exploreAction)
+      return
+    }
+    const result = runCommand(text)
+    if (typeof result === "string" || (!result && text.startsWith("/"))) {
+      setCommandError(result || "Unknown command. Open Options to see available actions.")
+      inputRef.current?.focus()
+      return
+    }
+    if (!result) {
+      void handleSendAction(text)
+    } else if (!sendInFlightRef.current) {
+      // Local interactions consume the command without starting or marking a story turn.
+      clearComposerDraft(draftStorage(), initialSession.id)
+      // A local “Write to …” command may have prepared a new, editable greeting.
+      setPlayerAction(current => current === playerAction ? "" : current)
+      setFailedAction(null)
+    }
+  }
 
   if (resumeFailed || exitFailed || isExiting) {
     return (
@@ -1830,7 +2019,7 @@ export function GameBoard({
             <div className="mx-3 mt-2 shrink-0">
               <CombatActionBar
                 onAction={(action) => void handleSendAction(action)}
-                disabled={isSending || isInitializing || isWaitingForRoll || muted}
+                disabled={actionsBlocked}
               />
             </div>
           )}
@@ -1849,37 +2038,48 @@ export function GameBoard({
 
         {/* ── Error Display ── */}
         {error && (
-          <div className="mx-3 mt-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-2 shrink-0">
+          <div role="alert" className="mx-3 mt-2 p-2.5 rounded-lg bg-[#3a1721] border border-rose-300 flex items-center gap-2 shrink-0">
             <AlertCircle className="size-4 text-destructive shrink-0" />
-            <span className="text-xs text-destructive flex-1">{error}</span>
+            <span className="text-sm text-rose-100 flex-1">{error}</span>
             <Button variant="ghost" size="icon" onClick={() => setError(null)} className="size-11 md:size-6 shrink-0" aria-label="Dismiss error">
               <X className="size-3" />
             </Button>
           </div>
         )}
 
-        <div className={canvas ? play.explore : "contents"} data-reading={reading}>
-        {canvas && exploreScene && !reading ? (
+        <div className={canvas ? play.explore : "contents"} data-reading={reading}
+          data-combat={exploreCombat} data-stage={!!exploreScene && !showChart}>
+        {canvas && exploreScene && (
           <ExploreBoardMount
+            key={exploreScene.locationId}
+            commandRef={exploreCommands}
+            className={showChart ? play.hiddenStage : undefined}
+            onCombatChange={setExploreCombat}
+            persist={!devThreadFixture}
+            hasDraft={!!playerAction}
             sessionId={initialSession.id}
             scene={exploreScene}
             storyMemory={readerMemory as Record<string, unknown> | null}
             harborLook={character?.harborLook}
             ancestry={character?.appearance?.lineage}
             allowMature={initialSession.content_mode === "mature" && nsfwMode}
-            disabled={isSending || isWaitingForRoll || muted}
+            disabled={isSending || isWaitingForRoll || muted || isInitializing || !isMyTurn || isOffline || streamingNarration !== null}
             onSubmitExploreTurn={submitExploreTurn}
           />
-        ) : canvas ? (
+        )}
+        {showChart && position && (
           <WorldCanvas
-            area={canvas.area} id={canvas.id} location={currentLocation}
+            commandRef={canvasCommands}
+            initialMap={chartView}
+            area={position.area} id={position.id} location={currentLocation}
             hero={currentPlayer.character_name || "Hero"}
             look={character?.harborLook} ancestry={character?.appearance?.lineage}
             companion={sceneCompanion} together={scene.together} item={prize}
-            busy={isSending} blocked={mapBlocked || isOffline} hasDraft={!!playerAction}
-            travel={travelOnCanvas} speak={name => draftCourt(name + ", ")}
+            busy={isSending} blocked={travelPrefillDisabled || inCombat} hasDraft={!!playerAction}
+            travel={travelOnCanvas} speak={(name, typed) => draftCourt(name + ", ", typed)}
           />
-        ) : (hasOpeningNarration || harbor) && !isInitializing && (
+        )}
+        {!canvas && (hasOpeningNarration || harbor) && !isInitializing && (
           <>
           {roomLocationId && readerMemory && (
             <LocationScene
@@ -1916,6 +2116,7 @@ export function GameBoard({
               boss: scene.boss,
               event: currentPlayer.hit_points <= 0 ? "defeat" : scene.event,
             }}
+            actionsDisabled={actionsBlocked}
             onBossStance={(stance) => void handleSendAction(`Take a ${stance} stance`)}
           />
           </>
@@ -2001,18 +2202,15 @@ export function GameBoard({
                         direction={note.direction}
                       />
                     ))}
-                  {!streamingNarration &&
-                    !isWaitingForRoll &&
-                    !inCombat &&
-                    milestoneNpc &&
-                    storyMemory?.scene.beat === "quiet" && (
-                      <MilestoneCard
-                        npcName={milestoneNpc.name}
-                        onLeanIn={() => void handleSendAction("Lean in")}
-                        onNotYet={() => void handleSendAction("Not yet")}
-                        onFriendship={() => void handleSendAction("Keep this a friendship")}
-                      />
-                    )}
+                  {showMilestone && milestoneNpc && (
+                    <MilestoneCard
+                      npcName={milestoneNpc.name}
+                      disabled={actionsBlocked}
+                      onLeanIn={() => void handleSendAction(MILESTONE_BUTTONS.leanIn)}
+                      onNotYet={() => void handleSendAction(MILESTONE_BUTTONS.notYet)}
+                      onFriendship={() => void handleSendAction(MILESTONE_BUTTONS.friendship)}
+                    />
+                  )}
                   <JumpToLatestPill
                     visible={!pinnedToEnd}
                     onJump={jumpToLatest}
@@ -2088,7 +2286,7 @@ export function GameBoard({
                         type="button"
                         className="min-h-11 text-primary underline"
                         disabled={isSending || isOffline}
-                        onClick={() => void handleSendAction()}
+                        onClick={() => submitComposer()}
                       >
                         Retry action
                       </button>
@@ -2118,6 +2316,11 @@ export function GameBoard({
                   {reading ? <Map aria-hidden size={15} /> : <BookOpen aria-hidden size={15} />}
                   {reading ? "Back to map" : "Read story"}
                 </button>
+                {position && exploreScene && !exploreCombat && (
+                  <button type="button" className="min-h-11" onClick={() => switchChart(showChart ? undefined : "local")}>
+                    {showChart ? "Explore" : "Local map"}
+                  </button>
+                )}
               </> : arriving && <label htmlFor="hero-move" className={play.invitation}>What do you do?</label>}
               <button
                 type="button"
@@ -2178,9 +2381,15 @@ export function GameBoard({
                 disabled={isSending || isInitializing || muted || isWaitingForRoll}
                 onPrefill={prefillCompanionPrompt}
               />
-              {(!journey || journey === currentLocation) && actionButtons}
+              <p id="move-help" className={play.commandHelp}>
+                Type a choice number, a button label or your own words. Type “map” to browse places.
+                {canvas && exploreScene && " In Read, find the target’s name or number. Try “inspect #1” or “actions 1”."}
+                {exploreCombat && " Use Attack, Talk, Move, Dash, Item, Cast or End turn."}
+              </p>
+              {actionButtons}
             </div>
           </div>
+          {commandError && <p className={play.commandError} role="alert" id="move-error">{commandError}</p>}
           {journey && journey !== currentLocation && !isInitializing ? (
             <div className="flex items-center gap-2 max-w-3xl mx-auto">
               <button type="button" className="min-h-11 grow rounded-lg border border-primary text-primary"
@@ -2196,6 +2405,8 @@ export function GameBoard({
           <div className={cn(play.write, "flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2")}>
             <RoleplayInput
               id="hero-move"
+              aria-describedby={commandError ? "move-error" : "move-help"}
+              aria-invalid={!!commandError}
               ref={inputRef}
               placeholder={
                 muted
@@ -2208,10 +2419,11 @@ export function GameBoard({
               onChange={(e) => {
                 if (!isSending) markTurn(initialSession.id)
                 setFailedAction(null)
+                setCommandError("")
                 setPlayerAction(e.target.value)
               }}
               onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return
+                if (e.nativeEvent.isComposing || e.repeat) return
                 const shortcut = matchGameShortcut({
                   key: e.key,
                   metaKey: e.metaKey,
@@ -2225,12 +2437,12 @@ export function GameBoard({
                 })
                 if (shortcut?.id === "submit") {
                   e.preventDefault()
-                  void handleSendAction()
+                  submitComposer()
                   return
                 }
                 if (e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
                   e.preventDefault()
-                  void handleSendAction()
+                  submitComposer()
                 }
               }}
               disabled={isSending || isInitializing || isWaitingForRoll || muted}
@@ -2240,8 +2452,8 @@ export function GameBoard({
               aria-label={arriving ? "What do you do? Write your own words or action" : "Player action"}
             />
             <Button
-              onClick={() => handleSendAction()}
-              disabled={isSending || isInitializing || isWaitingForRoll || muted || !playerAction.trim()}
+              onClick={submitComposer}
+              disabled={isSending || isInitializing || isWaitingForRoll || muted || !isMyTurn || isOffline || !playerAction.trim()}
               size="icon"
               className="touch-target shrink-0 min-h-12 min-w-12 size-12 rounded-md bg-primary text-primary-foreground border-0"
               aria-label="Send action"
@@ -2257,7 +2469,14 @@ export function GameBoard({
           DESKTOP RIGHT PANEL
          ══════════════════════════════════════ */}
       {rightPanelContent && (
-        <aside className="hidden md:flex w-80 lg:w-96 border-l border-border bg-card/80 backdrop-blur-sm flex-col animate-in slide-in-from-right duration-200 shrink-0">
+        <aside ref={panelRef} aria-label={rightPanelContent === "map" ? "World Map" : "Game tools"}
+          onKeyDown={event => {
+            if (event.key === "Escape" && !event.defaultPrevented) {
+              event.preventDefault()
+              setRightPanelContent(null)
+            }
+          }}
+          className="hidden md:flex w-80 lg:w-96 border-l border-border bg-card/80 backdrop-blur-sm flex-col animate-in slide-in-from-right duration-200 shrink-0">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
               {rightPanelContent === "dice" && <Dice6 className="size-4 text-chart-3" />}
@@ -2275,7 +2494,7 @@ export function GameBoard({
               variant="ghost"
               size="icon"
               onClick={() => setRightPanelContent(null)}
-              className="size-7"
+              className="size-11"
               aria-label="Close panel"
             >
               <X className="size-4" />
@@ -2283,6 +2502,7 @@ export function GameBoard({
           </div>
 
           <BoardToolPanels
+            castDisabled={actionsBlocked}
             content={rightPanelContent}
             sessionId={initialSession.id}
             currentPlayer={currentPlayer}
@@ -2307,15 +2527,7 @@ export function GameBoard({
             locationChipDisabled={locationChipDisabled}
             onStoryItemUse={handleStoryItemUse}
             onStoryItemGift={handleStoryItemGift}
-            exploreRegionMap={
-              canvas && exploreScene && roomLocationId
-                ? {
-                    currentLocationId: roomLocationId,
-                    onTravelHere: (id) => void submitExploreMapTravel(id, "walk"),
-                    onFastTravel: (id) => void submitExploreMapTravel(id, "fast"),
-                  }
-                : undefined
-            }
+            exploreRegionMap={exploreRegionMap}
           />
         </aside>
       )}
@@ -2393,7 +2605,15 @@ export function GameBoard({
           side="bottom"
           className="h-[80dvh] flex flex-col p-0"
           onCloseAutoFocus={(event) => {
-            if (!focusComposerAfterPanelClose.current) return
+            if (!focusComposerAfterPanelClose.current) {
+              const opener = mapOpener.current
+              if (opener?.isConnected && opener !== document.body) {
+                event.preventDefault()
+                opener.focus()
+              }
+              mapOpener.current = null
+              return
+            }
             focusComposerAfterPanelClose.current = false
             event.preventDefault()
             inputRef.current?.focus()
@@ -2420,13 +2640,13 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="min-h-11 min-w-11 size-11" aria-label="Close panel">
-              <X className="size-4" />
-            </Button>
+            {/* SheetContent supplies the 44px close button in this space. */}
+            <span aria-hidden className="size-11" />
           </div>
           <div className="flex-1 overflow-auto">
             {rightPanelContent && (
               <BoardToolPanels
+                castDisabled={actionsBlocked}
                 content={rightPanelContent}
                 sessionId={initialSession.id}
                 currentPlayer={currentPlayer}
@@ -2451,15 +2671,7 @@ export function GameBoard({
                 locationChipDisabled={locationChipDisabled}
                 onStoryItemUse={handleStoryItemUse}
                 onStoryItemGift={handleStoryItemGift}
-                exploreRegionMap={
-                  canvas && exploreScene && roomLocationId
-                    ? {
-                        currentLocationId: roomLocationId,
-                        onTravelHere: (id) => void submitExploreMapTravel(id, "walk"),
-                        onFastTravel: (id) => void submitExploreMapTravel(id, "fast"),
-                      }
-                    : undefined
-                }
+                exploreRegionMap={exploreRegionMap}
               />
             )}
           </div>

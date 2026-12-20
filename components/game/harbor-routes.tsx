@@ -1,15 +1,16 @@
+import { navigateButtons } from "./command-form"
 import { useId } from "react"
 import { HarborSprite } from "../character/harbor-sprite"
 import styles from "./harbor-routes.module.css"
 
-const landmarks = [
+export const harborStops = [
   { id: "tavern", name: "Tavern", x: 50, y: 69 },
   { id: "tower", name: "Tower", x: 150, y: 52 },
   { id: "garden", name: "Garden", x: 250, y: 64 },
   { id: "quay", name: "Harbor Docks", x: 350, y: 77 },
 ] as const
 
-type Stop = (typeof landmarks)[number]["id"]
+type Stop = (typeof harborStops)[number]["id"]
 
 export function HarborRoutes({
   at,
@@ -26,7 +27,7 @@ export function HarborRoutes({
 }) {
   const sky = useId()
   return (
-    <nav aria-label="Harbor destinations" aria-busy={pending} className={styles.chart}>
+    <nav aria-label="Harbor destinations" onKeyDown={event => navigateButtons(event)} aria-busy={pending} className={styles.chart}>
       <svg viewBox="0 0 400 94" aria-hidden="true" focusable="false" strokeLinejoin="round">
         <defs>
           <linearGradient id={sky} x2="0" y2="1">
@@ -81,7 +82,7 @@ export function HarborRoutes({
 
         <path d="M50 69Q91 69 110 56T150 52Q185 60 214 59T250 64Q287 74 350 77"
           stroke="#ffe6a7" strokeDasharray="4 4" strokeWidth="2.5" fill="none" />
-        {landmarks.map(({ id, x, y }) => (
+        {harborStops.map(({ id, x, y }) => (
           <g key={id} transform={`translate(${x} ${y})`}>
             {at === id ? (
               <g transform={id === "quay" ? "translate(-22 4)" : "translate(22 8)"}>
@@ -98,7 +99,7 @@ export function HarborRoutes({
         ))}
       </svg>
       <div className={styles.stops}>
-        {landmarks.map(({ id, name }) => (
+        {harborStops.map(({ id, name }) => (
           <button
             key={id}
             type="button"
