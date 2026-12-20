@@ -2,38 +2,46 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: transparent;
-  border: none;
-  padding: 0;
-  margin: 0;
+  background: #040b1666;
+  color: #fff0cf;
   cursor: default;
+}
+
+.radialBackdrop svg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  background: #081929e6;
+  border: 1px solid #f4bf7699;
+  border-radius: 50%;
 }
 
 .radialMenu {
   position: absolute;
+  left: var(--center-x);
+  top: var(--center-y);
   z-index: 21;
-  width: 240px;
-  height: 240px;
-  transform: translate(-50%, -50%);
+  width: 264px;
+  height: 264px;
+  translate: -50% -50%;
   pointer-events: none;
+  display: grid;
+  place-items: center;
 }
 
 .radialTitle {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  transform: translateX(-50%);
-  max-width: 160px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(6, 9, 16, 0.72);
-  color: #f6ecdc;
-  font-size: 0.75rem;
+  max-width: 7rem;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #071826ee;
+  color: #ffdc9e;
+  font-size: 0.9rem;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .radialRing {
@@ -45,14 +53,15 @@
   position: absolute;
   left: 50%;
   top: 50%;
+  translate: calc(-50% + var(--x)) calc(-50% + var(--y));
   min-width: 44px;
   min-height: 44px;
-  width: 52px;
-  height: 52px;
-  margin: -26px;
-  border-radius: 999px;
-  border: 1.5px solid #c68a45;
-  background: rgba(22, 30, 44, 0.88);
+  width: 72px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1px solid #f4bf7699;
+  background: #102638f5;
+  color: #fff0cf;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -61,37 +70,71 @@
   padding: 4px;
   cursor: pointer;
   pointer-events: auto;
+  font-size: 0.8rem;
+  line-height: 1.1;
 }
 
-.radialAction img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+.radialAction:is(:hover, :focus-visible) {
+  border-color: #ffe4a8;
+  background: #1d4058;
 }
 
-.radialAction span {
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-  color: #f6ecdc;
-  max-width: 52px;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.radialAction:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.radialAction:focus-visible {
-  outline: 2px solid #ffe4a8;
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* A ring needs space on all four sides of the avatar. In short or narrow
+   scenes the same actions form a scrollable grid beside the close target. */
+@container scene (width < 480px) or (height < 288px) {
   .radialMenu {
-    animation: none;
+    top: 50%;
+    left: 50%;
+    width: min(28rem, 100% - 104px);
+    height: auto;
+    max-height: calc(100% - 8px);
+    display: block;
+    padding: 6px;
+    pointer-events: auto;
+    overflow-y: auto;
+    border: 1px solid #f4bf7688;
+    border-radius: 16px;
+    background: #071826f7;
+    box-shadow: 0 6px 26px #03091c80;
   }
+
+  .radialTitle {
+    max-width: none;
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+
+  .radialRing {
+    position: static;
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
+    gap: 4px;
+  }
+
+  .radialRing:has(:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .radialAction {
+    position: static;
+    translate: none;
+    width: auto;
+    height: auto;
+    padding-block: 8px;
+    border-radius: 10px;
+    gap: 4px;
+  }
+}
+
+@container scene (height < 180px) {
+  .radialAction img { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radialMenu { animation: reveal 160ms ease-out; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; }
 }

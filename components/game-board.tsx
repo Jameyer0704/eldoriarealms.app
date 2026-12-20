@@ -93,7 +93,7 @@ import {
 } from "@/app/actions/inventory-actions"
 import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
-import { Skeleton } from "@/components/ui/skeleton"
+import { NarrationSkeleton } from "@/components/hud/narration-skeleton"
 
 // HUD Components
 import { CombatPanel, NarrationPanel } from "@/components/hud"
@@ -1870,16 +1870,19 @@ export function GameBoard({
           </div>
         )}
 
-        <div className={canvas ? play.explore : "contents"} data-reading={reading}>
-        {canvas && exploreScene && !reading ? (
+        <div className={canvas ? play.explore : "contents"} data-reading={reading} data-scene={!!exploreScene}>
+        {canvas && exploreScene ? (
           <ExploreBoardMount
+            key={exploreScene.locationId}
+            className={play.exploreStage}
             sessionId={initialSession.id}
             scene={exploreScene}
             storyMemory={readerMemory as Record<string, unknown> | null}
             harborLook={character?.harborLook}
             ancestry={character?.appearance?.lineage}
             allowMature={initialSession.content_mode === "mature" && nsfwMode}
-            disabled={isSending || isWaitingForRoll || muted}
+            disabled={isSending || isWaitingForRoll || muted || reading}
+            persistProgress={!devThreadFixture}
             onSubmitExploreTurn={submitExploreTurn}
           />
         ) : canvas ? (
@@ -1937,15 +1940,7 @@ export function GameBoard({
           <Card className={cn(play.reader, "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none")}>
             <CardContent className="flex-1 min-h-0 p-0 relative">
               {panel === "loading" ? (
-                <div className="p-4 space-y-3 overflow-y-auto max-h-full mx-auto max-w-3xl">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-                    <Loader2 className="size-4 animate-spin text-primary" />
-                    Summoning your first scene…
-                  </div>
-                </div>
+                <NarrationSkeleton label="Summoning your first scene…" />
               ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
                 <article className={play.firstPage} aria-label={placeLabel(currentLocation)} tabIndex={0}>
                   <div>
@@ -2026,7 +2021,7 @@ export function GameBoard({
                       />
                     )}
                   <JumpToLatestPill
-                    visible={!pinnedToEnd}
+                    visible={!pinnedToEnd && displayEvents.length > 1}
                     onJump={jumpToLatest}
                   />
                 </>
@@ -2337,7 +2332,7 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DrawerContent
-          className="h-[75dvh] flex flex-col"
+          className="safe-area-body flex h-[75dvh] flex-col pb-[env(safe-area-inset-bottom,0px)] motion-reduce:animate-none! motion-reduce:transition-none!"
           onCloseAutoFocus={(event) => {
             if (returnFocusToComposer.current) {
               event.preventDefault()
@@ -2403,7 +2398,8 @@ export function GameBoard({
       >
         <SheetContent
           side="bottom"
-          className="h-[80dvh] flex flex-col p-0"
+          showCloseButton={false}
+          className="safe-area-body h-[80dvh] gap-0 pb-[env(safe-area-inset-bottom,0px)] data-[state=open]:duration-200 data-[state=closed]:duration-200 motion-reduce:animate-none!"
           onCloseAutoFocus={(event) => {
             if (!focusComposerAfterPanelClose.current) return
             focusComposerAfterPanelClose.current = false

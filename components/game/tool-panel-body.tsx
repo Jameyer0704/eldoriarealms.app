@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import type { DiceRoll, Player, InventoryItem } from "@/lib/types"
 import { WorldMap } from "@/components/world-map"
 import { TravelGuide } from "@/components/game/world-scene"
@@ -84,6 +85,7 @@ export function ToolPanelBody({
   onStoryItemGift,
   exploreRegionMap,
 }: ToolPanelBodyProps) {
+  const [selectedLocation, setSelectedLocation] = useState<LocationId | null>(null)
   const character = content === "map" ? characterMetaFromConditions(currentPlayer.conditions) : undefined
   const playerItems = inventory.filter((item) => item.player_id === currentPlayer.id)
   const clock = readWorldClock(storyMemory)
@@ -115,6 +117,9 @@ export function ToolPanelBody({
                 )}
                 memory={storyMemory}
                 layout="embedded"
+                selectedId={selectedLocation}
+                onSelectNode={setSelectedLocation}
+                onEnter={onClose}
                 travelBlocked={travelDisabled}
                 onTravelHere={exploreRegionMap.onTravelHere}
                 onFastTravel={exploreRegionMap.onFastTravel}

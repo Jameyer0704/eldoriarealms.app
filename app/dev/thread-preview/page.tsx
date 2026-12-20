@@ -4,6 +4,7 @@ import { BagFixture } from "./bag"
 import { GameRoom } from "@/components/game-room"
 import { GameSettingsProvider } from "@/contexts/game-settings"
 import { devThreadFixturePlayer, devThreadFixtureSession } from "@/lib/game/dev-thread-fixture"
+import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 
 /** Local preview of the playing screen. Production builds 404. */
 export default async function DevThreadPreviewPage({
@@ -16,11 +17,12 @@ export default async function DevThreadPreviewPage({
   const { panel } = await searchParams
   if (panel === "potions") return <BagFixture potions />
   if (panel === "bag") return <BagFixture />
+  const session = devThreadFixtureSession()
   if (panel === "party")
     return (
       <WaitingRoom
         session={{
-          ...devThreadFixtureSession(),
+          ...session,
           status: "waiting",
           max_players: 4,
           owner_user_id: "host",
@@ -29,9 +31,26 @@ export default async function DevThreadPreviewPage({
         allPlayers={[player, { ...player, id: "host-seat", user_id: "host", character_name: null }]}
       />
     )
+  if (panel === "explore") {
+    player.location = "Harbor Docks"
+    if (session.story_memory) {
+      session.story_memory.scene = {
+        where: player.location,
+        present: [],
+        timeOfDay: "dusk",
+        tension: 2,
+        beat: "quiet",
+      }
+    }
+  }
   return (
     <GameSettingsProvider>
-      <GameRoom session={devThreadFixtureSession()} currentPlayer={player} allPlayers={[player]} />
+      <GameRoom
+        session={session}
+        currentPlayer={player}
+        allPlayers={[player]}
+        exploreScenesByLocationId={panel === "explore" ? serializeExploreScenesPack() : undefined}
+      />
     </GameSettingsProvider>
   )
 }

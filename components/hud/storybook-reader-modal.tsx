@@ -13,6 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { buildStorybook, type StorybookMessage } from "@/lib/game/storybook-reader"
+import styles from "./reader-sheet.module.css"
 
 export function StorybookReaderModal({
   open,
@@ -44,9 +45,9 @@ export function StorybookReaderModal({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="flex h-[100dvh] max-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-y-auto overflow-x-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className={`${styles.sheet} h-[100dvh] max-h-[100dvh] w-full min-w-0 max-w-full`}
       >
-        <SheetHeader className="storybook-no-print px-4">
+        <SheetHeader className="storybook-no-print shrink-0">
           <SheetTitle>Storybook</SheetTitle>
           <SheetDescription className="sr-only">
             Review your tale, choose a text size and jump to a chapter.
@@ -54,7 +55,7 @@ export function StorybookReaderModal({
         </SheetHeader>
         <article
           id="storybook-print"
-          className="storybook-surface min-w-0 max-w-full break-words bg-[#241c16] px-4 py-4 text-[#f6f0e6]"
+          className={`${styles.pages} storybook-surface min-w-0 max-w-full bg-[#241c16] p-4 text-[#f6f0e6]`}
           data-storybook-face={face}
           data-storybook-size={size}
         >
@@ -103,7 +104,7 @@ export function StorybookReaderModal({
               className="storybook-no-print mt-4 rounded-lg border border-[#d6b78480] px-4"
               open={!book.chapters.length}
             >
-              <summary className="cursor-pointer py-3 font-medium text-[#ffdaa1]">
+              <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#ffdaa1]">
                 Tideglass · Saved scenes
               </summary>
               <section aria-label="Saved scenes" className="space-y-5 pb-5">

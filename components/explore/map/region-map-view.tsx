@@ -72,7 +72,7 @@ export function RegionMapView({
     const a = nodesById.get(edge.from)
     const b = nodesById.get(edge.to)
     if (!a || !b) return null
-    if (a.state === "undiscovered" && b.state === "undiscovered") return null
+    if (a.state === "undiscovered" || b.state === "undiscovered") return null
     const active =
       (edge.from === state.currentLocationId && edge.to === selection?.id) ||
       (edge.to === state.currentLocationId && edge.from === selection?.id)
@@ -141,7 +141,7 @@ export function RegionMapView({
       <div className={styles.chart} role="group" aria-label="Region map">
         <div className={styles.atlas} aria-hidden />
         <div className={styles.vignette} aria-hidden />
-        <svg className={styles.svgLayer} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
+        <svg className={styles.svgLayer} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
           {edgeLines}
         </svg>
         {visibleNodes.map((node) => {
@@ -157,7 +157,10 @@ export function RegionMapView({
               selected={selection?.id === node.id}
               tracked={decor?.tracked}
               romancePresent={decor?.romancePresent}
-              style={{ left: `${node.x * 100}%`, top: `${node.y * 100}%` }}
+              style={{
+                left: `clamp(22px, ${node.x * 100}%, 100% - 22px)`,
+                top: `${node.y * 100}%`,
+              }}
               onClick={() => onSelectNode?.(node.id as LocationId)}
             />
           )
@@ -165,7 +168,9 @@ export function RegionMapView({
       </div>
       {selection ? (
         <div className={styles.card} aria-label={`Destination: ${selection.name}`}>
-          {hint ? <p className={styles.cardHint}>{hint}</p> : null}
+          <p className={styles.cardHint} aria-live="polite">
+            <strong>{selection.name}</strong>{hint && ` · ${hint}`}
+          </p>
           <div className={styles.actions}>
             {selection.id === state.currentLocationId ? (
               <button

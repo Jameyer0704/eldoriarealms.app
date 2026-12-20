@@ -224,7 +224,7 @@ export function getExploreSceneByLocationId(
       })
     }
   }
-  // Travel uses loc_harbor_docks. Scene files and radial actions use loc-harbor-docks.
+  // The board and travel graph use loc_harbor_docks; authored scenes use loc-harbor-docks.
   return cachedByLocation.get(locationId) ?? cachedByLocation.get(locationId.replaceAll("_", "-"))
 }
 
