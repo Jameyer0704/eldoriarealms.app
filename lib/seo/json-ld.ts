@@ -44,7 +44,7 @@ export function breadcrumbJsonLd(input: {
   hub?: { name: string; path: string }
 }) {
   const origin = input.origin.replace(/\/$/, "")
-  const hub = input.hub ?? { name: "World", path: "/world" }
+  const hub = input.hub ?? { name: "Worlds", path: "/worlds" }
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -166,6 +166,63 @@ export function faqPageJsonLd(faqs: readonly { question: string; answer: string 
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
+  }
+}
+
+export function websiteJsonLd(input: { origin: string; name: string; description: string }) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "WebSite" as const,
+    name: input.name,
+    url: origin,
+    description: input.description,
+    publisher: {
+      "@type": "Organization" as const,
+      name: "ValidatedHire",
+      url: "https://www.validatedhire.com",
+    },
+  }
+}
+
+export function organizationJsonLd(input: { origin: string }) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "Organization" as const,
+    name: "ValidatedHire",
+    url: "https://www.validatedhire.com",
+    owns: {
+      "@type": "WebSite" as const,
+      name: "Eldoria Realms",
+      url: origin,
+    },
+  }
+}
+
+export function homepageVideoGameJsonLd(input: {
+  origin: string
+  name: string
+  description: string
+}) {
+  const origin = input.origin.replace(/\/$/, "")
+  return {
+    "@context": "https://schema.org" as const,
+    "@type": "VideoGame" as const,
+    name: input.name,
+    description: input.description,
+    url: origin,
+    applicationCategory: "Game",
+    operatingSystem: "Web",
+    genre: "Fantasy RPG",
+    playMode: "SinglePlayer",
+    gamePlatform: "Web browser",
+    offers: { "@type": "Offer" as const, price: "0", priceCurrency: "USD" },
+    publisher: {
+      "@type": "Organization" as const,
+      name: "ValidatedHire",
+      url: "https://www.validatedhire.com",
+    },
   }
 }
 

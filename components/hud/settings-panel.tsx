@@ -22,6 +22,7 @@ import { COACH_REPLAY_EVENT } from "@/lib/game/coach-marks"
 import { useGameSettings } from "@/contexts/game-settings"
 import { RulesReferenceDialog } from "@/components/hud/rules-reference"
 import { QuotaMeter } from "@/components/hud/quota-meter"
+import { FeatureLock } from "@/components/billing/feature-lock"
 import { MATURE_CONTROLS_COPY } from "@/lib/ai/mature-controls-copy"
 import type { HeatLevel, MatureCraft, TonePreset, ViolenceLevel } from "@/lib/ai/content-mode"
 import { DEFAULT_MATURE_CRAFT } from "@/lib/ai/content-mode"
@@ -193,8 +194,8 @@ export function GameSettingsPanel({
                 />
               </div>
               <p className="text-xs text-muted-foreground ml-7">
-                Listen to DM narrations. Included with Legend.{" "}
-                <a href="/pricing" className="text-primary hover:underline">See plans</a>
+                Listen to DM narrations.{" "}
+                <FeatureLock feature="tts" />
               </p>
 
               <div className="flex items-center justify-between">
@@ -211,8 +212,8 @@ export function GameSettingsPanel({
                 />
               </div>
               <p className="text-xs text-muted-foreground ml-7">
-                Generate AI artwork for key moments. Included with Hero.{" "}
-                <a href="/pricing" className="text-primary hover:underline">See plans</a>
+                Generate AI artwork for key moments.{" "}
+                <FeatureLock feature="images" />
               </p>
             </div>
 

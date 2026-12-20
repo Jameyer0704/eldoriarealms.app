@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: JoinPageProps): Promise<Metad
     path: `/join/${sessionId}`,
     description:
       "A friend invited you to a fantasy adventure in Eldoria. Name your hero and take a seat.",
+    image: false,
   })
 }
 

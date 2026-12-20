@@ -7,14 +7,15 @@ function read(rel: string): string {
 }
 
 describe("turn upgrade sheet", () => {
-  it("shows three catalog plans, the pack, and the invite card", () => {
+  it("shows every catalog plan in order, the pack, and the invite card", () => {
     const src = read("components/billing/turn-upgrade-sheet.tsx")
     expect(src).toMatch(/InviteFriendCard/)
     expect(src).toMatch(/variant="account"/)
     expect(src).toMatch(/basic/)
     expect(src).toMatch(/medium/)
+    expect(src).toMatch(/advanced/)
     expect(src).toMatch(/max/)
-    expect(src).not.toMatch(/tierId === "advanced"|id: "advanced"/)
+    expect(src).toMatch(/\["basic", "medium", "advanced", "max"\]/)
     expect(src).toMatch(/\/api\/billing\/checkout-session/)
     expect(src).toMatch(/CheckoutDualConsent/)
     expect(src).toMatch(/usPurchasesAllowed/)

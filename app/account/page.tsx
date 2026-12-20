@@ -7,6 +7,7 @@ import { gameSessions, user } from "@/lib/db/schema"
 import { buildAdventurerStats, ownedCampaignFromRow } from "@/lib/game/campaign-stats"
 import { getUserTier, checkAiQuota, getActiveSubscription } from "@/lib/billing/quota"
 import { getPlan } from "@/lib/billing/plans"
+import { isAnnualSubscriptionPlan } from "@/lib/billing/plan-ids"
 import { QuietLink } from "@/components/ui/quiet-link"
 import { isAtLeastAge, MATURE_MIN_AGE } from "@/lib/ai/content-mode"
 import { getUserLegalAcceptanceStatus } from "@/lib/legal/acceptance"
@@ -16,7 +17,10 @@ import { loadAccountMilestones } from "@/app/actions/milestone-actions"
 import { AccountClient } from "./account-client"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Account — Eldoria" }
+export const metadata = {
+  title: "Account — Eldoria",
+  robots: { index: false, follow: false },
+}
 
 export default async function AccountPage() {
   const session = await getAuthSession()
@@ -106,7 +110,17 @@ export default async function AccountPage() {
           talePrimaryLabel={talePrimaryLabel}
           stats={adventurerStats}
           milestones={milestones}
-          plan={plan ? { id: plan.id, name: plan.name, priceUsd: plan.priceUsd } : null}
+          plan={
+            plan
+              ? {
+                  id: plan.id,
+                  name: plan.name,
+                  priceUsd: plan.priceUsd,
+                  annualPriceUsd: plan.annualPriceUsd,
+                }
+              : null
+          }
+          billingInterval={sub && isAnnualSubscriptionPlan(sub.plan) ? "year" : "month"}
           quota={{
             used: Number.isFinite(quota.limit) ? Math.min(quota.used, quota.limit) : quota.used,
             limit: Number.isFinite(quota.limit) ? quota.limit : null,

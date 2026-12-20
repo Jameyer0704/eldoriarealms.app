@@ -17,7 +17,13 @@ import { faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
 import { pricingComparison, pricingFaqs } from "@/lib/pricing/faq"
 
 export const dynamic = "force-dynamic"
-export const metadata = publicPageMetadata({ title: "Pricing — Eldoria", path: "/pricing" })
+export const metadata = publicPageMetadata({
+  title: "Pricing — Eldoria",
+  path: "/pricing",
+  description:
+    "Compare free and paid plans for Eldoria Realms, a free AI fantasy RPG in your browser. Start free, then add turns for longer campaigns.",
+  image: true,
+})
 
 export default async function PricingPage() {
   const headerList = await headers()

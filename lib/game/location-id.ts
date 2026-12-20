@@ -7,6 +7,14 @@
 
 const LOC_PREFIX = /^loc[-_]/i
 
+/** Content-pack hotspot ids. Runtime sidecar ids stay on `canonicalHotspotId`. */
+const CONTENT_HOTSPOT_ID_ALIASES: Record<string, string> = {
+  "hs-ysra": "hs-npc-ysra-venn",
+  "hs-orren": "hs-npc-orren-vale",
+  hs_npc_ysra_venn: "hs-npc-ysra-venn",
+  hs_npc_orren_vale: "hs-npc-orren-vale",
+}
+
 /** Hyphenated id used by explore scenes and content packs. */
 export function toCanonical(raw: string | null | undefined): string | undefined {
   return canonicalLocationId(raw)
@@ -46,4 +54,10 @@ export function lookupByLocationId<T>(
   const alias = aliasLocationId(id)
   if (alias && table[alias] !== undefined) return table[alias]
   return undefined
+}
+
+/** Hyphenated content id used by authored location batches and World2D map objects. */
+export function canonicalContentHotspotId(hotspotId: string): string {
+  const hyphenated = hotspotId.replaceAll("_", "-")
+  return CONTENT_HOTSPOT_ID_ALIASES[hotspotId] ?? CONTENT_HOTSPOT_ID_ALIASES[hyphenated] ?? hyphenated
 }

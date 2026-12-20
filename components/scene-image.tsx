@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Sparkles, ImageIcon, RefreshCw, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { FeatureLock } from "@/components/billing/feature-lock"
 
 interface SceneImageProps {
   narration: string
@@ -86,9 +87,7 @@ export function SceneImage({
             {planRequired && (
               <>
                 {" "}
-                <a href="/pricing" className="underline">
-                  See plans
-                </a>
+                <FeatureLock feature="images" />
               </>
             )}
           </p>

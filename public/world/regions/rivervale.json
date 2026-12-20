@@ -7,14 +7,14 @@
   "hubLocationId": "loc-lantern-bridge",
   "chunks": [{ "locationId": "loc-lantern-bridge", "chunkX": 1, "chunkY": 1 }],
   "spawns": {
-    "default": { "tileX": 48, "tileY": 29 },
-    "from:loc-harbor-docks": { "tileX": 48, "tileY": 33 }
+    "default": { "tileX": 48, "tileY": 28 },
+    "from:loc-harbor-docks": { "tileX": 48, "tileY": 32 }
   },
   "warps": [
     {
       "id": "warp-rivervale-harbor",
       "tileX": 48,
-      "tileY": 33,
+      "tileY": 32,
       "toRegionId": "harbor_estuary",
       "toSpawnKey": "from:loc-rivervale",
       "turns": 1,
