@@ -1,24 +1,30 @@
 import { describe, expect, it } from "vitest"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import {
-  canonicalExploreLocationId,
+  aliasLocationId,
+  canonicalLocationId,
   indexExploreScenesByCanonicalId,
+  lookupByLocationId,
   lookupExploreScene,
+  sameLocationId,
   sliceRegionIdForExploreLocation,
-} from "@/lib/world2d/player/location-id"
+} from "@/lib/world2d/location-id"
 import { loadSliceRegion } from "@/lib/world2d/region-loader"
 
-describe("world2d location id canonicalization", () => {
+describe("world2d location id adapter", () => {
   const pack = serializeExploreScenesPack()
 
   it("canonicalizes underscore aliases to hyphenated explore ids", () => {
-    expect(canonicalExploreLocationId("loc_harbor_docks")).toBe("loc-harbor-docks")
-    expect(canonicalExploreLocationId("loc-harbor-docks")).toBe("loc-harbor-docks")
-    expect(canonicalExploreLocationId("loc_lantern_bridge")).toBe("loc-lantern-bridge")
+    expect(canonicalLocationId("loc_harbor_docks")).toBe("loc-harbor-docks")
+    expect(canonicalLocationId("loc-harbor-docks")).toBe("loc-harbor-docks")
+    expect(canonicalLocationId("loc_lantern_bridge")).toBe("loc-lantern-bridge")
+    expect(aliasLocationId("loc-harbor-docks")).toBe("loc_harbor_docks")
+    expect(sameLocationId("loc_lantern_bridge", "loc-lantern-bridge")).toBe(true)
   })
 
   it("looks up pack scenes by hyphenated hub ids and underscore aliases", () => {
     expect(pack.loc_harbor_docks?.locationId).toBe("loc-harbor-docks")
+    expect(lookupByLocationId(pack, "loc-harbor-docks")?.locationId).toBe("loc-harbor-docks")
     expect(lookupExploreScene(pack, "loc-harbor-docks")?.locationId).toBe("loc-harbor-docks")
     expect(lookupExploreScene(pack, "loc_harbor_docks")?.locationId).toBe("loc-harbor-docks")
     expect(lookupExploreScene(pack, "loc-lantern-bridge")?.locationId).toBe("loc-lantern-bridge")

@@ -22,7 +22,7 @@ import {
   indexExploreScenesByCanonicalId,
   lookupExploreScene,
   sliceRegionIdForExploreLocation,
-} from "@/lib/world2d/player/location-id"
+} from "@/lib/world2d/location-id"
 import {
   createWorld2dPersistScheduler,
   WORLD2D_NEAR_HOTSPOT_EVENT,
