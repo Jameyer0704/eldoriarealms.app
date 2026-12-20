@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
+import { flickerIntensity, flickerSeed, FLICKER_PERIOD_MS } from "@/lib/world2d/ambient/flicker"
+import { parseWorldObjects } from "@/lib/world2d/ambient/objects"
+import {
+  acquireParticle,
+  countActiveParticles,
+  createParticlePool,
+  particleCapForViewport,
+  PARTICLE_CAP_DESKTOP,
+  PARTICLE_CAP_MOBILE,
+  releaseParticle,
+} from "@/lib/world2d/ambient/pool"
+import { advanceAnimatedCell, collectAnimatedCells, collectShorePoints } from "@/lib/world2d/ambient/tiles"
+import { startAmbient } from "@/lib/world2d/ambient"
+
+describe("world2d ambient flicker", () => {
+  it("keeps intensity in range and changes faster for torches than windows", () => {
+    const seed = flickerSeed(12, 40)
+    const torchA = flickerIntensity("torch", 0, seed)
+    const torchB = flickerIntensity("torch", FLICKER_PERIOD_MS.torch, seed)
+    const windowA = flickerIntensity("window", 0, seed)
+    const windowB = flickerIntensity("window", FLICKER_PERIOD_MS.torch, seed)
+    expect(torchA).toBeGreaterThanOrEqual(0.45)
+    expect(torchA).toBeLessThanOrEqual(1)
+    expect(torchB).not.toBeCloseTo(torchA, 5)
+    expect(Math.abs(windowB - windowA)).toBeLessThan(Math.abs(torchB - torchA))
+  })
+
+  it("is deterministic for the same seed and time", () => {
+    expect(flickerIntensity("lamp", 320, 0.25)).toBe(flickerIntensity("lamp", 320, 0.25))
+  })
+})
+
+describe("world2d ambient pooling", () => {
+  it("caps mobile pools below desktop and never exceeds the cap", () => {
+    expect(particleCapForViewport(390)).toBe(PARTICLE_CAP_MOBILE)
+    expect(particleCapForViewport(1280)).toBe(PARTICLE_CAP_DESKTOP)
+    expect(PARTICLE_CAP_MOBILE).toBeLessThan(PARTICLE_CAP_DESKTOP)
+
+    const pool = createParticlePool(PARTICLE_CAP_MOBILE)
+    const taken = []
+    for (let i = 0; i < PARTICLE_CAP_MOBILE + 5; i++) {
+      const particle = acquireParticle(pool)
+      if (particle) taken.push(particle)
+    }
+    expect(taken).toHaveLength(PARTICLE_CAP_MOBILE)
+    expect(countActiveParticles(pool)).toBe(PARTICLE_CAP_MOBILE)
+    expect(acquireParticle(pool)).toBeNull()
+    releaseParticle(taken[0]!)
+    expect(countActiveParticles(pool)).toBe(PARTICLE_CAP_MOBILE - 1)
+    expect(acquireParticle(pool)).not.toBeNull()
+  })
+})
+
+describe("world2d ambient tiles and objects", () => {
+  it("reads Tiled animations and shore cells from the harbor map", () => {
+    const map = JSON.parse(readFileSync(join(process.cwd(), "public/world/maps/harbor_estuary.tmj"), "utf8"))
+    const cells = collectAnimatedCells(map)
+    expect(cells.length).toBeGreaterThan(0)
+    const first = cells[0]!
+    expect(first.frames.length).toBeGreaterThan(1)
+    const next = advanceAnimatedCell(first, first.frames[0]!.durationMs)
+    expect(next).toBe(first.frames[1]!.gid)
+    expect(collectShorePoints(map).length).toBeGreaterThan(0)
+  })
+
+  it("parses light and ambient objects from type or class", () => {
+    const parsed = parseWorldObjects(
+      [
+        { type: "light", x: 64, y: 64, properties: [{ name: "kind", value: "torch" }] },
+        { class: "ambient", x: 96, y: 32, properties: { sound: "gulls", radius_tiles: 6 } },
+      ],
+      { tilewidth: 32 },
+    )
+    expect(parsed.lights).toEqual([{ kind: "torch", x: 64, y: 64 }])
+    expect(parsed.ambient[0]).toMatchObject({ sound: "gulls", radiusTiles: 6, x: 96, y: 32 })
+  })
+
+  it("startAmbient returns update and destroy", () => {
+    const handle = startAmbient({}, { tilewidth: 32, layers: [], tilesets: [] }, [])
+    expect(typeof handle.update).toBe("function")
+    expect(typeof handle.destroy).toBe("function")
+    handle.update(16, { x: 10, y: 12 })
+    handle.destroy()
+  })
+})
