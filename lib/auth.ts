@@ -9,6 +9,7 @@ import {
   clearGuestCookies,
   verifyGuestUserIdForPlay,
 } from "@/lib/auth/guest-session"
+import { readPlayUserBootstrap } from "@/lib/auth/play-user-store"
 
 const ANON_USER_COOKIE = "eldoria_user_id"
 const ANON_USER_NAME_COOKIE = "eldoria_user_name"
@@ -62,7 +63,8 @@ export type RequirePlayUserOptions = {
 export async function requirePlayUser(options?: RequirePlayUserOptions): Promise<{ id: string }> {
   const session = await getAuthSession()
   if (session?.user?.id) return { id: session.user.id }
-  const attested = options?.attestedGuestUserId?.trim()
+  const attested =
+    options?.attestedGuestUserId?.trim() ?? readPlayUserBootstrap()?.attestedGuestUserId?.trim()
   if (attested && (await verifyGuestUserIdForPlay(attested))) {
     return { id: attested }
   }
