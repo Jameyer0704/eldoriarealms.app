@@ -84,7 +84,8 @@ describe("appearance schema", () => {
     }
     const line = formatAppearanceSummary(meta)
     expect(line.toLowerCase()).toContain("golden")
-    expect(line.toLowerCase()).toMatch(/wing|fae/)
+    expect(line.toLowerCase()).toContain("half-vampire")
+    expect(line.toLowerCase()).toContain("pointed ears")
     expect(line.length).toBeLessThanOrEqual(320)
     expect(line).not.toContain("lineage:")
   })

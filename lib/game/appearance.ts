@@ -364,7 +364,30 @@ export function legacyStyleForAttire(attire: AttireId): string {
   }
 }
 
-export function presetAppearance(archetypeId: string): CharacterAppearance {
+const PRESET_CHARACTER_RACE: Record<string, CharacterRace> = {
+  enchantress: "Half-Elf",
+  scholar: "Elf",
+  shadow: "Halfling",
+  knight: "Human",
+  devoted: "Dwarf",
+  wanderer: "Half-Elf",
+}
+
+function featuresForLineage(
+  lineage: LineageId,
+  features: DistinguishingFeatureId[],
+): DistinguishingFeatureId[] {
+  return features.filter((feature) => {
+    if (feature === "fae-wings") return lineage === "fae"
+    if (feature === "horns") return lineage === "tiefling"
+    if (feature === "pointed-ears") {
+      return lineage === "high-elf" || lineage === "fae" || lineage === "half-vampire"
+    }
+    return true
+  })
+}
+
+function presetLook(archetypeId: string): CharacterAppearance {
   const base = (partial: Omit<CharacterAppearance, "companion">): CharacterAppearance => ({ ...partial })
   switch (archetypeId) {
     case "scholar":
@@ -446,6 +469,17 @@ export function presetAppearance(archetypeId: string): CharacterAppearance {
         attire: "court-gown",
         vibe: "playful",
       })
+  }
+}
+
+export function presetAppearance(archetypeId: string): CharacterAppearance {
+  const look = presetLook(archetypeId)
+  const race = PRESET_CHARACTER_RACE[archetypeId] ?? "Half-Elf"
+  const lineage = lineageForCharacterRace(race)
+  return {
+    ...look,
+    lineage,
+    features: featuresForLineage(lineage, look.features),
   }
 }
 

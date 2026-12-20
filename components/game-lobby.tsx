@@ -44,6 +44,13 @@ import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { GuestAgeGate } from "@/components/game/guest-age-gate"
 
+function adventureLimitReached(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false
+  const code = "code" in error ? String(error.code) : ""
+  const message = "message" in error ? String(error.message) : ""
+  return code === "ADVENTURE_LIMIT" || /ADVENTURE_LIMIT|saved adventure limit/i.test(message)
+}
+
 interface GameLobbyProps {
   libraryFailed?: boolean
   initialCampaigns: CampaignLibraryCard[]
@@ -108,6 +115,7 @@ export function GameLobby({
   const busy = isCreating || joiningSessionId !== null
   const pending = useRef(false)
   const [failure, setFailure] = useState("")
+  const [failurePricing, setFailurePricing] = useState(false)
   const [guestGateOpen, setGuestGateOpen] = useState(false)
   const [guestGatePortalReady, setGuestGatePortalReady] = useState(false)
 
@@ -153,6 +161,7 @@ export function GameLobby({
     if (join && !signedIn) return
     pending.current = true
     setFailure("")
+    setFailurePricing(false)
     if (join) setJoiningSessionId("invite")
     else setIsCreating(true)
     try {
@@ -168,6 +177,9 @@ export function GameLobby({
         reportFailure(
           "Couldn’t join the party. Check the code or ask the host for a fresh invite link.",
         )
+      } else if (signedIn && (adventureLimitReached(error) || saved.length > 0)) {
+        setFailurePricing(true)
+        reportFailure("A free account can keep 1 adventure.")
       } else {
         reportFailure("Couldn’t confirm your new tale. Check Saved adventures before trying again.")
       }
@@ -216,6 +228,11 @@ export function GameLobby({
   const failureNotice = failure && (
     <div role="alert" tabIndex={-1} ref={errorBox} className="mt-4 rounded-xl border border-destructive p-3">
       <p>{failure}</p>
+      {failurePricing ? (
+        <Link href="/pricing" className="mt-1 inline-flex min-h-11 items-center underline">
+          See plans
+        </Link>
+      ) : null}
       <button type="button" onClick={() => window.location.reload()} className="min-h-11 underline">
         Reload lobby
       </button>
