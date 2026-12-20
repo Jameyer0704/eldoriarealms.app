@@ -25,6 +25,8 @@ export type NpcTalkContext = {
   locationName: string
   activeQuest: NpcActiveQuest | null
   hotspotId?: string
+  /** Alias of npc_id for hosts that read camelCase. */
+  npcId?: string
 }
 
 type LocationRow = {
@@ -134,6 +136,7 @@ export function buildNpcTalkContext(input: {
     locationId: input.locationId,
     locationName: loc?.name ?? input.locationId,
     activeQuest: activeQuestForNpc(input.memory, npcId),
+    npcId,
     ...(input.hotspotId ? { hotspotId: canonicalHotspotId(input.hotspotId) } : {}),
   }
 }

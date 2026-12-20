@@ -176,7 +176,9 @@ export function stepNpcBehavior(state: NpcBehaviorState, input: NpcBehaviorInput
   }
 
   if (state.pauseMs > 0 && state.mode !== "walk") {
-    return { ...state, mode: "idle", pauseMs: Math.max(0, state.pauseMs - dtMs) }
+    const remaining = state.pauseMs - dtMs
+    if (remaining > 0) return { ...state, mode: "idle", pauseMs: remaining }
+    state = { ...state, pauseMs: 0 }
   }
 
   if (state.behavior === "wander") {

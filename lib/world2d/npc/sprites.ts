@@ -75,6 +75,18 @@ const V12_IDLE_GRID = new Set<NpcSheetKey>(
   SPRITES_V12_NPC_IDS.map((id) => `npc-${id}` as NpcSheetKey),
 )
 
+/** sprites-v1.4: 4-frame idle grids for the sheets that used to be 1 pose per direction. */
+export const SPRITES_V14_IDLE_SHEETS = [
+  "mira",
+  "doran",
+  "selene",
+  "npc-gran-hesk",
+  "npc-prior-aldrin",
+  "npc-seraphine-dumont",
+] as const satisfies readonly NpcSheetKey[]
+
+const V14_IDLE_GRID = new Set<NpcSheetKey>(SPRITES_V14_IDLE_SHEETS)
+
 function sheetFiles(sheet: NpcSheetKey): { walk: string; idle: string } {
   return { walk: `${sheet}-walk.png`, idle: `${sheet}-idle.png` }
 }
@@ -148,6 +160,11 @@ export function npcIdleAnimKey(sheet: string, facing: WalkDirection): string {
 }
 
 export function npcSheetUrl(file: string): string {
+  if (file.startsWith("npc-pell-ashby-")) return `/world/sprites/v1.3/${file}`
+  const idleSheet = file.replace(/-idle\.png$/, "") as NpcSheetKey
+  if (file.endsWith("-idle.png") && V14_IDLE_GRID.has(idleSheet)) {
+    return `/world/sprites/v1.4/${file}`
+  }
   return `${NPC_SPRITE_BASE}/${file}`
 }
 
@@ -164,7 +181,7 @@ export type NpcAnimDef = {
 }
 
 export function npcIdleUsesGrid(sheet: NpcSheetKey): boolean {
-  return V12_IDLE_GRID.has(sheet)
+  return V12_IDLE_GRID.has(sheet) || V14_IDLE_GRID.has(sheet)
 }
 
 /**

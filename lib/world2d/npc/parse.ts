@@ -43,7 +43,9 @@ export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[]
     const npcId = canonicalNpcId(rawId)
     const feet = objectFeetLogical(map, obj)
     const path = parsePathTiles(propStringAny(props, ["path"]), map)
-    const behavior = type === "quest_giver" ? "idle" : behaviorOf(propStringAny(props, ["behavior"], "idle"))
+    // Region map NPCs ship with npcId only. Missing behavior wanders; quest givers stay idle.
+    const behavior =
+      type === "quest_giver" ? "idle" : behaviorOf(propStringAny(props, ["behavior"], "wander"))
     const hotspotProp = propStringAny(props, ["hotspot_id", "hotspotId"])
     const next: ParsedNpcSpawn = {
       npcId,

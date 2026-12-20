@@ -3,6 +3,8 @@ import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { parseNpcSpawns } from "@/lib/world2d/npc/parse"
+import { mapObjectPositions } from "@/lib/world2d/map-objects"
+import { tileCenterPx } from "@/lib/world2d/collision-grid"
 import { spawnNpcs } from "@/lib/world2d/npc/index"
 import {
   NAMED_NPC_IDS,
@@ -11,6 +13,7 @@ import {
   npcAnimationDefs,
   npcIdleUsesGrid,
   npcSheetKeyFor,
+  npcSheetUrl,
 } from "@/lib/world2d/npc/sprites"
 import { parseInteractables } from "@/lib/world2d/interact/objects"
 import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
@@ -128,9 +131,9 @@ describe("sprites-v1.2 NPC wiring", () => {
     expect(idleDown?.frames.map((f) => f.frame)).toEqual([0, 1, 2, 3])
     const idleUp = defs.find((row) => row.key === "npc-ysra-venn-idle-up")
     expect(idleUp?.frames.map((f) => f.frame)).toEqual([12, 13, 14, 15])
-    expect(npcIdleUsesGrid("npc-gran-hesk")).toBe(false)
+    expect(npcIdleUsesGrid("npc-gran-hesk")).toBe(true)
     const granIdle = npcAnimationDefs("npc-gran-hesk").find((row) => row.key === "npc-gran-hesk-idle-down")
-    expect(granIdle?.frames.map((f) => f.frame)).toEqual([0, 0, 0, 0])
+    expect(granIdle?.frames.map((f) => f.frame)).toEqual([0, 1, 2, 3])
   })
 
   it("ships every v1.2 walk and idle sheet under 250 KB", () => {
@@ -159,7 +162,7 @@ describe("sprites-v1.2 NPC wiring", () => {
       const feet = logicalFeet(row.x, row.y)
       expect(spawn?.x).toBe(feet.x)
       expect(spawn?.y).toBe(feet.y)
-      expect(spawn?.behavior).toBe("idle")
+      expect(spawn?.behavior).toBe("wander")
       expect(npcSheetKeyFor(spawn!.npcId, spawn!.sprite)).toBe(`npc-${row.name}`)
     }
     const interact = parseInteractables(map, objects)
@@ -184,8 +187,11 @@ describe("sprites-v1.2 NPC wiring", () => {
     const handle = spawnNpcs(scene as never, harbor, harbor)
     expect(handle.actors).toHaveLength(10)
     const ysra = handle.actors.find((row) => row.npcId === "ysra-venn")
-    expect(ysra?.x).toBe(logicalFeet(3072, 2176).x)
-    expect(ysra?.y).toBe(logicalFeet(3072, 2176).y)
+    const ysraTile = mapObjectPositions("harbor_estuary").npcs.find((row) => row.npcId === "ysra-venn")
+    const ysraFeet = tileCenterPx(ysraTile!.tileX, ysraTile!.tileY)
+    expect(ysra?.x).toBe(ysraFeet.x)
+    expect(ysra?.y).toBe(ysraFeet.y)
+    expect(ysra?.spawn.behavior).toBe("wander")
   })
 
   it("canonicalizes short art slugs onto maps-v1 canon ids", () => {
@@ -217,6 +223,21 @@ describe("sprites-v1.2 NPC wiring", () => {
     }
     expect(npcSheetKeyFor("pell-ashby")).toBe("npc-pell-ashby")
     expect(npcIdleUsesGrid("npc-pell-ashby")).toBe(true)
+    expect(npcSheetUrl("npc-pell-ashby-walk.png")).toBe("/world/sprites/v1.3/npc-pell-ashby-walk.png")
+    expect(npcSheetUrl("npc-pell-ashby-idle.png")).toBe("/world/sprites/v1.3/npc-pell-ashby-idle.png")
+  })
+
+  it("loads sprites-v1.4 4-frame idle sheets for the former 1-frame idles", () => {
+    for (const sheet of ["mira", "doran", "selene", "npc-gran-hesk", "npc-prior-aldrin", "npc-seraphine-dumont"] as const) {
+      expect(npcIdleUsesGrid(sheet)).toBe(true)
+      expect(npcSheetUrl(`${sheet}-idle.png`)).toBe(`/world/sprites/v1.4/${sheet}-idle.png`)
+      const idleDown = npcAnimationDefs(sheet).find((row) => row.key === `${sheet}-idle-down`)
+      expect(idleDown?.frames.map((f) => f.frame)).toEqual([0, 1, 2, 3])
+      const file = path.join(process.cwd(), "public/world/sprites/v1.4", `${sheet}-idle.png`)
+      const data = readFileSync(file)
+      expect(data.readUInt32BE(16)).toBe(256)
+      expect(data.readUInt32BE(20)).toBe(384)
+    }
   })
 })
 

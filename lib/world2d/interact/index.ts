@@ -91,10 +91,33 @@ export type CreateInteractionsHandle = {
   nearest: () => Interactable | null
 }
 
-type SceneLike = Phaser.Scene & {
-  add: Phaser.GameObjects.GameObjectFactory
-  textures: Phaser.Textures.TextureManager
+type InteractGo = {
+  setScale?: (n: number) => unknown
+  setOrigin?: (x: number, y?: number) => unknown
+  setDepth?: (n: number) => unknown
+  setVisible?: (v: boolean) => unknown
+  setPosition?: (x: number, y: number) => unknown
+  setText?: (text: string) => unknown
+  setStrokeStyle?: (width: number, color: number) => unknown
+  setInteractive?: (opts?: unknown) => unknown
+  setSize?: (w: number, h: number) => unknown
+  on?: (event: string, fn: () => void) => unknown
+  list?: unknown[]
+}
+
+type SceneLike = {
+  add?: {
+    image?: (x: number, y: number, key: string, frame?: string) => InteractGo
+    text?: (x: number, y: number, text: string, style?: unknown) => InteractGo
+    rectangle?: (x: number, y: number, w: number, h: number, color: number, alpha?: number) => InteractGo
+    container?: (x: number, y: number, children: unknown[]) => InteractGo
+  }
+  textures?: { exists: (key: string) => boolean }
+  sys?: { game?: { device?: { input?: { touch?: boolean }; os?: { desktop?: boolean } } } }
   world2dNpcActors?: Array<{ npcId: string; x: number; y: number }>
+  map?: unknown
+  tilemap?: unknown
+  cache?: { tilemap?: { get?: (key: string) => { data?: unknown } | undefined } }
 }
 
 function mapFromScene(scene: SceneLike, objects: unknown): unknown {
@@ -155,9 +178,9 @@ export function createInteractions(
   const mobile = detectMobile(scene, handlers.mobile)
   const night = Boolean(handlers.night)
   const key = atlasKey(scene)
-  const markers = new Map<string, Phaser.GameObjects.Image>()
+  const markers = new Map<string, InteractGo>()
 
-  if (scene.add && key) {
+  if (scene.add?.image && key) {
     for (const item of items) {
       const questKind =
         item.kind === "quest_giver" && item.npcId
@@ -168,9 +191,9 @@ export function createInteractions(
       const frame = markerFrameFor(item, { night, questKind })
       try {
         const img = scene.add.image(item.x, item.y - 20, key, frame)
-        img.setScale(ART_SPRITE_SCALE)
-        img.setOrigin(0.5, 1)
-        img.setDepth(item.y + 2)
+        img.setScale?.(ART_SPRITE_SCALE)
+        img.setOrigin?.(0.5, 1)
+        img.setDepth?.(item.y + 2)
         markers.set(item.id, img)
       } catch {
         // Atlas frame missing: proximity still works without art.
@@ -178,20 +201,19 @@ export function createInteractions(
     }
   }
 
-  let promptSprite: Phaser.GameObjects.Text | Phaser.GameObjects.Image | null = null
-  let chip: Phaser.GameObjects.Container | null = null
+  let promptSprite: InteractGo | null = null
+  let chip: InteractGo | null = null
   if (scene.add?.text) {
-    promptSprite = scene.add
-      .text(0, 0, "E", {
-        fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
-        fontSize: "14px",
-        color: "#ffe7b8",
-        backgroundColor: "#1a1410",
-        padding: { x: 6, y: 2 },
-      })
-      .setOrigin(0.5, 1)
-      .setDepth(10_000)
-      .setVisible(false)
+    promptSprite = scene.add.text(0, 0, "E", {
+      fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
+      fontSize: "14px",
+      color: "#ffe7b8",
+      backgroundColor: "#1a1410",
+      padding: { x: 6, y: 2 },
+    })
+    promptSprite.setOrigin?.(0.5, 1)
+    promptSprite.setDepth?.(10_000)
+    promptSprite.setVisible?.(false)
   }
 
   let current: Interactable | null = null
@@ -215,7 +237,7 @@ export function createInteractions(
         memory: handlers.storyMemory,
         hotspotId: item.hotspotId,
       })
-      await handlers.onTalk(ctx)
+      await handlers.onTalk(Object.assign(ctx, { npcId: ctx.npc_id }))
       return
     }
     if (item.kind === "door") {
@@ -257,7 +279,7 @@ export function createInteractions(
         openedOnce.add(item.id)
         const idx = items.findIndex((row) => row.id === item.id)
         if (idx >= 0) items.splice(idx, 1)
-        markers.get(item.id)?.setVisible(false)
+        markers.get(item.id)?.setVisible?.(false)
         current = null
       }
       return
@@ -268,27 +290,26 @@ export function createInteractions(
   const ensureChip = (verb: PromptVerb, x: number, y: number) => {
     if (!mobile || !scene.add) return
     const tap = Math.max(MIN_UI_TAP_TARGET_CSS_PX, 44)
-    if (!chip && scene.add.container) {
+    if (!chip && scene.add.container && scene.add.rectangle && scene.add.text) {
       const bg = scene.add.rectangle(0, 0, Math.max(tap, 72), tap, 0x1a1410, 0.92)
-      bg.setStrokeStyle(2, 0xf2be72)
-      const label = scene.add
-        .text(0, 0, verb, {
-          fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
-          fontSize: "15px",
-          color: "#f6ecdc",
-        })
-        .setOrigin(0.5)
+      bg.setStrokeStyle?.(2, 0xf2be72)
+      const label = scene.add.text(0, 0, verb, {
+        fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
+        fontSize: "15px",
+        color: "#f6ecdc",
+      })
+      label.setOrigin?.(0.5)
       chip = scene.add.container(x, y, [bg, label])
-      chip.setDepth(10_001)
-      chip.setSize(Math.max(tap, 72), tap)
-      chip.setInteractive({ useHandCursor: true })
-      chip.on("pointerup", () => {
+      chip.setDepth?.(10_001)
+      chip.setSize?.(Math.max(tap, 72), tap)
+      chip.setInteractive?.({ useHandCursor: true })
+      chip.on?.("pointerup", () => {
         void handle.trigger()
       })
     }
     if (chip) {
-      chip.setPosition(x, y - 36)
-      chip.setVisible(true)
+      chip.setPosition?.(x, y - 36)
+      chip.setVisible?.(true)
       const text = chip.list?.find((c) => (c as Phaser.GameObjects.Text).setText) as
         | Phaser.GameObjects.Text
         | undefined
@@ -306,20 +327,32 @@ export function createInteractions(
       item.x = actor.x
       item.y = actor.y
       const marker = markers.get(item.id)
-      marker?.setPosition(item.x, item.y - 20)
+      marker?.setPosition?.(item.x, item.y - 20)
     }
   }
+
+  const playerTile = (player: { x: number; y: number }) => ({
+    col: Math.floor(player.x / 32),
+    row: Math.floor((player.y - 1) / 32),
+  })
 
   const handle: CreateInteractionsHandle = {
     update(player) {
       syncNpcFeet()
       const live = items.filter((item) => !openedOnce.has(item.id))
-      const hit = nearestInRange(live, player, INTERACT_RANGE_PX)
+      const tile = playerTile(player)
+      const standing = live.find((item) => {
+        if (item.kind !== "door" && item.kind !== "travel") return false
+        const standX = item.standTileX ?? item.tileX
+        const standY = item.standTileY ?? item.tileY
+        return standX === tile.col && standY === tile.row
+      })
+      const hit = standing ? { actor: standing, distancePx: 0 } : nearestInRange(live, player, INTERACT_RANGE_PX)
       current = hit?.actor ?? null
       if (!current) {
         promptState = { ...promptState, visible: false, kind: null, markerFrame: null }
-        promptSprite?.setVisible(false)
-        chip?.setVisible(false)
+        promptSprite?.setVisible?.(false)
+        chip?.setVisible?.(false)
         return
       }
       const verb = promptVerbFor(current.kind, current.locked)
@@ -341,12 +374,12 @@ export function createInteractions(
         markerFrame: frame,
       }
       if (mobile) {
-        promptSprite?.setVisible(false)
+        promptSprite?.setVisible?.(false)
         ensureChip(verb, current.x, current.y)
       } else if (promptSprite) {
-        chip?.setVisible(false)
-        promptSprite.setPosition(current.x, current.y - 52)
-        promptSprite.setVisible(true)
+        chip?.setVisible?.(false)
+        promptSprite.setPosition?.(current.x, current.y - 52)
+        promptSprite.setVisible?.(true)
       }
     },
     async trigger() {

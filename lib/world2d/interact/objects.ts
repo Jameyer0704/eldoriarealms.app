@@ -1,4 +1,9 @@
+import { LOGICAL_TILE_PX } from "@/lib/world2d/constants"
+import { canonicalHotspotId, canonicalNpcId, hotspotIdForCanonicalNpc } from "@/lib/world2d/hotspot-ids"
+import { tiledObjectTile } from "@/lib/world2d/map-objects"
 import {
+  collisionGridFromMap,
+  mapTileWidth,
   objectFeetLogical,
   objectProps,
   objectType,
@@ -8,7 +13,6 @@ import {
   resolveTiledObjects,
   type TiledObjectLike,
 } from "@/lib/world2d/npc/tiled"
-import { canonicalHotspotId, canonicalNpcId, hotspotIdForCanonicalNpc } from "@/lib/world2d/hotspot-ids"
 
 export type InteractKind = "npc" | "quest_giver" | "door" | "travel" | "sign" | "chest" | "hotspot"
 
@@ -29,6 +33,46 @@ export type Interactable = {
   locked?: boolean
   targetMap?: string
   targetSpawn?: string
+  tileX?: number
+  tileY?: number
+  standTileX?: number
+  standTileY?: number
+}
+
+function attachStandTile(item: Interactable, map: unknown, obj: TiledObjectLike): void {
+  const tileW = mapTileWidth(map)
+  const tile =
+    typeof obj.x === "number" && typeof obj.y === "number"
+      ? tileW === 64
+        ? tiledObjectTile(obj.x, obj.y, tileW)
+        : { tileX: Math.floor(obj.x / tileW), tileY: Math.floor(obj.y / tileW) }
+      : {
+          tileX: Math.floor(item.x / LOGICAL_TILE_PX),
+          tileY: Math.floor((item.y - 1) / LOGICAL_TILE_PX),
+        }
+  item.tileX = tile.tileX
+  item.tileY = tile.tileY
+  const grid = collisionGridFromMap(map)
+  const walkable = (x: number, y: number) => Boolean(grid.walkable[y]?.[x])
+  if (walkable(tile.tileX, tile.tileY) || grid.cols === 0) {
+    item.standTileX = tile.tileX
+    item.standTileY = tile.tileY
+    return
+  }
+  for (const [dx, dy] of [
+    [0, 1],
+    [0, -1],
+    [1, 0],
+    [-1, 0],
+  ] as const) {
+    if (walkable(tile.tileX + dx, tile.tileY + dy)) {
+      item.standTileX = tile.tileX + dx
+      item.standTileY = tile.tileY + dy
+      return
+    }
+  }
+  item.standTileX = tile.tileX
+  item.standTileY = tile.tileY
 }
 
 const KINDS = new Set<InteractKind>([
@@ -51,7 +95,7 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
     if (!KINDS.has(kind)) continue
     const props = objectProps(obj)
     const feet = objectFeetLogical(map, obj)
-    const id = String(obj.id ?? `${kind}-${i++}`)
+    const id = obj.name || String(obj.id ?? `${kind}-${i++}`)
     const base: Interactable = {
       id,
       kind,
@@ -77,10 +121,11 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
       }
       npcIndex.set(base.npcId, out.length)
     } else if (kind === "door") {
-      base.targetMap = propStringAny(props, ["target_map", "targetMap", "locationId", "toRegionId"])
+      base.targetMap = propStringAny(props, ["target_map", "targetMap", "toRegionId", "locationId"])
       base.targetSpawn = propStringAny(props, ["target_spawn", "targetSpawn", "toSpawnKey"])
       base.locked = propBool(props, "locked", false)
       base.label = propString(props, "label") || obj.name || "Door"
+      attachStandTile(base, map, obj)
       const hotspotProp =
         propStringAny(props, ["hotspot_id", "hotspotId"]) ||
         (obj.name?.startsWith("hs-") ? obj.name : "")
@@ -89,6 +134,7 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
       base.targetMap = propStringAny(props, ["target_map", "targetMap", "toRegionId", "locationId"])
       base.targetSpawn = propStringAny(props, ["target_spawn", "targetSpawn", "toSpawnKey"])
       base.label = propString(props, "label") || obj.name || "Travel"
+      attachStandTile(base, map, obj)
       const hotspotProp =
         propStringAny(props, ["hotspot_id", "hotspotId", "exitHotspotId"]) ||
         (obj.name?.startsWith("hs-") ? obj.name : "")

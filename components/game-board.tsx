@@ -1721,6 +1721,18 @@ export function GameBoard({
     if (canvas && streamingNarration) setReading(true)
   }, [canvas, streamingNarration])
 
+  useEffect(() => {
+    const openStory = () => {
+      const mobile =
+        window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 390
+      // On a phone the expanded story sheet covers the map. Keep the sheet
+      // collapsed so the NPC dialogue panel stays on screen.
+      if (!mobile) setReading(true)
+    }
+    window.addEventListener("eldoria-world2d-talk", openStory)
+    return () => window.removeEventListener("eldoria-world2d-talk", openStory)
+  }, [])
+
   const handlePlayDock = useCallback(
     (action: PlayDockAction) => {
       if (action.kind === "focus-play") {

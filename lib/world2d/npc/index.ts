@@ -8,7 +8,9 @@ import {
   type NpcBehaviorState,
 } from "@/lib/world2d/npc/behavior"
 import { parseNpcSpawns, type ParsedNpcSpawn } from "@/lib/world2d/npc/parse"
+import { placeNpcSpawnsFromMapObjects } from "@/lib/world2d/npc/placement"
 import { nearestInRange } from "@/lib/world2d/npc/proximity"
+import { npcIdsEquivalent } from "@/lib/world2d/hotspot-ids"
 import {
   NPC_SHEET_FILES,
   npcAnimationDefs,
@@ -30,7 +32,7 @@ export { collisionGridFromMap } from "@/lib/world2d/npc/tiled"
 export type NpcActor = {
   id: string
   npcId: string
-  sprite: Phaser.GameObjects.Sprite | { x: number; y: number; setDepth?: (d: number) => void }
+  sprite: NpcSpriteLike
   x: number
   y: number
   state: NpcBehaviorState
@@ -46,11 +48,37 @@ export type SpawnNpcsHandle = {
   actors: NpcActor[]
 }
 
-type SceneLike = Phaser.Scene & {
-  add: Phaser.GameObjects.GameObjectFactory
-  textures: Phaser.Textures.TextureManager
-  anims: Phaser.Animations.AnimationManager
+type NpcSpriteLike = {
+  x: number
+  y: number
+  anims?: { play: (key: string, ignoreIfPlaying?: boolean) => unknown }
+  scene?: { anims?: { exists: (key: string) => boolean } }
+  setScale?: (x: number, y?: number) => unknown
+  setOrigin?: (x: number, y?: number) => unknown
+  setDepth?: (d: number) => unknown
+  setTexture?: (key: string, frame?: number) => unknown
+  setPosition?: (x: number, y: number) => unknown
+}
+
+type HostNpcActor = {
+  snapshot: { npcId: string; x: number; y: number }
+  sprite: NpcSpriteLike
+  pin?: { setPosition: (x: number, y: number) => unknown; setDepth?: (d: number) => unknown } | null
+  zone?: { setPosition: (x: number, y: number) => unknown }
+}
+
+type SceneLike = {
+  add: {
+    sprite: (x: number, y: number, texture: string, frame?: number) => NpcSpriteLike
+  }
+  textures?: { exists: (key: string) => boolean }
+  anims?: {
+    exists: (key: string) => boolean
+    create: (def: Phaser.Types.Animations.Animation) => unknown
+  }
   load?: Phaser.Loader.LoaderPlugin
+  npcActors?: Map<string, HostNpcActor>
+  world2dNpcActors?: NpcActor[]
 }
 
 function ensureNpcTextures(scene: SceneLike): void {
@@ -62,14 +90,14 @@ function ensureNpcTextures(scene: SceneLike): void {
   >) {
     const walkKey = npcWalkTextureKey(sheet)
     const idleKey = npcIdleTextureKey(sheet)
-    if (!scene.textures.exists(walkKey)) {
+    if (!scene.textures?.exists(walkKey)) {
       load.spritesheet(walkKey, npcSheetUrl(files.walk), {
         frameWidth: 64,
         frameHeight: 96,
       })
       queued = true
     }
-    if (!scene.textures.exists(idleKey)) {
+    if (!scene.textures?.exists(idleKey)) {
       load.spritesheet(idleKey, npcSheetUrl(files.idle), {
         frameWidth: 64,
         frameHeight: 96,
@@ -87,6 +115,7 @@ function ensureNpcTextures(scene: SceneLike): void {
 }
 
 function ensureNpcAnims(scene: SceneLike, sheet: NpcSheetKey): void {
+  if (!scene.anims) return
   for (const def of npcAnimationDefs(sheet)) {
     if (scene.anims.exists(def.key)) continue
     scene.anims.create({
@@ -99,7 +128,7 @@ function ensureNpcAnims(scene: SceneLike, sheet: NpcSheetKey): void {
 }
 
 function playNpcAnim(
-  sprite: Phaser.GameObjects.Sprite,
+  sprite: NpcSpriteLike,
   sheet: NpcSheetKey | null,
   facing: NpcBehaviorState["facing"],
   walking: boolean,
@@ -113,31 +142,73 @@ function playNpcAnim(
  * Spawn NPCs from Tiled `npc` (and `quest_giver`) objects.
  * Contract: spawnNpcs(scene, map, objects) -> { update(dt, player), nearest(player, rangePx) }
  */
+function hostActorFor(scene: SceneLike, npcId: string): HostNpcActor | null {
+  const actors = scene.npcActors
+  if (!(actors instanceof Map) || actors.size === 0) return null
+  const direct = actors.get(npcId)
+  if (direct) return direct
+  for (const [id, actor] of actors) {
+    if (npcIdsEquivalent(id, npcId) || npcIdsEquivalent(actor.snapshot.npcId, npcId)) return actor
+  }
+  return null
+}
+
+function dressNpcSprite(
+  scene: SceneLike,
+  sprite: NpcSpriteLike,
+  spawn: ParsedNpcSpawn,
+): NpcSheetKey | null {
+  const sheet = npcSheetKeyFor(spawn.npcId, spawn.sprite)
+  if (sheet) ensureNpcAnims(scene, sheet)
+  const texture =
+    sheet && scene.textures?.exists(npcIdleTextureKey(sheet))
+      ? npcIdleTextureKey(sheet)
+      : sheet && scene.textures?.exists(npcWalkTextureKey(sheet))
+        ? npcWalkTextureKey(sheet)
+        : scene.textures?.exists(NPC_MARKER_TEXTURE)
+          ? NPC_MARKER_TEXTURE
+          : sheet
+            ? npcIdleTextureKey(sheet)
+            : NPC_MARKER_TEXTURE
+  if (typeof sprite.setTexture === "function" && texture) sprite.setTexture(texture, 0)
+  if (typeof sprite.setScale === "function") sprite.setScale(ART_SPRITE_SCALE)
+  if (typeof sprite.setOrigin === "function") sprite.setOrigin(0.5, 1)
+  if (typeof sprite.setPosition === "function") sprite.setPosition(spawn.x, spawn.y)
+  else {
+    sprite.x = spawn.x
+    sprite.y = spawn.y
+  }
+  if (typeof sprite.setDepth === "function") sprite.setDepth(depthFromFeetY(spawn.y))
+  playNpcAnim(sprite, sheet, "down", false)
+  return sheet
+}
+
+function syncHostActor(scene: SceneLike, actor: NpcActor): void {
+  const host = hostActorFor(scene, actor.npcId)
+  if (!host) return
+  host.snapshot.x = actor.x
+  host.snapshot.y = actor.y
+  if (host.sprite !== actor.sprite && typeof host.sprite.setPosition === "function") {
+    host.sprite.setPosition(actor.x, actor.y)
+    host.sprite.setDepth?.(depthFromFeetY(actor.y))
+  }
+  host.zone?.setPosition(actor.x, actor.y - 12)
+  host.pin?.setPosition(actor.x, actor.y - 28)
+  host.pin?.setDepth?.(actor.y + 1)
+}
+
 export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): SpawnNpcsHandle {
-  ensureNpcTextures(scene)
+  if (scene.textures) ensureNpcTextures(scene)
   const collision = collisionGridFromMap(map)
-  const spawns = parseNpcSpawns(map, objects)
+  const spawns = placeNpcSpawnsFromMapObjects(map, parseNpcSpawns(map, objects))
   const actors: NpcActor[] = []
+  const hostOwned = scene.npcActors instanceof Map && scene.npcActors.size > 0
 
   for (const spawn of spawns) {
-    const sheet = npcSheetKeyFor(spawn.npcId, spawn.sprite)
-    if (sheet) ensureNpcAnims(scene, sheet)
-    const texture =
-      sheet && scene.textures.exists(npcIdleTextureKey(sheet))
-        ? npcIdleTextureKey(sheet)
-        : sheet && scene.textures.exists(npcWalkTextureKey(sheet))
-          ? npcWalkTextureKey(sheet)
-          : scene.textures.exists(NPC_MARKER_TEXTURE)
-            ? NPC_MARKER_TEXTURE
-            : sheet
-              ? npcIdleTextureKey(sheet)
-              : NPC_MARKER_TEXTURE
-
-    const sprite = scene.add.sprite(spawn.x, spawn.y, texture, 0)
-    sprite.setScale(ART_SPRITE_SCALE)
-    sprite.setOrigin(0.5, 1)
-    sprite.setDepth(depthFromFeetY(spawn.y))
-    playNpcAnim(sprite, sheet, "down", false)
+    const host = hostActorFor(scene, spawn.npcId)
+    if (hostOwned && !host) continue
+    const sprite = host?.sprite ?? scene.add.sprite(spawn.x, spawn.y, NPC_MARKER_TEXTURE, 0)
+    dressNpcSprite(scene, sprite, spawn)
 
     const state = createNpcBehaviorState({
       behavior: spawn.behavior,
@@ -147,7 +218,7 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
       path: spawn.path,
     })
 
-    actors.push({
+    const actor: NpcActor = {
       id: spawn.npcId,
       npcId: spawn.npcId,
       sprite,
@@ -155,11 +226,12 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
       y: spawn.y,
       state,
       spawn,
-    })
+    }
+    actors.push(actor)
+    syncHostActor(scene, actor)
   }
 
-  const sceneWithNpcs = scene as SceneLike & { world2dNpcActors?: NpcActor[] }
-  sceneWithNpcs.world2dNpcActors = actors
+  scene.world2dNpcActors = actors
 
   return {
     actors,
@@ -173,7 +245,7 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
         })
         actor.x = actor.state.x
         actor.y = actor.state.y
-        const sprite = actor.sprite as Phaser.GameObjects.Sprite
+        const sprite = actor.sprite
         if (typeof sprite.setPosition === "function") sprite.setPosition(actor.x, actor.y)
         else {
           sprite.x = actor.x
@@ -184,9 +256,10 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
         const walking = actor.state.mode === "walk"
         if (sheet && typeof sprite.setTexture === "function") {
           const nextTex = walking ? npcWalkTextureKey(sheet) : npcIdleTextureKey(sheet)
-          if (scene.textures.exists(nextTex)) sprite.setTexture(nextTex)
+          if (scene.textures?.exists(nextTex)) sprite.setTexture(nextTex)
         }
         playNpcAnim(sprite, sheet, actor.state.facing, walking)
+        syncHostActor(scene, actor)
       }
     },
     nearest(player: { x: number; y: number }, rangePx: number) {

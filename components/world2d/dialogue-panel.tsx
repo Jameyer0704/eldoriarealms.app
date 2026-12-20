@@ -9,16 +9,18 @@ export type DialoguePanelProps = {
   body?: string
   portraitSrc?: string | null
   onClose?: () => void
+  overlayBottomPx?: number
 }
 
 /** In-world dialogue frame after an NPC talk handoff. Does not call any AI API. */
-export function DialoguePanel({ open, context, body, portraitSrc, onClose }: DialoguePanelProps) {
+export function DialoguePanel({ open, context, body, portraitSrc, onClose, overlayBottomPx }: DialoguePanelProps) {
   if (!open || !context) return null
+  const lifted = typeof overlayBottomPx === "number"
   return (
     <section
       data-testid="dialogue-panel"
-      className="absolute inset-x-3 bottom-3 z-30 rounded-lg border-2 border-[#2a1b33] bg-[#161e2c]/95 p-3 text-[#f6ecdc] shadow-xl"
-      style={{ minHeight: 120 }}
+      className={`${lifted ? "fixed max-h-40 overflow-y-auto" : "absolute bottom-3 md:right-[28rem]"} inset-x-3 z-40 rounded-lg border-2 border-[#2a1b33] bg-[#161e2c]/95 p-3 text-[#f6ecdc] shadow-xl`}
+      style={{ minHeight: lifted ? 96 : 120, ...(lifted ? { bottom: overlayBottomPx } : {}) }}
     >
       <div className="flex items-start gap-3">
         <div
@@ -40,7 +42,9 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose }: Dia
                 context.activeQuest ? ` ${context.activeQuest.title} is underway.` : ""
               }`}
           </p>
-          {context.lore ? <p className="mt-1 text-xs text-[#b9c4d2]">{context.lore}</p> : null}
+          {context.lore ? (
+            <p className={`mt-1 text-xs text-[#b9c4d2] ${lifted ? "line-clamp-2" : ""}`}>{context.lore}</p>
+          ) : null}
         </div>
         {onClose ? (
           <button

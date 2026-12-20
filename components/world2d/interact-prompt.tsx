@@ -13,6 +13,7 @@ export type InteractPromptProps = {
   lockedMarkerSrc?: string | null
   disabled?: boolean
   onTrigger?: () => void
+  overlayBottomPx?: number
 }
 
 /** Desktop floating E, or a tappable mobile chip. Hidden when nothing is in range. */
@@ -25,6 +26,7 @@ export function InteractPrompt({
   lockedMarkerSrc,
   disabled = false,
   onTrigger,
+  overlayBottomPx,
 }: InteractPromptProps) {
   if (!visible) return null
 
@@ -36,6 +38,7 @@ export function InteractPrompt({
         questMarkerSrc={questMarkerSrc}
         disabled={disabled}
         onTrigger={onTrigger}
+        overlayBottomPx={overlayBottomPx}
       />
     )
   }

@@ -96,7 +96,7 @@ describe("world2d actor marker refresh", () => {
       path.join(process.cwd(), "components/world2d/world-view-2d-inner.tsx"),
       "utf8",
     )
-    expect(src).toMatch(/\}, \[regionId\]\)/)
+    expect(src).toMatch(/\}, \[regionId, mapBootKey\]\)/)
     expect(src).toContain("WORLD2D_ACTORS_CHANGED_EVENT")
     expect(src).toContain("planActorMarkerSync")
     expect(src).toContain("reconcileFallbackNpcs")
