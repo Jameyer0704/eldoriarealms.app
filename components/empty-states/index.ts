@@ -1,3 +1,3 @@
 export { ChoicesEmpty } from "./choices-empty"
 export { PlacesEmpty } from "./places-empty"
-export { EmptyStateFrame } from "./empty-state-frame"
+export { EmptyStateFrame, EmptyStateFrame as EmptyState } from "./empty-state-frame"

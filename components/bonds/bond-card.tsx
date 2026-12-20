@@ -1,22 +1,11 @@
 "use client"
 
-import Image from "next/image"
-import { useState } from "react"
 import type { RomanceStage } from "@/lib/game/bonds"
+import { CartoonPortraitFrame } from "./cartoon-portrait-frame"
+import { portraitMoodFromMeters } from "./cartoon-portrait"
 import { StageChip } from "./stage-chip"
 import { MeterChip } from "./meter-chip"
 import styles from "./bonds.module.css"
-
-function portraitSlug(npcId: string): string {
-  return npcId.replace(/_/g, "-")
-}
-
-function monogramFor(name: string): string {
-  const parts = name.split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return "?"
-  if (parts.length === 1) return parts[0]!.slice(0, 1).toUpperCase()
-  return `${parts[0]!.slice(0, 1)}${parts[parts.length - 1]!.slice(0, 1)}`.toUpperCase()
-}
 
 export interface BondCardSubject {
   id: string
@@ -29,6 +18,12 @@ export interface BondCardSubject {
   romanceDeclined?: boolean
 }
 
+function sparkPlusStage(stage: RomanceStage, romanceDeclined?: boolean): boolean {
+  return (
+    !romanceDeclined && (stage === "spark" || stage === "confidant" || stage === "beloved")
+  )
+}
+
 export function BondCard({
   subject,
   onOpen,
@@ -36,8 +31,8 @@ export function BondCard({
   subject: BondCardSubject
   onOpen: (id: string) => void
 }) {
-  const [portraitOk, setPortraitOk] = useState(true)
-  const src = `/images/eldoria/portraits/portrait-${portraitSlug(subject.id)}-neutral.webp`
+  const mood = portraitMoodFromMeters(subject.affection, subject.trust, subject.tension)
+  const sparkPlus = sparkPlusStage(subject.stage, subject.romanceDeclined)
   return (
     <button
       type="button"
@@ -46,20 +41,13 @@ export function BondCard({
       aria-label={`Open bond details for ${subject.name}`}
     >
       <div className={styles.cardHeader}>
-        {portraitOk ? (
-          <Image
-            src={src}
-            alt=""
-            width={64}
-            height={64}
-            className={styles.portrait}
-            onError={() => setPortraitOk(false)}
-          />
-        ) : (
-          <div className={`${styles.portrait} ${styles.monogram}`} aria-hidden>
-            {monogramFor(subject.name)}
-          </div>
-        )}
+        <CartoonPortraitFrame
+          npcId={subject.id}
+          name={subject.name}
+          mood={mood}
+          size={56}
+          sparkPlus={sparkPlus}
+        />
         <div className={styles.nameBlock}>
           <p className={styles.name}>{subject.name}</p>
           <p className={styles.role}>{subject.role}</p>
