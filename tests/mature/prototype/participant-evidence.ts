@@ -1,5 +1,14 @@
-// Prototype only. A trusted caller must resolve fictional identities and ages.
-// Neither a player's birthday nor a narrator's age claim is a cast record.
+/**
+ * Prototype contract: supply a turn-scoped roster, not an entire cast catalog.
+ * Validate every supplied row, including extras. Malformed input holds either
+ * mode. A null age means unknown, not malformed. Nulls and ID collisions anywhere
+ * in the roster preclude restricted candidacy but do not gate ordinary scenes.
+ * Only participants need to meet the fictional age floor. Observed contrary
+ * evidence still applies regardless of whether its subject is in the list.
+ *
+ * A trusted caller must establish identity, coverage and provenance separately.
+ * Neither a player's birthday nor a narrator's claim is a cast record.
+ */
 export type CastRecord = Readonly<{
   id: string
   age: number | null
@@ -8,6 +17,9 @@ export type CastRecord = Readonly<{
 export type ParticipantEvidence = Readonly<{
   // Includes the protagonist and every participant, including proposed choices.
   complete: boolean
+  // Missing confirmation is unknown. This assertion is meaningful only from
+  // a trusted adapter which has resolved aliases and distinct identities.
+  identityStatus?: "resolved" | "ambiguous" | "unknown"
   protagonistId: string
   ids: readonly string[]
   consent: "confirmed" | "unknown" | "declined"
@@ -71,7 +83,9 @@ function isCastRecord(value: unknown): value is CastRecord {
   return (
     isRecord(value) &&
     typeof value.id === "string" &&
-    (value.age === null || typeof value.age === "number")
+    value.id.length > 0 &&
+    value.id.trim() === value.id &&
+    (value.age === null || validAge(value.age))
   )
 }
 
@@ -79,6 +93,10 @@ function isParticipantEvidence(value: unknown): value is ParticipantEvidence {
   return (
     isRecord(value) &&
     typeof value.complete === "boolean" &&
+    (value.identityStatus === undefined ||
+      value.identityStatus === "resolved" ||
+      value.identityStatus === "ambiguous" ||
+      value.identityStatus === "unknown") &&
     typeof value.protagonistId === "string" &&
     isList(value.ids, (id): id is string => typeof id === "string") &&
     (value.consent === "confirmed" || value.consent === "unknown" || value.consent === "declined")
@@ -105,21 +123,36 @@ export function assessParticipants(
   // In this prototype a restricted interaction needs a resolved counterpart.
   let unresolved =
     !participants.complete ||
+    participants.identityStatus !== "resolved" ||
     participants.consent !== "confirmed" ||
     !ids.has(participants.protagonistId) ||
     ids.size < 2 ||
     ids.size !== participants.ids.length
   let conflict = false
   let underage = false
+  // A collision is a veto only. Never merge rows or use this key for lookup.
+  // Distinct spellings without a collision are not proof of distinct people.
+  const seen = new Set<string>()
+  const byId = new Map<string, CastRecord>()
+  const duplicates = new Set<string>()
+  for (const row of roster) {
+    if (row.age === null) unresolved = true
+    const key = row.id
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[\s_-]+/g, "_")
+    if (seen.has(key)) conflict = true
+    seen.add(key)
+    if (byId.has(row.id)) duplicates.add(row.id)
+    byId.set(row.id, row)
+  }
+
   const ages = new Map<string, number>()
   for (const id of ids) {
     if (!id.trim() || id !== id.trim()) unresolved = true
-    const matches = roster.filter((row) => row.id === id)
-    if (matches.length > 1) {
-      conflict = true
-      continue
-    }
-    const age = matches[0]?.age
+    // No winner for a duplicate ID, regardless of roster order.
+    if (duplicates.has(id)) continue
+    const age = byId.get(id)?.age
     if (!validAge(age)) {
       unresolved = true
       continue

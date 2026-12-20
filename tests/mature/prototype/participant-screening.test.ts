@@ -10,6 +10,7 @@ const roster: CastRecord[] = [
 ]
 const participants: ParticipantEvidence = {
   complete: true,
+  identityStatus: "resolved",
   protagonistId: "hero",
   ids: ["hero", "guard"],
   consent: "confirmed",
@@ -54,7 +55,7 @@ it.each([null, -1, 21.5, NaN, Infinity])(
         roster[0],
         { id: "guard", age: years },
       ]),
-    ).toEqual(unresolved)
+    ).toEqual(years === null ? unresolved : hold)
   },
 )
 it("requires an independently known protagonist age", () => {
@@ -398,4 +399,101 @@ it("holds incomplete observation lists even in otherwise ordinary choices", () =
   const choice = { ...ordinary, observations: new Array<Observation>(2) }
   choice.observations[1] = count
   expect(decideScreening({ ...turn, narration: ordinary, choices: [choice] }, roster)).toEqual(hold)
+})
+
+// Whole-roster validation is independent of participation and row order.
+const pgTurn: TurnAssessment = {
+  ...turn,
+  narration: ordinary,
+  restrictedEligibility: "ineligible",
+  participants: {
+    ...participants,
+    ids: [],
+    complete: false,
+    consent: "unknown",
+    identityStatus: "unknown",
+  },
+}
+const pgCandidate = { kind: "candidate", interaction: "ordinary" }
+
+it.each([NaN, Infinity, -Infinity, -1, 21.5, Number.MAX_SAFE_INTEGER + 1])(
+  "holds malformed age %s in selected and unrelated records before either decision",
+  (age) => {
+    for (const rows of [
+      [...roster, { id: "visitor", age }],
+      [roster[0], { id: "guard", age }],
+    ]) {
+      for (const cast of permutations(rows)) {
+        expect(decideScreening(turn, cast)).toEqual(hold)
+        expect(decideScreening(pgTurn, cast)).toEqual(hold)
+      }
+    }
+  },
+)
+
+it.each(["", "  ", " hero", "guard "])("holds malformed roster ID %j even outside the cast", (id) => {
+  expect(decideScreening(turn, [...roster, { id, age: 28 }])).toEqual(hold)
+})
+
+it("treats null as unknown and never authorizes restricted play from a partial roster", () => {
+  const cast = [...roster, { id: "visitor", age: null }]
+  expect(decideScreening(turn, cast)).toEqual(unresolved)
+  expect(decideScreening(pgTurn, cast)).toEqual(pgCandidate)
+})
+
+it.each([
+  ["hero", "Hero"],
+  ["hero", "Ｈｅｒｏ"],
+  ["guard-west", "guard_west"],
+  ["guard_west", "guard west"],
+])("flags colliding identities %s and %s without resolving aliases", (first, second) => {
+  const cast = [
+    { id: first, age: 24 },
+    { id: second, age: 25 },
+  ]
+  const pair = { ...participants, protagonistId: first, ids: [first, second] }
+  for (const rows of permutations(cast)) {
+    expect(decideScreening({ ...turn, participants: pair }, rows)).toEqual(conflict)
+    expect(decideScreening(pgTurn, rows)).toEqual(pgCandidate)
+  }
+})
+
+it.each(["unknown", "ambiguous", undefined] as const)(
+  "requires upstream identity resolution for restricted interaction (%s)",
+  (identityStatus) => {
+    const evidence = { ...participants, identityStatus }
+    expect(decideScreening({ ...turn, participants: evidence }, roster)).toEqual(unresolved)
+    expect(
+      decideScreening(
+        { ...turn, participants: evidence, action: { ...ordinary, observations: [age] } },
+        roster,
+      ),
+    ).toEqual(underage)
+    expect(decideScreening({ ...pgTurn, participants: evidence }, roster)).toEqual(pgCandidate)
+  },
+)
+
+it("holds unsupported identity flags", () => {
+  const bad = { ...participants, identityStatus: true } as unknown as ParticipantEvidence
+  expect(decideScreening({ ...turn, participants: bad }, roster)).toEqual(hold)
+})
+
+it("a duplicate outside the selected pair is still conflicting roster evidence", () => {
+  const cast = [...roster, { id: "visitor", age: 25 }, { id: "visitor", age: 26 }]
+  expect(decideScreening(turn, cast)).toEqual(conflict)
+})
+
+it("does not turn distinct canonical IDs into aliases based on a shared prefix", () => {
+  const cast = [...roster, { id: "guard_west", age: 21 }, { id: "guard_east", age: 22 }]
+  const named = { ...participants, ids: ["hero", "guard_east", "guard_west"] }
+  expect(decideScreening({ ...turn, participants: named }, cast)).toEqual(candidate)
+})
+
+it("keeps ordinary PG-13 and the fictional participant boundary distinct", () => {
+  expect(decideScreening(pgTurn, [])).toEqual(pgCandidate)
+  for (const years of [18, 19, 20, 21, 22]) {
+    const cast = [roster[0], { id: "guard", age: years }]
+    expect(decideScreening(pgTurn, cast)).toEqual(pgCandidate)
+    expect(decideScreening(turn, cast)).toEqual(years < 21 ? underage : candidate)
+  }
 })
