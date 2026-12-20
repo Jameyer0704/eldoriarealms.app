@@ -64,6 +64,9 @@ describe("Iris follow-up: Bonds, Spells, Drop", () => {
 
     const sidebar = read("components/game/game-sidebar.tsx")
     expect(sidebar).toMatch(/No spells known yet/)
+    expect(sidebar).toMatch(/scroll-area-viewport\]>div\]:!block/)
+    const trophies = read("components/hud/milestones-strip.tsx")
+    expect(trophies).not.toMatch(/sm:flex/)
     const drawer = read("components/game/mobile-drawer-content.tsx")
     expect(drawer).toMatch(/No spells known yet/)
 
