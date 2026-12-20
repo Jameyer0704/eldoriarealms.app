@@ -42,7 +42,14 @@ describe("explore door arrival commit", () => {
       world: { currentLocationId: "loc_harbor_docks" },
       scene: { where: "The Lantern & Lark" },
     }
-    expect(resolveExploreBoardLocationId(stale, "The Lantern & Lark")).toBe("loc_harbor_docks")
+    // A fresh Harbor save is still seeded on the docks, so the arrival scene wins.
+    expect(resolveExploreBoardLocationId(stale, "The Lantern & Lark")).toBe("loc_lantern_lark")
+    expect(
+      resolveExploreBoardLocationId(
+        { ...stale, lastTurn: { capturedAt: "turn-1" } },
+        "The Lantern & Lark",
+      ),
+    ).toBe("loc_harbor_docks")
     const arrived = confirmMapArrivalInMemory(stale, "loc_lantern_lark")
     expect(resolveExploreBoardLocationId(arrived, "The Lantern & Lark")).toBe("loc_lantern_lark")
   })
