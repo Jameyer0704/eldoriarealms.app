@@ -124,8 +124,12 @@ export function listEffectivePlans(): Plan[] {
 /** Serializable rows for the signed-in lobby pricing teaser (resolve on the server). */
 export type LobbyPlanTeaserRow = Pick<Plan, "id" | "name" | "priceUsd" | "featured">
 
-/** Lobby chips only render for finite, positive monthly prices. */
-export function isValidLobbyPlanTeaserPrice(priceUsd: number): boolean {
+/**
+ * Lobby chips only render for finite, strictly positive monthly prices.
+ * Zero and negative values are hidden even when `envNumber` accepts `PLAN_*_USD=0`
+ * (or other non-positive overrides) for resolver/catalog math elsewhere.
+ */
+export function isValidLobbyPlanTeaserPrice(priceUsd: unknown): priceUsd is number {
   return typeof priceUsd === "number" && Number.isFinite(priceUsd) && priceUsd > 0
 }
 

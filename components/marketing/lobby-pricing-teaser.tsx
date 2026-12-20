@@ -14,12 +14,26 @@ export type LobbyPricingTeaserProps = {
   plans: LobbyPlanTeaserRow[]
 }
 
+type LobbyTeaserPrimaryCta = { href: string; label: string }
+
+/**
+ * Primary CTA: prefer a priced catalog-featured row; if that tier is hidden,
+ * use the first priced row in input order (never a hidden plan name/hash).
+ * With no priced rows, link to /pricing without a plan fragment.
+ */
+export function lobbyTeaserPrimaryCta(pricedPlans: LobbyPlanTeaserRow[]): LobbyTeaserPrimaryCta {
+  if (pricedPlans.length === 0) {
+    return { href: "/pricing", label: "See plans" }
+  }
+  const featured =
+    pricedPlans.find((p) => p.id === FEATURED_PLAN_ID) ?? pricedPlans.find((p) => p.featured)
+  const target = featured ?? pricedPlans[0]!
+  return { href: `/pricing#plan-${target.id}`, label: `See ${target.name}` }
+}
+
 export function LobbyPricingTeaser({ plans }: LobbyPricingTeaserProps) {
   const pricedPlans = plans.filter((p) => isValidLobbyPlanTeaserPrice(p.priceUsd))
-  const featured =
-    pricedPlans.find((p) => p.id === FEATURED_PLAN_ID) ??
-    pricedPlans.find((p) => p.featured) ??
-    pricedPlans[1]
+  const primaryCta = lobbyTeaserPrimaryCta(pricedPlans)
   return (
     <section className="panel-ornate p-6 sm:p-8 space-y-4 text-center max-w-3xl mx-auto">
       <span className="eyebrow text-xs tracking-widest text-muted-foreground">Plans & packs</span>
@@ -39,8 +53,8 @@ export function LobbyPricingTeaser({ plans }: LobbyPricingTeaserProps) {
       </div>
       <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
         <Button asChild className="btn-ember border-0 font-display min-h-11">
-          <Link href={`/pricing#plan-${featured?.id ?? "medium"}`} onClick={() => trackFunnel("upgrade_click")}>
-            See {featured?.name ?? "Hero"}
+          <Link href={primaryCta.href} onClick={() => trackFunnel("upgrade_click")}>
+            {primaryCta.label}
           </Link>
         </Button>
         <Button asChild variant="outline" className="btn-rune border-0 min-h-11">

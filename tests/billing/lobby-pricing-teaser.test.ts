@@ -4,6 +4,8 @@ import catalog from "@/lib/billing/catalog.json"
 import catalogV2 from "@/lib/billing/catalog-v2.json"
 import {
   PLANS,
+  getPlan,
+  isValidLobbyPlanTeaserPrice,
   lobbyPlanTeaserRows,
   listEffectivePlans,
   type TierId,
@@ -51,6 +53,21 @@ function monthlyFromCatalogV2(tier: TierId): number {
 function pricingPageMonthlyPrices() {
   return listEffectivePlans().map(({ id, priceUsd }) => ({ id, priceUsd }))
 }
+
+describe("isValidLobbyPlanTeaserPrice", () => {
+  it("accepts finite positive numbers only", () => {
+    expect(isValidLobbyPlanTeaserPrice(1.23)).toBe(true)
+    expect(isValidLobbyPlanTeaserPrice(0)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(-0)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(-1)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(Number.POSITIVE_INFINITY)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(Number.NEGATIVE_INFINITY)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(Number.NaN)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(null)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice(undefined)).toBe(false)
+    expect(isValidLobbyPlanTeaserPrice("9.99")).toBe(false)
+  })
+})
 
 describe("lobby pricing teaser vs /pricing", () => {
   const saved = { ...process.env }
@@ -106,6 +123,16 @@ describe("lobby pricing teaser vs /pricing", () => {
     for (const tier of ["basic", "medium", "advanced"] as TierId[]) {
       expect(getPlanPrice(tier)).not.toBe(LEGACY_MONTHLY[tier])
     }
+  })
+
+  it("lobbyPlanTeaserRows omits basic when PLAN_BASIC_USD=0 override is set", () => {
+    process.env.PLAN_BASIC_USD = "0"
+    expect(getPlan("basic")?.priceUsd).toBe(0)
+    expect(isValidLobbyPlanTeaserPrice(0)).toBe(false)
+    const rows = lobbyPlanTeaserRows()
+    expect(rows.find((p) => p.id === "basic")).toBeUndefined()
+    expect(rows.every((p) => isValidLobbyPlanTeaserPrice(p.priceUsd))).toBe(true)
+    delete process.env.PLAN_BASIC_USD
   })
 
   it("lobbyPlanTeaserRows chip strings match V2 catalog when stripe V2 env is set (resolver only, not DOM)", () => {
