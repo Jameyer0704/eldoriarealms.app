@@ -65,6 +65,8 @@ export default async function WorldSlugPage({ params }: { params: Promise<{ slug
       kicker={page.kicker}
       hidePageHeader={isRegion}
       footerMobileExpanded={isRegion}
+      primaryHref={isRegion ? undefined : "/"}
+      primaryLabel={isRegion ? undefined : "Play Eldoria"}
     >
       <LoreArticle
         page={page}
