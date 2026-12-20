@@ -965,10 +965,16 @@
       "template": "tavern",
       "layers": {
         "midground": {
-          "day": "location-lantern-and-lark-day",
-          "night": "location-lantern-and-lark-night"
+          "day": "location-lantern-and-lark-day-mid",
+          "dusk": "location-lantern-and-lark-dusk-mid",
+          "night": "location-lantern-and-lark-night-mid"
         },
-        "foreground": "TODO:location-lantern-and-lark-dusk-fg"
+        "foreground": "location-lantern-and-lark-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-lantern-and-lark-day-fg",
+          "dusk": "location-lantern-and-lark-dusk-fg",
+          "night": "location-lantern-and-lark-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -1397,11 +1403,22 @@
       "region": "harbor-estuary",
       "template": "wild",
       "layers": {
-        "midground": {
-          "day": "location-moon-garden-day",
-          "night": "location-moon-garden-night"
+        "background": {
+          "day": "location-moon-garden-day-sky",
+          "dusk": "location-moon-garden-dusk-sky",
+          "night": "location-moon-garden-night-sky"
         },
-        "foreground": "TODO:location-moon-garden-dusk-fg"
+        "midground": {
+          "day": "location-moon-garden-day-mid",
+          "dusk": "location-moon-garden-dusk-mid",
+          "night": "location-moon-garden-night-mid"
+        },
+        "foreground": "location-moon-garden-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-moon-garden-day-fg",
+          "dusk": "location-moon-garden-dusk-fg",
+          "night": "location-moon-garden-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -1839,10 +1856,16 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "location-tide-observatory-day",
-          "night": "location-tide-observatory-night"
+          "day": "location-tide-observatory-day-mid",
+          "dusk": "location-tide-observatory-dusk-mid",
+          "night": "location-tide-observatory-night-mid"
         },
-        "foreground": "TODO:location-tide-observatory-dusk-fg"
+        "foreground": "location-tide-observatory-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-tide-observatory-day-fg",
+          "dusk": "location-tide-observatory-dusk-fg",
+          "night": "location-tide-observatory-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -2204,11 +2227,22 @@
       "region": "harbor-estuary",
       "template": "shop",
       "layers": {
-        "midground": {
-          "day": "location-salt-market-day",
-          "night": "location-salt-market-night"
+        "background": {
+          "day": "location-salt-market-day-sky",
+          "dusk": "location-salt-market-dusk-sky",
+          "night": "location-salt-market-night-sky"
         },
-        "foreground": "TODO:location-salt-market-dusk-fg"
+        "midground": {
+          "day": "location-salt-market-day-mid",
+          "dusk": "location-salt-market-dusk-mid",
+          "night": "location-salt-market-night-mid"
+        },
+        "foreground": "location-salt-market-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-salt-market-day-fg",
+          "dusk": "location-salt-market-dusk-fg",
+          "night": "location-salt-market-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -2714,11 +2748,22 @@
       "region": "harbor-estuary",
       "template": "room",
       "layers": {
-        "midground": {
-          "day": "location-maren-manor-day",
-          "night": "location-maren-manor-night"
+        "background": {
+          "day": "location-maren-manor-day-sky",
+          "dusk": "location-maren-manor-dusk-sky",
+          "night": "location-maren-manor-night-sky"
         },
-        "foreground": "TODO:location-maren-manor-dusk-fg"
+        "midground": {
+          "day": "location-maren-manor-day-mid",
+          "dusk": "location-maren-manor-dusk-mid",
+          "night": "location-maren-manor-night-mid"
+        },
+        "foreground": "location-maren-manor-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-maren-manor-day-fg",
+          "dusk": "location-maren-manor-dusk-fg",
+          "night": "location-maren-manor-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -3055,11 +3100,22 @@
       "region": "harbor-estuary",
       "template": "wild",
       "layers": {
-        "midground": {
-          "day": "location-moonpetal-grove-day",
-          "night": "location-moonpetal-grove-night"
+        "background": {
+          "day": "location-moonpetal-grove-day-sky",
+          "dusk": "location-moonpetal-grove-dusk-sky",
+          "night": "location-moonpetal-grove-night-sky"
         },
-        "foreground": "TODO:location-moonpetal-grove-dusk-fg"
+        "midground": {
+          "day": "location-moonpetal-grove-day-mid",
+          "dusk": "location-moonpetal-grove-dusk-mid",
+          "night": "location-moonpetal-grove-night-mid"
+        },
+        "foreground": "location-moonpetal-grove-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-moonpetal-grove-day-fg",
+          "dusk": "location-moonpetal-grove-dusk-fg",
+          "night": "location-moonpetal-grove-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -3545,10 +3601,16 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "location-salt-archive-day",
-          "night": "location-salt-archive-night"
+          "day": "location-salt-archive-day-mid",
+          "dusk": "location-salt-archive-dusk-mid",
+          "night": "location-salt-archive-night-mid"
         },
-        "foreground": "TODO:location-salt-archive-dusk-fg"
+        "foreground": "location-salt-archive-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-salt-archive-day-fg",
+          "dusk": "location-salt-archive-dusk-fg",
+          "night": "location-salt-archive-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,

@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { locationSlugForId } from "@/lib/art/eldoria-plates"
 
 export const EXPLORE_WALK_ROWS = 18
 export const EXPLORE_WALK_COLS = 32
@@ -267,7 +268,7 @@ export function isWalkableCell(walkable: string[], row: number, col: number): bo
 const ART_TIMES = ["day", "dusk", "night"] as const
 
 function artLocationSlug(locationId: string): string {
-  return locationId.replace(/^loc-/, "")
+  return locationSlugForId(locationId.replaceAll("-", "_"))
 }
 
 function isPlaceholderArtKey(key: string): boolean {

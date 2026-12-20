@@ -185,7 +185,8 @@ export function getExploreSceneByLocationId(
       locations,
     }).byLocationId
   }
-  return cachedByLocation.get(locationId)
+  // The board and travel graph use loc_harbor_docks, authored scenes use loc-harbor-docks.
+  return cachedByLocation.get(locationId) ?? cachedByLocation.get(locationId.replaceAll("_", "-"))
 }
 
 export function requireExploreSceneByLocationId(
