@@ -194,7 +194,7 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
   expect(f.turn).not.toHaveBeenCalled()
   await click("Begin")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-    "We couldn’t confirm your save",
+    "We couldn't save your hero just yet",
   )
   expect(document.body.textContent).not.toContain("private fixture detail")
   expect(f.turn).not.toHaveBeenCalled()

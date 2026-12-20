@@ -432,7 +432,7 @@ describe("launch copy", () => {
       "lib/content/hero.ts",
       "lib/content/places.ts",
       "lib/game/prompt-hero-card.ts",
-      "components/character/hero-steps.tsx",
+      "components/character-creator/creator-flow.tsx",
       "components/marketing/lore-article.tsx",
       "components/game/approach-pills.tsx",
     ]
