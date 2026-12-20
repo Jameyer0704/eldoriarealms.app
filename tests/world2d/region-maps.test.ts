@@ -3,7 +3,9 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   collisionForRegion,
+  detectEdgeWallRows,
   validateGeneratedMap,
+  validatePathConnectivity,
 } from "@/lib/world2d/map-generator"
 import { getRegionJson } from "@/lib/world2d/region-loader"
 
@@ -23,6 +25,11 @@ describe("world2d region maps", () => {
       const walkable = collisionForRegion(regionId)
       const errors = validateGeneratedMap(regionJson, map, walkable, MIN_DISTINCT_TILES)
       expect(errors, errors.join("\n")).toEqual([])
+      expect(detectEdgeWallRows(map), detectEdgeWallRows(map).join("\n")).toEqual([])
+      expect(
+        validatePathConnectivity(walkable, regionJson),
+        validatePathConnectivity(walkable, regionJson).join("\n"),
+      ).toEqual([])
     })
   }
 

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { REGION_COLS, REGION_ROWS, SCENE_COLS, SCENE_ROWS } from "@/lib/world2d/constants"
+import { normPointToSceneTile } from "@/lib/world2d/collision-grid"
 import { getRegionJson } from "@/lib/world2d/region-loader"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { buildSceneMapFromPack } from "@/lib/world2d/region-loader"
@@ -15,6 +16,15 @@ const G = {
   props: (id: number) => 101 + id,
   decals: (id: number) => 145 + id,
 } as const
+
+/** Props that read as repeating “wall” bands in screenshots (fence/crate rows). */
+export const EDGE_WALL_PROP_GIDS = new Set([
+  G.props(0),
+  G.props(4),
+  G.props(5),
+  G.props(6),
+  G.props(28),
+])
 
 type Layers = {
   ground: number[]
@@ -47,6 +57,11 @@ function setTile(layers: Layers, layer: keyof Layers, col: number, row: number, 
   layers[layer][idx(col, row)] = gid
 }
 
+function getTile(layers: Layers, layer: keyof Layers, col: number, row: number): number {
+  if (col < 0 || row < 0 || col >= REGION_COLS || row >= REGION_ROWS) return 0
+  return layers[layer][idx(col, row)] ?? 0
+}
+
 function readWalkable(scene: ExploreScene): string[] {
   return scene.walkable ?? []
 }
@@ -55,17 +70,13 @@ function isWalkCell(walkable: string[], col: number, row: number): boolean {
   return walkable[row]?.[col] === "."
 }
 
-function neighborsWalkable(walkable: string[], col: number, row: number): number {
-  let n = 0
-  for (const [dc, dr] of [
-    [0, 1],
-    [0, -1],
-    [1, 0],
-    [-1, 0],
-  ]) {
-    if (isWalkCell(walkable, col + dc, row + dr)) n++
-  }
-  return n
+function hubChunkBounds(): { c0: number; c1: number; r0: number; r1: number } {
+  return { c0: SCENE_COLS, c1: SCENE_COLS * 2 - 1, r0: SCENE_ROWS, r1: SCENE_ROWS * 2 - 1 }
+}
+
+function inHubChunk(col: number, row: number): boolean {
+  const h = hubChunkBounds()
+  return col >= h.c0 && col <= h.c1 && row >= h.r0 && row <= h.r1
 }
 
 export function loadEmbeddedTilesetsFromSample(): unknown[] {
@@ -74,10 +85,7 @@ export function loadEmbeddedTilesetsFromSample(): unknown[] {
   return sample.tilesets.map((ts) => {
     const tileset = { ...(ts as Record<string, unknown>) }
     if (typeof tileset.image === "string") {
-      tileset.image = tileset.image.replace(
-        /^\.\.\/tilesets\//,
-        "/world/tilesets/",
-      )
+      tileset.image = tileset.image.replace(/^\.\.\/tilesets\//, "/world/tilesets/")
     }
     delete tileset.source
     return tileset
@@ -103,6 +111,7 @@ function stampSampleOntoRegion(
     decals: "decals",
     props: "props",
     shadows_and_decals: "shadows_and_decals",
+    roof_and_light_overlays: "shadows_and_decals",
   }
   for (const layer of sample.layers) {
     const target = layerMap[layer.name]
@@ -116,45 +125,262 @@ function stampSampleOntoRegion(
   }
 }
 
-function paintHarborHub(
-  layers: Layers,
-  scene: ExploreScene,
-  chunkX: number,
-  chunkY: number,
-) {
-  const baseCol = chunkX * SCENE_COLS
-  const baseRow = chunkY * SCENE_ROWS
-  stampSampleOntoRegion(layers, "public/world/maps/harbor-street-sample.tmj", baseCol + 4, baseRow + 2)
-
-  const walkable = readWalkable(scene)
-  for (let row = 0; row < SCENE_ROWS; row++) {
-    for (let col = 0; col < SCENE_COLS; col++) {
-      const rc = baseCol + col
-      const rr = baseRow + row
-      const walk = isWalkCell(walkable, col, row)
-
-      if (!walk) {
-        const nearWater =
-          row >= 12 || (col >= 22 && row >= 7) || neighborsWalkable(walkable, col, row) >= 2
-        if (nearWater && row >= 8) {
-          setTile(layers, "water_and_edges", rc, rr, G.water(0))
-          setTile(layers, "ground", rc, rr, G.terrain(4))
+function paintEstuaryBackdrop(layers: Layers) {
+  const h = hubChunkBounds()
+  for (let row = 0; row < REGION_ROWS; row++) {
+    for (let col = 0; col < REGION_COLS; col++) {
+      if (inHubChunk(col, row)) continue
+      const sea = row >= h.r1 - 4 || col >= h.c1 + 6
+      const marsh = col < h.c0 - 6 && row > h.r0
+      if (sea) {
+        setTile(layers, "ground", col, row, G.terrain(4))
+        setTile(layers, "water_and_edges", col, row, G.water(0))
+        const shoreN = row > 0 && getTile(layers, "water_and_edges", col, row - 1) === 0
+        const shoreW = col > 0 && getTile(layers, "water_and_edges", col - 1, row) === 0
+        if (shoreN) setTile(layers, "water_and_edges", col, row, G.water(4))
+        if (shoreW) setTile(layers, "water_and_edges", col, row, G.water(7))
+        if (shoreN && shoreW) setTile(layers, "water_and_edges", col, row, G.water(8))
+      } else if (marsh) {
+        setTile(layers, "ground", col, row, G.terrain(5))
+        if ((col + row) % 5 === 0) setTile(layers, "decals", col, row, G.decals(11))
+      } else if (row < h.r0) {
+        setTile(layers, "ground", col, row, G.terrain((col + row) % 3))
+        if ((col + row) % 7 === 0) {
+          setTile(layers, "props", col, row, G.props(18))
+          setTile(layers, "props", col + 1, row, G.props(19))
         }
-        continue
-      }
-
-      if (row >= 11) {
-        setTile(layers, "ground", rc, rr, G.terrain(6 + (col % 2)))
-      } else if (col >= 7 && col <= 12 && row >= 6) {
-        setTile(layers, "ground", rc, rr, G.terrain(3))
+      } else {
+        setTile(layers, "ground", col, row, G.terrain(4 + ((col + row) % 3)))
+        if ((col + row) % 9 === 0) setTile(layers, "decals", col, row, G.decals(14))
       }
     }
   }
+}
 
-  // Lantern & Lark (tavern) footprint near hs-door-lark
-  const tavernCol = baseCol + 9
-  const tavernRow = baseRow + 4
-  const tavernTiles: Array<[number, number, number]> = [
+function paintRivervaleBackdrop(layers: Layers) {
+  const h = hubChunkBounds()
+  for (let row = 0; row < REGION_ROWS; row++) {
+    for (let col = 0; col < REGION_COLS; col++) {
+      if (inHubChunk(col, row)) continue
+      const westRiver = col < h.c0 + 2
+      const eastRiver = col > h.c1 - 2
+      if (westRiver || eastRiver) {
+        setTile(layers, "ground", col, row, G.terrain(1))
+        setTile(layers, "water_and_edges", col, row, G.water(0))
+        if (westRiver) setTile(layers, "water_and_edges", col, row, G.water(7))
+        if (eastRiver) setTile(layers, "water_and_edges", col, row, G.water(6))
+      } else if (row < h.r0) {
+        setTile(layers, "ground", col, row, G.terrain((col + row) % 3))
+        if ((col + row) % 6 === 0) {
+          setTile(layers, "props", col, row, G.props(16))
+          setTile(layers, "props", col + 1, row, G.props(17))
+          setTile(layers, "props", col, row + 1, G.props(24))
+          setTile(layers, "props", col + 1, row + 1, G.props(25))
+        }
+      } else if (row > h.r1) {
+        setTile(layers, "ground", col, row, G.terrain(32 + ((col + row) % 2)))
+        if ((col * 3 + row) % 11 === 0) setTile(layers, "decals", col, row, G.decals(8 + (col % 4)))
+      } else {
+        setTile(layers, "ground", col, row, G.terrain((col + row) % 4))
+      }
+    }
+  }
+}
+
+function paintTreeCluster(layers: Layers, col: number, row: number) {
+  setTile(layers, "props", col, row, G.props(18))
+  setTile(layers, "props", col + 1, row, G.props(19))
+  setTile(layers, "props", col, row + 1, G.props(26))
+  setTile(layers, "props", col + 1, row + 1, G.props(27))
+  setTile(layers, "decals", col, row + 1, G.decals(25))
+}
+
+function paintStoneCliff(layers: Layers, col: number, row: number) {
+  setTile(layers, "buildings", col, row, G.buildings(24 + ((col + row) % 3)))
+  setTile(layers, "ground", col, row, G.terrain(2))
+}
+
+function paintBlockedCell(
+  layers: Layers,
+  regionId: "harbor_estuary" | "rivervale",
+  col: number,
+  row: number,
+  sceneCol: number,
+  sceneRow: number,
+) {
+  if (regionId === "harbor_estuary") {
+    const pier = sceneRow >= 11 || (sceneCol >= 22 && sceneRow >= 7)
+    if (pier) {
+      setTile(layers, "ground", col, row, G.terrain(6 + (sceneCol % 2)))
+      setTile(layers, "water_and_edges", col, row, G.water(12 + (sceneCol % 4)))
+      return
+    }
+    if (sceneRow <= 3) {
+      paintStoneCliff(layers, col, row)
+      if (sceneCol % 5 === 0) paintTreeCluster(layers, col, sceneRow === 1 ? row : row - 1)
+      return
+    }
+    paintStoneCliff(layers, col, row)
+    return
+  }
+
+  const riverBand = sceneCol <= 2 || sceneCol >= SCENE_COLS - 3
+  if (riverBand && sceneRow >= 4 && sceneRow <= 15) {
+    setTile(layers, "ground", col, row, G.terrain(1))
+    setTile(layers, "water_and_edges", col, row, G.water(0))
+    setTile(layers, "water_and_edges", col, row, G.water(sceneCol <= 2 ? 7 : 6))
+    return
+  }
+  if (sceneRow <= 3) {
+    if (sceneCol % 4 === 0) paintTreeCluster(layers, col, row)
+    else setTile(layers, "ground", col, row, G.terrain(0))
+    return
+  }
+  if (sceneRow >= 16) {
+    setTile(layers, "ground", col, row, G.terrain(2))
+    setTile(layers, "buildings", col, row, G.buildings(7))
+    return
+  }
+  paintStoneCliff(layers, col, row)
+}
+
+function pathTerrainGid(n: boolean, s: boolean, e: boolean, w: boolean): number {
+  if (n && s && e && w) return G.terrain(30)
+  if (n && e && !s && !w) return G.terrain(26)
+  if (n && w && !s && !e) return G.terrain(27)
+  if (s && e && !n && !w) return G.terrain(28)
+  if (s && w && !n && !e) return G.terrain(29)
+  if (n && s && !e && !w) return G.terrain(25)
+  if (e && w && !n && !s) return G.terrain(24)
+  if (n || s) return G.terrain(25)
+  if (e || w) return G.terrain(24)
+  return G.terrain(24)
+}
+
+function grassBlendGid(n: boolean, s: boolean, e: boolean, w: boolean): number {
+  if (n && e) return G.terrain(13)
+  if (n && w) return G.terrain(12)
+  if (s && e) return G.terrain(15)
+  if (s && w) return G.terrain(14)
+  if (n) return G.terrain(8)
+  if (s) return G.terrain(9)
+  if (e) return G.terrain(10)
+  if (w) return G.terrain(11)
+  return G.terrain(0)
+}
+
+export function computeMainPathMask(
+  walkable: boolean[][],
+  start: { tileX: number; tileY: number },
+  targets: Array<{ tileX: number; tileY: number }>,
+): boolean[][] {
+  const mask = Array.from({ length: REGION_ROWS }, () => Array.from({ length: REGION_COLS }, () => false))
+  const key = (c: number, r: number) => `${c},${r}`
+  const parent = new Map<string, string>()
+  const q: Array<{ tileX: number; tileY: number }> = []
+  const sk = key(start.tileX, start.tileY)
+  parent.set(sk, "")
+  q.push(start)
+  const dirs = [
+    [0, 1],
+    [0, -1],
+    [1, 0],
+    [-1, 0],
+  ] as const
+
+  let head = 0
+  while (head < q.length) {
+    const { tileX, tileY } = q[head++]!
+    for (const [dc, dr] of dirs) {
+      const nc = tileX + dc
+      const nr = tileY + dr
+      if (!walkable[nr]?.[nc]) continue
+      const k = key(nc, nr)
+      if (parent.has(k)) continue
+      parent.set(k, key(tileX, tileY))
+      q.push({ tileX: nc, tileY: nr })
+    }
+  }
+
+  for (const t of targets) {
+    let cur = key(t.tileX, t.tileY)
+    if (!parent.has(cur)) continue
+    while (cur) {
+      const [c, r] = cur.split(",").map(Number) as [number, number]
+      if (mask[r]) mask[r]![c] = true
+      const p = parent.get(cur)
+      if (!p) break
+      cur = p
+    }
+  }
+  return mask
+}
+
+function paintWalkableGround(
+  layers: Layers,
+  walkable: string[],
+  baseCol: number,
+  baseRow: number,
+  pathMask: boolean[][],
+  quay = false,
+) {
+  for (let row = 0; row < SCENE_ROWS; row++) {
+    for (let col = 0; col < SCENE_COLS; col++) {
+      if (!isWalkCell(walkable, col, row)) continue
+      const rc = baseCol + col
+      const rr = baseRow + row
+      if (pathMask[rr]?.[rc]) {
+        const n = pathMask[rr - 1]?.[rc] === true
+        const s = pathMask[rr + 1]?.[rc] === true
+        const e = pathMask[rr]?.[rc + 1] === true
+        const w = pathMask[rr]?.[rc - 1] === true
+        setTile(layers, "ground", rc, rr, pathTerrainGid(n, s, e, w))
+        if (quay && row >= 11) setTile(layers, "ground", rc, rr, G.terrain(6 + (col % 2)))
+        continue
+      }
+      const touchesPath =
+        pathMask[rr - 1]?.[rc] ||
+        pathMask[rr + 1]?.[rc] ||
+        pathMask[rr]?.[rc - 1] ||
+        pathMask[rr]?.[rc + 1]
+      if (touchesPath) {
+        const n = pathMask[rr - 1]?.[rc] === true
+        const s = pathMask[rr + 1]?.[rc] === true
+        const e = pathMask[rr]?.[rc + 1] === true
+        const w = pathMask[rr]?.[rc - 1] === true
+        setTile(layers, "ground", rc, rr, grassBlendGid(n, s, e, w))
+      } else {
+        setTile(layers, "ground", rc, rr, G.terrain((col + row) % 3 === 0 ? 32 : 0))
+        if ((col + row) % 6 === 0) setTile(layers, "decals", rc, rr, G.decals(9 + ((col + row) % 3)))
+      }
+    }
+  }
+}
+
+function stampCottage(
+  layers: Layers,
+  col: number,
+  row: number,
+  wine: boolean,
+) {
+  const ridge = wine ? G.buildings(8) : G.buildings(0)
+  const mid = wine ? G.buildings(9) : G.buildings(1)
+  setTile(layers, "buildings", col, row, ridge)
+  setTile(layers, "buildings", col + 1, row, mid)
+  setTile(layers, "buildings", col + 2, row, ridge)
+  setTile(layers, "buildings", col, row + 1, G.buildings(16))
+  setTile(layers, "buildings", col + 1, row + 1, G.buildings(21))
+  setTile(layers, "buildings", col + 2, row + 1, G.buildings(18))
+  setTile(layers, "buildings", col, row + 2, G.buildings(23))
+  setTile(layers, "buildings", col + 1, row + 2, G.buildings(20))
+  setTile(layers, "buildings", col + 2, row + 2, G.buildings(23))
+  setTile(layers, "decals", col + 1, row + 1, G.decals(26))
+  setTile(layers, "props", col + 1, row + 3, G.props(2))
+  setTile(layers, "props", col + 1, row + 4, G.props(3))
+}
+
+function stampTavern(layers: Layers, col: number, row: number) {
+  const tiles: Array<[number, number, number]> = [
     [0, 0, G.buildings(5)],
     [1, 0, G.buildings(1)],
     [2, 0, G.buildings(6)],
@@ -168,23 +394,73 @@ function paintHarborHub(
     [1, 3, G.buildings(23)],
     [2, 3, G.buildings(23)],
   ]
-  for (const [dc, dr, gid] of tavernTiles) {
-    setTile(layers, "buildings", tavernCol + dc, tavernRow + dr, gid)
+  for (const [dc, dr, gid] of tiles) {
+    setTile(layers, "buildings", col + dc, row + dr, gid)
   }
-  setTile(layers, "decals", tavernCol + 1, tavernRow, G.decals(1))
-  setTile(layers, "decals", tavernCol + 1, tavernRow + 1, G.decals(26))
+  setTile(layers, "decals", col + 1, row, G.decals(1))
+  setTile(layers, "decals", col + 1, row + 1, G.decals(26))
+  setTile(layers, "props", col + 1, row + 4, G.props(2))
+  setTile(layers, "props", col + 1, row + 5, G.props(3))
+}
 
-  // Rope seller stall (hs-rope-seller)
-  setTile(layers, "props", baseCol + 24, baseRow + 10, G.props(14))
-  setTile(layers, "props", baseCol + 25, baseRow + 10, G.props(15))
-  setTile(layers, "props", baseCol + 24, baseRow + 11, G.props(20))
-  setTile(layers, "props", baseCol + 25, baseRow + 11, G.props(21))
+function placeHotspotMarkers(
+  layers: Layers,
+  scene: ExploreScene,
+  chunkX: number,
+  chunkY: number,
+) {
+  const baseCol = chunkX * SCENE_COLS
+  const baseRow = chunkY * SCENE_ROWS
+  for (const hs of scene.hotspots) {
+    const { col, row } = normPointToSceneTile(hs.standAt.x, hs.standAt.y)
+    const rc = baseCol + col
+    const rr = baseRow + row
+    if (hs.id.startsWith("hs-exit-")) {
+      setTile(layers, "props", rc, rr - 1, G.props(2))
+      setTile(layers, "props", rc, rr, G.props(3))
+      setTile(layers, "decals", rc, rr, G.decals(26))
+    } else if (hs.id === "hs-crates" || hs.id === "hs-cellar-crates") {
+      setTile(layers, "props", rc - 1, rr, G.props(28))
+      setTile(layers, "props", rc, rr, G.props(0))
+    } else if (hs.id === "hs-rope-seller" || hs.id.includes("stall")) {
+      setTile(layers, "props", rc, rr - 1, G.props(14))
+      setTile(layers, "props", rc + 1, rr - 1, G.props(15))
+      setTile(layers, "props", rc, rr, G.props(20))
+      setTile(layers, "props", rc + 1, rr, G.props(21))
+    } else if (hs.id === "hs-ferry-gangplank" || hs.id === "hs-midspan-rail") {
+      setTile(layers, "props", rc, rr, G.props(30))
+      setTile(layers, "decals", rc, rr, G.decals(19))
+    } else if (hs.id === "hs-tide-register" || hs.id === "hs-toll-slate") {
+      setTile(layers, "props", rc, rr, G.props(23))
+    } else if (hs.type === "npc") {
+      setTile(layers, "decals", rc, rr, G.decals(7))
+    }
+  }
+}
 
-  // Dock crates (hs-crates)
-  setTile(layers, "props", baseCol + 4, baseRow + 11, G.props(28))
-  setTile(layers, "props", baseCol + 5, baseRow + 12, G.props(0))
+function paintHarborHub(
+  layers: Layers,
+  scene: ExploreScene,
+  chunkX: number,
+  chunkY: number,
+  pathMask: boolean[][],
+) {
+  const baseCol = chunkX * SCENE_COLS
+  const baseRow = chunkY * SCENE_ROWS
+  stampSampleOntoRegion(layers, "public/world/maps/harbor-street-sample.tmj", baseCol + 4, baseRow + 2)
+  const walkable = readWalkable(scene)
 
-  // Tide observatory / stone building mass (north-east exits)
+  for (let row = 0; row < SCENE_ROWS; row++) {
+    for (let col = 0; col < SCENE_COLS; col++) {
+      if (isWalkCell(walkable, col, row)) continue
+      paintBlockedCell(layers, "harbor_estuary", baseCol + col, baseRow + row, col, row)
+    }
+  }
+
+  paintWalkableGround(layers, walkable, baseCol, baseRow, pathMask, true)
+
+  stampTavern(layers, baseCol + 9, baseRow + 4)
+
   for (let row = 0; row < 5; row++) {
     for (let col = 24; col < 30; col++) {
       if (!isWalkCell(walkable, col, row)) {
@@ -193,11 +469,10 @@ function paintHarborHub(
     }
   }
 
-  // Warp pier: ensure walkable quay tiles at rivervale sail point
   const sailCol = baseCol + 10
   const sailRow = baseRow + 14
-  setTile(layers, "ground", sailCol, sailRow, G.terrain(6))
-  setTile(layers, "props", sailCol, sailRow, G.props(30))
+  setTile(layers, "ground", sailCol, sailRow, G.terrain(31))
+  setTile(layers, "props", sailCol, sailRow, G.props(11))
 }
 
 function paintRivervaleHub(
@@ -205,6 +480,7 @@ function paintRivervaleHub(
   scene: ExploreScene,
   chunkX: number,
   chunkY: number,
+  pathMask: boolean[][],
 ) {
   const baseCol = chunkX * SCENE_COLS
   const baseRow = chunkY * SCENE_ROWS
@@ -213,61 +489,16 @@ function paintRivervaleHub(
 
   for (let row = 0; row < SCENE_ROWS; row++) {
     for (let col = 0; col < SCENE_COLS; col++) {
-      const rc = baseCol + col
-      const rr = baseRow + row
-      const walk = isWalkCell(walkable, col, row)
-      const edgeRiver = col <= 2 || col >= SCENE_COLS - 3
-
-      if (!walk) {
-        if (edgeRiver && row >= 4 && row <= 15) {
-          setTile(layers, "ground", rc, rr, G.terrain(1))
-          setTile(layers, "water_and_edges", rc, rr, G.water(0))
-          if (col <= 2) setTile(layers, "water_and_edges", rc, rr, G.water(7))
-          if (col >= SCENE_COLS - 3) setTile(layers, "water_and_edges", rc, rr, G.water(6))
-        } else if (row <= 3 || row >= 16) {
-          setTile(layers, "ground", rc, rr, G.terrain(0))
-          setTile(layers, "buildings", rc, rr, G.buildings(17 + ((col + row) % 2)))
-        }
-        continue
-      }
-
-      const pathCenter = col >= 14 && col <= 17
-      setTile(
-        layers,
-        "ground",
-        rc,
-        rr,
-        pathCenter ? G.terrain(24 + (row % 2)) : G.terrain((col + row) % 3 === 0 ? 32 : 0),
-      )
-      if (!pathCenter && (col + row) % 5 === 0) {
-        setTile(layers, "decals", rc, rr, G.decals(9 + ((col + row) % 2)))
-      }
+      if (isWalkCell(walkable, col, row)) continue
+      paintBlockedCell(layers, "rivervale", baseCol + col, baseRow + row, col, row)
     }
   }
 
-  // Bridge cottages
-  const cottageA = baseCol + 6
-  const cottageB = baseCol + 22
-  const cottageRow = baseRow + 5
-  for (const [cx, wine] of [
-    [cottageA, false],
-    [cottageB, true],
-  ] as const) {
-    const ridge = wine ? G.buildings(8) : G.buildings(0)
-    const mid = wine ? G.buildings(9) : G.buildings(1)
-    setTile(layers, "buildings", cx, cottageRow, ridge)
-    setTile(layers, "buildings", cx + 1, cottageRow, mid)
-    setTile(layers, "buildings", cx + 2, cottageRow, ridge)
-    setTile(layers, "buildings", cx, cottageRow + 1, G.buildings(16))
-    setTile(layers, "buildings", cx + 1, cottageRow + 1, G.buildings(21))
-    setTile(layers, "buildings", cx + 2, cottageRow + 1, G.buildings(18))
-    setTile(layers, "buildings", cx, cottageRow + 2, G.buildings(23))
-    setTile(layers, "buildings", cx + 1, cottageRow + 2, G.buildings(20))
-    setTile(layers, "buildings", cx + 2, cottageRow + 2, G.buildings(23))
-    setTile(layers, "decals", cx + 1, cottageRow + 1, G.decals(26))
-  }
+  paintWalkableGround(layers, walkable, baseCol, baseRow, pathMask, false)
 
-  // Stone bridge deck across the river (visual)
+  stampCottage(layers, baseCol + 6, baseRow + 5, false)
+  stampCottage(layers, baseCol + 22, baseRow + 5, true)
+
   for (let col = 3; col < SCENE_COLS - 3; col++) {
     if (col >= 13 && col <= 18) {
       setTile(layers, "ground", baseCol + col, baseRow + 10, G.terrain(3))
@@ -275,17 +506,9 @@ function paintRivervaleHub(
     }
   }
 
-  // Trees along the green
-  setTile(layers, "props", baseCol + 11, baseRow + 8, G.props(18))
-  setTile(layers, "props", baseCol + 12, baseRow + 8, G.props(19))
-  setTile(layers, "props", baseCol + 11, baseRow + 9, G.props(26))
-  setTile(layers, "props", baseCol + 12, baseRow + 9, G.props(27))
-  setTile(layers, "props", baseCol + 19, baseRow + 10, G.props(16))
-  setTile(layers, "props", baseCol + 20, baseRow + 10, G.props(17))
-  setTile(layers, "props", baseCol + 19, baseRow + 11, G.props(24))
-  setTile(layers, "props", baseCol + 20, baseRow + 11, G.props(25))
+  paintTreeCluster(layers, baseCol + 11, baseRow + 8)
+  paintTreeCluster(layers, baseCol + 19, baseRow + 10)
 
-  // Harbor downriver warp footing
   const harborCol = baseCol + 16
   const harborRow = baseRow + 15
   setTile(layers, "ground", harborCol, harborRow, G.terrain(31))
@@ -312,42 +535,18 @@ function enforceWalkableClearance(
   }
 }
 
-function scatterBackdropVariety(
-  layers: Layers,
-  regionId: "harbor_estuary" | "rivervale",
-  chunkX: number,
-  chunkY: number,
-) {
-  const baseCol = chunkX * SCENE_COLS
-  const baseRow = chunkY * SCENE_ROWS
-  for (let row = 0; row < SCENE_ROWS; row++) {
-    for (let col = 0; col < SCENE_COLS; col++) {
-      const rc = baseCol + col
-      const rr = baseRow + row
-      const h = (rc * 17 + rr * 31) % 97
-      if (h % 11 !== 0) continue
-      if (layers.buildings[idx(rc, rr)] || layers.water_and_edges[idx(rc, rr)]) continue
-      if (regionId === "harbor_estuary") {
-        setTile(layers, "ground", rc, rr, G.terrain(33 + (h % 3)))
-        if (h % 23 === 0) setTile(layers, "decals", rc, rr, G.decals(11 + (h % 3)))
-        if (h % 29 === 0) setTile(layers, "props", rc, rr, G.props(22 + (h % 4)))
-      } else {
-        setTile(layers, "ground", rc, rr, G.terrain([0, 1, 2, 24, 25, 32][h % 6] ?? 0))
-        if (h % 13 === 0) setTile(layers, "decals", rc, rr, G.decals(8 + (h % 12)))
-        if (h % 17 === 0) setTile(layers, "props", rc, rr, G.props((h % 20) + 4))
-        if (h % 9 === 0) setTile(layers, "water_and_edges", rc, rr, G.water(h % 12))
-      }
-    }
-  }
-}
-
-function fillRegionBackdrop(layers: Layers, regionId: "harbor_estuary" | "rivervale") {
-  const sand = G.terrain(4)
-  const grass = G.terrain(0)
+function stripFenceWallRows(layers: Layers) {
+  const h = hubChunkBounds()
   for (let row = 0; row < REGION_ROWS; row++) {
     for (let col = 0; col < REGION_COLS; col++) {
-      if (layers.ground[idx(col, row)]) continue
-      setTile(layers, "ground", col, row, regionId === "harbor_estuary" ? sand : grass)
+      const gid = getTile(layers, "props", col, row)
+      if (!EDGE_WALL_PROP_GIDS.has(gid)) continue
+      const edgeBand = row <= 2 || row >= REGION_ROWS - 3 || col <= 2 || col >= REGION_COLS - 3
+      const hubNorth = row >= h.r0 && row <= h.r0 + 3 && col >= h.c0 && col <= h.c1
+      const hubSouth = row >= h.r1 - 2 && row <= h.r1 && col >= h.c0 && col <= h.c1
+      if (edgeBand || hubNorth || hubSouth) {
+        setTile(layers, "props", col, row, 0)
+      }
     }
   }
 }
@@ -376,20 +575,27 @@ export function generateRegionMap(regionId: "harbor_estuary" | "rivervale"): Gen
   const regionJson = getRegionJson(regionId)
   const pack = serializeExploreScenesPack()
   const sceneMap = buildSceneMapFromPack(pack)
+  const collision = buildCollisionForRegion(regionJson, sceneMap).walkable
+  const warpTargets = regionJson.warps.map((w) => ({ tileX: w.tileX, tileY: w.tileY }))
+  const pathMask = computeMainPathMask(collision, regionJson.spawns.default, warpTargets)
+
   const layers = emptyLayers()
-  fillRegionBackdrop(layers, regionId)
+  if (regionId === "harbor_estuary") paintEstuaryBackdrop(layers)
+  else paintRivervaleBackdrop(layers)
 
   for (const chunk of regionJson.chunks) {
     const scene = sceneMap.get(chunk.locationId)
     if (!scene) continue
     if (regionId === "harbor_estuary") {
-      paintHarborHub(layers, scene, chunk.chunkX, chunk.chunkY)
+      paintHarborHub(layers, scene, chunk.chunkX, chunk.chunkY, pathMask)
     } else {
-      paintRivervaleHub(layers, scene, chunk.chunkX, chunk.chunkY)
+      paintRivervaleHub(layers, scene, chunk.chunkX, chunk.chunkY, pathMask)
     }
-    scatterBackdropVariety(layers, regionId, chunk.chunkX, chunk.chunkY)
+    placeHotspotMarkers(layers, scene, chunk.chunkX, chunk.chunkY)
     enforceWalkableClearance(layers, scene, chunk.chunkX, chunk.chunkY)
   }
+
+  stripFenceWallRows(layers)
 
   const tilesets = loadEmbeddedTilesetsFromSample()
   const mapLayers = [
@@ -450,6 +656,72 @@ export function classifyBlockedGids(tilesets: Array<{ firstgid: number; tiles?: 
   return blocked
 }
 
+export function detectEdgeWallRows(
+  map: { layers: Array<{ name: string; data: number[] }> },
+): string[] {
+  const props = map.layers.find((l) => l.name === "props")
+  if (!props) return []
+  const errors: string[] = []
+  const h = hubChunkBounds()
+  const scanRows = new Set<number>([
+    0,
+    1,
+    2,
+    REGION_ROWS - 3,
+    REGION_ROWS - 2,
+    REGION_ROWS - 1,
+    h.r0,
+    h.r0 + 1,
+    h.r0 + 2,
+    h.r0 + 3,
+    h.r1 - 2,
+    h.r1 - 1,
+    h.r1,
+  ])
+
+  for (const row of scanRows) {
+    let run = 0
+    let wallCount = 0
+    for (let col = 0; col < REGION_COLS; col++) {
+      const gid = props.data[idx(col, row)] ?? 0
+      const isWall = EDGE_WALL_PROP_GIDS.has(gid)
+      if (isWall) {
+        run++
+        wallCount++
+      } else {
+        if (run >= 8) errors.push(`edge_wall_row:${row}:${col - run}`)
+        run = 0
+      }
+    }
+    if (run >= 8) errors.push(`edge_wall_row:${row}:${REGION_COLS - run}`)
+    if (wallCount >= 12 && wallCount / REGION_COLS > 0.35) {
+      errors.push(`edge_wall_density:${row}:${wallCount}`)
+    }
+  }
+  return errors
+}
+
+export function validatePathConnectivity(
+  walkable: boolean[][],
+  regionJson: WorldRegionJson,
+): string[] {
+  const errors: string[] = []
+  const mask = computeMainPathMask(
+    walkable,
+    regionJson.spawns.default,
+    regionJson.warps.map((w) => ({ tileX: w.tileX, tileY: w.tileY })),
+  )
+  for (const warp of regionJson.warps) {
+    if (!mask[warp.tileY]?.[warp.tileX]) {
+      errors.push(`path_unreachable:${warp.id}`)
+    }
+  }
+  if (!mask[regionJson.spawns.default.tileY]?.[regionJson.spawns.default.tileX]) {
+    errors.push("path_unreachable:default_spawn")
+  }
+  return errors
+}
+
 export function validateGeneratedMap(
   regionJson: WorldRegionJson,
   map: { tilesets: unknown[]; layers: Array<{ name: string; data: number[] }> },
@@ -490,8 +762,6 @@ export function validateGeneratedMap(
       if (gid > maxGid || !gidToSet.has(gid)) {
         errors.push(`orphan_gid:${layer.name}:${gid}`)
       }
-      const col = 0
-      void col
     }
   }
   if (usedGids.size < minDistinct) errors.push(`too_few_tiles:${usedGids.size}`)
@@ -519,6 +789,9 @@ export function validateGeneratedMap(
       errors.push(`warp_blocked:${warp.id}`)
     }
   }
+
+  errors.push(...detectEdgeWallRows(map))
+  errors.push(...validatePathConnectivity(collisionWalkable, regionJson))
 
   return errors
 }
