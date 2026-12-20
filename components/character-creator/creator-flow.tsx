@@ -100,10 +100,6 @@ function sanitizeFeatures(lineage: LineageId, features: DistinguishingFeatureId[
   return features.filter((f) => allowed.has(f)).slice(0, 2)
 }
 
-function pickOne<T extends { id: string }>(rows: readonly T[]): T {
-  return rows[Math.floor(Math.random() * rows.length)]!
-}
-
 export type CreatorArchetypeRow = {
   id: string
   title: string
