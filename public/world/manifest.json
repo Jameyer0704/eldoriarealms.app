@@ -14,7 +14,12 @@
     "buildings-rivervale-append-1": "/world/tilesets/v1.4/rivervale-harbor/buildings-rivervale-append-1.tsj",
     "buildings-rivervale-append-2": "/world/tilesets/v1.4/rivervale-harbor/buildings-rivervale-append-2.tsj",
     "props-rivervale-append": "/world/tilesets/v1.4/rivervale-harbor/props-rivervale-append.tsj",
-    "tiles-v1.4-extras": "/world/tilesets/v1.4/rivervale-harbor/tiles-v1.4-extras.tsj"
+    "tiles-v1.4-extras": "/world/tilesets/v1.4/rivervale-harbor/tiles-v1.4-extras.tsj",
+    "shore-v1.5-1": "/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-1.tsj",
+    "shore-v1.5-2": "/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-2.tsj",
+    "shore-v1.5-3": "/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-3.tsj",
+    "shore-v1.5-4": "/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-4.tsj",
+    "shore-v1.5-5": "/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-5.tsj"
   },
   "sprites": {
     "player": "/world/sprites/v1.1/player-walk-v2.png",

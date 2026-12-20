@@ -44,6 +44,7 @@ describe("sprites-v1.1 manifest", () => {
   it("points the manifest at the v1.4 tileset pack and walk-v2 player sheet", () => {
     const manifest = getWorldManifest()
     expect(manifest.tilesets.water).toContain("v1.4/rivervale-harbor/water.tsj")
+    expect(manifest.tilesets["shore-v1.5-1"]).toBe("/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-1.tsj")
     expect(manifest.tilesets["terrain-rivervale-append"]).toContain("terrain-rivervale-append.tsj")
     expect(tilesetImageUrl(manifest.tilesets.water)).toMatch(/water\.png$/)
     expect(manifest.sprites.player).toBe("/world/sprites/v1.1/player-walk-v2.png")

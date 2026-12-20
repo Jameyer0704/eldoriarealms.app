@@ -181,6 +181,7 @@ describe("world2d region maps", () => {
     const roots = [
       join(process.cwd(), "public/world/maps"),
       join(process.cwd(), "public/world/tilesets/v1.4/rivervale-harbor"),
+      join(process.cwd(), "public/world/tilesets/v1.5/rivervale-harbor"),
     ]
     for (const dir of roots) {
       for (const name of readdirSync(dir)) {
@@ -200,7 +201,7 @@ describe("world2d region maps", () => {
     }
   })
 
-  it("embeds the v1.4 Rivervale append tilesets on region maps", () => {
+  it("embeds the v1.4 append tilesets and v1.5 curved shores on region maps", () => {
     for (const regionId of ["harbor_estuary", "rivervale"] as const) {
       const map = loadMap(`${regionId}.tmj`)
       const names = map.tilesets.map((ts) => ts.name)
@@ -216,15 +217,26 @@ describe("world2d region maps", () => {
         "buildings-rivervale-append-2",
         "props-rivervale-append",
         "tiles-v1.4-extras",
+        "shore-v1.5-1",
+        "shore-v1.5-2",
+        "shore-v1.5-3",
+        "shore-v1.5-4",
+        "shore-v1.5-5",
       ])
       expect(map.tilesets.find((ts) => ts.name === "props")?.tilecount).toBe(32)
       expect(map.tilesets.find((ts) => ts.name === "props")?.firstgid).toBe(101)
       expect(map.tilesets.find((ts) => ts.name === "decals")?.firstgid).toBe(145)
       expect(map.tilesets.find((ts) => ts.name === "tiles-v1.4-extras")?.firstgid).toBe(265)
+      expect(map.tilesets.find((ts) => ts.name === "shore-v1.5-1")?.firstgid).toBe(289)
+      expect(map.tilesets.find((ts) => ts.name === "shore-v1.5-5")?.firstgid).toBe(545)
+      expect(map.tilesets.find((ts) => ts.name === "shore-v1.5-1")?.image).toBe(
+        "/world/tilesets/v1.5/rivervale-harbor/shore-v1.5-1.png",
+      )
     }
     const rivervale = loadMap("rivervale.tmj")
     const used = new Set(rivervale.layers.flatMap((layer) => layer.data ?? []))
     expect([...used].some((gid) => gid >= 177)).toBe(true)
+    expect([...used].some((gid) => gid >= 289)).toBe(true)
   })
 })
 
@@ -311,7 +323,12 @@ describe("world2d map layer contract", () => {
         const row = Math.floor(i / map.width)
         if (open.has(`${col},${row}`)) continue
         const groundType = types.get(ground[i] ?? 0) ?? ""
-        if (groundType.startsWith("water_") || groundType.startsWith("shore_") || groundType.startsWith("quay_water")) {
+        const waterGround =
+          groundType.startsWith("water_") ||
+          groundType.startsWith("shore_sand_") ||
+          groundType.startsWith("quay_water") ||
+          groundType.endsWith("_water")
+        if (waterGround) {
           expect(collision[i], `${file} water ${col},${row}`).not.toBe(0)
         }
         for (const gid of [decor[i] ?? 0, above[i] ?? 0]) {

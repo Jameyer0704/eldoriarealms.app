@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * Ship Lyra's authored region maps on the engine layer contract.
- * Source: maps-v1.1 when present, otherwise maps-v1.
+ * Source: maps-v1.2 when present, otherwise maps-v1.1, then maps-v1.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const root = process.cwd()
 const storeRoots = [
+  "/cursor/stores/bot/eldoria/world-art/maps-v1.2",
   "/cursor/stores/bot/eldoria/world-art/maps-v1.1",
   "/cursor/stores/bot/eldoria/world-art/maps-v1",
 ]
@@ -17,8 +18,8 @@ if (!sourceDir) {
   if (existsSync(shipped)) {
     const map = JSON.parse(readFileSync(shipped, "utf8"))
     const names = (map.tilesets ?? []).map((tileset) => tileset.name)
-    if (names.includes("tiles-v1.4-extras") && map.layers?.some((layer) => layer.name === "above")) {
-      console.log("authored store maps missing; keeping shipped v1.4 region maps")
+    if (names.includes("shore-v1.5-1") && map.layers?.some((layer) => layer.name === "above")) {
+      console.log("authored store maps missing; keeping shipped v1.5 region maps")
       process.exit(0)
     }
   }
@@ -117,8 +118,13 @@ function convert(regionId) {
     type === "garden_wall" ||
     type === "tarnished_flagon" ||
     type === "rivervale_priory"
+  const waterGround = (gid) => {
+    if (WATER.has(gid)) return true
+    const type = tileType.get(gid) ?? ""
+    return type.startsWith("water_") || type.startsWith("shore_sand_") || type.startsWith("quay_water") || type.endsWith("_water")
+  }
   for (let i = 0; i < ground.data.length; i++) {
-    if (WATER.has(ground.data[i])) blocked[i] = COLLISION
+    if (waterGround(ground.data[i])) blocked[i] = COLLISION
     const decorType = tileType.get(decor.data[i]) ?? ""
     const aboveType = tileType.get(above.data[i]) ?? ""
     if (buildingType(decorType) || buildingType(aboveType)) blocked[i] = COLLISION
@@ -270,7 +276,8 @@ function convert(regionId) {
     const copy = { ...tileset }
     delete copy.source
     if (typeof copy.image === "string" && !copy.image.startsWith("/")) {
-      copy.image = `/world/tilesets/v1.4/rivervale-harbor/${copy.image}`
+      const pack = String(copy.name ?? "").startsWith("shore-v1.5-") ? "v1.5" : "v1.4"
+      copy.image = `/world/tilesets/${pack}/rivervale-harbor/${copy.image}`
     }
     return copy
   })

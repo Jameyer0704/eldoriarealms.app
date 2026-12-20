@@ -1,0 +1,33 @@
+{
+ "columns": 8,
+ "image": "shore-v1.5-5.png",
+ "imageheight": 64,
+ "imagewidth": 512,
+ "margin": 0,
+ "name": "shore-v1.5-5",
+ "spacing": 0,
+ "tilecount": 4,
+ "tiledversion": "1.11.0",
+ "tileheight": 64,
+ "tilewidth": 64,
+ "type": "tileset",
+ "version": "1.10",
+ "tiles": [
+  {
+   "id": 0,
+   "type": "shore_curve_12_36_-36_-24_bank"
+  },
+  {
+   "id": 1,
+   "type": "shore_curve_48_24_-12_-24_bank"
+  },
+  {
+   "id": 2,
+   "type": "shore_curve_24_12_-24_-36_bank"
+  },
+  {
+   "id": 3,
+   "type": "shore_curve_12_-12_-36_-48_water"
+  }
+ ]
+}

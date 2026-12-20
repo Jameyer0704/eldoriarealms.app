@@ -124,9 +124,10 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
           }
           for (const ts of pending) {
             // Load by tileset name. Phaser resolves embedded image paths against the map URL.
+            const pack = ts.name.startsWith("shore-v1.5-") ? "v1.5" : "v1.4"
             this.load.image(
               ts.name,
-              `${base}/world/tilesets/v1.4/rivervale-harbor/${ts.name}.png`,
+              `${base}/world/tilesets/${pack}/rivervale-harbor/${ts.name}.png`,
             )
           }
           this.load.once("complete", draw)
