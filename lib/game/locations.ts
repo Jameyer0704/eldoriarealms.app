@@ -14,6 +14,12 @@ export type LocationId =
   | "loc_harbor_vaults"
   | "loc_ysras_cove"
   | "loc_nerissa_reef_shrine"
+  | "loc_lantern_bridge"
+  | "loc_tarnished_flagon"
+  | "loc_cider_cellar"
+  | "loc_rivervale_quays"
+  | "loc_rivervale_priory"
+  | "loc_hesk_orchard"
 
 export type QuestFlag = string
 
@@ -149,6 +155,7 @@ export const LOCATIONS: readonly LocationDef[] = [
     ],
     exits: [
       { to: "loc_lantern_lark", label: "The Lantern & Lark", turns: 0 },
+      { to: "loc_lantern_bridge", label: "The Lantern Bridge", turns: 1 },
       { to: "loc_moon_garden", label: "Moon Garden", turns: 1 },
       { to: "loc_tide_observatory", label: "Tide Observatory", turns: 1 },
       { to: "loc_salt_market", label: "Salt Market", turns: 0 },
@@ -629,7 +636,120 @@ export const LOCATIONS: readonly LocationDef[] = [
   },
 ] as const
 
-const byId = new Map(LOCATIONS.map((loc) => [loc.id, loc]))
+/** Rivervale rooms reused from authored batch-02 ids, names, and descriptions. */
+export const RIVERVALE_LOCATIONS: readonly LocationDef[] = [
+  {
+    id: "loc_lantern_bridge",
+    name: "The Lantern Bridge",
+    aliases: ["Lantern Bridge", "the bridge"],
+    kind: "docks",
+    stop: "The Lantern Bridge",
+    artKey: "lantern_bridge",
+    atmosphereDay:
+      "A stone bridge strung with lanterns that burn even at noon, with a toll house at its eastern end.",
+    atmosphereNight: "Lanterns double in the black water, and the fog hides whoever waits at the far end.",
+    rooms: [{ id: "bridge", name: "Bridge", atmosphere: {}, actions: [] }],
+    exits: [
+      { to: "loc_rivervale_quays", label: "Rivervale Quays", turns: 0 },
+      { to: "loc_tarnished_flagon", label: "The Tarnished Flagon", turns: 0 },
+      { to: "loc_rivervale_priory", label: "Rivervale Priory", turns: 1 },
+      { to: "loc_harbor_docks", label: "Harbor Docks", turns: 1 },
+    ],
+    presence: {},
+  },
+  {
+    id: "loc_tarnished_flagon",
+    name: "The Tarnished Flagon",
+    aliases: ["Tarnished Flagon", "the Flagon"],
+    kind: "tavern",
+    stop: "The Tarnished Flagon",
+    artKey: "tarnished_flagon",
+    atmosphereDay:
+      "Rivervale's riverside inn, warm with cider, gossip and a fire that never quite goes out.",
+    atmosphereNight: "Apple cider, woodsmoke, low voices.",
+    rooms: [{ id: "taproom", name: "Taproom", atmosphere: {}, actions: [] }],
+    exits: [
+      { to: "loc_lantern_bridge", label: "The Lantern Bridge", turns: 0 },
+      { to: "loc_cider_cellar", label: "The Cider Cellar", turns: 0 },
+      { to: "loc_rivervale_quays", label: "Rivervale Quays", turns: 0 },
+      { to: "loc_hesk_orchard", label: "Hesk Orchard", turns: 1 },
+    ],
+    presence: {},
+  },
+  {
+    id: "loc_cider_cellar",
+    name: "The Cider Cellar",
+    aliases: ["Cider Cellar"],
+    kind: "vault",
+    stop: "The Cider Cellar",
+    artKey: "cider_cellar",
+    atmosphereDay:
+      "Vaulted cellars beneath the Tarnished Flagon, where cider ages and other things are kept.",
+    atmosphereNight: "Cool stone, sweet cider, candle smoke.",
+    rooms: [{ id: "cellar", name: "Cellar", atmosphere: {}, actions: [] }],
+    exits: [
+      { to: "loc_tarnished_flagon", label: "The Tarnished Flagon", turns: 0 },
+      {
+        to: "loc_rivervale_quays",
+        label: "Rivervale Quays",
+        turns: 1,
+        hidden: true,
+        revealFlag: "cellar_river_door",
+      },
+    ],
+    presence: {},
+  },
+  {
+    id: "loc_rivervale_quays",
+    name: "Rivervale Quays",
+    aliases: ["the quays"],
+    kind: "docks",
+    stop: "Rivervale Quays",
+    artKey: "rivervale_quays",
+    atmosphereDay: "Working quays below the bridge, crowded with barges, cider crates and rope.",
+    atmosphereNight: "Wet rope, tar, apples, river fog.",
+    rooms: [{ id: "quay", name: "Quay", atmosphere: {}, actions: [] }],
+    exits: [
+      { to: "loc_lantern_bridge", label: "The Lantern Bridge", turns: 0 },
+      { to: "loc_tarnished_flagon", label: "The Tarnished Flagon", turns: 0 },
+      { to: "loc_hesk_orchard", label: "Hesk Orchard", turns: 1 },
+    ],
+    presence: {},
+  },
+  {
+    id: "loc_rivervale_priory",
+    name: "Rivervale Priory",
+    aliases: ["the priory"],
+    kind: "archive",
+    stop: "Rivervale Priory",
+    artKey: "rivervale_priory",
+    atmosphereDay: "An old priory above the river where the Lantern Treaty was copied and kept.",
+    atmosphereNight: "Candle wax, old vellum, river damp.",
+    rooms: [{ id: "cloister", name: "Cloister", atmosphere: {}, actions: [] }],
+    exits: [{ to: "loc_lantern_bridge", label: "The Lantern Bridge", turns: 1 }],
+    presence: {},
+  },
+  {
+    id: "loc_hesk_orchard",
+    name: "Hesk Orchard",
+    aliases: ["the orchard"],
+    kind: "grove",
+    stop: "Hesk Orchard",
+    artKey: "hesk_orchard",
+    atmosphereDay: "Gran Hesk's apple orchard sloping down to the river above the Flagon.",
+    atmosphereNight: "Apples, wet grass, woodsmoke.",
+    rooms: [{ id: "orchard", name: "Orchard", atmosphere: {}, actions: [] }],
+    exits: [
+      { to: "loc_tarnished_flagon", label: "The Tarnished Flagon", turns: 1 },
+      { to: "loc_rivervale_quays", label: "Rivervale Quays", turns: 1 },
+    ],
+    presence: {},
+  },
+]
+
+export const GRAPH_LOCATIONS: readonly LocationDef[] = [...LOCATIONS, ...RIVERVALE_LOCATIONS]
+
+const byId = new Map(GRAPH_LOCATIONS.map((loc) => [loc.id, loc]))
 
 export function locationById(id: LocationId): LocationDef {
   const loc = byId.get(id)
@@ -644,9 +764,9 @@ const locationKey = (value: string) =>
 export function exactLocation(raw: string): LocationDef | undefined {
   const key = locationKey(raw)
   if (key.startsWith("loc_") || key.startsWith("loc-")) {
-    return LOCATIONS.find((loc) => loc.id === key.replaceAll("-", "_"))
+    return GRAPH_LOCATIONS.find((loc) => loc.id === key.replaceAll("-", "_"))
   }
-  return LOCATIONS.find((loc) =>
+  return GRAPH_LOCATIONS.find((loc) =>
     locationKey(loc.name) === key ||
     (loc.stop && locationKey(loc.stop) === key) ||
     loc.aliases.some((alias) => locationKey(alias) === key),
@@ -666,6 +786,12 @@ export function resolveLocationId(raw: string | null | undefined): LocationId | 
   if (/maren manor/.test(norm)) return "loc_maren_manor"
   if (/moonpetal grove/.test(norm)) return "loc_moonpetal_grove"
   if (/salt archive/.test(norm)) return "loc_salt_archive"
+  if (/lantern bridge/.test(norm)) return "loc_lantern_bridge"
+  if (/tarnished flagon/.test(norm)) return "loc_tarnished_flagon"
+  if (/cider cellar/.test(norm)) return "loc_cider_cellar"
+  if (/rivervale quays/.test(norm)) return "loc_rivervale_quays"
+  if (/rivervale priory/.test(norm)) return "loc_rivervale_priory"
+  if (/hesk orchard/.test(norm)) return "loc_hesk_orchard"
   return undefined
 }
 

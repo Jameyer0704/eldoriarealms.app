@@ -23,7 +23,9 @@ type Path = {
 // Library pins and narrated quests have separate progress records. Never
 // apply a catalog mark to a different quest that happens to reuse its ID.
 function paths(memory: StoryMemory, quests: JournalQuest[]) {
-  const pinned = memory.activeQuestId && lookupQuest(memory.activeQuestId)
+  const pinId = memory.trackedQuestId ?? memory.activeQuestId
+  const pinned = pinId && lookupQuest(pinId)
+  const pinnedQuest = pinId ? memory.quests?.find((quest) => quest.id === pinId) : undefined
   const result: Path[] = []
   if (pinned) {
     const done = new Set(memory.doneObjectiveIds)
@@ -35,6 +37,15 @@ function paths(memory: StoryMemory, quests: JournalQuest[]) {
       complete: objectives.every((o) => o.done),
       objectives,
       hint: pinned.sensory,
+    })
+  } else if (pinnedQuest) {
+    result.push({
+      id: pinnedQuest.id,
+      title: pinnedQuest.title,
+      kind: "Pinned quest",
+      complete: pinnedQuest.status === "complete",
+      objectives: pinnedQuest.objectives ?? [],
+      reward: typeof pinnedQuest.reward === "string" ? pinnedQuest.reward.trim() : undefined,
     })
   }
   for (const quest of quests) {

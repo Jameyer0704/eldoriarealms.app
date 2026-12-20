@@ -1,5 +1,5 @@
 import type { Exit, LocationDef, LocationId } from "@/lib/game/locations"
-import { LOCATIONS, locationById } from "@/lib/game/locations"
+import { GRAPH_LOCATIONS, LOCATIONS, locationById } from "@/lib/game/locations"
 import { hasQuestFlag, isExitRevealed } from "@/lib/game/location-presence"
 import { conditionsForLocation, evaluateCondition } from "@/lib/game/explore/conditions"
 import type {
@@ -34,9 +34,8 @@ export function exitTravelTurns(from: LocationId, exit: Exit): TravelTurnCost {
   return exit.turns === 0 ? 0 : 1
 }
 
-const HARBOR_LAYOUT: Record<
-  LocationId,
-  { x: number; y: number; label: string }
+const HARBOR_LAYOUT: Partial<
+  Record<LocationId, { x: number; y: number; label: string }>
 > = {
   loc_harbor_docks: { x: 0.18, y: 0.68, label: "Harbor Docks" },
   loc_lantern_lark: { x: 0.15, y: 0.21, label: "Lantern & Lark" },
@@ -49,6 +48,19 @@ const HARBOR_LAYOUT: Record<
   loc_harbor_vaults: { x: 0.3, y: 0.5, label: "Harbor Vaults" },
   loc_ysras_cove: { x: 0.84, y: 0.42, label: "Ysra's Cove" },
   loc_nerissa_reef_shrine: { x: 0.49, y: 0.6, label: "Reef Shrine Cove" },
+  loc_lantern_bridge: { x: 0.5, y: 0.08, label: "Lantern Bridge" },
+}
+
+const RIVERVALE_LAYOUT: Partial<
+  Record<LocationId, { x: number; y: number; label: string }>
+> = {
+  loc_lantern_bridge: { x: 0.5, y: 0.42, label: "Lantern Bridge" },
+  loc_tarnished_flagon: { x: 0.28, y: 0.58, label: "Tarnished Flagon" },
+  loc_cider_cellar: { x: 0.22, y: 0.78, label: "Cider Cellar" },
+  loc_rivervale_quays: { x: 0.72, y: 0.62, label: "Rivervale Quays" },
+  loc_rivervale_priory: { x: 0.5, y: 0.18, label: "Priory" },
+  loc_hesk_orchard: { x: 0.78, y: 0.28, label: "Hesk Orchard" },
+  loc_harbor_docks: { x: 0.5, y: 0.88, label: "Harbor Docks" },
 }
 
 function mapExitVisibility(memory: Record<string, unknown> | null) {
@@ -59,7 +71,21 @@ function mapExitVisibility(memory: Record<string, unknown> | null) {
 }
 
 function locationsInRegion(regionId: RegionId): LocationDef[] {
-  return LOCATIONS.filter((loc) => regionIdForGameLocation(loc.id) === regionId)
+  const locs = GRAPH_LOCATIONS.filter((loc) => regionIdForGameLocation(loc.id) === regionId)
+  if (regionId === "harbor_estuary") {
+    const bridge = GRAPH_LOCATIONS.find((loc) => loc.id === "loc_lantern_bridge")
+    return bridge ? [...locs, bridge] : locs
+  }
+  if (regionId === "rivervale") {
+    const docks = LOCATIONS.find((loc) => loc.id === "loc_harbor_docks")
+    return docks ? [...locs, docks] : locs
+  }
+  return locs
+}
+
+function layoutFor(regionId: RegionId, locId: LocationId) {
+  if (regionId === "rivervale") return RIVERVALE_LAYOUT[locId]
+  return HARBOR_LAYOUT[locId]
 }
 
 function discoveredSet(state: ExploreTravelWorldState): Set<LocationId> {
@@ -79,7 +105,7 @@ function adjacentDiscovered(
     if (!revealed.has(exit)) continue
     if (discovered.has(exit.to)) return true
   }
-  for (const other of LOCATIONS) {
+  for (const other of GRAPH_LOCATIONS) {
     for (const exit of other.exits) {
       if (exit.to !== locId) continue
       if (!revealed.has(exit)) continue
@@ -130,8 +156,8 @@ export function buildRegionMapModel(
   const edges: RegionMapEdge[] = []
 
   for (const loc of visible) {
-    const layout = HARBOR_LAYOUT[loc.id]
-    if (!layout && regionId === "harbor_estuary") continue
+    const layout = layoutFor(regionId, loc.id)
+    if (!layout && (regionId === "harbor_estuary" || regionId === "rivervale")) continue
     const visits = state.placeVisits.get(loc.id)?.visits ?? 0
     nodes.push({
       id: loc.id,

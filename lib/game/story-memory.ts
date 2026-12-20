@@ -165,6 +165,8 @@ export interface StoryMemory {
   knownPowerIds?: string[]
   activeQuestId?: string
   doneObjectiveIds?: string[]
+  /** Journal track pin. Persisted on story_memory JSON; no schema migration. */
+  trackedQuestId?: string
   /** Stream O — canon state v2 (persisted in jsonb, no migration). */
   canonVersion?: CanonFields["canonVersion"]
   heroine?: CanonFields["heroine"]
@@ -464,6 +466,11 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     Boolean(lookupPower(id)),
   )
   const activeQuestId = parseActiveQuestId((o as { activeQuestId?: unknown }).activeQuestId)
+  const trackedQuestIdRaw = (o as { trackedQuestId?: unknown }).trackedQuestId
+  const trackedQuestId =
+    typeof trackedQuestIdRaw === "string" && trackedQuestIdRaw.trim()
+      ? trackedQuestIdRaw.trim().slice(0, 80)
+      : undefined
   const doneObjectiveIds = parseLibraryIdList(
     (o as { doneObjectiveIds?: unknown }).doneObjectiveIds,
     24,
@@ -487,6 +494,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     knownPowerIds: _omitPowers,
     activeQuestId: _omitQuest,
     doneObjectiveIds: _omitDone,
+    trackedQuestId: _omitTracked,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -503,6 +511,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     knownPowerIds?: unknown
     activeQuestId?: unknown
     doneObjectiveIds?: unknown
+    trackedQuestId?: unknown
   }
   const merged: StoryMemory = {
     ...empty,
@@ -541,6 +550,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(knownPowerIds ? { knownPowerIds } : {}),
     ...(activeQuestId ? { activeQuestId } : {}),
     ...(doneObjectiveIds ? { doneObjectiveIds } : {}),
+    ...(trackedQuestId ? { trackedQuestId } : {}),
     ...(o.canonVersion === 2 ? { canonVersion: 2 as const } : {}),
     ...(o.heroine ? { heroine: o.heroine } : {}),
     ...(o.world ? { world: o.world } : {}),

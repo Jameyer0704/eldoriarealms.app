@@ -33,7 +33,6 @@ const TEST_PENDING_REFS = new Set<string>()
 
 const TEST_KNOWN_ONE_WAY = new Set([
   "loc-rivervale->loc-harbor-docks",
-  "loc-lantern-bridge->loc-harbor-docks",
   "loc-cider-cellar->loc-rivervale-quays",
   "loc-llerivalen->loc-lantern-bridge",
   "loc-sunken-court->loc-lantern-bridge",

@@ -10,8 +10,10 @@ import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
-import { confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
+import { commitHarborDoorArrivalInMemory, confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
 import { resolveLocationId } from "@/lib/game/locations"
+import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
+import { readQuestFlags } from "@/lib/game/quests/progress"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -1109,11 +1111,15 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
       conditions, is_dying: player.is_dying, death_save_successes: player.death_save_successes,
       death_save_failures: player.death_save_failures, inventoryIds: itemRows.map(item => item.id),
     }
-    const next = nestTurnSnapshot(before, { capturedAt: now.toISOString(), priorEventId: latest?.id ?? null, memory: before, player: sheet })
-    next.scene = { ...next.scene, where: journey.to, present: [] }
-    next.places = [...next.places.filter(place => place !== journey.to), journey.to].slice(-36)
+    const drafted = nestTurnSnapshot(before, { capturedAt: now.toISOString(), priorEventId: latest?.id ?? null, memory: before, player: sheet })
+    drafted.scene = { ...drafted.scene, where: journey.to, present: [] }
+    drafted.places = [...drafted.places.filter(place => place !== journey.to), journey.to].slice(-36)
+    const next = commitHarborDoorArrivalInMemory(
+      drafted as unknown as Record<string, unknown>,
+      journey.to,
+    )
     await tx.update(players).set({ location: journey.to, updated_at: now }).where(eq(players.id, playerId))
-    await tx.update(gameSessions).set({ story_memory: next as unknown as Record<string, unknown>, updated_at: now })
+    await tx.update(gameSessions).set({ story_memory: next, updated_at: now })
       .where(eq(gameSessions.id, sessionId))
     await tx.insert(gameEvents).values([
       { id: randomUUID(), session_id: sessionId, event_type: "player_action", message: `**${player.character_name}:** ${action}`, player_id: playerId, created_at: now },
@@ -2512,6 +2518,27 @@ async function persistStoryMemoryAfterTurn(
       if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {
         updated.heldItemIds = [...(freshMemory.heldItemIds ?? []), ...additions].slice(-24)
       }
+      if (freshMemory.trackedQuestId && !updated.trackedQuestId) {
+        updated.trackedQuestId = freshMemory.trackedQuestId
+      }
+      const settled = settleAuthoredTurnOnSave(updated, {
+        locationId:
+          resolveLocationId(updated.world?.currentLocationId) ??
+          resolveLocationId(updated.scene?.where) ??
+          resolveLocationId(actor.location) ??
+          "loc_harbor_docks",
+        turn: updated.facts?.length ?? 0,
+        presentNpcIds: presentNpcIdsFromMemory(updated),
+        storyItemIds: updated.heldItemIds ?? [],
+        flags: readQuestFlags(updated),
+        timeOfDay: updated.scene?.timeOfDay,
+        regionId: undefined,
+        roomId: updated.world?.currentRoomId,
+      })
+      updated = withCanon(settled.memory)
+      const questItemIds = settled.itemGrants
+        .map((item) => item.id)
+        .filter((id) => !(updated.heldItemIds ?? []).includes(id) && !before.has(id))
       let storyPayload: Record<string, unknown> = {
         ...(freshRow.story_memory as Record<string, unknown>),
         ...(updated as unknown as Record<string, unknown>),
@@ -2520,7 +2547,13 @@ async function persistStoryMemoryAfterTurn(
       await tx.update(gameSessions)
         .set({ story_memory: storyPayload, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
-      await insertCatalogGrants(tx, actor.id, additions)
+      const ownedRows = await tx.select().from(inventory).where(eq(inventory.player_id, actor.id))
+      const ownedNames = new Set(ownedRows.map((row) => row.item_name))
+      const catalogAdds = [...additions, ...questItemIds].filter((id) => {
+        const item = lookupItem(id)
+        return item ? !ownedNames.has(item.name) : true
+      })
+      await insertCatalogGrants(tx, actor.id, catalogAdds)
       const storyGrants = storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds])
       if (storyGrants.length) await insertStoryItemGrants(tx, actor.id, storyGrants)
     })

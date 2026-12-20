@@ -49,7 +49,6 @@ export const PENDING_REFS = new Set<string>()
  */
 export const KNOWN_ONE_WAY_LOCATION_EDGES = new Set<string>([
   "loc-rivervale->loc-harbor-docks",
-  "loc-lantern-bridge->loc-harbor-docks",
   "loc-cider-cellar->loc-rivervale-quays",
   "loc-llerivalen->loc-lantern-bridge",
   "loc-sunken-court->loc-lantern-bridge",

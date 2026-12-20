@@ -1,5 +1,6 @@
 import type { LocationId } from "@/lib/game/locations"
-import { locationById } from "@/lib/game/locations"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
+import { aliasLocationId } from "@/lib/game/location-id"
 import { hasQuestFlag } from "@/lib/game/location-presence"
 import {
   applyTravelClockTurns,
@@ -275,19 +276,44 @@ export function applyTravelToMemory(
   return next
 }
 
+function arrivalRecord(to: LocationId) {
+  try {
+    return locationById(to)
+  } catch {
+    const resolved = resolveLocationId(to)
+    if (!resolved) throw new Error(`Unknown location: ${to}`)
+    return locationById(resolved)
+  }
+}
+
 /** Commit a map/DM arrival into explore + world fields (clears deferred walk state). */
 export function confirmMapArrivalInMemory(
   memory: Record<string, unknown>,
   to: LocationId,
 ): Record<string, unknown> {
-  const record = locationById(to)
+  const record = arrivalRecord(to)
   const label = record.stop ?? record.name
   const world = isRecord(memory.world) ? { ...memory.world } : {}
-  world.currentLocationId = to
+  world.currentLocationId = record.id
   const explore = isRecord(memory.explore) ? { ...memory.explore } : {}
   if ("pendingTravel" in explore) delete explore.pendingTravel
   const scene = isRecord(memory.scene) ? { ...memory.scene, where: label } : { where: label }
   return { ...memory, world, explore, scene, location: label }
+}
+
+/** Door travel writes narration and must also commit the board/world arrival. */
+export function commitHarborDoorArrivalInMemory(
+  memory: Record<string, unknown>,
+  destination: string,
+): Record<string, unknown> {
+  const resolved =
+    resolveLocationId(destination) ??
+    resolveLocationId(aliasLocationId(destination) ?? destination)
+  if (!resolved) {
+    const scene = isRecord(memory.scene) ? { ...memory.scene, where: destination } : { where: destination }
+    return { ...memory, scene, location: destination }
+  }
+  return confirmMapArrivalInMemory(memory, resolved)
 }
 
 export function edgeStoryTurnCost(from: LocationId, to: LocationId, memory: Record<string, unknown> | null): 0 | 1 {

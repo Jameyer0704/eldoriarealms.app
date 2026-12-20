@@ -22,6 +22,7 @@
     ],
     "connection_ids": [
       "loc-lantern-lark",
+      "loc-lantern-bridge",
       "loc-moon-garden",
       "loc-tide-observatory",
       "loc-salt-market",
@@ -33,6 +34,10 @@
       {
         "to": "loc-lantern-lark",
         "turns": 0
+      },
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1
       },
       {
         "to": "loc-moon-garden",
@@ -187,6 +192,10 @@
         "from:loc-harbor-vaults": {
           "x": 0.2656,
           "y": 0.8611
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.55,
+          "y": 0.75
         }
       },
       "hotspots": [
@@ -206,6 +215,28 @@
             "y": 0.6
           },
           "refId": "loc-harbor-docks->loc-lantern-lark",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.51,
+            "y": 0.62,
+            "w": 0.08,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.55,
+            "y": 0.75
+          },
+          "refId": "loc-harbor-docks->loc-lantern-bridge",
           "defaultAction": "go_through",
           "actions": [
             "go_through",
@@ -743,6 +774,17 @@
           "arriveAt": {
             "x": 0.29,
             "y": 0.6
+          }
+        },
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-harbor-docks->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.55,
+            "y": 0.75
           }
         },
         {

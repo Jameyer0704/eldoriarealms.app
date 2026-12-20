@@ -1,4 +1,10 @@
+import { aliasLocationId } from "@/lib/game/location-id"
 import { resolveLocationId, type LocationId } from "@/lib/game/locations"
+
+function resolveBoardId(raw: string | null | undefined): LocationId | undefined {
+  if (!raw) return undefined
+  return resolveLocationId(aliasLocationId(raw) ?? raw) ?? resolveLocationId(raw)
+}
 
 /** Location id for the explore canvas — prefer confirmed world id, then narrative scene. */
 export function resolveExploreBoardLocationId(
@@ -9,7 +15,8 @@ export function resolveExploreBoardLocationId(
   if (world && typeof world === "object" && !Array.isArray(world)) {
     const current = (world as { currentLocationId?: unknown }).currentLocationId
     if (typeof current === "string" && current.length > 0) {
-      return resolveLocationId(current)
+      const resolved = resolveBoardId(current)
+      if (resolved) return resolved
     }
   }
   const scene = memory?.scene
@@ -18,7 +25,8 @@ export function resolveExploreBoardLocationId(
       ? (scene as { where?: unknown }).where
       : undefined
   if (typeof where === "string" && where.length > 0) {
-    return resolveLocationId(where)
+    const resolved = resolveBoardId(where)
+    if (resolved) return resolved
   }
-  return resolveLocationId(playerLocation)
+  return resolveBoardId(playerLocation)
 }
