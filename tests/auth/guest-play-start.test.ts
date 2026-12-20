@@ -12,6 +12,14 @@ describe("guest play start (P0 regression)", () => {
     expect(fn).toMatch(/await attestGuestPlay/)
     expect(fn).toMatch(/await createGameWithEmptyPlayer/)
     expect(fn).toMatch(/attest\.guestUserId/)
+    expect(fn).toMatch(/playTicket/)
+    expect(fn).toMatch(/encodeGuestPlayTicket/)
+  })
+
+  it("propagates guest_play bootstrap through the game request", () => {
+    const page = fs.readFileSync("app/game/[sessionId]/page.tsx", "utf8")
+    expect(page).toMatch(/runWithPlayUserBootstrap/)
+    expect(fs.readFileSync("lib/auth.ts", "utf8")).toMatch(/readPlayUserBootstrap/)
   })
 
   it("passes the attested guest id into createGame when cookies are not readable yet", () => {
@@ -31,13 +39,13 @@ describe("guest play start (P0 regression)", () => {
     const gate = fs.readFileSync("components/game/guest-age-gate.tsx", "utf8")
     expect(gate).toMatch(/beginGuestSoloPlay/)
     expect(gate).not.toMatch(/attestGuestPlay/)
-    expect(gate).toMatch(/onContinue\(result\.sessionId\)/)
+    expect(gate).toMatch(/onContinue\(result\.sessionId, result\.playTicket\)/)
   })
 
   it("lobby routes guest continue straight into the game session", () => {
     const lobby = fs.readFileSync("components/game-lobby.tsx", "utf8")
-    expect(lobby).toMatch(/window\.location\.assign\(path\)/)
-    expect(lobby).toMatch(/const path = `\/game\/\$\{sessionId\}/)
+    expect(lobby).toMatch(/guest_play/)
+    expect(lobby).toMatch(/window\.location\.assign/)
     expect(lobby).toMatch(/--eldoria-cookie-banner-height/)
     expect(lobby).toMatch(/dataset\.eldoriaOverlay/)
     expect(lobby).toMatch(/overflow-y-auto/)
