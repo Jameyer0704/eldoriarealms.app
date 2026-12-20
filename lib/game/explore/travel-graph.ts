@@ -1,5 +1,5 @@
 import type { Exit, LocationDef, LocationId } from "@/lib/game/locations"
-import { GRAPH_LOCATIONS, LOCATIONS, locationById } from "@/lib/game/locations"
+import { GRAPH_LOCATIONS, LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
 import { hasQuestFlag, isExitRevealed } from "@/lib/game/location-presence"
 import { conditionsForLocation, evaluateCondition } from "@/lib/game/explore/conditions"
 import type {
@@ -263,14 +263,19 @@ function reachableRegionsFrom(from: RegionId, ctx: RegionGateContext): RegionId[
     .map((r) => r.to)
 }
 
+function graphLocationId(id: LocationId): LocationId {
+  return (resolveLocationId(id) ?? id) as LocationId
+}
+
 export function neighbors(
   from: LocationId,
   memory: Record<string, unknown> | null,
 ): Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> {
   const loc = locationById(from)
+  const origin = loc.id
   const out: Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> = []
   for (const exit of loc.exits.filter(mapExitVisibility(memory))) {
-    out.push({ to: exit.to, exit, travelTurns: exitTravelTurns(from, exit) })
+    out.push({ to: exit.to, exit, travelTurns: exitTravelTurns(origin, exit) })
   }
   return out
 }
@@ -281,10 +286,12 @@ export function shortestTravelPath(
   to: LocationId,
   memory: Record<string, unknown> | null,
 ): { path: LocationId[]; costs: TravelTurnCost[] } | null {
-  if (sameLocationId(from, to) || from === to) return { path: [from], costs: [] }
-  const queue: LocationId[] = [from]
+  const start = graphLocationId(from)
+  const goal = graphLocationId(to)
+  if (sameLocationId(start, goal) || start === goal) return { path: [start], costs: [] }
+  const queue: LocationId[] = [start]
   const prev = new Map<LocationId, { from: LocationId; cost: TravelTurnCost }>()
-  const seen = new Set<LocationId>([from])
+  const seen = new Set<LocationId>([start])
 
   while (queue.length) {
     const id = queue.shift()!
@@ -293,11 +300,11 @@ export function shortestTravelPath(
       if (seen.has(edge.to)) continue
       seen.add(edge.to)
       prev.set(edge.to, { from: id, cost: edge.travelTurns })
-      if (edge.to === to) {
-        const path: LocationId[] = [to]
+      if (edge.to === goal) {
+        const path: LocationId[] = [goal]
         const costs: TravelTurnCost[] = []
-        let cur: LocationId | undefined = to
-        while (cur && cur !== from) {
+        let cur: LocationId | undefined = goal
+        while (cur && cur !== start) {
           const step = prev.get(cur)
           if (!step) break
           costs.unshift(step.cost)

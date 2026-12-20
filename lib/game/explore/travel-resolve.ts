@@ -1,6 +1,6 @@
 import type { LocationId } from "@/lib/game/locations"
 import { locationById, resolveLocationId } from "@/lib/game/locations"
-import { aliasLocationId } from "@/lib/game/location-id"
+import { aliasLocationId, sameLocationId } from "@/lib/game/location-id"
 import { hasQuestFlag } from "@/lib/game/location-presence"
 import {
   applyTravelClockTurns,
@@ -139,15 +139,18 @@ export function resolveTravel(
   const blocked = travelBlockedMessage(request.blockers)
   if (blocked) return { ok: false, refused: blocked }
 
-  const { from, to, mode } = request
-  if (from !== state.currentLocationId) {
+  const from = (resolveLocationId(request.from) ?? request.from) as LocationId
+  const to = (resolveLocationId(request.to) ?? request.to) as LocationId
+  const current = (resolveLocationId(state.currentLocationId) ?? state.currentLocationId) as LocationId
+  const mode = request.mode
+  if (from !== current && !sameLocationId(from, current)) {
     return { ok: false, refused: "You are not there." }
   }
 
   const departRegion = regionIdForGameLocation(from)
 
   if (mode === "walk") {
-    const step = neighbors(from, memory).find((n) => n.to === to)
+    const step = neighbors(from, memory).find((n) => n.to === to || sameLocationId(n.to, to))
     if (!step) return { ok: false, refused: "That way is not open." }
     if (step.exit.lockedUntil && !hasQuestFlag(memory, step.exit.lockedUntil)) {
       const reason = step.exit.lockedUntil.replace(/_/g, " ")
@@ -322,7 +325,8 @@ export function commitHarborDoorArrivalInMemory(
 }
 
 export function edgeStoryTurnCost(from: LocationId, to: LocationId, memory: Record<string, unknown> | null): 0 | 1 {
-  const step = neighbors(from, memory).find((n) => n.to === to)
+  const dest = (resolveLocationId(to) ?? to) as LocationId
+  const step = neighbors(from, memory).find((n) => n.to === dest || sameLocationId(n.to, dest))
   if (!step) return 1
   const turns = exitTravelTurns(from, step.exit)
   return turns > 0 ? 1 : 0

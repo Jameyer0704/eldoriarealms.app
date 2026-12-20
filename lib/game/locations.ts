@@ -753,7 +753,11 @@ export const GRAPH_LOCATIONS: readonly LocationDef[] = [...LOCATIONS, ...RIVERVA
 const byId = new Map(GRAPH_LOCATIONS.map((loc) => [loc.id, loc]))
 
 export function locationById(id: LocationId): LocationDef {
-  const loc = byId.get(id) ?? byId.get((toLegacy(id) ?? "") as LocationId)
+  const legacy = toLegacy(id)
+  const loc =
+    byId.get(id) ??
+    (legacy ? byId.get(legacy as LocationId) : undefined) ??
+    byId.get((resolveLocationId(id) ?? "") as LocationId)
   if (!loc) throw new Error(`Unknown location: ${id}`)
   return loc
 }
@@ -775,10 +779,22 @@ export function exactLocation(raw: string): LocationDef | undefined {
   )
 }
 
+/** Region ids and region names resolve to that region's travel hub. */
+function regionHubLocationId(raw: string): LocationId | undefined {
+  const key = locationKey(raw).replace(/[\s-]+/g, "_")
+  if (key === "rivervale") return "loc_lantern_bridge"
+  if (key === "harbor_estuary") return "loc_harbor_docks"
+  return undefined
+}
+
 export function resolveLocationId(raw: string | null | undefined): LocationId | undefined {
   if (!raw) return undefined
+  const legacy = toLegacy(raw)
+  if (legacy && byId.has(legacy as LocationId)) return legacy as LocationId
   const exact = exactLocation(raw)
   if (exact) return exact.id
+  const hub = regionHubLocationId(raw)
+  if (hub) return hub
   const norm = locationKey(raw)
   if (/^(?:harbou?r )?docks?|lantern quay$/.test(norm)) return "loc_harbor_docks"
   if (/lantern (?:&|and) lark/.test(norm)) return "loc_lantern_lark"
