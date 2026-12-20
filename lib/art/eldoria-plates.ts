@@ -30,6 +30,20 @@ const PORTRAIT_SLUG_BY_NPC_ID: Record<string, string> = {
   miri_lark: "miri",
   cael_maren: "cael-maren",
   mara_bell: "mara",
+  // 13 canon cast ids whose shipped cartoon slug differs (LVEA-15)
+  calista_vane: "calista-moreau",
+  voss_valen: "cassian-valen",
+  corvus_ash: "corvus-sterling",
+  freya_iron: "freya-stonehelm",
+  garrick_ash: "garrick-vance",
+  ignis_khor: "ignis-ashborn",
+  malakai_veil: "malakai-dusk",
+  nerissa_tide: "nerissa-solis",
+  rowan_silk: "rowan-belladonna",
+  sylva_thorn: "sylva-nightbloom",
+  tomas_briar: "tomas-redfern",
+  torin_frost: "torin-skaldsson",
+  zephyr_quill: "zephyr-thorne",
 }
 
 export const ELDORIA_STATIC_PLATE_PATHS = [
