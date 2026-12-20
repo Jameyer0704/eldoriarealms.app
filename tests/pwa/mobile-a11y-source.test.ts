@@ -50,7 +50,7 @@ describe("mobile accessibility and image loading", () => {
     expect(read("components/game/hero-portrait.tsx")).toMatch(/sizes=\{`\$\{size\}px`\}/)
     expect(read("components/game/continue-adventure-card.tsx")).toMatch(/sizes="48px"/)
     expect(read("components/hud/narration-panel.tsx")).toMatch(/sizes="\(max-width: 640px\) 44px, 56px"/)
-    expect(read("components/character/hero-steps.tsx")).toMatch(/min-h-11/)
+    expect(read("components/character-creator/creator-flow.tsx")).toMatch(/min-h-11/)
     expect(read("components/landing/landing-hero.tsx")).toMatch(/fetchPriority="high"/)
     expect(read("components/landing/landing-hero.tsx")).toMatch(/sizes="100vw"/)
   })

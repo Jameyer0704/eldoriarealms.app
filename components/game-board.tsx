@@ -25,6 +25,7 @@ import { WorldView2D } from "@/components/world2d/world-view-2d"
 import { isWorld2dSliceRegion } from "@/lib/world2d/region-slice"
 import { regionMapUrl } from "@/lib/world2d/tile-manifest"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
@@ -1183,7 +1184,7 @@ export function GameBoard({
         setError("Finish the check above to continue your story.")
         return
       }
-      const action = (actionText || playerAction).trim()
+      const action = (actionText ?? playerActionRef.current).trim()
       if (!action || isSending || isInitializing || sendInFlightRef.current) return
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
@@ -1520,7 +1521,10 @@ export function GameBoard({
   const character = characterMetaFromConditions(currentPlayer.conditions)
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
-  const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
+  const exploreLocationId = useMemo(
+    () => resolveExploreBoardLocationId(readerMemory, currentLocation),
+    [readerMemory, currentLocation],
+  )
   const exploreScene = exploreLocationId ? exploreScenesByLocationId?.[exploreLocationId] : undefined
   const world2dRegionId = useMemo(() => {
     if (!exploreLocationId) return null
@@ -1679,6 +1683,7 @@ export function GameBoard({
         className="h-full w-full"
         sessionId={initialSession.id}
         scene={exploreScene}
+        scenesByLocationId={exploreScenesByLocationId}
         storyMemory={readerMemory as Record<string, unknown> | null}
         harborLook={character?.harborLook}
         ancestry={character?.appearance?.lineage}

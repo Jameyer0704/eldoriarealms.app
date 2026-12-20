@@ -27,7 +27,12 @@ export {
   shortestTravelPath,
 } from "@/lib/game/explore/travel-graph"
 export {
+  hydrateExploreActionRequest,
+  validateExplorePlayerAction,
+} from "@/lib/game/explore/action-validate"
+export {
   applyTravelToMemory,
+  confirmMapArrivalInMemory,
   destinationCardCopy,
   edgeStoryTurnCost,
   mapAroundTitle,
@@ -36,3 +41,8 @@ export {
   travelBlockedMessage,
   travelCostLabel,
 } from "@/lib/game/explore/travel-resolve"
+export {
+  pendingTravelDestinationId,
+  resolveActiveExploreScene,
+  storyMemoryBoardLocationId,
+} from "@/lib/game/explore/sync-board-scene"

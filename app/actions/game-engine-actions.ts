@@ -10,6 +10,8 @@ import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
+import { confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
+import { resolveLocationId } from "@/lib/game/locations"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -1211,7 +1213,10 @@ async function processPlayerAction(
     const rawScene = getExploreSceneByLocationId(parsed.data.locationId)
     if (!rawScene) throw new Error("EXPLORE_REFUSED")
     const scene = sceneForRenderer(rawScene)
-    const validation = validateExplorePlayerAction(parsed.data, scene)
+    const validation = validateExplorePlayerAction(parsed.data, scene, {
+      memory: (session.story_memory ?? {}) as Record<string, unknown>,
+      allowMature: effectiveNsfw,
+    })
     if (!validation.ok) throw new Error("EXPLORE_REFUSED")
     dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
     exploreVolatile = buildExplorePromptBlock({
@@ -1898,6 +1903,7 @@ async function processPlayerAction(
         shortRest: parsed.shortRest,
         longRest: parsed.longRest,
         newLocation: parsed.newLocation,
+        mapArrival: arrival ?? undefined,
         inventoryStoryItemIds: [
           ...new Set([...(campaignMemoryFromSession(session).heldItemIds ?? []), ...tagged]),
         ],
@@ -2259,14 +2265,7 @@ async function persistStoryMemoryAfterTurn(
     callbacks: [],
     rejected: [],
   },
-  canonMechanics: {
-    damageTaken: number
-    healed: number
-    shortRest: boolean
-    longRest: boolean
-    newLocation?: string
-    inventoryStoryItemIds: string[]
-  } = {
+  canonMechanics: import("@/lib/game/canon/types").CanonTurnMechanics = {
     damageTaken: 0,
     healed: 0,
     shortRest: false,
@@ -2396,6 +2395,8 @@ async function persistStoryMemoryAfterTurn(
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
     updated = withCanon(consumePresentedCues(base, updated))
+    const arrivalLabel = canonMechanics.mapArrival ?? canonMechanics.newLocation
+    const arrivalLocId = arrivalLabel ? resolveLocationId(arrivalLabel) : undefined
     await db.transaction(async (tx) => {
       const [freshRow] = await tx
         .select({ story_memory: gameSessions.story_memory })
@@ -2433,8 +2434,13 @@ async function persistStoryMemoryAfterTurn(
       if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {
         updated.heldItemIds = [...(freshMemory.heldItemIds ?? []), ...additions].slice(-24)
       }
+      let storyPayload: Record<string, unknown> = {
+        ...(freshRow.story_memory as Record<string, unknown>),
+        ...(updated as unknown as Record<string, unknown>),
+      }
+      if (arrivalLocId) storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId)
       await tx.update(gameSessions)
-        .set({ story_memory: updated as unknown as Record<string, unknown>, updated_at: new Date() })
+        .set({ story_memory: storyPayload, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
       await insertCatalogGrants(tx, actor.id, additions)
       const storyGrants = storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds])
