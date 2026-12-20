@@ -444,6 +444,11 @@
   border-radius: var(--radius);
 }
 
+/* DialogContent is fixed-centered; position:relative on .panel-ornate must not win. */
+[data-slot="dialog-content"].panel-ornate {
+  position: fixed;
+}
+
 .panel-ornate--hover {
   transition: border-color var(--dur-court) var(--ease-court);
 }

@@ -6,6 +6,17 @@ function read(rel: string): string {
 }
 
 describe("play chrome at phone width", () => {
+  it("exposes one-tap Map and Quests in the header", () => {
+    const header = read("components/game/game-header.tsx")
+    expect(header).toMatch(/aria-label="Map"/)
+    expect(header).toMatch(/aria-label="Quests"/)
+    expect(header).toMatch(/min-h-11 min-w-11/)
+    expect(header).toMatch(/openPlayChromeNav/)
+    const dock = read("components/game/play-bottom-dock.tsx")
+    expect(dock).toMatch(/label: "Quests"/)
+    expect(dock).toMatch(/registerPlayChromeMobileNav/)
+  })
+
   it("stacks the tale name under the controls", () => {
     const header = read("components/game/game-header.tsx")
     expect(header).toMatch(/flex flex-col/)
