@@ -10,6 +10,7 @@ import {
 import { shopStockRowsForUi } from "@/lib/game/explore/shop-lines"
 import type { ShopDef } from "@/lib/game/explore/shop-types"
 import type { InventoryStackRow } from "@/lib/game/items/types"
+import { formatGoldLabel } from "@/lib/game/gold-label"
 
 export type ExploreShopSheetProps = {
   shopId: string
@@ -64,7 +65,7 @@ export function ExploreShopSheet({
       <header className={styles.header}>
         <div>
           <h3 className={styles.title}>{title}</h3>
-          <p className={styles.rowMeta}>{goldGp} gold</p>
+          <p className={styles.rowMeta}>{formatGoldLabel(goldGp)}</p>
         </div>
         <button type="button" className={styles.closeButton} aria-label="Close shop" onClick={onClose}>
           ✕

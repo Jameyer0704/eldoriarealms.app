@@ -26,6 +26,10 @@ export function isBlockedSpeakerName(name: string | null | undefined): boolean {
   const key = name.trim().toLowerCase().replace(/\s+/g, " ")
   if (BLOCKED_SPEAKER.has(key)) return true
   if (/^(?:she|he|they|it)\s*\/\s*/.test(key)) return true
+  if (key.includes(":")) return true
+  const tokens = key.split(/[^a-z]+/).filter(Boolean)
+  if (tokens.length === 1 && tokens[0]!.length <= 1) return true
+  if (tokens.some((token) => BLOCKED_SPEAKER.has(token))) return true
   return false
 }
 

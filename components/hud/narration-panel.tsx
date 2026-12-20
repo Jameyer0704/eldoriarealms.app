@@ -737,7 +737,7 @@ function formatInline(text: string): ReactNode {
     if (part.startsWith('"') && part.endsWith('"')) {
       return <span key={j} className="text-primary/90 font-medium">{part}</span>
     }
-    return part
+    return part.replace(/\*/g, "")
   })
 }
 

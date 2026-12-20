@@ -110,7 +110,7 @@ export function GameSidebar({
     <aside
       className={cn(
         "hidden md:flex flex-col border-r border-border bg-sidebar/80 backdrop-blur-sm transition-all duration-300 shrink-0",
-        open ? "w-72 lg:w-80" : "w-0 overflow-hidden border-r-0",
+        open ? "w-72 lg:w-80 overflow-x-hidden" : "w-0 overflow-hidden border-r-0",
       )}
     >
       {open && (
@@ -131,8 +131,8 @@ export function GameSidebar({
             </Button>
           </div>
 
-          <ScrollArea className="flex-1 min-h-0">
-            <div className="p-3 space-y-3">
+          <ScrollArea className="flex-1 min-h-0 [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!min-w-0 [&_[data-slot=scroll-area-viewport]>div]:max-w-full">
+            <div className="min-w-0 max-w-full space-y-3 overflow-x-hidden p-3">
               <CharacterSheet
                 player={currentPlayer}
                 inventory={inventory}
@@ -190,7 +190,8 @@ export function GameSidebar({
                         pulse && "animate-pulse border-destructive",
                       )}
                       disabled={disabled}
-                      aria-label={`Open ${label}`}
+                      title={disabled ? "No spells known yet. This hero has no spells to cast." : undefined}
+                      aria-label={disabled ? "Spells. No spells known yet." : `Open ${label}`}
                       aria-pressed={rightPanelContent === key}
                     >
                       <Icon className="size-4" />
@@ -199,6 +200,9 @@ export function GameSidebar({
                   )
                 })}
               </div>
+              {playerSpells.length === 0 ? (
+                <p className="text-[11px] text-muted-foreground">No spells known yet. This hero has no spells to cast.</p>
+              ) : null}
 
               {allPlayers.length > 1 && (
                 <PartyPanel

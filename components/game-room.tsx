@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { GuestSavePrompt } from "@/components/game/guest-save-prompt"
 import { readGuestTurnUsage } from "@/app/actions/guest-actions"
 import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
+import { optimisticGuestTurnsUsed } from "@/lib/game/guest-turn-meter"
 import { useSearchParams } from "next/navigation"
 
 async function readSavedTide(sessionId: string) {
@@ -61,6 +62,11 @@ export function GameRoom({
         if (used >= GUEST_TURN_CAP) setGuestPromptDismissed(false)
       })
       .catch(() => undefined)
+  }, [isGuest])
+
+  const bumpGuestTurns = useCallback(() => {
+    if (!isGuest) return
+    setGuestTurnsUsed((used) => optimisticGuestTurnsUsed(used))
   }, [isGuest])
 
   useEffect(() => {
@@ -159,6 +165,7 @@ export function GameRoom({
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
       exploreScenesByLocationId={exploreScenesByLocationId}
+      onGuestTurnSent={isGuest ? bumpGuestTurns : undefined}
       onGuestTurnSettled={isGuest ? refreshGuestTurns : undefined}
       onGuestTurnLimit={
         isGuest

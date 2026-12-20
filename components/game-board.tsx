@@ -236,6 +236,7 @@ interface GameBoardProps {
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
   onGuestTurnSettled?: () => void
+  onGuestTurnSent?: () => void
   onGuestTurnLimit?: () => void
   guestTurnsUsed?: number
   guestSavePromptDismissed?: boolean
@@ -262,6 +263,7 @@ export function GameBoard({
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
   onGuestTurnSettled,
+  onGuestTurnSent,
   onGuestTurnLimit,
   guestTurnsUsed = 0,
   guestSavePromptDismissed = false,
@@ -1147,6 +1149,7 @@ export function GameBoard({
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
+    onGuestTurnSent?.()
     setFailedAction(null)
     pendingTurnRef.current = { body, restore, mapClick: opts?.mapClick }
     setStreamingNarration("")
@@ -1278,8 +1281,9 @@ export function GameBoard({
       if (narrationBaseline.current != null) {
         setIsSending(false)
       }
+      onGuestTurnSettled?.()
     }
-  }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSettled, refreshQuota, releaseFailedDraft])
+  }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSent, onGuestTurnSettled, refreshQuota, releaseFailedDraft])
 
   const dismissPendingRollPanel = useCallback(() => {
     setRightPanelContent(panel => panel === "dice" ? null : panel)

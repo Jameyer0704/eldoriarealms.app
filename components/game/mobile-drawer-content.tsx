@@ -137,7 +137,7 @@ export function MobileDrawerContent({
           <Package className="size-4 shrink-0" />
           <span>Items</span>
         </TabsTrigger>
-        <TabsTrigger value="bonds" className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-xs data-[state=active]:bg-card">
+        <TabsTrigger value="bonds" title="Bonds show how companions feel about you." className="flex-1 flex-col sm:flex-row gap-0.5 sm:gap-1.5 min-h-11 py-2 text-xs data-[state=active]:bg-card">
           <HeartHandshake className="size-4 shrink-0" />
           <span>Bonds</span>
         </TabsTrigger>
@@ -235,10 +235,14 @@ export function MobileDrawerContent({
                 onClick={() => { setRightPanelContent("spellbook"); setMobileDrawerOpen(false) }}
                 className="flex-col min-h-[4.5rem] h-auto py-3 gap-1.5"
                 disabled={playerSpells.length === 0}
-                aria-label="Open spellbook"
+                title={playerSpells.length === 0 ? "No spells known yet. This hero has no spells to cast." : undefined}
+                aria-label={playerSpells.length === 0 ? "Spells. No spells known yet." : "Open spellbook"}
               >
                 <BookOpen className="size-5" />
                 <span className="text-[11px]">Spells</span>
+                {playerSpells.length === 0 ? (
+                  <span className="text-[10px] text-muted-foreground">No spells known yet</span>
+                ) : null}
               </Button>
               <Button
                 variant={isWaitingForRoll ? "destructive" : "outline"}
