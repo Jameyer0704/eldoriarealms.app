@@ -109,3 +109,73 @@ it("keeps approved mechanics and strips them from display and saved prose", () =
     itemsGained: [{ name: "Rope", type: "gear", value: 1 }],
   })
 })
+
+const interveningScene = "The tide rises. ".repeat(16)
+
+it.each([
+  "The knight is 19.",
+  "The knight is 17.",
+  "The knight is 19. The captain is 23.",
+  "The traveler lists age: 20.",
+  "Roll is 19.",
+  "She's 20.",
+  "I’m 18.",
+  "They are 19.",
+  "The knight just turned 20.",
+  "The traveler is aged 19.",
+  "A 20-year-old arrives.",
+  "Repair the 20-year-old bridge. The guard is 19.",
+  "Repair the 20-year-old bridge guard's lantern.",
+  "Fix the 19-year-old Bell.",
+])("keeps age evidence across the action and distant reply for %s", (action) => {
+  rejected(
+    interveningScene + "A romance begins." + effects + "\n[CHOICES]\nVisit the market",
+    FICTION_SKIP_NARRATION,
+    action,
+  )
+})
+
+it("checks a later age declaration against the earlier action", () => {
+  rejected(
+    interveningScene + "The knight is 19." + effects,
+    FICTION_SKIP_NARRATION,
+    "Begin a courtship.",
+  )
+})
+
+it("checks a distant choice against the age declared in the narration", () => {
+  rejected(
+    "The knight is 19. " + interveningScene + effects + "\n[CHOICES]\nPursue a romance",
+    FICTION_SKIP_NARRATION,
+  )
+})
+
+it.each([
+  "Repair the 20-year-old bridge.",
+  "RESTORE a 19 year old clock.",
+  "Mend the 12-year-old sail.",
+  "The knight is 21.",
+  "The knight is 21 years old.",
+  "The captain is aged 35.",
+  "She's 29.",
+  "The guard is 19 feet away.",
+  "The fare is 19 gold.",
+  "My roll is 19.",
+  "The DC is 17.",
+])("preserves gameplay and rewards for %s", (action) => {
+  const { saved, parsed } = turn(
+    "A romantic ball begins." + effects + "\n[CHOICES]\nWatch the dance",
+    action,
+  )
+  expect(saved).toEqual({ narration: "A romantic ball begins.", choices: ["Watch the dance"] })
+  expect(parsed).toMatchObject({
+    goldGained: 5,
+    newLocation: "Pier",
+    itemsGained: [{ name: "Rope", type: "gear", value: 1 }],
+  })
+})
+
+it("allows a young non-romantic character to help with ordinary gameplay", () => {
+  const { parsed } = turn("The apprentice is 17. " + interveningScene + "The gate opens." + effects)
+  expect(parsed.goldGained).toBe(5)
+})

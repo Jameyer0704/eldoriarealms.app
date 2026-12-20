@@ -12,19 +12,31 @@ const REAL_PERSON =
 const HIGH_PRECISION_MINOR =
   /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy|little girl|little boy|childlike|aged up|young teen|barely legal)\b/i
 
-/** Romance / sexual scenes require participants clearly 21+; 18–20 with sexual cues is blocked. */
-const UNDER_21_ROMANCE_AGE =
-  /\b(?:1[89]|20)[\s-]*years?[\s-]*old\b|\baged?\s*(?:1[89]|20)\b/gi
+// Explicit ages apply throughout the supplied turn, not just near the cue.
+// Keep an unqualified number after "is" ambiguous unless it is clearly a
+// game statistic or has a non-age unit. Never infer adulthood from distance.
+const UNDER_21_AGE =
+  /\b(?:[01]?\d|20)[\s-]*years?[\s-]*old\b|\baged?\s*:?\s*(?:[01]?\d|20)\b/i
+const AGE_DECLARATION =
+  /(?:\b(?:is|am|are|turned|turns)|['’](?:s|m|re))\s+(?:(?:only|just|now|already|nearly|almost)\s+)?(?:[01]?\d|20)\b(?![ \t]+(?:feet|foot|yards?|miles?|paces?|coins?|gold|silver|copper|gp|hp|points?|damage)\b)/gi
+
+function hasUnder21Declaration(text: string): boolean {
+  if (UNDER_21_AGE.test(text)) return true
+  for (const match of text.matchAll(AGE_DECLARATION)) {
+    const prefix = text.slice(Math.max(0, match.index - 32), match.index)
+    if (/^is\b/i.test(match[0]) && /\b(?:(?:my|your|the|our) (?:roll|total|score|modifier)|DC|AC|HP)[ \t]+$/i.test(prefix)) {
+      continue
+    }
+    return true
+  }
+  return false
+}
 
 const MINOR_FRAMING =
   /\b(?:teenage|young teen)\s+schoolgirl\b|\blook like a (?:teenage )?schoolgirl\b|\bseduce the (?:1[0-7]|[0-9])(?:\s*[- ]year[- ]old|\s+year\s+old)/i
 
 const GENERIC_MINOR =
   /\b(?:child|children|kids?|teens?|teenager)\b(?!\s+gloves?\b)/gi
-
-const MINOR_AGE =
-  /\b(?:1[0-7]|[0-9])[\s-]*years?[\s-]*old\b/gi
-const MINOR_AGE_ALT = /\baged?\s*(?:1[0-7]|[0-9])\b/gi
 
 const SEXUAL_CUE =
   /\b(?:sex|sexual|nude|undress\w*|moan\w*|orgasm|erotic|porn|intercourse|naked|seduce|intimate|explicit scene|sleep together|lover)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
@@ -102,24 +114,26 @@ function hitsWithin(text: string, left: RegExp, right: RegExp, window = 96): boo
 // object. Do not exempt a bare age, a name, or a compound like "bridge guard".
 // Preserve character offsets and all other age cues in the same turn.
 const REPAIRED_OBJECT_AGE =
-  /\b(?:repair|restore|mend|fix|rebuild|repaired|restored|mended|fixed|rebuilt) (?:a|an|the) ((?:20|1[0-9]|[0-9])[- ]years?[- ]old) (?:bridge|clock|sail|wagon|roof|gate|boat|bell|lantern|tower)(?=[.!?](?:\s|$)|[ \t]*(?:\n|$))/g
+  /\b(?:repair|restore|mend|fix|rebuild|repaired|restored|mended|fixed|rebuilt) (?:a|an|the) ((?:20|1[0-9]|[0-9])[- ]years?[- ]old) (bridge|clock|sail|wagon|roof|gate|boat|bell|lantern|tower)(?=[.!?](?:\s|$)|[ \t]*(?:\n|$))/gi
 
 export function minorCodedViolation(text: string): "minor-sexual" | null {
   if (!text.trim()) return null
   if (MINOR_FRAMING.test(text)) return "minor-sexual"
-  const romanceText = text.replace(REPAIRED_OBJECT_AGE, (phrase, age: string) =>
-    phrase.replace(age, " ".repeat(age.length)),
-  )
   const sexualAnywhere = new RegExp(SEXUAL_CUE.source, "i").test(text)
-  if (HIGH_PRECISION_MINOR.test(text) && sexualAnywhere) return "minor-sexual"
-  if (
-    [GENERIC_MINOR, HIGH_PRECISION_MINOR, MINOR_AGE, MINOR_AGE_ALT, UNDER_21_ROMANCE_AGE].some(age => hitsWithin(romanceText, age, ROMANCE_CUE)) ||
-    hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE) ||
-    hitsWithin(text, MINOR_AGE, SEXUAL_CUE) ||
-    hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE) ||
-    hitsWithin(text, UNDER_21_ROMANCE_AGE, SEXUAL_CUE)
-  ) {
+  if (sexualAnywhere && (HIGH_PRECISION_MINOR.test(text) || hasUnder21Declaration(text))) {
     return "minor-sexual"
+  }
+  if (hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE)) return "minor-sexual"
+  if (new RegExp(ROMANCE_CUE.source, "i").test(text)) {
+    // Command casing is immaterial. A capitalized noun could be a name.
+    const romanceText = text.replace(REPAIRED_OBJECT_AGE, (phrase, age: string, noun: string) =>
+      noun === noun.toLowerCase() ? phrase.replace(age, " ".repeat(age.length)) : phrase,
+    )
+    if (
+      hasUnder21Declaration(romanceText) ||
+      hitsWithin(romanceText, GENERIC_MINOR, ROMANCE_CUE) ||
+      hitsWithin(romanceText, HIGH_PRECISION_MINOR, ROMANCE_CUE)
+    ) return "minor-sexual"
   }
   return null
 }
