@@ -58,6 +58,105 @@
       "faction_contacts": [],
       "jobs": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-frosthold",
+      "region": "frosthold",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-frosthold-day"
+        },
+        "foreground": "TODO:scene-frosthold-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:frosthold-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-frosthold-road",
+          "type": "door",
+          "label": "Frosthold Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-frosthold->frosthold-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-frosthold-road",
+          "to": "frosthold-road",
+          "exitKey": "loc-frosthold->frosthold-road",
+          "label": "Frosthold Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -162,7 +261,298 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "frosthold-road",
+      "region": "frosthold",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-frosthold-road-day"
+        },
+        "foreground": "TODO:scene-frosthold-road-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:silvergale-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-frosthold": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-iron-gates": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-spared-village": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silvergale-road",
+          "type": "door",
+          "label": "Silvergale Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "frosthold-road->silvergale-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "frosthold_raven",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-frosthold",
+          "type": "door",
+          "label": "Frosthold",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "frosthold-road->loc-frosthold",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-iron-gates",
+          "type": "door",
+          "label": "Iron Gates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "frosthold-road->loc-iron-gates",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-spared-village",
+          "type": "door",
+          "label": "Spared Village",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "frosthold-road->loc-spared-village",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-wolf-way-stone",
+          "type": "object",
+          "label": "Wolf way-stone",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A tall grey stone carved with a wolf's head, facing north. Raven feathers stick to the ice at its base."
+        },
+        {
+          "id": "hs-raven-summons",
+          "type": "loot",
+          "label": "Frozen scrap of vellum",
+          "shape": {
+            "kind": "circle",
+            "x": 0.4219,
+            "y": 0.5278,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5833
+          },
+          "refId": "i-fh-raven-summons",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-raven-summons",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A scrap of vellum lies frozen at the foot of the way-stone, sealed with black wax.",
+          "once": true
+        },
+        {
+          "id": "hs-frozen-ford",
+          "type": "object",
+          "label": "Frozen ford",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A stream locked under clear ice. Cart tracks cross it and vanish into the trees."
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silvergale-road",
+          "to": "silvergale-road",
+          "exitKey": "frosthold-road->silvergale-road",
+          "label": "Silvergale Road",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "frosthold_raven"
+        },
+        {
+          "hotspotId": "hs-exit-frosthold",
+          "to": "loc-frosthold",
+          "exitKey": "frosthold-road->loc-frosthold",
+          "label": "Frosthold",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-iron-gates",
+          "to": "loc-iron-gates",
+          "exitKey": "frosthold-road->loc-iron-gates",
+          "label": "Iron Gates",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-spared-village",
+          "to": "loc-spared-village",
+          "exitKey": "frosthold-road->loc-spared-village",
+          "label": "Spared Village",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-blackmere-castle",
@@ -319,6 +709,467 @@
         }
       ],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-blackmere-castle",
+      "region": "frosthold",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-blackmere-castle-day"
+        },
+        "foreground": "TODO:scene-blackmere-castle-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-iron-gates": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-training-yard": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-mead-hall": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-blackmere-forge": {
+          "x": 0.5156,
+          "y": 0.8611
+        },
+        "from:loc-iron-hearth": {
+          "x": 0.2656,
+          "y": 0.3056
+        },
+        "from:loc-blackmere-battlements": {
+          "x": 0.7656,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-iron-gates",
+          "type": "door",
+          "label": "Iron Gates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-castle->loc-iron-gates",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-training-yard",
+          "type": "door",
+          "label": "Training Yard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-castle->loc-blackmere-training-yard",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-mead-hall",
+          "type": "door",
+          "label": "Mead Hall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-blackmere-castle->loc-blackmere-mead-hall",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-forge",
+          "type": "door",
+          "label": "Blackmere Forge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-blackmere-castle->loc-blackmere-forge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-iron-hearth",
+          "type": "door",
+          "label": "Iron Hearth",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "loc-blackmere-castle->loc-iron-hearth",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-battlements",
+          "type": "door",
+          "label": "Battlements",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          },
+          "refId": "loc-blackmere-castle->loc-blackmere-battlements",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-torin-skaldsson",
+          "type": "npc",
+          "label": "Torin Skaldsson",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.5833
+          },
+          "refId": "torin-skaldsson",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-crown-envoy-isolde-varr",
+          "type": "npc",
+          "label": "Isolde Varr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.5278
+          },
+          "refId": "crown-envoy-isolde-varr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-bare-banner-pole",
+          "type": "object",
+          "label": "Bare banner pole",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Hold banners stand in a ring around a cold iron anvil. One pole stands bare."
+        },
+        {
+          "id": "hs-scorched-tower",
+          "type": "object",
+          "label": "Scorched tower",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Black soot streaks the stones of the north tower. Melted ice has frozen again in long glassy runs."
+        },
+        {
+          "id": "hs-banner-hall",
+          "type": "object",
+          "label": "Hold banners",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Hold banners hang from the beams, faded and proud. One hook is empty."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "torin-skaldsson",
+          "at": {
+            "x": 0.4531,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.4531,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-torin-skaldsson"
+        },
+        {
+          "npcId": "crown-envoy-isolde-varr",
+          "at": {
+            "x": 0.6719,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.6719,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.6719,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.6719,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-crown-envoy-isolde-varr"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-iron-gates",
+          "to": "loc-iron-gates",
+          "exitKey": "loc-blackmere-castle->loc-iron-gates",
+          "label": "Iron Gates",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-training-yard",
+          "to": "loc-blackmere-training-yard",
+          "exitKey": "loc-blackmere-castle->loc-blackmere-training-yard",
+          "label": "Training Yard",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-mead-hall",
+          "to": "loc-blackmere-mead-hall",
+          "exitKey": "loc-blackmere-castle->loc-blackmere-mead-hall",
+          "label": "Mead Hall",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-forge",
+          "to": "loc-blackmere-forge",
+          "exitKey": "loc-blackmere-castle->loc-blackmere-forge",
+          "label": "Blackmere Forge",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-iron-hearth",
+          "to": "loc-iron-hearth",
+          "exitKey": "loc-blackmere-castle->loc-iron-hearth",
+          "label": "Iron Hearth",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-battlements",
+          "to": "loc-blackmere-battlements",
+          "exitKey": "loc-blackmere-castle->loc-blackmere-battlements",
+          "label": "Battlements",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -445,7 +1296,451 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-iron-gates",
+      "region": "frosthold",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-iron-gates-day"
+        },
+        "foreground": "TODO:scene-iron-gates-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:frosthold-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-castle": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-training-yard": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-korrs-camp": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-frosthold-road",
+          "type": "door",
+          "label": "Frosthold Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-iron-gates->frosthold-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-castle",
+          "type": "door",
+          "label": "Blackmere Castle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-iron-gates->loc-blackmere-castle",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-training-yard",
+          "type": "door",
+          "label": "Training Yard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-iron-gates->loc-blackmere-training-yard",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-korrs-camp",
+          "type": "door",
+          "label": "Korr's Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-iron-gates->loc-korrs-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-theron-ashvein",
+          "type": "npc",
+          "label": "Theron Ashvein",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "refId": "theron-ashvein",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-brenna-kestrel",
+          "type": "npc",
+          "label": "Brenna Kestrel",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "refId": "brenna-kestrel",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-freya-stonehelm",
+          "type": "npc",
+          "label": "Freya Stonehelm",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "freya-stonehelm",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-gate-arch",
+          "type": "object",
+          "label": "Iron Gates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The great iron leaves, dented and frost-rimed, with a bar as thick as a mast."
+        },
+        {
+          "id": "hs-gate-shield",
+          "type": "loot",
+          "label": "Iron Gate shield",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "refId": "i-fh-gate-iron-shield",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-gate-iron-shield",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A black iron shield leans against the gate wall, its rim bright where spears have struck.",
+          "once": true
+        },
+        {
+          "id": "hs-guard-brazier",
+          "type": "object",
+          "label": "Guard brazier",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A wide iron brazier where the watch warms their hands and trades rumours."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "theron-ashvein",
+          "at": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-theron-ashvein"
+        },
+        {
+          "npcId": "brenna-kestrel",
+          "at": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.3281,
+              "y": 0.5833
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-brenna-kestrel"
+        },
+        {
+          "npcId": "freya-stonehelm",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-freya-stonehelm"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-frosthold-road",
+          "to": "frosthold-road",
+          "exitKey": "loc-iron-gates->frosthold-road",
+          "label": "Frosthold Road",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-castle",
+          "to": "loc-blackmere-castle",
+          "exitKey": "loc-iron-gates->loc-blackmere-castle",
+          "label": "Blackmere Castle",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-training-yard",
+          "to": "loc-blackmere-training-yard",
+          "exitKey": "loc-iron-gates->loc-blackmere-training-yard",
+          "label": "Training Yard",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-korrs-camp",
+          "to": "loc-korrs-camp",
+          "exitKey": "loc-iron-gates->loc-korrs-camp",
+          "label": "Korr's Camp",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-blackmere-training-yard",
@@ -540,6 +1835,288 @@
         }
       ],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-blackmere-training-yard",
+      "region": "frosthold",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-blackmere-training-yard-day"
+        },
+        "foreground": "TODO:scene-blackmere-training-yard-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-blackmere-castle": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-iron-gates": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-forge": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-blackmere-castle",
+          "type": "door",
+          "label": "Blackmere Castle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-training-yard->loc-blackmere-castle",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-iron-gates",
+          "type": "door",
+          "label": "Iron Gates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-training-yard->loc-iron-gates",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-forge",
+          "type": "door",
+          "label": "Blackmere Forge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-blackmere-training-yard->loc-blackmere-forge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-brenna-kestrel",
+          "type": "npc",
+          "label": "Brenna Kestrel",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5833
+          },
+          "refId": "brenna-kestrel",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-sparring-ring",
+          "type": "object",
+          "label": "Sparring ring",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A circle of posts wound with rope, the snow inside beaten flat by boots."
+        },
+        {
+          "id": "hs-weapon-racks",
+          "type": "container",
+          "label": "Weapon racks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6944,
+            "y": 0.5333,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6389
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-kestrel-pin",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Racks of blunted swords, spears and shields, each marked with a hold's sign. A feathered pin is caught between two blades.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "brenna-kestrel",
+          "at": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.5278
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-brenna-kestrel"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-blackmere-castle",
+          "to": "loc-blackmere-castle",
+          "exitKey": "loc-blackmere-training-yard->loc-blackmere-castle",
+          "label": "Blackmere Castle",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-iron-gates",
+          "to": "loc-iron-gates",
+          "exitKey": "loc-blackmere-training-yard->loc-iron-gates",
+          "label": "Iron Gates",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-forge",
+          "to": "loc-blackmere-forge",
+          "exitKey": "loc-blackmere-training-yard->loc-blackmere-forge",
+          "label": "Blackmere Forge",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -679,7 +2256,392 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-blackmere-mead-hall",
+      "region": "frosthold",
+      "template": "tavern",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-blackmere-mead-hall-day"
+        },
+        "foreground": "TODO:scene-blackmere-mead-hall-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "########..............##########",
+        "#######................#########",
+        "######..................########",
+        "#####....................#######",
+        "####......................######",
+        "###........................#####",
+        "###........................#####",
+        "####......................######",
+        "####......................######",
+        "#####....................#######",
+        "######..................########",
+        "#######................#########",
+        "########..............##########",
+        "#########............###########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-blackmere-castle": {
+          "x": 0.1094,
+          "y": 0.4722
+        },
+        "from:loc-blackmere-forge": {
+          "x": 0.8281,
+          "y": 0.4722
+        },
+        "from:loc-iron-hearth": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-blackmere-castle",
+          "type": "door",
+          "label": "Blackmere Castle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          },
+          "refId": "loc-blackmere-mead-hall->loc-blackmere-castle",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-forge",
+          "type": "door",
+          "label": "Blackmere Forge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          },
+          "refId": "loc-blackmere-mead-hall->loc-blackmere-forge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-iron-hearth",
+          "type": "door",
+          "label": "Iron Hearth",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-blackmere-mead-hall->loc-iron-hearth",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-brenna-kestrel",
+          "type": "npc",
+          "label": "Brenna Kestrel",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.5833
+          },
+          "refId": "brenna-kestrel",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-freya-stonehelm",
+          "type": "npc",
+          "label": "Freya Stonehelm",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5833
+          },
+          "refId": "freya-stonehelm",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-fire-pit",
+          "type": "object",
+          "label": "Fire pit",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A long stone pit of burning pine, sparks rising to the smoke hole."
+        },
+        {
+          "id": "hs-wager-table",
+          "type": "object",
+          "label": "Wager table",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A scarred oak table carved with names and wagers, sticky with spilled mead."
+        },
+        {
+          "id": "hs-mead-bar",
+          "type": "shop",
+          "label": "Mead hall stores",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6894,
+            "y": 0.3567,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.4722
+          },
+          "refId": "shop-blackmere-mead-hall",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Barrels of mead and a steaming pot of spiced wine. Wolf-fur cloaks hang on pegs beside them."
+        },
+        {
+          "id": "hs-spiced-wine",
+          "type": "loot",
+          "label": "Blackmere spiced wine",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6406,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "refId": "i-fh-spiced-wine",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-spiced-wine",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A cup of hot spiced wine waits on the bench, pushed there before you could refuse.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "brenna-kestrel",
+          "at": {
+            "x": 0.3594,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.3594,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.3594,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-brenna-kestrel"
+        },
+        {
+          "npcId": "freya-stonehelm",
+          "at": {
+            "x": 0.6406,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.6406,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.6406,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-freya-stonehelm"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-blackmere-castle",
+          "to": "loc-blackmere-castle",
+          "exitKey": "loc-blackmere-mead-hall->loc-blackmere-castle",
+          "label": "Blackmere Castle",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-forge",
+          "to": "loc-blackmere-forge",
+          "exitKey": "loc-blackmere-mead-hall->loc-blackmere-forge",
+          "label": "Blackmere Forge",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-iron-hearth",
+          "to": "loc-iron-hearth",
+          "exitKey": "loc-blackmere-mead-hall->loc-iron-hearth",
+          "label": "Iron Hearth",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "shops": [
+        "shop-blackmere-mead-hall"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-blackmere-forge",
@@ -848,6 +2810,337 @@
         ]
       },
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-blackmere-forge",
+      "region": "frosthold",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-blackmere-forge-day"
+        },
+        "foreground": "TODO:scene-blackmere-forge-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-blackmere-castle": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-training-yard": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-mead-hall": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-blackmere-castle",
+          "type": "door",
+          "label": "Blackmere Castle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-forge->loc-blackmere-castle",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-training-yard",
+          "type": "door",
+          "label": "Training Yard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-forge->loc-blackmere-training-yard",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-mead-hall",
+          "type": "door",
+          "label": "Mead Hall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-blackmere-forge->loc-blackmere-mead-hall",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-freya-stonehelm",
+          "type": "npc",
+          "label": "Freya Stonehelm",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "refId": "freya-stonehelm",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-anvil-floor",
+          "type": "object",
+          "label": "Anvil floor",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Black anvils, glowing bars, and the steady ring of hammers."
+        },
+        {
+          "id": "hs-hearthstone-shelf",
+          "type": "object",
+          "label": "Hearthstone shelf",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A stone shelf of clan hearthstones, each carved with a hold's mark. One space is empty."
+        },
+        {
+          "id": "hs-hearthstone-bead",
+          "type": "loot",
+          "label": "Stonehelm hearthstone bead",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "refId": "i-fh-hearthstone-bead",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-hearthstone-bead",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small carved bead of hearthstone lies in the ash beside the anvil, warm to the touch.",
+          "once": true
+        },
+        {
+          "id": "hs-forge-counter",
+          "type": "shop",
+          "label": "Forge counter",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7206,
+            "y": 0.5789,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6944
+          },
+          "refId": "shop-blackmere-forge",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Finished ironwork laid out on a scorched counter: oath rings, a gate shield, a folded wolf-fur cloak."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "freya-stonehelm",
+          "at": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-freya-stonehelm"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-blackmere-castle",
+          "to": "loc-blackmere-castle",
+          "exitKey": "loc-blackmere-forge->loc-blackmere-castle",
+          "label": "Blackmere Castle",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-training-yard",
+          "to": "loc-blackmere-training-yard",
+          "exitKey": "loc-blackmere-forge->loc-blackmere-training-yard",
+          "label": "Training Yard",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-mead-hall",
+          "to": "loc-blackmere-mead-hall",
+          "exitKey": "loc-blackmere-forge->loc-blackmere-mead-hall",
+          "label": "Mead Hall",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "shops": [
+        "shop-blackmere-forge"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -932,6 +3225,327 @@
         "tag": "[BOND_VOW: npcId | Frosthold Wolf-Oath]",
         "requires_stage": "beloved"
       }
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-iron-hearth",
+      "region": "frosthold",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-iron-hearth-day"
+        },
+        "foreground": "TODO:scene-iron-hearth-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-blackmere-castle": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-mead-hall": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-blackmere-castle",
+          "type": "door",
+          "label": "Blackmere Castle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-iron-hearth->loc-blackmere-castle",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-mead-hall",
+          "type": "door",
+          "label": "Mead Hall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-iron-hearth->loc-blackmere-mead-hall",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-theron-ashvein",
+          "type": "npc",
+          "label": "Theron Ashvein",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "refId": "theron-ashvein",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-torin-skaldsson",
+          "type": "npc",
+          "label": "Torin Skaldsson",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5744,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.5833
+          },
+          "refId": "torin-skaldsson",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-cold-iron",
+          "type": "object",
+          "label": "Cold iron bar",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A bar of cold iron lies across the broad hearthstone. Wolf-Oaths are spoken palm-to-palm across it."
+        },
+        {
+          "id": "hs-wolf-oath-iron",
+          "type": "loot",
+          "label": "Iron of the First Wolf-Oath",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6389
+          },
+          "refId": "i-leg-wolf-oath-iron",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-leg-wolf-oath-iron",
+              "qty": 1
+            }
+          ],
+          "inspectText": "An old bar of iron, darker than the rest, rests by the hearth. It is cold even beside the fire.",
+          "once": true,
+          "questRelevant": true
+        },
+        {
+          "id": "hs-pelt-alcove",
+          "type": "object",
+          "label": "Pelt alcove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6994,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A deep alcove piled with wolf pelts and furs, warm from the fire."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "theron-ashvein",
+          "at": {
+            "x": 0.4219,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.4219,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.4219,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-theron-ashvein"
+        },
+        {
+          "npcId": "torin-skaldsson",
+          "at": {
+            "x": 0.6094,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.6094,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.6094,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-torin-skaldsson"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-blackmere-castle",
+          "to": "loc-blackmere-castle",
+          "exitKey": "loc-iron-hearth->loc-blackmere-castle",
+          "label": "Blackmere Castle",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-mead-hall",
+          "to": "loc-blackmere-mead-hall",
+          "exitKey": "loc-iron-hearth->loc-blackmere-mead-hall",
+          "label": "Mead Hall",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1021,6 +3635,351 @@
       "faction_contacts": [],
       "jobs": [],
       "restricted_for_procedural": true
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-blackmere-battlements",
+      "region": "frosthold",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-blackmere-battlements-day"
+        },
+        "foreground": "TODO:scene-blackmere-battlements-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-blackmere-castle": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-korrs-camp": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-blackmere-castle",
+          "type": "door",
+          "label": "Blackmere Castle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-battlements->loc-blackmere-castle",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-korrs-camp",
+          "type": "door",
+          "label": "Korr's Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-blackmere-battlements->loc-korrs-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-general-korr",
+          "type": "enemy",
+          "label": "General Korr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "refId": "general-korr",
+          "defaultAction": "attack",
+          "actions": [
+            "attack",
+            "cast",
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_korr_done"
+            }
+          }
+        },
+        {
+          "id": "hs-parapet",
+          "type": "object",
+          "label": "Parapet",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A waist-high wall of frozen stone, the drop beyond lost in blowing snow."
+        },
+        {
+          "id": "hs-brazier-line",
+          "type": "object",
+          "label": "Brazier line",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Iron braziers along the wall walk, some overturned and black."
+        },
+        {
+          "id": "hs-hound-stair",
+          "type": "object",
+          "label": "Hound stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A steep stair down to the kennels, claw-scarred and slick with ice."
+        },
+        {
+          "id": "hs-wolf-mantle",
+          "type": "loot",
+          "label": "Wolf Mantle of Blackmere",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6389
+          },
+          "refId": "i-boss-wolf-mantle",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-boss-wolf-mantle",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The wolf-pelt mantle lies where Korr fell, frost still clinging to its fur.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_korr_done"
+          }
+        },
+        {
+          "id": "hs-korr-halberd",
+          "type": "loot",
+          "label": "Korr's frost-bitten halberd",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6406,
+            "y": 0.5278,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5833
+          },
+          "refId": "i-boss-korr-halberd",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-boss-korr-halberd",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The frost-bitten halberd lies across the stones, its edge rimed white.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_korr_done"
+          }
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "general-korr",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4167
+            }
+          },
+          "hotspotId": "hs-npc-general-korr",
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_korr_done"
+            }
+          }
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-blackmere-castle",
+          "to": "loc-blackmere-castle",
+          "exitKey": "loc-blackmere-battlements->loc-blackmere-castle",
+          "label": "Blackmere Castle",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-korrs-camp",
+          "to": "loc-korrs-camp",
+          "exitKey": "loc-blackmere-battlements->loc-korrs-camp",
+          "label": "Korr's Camp",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-general-korr",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-general-korr",
+            "at": {
+              "x": 0.5156,
+              "y": 0.4167
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1124,6 +4083,358 @@
       "faction_contacts": [],
       "jobs": [],
       "restricted_for_procedural": true
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-korrs-camp",
+      "region": "frosthold",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-korrs-camp-day"
+        },
+        "foreground": "TODO:scene-korrs-camp-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-iron-gates": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-blackmere-battlements": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-frosthold-ridge": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-iron-gates",
+          "type": "door",
+          "label": "Iron Gates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-korrs-camp->loc-iron-gates",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-blackmere-battlements",
+          "type": "door",
+          "label": "Battlements",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-korrs-camp->loc-blackmere-battlements",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-frosthold-ridge",
+          "type": "door",
+          "label": "Frosthold Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-korrs-camp->loc-frosthold-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-orders-chest",
+          "type": "container",
+          "label": "Orders chest",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3194,
+            "y": 0.3667,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.4722
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-korrs-orders",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A hide tent with a map table, a brazier and a chest of sealed orders.",
+          "once": true
+        },
+        {
+          "id": "hs-pay-chest",
+          "type": "container",
+          "label": "Crown pay chest",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6319,
+            "y": 0.4222,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.5278
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-ashbound-pay-writ",
+              "qty": 1
+            }
+          ],
+          "inspectText": "An iron-bound chest stamped with a gold hollow circlet. The guards who watched it are gone.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "korrs_pay_chest_opened",
+            "flagValue": false,
+            "reason": "The pay chest is locked and stamped with a hollow circlet."
+          }
+        },
+        {
+          "id": "hs-ashvein-banner",
+          "type": "loot",
+          "label": "Ashvein house banner",
+          "shape": {
+            "kind": "circle",
+            "x": 0.4844,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.6944
+          },
+          "refId": "i-fh-ashvein-banner",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-ashvein-banner",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A folded banner lies among the spoils, its device a pale ash tree on grey.",
+          "once": true,
+          "questRelevant": true
+        },
+        {
+          "id": "hs-stonehelm-hearthstone",
+          "type": "loot",
+          "label": "Stonehelm hearthstone",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5781,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.75
+          },
+          "refId": "i-fh-stonehelm-hearthstone",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-stonehelm-hearthstone",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A carved clan hearthstone sits beside a cold fire, far from the hall it kept warm.",
+          "once": true,
+          "questRelevant": true
+        },
+        {
+          "id": "hs-ember-sketch",
+          "type": "loot",
+          "label": "Ember Pact blade sketch",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7969,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6944
+          },
+          "refId": "i-fh-ember-pact-sketch",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-ember-pact-sketch",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A sketch of a long blade, marked with Ember Pact runes, is pinned inside a tent flap.",
+          "once": true
+        },
+        {
+          "id": "hs-hound-lines",
+          "type": "object",
+          "label": "Hound lines",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1994,
+            "y": 0.6494,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.75
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Armoured war-hounds were chained along this rail. The chains hang empty now."
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-iron-gates",
+          "to": "loc-iron-gates",
+          "exitKey": "loc-korrs-camp->loc-iron-gates",
+          "label": "Iron Gates",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-blackmere-battlements",
+          "to": "loc-blackmere-battlements",
+          "exitKey": "loc-korrs-camp->loc-blackmere-battlements",
+          "label": "Battlements",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-frosthold-ridge",
+          "to": "loc-frosthold-ridge",
+          "exitKey": "loc-korrs-camp->loc-frosthold-ridge",
+          "label": "Frosthold Ridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1215,6 +4526,352 @@
       "faction_contacts": [],
       "jobs": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-frosthold-ridge",
+      "region": "frosthold",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-frosthold-ridge-day"
+        },
+        "foreground": "TODO:scene-frosthold-ridge-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-korrs-camp": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-spared-village": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-hot-spring-lodge": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:emberforge-road": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-korrs-camp",
+          "type": "door",
+          "label": "Korr's Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-frosthold-ridge->loc-korrs-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-spared-village",
+          "type": "door",
+          "label": "Spared Village",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-frosthold-ridge->loc-spared-village",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-hot-spring-lodge",
+          "type": "door",
+          "label": "Hot-Spring Lodge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-frosthold-ridge->loc-hot-spring-lodge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-road",
+          "type": "door",
+          "label": "Emberforge Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-frosthold-ridge->emberforge-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "boss_korr_done",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-torin-skaldsson",
+          "type": "npc",
+          "label": "Torin Skaldsson",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "torin-skaldsson",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning"
+            ]
+          }
+        },
+        {
+          "id": "hs-border-cairn",
+          "type": "object",
+          "label": "Border cairn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A cairn of grey stones, knocked down and scattered toward the border."
+        },
+        {
+          "id": "hs-lookout-rock",
+          "type": "object",
+          "label": "Lookout rock",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A flat shelf of rock where watchers sit, carved with tally marks of winters."
+        },
+        {
+          "id": "hs-verse-ring",
+          "type": "loot",
+          "label": "Skald's verse ring",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5469,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5469,
+            "y": 0.6944
+          },
+          "refId": "i-fh-skald-verse-ring",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-skald-verse-ring",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A ring engraved with tiny verses lies on the lookout rock, left where a song ended.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "torin-skaldsson",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-torin-skaldsson"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-korrs-camp",
+          "to": "loc-korrs-camp",
+          "exitKey": "loc-frosthold-ridge->loc-korrs-camp",
+          "label": "Korr's Camp",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-spared-village",
+          "to": "loc-spared-village",
+          "exitKey": "loc-frosthold-ridge->loc-spared-village",
+          "label": "Spared Village",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-hot-spring-lodge",
+          "to": "loc-hot-spring-lodge",
+          "exitKey": "loc-frosthold-ridge->loc-hot-spring-lodge",
+          "label": "Hot-Spring Lodge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-road",
+          "to": "emberforge-road",
+          "exitKey": "loc-frosthold-ridge->emberforge-road",
+          "label": "Emberforge Road",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "lockedUntil": "boss_korr_done"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1290,6 +4947,180 @@
       "faction_contacts": [],
       "jobs": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-hot-spring-lodge",
+      "region": "frosthold",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-hot-spring-lodge-day"
+        },
+        "foreground": "TODO:scene-hot-spring-lodge-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-frosthold-ridge": {
+          "x": 0.1094,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-frosthold-ridge",
+          "type": "door",
+          "label": "Frosthold Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-hot-spring-lodge->loc-frosthold-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-spring-pool",
+          "type": "object",
+          "label": "Spring pool",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A rock pool of steaming water, cedar walls beaded with warmth."
+        },
+        {
+          "id": "hs-cedar-benches",
+          "type": "object",
+          "label": "Cedar benches",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Warm benches along the wall, folded towels and a jug of spiced wine."
+        },
+        {
+          "id": "hs-lodge-wine",
+          "type": "loot",
+          "label": "Blackmere spiced wine",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "refId": "i-fh-spiced-wine",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-fh-spiced-wine",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A jug of spiced wine cools on the cedar bench beside folded towels.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-frosthold-ridge",
+          "to": "loc-frosthold-ridge",
+          "exitKey": "loc-hot-spring-lodge->loc-frosthold-ridge",
+          "label": "Frosthold Ridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1394,6 +5225,245 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-spared-village",
+      "region": "frosthold",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-spared-village-day"
+        },
+        "foreground": "TODO:scene-spared-village-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:frosthold-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-frosthold-ridge": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-frosthold-road",
+          "type": "door",
+          "label": "Frosthold Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-spared-village->frosthold-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-frosthold-ridge",
+          "type": "door",
+          "label": "Frosthold Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-spared-village->loc-frosthold-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-spared-village-elder-hildi-brann",
+          "type": "npc",
+          "label": "Elder Hildi Brann",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "refId": "spared-village-elder-hildi-brann",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-charred-beam",
+          "type": "object",
+          "label": "Charred beam",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A single charred beam stands in the square, tied with grey cloth. The village remembers."
+        },
+        {
+          "id": "hs-bare-hall-wall",
+          "type": "object",
+          "label": "Bare hall wall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6994,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A timber hall with a bare wall where a banner once hung."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "spared-village-elder-hildi-brann",
+          "at": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.3906,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.3906,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.3906,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.3906,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.3906,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-spared-village-elder-hildi-brann"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-frosthold-road",
+          "to": "frosthold-road",
+          "exitKey": "loc-spared-village->frosthold-road",
+          "label": "Frosthold Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-frosthold-ridge",
+          "to": "loc-frosthold-ridge",
+          "exitKey": "loc-spared-village->loc-frosthold-ridge",
+          "label": "Frosthold Ridge",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   }
 ]

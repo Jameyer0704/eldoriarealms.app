@@ -32,8 +32,6 @@ const CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 const TEST_PENDING_REFS = new Set(["silkwood-road"])
 
 const TEST_KNOWN_ONE_WAY = new Set([
-  "silvergale-road->loc-sunken-court",
-  "frosthold-road->silvergale-road",
   "loc-rivervale->loc-harbor-docks",
   "loc-lantern-bridge->loc-harbor-docks",
   "loc-cider-cellar->loc-rivervale-quays",
@@ -41,6 +39,11 @@ const TEST_KNOWN_ONE_WAY = new Set([
   "loc-sunken-court->loc-lantern-bridge",
   "loc-ironspire->emberforge-road",
 ])
+
+function dialoguePg13Rated(pg13Base: DialogueRecord["pg13_base"]): boolean {
+  if (typeof pg13Base === "string") return true
+  return pg13Base?.rating === "pg13"
+}
 
 function readBatchFile<T>(kind: string, fileName: string, schema: { parse: (data: unknown) => T }): T {
   const raw = fs.readFileSync(path.join(CONTENT_ROOT, kind, fileName), "utf8")
@@ -87,15 +90,15 @@ describe("authored JSON batches", () => {
       dialogueBatchSchema,
     )
 
-    expect(quests).toHaveLength(15)
-    expect(items).toHaveLength(19)
+    expect(quests).toHaveLength(16)
+    expect(items).toHaveLength(21)
     expect(locations).toHaveLength(10)
-    expect(dialogue).toHaveLength(79)
+    expect(dialogue).toHaveLength(109)
 
     const harborMature = dialogue.filter((record) => record.rating === "mature")
-    expect(harborMature).toHaveLength(12)
+    expect(harborMature).toHaveLength(15)
     for (const record of harborMature) {
-      expect(record.pg13_base?.rating).toBe("pg13")
+      expect(dialoguePg13Rated(record.pg13_base)).toBe(true)
       expect(record.conditions?.mature_mode).toBe(true)
     }
     assertMatureDialogueLegalGates(dialogue)
@@ -115,19 +118,19 @@ describe("authored JSON batches", () => {
       dialogueBatchSchema,
     )
 
-    expect(quests).toHaveLength(12)
-    expect(items).toHaveLength(18)
+    expect(quests).toHaveLength(13)
+    expect(items).toHaveLength(20)
     expect(items.some((item) => item.id === "i-rv-moth-wing-charm")).toBe(true)
     expect(locations).toHaveLength(7)
     expect(sumRoomSlugs(locations)).toBe(22)
     expect(locations.find((loc) => loc.id === "loc-rivervale")?.child_ids).toHaveLength(6)
-    expect(dialogue).toHaveLength(109)
+    expect(dialogue).toHaveLength(139)
 
     const rivervaleMature = dialogue.filter((record) => record.rating === "mature")
-    expect(rivervaleMature).toHaveLength(12)
+    expect(rivervaleMature).toHaveLength(15)
     for (const record of rivervaleMature) {
       expect(record.conditions?.mature_mode).toBe(true)
-      const inlinePg13 = record.pg13_base?.rating === "pg13"
+      const inlinePg13 = dialoguePg13Rated(record.pg13_base)
       const fallbackPg13 =
         record.requires_pg13_base === true &&
         typeof record.pg13_fallback_id === "string" &&
@@ -155,15 +158,15 @@ describe("authored JSON batches", () => {
       dialogueBatchSchema,
     )
 
-    expect(quests).toHaveLength(8)
-    expect(items).toHaveLength(10)
+    expect(quests).toHaveLength(10)
+    expect(items).toHaveLength(12)
     expect(locations).toHaveLength(9)
     expect(sumRoomSlugs(locations)).toBe(19)
     expect(locations.some((loc) => loc.id === "loc-sunken-court")).toBe(true)
-    expect(dialogue).toHaveLength(35)
+    expect(dialogue).toHaveLength(95)
 
     const llerivalenMature = dialogue.filter((record) => record.rating === "mature")
-    expect(llerivalenMature).toHaveLength(3)
+    expect(llerivalenMature).toHaveLength(9)
     for (const record of llerivalenMature) {
       expect(record.conditions?.mature_mode).toBe(true)
     }
@@ -189,15 +192,16 @@ describe("authored JSON batches", () => {
       dialogueBatchSchema,
     )
 
-    expect(quests).toHaveLength(9)
-    expect(items).toHaveLength(13)
+    expect(quests).toHaveLength(11)
+    expect(items).toHaveLength(15)
     expect(locations).toHaveLength(8)
     expect(sumRoomSlugs(locations)).toBe(19)
     expect(locations.some((loc) => loc.id === "silvergale-road")).toBe(true)
-    expect(dialogue).toHaveLength(45)
+    expect(dialogue).toHaveLength(105)
 
     const silvergaleMature = dialogue.filter((record) => record.rating === "mature")
-    expect(silvergaleMature).toHaveLength(3)
+    expect(silvergaleMature).toHaveLength(9)
+    expect(dialogue.some((row) => row.npc_id === "starfall-archivist-halden-thalas")).toBe(true)
     const lyraOptions = dialogue.find((row) => row.id === "lyra-moonwhisper-dialogue-options")
     expect(lyraOptions?.npc_id).toBe("lyra-moonwhisper")
     expect(
@@ -345,7 +349,7 @@ describe("authored JSON batches", () => {
 
   it("PG-13 filter removes all mature-rated dialogue records across batches", () => {
     const data = all()
-    expect(countMatureRatedRecords(data)).toBe(51)
+    expect(countMatureRatedRecords(data)).toBe(69)
 
     const filtered = [
       ...filterByContentRating(data.quests, false),

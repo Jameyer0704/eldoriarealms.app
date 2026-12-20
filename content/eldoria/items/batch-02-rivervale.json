@@ -35,6 +35,10 @@
       "cael-maren": {
         "kind": "gift_disliked",
         "text": "\"Dangerous company.\""
+      },
+      "voss-valen": {
+        "kind": "gift_liked",
+        "text": "He turns it over in pale fingers. \"Useful,\" he says. \"And given freely. That is rarer at this court than you know.\""
       }
     },
     "quest_ids": [
@@ -64,7 +68,8 @@
     "lore": "Kael picked the blossom from the tree by the Flagon's press yard the spring his family's debt began. He gives it only when a debt he owes is one he wants to keep.",
     "giftable": true,
     "gift_npc_ids": [
-      "kael-thornmantle"
+      "kael-thornmantle",
+      "tomas-briar"
     ],
     "effects": [
       {
@@ -84,6 +89,10 @@
       "kael-thornmantle": {
         "kind": "gift_loved",
         "text": "He closes your fingers over it. \"Keep it. I'll know where it is.\""
+      },
+      "tomas-briar": {
+        "kind": "gift_liked",
+        "text": "He turns it over carefully, mindful of his scarred hands. \"That's kind,\" he says. \"Thank you. I'll keep it close.\""
       }
     },
     "worn_in_scenes": {
@@ -116,7 +125,8 @@
     "giftable": true,
     "gift_npc_ids": [
       "kael-thornmantle",
-      "miri-lark"
+      "miri-lark",
+      "tomas-briar"
     ],
     "use": {
       "label": "Drink",
@@ -129,12 +139,16 @@
     },
     "reactions": {
       "kael-thornmantle": {
-        "kind": "gift_liked",
+        "kind": "gift_loved",
         "text": "\"Gran's best. You know how to win someone over.\""
       },
       "miri-lark": {
         "kind": "gift_liked",
         "text": "She sips and smiles. \"Better than my honey cakes? Don't answer that.\""
+      },
+      "tomas-briar": {
+        "kind": "gift_loved",
+        "text": "He smiles, slow and surprised, and holds it as if it were warm. \"You remembered what I like,\" he says quietly. \"Most people remember what I am.\""
       }
     },
     "quest_ids": [
@@ -636,5 +650,70 @@
       "mechanical": "Keepsake from Isyra. +1 Stealth at night.",
       "itemType": "keepsake"
     }
+  },
+  {
+    "id": "i-tomas-moon-herb-charm",
+    "repo_id": "i_tomas_moon_herb_charm",
+    "name": "Moon-Herb Charm",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "keepsake_from": "tomas-briar",
+    "description": "A small linen pouch of dried moon-herb, tied with orchard twine.",
+    "story": "A small linen pouch of dried moon-herb, tied with orchard twine.",
+    "look": "Cream linen, silver-veined leaves pressed inside, twine knotted in a healer's hitch.",
+    "lore": "Tomas sews these charms for patients who fear the night. This one he kept for himself through every full moon, until he found someone he wanted to keep safe more than himself.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "tomas-briar"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "medicine",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "medicine",
+        "amount": 1
+      }
+    ],
+    "reactions": {
+      "tomas-briar": {
+        "kind": "gift_loved",
+        "text": "\"You kept it,\" he says softly. \"I hoped you would.\""
+      }
+    },
+    "quest_ids": [
+      "q-rv-tomas-wolf-moon"
+    ],
+    "rating": "pg13",
+    "region_id": "rivervale",
+    "library": {
+      "sensory": "Cream linen, silver-veined leaves pressed inside, twine knotted in a healer's hitch.",
+      "mechanical": "Keepsake from Tomas. +1 medicine.",
+      "itemType": "keepsake"
+    },
+    "canon_status": "proposed in cast backfill; keepsake not named in cast-roster.md"
+  },
+  {
+    "id": "i-tomas-moon-herb",
+    "repo_id": "i_tomas_moon_herb",
+    "name": "Moon-Herb",
+    "kind": "key",
+    "rarity": "uncommon",
+    "description": "Silver-veined leaves from the Hesk orchard that open only near the full moon.",
+    "story": "Silver-veined leaves from the Hesk orchard that open only near the full moon.",
+    "look": "Small silver-veined leaves, cool and faintly luminous.",
+    "lore": "Tomas Redfern brews moon-herb into a draught that keeps his full-moon change gentle. It is not a cure, but it lets him stay himself.",
+    "quest_ids": [
+      "q-rv-tomas-wolf-moon"
+    ],
+    "drop_from": "loc-hesk-orchard",
+    "rating": "pg13",
+    "region_id": "rivervale"
   }
 ]

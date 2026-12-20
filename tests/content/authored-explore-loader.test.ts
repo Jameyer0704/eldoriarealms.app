@@ -4,7 +4,12 @@ import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { loadAuthoredLocations } from "@/lib/content/authored"
-import { clearExploreSceneCache, getExploreSceneByLocationId, loadExploreScenesFromDir } from "@/lib/game/explore/load-scenes"
+import {
+  clearExploreSceneCache,
+  getExploreSceneByLocationId,
+  loadAllExploreScenes,
+  loadExploreScenesFromDir,
+} from "@/lib/game/explore/load-scenes"
 
 const tempDirs: string[] = []
 
@@ -19,10 +24,8 @@ describe("authored explore loader", () => {
   it("loads Harbor Docks explore from Sage-embedded locations (sidecar optional)", () => {
     clearExploreSceneCache()
     expect(getExploreSceneByLocationId("loc-harbor-docks")?.rating).toBe("pg13")
-    const { scenes } = loadExploreScenesFromDir()
-    if (scenes.length > 0) {
-      expect(scenes.some((s) => s.locationId === "loc-harbor-docks")).toBe(true)
-    }
+    const { byLocationId } = loadAllExploreScenes({ locations: loadAuthoredLocations() })
+    expect(byLocationId.get("loc-harbor-docks")).toBeDefined()
   })
 
   it("does not change Sage location batch loading", () => {

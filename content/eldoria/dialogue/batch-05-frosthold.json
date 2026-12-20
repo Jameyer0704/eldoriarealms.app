@@ -199,7 +199,7 @@
       "pronouns": "she/her",
       "species": "Half-Orc",
       "role": "Proud Rival Knight / Rivals-to-Lovers",
-      "look": "Athletic olive-toned knight, subtle tusks, braided black hair with iron rings, fur-trimmed brigandine, fierce amber eyes.",
+      "look": "Athletic, sun-warmed tan skin, subtle tusks, ash-blonde hair in a thick side warrior braid over one shoulder, grey-blue eyes, polished steel pauldrons and vambraces, fur-trimmed collar, ice-blue tabard with a wolf-head clasp.",
       "voice": "Competitive, dry-humored, loyal once beaten fairly.",
       "want": "Win back her hold's honour beside or against Theron.",
       "flaw": "Hates being underestimated.",
@@ -240,11 +240,11 @@
         "night": "loc-blackmere-mead-hall"
       },
       "schedule_note": "cast-roster.md: Dawn/Morning Training Yard; Afternoon Iron Gates; Dusk/Night Blackmere Mead Hall.",
-      "portrait_brief": "Brenna Kestrel, adult woman, 28, half-orc rival knight of Frosthold. Athletic olive-toned, subtle tusks, braided black hair with iron rings, fur-trimmed brigandine, fierce amber eyes. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
-      "portrait_conflict": "cast-roster.md describes braided black hair with iron rings and olive-toned skin; art-direction.md §10.1e and reference-sheets/brenna-kestrel.json lock an ash-blonde side braid and ice-blue tabard. Brief follows the roster; Wren/Lyra to reconcile.",
+      "portrait_brief": "Brenna Kestrel, adult woman, 28, half-orc rival knight of Frosthold. Athletic, sun-warmed tan skin, subtle tusks, ash-blonde hair in a thick side warrior braid over one shoulder, grey-blue eyes, polished steel pauldrons and vambraces, fur-trimmed collar, ice-blue tabard with a wolf-head clasp. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
       "relationship_preference": "prefers_exclusivity",
       "relationship_preference_note": "open-actions.md §2.4: prefers exclusivity; declines polyamory cleanly with zero hostility.",
-      "vow_ceremony": "Frosthold Wolf-Oath ([BOND_VOW] at beloved)"
+      "vow_ceremony": "Frosthold Wolf-Oath ([BOND_VOW] at beloved)",
+      "portrait_ref": "reference-sheets/brenna-kestrel.json"
     },
     "rating": "pg13"
   },

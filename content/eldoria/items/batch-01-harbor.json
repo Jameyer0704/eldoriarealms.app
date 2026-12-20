@@ -13,7 +13,8 @@
     "giftable": true,
     "gift_npc_ids": [
       "ysra-venn",
-      "miri-lark"
+      "miri-lark",
+      "nerissa-tide"
     ],
     "reactions": {
       "ysra-venn": {
@@ -23,6 +24,10 @@
       "miri-lark": {
         "kind": "gift_liked",
         "text": "She tucks it into her hair and pretends she didn't."
+      },
+      "nerissa-tide": {
+        "kind": "gift_loved",
+        "text": "She holds it to the light until it catches like water. \"A tide-gift,\" she says softly. \"Do you know what that means to my people?\" Her smile turns slow and delighted. \"Good. Then you meant it.\""
       }
     },
     "quest_ids": [
@@ -57,8 +62,12 @@
     "keepsake_from": "ysra-venn",
     "reactions": {
       "ysra-venn": {
-        "kind": "gift_liked",
+        "kind": "gift_loved",
         "text": "You kept it."
+      },
+      "nerissa-tide": {
+        "kind": "gift_loved",
+        "text": "She holds it to the light until it catches like water. \"A tide-gift,\" she says softly. \"Do you know what that means to my people?\" Her smile turns slow and delighted. \"Good. Then you meant it.\""
       }
     },
     "quest_ids": [
@@ -106,6 +115,22 @@
       "cael-maren": {
         "kind": "gift_hated",
         "text": "His smile stays, but the bracelet vanishes from his hand."
+      },
+      "calista-vane": {
+        "kind": "gift_disliked",
+        "text": "She laughs, not unkindly. \"Rope? Darling, I haven't hauled anything since I was handed a title.\" She hands it back with a jeweled flick."
+      },
+      "corvus-ash": {
+        "kind": "gift_disliked",
+        "text": "He turns it over once. \"Rope,\" he says. \"Practical, but not for me. Keep it for the road.\""
+      },
+      "isyra-vale": {
+        "kind": "gift_disliked",
+        "text": "They set it aside. \"Kind. Unnecessary.\""
+      },
+      "seraphine-dumont": {
+        "kind": "gift_disliked",
+        "text": "She accepts it politely and sets it beside her glass. \"How thoughtful. I'll find it a home.\""
       }
     },
     "quest_ids": [
@@ -139,7 +164,10 @@
     "giftable": true,
     "gift_npc_ids": [
       "orren-vale",
-      "cael-maren"
+      "cael-maren",
+      "zephyr-quill",
+      "corvus-ash",
+      "lyra-moonwhisper"
     ],
     "reactions": {
       "orren-vale": {
@@ -149,6 +177,18 @@
       "cael-maren": {
         "kind": "gift_loved",
         "text": "He traces a constellation like a name he misses."
+      },
+      "zephyr-quill": {
+        "kind": "gift_loved",
+        "text": "Their eyes light up like a new constellation. \"Oh, this is wonderful,\" they say, delighted. \"You noticed what I love. Hardly anyone does.\""
+      },
+      "corvus-ash": {
+        "kind": "gift_liked",
+        "text": "He examines it with scholarly care. \"Well made,\" he says. \"And thoughtfully given. I'll keep it.\""
+      },
+      "lyra-moonwhisper": {
+        "kind": "gift_loved",
+        "text": "She turns it over slowly, and the fierceness in her face gives way. \"You remembered. No one remembers what I love.\""
       }
     },
     "drop_from": "loc-salt-market",
@@ -179,7 +219,11 @@
     "giftable": true,
     "gift_npc_ids": [
       "orren-vale",
-      "cael-maren"
+      "cael-maren",
+      "nerissa-tide",
+      "zephyr-quill",
+      "isyra-vale",
+      "lyra-moonwhisper"
     ],
     "use": {
       "label": "Use",
@@ -204,6 +248,22 @@
       "cael-maren": {
         "kind": "gift_liked",
         "text": "He holds it to the window. \"The harbor looks kinder through this.\""
+      },
+      "nerissa-tide": {
+        "kind": "gift_liked",
+        "text": "She turns it over in salt-cool fingers. \"Thoughtful,\" she says, amused. \"Careful, land-walker. I keep the things people give me.\""
+      },
+      "zephyr-quill": {
+        "kind": "gift_liked",
+        "text": "They turn it over, grinning. \"Useful and lovely,\" they say. \"Like a well-drawn map. Thank you.\""
+      },
+      "isyra-vale": {
+        "kind": "gift_liked",
+        "text": "\"A quiet signal. I approve.\""
+      },
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "\"Useful and thoughtful,\" she says, smiling. \"A rare combination in this place.\""
       }
     },
     "quest_ids": [
@@ -237,7 +297,13 @@
     "giftable": true,
     "gift_npc_ids": [
       "orren-vale",
-      "cael-maren"
+      "cael-maren",
+      "voss-valen",
+      "zephyr-quill",
+      "corvus-ash",
+      "isyra-vale",
+      "seraphine-dumont",
+      "lyra-moonwhisper"
     ],
     "reactions": {
       "orren-vale": {
@@ -247,6 +313,30 @@
       "cael-maren": {
         "kind": "gift_liked",
         "text": "He laughs once. \"You arm a dangerous habit.\""
+      },
+      "voss-valen": {
+        "kind": "gift_liked",
+        "text": "He turns it over in pale fingers. \"Useful,\" he says. \"And given freely. That is rarer at this court than you know.\""
+      },
+      "zephyr-quill": {
+        "kind": "gift_liked",
+        "text": "They turn it over, grinning. \"Useful and lovely,\" they say. \"Like a well-drawn map. Thank you.\""
+      },
+      "corvus-ash": {
+        "kind": "gift_liked",
+        "text": "He examines it with scholarly care. \"Well made,\" he says. \"And thoughtfully given. I'll keep it.\""
+      },
+      "isyra-vale": {
+        "kind": "gift_loved",
+        "text": "They pin it without a word, and does not look away from you."
+      },
+      "seraphine-dumont": {
+        "kind": "gift_liked",
+        "text": "She opens it with one flick. \"You know the language. How inconvenient for everyone else.\""
+      },
+      "lyra-moonwhisper": {
+        "kind": "gift_liked",
+        "text": "\"Useful and thoughtful,\" she says, smiling. \"A rare combination in this place.\""
       }
     },
     "quest_ids": [
@@ -281,7 +371,9 @@
     "gift_npc_ids": [
       "miri-lark",
       "ysra-venn",
-      "orren-vale"
+      "orren-vale",
+      "tomas-briar",
+      "kael-thornmantle"
     ],
     "use": {
       "label": "Use",
@@ -313,6 +405,22 @@
       "cael-maren": {
         "kind": "gift_disliked",
         "text": "He prefers wine; the cakes vanish to a servant."
+      },
+      "tomas-briar": {
+        "kind": "gift_loved",
+        "text": "He smiles, slow and surprised, and holds it as if it were warm. \"You remembered what I like,\" he says quietly. \"Most people remember what I am.\""
+      },
+      "voss-valen": {
+        "kind": "gift_disliked",
+        "text": "He looks at the honey cakes with polite distaste. \"Sweet things,\" he says. \"I lost my taste for them long ago. Keep them, with my thanks.\""
+      },
+      "kael-thornmantle": {
+        "kind": "gift_liked",
+        "text": "\"Gran's best. You know how to win someone over.\""
+      },
+      "seraphine-dumont": {
+        "kind": "gift_hated",
+        "text": "She doesn't touch it. \"If that's meant as a message, I read it. Take it back.\""
       }
     },
     "quest_ids": [
@@ -345,12 +453,27 @@
     "lore": "The dock song belongs to the ferry crews. Miri hums it only after closing.",
     "giftable": true,
     "gift_npc_ids": [
-      "miri-lark"
+      "miri-lark",
+      "nerissa-tide",
+      "calista-vane",
+      "isyra-vale"
     ],
     "reactions": {
       "miri-lark": {
         "kind": "gift_loved",
         "text": "She stills mid-step when the third note ends."
+      },
+      "nerissa-tide": {
+        "kind": "gift_liked",
+        "text": "She turns it over in salt-cool fingers. \"Thoughtful,\" she says, amused. \"Careful, land-walker. I keep the things people give me.\""
+      },
+      "calista-vane": {
+        "kind": "gift_liked",
+        "text": "She examines it with lazy interest, then tucks it away. \"Charming,\" she says. \"I'll allow it.\""
+      },
+      "isyra-vale": {
+        "kind": "gift_liked",
+        "text": "\"A quiet signal. I approve.\""
       }
     },
     "quest_ids": [
@@ -383,7 +506,9 @@
     "lore": "Mara hangs one like it on the Moon Garden stair each dusk.",
     "giftable": true,
     "gift_npc_ids": [
-      "miri-lark"
+      "miri-lark",
+      "tomas-briar",
+      "kael-thornmantle"
     ],
     "use": {
       "label": "Use",
@@ -396,6 +521,18 @@
       "miri-lark": {
         "kind": "gift_liked",
         "text": "She hangs it without asking whose shift ends next."
+      },
+      "tomas-briar": {
+        "kind": "gift_liked",
+        "text": "He turns it over carefully, mindful of his scarred hands. \"That's kind,\" he says. \"Thank you. I'll keep it close.\""
+      },
+      "voss-valen": {
+        "kind": "gift_hated",
+        "text": "His eyes narrow against the light. \"A harbor lantern,\" he says coolly. \"Bright, honest, and unbearable. Take it away, please.\""
+      },
+      "kael-thornmantle": {
+        "kind": "gift_liked",
+        "text": "\"Gran's best. You know how to win someone over.\""
       }
     },
     "quest_ids": [
@@ -429,15 +566,18 @@
     "lore": "Worn by Crown courtiers. To the harbor folk it smells like the people who erase names.",
     "giftable": true,
     "gift_npc_ids": [
-      "cael-maren"
+      "cael-maren",
+      "voss-valen",
+      "calista-vane",
+      "seraphine-dumont"
     ],
     "reactions": {
       "cael-maren": {
         "kind": "gift_loved",
-        "text": "He inhales once and looks suddenly younger."
+        "text": "He inhales once and looks suddenly unguarded."
       },
       "ysra-venn": {
-        "kind": "gift_hated",
+        "kind": "gift_disliked",
         "text": "She steps back. \"That smell belongs to the people who erase us.\""
       },
       "orren-vale": {
@@ -447,6 +587,30 @@
       "miri-lark": {
         "kind": "gift_hated",
         "text": "Her eyes harden. \"Guests who wear that lie about why they're here.\""
+      },
+      "nerissa-tide": {
+        "kind": "gift_disliked",
+        "text": "She wrinkles her nose. \"Court scent. It clings to everything it touches, including the people who sign the orders.\" She sets it on the rail, not unkindly."
+      },
+      "voss-valen": {
+        "kind": "gift_loved",
+        "text": "He lifts it to his face and smiles, slow and dangerous. \"You know exactly what you're doing,\" he murmurs. \"How refreshing.\""
+      },
+      "calista-vane": {
+        "kind": "gift_loved",
+        "text": "She winds it around one jeweled finger and smiles, slow and pleased. \"Oh, you do know how to play,\" she says. \"And you meant it. That's rarer.\""
+      },
+      "kael-thornmantle": {
+        "kind": "gift_disliked",
+        "text": "He turns it over politely. \"Not really my sort of thing. But thanks.\""
+      },
+      "isyra-vale": {
+        "kind": "gift_hated",
+        "text": "Their voice cools. \"Crown wax. Not here.\""
+      },
+      "seraphine-dumont": {
+        "kind": "gift_loved",
+        "text": "She ties it once around her own wrist, then unties it and holds it out to you. \"Careful. At this court, that means something.\""
       }
     },
     "quest_ids": [
@@ -490,6 +654,26 @@
       "miri-lark": {
         "kind": "gift_disliked",
         "text": "She slides it back. \"Not across my bar, please.\""
+      },
+      "nerissa-tide": {
+        "kind": "gift_hated",
+        "text": "Her ear-fins flatten. \"A forgery, worn like a trophy.\" She slides it back across the planks without touching it twice. \"Not from you. Never from you.\""
+      },
+      "tomas-briar": {
+        "kind": "gift_disliked",
+        "text": "His smile stays gentle, but he sets it down. \"A forgery,\" he says softly. \"I've seen what those cost people. I'd rather not keep one.\""
+      },
+      "corvus-ash": {
+        "kind": "gift_hated",
+        "text": "His eyes narrow, pupils thinning. \"A forgery,\" he says. \"The vaults have lost enough to those. Take it away.\""
+      },
+      "kael-thornmantle": {
+        "kind": "gift_hated",
+        "text": "His grin goes flat. \"Crown paper. Keep it away from my bridge.\""
+      },
+      "lyra-moonwhisper": {
+        "kind": "gift_hated",
+        "text": "She doesn't touch it. \"That seal has cost this grove more names than you know. Take it away, please.\""
       }
     },
     "quest_ids": [
@@ -843,5 +1027,70 @@
       90,
       220
     ]
+  },
+  {
+    "id": "i-nerissa-tide-pearl",
+    "repo_id": "i_nerissa_tide_pearl",
+    "name": "Nerissa's Tide-Pearl",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "keepsake_from": "nerissa-tide",
+    "description": "A pale tide-pearl on a cord of braided sea-silk, cool to the touch.",
+    "story": "A pale tide-pearl on a cord of braided sea-silk, cool to the touch.",
+    "look": "A thumb-sized pearl with a faint teal shimmer, strung on sea-silk cord.",
+    "lore": "Nerissa found this pearl in the reef shrine the night the Crown's divers came. She kept it hidden in her cutlass hilt through every voyage since. She gives it only to someone she would trust with the tide itself.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "nerissa-tide"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "athletics",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "athletics",
+        "amount": 1
+      }
+    ],
+    "reactions": {
+      "nerissa-tide": {
+        "kind": "gift_loved",
+        "text": "\"You kept it,\" she says softly. \"I hoped you would.\""
+      }
+    },
+    "quest_ids": [
+      "q-harbor-nerissa-salt-gold"
+    ],
+    "rating": "pg13",
+    "region_id": "harbor_estuary",
+    "library": {
+      "sensory": "A thumb-sized pearl with a faint teal shimmer, strung on sea-silk cord.",
+      "mechanical": "Keepsake from Nerissa. +1 athletics.",
+      "itemType": "keepsake"
+    },
+    "canon_status": "proposed in cast backfill; keepsake not named in cast-roster.md"
+  },
+  {
+    "id": "i-nerissa-treaty-stone",
+    "repo_id": "i_nerissa_treaty_stone",
+    "name": "Sunken Merfolk Treaty Stone",
+    "kind": "key",
+    "rarity": "rare",
+    "description": "A palm-sized stone carved with tide-marks, taken from the reef shrine by the Crown.",
+    "story": "A palm-sized stone carved with tide-marks, taken from the reef shrine by the Crown.",
+    "lore": "The treaty stone sealed the old pacts between the shore and the merfolk of the estuary. Without it, the reef shrine stands empty.",
+    "quest_ids": [
+      "q-harbor-nerissa-salt-gold"
+    ],
+    "drop_from": "q-harbor-nerissa-salt-gold",
+    "rating": "pg13",
+    "region_id": "harbor_estuary",
+    "canon_status": "treaty stone from cast-roster.md Nerissa arc"
   }
 ]

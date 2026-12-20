@@ -161,7 +161,119 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "gift_taste": {
+      "loved": [
+        "i-pear-blossom-comb",
+        "i-salt-glass-bead"
+      ],
+      "liked": [
+        "i-honey-cakes",
+        "i-ferry-rope-bracelet"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "ysra_venn",
+      "name": "Ysra Venn",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 31,
+      "species": "Human",
+      "archetype": "Bold Captain / Pirate-Adjacent",
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-pear-blossom-comb",
+          "i-salt-glass-bead"
+        ],
+        "liked": [
+          "i-honey-cakes",
+          "i-ferry-rope-bracelet"
+        ],
+        "disliked": [
+          "i-court-perfume"
+        ],
+        "hated": [
+          "i-forged-seal-rubbing"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-harbor-docks",
+        "morning": "loc-harbor-docks",
+        "afternoon": "loc-harbor-docks",
+        "dusk": "loc-harbor-docks",
+        "night": "loc-moonpetal-grove"
+      },
+      "schedule_note": "Dawn-Dusk Harbor Docks; Dusk+ Moonpetal Grove / loc-ysras-cove after friend.",
+      "roster_arc": [
+        "Reach friend",
+        "Meet at Moonpetal Grove dusk",
+        "Loved gift or kept promise",
+        "Sail to loc-ysras-cove (DC 12)",
+        "Spark/Beloved cove vow"
+      ],
+      "romance_quest_ids": [
+        "q-harbor-ysra-crossing"
+      ],
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "schedule_after_friend": {
+        "dusk": "loc-moonpetal-grove",
+        "night": "loc-ysras-cove"
+      },
+      "keepsake_item_id": "i-salt-glass-bead"
+    }
   },
   {
     "id": "ysra-venn-gift-loved",
@@ -657,7 +769,114 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "gift_taste": {
+      "loved": [
+        "i-brass-star-chart",
+        "i-dawn-lens"
+      ],
+      "liked": [
+        "i-ink-and-quill",
+        "i-honey-cakes"
+      ],
+      "disliked": [
+        "i-ferry-rope-bracelet"
+      ],
+      "hated": [
+        "i-court-perfume"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "orren_vale",
+      "name": "Orren Vale",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 35,
+      "species": "Human",
+      "archetype": "Shy Scholar / Royal Astronomer",
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-brass-star-chart",
+          "i-dawn-lens"
+        ],
+        "liked": [
+          "i-ink-and-quill",
+          "i-honey-cakes"
+        ],
+        "disliked": [
+          "i-ferry-rope-bracelet"
+        ],
+        "hated": [
+          "i-court-perfume"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-tide-observatory",
+        "morning": "loc-salt-archive",
+        "afternoon": "loc-salt-archive",
+        "dusk": "loc-harbor-docks",
+        "night": "loc-tide-observatory"
+      },
+      "schedule_note": "Dawn/Morning/Dusk/Night Tide Observatory; Morning/Afternoon Salt Archive; Dusk Harbor Docks.",
+      "roster_arc": [
+        "Reach friend",
+        "Copy forged seal",
+        "Midnight pier star-reflection",
+        "Recover dawn lens at Salt Market (DC 12)",
+        "Observatory balcony confession"
+      ],
+      "romance_quest_ids": [
+        "q-harbor-orren-star"
+      ],
+      "relationship_model_preference": "conditional",
+      "relationship_model_note": "Conditional: needs trust >= 6 and reassurance.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md"
+    }
   },
   {
     "id": "orren-vale-gift-loved",
@@ -1134,7 +1353,120 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "lead_profile": {
+      "gender": "woman",
+      "romance_quest_ids": [
+        "q-harbor-miri-signed-yesterday",
+        "q-rv-miri-cider-letters"
+      ],
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "miri-lark-romance-closed-door"
+      ],
+      "repo_id": "miri_lark",
+      "name": "Miri",
+      "pronouns": "she/her",
+      "age": 28,
+      "species": "Human",
+      "archetype": "Playful Innkeeper / Confidante",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-lark-song-box",
+          "i-honey-cakes"
+        ],
+        "liked": [
+          "i-pear-blossom-comb",
+          "i-harbor-lantern"
+        ],
+        "disliked": [
+          "i-forged-seal-rubbing"
+        ],
+        "hated": [
+          "i-court-perfume"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-lantern-lark",
+        "morning": "loc-lantern-lark",
+        "afternoon": "loc-salt-market",
+        "dusk": "loc-lantern-lark",
+        "night": "loc-lantern-lark"
+      },
+      "schedule_note": "Dawn-Night The Lantern & Lark; Afternoon Salt Market.",
+      "roster_arc": [
+        "Reach friend",
+        "Inspect forged guest-book page",
+        "Track courier note to Rivervale cellar",
+        "Clear her tavern from Crown auditors (DC 13)",
+        "Midnight hearth confession"
+      ],
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-rv-pressed-blossom"
+    },
+    "gift_taste": {
+      "loved": [
+        "i-lark-song-box",
+        "i-honey-cakes"
+      ],
+      "liked": [
+        "i-pear-blossom-comb",
+        "i-harbor-lantern"
+      ],
+      "disliked": [
+        "i-forged-seal-rubbing"
+      ],
+      "hated": [
+        "i-court-perfume"
+      ]
+    }
   },
   {
     "id": "miri-lark-gift-loved",
@@ -1592,7 +1924,120 @@
       "comfort",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "lead_profile": {
+      "gender": "man",
+      "romance_quest_ids": [
+        "q-harbor-cael-garden-door",
+        "q-rv-cael-treaty-debts"
+      ],
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "cael-maren-romance-closed-door"
+      ],
+      "repo_id": "cael_maren",
+      "name": "Lord Cael Maren",
+      "pronouns": "he/him",
+      "age": 29,
+      "species": "Human",
+      "archetype": "Brooding Noble / Guarded Heir",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-court-perfume",
+          "i-brass-star-chart"
+        ],
+        "liked": [
+          "i-dawn-lens",
+          "i-ink-and-quill"
+        ],
+        "disliked": [
+          "i-honey-cakes"
+        ],
+        "hated": [
+          "i-ferry-rope-bracelet"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-maren-manor",
+        "morning": "loc-maren-manor",
+        "afternoon": "loc-maren-manor",
+        "dusk": "loc-lantern-lark",
+        "night": "loc-maren-manor"
+      },
+      "schedule_note": "Dawn-Afternoon & Night Maren Manor; Dusk Lantern & Lark / Moon Garden.",
+      "roster_arc": [
+        "Reach friend",
+        "Confront Crown clerks at Manor",
+        "Trace scraped receipt to Rivervale",
+        "Expose Bailiff Vane's forgery (DC 13)",
+        "Rain-swept manor gallery vow"
+      ],
+      "relationship_model_preference": "exclusive",
+      "relationship_model_note": "Prefers exclusivity; declines polyamory cleanly with zero hostility, staying Close Friend.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-rv-silver-lantern-charm"
+    },
+    "gift_taste": {
+      "loved": [
+        "i-court-perfume",
+        "i-brass-star-chart"
+      ],
+      "liked": [
+        "i-dawn-lens",
+        "i-ink-and-quill"
+      ],
+      "disliked": [
+        "i-honey-cakes"
+      ],
+      "hated": [
+        "i-ferry-rope-bracelet"
+      ]
+    }
   },
   {
     "id": "cael-maren-gift-loved",
@@ -1605,7 +2050,7 @@
     "lines": [
       {
         "speaker": "npc",
-        "text": "He inhales once and looks suddenly younger."
+        "text": "He inhales once and looks suddenly unguarded."
       },
       {
         "speaker": "npc",
@@ -1887,5 +2332,804 @@
       "IA"
     ],
     "fallback_when_geo_blocked": "steamy"
+  },
+  {
+    "id": "nerissa-tide-greeting-stranger",
+    "npc_id": "nerissa-tide",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Salt water beads on the sea-stairs, and a woman with teal scales along her collarbones watches you from the lowest step. \"You're the one the ferry brought in with a name that wouldn't stay written,\" she says. \"I'm Nerissa Solis. I navigate for people the Crown would rather sink.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "Her pearl-hilted cutlass rests easy at her hip. \"If you're looking for answers, the tide keeps better ones than the clerks. Ask nicely.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-greeting-acquaintance",
+    "npc_id": "nerissa-tide",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again,\" Nerissa says, and smiles like a secret. \"Most people who climb these stairs are looking for a ship. What are you looking for?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-greeting-friend",
+    "npc_id": "nerissa-tide",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She pats the wet stone beside her. \"Sit. The tide's turning, and I'd rather watch it with someone who listens.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-greeting-spark",
+    "npc_id": "nerissa-tide",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Nerissa looks up as you come down the stairs, and something warm moves behind her eyes. \"I was hoping it was you,\" she says. \"Don't make me say it twice.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-greeting-confidant",
+    "npc_id": "nerissa-tide",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There you are.\" She reaches for your hand without asking, then pauses, waiting to see if you'll take hers. \"I saved you the quiet hour. The sea can spare it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-greeting-beloved",
+    "npc_id": "nerissa-tide",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Nerissa rises from the tidewater as you approach, sea-silk clinging, smiling like the moon on the harbor. \"Come here,\" she says. \"I've been counting the bells until you came back.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-dialogue-options",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Nerissa what lies beneath Lantern Quay",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Nerissa about the sunken treaty stone",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Nerissa something true about where you came from",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Nerissa the tide suits her",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Nerissa to read the harbor currents faster than you",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to dive with Nerissa when the Crown's boats come",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Nerissa what she misses about the reef",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Nerissa a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-salt-glass-bead",
+        "i-pear-blossom-comb"
+      ],
+      "liked": [
+        "i-dawn-lens",
+        "i-lark-song-box"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "rating": "pg13",
+    "lead_profile": {
+      "repo_id": "nerissa_tide",
+      "name": "Nerissa Solis",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 29,
+      "species": "Merfolk",
+      "role": "Sea-witch and pirate navigator",
+      "archetype": "Sea-Witch / Pirate Navigator",
+      "look": "Iridescent teal-scaled collarbones and ear-fins (walks on land in charmed sea-silk), cascading coral-dark hair, pearl-hilted cutlass.",
+      "personality": "Sultry, fearless, darkly funny",
+      "want": "Reclaim a sunken merfolk treaty stone stolen by the Crown.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-harbor-nerissa-salt-gold"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "nerissa-tide-milestone-acquaintance",
+        "nerissa-tide-milestone-friend",
+        "nerissa-tide-milestone-spark",
+        "nerissa-tide-milestone-confidant",
+        "nerissa-tide-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-nerissa-tide-pearl",
+      "gift_taste": {
+        "loved": [
+          "i-salt-glass-bead",
+          "i-pear-blossom-comb"
+        ],
+        "liked": [
+          "i-dawn-lens",
+          "i-lark-song-box"
+        ],
+        "disliked": [
+          "i-court-perfume"
+        ],
+        "hated": [
+          "i-forged-seal-rubbing"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-harbor-docks",
+        "afternoon": "loc-salt-market",
+        "dusk": "loc-moonpetal-grove",
+        "night": "loc-harbor-docks"
+      },
+      "schedule_note": "Dawn/Night Harbor Docks sea-stairs; Afternoon Salt Market; Dusk Moonpetal Grove pool.",
+      "schedule_rooms": {
+        "dawn": "sea-stairs",
+        "dusk": "pool",
+        "night": "sea-stairs"
+      },
+      "portrait_brief": "Nerissa Solis, woman, 29, merfolk sea-witch and pirate navigator. Iridescent teal scales along her collarbones and delicate ear-fins, cascading coral-dark hair, charmed sea-silk that lets her walk on land, a pearl-hilted cutlass at her hip. Sultry, fearless, darkly amused gaze; unmistakably adult. Set: harbor sea-stairs, lantern-lit tidewater, salt glass. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "mature_beats": {
+        "steamy": "spark/confidant, non-explicit",
+        "explicit": "single earned milestone at confidant/beloved, behind LEGAL_GATE_EXPLICIT_ENABLED, geo check and the 10% cap"
+      },
+      "canon_source": "cast-roster.md"
+    }
+  },
+  {
+    "id": "nerissa-tide-gift-loved",
+    "npc_id": "nerissa-tide",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She holds it to the light until it catches like water. \"A tide-gift,\" she says softly. \"Do you know what that means to my people?\" Her smile turns slow and delighted. \"Good. Then you meant it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-gift-liked",
+    "npc_id": "nerissa-tide",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She turns it over in salt-cool fingers. \"Thoughtful,\" she says, amused. \"Careful, land-walker. I keep the things people give me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-gift-disliked",
+    "npc_id": "nerissa-tide",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She wrinkles her nose. \"Court scent. It clings to everything it touches, including the people who sign the orders.\" She sets it on the rail, not unkindly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-gift-hated",
+    "npc_id": "nerissa-tide",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her ear-fins flatten. \"A forgery, worn like a trophy.\" She slides it back across the planks without touching it twice. \"Not from you. Never from you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-memory-nerissa-lean-in",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "nerissa_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Nerissa made her vow in the moonlit cove.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The cove,\" she says softly, touching the salt glass at her throat. \"I haven't forgotten. I don't think I could.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-memory-nerissa-not-yet",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "nerissa_not_yet"
+    },
+    "memory": {
+      "text": "You told Nerissa 'not yet' at the moonlit cove.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" she repeats, smiling. \"The tide waits for no one, but I can wait for you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-memory-nerissa-romance-declined",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "nerissa_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things a friendship with Nerissa.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends who dive together,\" she says, grinning. \"I've had worse crews.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-memory-stone-returned",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "nerissa_stone_returned"
+    },
+    "memory": {
+      "text": "You helped Nerissa return the treaty stone to the reef shrine.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The shrine is whole again,\" she says. \"The old ones will remember who brought it home.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-quest-nerissa-salt-gold",
+    "npc_id": "nerissa-tide",
+    "context": "quest:q-harbor-nerissa-salt-gold",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The Crown took a treaty stone from my reef,\" Nerissa says. \"Without it, the old pacts between the shore and the sea are just stories.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"It's under Lantern Quay, in water colder than it looks. Dive with me?\"",
+        "choices": [
+          {
+            "text": "risk: I'll dive with you.",
+            "bond_delta": 1
+          },
+          {
+            "text": "wit: And what do I get if we find it?",
+            "bond_delta": 0
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-milestone-acquaintance",
+    "npc_id": "nerissa-tide",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the Salt Market, Nerissa weighs a string of salt-glass beads and glances at you. \"You haggle like someone who's been cheated before,\" she says. \"I like that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-milestone-friend",
+    "npc_id": "nerissa-tide",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the sea-stairs at dawn, Nerissa tells you about the reef she grew up on. \"The Crown's divers came at night,\" she says. \"They took the stone and left the shrine empty. I haven't told anyone else that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-milestone-spark",
+    "npc_id": "nerissa-tide",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the Moonpetal pool at dusk, Nerissa sits with her feet in the water, scales glinting. \"You're braver than most land-walkers,\" she murmurs. \"Or more foolish. Either way, I keep looking for you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-milestone-confidant",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the lantern-lit tidewater, Nerissa admits she is afraid the sea will forget her people the way the Crown forgets names. \"I don't want to be forgotten,\" she says. \"Not by you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-milestone-beloved",
+    "npc_id": "nerissa-tide",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Under the moon in the hidden cove, Nerissa takes your hands in hers. \"My people seal vows with salt and tide,\" she says. \"I won't ask unless you want it. But I want you to know I'd say yes.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-beat-competence",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Out past the quay, the Crown's divers lose the current. You read the tide before they do and bring the skiff through the rocks without a scrape. Nerissa laughs, delighted. \"Where did you learn that?\" she asks. \"No, don't tell me. Let me keep being impressed.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-beat-chosen",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen",
+      "\"A pirate crew offered me a captaincy in the southern waters,\" Nerissa says. \"Gold, a ship, no Crown.\" She looks at you steadily. \"I turned them down. I'd rather chart a course with you.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-beat-tenderness",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "\"Let me see your hands,\" Nerissa says. \"The rocks were sharp, and you held on for me.\" Her fingers are cool and gentle as she wraps them. \"Next time, let me take the sharp end.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-beat-protection",
+    "npc_id": "nerissa-tide",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Crown divers close in through the green water. Nerissa draws her cutlass and puts herself between you and them, fierce and unafraid. When one turns toward her, you are already there."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-romance-closed-door",
+    "npc_id": "nerissa-tide",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the sea-stairs at night, lantern light moves across the water. Nerissa stands close, sea-silk damp at the hem. \"Stay a little longer?\" she asks. If you lean in, she meets you halfway, and her kiss tastes of salt and moonlight. Fade to black as the tide laps the steps."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-romance-confidant-closed-door",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Waist-deep in warm lantern-lit tidewater, Nerissa draws close and stops, smiling. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure, salt on her lips. Fade to black as the lanterns sway on the water."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "nerissa-tide-mature-slow-burn",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Nerissa",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "nerissa-tide-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Waist-deep in warm lantern-lit tidewater, Nerissa draws close and stops, smiling. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure, salt on her lips. Fade to black as the lanterns sway on the water."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The tidewater is warm and lit gold by the harbor lanterns. Nerissa brushes wet hair back from her face and looks at you, fearless and a little unguarded. \"If you'd rather not,\" she says softly, \"say so, and I'll swim you back to the stairs myself.\" If you stay, she rests her cool fingers at your jaw and waits one heartbeat longer. Then she kisses you, slow and salt-sweet. Fade to black as the tide rises around you both."
+      }
+    ],
+    "afterglow": "Nerissa tells you the name her people gave the reef before the Crown came. \"No one on land knows it,\" she says. \"Now you do.\""
+  },
+  {
+    "id": "nerissa-tide-mature-steamy",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Nerissa",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "nerissa-tide-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Waist-deep in warm lantern-lit tidewater, Nerissa draws close and stops, smiling. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure, salt on her lips. Fade to black as the lanterns sway on the water."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Waist-deep in warm lantern-lit tidewater, Nerissa draws you close and stops there, sea-silk clinging, breath warm against your cheek. \"Tell me you want this.\" When you do, her laughter turns low and delighted. Her kiss deepens; her hands slide to your collar, patient and sure, and she pulls you closer as the water moves around you. Heat, breath and salt-sweet lantern light carry the scene until the tide carries you both toward the quiet of the cove."
+      }
+    ],
+    "afterglow": "Nerissa tells you the name her people gave the reef before the Crown came. \"No one on land knows it,\" she says. \"Now you do.\""
+  },
+  {
+    "id": "nerissa-tide-mature-explicit",
+    "npc_id": "nerissa-tide",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Nerissa",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "nerissa-tide-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Waist-deep in warm lantern-lit tidewater, Nerissa draws close and stops, smiling. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure, salt on her lips. Fade to black as the lanterns sway on the water."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The hidden sea-cave grotto glows blue-green with bioluminescent tide. Nerissa leads you inside, water lapping warm at the stone, and turns to you with the lantern light caught in her scales. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you like the tide coming in, sure and unhurried. She slips the sea-silk from her shoulders, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto soft sea-grass bedding and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and joyful, salt-warm and tender. Afterward she lies against you, tracing idle lines along your arm as the glowing tide pulses softly. \"Stay,\" she murmurs. \"The sea can keep its secrets tonight.\""
+      }
+    ],
+    "afterglow": "Nerissa tells you the name her people gave the reef before the Crown came. \"No one on land knows it,\" she says. \"Now you do.\"",
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "m3_conformance": "Adults 21+ (Nerissa 29 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Hidden sea-cave grotto lit by bioluminescent tide; Nerissa is 29. Single earned milestone; occasional beat inside the 10% cap."
   }
 ]

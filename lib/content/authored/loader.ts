@@ -48,8 +48,6 @@ export const PENDING_REFS = new Set<string>(["silkwood-road"])
  * Keys are `from->to`.
  */
 export const KNOWN_ONE_WAY_LOCATION_EDGES = new Set<string>([
-  "silvergale-road->loc-sunken-court",
-  "frosthold-road->silvergale-road",
   "loc-rivervale->loc-harbor-docks",
   "loc-lantern-bridge->loc-harbor-docks",
   "loc-cider-cellar->loc-rivervale-quays",
@@ -304,6 +302,7 @@ export function collectNonReciprocalConnectionIssues(locations: LocationRecord[]
     for (const targetId of collectLocationEdgeTargets(loc)) {
       const target = byId.get(targetId)
       if (!target) {
+        if (PENDING_REFS.has(targetId)) continue
         issues.push(`location "${loc.id}" connection_ids references missing location "${targetId}"`)
         continue
       }

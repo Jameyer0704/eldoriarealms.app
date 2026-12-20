@@ -178,7 +178,8 @@ const dialogueChoiceSchema = z
 const dialogueLineSchema = z
   .object({
     speaker: z.enum(["npc", "player"]),
-    text: z.string(),
+    /** Beat copy may live on `fantasy_beats` instead (Sage romance trees). */
+    text: z.string().optional(),
     choices: z.array(dialogueChoiceSchema).optional(),
   })
   .passthrough()

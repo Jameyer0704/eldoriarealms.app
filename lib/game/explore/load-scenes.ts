@@ -25,30 +25,55 @@ export function clearExploreSceneCache(): void {
   cachedByLocation = null
 }
 
-export function parseExploreSceneValue(source: string, raw: unknown): ExploreScene {
+export type ParseExploreSceneOptions = {
+  /** When false, Zod parse only (Sage embed load); structural issues are reported separately. */
+  strict?: boolean
+}
+
+export function parseExploreSceneValue(
+  source: string,
+  raw: unknown,
+  options?: ParseExploreSceneOptions,
+): ExploreScene {
   const parsed = exploreSceneSchema.safeParse(raw)
   if (!parsed.success) {
     throw new Error(`explore_scene_invalid:${source}:${parsed.error.message}`)
   }
-  const structural = validateExploreScene(parsed.data)
-  if (structural.length) {
-    throw new Error(`explore_scene_validation:${source}:${parsed.data.locationId}:${structural.join(",")}`)
+  const strict = options?.strict !== false
+  if (strict) {
+    const structural = validateExploreScene(parsed.data)
+    if (structural.length) {
+      throw new Error(
+        `explore_scene_validation:${source}:${parsed.data.locationId}:${structural.join(",")}`,
+      )
+    }
   }
   return parsed.data
 }
 
-function parseSceneFile(filePath: string, raw: unknown): ExploreScene[] {
+function parseSceneFile(
+  filePath: string,
+  raw: unknown,
+  options?: ParseExploreSceneOptions & { skipLocationIds?: Set<string> },
+): ExploreScene[] {
   if (!Array.isArray(raw)) {
     throw new Error(`explore_content_not_array:${path.basename(filePath)}`)
   }
   const scenes: ExploreScene[] = []
   for (let i = 0; i < raw.length; i++) {
-    scenes.push(parseExploreSceneValue(`${path.basename(filePath)}:${i}`, raw[i]))
+    const candidate = exploreSceneSchema.safeParse(raw[i])
+    if (candidate.success && options?.skipLocationIds?.has(candidate.data.locationId)) {
+      continue
+    }
+    scenes.push(parseExploreSceneValue(`${path.basename(filePath)}:${i}`, raw[i], options))
   }
   return scenes
 }
 
-export function loadExploreScenesFromDir(exploreDir = DEFAULT_EXPLORE_DIR): LoadedExploreContent {
+export function loadExploreScenesFromDir(
+  exploreDir = DEFAULT_EXPLORE_DIR,
+  options?: ParseExploreSceneOptions & { skipLocationIds?: Set<string> },
+): LoadedExploreContent {
   if (!fs.existsSync(exploreDir)) {
     return { scenes: [], byLocationId: new Map() }
   }
@@ -62,7 +87,7 @@ export function loadExploreScenesFromDir(exploreDir = DEFAULT_EXPLORE_DIR): Load
   for (const file of files) {
     const filePath = path.join(exploreDir, file)
     const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as unknown
-    scenes.push(...parseSceneFile(filePath, raw))
+    scenes.push(...parseSceneFile(filePath, raw, options))
   }
 
   const byLocationId = new Map<string, ExploreScene>()
@@ -81,10 +106,11 @@ export function loadEmbeddedExploreScenes(locations: LocationRecord[]): LoadedEx
   const byLocationId = new Map<string, ExploreScene>()
 
   for (const location of locations) {
+    if (location.kind === "region") continue
     const explore = (location as LocationRecord & { explore?: unknown }).explore
     if (!explore) continue
     const source = `location:${location.id}`
-    const scene = parseExploreSceneValue(source, explore)
+    const scene = parseExploreSceneValue(source, explore, { strict: false })
     if (scene.locationId !== location.id) {
       throw new Error(`explore_location_id_mismatch:${location.id}:${scene.locationId}`)
     }
@@ -105,6 +131,7 @@ export function collectEmbeddedExploreValidationIssues(
   const results: ExploreValidationResult[] = []
 
   for (const location of locations) {
+    if (location.kind === "region") continue
     const explore = (location as LocationRecord & { explore?: unknown }).explore
     if (!explore) continue
     const source = `location:${location.id}`
@@ -131,8 +158,13 @@ export function loadAllExploreScenes(input?: {
   locations?: LocationRecord[]
 }): LoadedExploreContent {
   const exploreDir = input?.exploreDir ?? DEFAULT_EXPLORE_DIR
-  const sidecar = loadExploreScenesFromDir(exploreDir)
-  const embedded = input?.locations ? loadEmbeddedExploreScenes(input.locations) : { scenes: [], byLocationId: new Map<string, ExploreScene>() }
+  const embedded = input?.locations
+    ? loadEmbeddedExploreScenes(input.locations)
+    : { scenes: [], byLocationId: new Map<string, ExploreScene>() }
+  const sidecar = loadExploreScenesFromDir(exploreDir, {
+    skipLocationIds: new Set(embedded.byLocationId.keys()),
+    strict: true,
+  })
 
   const byLocationId = new Map(sidecar.byLocationId)
   for (const [id, scene] of embedded.byLocationId) {

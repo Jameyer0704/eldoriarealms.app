@@ -61,6 +61,142 @@
       "jobs": [],
       "crafting": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-emberforge",
+      "region": "emberforge",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-emberforge-day"
+        },
+        "foreground": "TODO:scene-emberforge-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:emberforge-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-ironspire": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-emberforge-road",
+          "type": "door",
+          "label": "Emberforge Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-emberforge->emberforge-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-emberforge->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-emberforge-road",
+          "to": "emberforge-road",
+          "exitKey": "loc-emberforge->emberforge-road",
+          "label": "Emberforge Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-emberforge->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -186,7 +322,320 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "emberforge-road",
+      "region": "emberforge",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-emberforge-road-day"
+        },
+        "foreground": "TODO:scene-emberforge-road-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-frosthold-ridge": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-emberforge": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-emberforge-caravan-gate": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-obsidian-flats": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-frosthold-ridge",
+          "type": "door",
+          "label": "Frosthold Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "emberforge-road->loc-frosthold-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "boss_korr_done",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-emberforge",
+          "type": "door",
+          "label": "Emberforge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "emberforge-road->loc-emberforge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-caravan-gate",
+          "type": "door",
+          "label": "Caravan Gate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "emberforge-road->loc-emberforge-caravan-gate",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-obsidian-flats",
+          "type": "door",
+          "label": "Obsidian Flats",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "emberforge-road->loc-obsidian-flats",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-sable-marr",
+          "type": "npc",
+          "label": "Sable Marr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5744,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.5278
+          },
+          "refId": "sable-marr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-scorched-waystone",
+          "type": "object",
+          "label": "Scorched way-stone",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A blackened marker at the valley mouth, its carved flame half worn away."
+        },
+        {
+          "id": "hs-slag-bend",
+          "type": "object",
+          "label": "Slag bend",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The road curves between heaps of cooled slag. Shadows pool in the gaps."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "sable-marr",
+          "at": {
+            "x": 0.6094,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.6094,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-sable-marr"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-frosthold-ridge",
+          "to": "loc-frosthold-ridge",
+          "exitKey": "emberforge-road->loc-frosthold-ridge",
+          "label": "Frosthold Ridge",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "boss_korr_done"
+        },
+        {
+          "hotspotId": "hs-exit-emberforge",
+          "to": "loc-emberforge",
+          "exitKey": "emberforge-road->loc-emberforge",
+          "label": "Emberforge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-caravan-gate",
+          "to": "loc-emberforge-caravan-gate",
+          "exitKey": "emberforge-road->loc-emberforge-caravan-gate",
+          "label": "Caravan Gate",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-obsidian-flats",
+          "to": "loc-obsidian-flats",
+          "exitKey": "emberforge-road->loc-obsidian-flats",
+          "label": "Obsidian Flats",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-emberforge-caravan-gate",
@@ -221,6 +670,11 @@
       {
         "to": "loc-forge-quarter-tavern",
         "turns": 1
+      },
+      {
+        "to": "silkwood-road",
+        "turns": 3,
+        "locked_until": "silkwood_road_open"
       }
     ],
     "open_hours": "dawn|morning|afternoon|dusk|night",
@@ -334,7 +788,409 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-emberforge-caravan-gate",
+      "region": "emberforge",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-emberforge-caravan-gate-day"
+        },
+        "foreground": "TODO:scene-emberforge-caravan-gate-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:emberforge-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-ironspire": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-forge-quarter-tavern": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-emberforge-road",
+          "type": "door",
+          "label": "Emberforge Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-emberforge-caravan-gate->emberforge-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-emberforge-caravan-gate->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-forge-quarter-tavern",
+          "type": "door",
+          "label": "Forge Quarter Tavern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-emberforge-caravan-gate->loc-forge-quarter-tavern",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-sable-marr",
+          "type": "npc",
+          "label": "Sable Marr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "refId": "sable-marr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-gate-quartermaster-brakka-holt",
+          "type": "npc",
+          "label": "Brakka Holt",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5278
+          },
+          "refId": "gate-quartermaster-brakka-holt",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-escort-notices",
+          "type": "object",
+          "label": "Escort notices",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Boards of notices under the basalt arch, some fresh, some curling with heat."
+        },
+        {
+          "id": "hs-quartermaster-box",
+          "type": "container",
+          "label": "Quartermaster's tin box",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6319,
+            "y": 0.4222,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.5278
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-marr-charter",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A tin box of counted coin and folded papers. One charter is tucked beneath the lid.",
+          "once": true
+        },
+        {
+          "id": "hs-guard-fire",
+          "type": "object",
+          "label": "Guard fire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A ring of stones and a low fire, cloaks spread on the warm ground."
+        },
+        {
+          "id": "hs-gate-supplies",
+          "type": "shop",
+          "label": "Caravan supply stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7519,
+            "y": 0.5789,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6944
+          },
+          "refId": "shop-caravan-gate",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Canvas tents and a stall of road supplies: salves, rolls and a coil of watch cord."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "sable-marr",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "afternoon": null,
+            "dusk": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.3906,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-sable-marr"
+        },
+        {
+          "npcId": "gate-quartermaster-brakka-holt",
+          "at": {
+            "x": 0.6406,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.6406,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.6406,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.6406,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.6406,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-gate-quartermaster-brakka-holt"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-emberforge-road",
+          "to": "emberforge-road",
+          "exitKey": "loc-emberforge-caravan-gate->emberforge-road",
+          "label": "Emberforge Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-emberforge-caravan-gate->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-forge-quarter-tavern",
+          "to": "loc-forge-quarter-tavern",
+          "exitKey": "loc-emberforge-caravan-gate->loc-forge-quarter-tavern",
+          "label": "Forge Quarter Tavern",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "shops": [
+        "shop-caravan-gate"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-ironspire",
@@ -485,6 +1341,476 @@
       ],
       "crafting": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-ironspire",
+      "region": "emberforge",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ironspire-day"
+        },
+        "foreground": "TODO:scene-ironspire-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-emberforge": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:emberforge-road": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-emberforge-caravan-gate": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-magma-crucibles": {
+          "x": 0.5156,
+          "y": 0.8611
+        },
+        "from:loc-ironspire-guild-hall": {
+          "x": 0.2656,
+          "y": 0.3056
+        },
+        "from:loc-magma-terrace": {
+          "x": 0.7656,
+          "y": 0.3056
+        },
+        "from:loc-ironspire-undercroft": {
+          "x": 0.2656,
+          "y": 0.8611
+        },
+        "from:loc-forge-quarter-tavern": {
+          "x": 0.7656,
+          "y": 0.8611
+        },
+        "from:loc-daren-workshop-loft": {
+          "x": 0.3906,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-emberforge",
+          "type": "door",
+          "label": "Emberforge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-ironspire->loc-emberforge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-road",
+          "type": "door",
+          "label": "Emberforge Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-ironspire->emberforge-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-caravan-gate",
+          "type": "door",
+          "label": "Caravan Gate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-ironspire->loc-emberforge-caravan-gate",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-magma-crucibles",
+          "type": "door",
+          "label": "Magma Crucibles",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-ironspire->loc-magma-crucibles",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire-guild-hall",
+          "type": "door",
+          "label": "Guild Hall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "loc-ironspire->loc-ironspire-guild-hall",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-magma-terrace",
+          "type": "door",
+          "label": "Magma Terrace",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          },
+          "refId": "loc-ironspire->loc-magma-terrace",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire-undercroft",
+          "type": "door",
+          "label": "Undercroft",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          },
+          "refId": "loc-ironspire->loc-ironspire-undercroft",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-forge-quarter-tavern",
+          "type": "door",
+          "label": "Forge Quarter Tavern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.8611
+          },
+          "refId": "loc-ironspire->loc-forge-quarter-tavern",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-daren-workshop-loft",
+          "type": "door",
+          "label": "Daren's Loft",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3506,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.3056
+          },
+          "refId": "loc-ironspire->loc-daren-workshop-loft",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-iron-court",
+          "type": "object",
+          "label": "Iron court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A wide court of black flagstones, grates glowing between them, smiths crossing with glowing billets."
+        },
+        {
+          "id": "hs-assassin-orders",
+          "type": "loot",
+          "label": "Crown assassin's orders",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "refId": "i-ef-crown-assassin-orders",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-crown-assassin-orders",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A folded order lies where it fell beside a grate, sealed in Crown grey.",
+          "once": true
+        },
+        {
+          "id": "hs-crucible-stair",
+          "type": "object",
+          "label": "Crucible stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6994,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Steps cut into basalt, spiraling down toward red light and the smell of hot stone."
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-emberforge",
+          "to": "loc-emberforge",
+          "exitKey": "loc-ironspire->loc-emberforge",
+          "label": "Emberforge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-road",
+          "to": "emberforge-road",
+          "exitKey": "loc-ironspire->emberforge-road",
+          "label": "Emberforge Road",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-caravan-gate",
+          "to": "loc-emberforge-caravan-gate",
+          "exitKey": "loc-ironspire->loc-emberforge-caravan-gate",
+          "label": "Caravan Gate",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-magma-crucibles",
+          "to": "loc-magma-crucibles",
+          "exitKey": "loc-ironspire->loc-magma-crucibles",
+          "label": "Magma Crucibles",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire-guild-hall",
+          "to": "loc-ironspire-guild-hall",
+          "exitKey": "loc-ironspire->loc-ironspire-guild-hall",
+          "label": "Guild Hall",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-magma-terrace",
+          "to": "loc-magma-terrace",
+          "exitKey": "loc-ironspire->loc-magma-terrace",
+          "label": "Magma Terrace",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire-undercroft",
+          "to": "loc-ironspire-undercroft",
+          "exitKey": "loc-ironspire->loc-ironspire-undercroft",
+          "label": "Undercroft",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-forge-quarter-tavern",
+          "to": "loc-forge-quarter-tavern",
+          "exitKey": "loc-ironspire->loc-forge-quarter-tavern",
+          "label": "Forge Quarter Tavern",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-daren-workshop-loft",
+          "to": "loc-daren-workshop-loft",
+          "exitKey": "loc-ironspire->loc-daren-workshop-loft",
+          "label": "Daren's Loft",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.3906,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -660,7 +1986,422 @@
       "daren-forge",
       "crucible-floor",
       "obsidian-ledge"
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-magma-crucibles",
+      "region": "emberforge",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-magma-crucibles-day"
+        },
+        "foreground": "TODO:scene-magma-crucibles-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire": {
+          "x": 0.1719,
+          "y": 0.5278
+        },
+        "from:loc-ironspire-undercroft": {
+          "x": 0.8281,
+          "y": 0.5278
+        },
+        "from:loc-obsidian-flats": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-magma-crucibles->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire-undercroft",
+          "type": "door",
+          "label": "Undercroft",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.5278
+          },
+          "refId": "loc-magma-crucibles->loc-ironspire-undercroft",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-obsidian-flats",
+          "type": "door",
+          "label": "Obsidian Flats",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-magma-crucibles->loc-obsidian-flats",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-daren-coalhand",
+          "type": "npc",
+          "label": "Daren Coalhand",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5833
+          },
+          "refId": "daren-coalhand",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-channel-bridge",
+          "type": "object",
+          "label": "Channel bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A black stone bridge over a slow river of magma, brass rails hot under the hand."
+        },
+        {
+          "id": "hs-covered-blade",
+          "type": "object",
+          "label": "Scorched cloth",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A covered blade glows faintly through the scorched cloth on Daren's anvil."
+        },
+        {
+          "id": "hs-star-obsidian",
+          "type": "loot",
+          "label": "Star-silver obsidian",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7344,
+            "y": 0.4722,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.5278
+          },
+          "refId": "i-ef-star-obsidian",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-star-obsidian",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Cooled magma has cracked into black glass veined with silver along the ledge.",
+          "once": true
+        },
+        {
+          "id": "hs-rune-tongs",
+          "type": "loot",
+          "label": "Brass rune tongs",
+          "shape": {
+            "kind": "circle",
+            "x": 0.2969,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "refId": "i-ef-brass-rune-tongs",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-brass-rune-tongs",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Brass tongs etched with runes lie on the forge bench, still warm.",
+          "once": true
+        },
+        {
+          "id": "hs-crucible-heart",
+          "type": "loot",
+          "label": "Crucible Heart",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6389
+          },
+          "refId": "i-boss-crucible-heart",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-boss-crucible-heart",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The Crucible Heart rests where Sola fell, pulsing faintly like a coal that will not cool.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_sola_done"
+          }
+        },
+        {
+          "id": "hs-cindervow",
+          "type": "loot",
+          "label": "Cindervow",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6094,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.6944
+          },
+          "refId": "i-leg-cindervow",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-leg-cindervow",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The blade Cindervow lies uncovered at last, its edge the color of banked fire.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_sola_done"
+          },
+          "questRelevant": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "daren-coalhand",
+          "at": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-daren-coalhand"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-magma-crucibles->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire-undercroft",
+          "to": "loc-ironspire-undercroft",
+          "exitKey": "loc-magma-crucibles->loc-ironspire-undercroft",
+          "label": "Undercroft",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-obsidian-flats",
+          "to": "loc-obsidian-flats",
+          "exitKey": "loc-magma-crucibles->loc-obsidian-flats",
+          "label": "Obsidian Flats",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-arch-artificer-sola",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-arch-artificer-sola",
+            "at": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-ironspire-guild-hall",
@@ -746,7 +2487,310 @@
     "rooms": [
       "bid-slate",
       "head-table"
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-ironspire-guild-hall",
+      "region": "emberforge",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ironspire-guild-hall-day"
+        },
+        "foreground": "TODO:scene-ironspire-guild-hall-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-magma-terrace": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-ironspire-guild-hall->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-magma-terrace",
+          "type": "door",
+          "label": "Magma Terrace",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-ironspire-guild-hall->loc-magma-terrace",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-ignis-ashborn",
+          "type": "npc",
+          "label": "Ignis Ashborn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "refId": "ignis-ashborn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-bid-slate",
+          "type": "object",
+          "label": "Bid slate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A slate of guild bids in chalk, names listed in a careful hand."
+        },
+        {
+          "id": "hs-head-table",
+          "type": "object",
+          "label": "Head table",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The high table where the Arch-Artificer sits, brass inlays worn smooth by years of fists."
+        },
+        {
+          "id": "hs-guild-mark",
+          "type": "loot",
+          "label": "Ember Pact guild mark",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7031,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "i-ef-pact-guild-mark",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-pact-guild-mark",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A brass guild mark lies on a side bench, struck with the Pact's flame.",
+          "once": true
+        },
+        {
+          "id": "hs-sola-seal",
+          "type": "loot",
+          "label": "Sola's guild seal",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3906,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.6944
+          },
+          "refId": "i-ef-sola-guild-seal",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-sola-guild-seal",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A heavy seal stamped with Sola's mark rests beside the head table.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "ignis-ashborn",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4167
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-ignis-ashborn"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-ironspire-guild-hall->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-magma-terrace",
+          "to": "loc-magma-terrace",
+          "exitKey": "loc-ironspire-guild-hall->loc-magma-terrace",
+          "label": "Magma Terrace",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-magma-terrace",
@@ -816,6 +2860,268 @@
       "jobs": [],
       "crafting": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-magma-terrace",
+      "region": "emberforge",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-magma-terrace-day"
+        },
+        "foreground": "TODO:scene-magma-terrace-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-ironspire-guild-hall": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-magma-terrace->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire-guild-hall",
+          "type": "door",
+          "label": "Guild Hall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-magma-terrace->loc-ironspire-guild-hall",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-ignis-ashborn",
+          "type": "npc",
+          "label": "Ignis Ashborn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "ignis-ashborn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-lava-rail",
+          "type": "object",
+          "label": "Lava rail",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A brass rail above the falls, warm and smooth, the drop glowing below."
+        },
+        {
+          "id": "hs-basalt-pillars",
+          "type": "object",
+          "label": "Basalt pillars",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Tall pillars carved with guild marks, warm from the day's heat."
+        },
+        {
+          "id": "hs-torque-shard",
+          "type": "loot",
+          "label": "Molten-gold torque shard",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7031,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6944
+          },
+          "refId": "i-ef-ignis-torque-shard",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-ignis-torque-shard",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A shard of a molten-gold torque glints between the basalt stones.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "ignis-ashborn",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-ignis-ashborn"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-magma-terrace->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire-guild-hall",
+          "to": "loc-ironspire-guild-hall",
+          "exitKey": "loc-magma-terrace->loc-ironspire-guild-hall",
+          "label": "Guild Hall",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -917,6 +3223,330 @@
       "jobs": [],
       "crafting": [],
       "restricted_for_procedural": true
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-ironspire-undercroft",
+      "region": "emberforge",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ironspire-undercroft-day"
+        },
+        "foreground": "TODO:scene-ironspire-undercroft-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire": {
+          "x": 0.1719,
+          "y": 0.5278
+        },
+        "from:loc-magma-crucibles": {
+          "x": 0.8281,
+          "y": 0.5278
+        },
+        "from:loc-emberforge-back-room-salon": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-ironspire-undercroft->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-magma-crucibles",
+          "type": "door",
+          "label": "Magma Crucibles",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.5278
+          },
+          "refId": "loc-ironspire-undercroft->loc-magma-crucibles",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-back-room-salon",
+          "type": "door",
+          "label": "Back-Room Salon",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-ironspire-undercroft->loc-emberforge-back-room-salon",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-malakai-dusk",
+          "type": "npc",
+          "label": "Malakai Dusk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "refId": "malakai-dusk",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-broker-table",
+          "type": "object",
+          "label": "Broker's table",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A black table with a ledger, a brass pen and a single chair for visitors."
+        },
+        {
+          "id": "hs-debt-chests",
+          "type": "container",
+          "label": "Debt chests",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6631,
+            "y": 0.4778,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-debt-chain-link",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Rows of brass-bound chests, each tagged with a name, some tags burned blank.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "debt_chests_opened",
+            "flagValue": false,
+            "reason": "The debt chest is locked with a brass clasp."
+          }
+        },
+        {
+          "id": "hs-burned-contract",
+          "type": "loot",
+          "label": "Burned contract",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "refId": "i-ef-malakai-burned-contract",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-malakai-burned-contract",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A contract burned at one edge lies on the floor, its signature still legible.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "malakai-dusk",
+          "at": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-malakai-dusk"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-ironspire-undercroft->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-magma-crucibles",
+          "to": "loc-magma-crucibles",
+          "exitKey": "loc-ironspire-undercroft->loc-magma-crucibles",
+          "label": "Magma Crucibles",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-back-room-salon",
+          "to": "loc-emberforge-back-room-salon",
+          "exitKey": "loc-ironspire-undercroft->loc-emberforge-back-room-salon",
+          "label": "Back-Room Salon",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -987,6 +3617,239 @@
       "jobs": [],
       "crafting": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-emberforge-back-room-salon",
+      "region": "emberforge",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-emberforge-back-room-salon-day"
+        },
+        "foreground": "TODO:scene-emberforge-back-room-salon-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire-undercroft": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-forge-quarter-tavern": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire-undercroft",
+          "type": "door",
+          "label": "Undercroft",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-emberforge-back-room-salon->loc-ironspire-undercroft",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-forge-quarter-tavern",
+          "type": "door",
+          "label": "Forge Quarter Tavern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-emberforge-back-room-salon->loc-forge-quarter-tavern",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-malakai-dusk",
+          "type": "npc",
+          "label": "Malakai Dusk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5833
+          },
+          "refId": "malakai-dusk",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-corner-table",
+          "type": "object",
+          "label": "Corner table",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A round table under a low lamp, two glasses, and a deck of marked cards."
+        },
+        {
+          "id": "hs-velvet-alcove",
+          "type": "object",
+          "label": "Velvet alcove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A curtained alcove with a velvet couch, private enough for any conversation."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "malakai-dusk",
+          "at": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.4219,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-malakai-dusk"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire-undercroft",
+          "to": "loc-ironspire-undercroft",
+          "exitKey": "loc-emberforge-back-room-salon->loc-ironspire-undercroft",
+          "label": "Undercroft",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-forge-quarter-tavern",
+          "to": "loc-forge-quarter-tavern",
+          "exitKey": "loc-emberforge-back-room-salon->loc-forge-quarter-tavern",
+          "label": "Forge Quarter Tavern",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1136,7 +3999,404 @@
         "romanceable_start": false,
         "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
       }
-    ]
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-forge-quarter-tavern",
+      "region": "emberforge",
+      "template": "tavern",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-forge-quarter-tavern-day"
+        },
+        "foreground": "TODO:scene-forge-quarter-tavern-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "########..............##########",
+        "#######................#########",
+        "######..................########",
+        "#####....................#######",
+        "####......................######",
+        "###........................#####",
+        "###........................#####",
+        "####......................######",
+        "####......................######",
+        "#####....................#######",
+        "######..................########",
+        "#######................#########",
+        "########..............##########",
+        "#########............###########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire": {
+          "x": 0.1094,
+          "y": 0.4722
+        },
+        "from:loc-emberforge-caravan-gate": {
+          "x": 0.8281,
+          "y": 0.4722
+        },
+        "from:loc-emberforge-back-room-salon": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-daren-workshop-loft": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          },
+          "refId": "loc-forge-quarter-tavern->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-caravan-gate",
+          "type": "door",
+          "label": "Caravan Gate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          },
+          "refId": "loc-forge-quarter-tavern->loc-emberforge-caravan-gate",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-emberforge-back-room-salon",
+          "type": "door",
+          "label": "Back-Room Salon",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-forge-quarter-tavern->loc-emberforge-back-room-salon",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-daren-workshop-loft",
+          "type": "door",
+          "label": "Daren's Loft",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-forge-quarter-tavern->loc-daren-workshop-loft",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-daren-coalhand",
+          "type": "npc",
+          "label": "Daren Coalhand",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5833
+          },
+          "refId": "daren-coalhand",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-tavern-keeper-osric-brann",
+          "type": "npc",
+          "label": "Osric Brann",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.1511,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4167
+          },
+          "refId": "tavern-keeper-osric-brann",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-tavern-bar",
+          "type": "shop",
+          "label": "Tavern bar",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4394,
+            "y": 0.2456,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.3611
+          },
+          "refId": "shop-forge-quarter-tavern",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "A long bar of scorched oak with brass taps, smiths leaning elbow to elbow."
+        },
+        {
+          "id": "hs-card-table",
+          "type": "object",
+          "label": "Card table",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6994,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A card table in the corner, lit by one lamp, coins stacked in small towers."
+        },
+        {
+          "id": "hs-glass-rose",
+          "type": "loot",
+          "label": "Obsidian glass rose",
+          "shape": {
+            "kind": "circle",
+            "x": 0.2969,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "refId": "i-ef-obsidian-glass-rose",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-obsidian-glass-rose",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A rose blown from black glass rests on the hearth bench, gleaming red when the fire catches it.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "daren-coalhand",
+          "at": {
+            "x": 0.6406,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.6406,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-daren-coalhand"
+        },
+        {
+          "npcId": "tavern-keeper-osric-brann",
+          "at": {
+            "x": 0.4844,
+            "y": 0.3611
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "dusk": {
+              "x": 0.4844,
+              "y": 0.3611
+            },
+            "night": {
+              "x": 0.4844,
+              "y": 0.3611
+            }
+          },
+          "hotspotId": "hs-npc-tavern-keeper-osric-brann"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-forge-quarter-tavern->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-caravan-gate",
+          "to": "loc-emberforge-caravan-gate",
+          "exitKey": "loc-forge-quarter-tavern->loc-emberforge-caravan-gate",
+          "label": "Caravan Gate",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.4722
+          }
+        },
+        {
+          "hotspotId": "hs-exit-emberforge-back-room-salon",
+          "to": "loc-emberforge-back-room-salon",
+          "exitKey": "loc-forge-quarter-tavern->loc-emberforge-back-room-salon",
+          "label": "Back-Room Salon",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-daren-workshop-loft",
+          "to": "loc-daren-workshop-loft",
+          "exitKey": "loc-forge-quarter-tavern->loc-daren-workshop-loft",
+          "label": "Daren's Loft",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "shops": [
+        "shop-forge-quarter-tavern"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-daren-workshop-loft",
@@ -1207,6 +4467,217 @@
       "jobs": [],
       "crafting": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-daren-workshop-loft",
+      "region": "emberforge",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-daren-workshop-loft-day"
+        },
+        "foreground": "TODO:scene-daren-workshop-loft-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ironspire": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-forge-quarter-tavern": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-daren-workshop-loft->loc-ironspire",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-forge-quarter-tavern",
+          "type": "door",
+          "label": "Forge Quarter Tavern",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-daren-workshop-loft->loc-forge-quarter-tavern",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-loft-sketches",
+          "type": "object",
+          "label": "Blade sketches",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Beams pinned with sketches of blades, runes and a woman's face drawn once and crossed out."
+        },
+        {
+          "id": "hs-narrow-bed",
+          "type": "object",
+          "label": "Narrow bed",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A narrow bed under the sloped roof, a folded blanket, a lamp on a crate."
+        },
+        {
+          "id": "hs-ember-cuff",
+          "type": "loot",
+          "label": "Hammered ember cuff",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "refId": "i-ef-ember-cuff",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-ember-cuff",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A hammered cuff of dark metal lies on a crate, warm as if just set down.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "loc-daren-workshop-loft->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-forge-quarter-tavern",
+          "to": "loc-forge-quarter-tavern",
+          "exitKey": "loc-daren-workshop-loft->loc-forge-quarter-tavern",
+          "label": "Forge Quarter Tavern",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   },
   {
@@ -1290,6 +4761,217 @@
       "jobs": [],
       "crafting": [],
       "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-obsidian-flats",
+      "region": "emberforge",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-obsidian-flats-day"
+        },
+        "foreground": "TODO:scene-obsidian-flats-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:emberforge-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-magma-crucibles": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-emberforge-road",
+          "type": "door",
+          "label": "Emberforge Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-obsidian-flats->emberforge-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-magma-crucibles",
+          "type": "door",
+          "label": "Magma Crucibles",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-obsidian-flats->loc-magma-crucibles",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-silver-seam",
+          "type": "object",
+          "label": "Silver seam",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A thin seam of star-silver runs through black glass, bright as a scratch of moonlight."
+        },
+        {
+          "id": "hs-obsidian-knife",
+          "type": "loot",
+          "label": "Obsidian glass knife",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6406,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6389
+          },
+          "refId": "i-ef-obsidian-knife",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ef-obsidian-knife",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A knife of black glass lies on the flats, its edge keen and its handle wrapped in cloth.",
+          "once": true
+        },
+        {
+          "id": "hs-glass-ridge",
+          "type": "object",
+          "label": "Glass ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A low ridge of broken glass looking back toward the glowing Ironspire."
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-emberforge-road",
+          "to": "emberforge-road",
+          "exitKey": "loc-obsidian-flats->emberforge-road",
+          "label": "Emberforge Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-magma-crucibles",
+          "to": "loc-magma-crucibles",
+          "exitKey": "loc-obsidian-flats->loc-magma-crucibles",
+          "label": "Magma Crucibles",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
     }
   }
 ]

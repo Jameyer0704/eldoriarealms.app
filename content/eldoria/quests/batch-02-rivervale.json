@@ -1845,5 +1845,242 @@
       "text": "40 XP and a shared moment (+1 affinity, +1 trust, -1 tension) with the companion present.",
       "bond_note": "npc_id 'companion' means whichever present friend+ companion the player chooses."
     }
+  },
+  {
+    "id": "q-rv-tomas-wolf-moon",
+    "repo_id": "q_rv_tomas_wolf_moon",
+    "title": "Beneath the Wolf-Moon",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "romance_npc_id": "tomas-briar",
+    "giver_npc_id": "tomas-briar",
+    "summary": "Tomas Redfern, the priory healer, carries a full-moon curse. Earn his trust, gather moon-herb in the Hesk orchard, stay with him through a controlled shift, face the hunter tracking him, and meet him in the meadow at dawn.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "tomas-briar",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "tomas-friend",
+    "steps": [
+      {
+        "id": "tomas-friend",
+        "title": "A friend at the priory",
+        "objective": "Reach Friend with Tomas Redfern",
+        "journal_text": "Grow close enough to Tomas Redfern that he counts you a friend.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "cloister",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "tomas-briar",
+          "stage": "friend"
+        },
+        "next": [
+          "gather-moon-herb"
+        ]
+      },
+      {
+        "id": "gather-moon-herb",
+        "title": "Moon-herb",
+        "objective": "Gather moon-herb in the Hesk orchard with Tomas",
+        "journal_text": "Gather moon-herb with Tomas in the Hesk orchard before the full moon. Survival, DC 13.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "orchard-rows",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The leaves close as you reach for them, and the patch you find is thin. Tomas kneels beside you. \"Not enough for a gentle night,\" he says quietly, \"but enough to try. We'll be careful.\"",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-tomas-moon-herb"
+          }
+        ],
+        "next": [
+          "controlled-shift"
+        ],
+        "scene": "Silver-veined leaves hide among the orchard grass, only visible when the light slants low. Tomas kneels and brushes the soil away with gentle fingers. \"Moon-herb,\" he says. \"It opens for the moon. Pick it before the light goes.\""
+      },
+      {
+        "id": "controlled-shift",
+        "title": "The controlled shift",
+        "objective": "Stay with Tomas through a controlled shift",
+        "journal_text": "Stay with Tomas through a controlled shift under the full moon, and keep him calm.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "press-shed",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tomas-briar"
+        },
+        "next": [
+          "confront-hunter"
+        ],
+        "scene": "The full moon rises over the orchard. In the press shed, Tomas drinks the moon-herb draught and grips the workbench, breathing slowly. Fur ripples along his arms, and his eyes turn bright gold. He looks at you, afraid and hopeful. \"Stay,\" he says, voice rough. \"Please. If you stay, I can hold on.\" The change comes and goes like a tide, and he stays himself.",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Tomas Redfern",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "confront-hunter",
+        "title": "The hunter",
+        "objective": "Confront the hunter tracking Tomas",
+        "journal_text": "Confront the hunter tracking Tomas before he reaches the priory. Persuasion or Intimidation, DC 14.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "west-stair",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Intimidation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The hunter laughs off your warning and slips away into the fog with a silver-tipped bolt in hand. He will be back, but now Tomas knows he is not facing him alone.",
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "tomas_hunter_faced"
+          }
+        ],
+        "next": [
+          "dawn-meadow"
+        ],
+        "scene": "A stranger waits at the west stair of the Lantern Bridge, a silver-tipped bolt held loose in one hand. \"The wolf comes here,\" he says. \"Step aside.\" Tomas stands behind you, very still."
+      },
+      {
+        "id": "dawn-meadow",
+        "title": "Dawn meadow",
+        "objective": "Meet Tomas in the meadow at dawn",
+        "journal_text": "Meet Tomas in the meadow beyond the orchard at dawn and answer what he asks.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "dawn-meadow",
+        "npc_ids": [
+          "tomas-briar"
+        ],
+        "requires_time": [
+          "dawn"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "tomas-dawn-meadow"
+        },
+        "next": {
+          "branch": "tomas-dawn-meadow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Dawn spills gold across the meadow beyond the orchard. Tomas waits among the wet grass, sleeves rolled, scars pale in the light. \"I used to dread the morning after,\" he says. \"Now I look for you in it.\" He doesn't move closer. \"I'm not asking for a promise. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "tomas_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "tomas_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "tomas_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Tomas smiles into the dawn. \"Then friends,\" he says. \"That's more than I ever hoped for.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Tomas Redfern",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The loft is warm with the scent of drying herbs. Tomas sits beside you, fever-warm from the change, and looks at you with quiet longing. \"If you'd rather not,\" he says softly, \"say so, and I'll walk you down to the garden.\" If you stay, he lifts a careful hand to your cheek and waits one heartbeat longer. Then he kisses you, slow and gentle. Fade to black as the rain softens on the roof.",
+            "steamy": "During the storm, Tomas holds your hands in his fever-warm ones, a low plea in his voice to stay close. \"Tell me you want this,\" he says. When you do, the careful gentleness in him gives way to something warmer. His kiss deepens; his hands find your waist, patient and sure, and he breathes your name like a promise. Heat, breath and the sound of rain carry the scene until the door closes softly behind you both.",
+            "explicit": "Morning light fills the sun-warmed apothecary loft, the day after the full moon. Tomas sits beside you on soft linen, calm now, and looks at you with open tenderness. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you slowly, as if he has all the time in the world. He undresses you gently, pausing whenever you pause, smiling when you reach for him in turn. He draws you down into the warm linen and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, gentle and sure. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The moon is gone, and I'm still here.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Tomas",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Tomas tells you he has not slept through a full moon in years. \"Last night I did,\" he says quietly. \"Because you stayed.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Sun-warmed apothecary loft, morning after the full moon; Tomas is 31."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "item_ids": [
+        "i-tomas-moon-herb-charm"
+      ],
+      "bond": [
+        {
+          "npc_id": "tomas-briar",
+          "kind": "confided"
+        }
+      ],
+      "text": "200 XP, the Moon-Herb Charm keepsake from Tomas, and Tomas's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Beneath the Wolf-Moon). New lead for this region."
   }
 ]
