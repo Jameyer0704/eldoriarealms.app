@@ -1,4 +1,6 @@
 import { affinityWord, tensionWord, trustWord } from "@/lib/game/bonds"
+import { portraitSlugForNpc } from "@/lib/art/eldoria-plates"
+import { portraitSlugForCastId } from "@/lib/world/cast/portraits"
 
 export type CartoonPortraitMood = "neutral" | "warm" | "guarded" | "hurt"
 
@@ -6,7 +8,9 @@ const CARTOON_ROOT = "/assets/cartoon/portraits"
 const PAINTED_ROOT = "/images/eldoria/portraits"
 
 export function portraitSlugFromNpcId(npcId: string): string {
-  return npcId.replace(/_/g, "-")
+  // Map canon cast ids and content aliases (e.g. theron_frosthold, mara_bell) to
+  // the portrait file slug; fall back to the plain id for everything else.
+  return portraitSlugForCastId(npcId) ?? portraitSlugForNpc(npcId)
 }
 
 export function slugFromDisplayName(name: string): string {

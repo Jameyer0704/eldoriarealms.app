@@ -14,13 +14,7 @@ const CARTOON_PORTRAIT_SLUGS = new Set([
   "orren-vale",
   "miri",
   "cael-maren",
-  "mara",
-  "kael-thornmantle",
-  "seraphine-dumont",
-  "theron-ashvein",
-  "lyra-moonwhisper",
-  "daren-coalhand",
-  "isyra-vale",
+  // mara + 6 of the romance leads have no cartoon files; the board uses their painted neutrals (LVEA-15)
   "nerissa-solis",
   "tomas-redfern",
   "cassian-valen",
@@ -50,5 +44,8 @@ export function boardPortraitSrc(
   npcIdOrSlug: string,
   mood: PortraitMood = "neutral",
 ): string {
-  return boardCartoonPortraitPath(npcIdOrSlug, mood) ?? eldoriaPortraitPath(npcIdOrSlug, mood)
+  const cartoon = boardCartoonPortraitPath(npcIdOrSlug, mood)
+  if (cartoon) return cartoon
+  // Painted plates ship neutral only, so the fallback always uses the neutral plate.
+  return eldoriaPortraitPath(npcIdOrSlug, "neutral")
 }
