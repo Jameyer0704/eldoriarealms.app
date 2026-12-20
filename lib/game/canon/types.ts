@@ -173,6 +173,8 @@ export interface CanonTurnMechanics {
   shortRest: boolean
   longRest: boolean
   newLocation?: string
+  /** Player row location saved from resolveMapArrival (may differ from DM tag spelling). */
+  mapArrival?: string
   inventoryStoryItemIds: string[]
 }
 

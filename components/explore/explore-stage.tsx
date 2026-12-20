@@ -23,7 +23,11 @@ import { ExploreLootToast } from "@/components/explore/loot/explore-loot-popup"
 import { ExploreShopSheet } from "@/components/explore/shop/explore-shop-sheet"
 import type { ActionResult } from "@/lib/game/explore/action-types"
 import { isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
-import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
+import {
+  radialActionLabel,
+  radialActionsForHotspot,
+  type RadialActionVerb,
+} from "@/lib/game/explore/radial-actions"
 import type { ExploreHotspot } from "@/lib/game/explore/schema"
 import { evaluateCondition, filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
 import { mobileCameraOffset } from "@/lib/game/explore/explore-camera"
@@ -167,15 +171,16 @@ export function ExploreStage({
     [scene, ctx, economy.takenLoot],
   )
 
-  const blocked = interactionDisabled || combat?.status === "active" || viewMode === "read"
+  const actionBlocked = interactionDisabled || combat?.status === "active"
+  const plateBlocked = actionBlocked || viewMode === "read"
   useEffect(() => {
     const trip = travelPending.current
     if (!trip) return
     const door = hotspots.find((h) => h.id === trip.door)
-    if (blocked || !door || (door.lockedWhen && evaluateCondition(door.lockedWhen, ctx))) {
+    if (plateBlocked || !door || (door.lockedWhen && evaluateCondition(door.lockedWhen, ctx))) {
       travelPending.current = null
     }
-  }, [blocked, ctx, hotspots])
+  }, [plateBlocked, ctx, hotspots])
 
   const visibleNpcSpawns = useMemo(() => {
     const visibleIds = new Set(hotspots.map((hotspot) => hotspot.id))
@@ -235,7 +240,7 @@ export function ExploreStage({
   const runHotspotAction = useCallback(
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
       setRadialHotspot(null)
-      if (blocked || travelPending.current) return
+      if (actionBlocked || travelPending.current) return
       if (verb === "attack" && hotspot.type === "enemy" && onRequestCombat) {
         onRequestCombat(hotspot)
         return
@@ -271,7 +276,7 @@ export function ExploreStage({
       }
       void source
     },
-    [avatar, blocked, economy, onDmVerbSelect, onRequestCombat, onTravel, scene.exits],
+    [actionBlocked, avatar, economy, onDmVerbSelect, onRequestCombat, onTravel, scene.exits],
   )
 
   const engageHotspot = useCallback(
@@ -280,11 +285,20 @@ export function ExploreStage({
         setBanner({ text: "You cannot reach that from here.", tone: "refused" })
         return
       }
+      const near =
+        Math.abs(avatar.x - hotspot.standAt.x) < 0.02 && Math.abs(avatar.y - hotspot.standAt.y) < 0.02
+      if (near && bandRef.current) {
+        setBandSize({ width: bandRef.current.clientWidth, height: bandRef.current.clientHeight })
+        setRadialHotspot(hotspot)
+        return
+      }
       setRadialHotspot(null)
       walkTo(hotspot.standAt, hotspot.id)
     },
-    [scene, walkTo],
+    [avatar.x, avatar.y, scene, walkTo],
   )
+
+  const placeTitle = scene.locationId.replace(/^loc[-_]/, "").replace(/_/g, "-").replace(/-/g, " ")
 
   const handlePlateClick = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (viewMode === "read" || combat?.status === "active") return
@@ -363,8 +377,11 @@ export function ExploreStage({
     >
       <header className={styles.sceneHeader}>
         <h2 id={headingId} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
-          {scene.locationId.replace(/^loc-/, "").replace(/-/g, " ")}
+          {placeTitle}
         </h2>
+        <p className={styles.scenePlace} aria-hidden={viewMode !== "explore"}>
+          {placeTitle}
+        </p>
         <div className={styles.viewToggle} role="tablist" aria-label="Scene view">
           <button
             type="button"
@@ -524,9 +541,24 @@ export function ExploreStage({
       </div>
 
       {viewMode === "read" ? (
-        <div className={styles.readPanel}>
-          <h2>Read view</h2>
-          <p>Text-first layout placeholder. Scene actions still use the same hotspots when you switch back to Explore.</p>
+        <div className={styles.readPanel} role="list" aria-label={`Actions in ${placeTitle}`}>
+          {hotspots.map((hotspot) => {
+            const verbs = radialActionsForHotspot(hotspot.actions as RadialActionVerb[])
+            const verb = verbs[0]
+            if (!verb) return null
+            return (
+              <button
+                key={hotspot.id}
+                type="button"
+                role="listitem"
+                disabled={actionBlocked}
+                onClick={() => void runHotspotAction(hotspot, verb, "tap")}
+              >
+                <span>{hotspot.label}</span>
+                <span>{radialActionLabel(verb)}</span>
+              </button>
+            )
+          })}
         </div>
       ) : null}
     </section>

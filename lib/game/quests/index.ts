@@ -25,6 +25,11 @@ export {
   finalizeQuestCompletion,
 } from "@/lib/game/quests/library-engine"
 export {
+  readGrantedQuestRewardKeys,
+  recordGrantedQuestRewardKeys,
+  settleQuestTurnGrants,
+} from "@/lib/game/quests/reward-grants"
+export {
   evaluateQuestTurn,
   parseQuestTags,
   stripQuestTags,
