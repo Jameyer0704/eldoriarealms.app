@@ -97,19 +97,8 @@ export function GameHeader({
             <Menu className="size-4" />
           </Button>
         )}
-        <button
-          type="button"
-          disabled={!interactive}
-          aria-haspopup="dialog"
-          aria-expanded={mobileDrawerOpen}
-          onClick={onOpenMobileDrawer}
-          className="flex md:hidden min-h-11 min-w-11 items-center justify-center gap-1.5 px-1 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
-          aria-label="Open menu — character, quests, and tools"
-        >
-          <Menu aria-hidden className="size-5" />
-          <HeroPortrait player={currentPlayer} size={36} className="sm:hidden" />
-        </button>
-        <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block shrink-0" />
+        <HeroPortrait player={currentPlayer} size={36} className="md:hidden shrink-0" />
+        <HeroPortrait player={currentPlayer} size={32} className="hidden md:block shrink-0" />
 
         <div
           className="flex flex-col items-start gap-1 flex-1 min-w-0 sm:px-2"
