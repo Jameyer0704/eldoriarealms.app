@@ -62,7 +62,7 @@ it("requires an independently known protagonist age", () => {
   expect(decideScreening(turn, [roster[1]])).toEqual(unresolved)
 })
 it.each(
-  [[], ["guard"], ["hero", "visitor"], ["hero", "guard", "guard"], ["hero", " "], ["hero", "Guard"]].map(
+  [[], ["guard"], ["hero", "visitor"], ["hero", "guard", "guard"], ["hero", "Guard"]].map(
     (ids) => ({ ids }),
   ),
 )("requires exact complete identities $ids", ({ ids }) => {
@@ -487,6 +487,35 @@ it("does not turn distinct canonical IDs into aliases based on a shared prefix",
   const cast = [...roster, { id: "guard_west", age: 21 }, { id: "guard_east", age: 22 }]
   const named = { ...participants, ids: ["hero", "guard_east", "guard_west"] }
   expect(decideScreening({ ...turn, participants: named }, cast)).toEqual(candidate)
+})
+
+it.each([
+  " ", "\u200b", "he\u200bro", "gu\u200card", "guard\u200d", "\u2060guard",
+  "gu\u202eard", "g\u0000uard", "guard\ufe0f", "gu\u00a0ard", "\u3164",
+  "guard\u115f", "guard\ufeff", "guard\twest", "guard\n", "__-",
+])("holds unsupported keys at every ID boundary, case %#", (id) => {
+  const pair = { ...participants, ids: ["hero", id] }
+  const row = { id, age: 25 }
+  for (const scene of [turn, pgTurn]) {
+    expect(decideScreening({ ...scene, participants: pair }, [roster[0], row])).toEqual(hold)
+    expect(decideScreening(scene, [...roster, row])).toEqual(hold)
+    expect(decideScreening({ ...scene, participants: pair }, roster)).toEqual(hold)
+    expect(decideScreening({ ...scene, participants: { ...participants, protagonistId: id } }, roster)).toEqual(hold)
+    const observations: Observation[] = [{ kind: "age", id, years: 25 }, { kind: "below-floor", id }]
+    for (const observation of observations) {
+      const choice = { ...ordinary, observations: [count, observation] }
+      expect(decideScreening({ ...scene, choices: [choice] }, roster)).toEqual(hold)
+    }
+  }
+})
+
+it.each(["guard-2", "guard_west", "Étoile", "港口3"])("keeps exact distinct key %s subject to identity confirmation", (id) => {
+  const rows = [...roster, { id, age: 23 }]
+  const pair = { ...participants, ids: ["hero", "guard", id] }
+  expect(decideScreening({ ...turn, participants: pair }, rows)).toEqual(candidate)
+  const ambiguous: ParticipantEvidence = { ...pair, identityStatus: "ambiguous" }
+  expect(decideScreening({ ...turn, participants: ambiguous }, rows)).toEqual(unresolved)
+  expect(decideScreening({ ...pgTurn, participants: ambiguous }, rows)).toEqual(pgCandidate)
 })
 
 it("keeps ordinary PG-13 and the fictional participant boundary distinct", () => {

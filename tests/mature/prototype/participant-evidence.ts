@@ -58,14 +58,28 @@ export function isList<T>(value: unknown, valid: (row: unknown) => row is T): va
   return true
 }
 
+// Trusted adapter keys, never display names. Require a Unicode letter or
+// decimal digit. Allow only those plus ASCII separators (space, _, -), with
+// no edge whitespace. Exclude default ignorables even when classed as letters
+// (e.g. Hangul filler). Hold unsupported spellings verbatim in either mode:
+// never strip characters, repair a key or infer identity from this syntax.
+function validId(id: unknown): id is string {
+  return (
+    typeof id === "string" &&
+    id === id.trim() &&
+    /[\p{L}\p{Nd}]/u.test(id) &&
+    !/[^\p{L}\p{Nd} _-]|\p{Default_Ignorable_Code_Point}/u.test(id)
+  )
+}
+
 function isObservation(value: unknown): value is Observation {
   if (!isRecord(value)) return false
   const fields = Object.keys(value).length
   switch (value.kind) {
     case "age":
-      return fields === 3 && typeof value.id === "string" && validAge(value.years)
+      return fields === 3 && validId(value.id) && validAge(value.years)
     case "below-floor":
-      return fields === 2 && (value.id === null || typeof value.id === "string")
+      return fields === 2 && (value.id === null || validId(value.id))
     case "ambiguous":
       return fields === 1
     case "quantity": {
@@ -82,9 +96,7 @@ function isObservation(value: unknown): value is Observation {
 function isCastRecord(value: unknown): value is CastRecord {
   return (
     isRecord(value) &&
-    typeof value.id === "string" &&
-    value.id.length > 0 &&
-    value.id.trim() === value.id &&
+    validId(value.id) &&
     (value.age === null || validAge(value.age))
   )
 }
@@ -97,8 +109,8 @@ function isParticipantEvidence(value: unknown): value is ParticipantEvidence {
       value.identityStatus === "resolved" ||
       value.identityStatus === "ambiguous" ||
       value.identityStatus === "unknown") &&
-    typeof value.protagonistId === "string" &&
-    isList(value.ids, (id): id is string => typeof id === "string") &&
+    validId(value.protagonistId) &&
+    isList(value.ids, validId) &&
     (value.consent === "confirmed" || value.consent === "unknown" || value.consent === "declined")
   )
 }
@@ -149,7 +161,6 @@ export function assessParticipants(
 
   const ages = new Map<string, number>()
   for (const id of ids) {
-    if (!id.trim() || id !== id.trim()) unresolved = true
     // No winner for a duplicate ID, regardless of roster order.
     if (duplicates.has(id)) continue
     const age = byId.get(id)?.age
