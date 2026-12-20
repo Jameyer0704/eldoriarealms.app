@@ -513,7 +513,41 @@ it("starts a signed-in new adventure with the typed tale name", async () => {
   expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
 })
 
-it("explains the free 1-adventure limit when New adventure cannot start", async () => {
+it("explains the free 1-adventure shelf when the server returns that limit", async () => {
+  f.create.mockResolvedValueOnce({ ok: false, code: "ADVENTURE_LIMIT", tier: "free" })
+  const card = toCampaignCard({
+    sessionId: session.id,
+    name: session.name,
+    status: "playing",
+    ownerUserId: "u",
+    viewerUserId: "u",
+    memory: session.story_memory,
+    characterName: "Mira",
+    location: "Lantern Quay",
+    portraitUrl: null,
+    portraitAssetKey: null,
+    scenarioLabel: null,
+    turnCount: 0,
+    lastPlayedAt: null,
+    nowMs: 0,
+  })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [card] })),
+  )
+  const tale = document.querySelector<HTMLInputElement>('[aria-label="Tale name"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(tale, "Second tale")
+    tale.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("New adventure")
+  const alert = document.querySelector('[role="alert"]')
+  expect(alert?.textContent).toContain("Free play includes 1 saved adventure.")
+  expect(alert?.textContent).not.toContain("Couldn’t confirm your new tale")
+  expect(alert?.querySelector('a[href="/pricing"]')?.textContent).toContain("See plans")
+  expect(f.push).not.toHaveBeenCalled()
+})
+
+it("keeps a generic retry when a signed-in create fails with a production digest", async () => {
   f.create.mockRejectedValueOnce(new Error("An error occurred in the Server Components render."))
   const card = toCampaignCard({
     sessionId: session.id,
@@ -541,9 +575,42 @@ it("explains the free 1-adventure limit when New adventure cannot start", async 
   })
   await click("New adventure")
   const alert = document.querySelector('[role="alert"]')
-  expect(alert?.textContent).toContain("A free account can keep 1 adventure.")
-  expect(alert?.textContent).not.toContain("Couldn’t confirm your new tale")
-  expect(alert?.querySelector('a[href="/pricing"]')?.textContent).toContain("See plans")
+  expect(alert?.textContent).toContain("Couldn’t confirm your new tale")
+  expect(alert?.textContent).not.toContain("Free play includes 1 saved adventure.")
+  expect(alert?.querySelector('a[href="/pricing"]')).toBeNull()
+  expect(f.push).not.toHaveBeenCalled()
+})
+
+it("does not show the free shelf message for a paid adventure-limit result", async () => {
+  f.create.mockResolvedValueOnce({ ok: false, code: "ADVENTURE_LIMIT", tier: "basic" })
+  const card = toCampaignCard({
+    sessionId: session.id,
+    name: session.name,
+    status: "playing",
+    ownerUserId: "u",
+    viewerUserId: "u",
+    memory: session.story_memory,
+    characterName: "Mira",
+    location: "Lantern Quay",
+    portraitUrl: null,
+    portraitAssetKey: null,
+    scenarioLabel: null,
+    turnCount: 0,
+    lastPlayedAt: null,
+    nowMs: 0,
+  })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [card] })),
+  )
+  const tale = document.querySelector<HTMLInputElement>('[aria-label="Tale name"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(tale, "Second tale")
+    tale.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("New adventure")
+  const alert = document.querySelector('[role="alert"]')
+  expect(alert?.textContent).toContain("Couldn’t confirm your new tale")
+  expect(alert?.textContent).not.toContain("Free play includes 1 saved adventure.")
   expect(f.push).not.toHaveBeenCalled()
 })
 

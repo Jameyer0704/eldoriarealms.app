@@ -46,11 +46,11 @@ import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { GuestAgeGate } from "@/components/game/guest-age-gate"
 
-function adventureLimitReached(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false
-  const code = "code" in error ? String(error.code) : ""
-  const message = "message" in error ? String(error.message) : ""
-  return code === "ADVENTURE_LIMIT" || /ADVENTURE_LIMIT|saved adventure limit/i.test(message)
+function freeAdventureLimit(result: unknown): boolean {
+  if (!result || typeof result !== "object") return false
+  const code = "code" in result ? String(result.code) : ""
+  const tier = "tier" in result ? String(result.tier) : ""
+  return code === "ADVENTURE_LIMIT" && tier === "free"
 }
 
 interface GameLobbyProps {
@@ -157,7 +157,11 @@ export function GameLobby({
   }
 
   // Serialize all entry actions, including repeated Enter presses and touch events.
-  const openTale = async (create: () => Promise<{ id: string }>, join = false, query = "") => {
+  const openTale = async (
+    create: () => Promise<{ id: string } | { ok: false; code: "ADVENTURE_LIMIT"; tier: string }>,
+    join = false,
+    query = "",
+  ) => {
     if (pending.current) return
     if (signedIn && !legalResolved) return
     if (join && !signedIn) return
@@ -168,6 +172,18 @@ export function GameLobby({
     else setIsCreating(true)
     try {
       const session = await create()
+      if (!("id" in session)) {
+        pending.current = false
+        setIsCreating(false)
+        setJoiningSessionId(null)
+        if (signedIn && freeAdventureLimit(session)) {
+          setFailurePricing(true)
+          reportFailure("Free play includes 1 saved adventure.")
+        } else {
+          reportFailure("Couldn’t confirm your new tale. Check Saved adventures before trying again.")
+        }
+        return
+      }
       router.push(`/game/${session.id}${query}`)
     } catch (error) {
       pending.current = false
@@ -179,9 +195,6 @@ export function GameLobby({
         reportFailure(
           "Couldn’t join the party. Check the code or ask the host for a fresh invite link.",
         )
-      } else if (signedIn && (adventureLimitReached(error) || saved.length > 0)) {
-        setFailurePricing(true)
-        reportFailure("A free account can keep 1 adventure.")
       } else {
         reportFailure("Couldn’t confirm your new tale. Check Saved adventures before trying again.")
       }

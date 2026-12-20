@@ -28,7 +28,6 @@ import {
   HAIR_LENGTH_LABELS,
   HAIR_LENGTHS,
   LINEAGE_LABELS,
-  lineageForCharacterRace,
   PALETTE_SWATCHES,
   VIBE_LABELS,
   VIBES,
@@ -385,8 +384,10 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
       key: "craft",
       label: "Appearance",
       text: `${
-        savedPreset && appearance.lineage === lineageForCharacterRace(savedPreset.character_race)
-          ? savedPreset.character_race
+        archetype.id === "enchantress" &&
+        savedPreset?.character_race === "Half-Elf" &&
+        appearance.lineage === "high-elf"
+          ? "Half-Elf"
           : LINEAGE_LABELS[appearance.lineage]
       } · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
     },
