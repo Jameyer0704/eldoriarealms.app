@@ -60,7 +60,7 @@ describe("resolveExplorePlayerAction", () => {
         action: action({
           id: "act-cove-open",
           verb: "go_through",
-          target: { kind: "door", id: coveId },
+          target: { kind: "door", id: cove.id },
         }),
         locationId: "loc-harbor-docks",
         conditionContext: { questFlags: { ysra_cove_unlocked: true } },
