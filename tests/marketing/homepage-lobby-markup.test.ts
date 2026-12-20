@@ -56,6 +56,9 @@ describe("homepage lobby redesign", () => {
 
     const home = read("components/home-page-client.tsx")
     expect(home).toMatch(/<GameLobby/)
+    expect(home).toMatch(/pricingTeaserPlans/)
+    expect(read("app/page.tsx")).toMatch(/lobbyPlanTeaserRows\(\)/)
+    expect(read("components/marketing/lobby-pricing-teaser.tsx")).not.toMatch(/\bPLANS\b/)
     expect(home).not.toContain("setIsLoading")
     expect(home).not.toMatch(/max-w-lg/)
 

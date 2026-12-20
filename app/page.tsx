@@ -8,6 +8,7 @@ import { HomePageClient } from "@/components/home-page-client"
 import { loadLobbyRecap } from "@/app/actions/retention-actions"
 import { publicPageMetadata } from "@/lib/seo/public-routes"
 import { chronicleForInstant } from "@/lib/game/daily-chronicle"
+import { lobbyPlanTeaserRows } from "@/lib/billing/plans"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -58,6 +59,7 @@ export default async function Home() {
   }
 
   const chronicle = chronicleForInstant(new Date())
+  const pricingTeaserPlans = lobbyPlanTeaserRows()
 
   return (
     <HomePageClient
@@ -68,6 +70,7 @@ export default async function Home() {
       chronicle={chronicle}
       signedIn={signedIn}
       guestReady={guestReady}
+      pricingTeaserPlans={pricingTeaserPlans}
     />
   )
 }

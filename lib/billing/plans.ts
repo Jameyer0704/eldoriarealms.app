@@ -121,7 +121,23 @@ export function listEffectivePlans(): Plan[] {
     .filter((p): p is Plan => p != null)
 }
 
-/** @deprecated Prefer listEffectivePlans() — reflects legacy catalog at module load when no V2 env is set in this process. */
+/** Serializable rows for the signed-in lobby pricing teaser (resolve on the server). */
+export type LobbyPlanTeaserRow = Pick<Plan, "id" | "name" | "priceUsd" | "featured">
+
+export function lobbyPlanTeaserRows(): LobbyPlanTeaserRow[] {
+  return listEffectivePlans().map(({ id, name, priceUsd, featured }) => ({
+    id,
+    name,
+    priceUsd,
+    featured,
+  }))
+}
+
+/**
+ * @deprecated Prefer listEffectivePlans() on the server (or lobbyPlanTeaserRows passed as props).
+ * In client bundles this is fixed at module load — Stripe V2 env vars are not available there,
+ * so prices can fall back to legacy catalog.json while /pricing shows catalog-v2.
+ */
 export const PLANS: Plan[] = listEffectivePlans()
 
 export function getEffectiveTurnPack(): TurnPack {

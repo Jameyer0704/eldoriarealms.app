@@ -2,11 +2,16 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { PLANS, FREE_DAILY_AI_TURNS, FEATURED_PLAN_ID } from "@/lib/billing/plans"
+import { FREE_DAILY_AI_TURNS, FEATURED_PLAN_ID } from "@/lib/billing/plans"
+import type { LobbyPlanTeaserRow } from "@/lib/billing/plans"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 
-export function LobbyPricingTeaser() {
-  const featured = PLANS.find((p) => p.id === FEATURED_PLAN_ID) ?? PLANS[1]
+export type LobbyPricingTeaserProps = {
+  plans: LobbyPlanTeaserRow[]
+}
+
+export function LobbyPricingTeaser({ plans }: LobbyPricingTeaserProps) {
+  const featured = plans.find((p) => p.id === FEATURED_PLAN_ID) ?? plans.find((p) => p.featured) ?? plans[1]
   return (
     <section className="panel-ornate p-6 sm:p-8 space-y-4 text-center max-w-3xl mx-auto">
       <span className="eyebrow text-xs tracking-widest text-muted-foreground">Plans & packs</span>
@@ -18,7 +23,7 @@ export function LobbyPricingTeaser() {
         library that grows with you — yearly plans save about two months and still refill turns every month.
       </p>
       <div className="flex flex-wrap justify-center gap-3 text-xs text-foreground/80">
-        {PLANS.map((p) => (
+        {plans.map((p) => (
           <span key={p.id} className="rounded-full border border-primary/20 px-3 py-1">
             {p.name} · from ${p.priceUsd}/mo
           </span>
@@ -26,8 +31,8 @@ export function LobbyPricingTeaser() {
       </div>
       <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
         <Button asChild className="btn-ember border-0 font-display min-h-11">
-          <Link href={`/pricing#plan-${featured.id}`} onClick={() => trackFunnel("upgrade_click")}>
-            See {featured.name}
+          <Link href={`/pricing#plan-${featured?.id ?? "medium"}`} onClick={() => trackFunnel("upgrade_click")}>
+            See {featured?.name ?? "Hero"}
           </Link>
         </Button>
         <Button asChild variant="outline" className="btn-rune border-0 min-h-11">
