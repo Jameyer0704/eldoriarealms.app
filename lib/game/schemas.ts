@@ -4,6 +4,7 @@ import {
   CHARACTER_BACKGROUNDS,
   CHARACTER_CLASSES,
   CHARACTER_RACES,
+  SPELLCASTER_SPELLS,
 } from "@/lib/types"
 
 const abilityScoreSchema = z.number().int().min(3).max(20)
@@ -35,6 +36,55 @@ export const createCharacterSchema = z.object({
   wisdom: abilityScoreSchema,
   charisma: abilityScoreSchema,
 })
+
+/** Server-side createCharacter payload: class, race, scores, and spells. */
+export const createCharacterActionSchema = createCharacterSchema.omit({
+  playerToken: true,
+  characterName: true,
+  background: true,
+  alignment: true,
+})
+
+export function allowedSpellsForClass(characterClass: string): Set<string> {
+  const pool = SPELLCASTER_SPELLS[characterClass]
+  if (!pool) return new Set()
+  return new Set([...pool.cantrips, ...pool.level1])
+}
+
+export function parseCreateCharacterActionInput(data: {
+  character_class: string
+  character_race: string
+  spells?: string[]
+  strength: number
+  dexterity: number
+  constitution: number
+  intelligence: number
+  wisdom: number
+  charisma: number
+}) {
+  const parsed = createCharacterActionSchema.safeParse({
+    characterClass: data.character_class,
+    characterRace: data.character_race,
+    spells: data.spells,
+    strength: data.strength,
+    dexterity: data.dexterity,
+    constitution: data.constitution,
+    intelligence: data.intelligence,
+    wisdom: data.wisdom,
+    charisma: data.charisma,
+  })
+  if (!parsed.success) {
+    throw new Error("Character details are invalid.")
+  }
+  const spells = parsed.data.spells ?? []
+  const allowed = allowedSpellsForClass(parsed.data.characterClass)
+  for (const spell of spells) {
+    if (!allowed.has(spell)) {
+      throw new Error("Those spells are not available to this class.")
+    }
+  }
+  return parsed.data
+}
 
 export const playerActionSchema = z.object({
   sessionId: z.string().uuid(),

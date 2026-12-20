@@ -28,6 +28,11 @@ export interface CharacterMeta {
   hero?: HeroSelection
   /** Optional walking sprite palette, in skin / hair / cloak order. */
   harborLook?: string
+  /**
+   * Chosen accessory layer. `null` means the player picked None.
+   * Omit the field to keep the archetype default.
+   */
+  accessoryId?: string | null
 }
 
 export type { CharacterAppearance } from "@/lib/game/appearance"
@@ -95,6 +100,9 @@ export function characterMetaFromConditions(conditions: string[] | undefined): C
     if (look) meta.harborLook = look
     const hero = parseHeroSelection(parsed.hero)
     if (hero) meta.hero = hero
+    if (parsed.accessoryId === null || typeof parsed.accessoryId === "string") {
+      meta.accessoryId = parsed.accessoryId
+    }
     return meta
   } catch {
     return null

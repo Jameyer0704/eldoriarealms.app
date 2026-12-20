@@ -1,31 +1,39 @@
 "use client"
 
+import { useState } from "react"
 import { HeroSteps } from "@/components/character/hero-steps"
-
-const PREVIEW_ARCHETYPES = [
-  { id: "enchantress", title: "The Enchantress", tagline: "Magic and charm" },
-  { id: "scholar", title: "The Scholar", tagline: "Secrets and starlight" },
-  { id: "shadow", title: "The Shadow", tagline: "Wit and nerve" },
-  { id: "knight", title: "The Knight", tagline: "Honor and devotion" },
-  { id: "wanderer", title: "The Wanderer", tagline: "Wild hearts, open roads" },
-  { id: "devoted", title: "The Devoted", tagline: "Faith and healing" },
-] as const
+import { AdvancedCharacterFlow } from "@/components/character-creator/advanced-flow"
+import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
 
 /** Local preview of the six hero steps. The route 404s in production. */
 export function HeroPreview({
   initialStep = 1,
   initialName = "",
   startRandomized = false,
+  initialMode = "guided",
 }: {
   initialStep?: number
   initialName?: string
   startRandomized?: boolean
+  initialMode?: "guided" | "advanced"
 }) {
+  const [mode, setMode] = useState<"guided" | "advanced">(initialMode)
+
+  if (mode === "advanced") {
+    return (
+      <AdvancedCharacterFlow
+        sessionId="preview"
+        onBackToGuided={() => setMode("guided")}
+        onComplete={() => {}}
+      />
+    )
+  }
+
   return (
     <HeroSteps
-      archetypes={PREVIEW_ARCHETYPES}
+      archetypes={STORY_ARCHETYPES}
       submitting={false}
-      onAdvanced={() => {}}
+      onAdvanced={() => setMode("advanced")}
       onBegin={() => {}}
       initialStep={initialStep}
       initialName={initialName}
