@@ -19,7 +19,20 @@ export function parseStoryBeat(narration: string): StoryBlock[] {
   const blocks = rawBlocks.map((raw, index) =>
     classifyBlock(raw, index === rawBlocks.length - 1),
   )
-  return capVisibleBlocks(blocks)
+  return capVisibleBlocks(carryForwardSpeakers(blocks))
+}
+
+function carryForwardSpeakers(blocks: StoryBlock[]): StoryBlock[] {
+  let lastNamed: string | null = null
+  return blocks.map((block) => {
+    if (block.kind !== "dialogue") return block
+    if (block.speaker) {
+      lastNamed = block.speaker
+      return block
+    }
+    if (!lastNamed) return block
+    return { ...block, speaker: lastNamed }
+  })
 }
 
 function classifyBlock(raw: string, isLast: boolean): StoryBlock {

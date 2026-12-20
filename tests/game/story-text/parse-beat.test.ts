@@ -49,4 +49,31 @@ describe("parseStoryBeat", () => {
   it("keeps untagged choices at stake null via dm-choices", () => {
     expect(parseStakedChoice("Ask what she meant", 0).stake).toBeNull()
   })
+
+  it("rejects pronoun speaker labels and carries the last named speaker forward", () => {
+    const blocks = parseStoryBeat(
+      [
+        'Orren Vale: "The lens showed them sinking."',
+        '"They are moving," she says.',
+        'He: "Stay by the rail."',
+        '"Hold the ferry," they asks.',
+        'you: "Wait."',
+        'it: "Listen."',
+      ].join("\n\n"),
+    )
+    expect(blocks.map((block) => (block.kind === "dialogue" ? block.speaker : null))).toEqual([
+      "Orren Vale",
+      "Orren Vale",
+      "Orren Vale",
+      "Orren Vale",
+      "Orren Vale",
+      "Orren Vale",
+    ])
+  })
+
+  it("leaves a pronoun-only line unattributed when the beat has no named speaker", () => {
+    const blocks = parseStoryBeat('"Last ferry," she says.\n\nHe: "Not yet."')
+    expect(blocks[0]).toMatchObject({ kind: "dialogue", speaker: null })
+    expect(blocks[1]).toMatchObject({ kind: "dialogue", speaker: null })
+  })
 })

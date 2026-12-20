@@ -23,6 +23,13 @@ describe("pronoun speaker guard", () => {
     expect(blocks[0]).toMatchObject({ kind: "dialogue", speaker: null, text: "Stay close" })
   })
 
+  it("detects plain Name labels and quoted speech tags", () => {
+    expect(detectSpeakingNpcName('Orren Vale: "That bell warns the captain."')).toBe("Orren Vale")
+    expect(detectSpeakingNpcName('"They are moving," Orren Vale says.')).toBe("Orren Vale")
+    expect(detectSpeakingNpcName('"Last ferry," she says.')).toBeNull()
+    expect(detectSpeakingNpcName('she: "The tide is turning."')).toBeNull()
+  })
+
   it("does not treat a pronoun as a portrait speaker id", () => {
     expect(isBlockedSpeakerName("she")).toBe(true)
     expect(isBlockedSpeakerName("Miri")).toBe(false)

@@ -35,10 +35,13 @@ export function sceneArtKeyFromLocation(location: string | null | undefined): st
   return "location.rivervale"
 }
 
+const SPEECH_VERB =
+  "says|said|asks|asked|whispers|whispered|murmurs|murmured|replies|replied|shouts|shouted|calls|called"
+
 export function detectSpeakingNpcName(narration: string): string | null {
   const lines = narration.split("\n")
   for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i]
+    const line = lines[i] ?? ""
     const m = line.match(/\*\*([^*]+)\*\*\s*(?:said|asked|murmured|whispered|called|shouted)?\s*[:,]?\s*"/i)
     if (m?.[1]) {
       const name = canonicalSpeakerName(m[1])
@@ -47,6 +50,18 @@ export function detectSpeakingNpcName(narration: string): string | null {
     const m2 = line.match(/^"[^"]+"\s*[,—-]\s*\*\*([^*]+)\*\*/i)
     if (m2?.[1]) {
       const name = canonicalSpeakerName(m2[1])
+      if (name) return name
+    }
+    const labeled = line.match(/^([A-Za-z][A-Za-z\s.'-]{0,40}?):\s*"/)
+    if (labeled?.[1]) {
+      const name = canonicalSpeakerName(labeled[1])
+      if (name) return name
+    }
+    const tagged = line.match(
+      new RegExp(`"[^"]*,"\\s*([A-Za-z][A-Za-z\\s.'-]{0,40}?)\\s+(?:${SPEECH_VERB})\\b`, "i"),
+    )
+    if (tagged?.[1]) {
+      const name = canonicalSpeakerName(tagged[1])
       if (name) return name
     }
   }

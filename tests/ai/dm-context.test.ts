@@ -364,4 +364,36 @@ describe("buildDmSystemPrompt", () => {
       "weight-3 memory",
     )
   })
+
+  it("keeps speaker and d20 roll contracts outside the combat block", () => {
+    const memory = createEmptyStoryMemory({ pronouns: "", loveInterest: "anyone" })
+    const prompt = buildDmSystemPrompt({
+      mature: false,
+      loveInterest: "anyone",
+      memory,
+      storySummary: "",
+      partyInfo: "- Hero",
+      sessionName: "Test",
+      location: "Harbor Docks",
+      identityLine: "Lyra",
+      mechanics: {
+        skillBlock: "  Stealth: +2",
+        classFeatures: "  - Sneak Attack",
+        profBonus: 2,
+        strMod: 0,
+        dexMod: 2,
+        playerDying: false,
+      },
+    })
+    expect(prompt).toContain(
+      'SPEAKERS: Put every spoken line in its own paragraph that begins with the speaker\'s name: Orren Vale: "…". Name the speaker on their first line in each beat and whenever the speaker changes. Never attribute a line only to she, he or they.',
+    )
+    expect(prompt).toContain("🎲 ROLL: d20+N for <check> (DC N)")
+    expect(prompt).toContain("Use d20 only")
+    expect(prompt).not.toContain("d[sides]")
+    expect(prompt).not.toContain("Name the person speaking in a shared scene.")
+    expect(prompt).toContain("Hero pronouns: they/them.")
+    const combat = prompt.slice(prompt.indexOf("### COMBAT & TAGS"))
+    expect(combat).not.toContain("SPEAKERS:")
+  })
 })

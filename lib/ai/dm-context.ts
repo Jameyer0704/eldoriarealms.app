@@ -64,10 +64,12 @@ export interface ChatTurn {
 const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — REQUIRED (omit only on rolls)
 After every non-roll beat, end with [CHOICES] and 2–4 distinct actions, one per line. Ground each in a person, object or opportunity already present. Never invent an exit, goal, relationship or player feeling. Omit generic prompts and filler. Never include [CHOICES] on a roll-only response.`
 
+const SPEAKER_CONTRACT = `SPEAKERS: Put every spoken line in its own paragraph that begins with the speaker's name: Orren Vale: "…". Name the speaker on their first line in each beat and whenever the speaker changes. Never attribute a line only to she, he or they.`
+
 const COMBAT_TAG_CONTRACT = `### COMBAT & TAGS (unchanged — emit tags exactly)
-Only in combat, show each opponent on its own line as Name (AC 12, HP 8/10), using actual values and updating HP after each exchange. Show 0 HP on defeat. Name the person speaking in a shared scene.
+Only in combat, show each opponent on its own line as Name (AC 12, HP 8/10), using actual values and updating HP after each exchange. Show 0 HP on defeat.
 [XP_GAINED], [DAMAGE], [HEAL], [GOLD_GAINED], [GOLD_LOST], [ITEM_GAINED], [LOCATION], [SPELL_CAST], [CONDITION_ADD], [CONDITION_REMOVE], [SHORT_REST], [LONG_REST], [DEATH_SAVE: ...]
-Dice: 🎲 ROLL: d[sides]+[mod] for [purpose] (DC [n]) — one roll then STOP.`
+Dice: write the request as the final line, exactly 🎲 ROLL: d20+N for <check> (DC N). Use d20 only. One roll, then stop.`
 
 /** Byte-stable per mature flag: rules, style, choice and tag contracts only. */
 export function buildDmStablePrefix(input: {
@@ -98,6 +100,8 @@ ${audienceBlock}
 ${buildNarrationStyleGuide(input.mature, "story-first", DEFAULT_MATURE_CRAFT)}
 
 ${CHOICE_CONTRACT}
+
+${SPEAKER_CONTRACT}
 
 ${COMBAT_TAG_CONTRACT}
 
