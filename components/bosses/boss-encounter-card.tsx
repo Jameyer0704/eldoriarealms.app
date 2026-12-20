@@ -28,6 +28,7 @@ export interface BossEncounterCardProps {
   hpCurrent?: number
   telegraph?: BossTelegraph | null
   reducedMotion?: boolean
+  stanceChance?: (stance: PlayerStance) => number | undefined
   onStance?: (stance: PlayerStance) => void
 }
 
@@ -36,6 +37,7 @@ export function BossEncounterCard({
   hpCurrent = boss.hpMax,
   telegraph: telegraphProp,
   reducedMotion = false,
+  stanceChance,
   onStance,
 }: BossEncounterCardProps) {
   const [bgBroken, setBgBroken] = useState(false)
@@ -121,7 +123,7 @@ export function BossEncounterCard({
       ) : null}
 
       {phaseDef ? (
-        <p className={styles.subtitle}>{phaseDef.attackSummary}</p>
+        <p className={styles.subtitle}>{stanceChance ? "Choose a stance to attack. Countering the current phase grants +2 to hit." : phaseDef.attackSummary}</p>
       ) : null}
 
       <div className={styles.dock} aria-label="Boss stance choices">
@@ -133,6 +135,7 @@ export function BossEncounterCard({
             onClick={() => onStance?.(stance)}
           >
             {stance === "risk" ? "Strike" : stance === "wit" ? "Exploit" : "Duet"}
+            {stanceChance?.(stance) !== undefined && ` · ${stanceChance(stance)}%`}
           </button>
         ))}
       </div>

@@ -37,9 +37,7 @@ import {
   type NormPoint,
 } from "@/lib/game/explore/path"
 import { normalizeTimeOfDay } from "@/lib/art/eldoria-plates"
-import type { ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
-import { ExploreCombatOverlay } from "@/components/explore/combat/explore-combat-overlay"
-import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { cn } from "@/lib/utils"
 
@@ -61,11 +59,6 @@ export type ExploreStageProps = {
   interactionDisabled?: boolean
   initialTakenLoot?: string[]
   initialShops?: Record<string, unknown>
-  combat?: ExploreCombatPhase | null
-  combatBanner?: string
-  combatHitChanceLine?: string
-  combatRollResult?: { d20: number; total: number; success: boolean; label?: string }
-  onCombatPlayerAction?: (action: PlayerAction) => void
   onRequestCombat?: (hotspot: ExploreHotspot) => void
 }
 
@@ -96,11 +89,6 @@ export function ExploreStage({
   interactionDisabled = false,
   initialTakenLoot,
   initialShops,
-  combat = null,
-  combatBanner,
-  combatHitChanceLine,
-  combatRollResult,
-  onCombatPlayerAction,
   onRequestCombat,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
@@ -210,7 +198,7 @@ export function ExploreStage({
       }
       advance()
     },
-    [hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
+    [avatar, hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
   )
 
   const runHotspotAction = useCallback(
@@ -256,7 +244,7 @@ export function ExploreStage({
   )
 
   const handlePlateClick = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (viewMode === "read" || combat?.status === "active") return
+    if (viewMode === "read" || interactionDisabled) return
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
@@ -450,29 +438,9 @@ export function ExploreStage({
 
         {economy.lootToast ? <ExploreLootToast message={economy.lootToast} /> : null}
 
-        {combat && combat.status === "active" && onCombatPlayerAction ? (
-          <ExploreCombatOverlay
-            combat={combat}
-            banner={combatBanner}
-            hitChanceLine={combatHitChanceLine}
-            rollResult={
-              combatRollResult
-                ? {
-                    d20: combatRollResult.d20,
-                    total: combatRollResult.total,
-                    success: combatRollResult.success,
-                  }
-                : undefined
-            }
-            sessionId={sessionId ?? "explore-session"}
-            clientTurn={clientTurn}
-            onPlayerAction={onCombatPlayerAction}
-          />
-        ) : null}
-
         <div
           className={styles.dpad}
-          data-visible={dpadVisible && combat?.status !== "active" ? "true" : "false"}
+          data-visible={dpadVisible && !interactionDisabled ? "true" : "false"}
           aria-label="Movement pad"
         >
           <span />
