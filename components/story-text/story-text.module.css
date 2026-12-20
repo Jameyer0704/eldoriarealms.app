@@ -1,11 +1,19 @@
 .beat {
   max-width: 68ch;
   width: 100%;
+  overflow-wrap: anywhere;
   overflow-x: hidden;
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.65;
   color: var(--foreground);
+}
+
+/* The transcript supplies the player's size and line spacing, including dialogue. */
+:global(.story-prose) .beat,
+:global(.story-prose) .dialogueText {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .blocks {
@@ -32,14 +40,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .blockEnter {
-    opacity: 0;
-    transform: none;
-  }
-
+  .blockEnter,
   .blockVisible {
+    opacity: 1;
     transform: none;
-    transition: opacity 160ms ease-out;
+    transition: none;
   }
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { mobileCameraOffset } from "@/lib/game/explore/explore-camera"
 import {
   plateToMobileViewport,
   pointVisibleInMobileCrop,
@@ -9,6 +10,15 @@ import {
 
 describe("explore plate-space (mobile crop)", () => {
   const harbor = () => requireExploreSceneByLocationId("loc-harbor-docks")
+
+  it("tracks the middle 40% of the visible band and stops at the plate edges", () => {
+    const camera = (x: number) =>
+      mobileCameraOffset({ x, y: 0.6 }, 0.2, { reducedMotion: true, visibleWidth: 0.5 })
+    expect(camera(0.4)).toBeCloseTo(0.2)
+    expect(camera(0.6)).toBeCloseTo(0.25)
+    expect(camera(0)).toBe(0)
+    expect(camera(1)).toBeCloseTo(0.5)
+  })
 
   it("keeps a center-plate hotspot on screen after crop", () => {
     const scene = harbor()

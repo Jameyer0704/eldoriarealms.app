@@ -25,7 +25,7 @@ import type { ActionResult } from "@/lib/game/explore/action-types"
 import { isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
 import type { ExploreHotspot } from "@/lib/game/explore/schema"
-import { filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
+import { evaluateCondition, filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
 import { mobileCameraOffset } from "@/lib/game/explore/explore-camera"
 import { MOBILE_VISIBLE_PLATE_WIDTH } from "@/lib/game/explore/plate-space"
 import {
@@ -55,8 +55,13 @@ export type ExploreStageProps = {
   conditionContext?: Partial<ConditionContext>
   className?: string
   sessionId?: string
-  onArriveAtHotspot?: (hotspotId: string) => void
+  onArriveAtHotspot?: (hotspotId: string, position: NormPoint) => void
   onActionResult?: (result: ActionResult) => void
+  onTravel?: (
+    exit: ExploreScene["exits"][number],
+    actionId: string,
+    departure: NormPoint,
+  ) => void | Promise<void>
   onDmVerbSelect?: (verb: RadialActionVerb, hotspotId: string) => boolean
   interactionDisabled?: boolean
   initialTakenLoot?: string[]
@@ -69,9 +74,9 @@ export type ExploreStageProps = {
   onRequestCombat?: (hotspot: ExploreHotspot) => void
 }
 
-function defaultContext(partial?: Partial<ConditionContext>): ConditionContext {
+function defaultContext(timeOfDay: string, partial?: Partial<ConditionContext>): ConditionContext {
   return {
-    time: "afternoon",
+    time: normalizeTimeOfDay(timeOfDay),
     allowMature: true,
     questFlags: {},
     inventoryItemIds: new Set(),
@@ -92,6 +97,7 @@ export function ExploreStage({
   sessionId = "explore-dev-preview",
   onArriveAtHotspot,
   onActionResult,
+  onTravel,
   onDmVerbSelect,
   interactionDisabled = false,
   initialTakenLoot,
@@ -114,6 +120,7 @@ export function ExploreStage({
   const [pointer, setPointer] = useState<NormPoint | null>(null)
   const bandRef = useRef<HTMLDivElement>(null)
   const walkToken = useRef(0)
+  const travelPending = useRef<{ door: string } | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
   const [radialHotspot, setRadialHotspot] = useState<ExploreHotspot | null>(null)
   const [banner, setBanner] = useState<{ text: string; tone: "refused" | "hint" | "ok" } | null>(null)
@@ -131,7 +138,13 @@ export function ExploreStage({
     return () => mq.removeEventListener("change", update)
   }, [])
 
-  const ctx = useMemo(() => defaultContext(conditionContext), [conditionContext])
+  useEffect(() => () => {
+    // A late server response belongs to the scene that initiated the walk.
+    travelPending.current = null
+    walkToken.current++
+  }, [scene.locationId, sessionId])
+
+  const ctx = useMemo(() => defaultContext(timeOfDay, conditionContext), [timeOfDay, conditionContext])
 
   const economy = useExploreEconomyActions({
     scene,
@@ -154,14 +167,20 @@ export function ExploreStage({
     [scene, ctx, economy.takenLoot],
   )
 
+  const blocked = interactionDisabled || combat?.status === "active" || viewMode === "read"
+  useEffect(() => {
+    const trip = travelPending.current
+    if (!trip) return
+    const door = hotspots.find((h) => h.id === trip.door)
+    if (blocked || !door || (door.lockedWhen && evaluateCondition(door.lockedWhen, ctx))) {
+      travelPending.current = null
+    }
+  }, [blocked, ctx, hotspots])
+
   const visibleNpcSpawns = useMemo(() => {
-    const time = normalizeTimeOfDay(timeOfDay)
-    return scene.npcSpawns.filter((spawn) => {
-      if (!spawn.schedule) return true
-      const slot = spawn.schedule[time]
-      return slot !== null && slot !== undefined
-    })
-  }, [scene.npcSpawns, timeOfDay])
+    const visibleIds = new Set(hotspots.map((hotspot) => hotspot.id))
+    return scene.npcSpawns.filter((spawn) => visibleIds.has(spawn.hotspotId))
+  }, [scene.npcSpawns, hotspots])
 
   const walkTo = useCallback(
     (target: NormPoint, hotspotId?: string) => {
@@ -199,7 +218,7 @@ export function ExploreStage({
         } else {
           setWalking(false)
           if (hotspotId) {
-            onArriveAtHotspot?.(hotspotId)
+            onArriveAtHotspot?.(hotspotId, next)
             const hs = hotspots.find((h) => h.id === hotspotId)
             if (hs && bandRef.current) {
               setBandSize({ width: bandRef.current.clientWidth, height: bandRef.current.clientHeight })
@@ -210,23 +229,33 @@ export function ExploreStage({
       }
       advance()
     },
-    [hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
+    [avatar, hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
   )
 
   const runHotspotAction = useCallback(
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
       setRadialHotspot(null)
-      if (interactionDisabled) return
+      if (blocked || travelPending.current) return
       if (verb === "attack" && hotspot.type === "enemy" && onRequestCombat) {
         onRequestCombat(hotspot)
         return
       }
       if (onDmVerbSelect?.(verb, hotspot.id)) return
+      const trip = verb === "go_through" ? { door: hotspot.id } : null
+      if (trip) travelPending.current = trip
       try {
         const result = await economy.onRadialVerb(hotspot, verb)
-        if (!result) return
+        if (!result || (trip && travelPending.current !== trip)) return
         if (result.refused) {
           setBanner({ text: result.refused.reason, tone: "refused" })
+        } else if (verb === "go_through") {
+          const exit = scene.exits.find((e) => e.hotspotId === hotspot.id)
+          const travel = result.applied.find((effect) => effect.type === "travel")
+          if (!onTravel || !exit || travel?.locationId !== exit.to) {
+            setBanner({ text: "That way is not open.", tone: "refused" })
+            return
+          }
+          await onTravel(exit, result.actionId, avatar)
         } else {
           setBanner({ text: result.narrationHint, tone: "hint" })
           for (const effect of result.applied) {
@@ -237,10 +266,12 @@ export function ExploreStage({
         }
       } catch {
         setBanner({ text: "Something interrupted that action. Try again.", tone: "refused" })
+      } finally {
+        if (trip === travelPending.current) travelPending.current = null
       }
       void source
     },
-    [economy, interactionDisabled, onDmVerbSelect, onRequestCombat],
+    [avatar, blocked, economy, onDmVerbSelect, onRequestCombat, onTravel, scene.exits],
   )
 
   const engageHotspot = useCallback(
@@ -381,7 +412,7 @@ export function ExploreStage({
       >
         <div className={styles.plateViewport} data-mobile={mobileLayout}>
           <div className={styles.plateInner} style={{ transform: cameraTransform }}>
-            <ExplorePlate scene={scene} timeOfDay={timeOfDay} parallax={parallax} />
+            <ExplorePlate scene={scene} timeOfDay={ctx.time} parallax={parallax} />
             <button type="button" className={styles.walkPlane} aria-label="Walk in scene" onClick={handlePlateClick} />
             {visibleNpcSpawns.map((spawn) => (
               <ExploreNpcActor

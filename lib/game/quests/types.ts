@@ -11,6 +11,7 @@ export type QuestKind = "main" | "romance" | "faction" | "world" | "repeatable"
 export type ResetCadence = "none" | "daily_utc" | "in_game_day"
 
 export type StepCondition =
+  | { type: "any"; conditions: StepCondition[] }
   | { type: "visit"; locationId: string }
   | { type: "talk"; npcId: string }
   | { type: "have_item"; itemId: string }
@@ -20,14 +21,31 @@ export type StepCondition =
   | { type: "flag"; flag: string }
   | { type: "choice"; decisionId: string }
 
+export interface QuestChoice {
+  branch: string
+  text: string
+  flags: string[]
+  requiresBeloved?: boolean
+  grantItems?: string[]
+  check?: Extract<StepCondition, { type: "check" }>
+  failForwardText?: string
+  reward?: Pick<QuestRewards, "items" | "bond" | "factionRep" | "flags" | "unlocks">
+}
+
 export interface QuestStep {
   id: string
   title: string
   journalText: string
   locationId?: string
+  roomId?: string
+  milestoneStage?: RomanceStage
   npcIds?: string[]
   completeWhen: StepCondition
-  next: string[] | { branch: string; options: Record<string, string> }
+  next: string[] | { branch: string; options: Record<string, string | string[]> }
+  choices?: QuestChoice[]
+  requiresTime?: string[]
+  failForwardText?: string
+  grantItems?: string[]
   onComplete?: { type: "set_flag"; flag: string }[]
 }
 
@@ -37,6 +55,7 @@ export interface QuestRewards {
   items?: string[]
   bond?: { npcId: string; kind: string }[]
   factionRep?: { factionId: string; delta: number }[]
+  flags?: string[]
   unlocks?: string[]
   text: string
 }
@@ -82,6 +101,7 @@ export interface QuestProgress {
   completionCount?: number
   lastCompletedTurn?: number
   lastCompletedUtcDay?: string
+  lastCompletedGameDay?: number
 }
 
 export const QUEST_LOCATION_LABELS: Record<string, string> = {
@@ -106,5 +126,5 @@ const STAGE_ORDER: RomanceStage[] = [
 ]
 
 export function romanceStageAtLeast(current: RomanceStage, needed: RomanceStage): boolean {
-  return STAGE_ORDER.indexOf(current) >= STAGE_ORDER.indexOf(needed)
+  return STAGE_ORDER.includes(needed) && STAGE_ORDER.indexOf(current) >= STAGE_ORDER.indexOf(needed)
 }

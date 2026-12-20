@@ -15,13 +15,14 @@ export function addToStacks(
   stacks: InventoryStackRow[],
   itemId: string,
   quantity: number,
+  lookup: (id: string) => CatalogItem | undefined = catalogItemById,
 ): InventoryStackRow[] {
-  const item = catalogItemById(itemId)
+  const item = lookup(itemId)
   if (!item || quantity <= 0) return stacks
   const limit = stackLimitFor(item)
   const out = stacks.map((s) => ({ ...s }))
   let remaining = quantity
-  const existing = out.find((s) => s.itemId === itemId)
+  const existing = out.find((s) => s.itemId === item.id)
   if (existing && item.kind === "consumable") {
     const space = limit - existing.quantity
     const add = Math.min(space, remaining)
@@ -29,7 +30,7 @@ export function addToStacks(
     remaining -= add
   }
   if (remaining > 0 && !existing) {
-    out.push({ itemId, quantity: Math.min(limit, remaining) })
+    out.push({ itemId: item.id, quantity: Math.min(limit, remaining) })
     remaining -= Math.min(limit, remaining)
   }
   return out.filter((s) => s.quantity > 0)

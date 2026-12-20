@@ -94,7 +94,8 @@
   line-height: 1.1;
 }
 .speaker {
-  transform: translate(-50%, calc(-100% + 22px));
+  /* Reduced motion removes active-button transforms. Keep the hitbox under the finger. */
+  translate: -50% calc(-100% + 22px);
 }
 .tavern { left: 4%; top: 18% }
 .chart button > span {
@@ -111,7 +112,7 @@
 }
 .destination {
   max-width: 50%;
-  transform: translate(-50%, -12px);
+  translate: -50% -12px;
   gap: 0.2rem;
 }
 .destination[data-edge="true"] {

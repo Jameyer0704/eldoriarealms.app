@@ -15,12 +15,13 @@ import { startExploreCombat } from "@/lib/game/explore/combat-start"
 import type { CombatActionResult, ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { hotspotTargetKind } from "@/lib/game/explore/hotspot-target"
 import { parseExploreState, type ExplorePersistedState } from "@/lib/game/explore/parse-state"
+import type { NormPoint } from "@/lib/game/explore/path"
 import type { ExploreHotspot, ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
 import { normToWalkCell } from "@/lib/game/explore/schema"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
-import { readWorldClock } from "@/lib/game/world-clock"
+import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
-import type { ConditionContext } from "@/lib/game/explore/conditions"
+import { conditionsForLocation } from "@/lib/game/explore/conditions"
 
 const DM_VERBS = new Set<RadialActionVerb>(["inspect", "talk", "flirt", "cast"])
 
@@ -32,6 +33,7 @@ export type ExploreBoardMountProps = {
   ancestry?: string
   allowMature: boolean
   disabled?: boolean
+  persistProgress?: boolean
   className?: string
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
@@ -44,6 +46,7 @@ export function ExploreBoardMount({
   ancestry,
   allowMature,
   disabled = false,
+  persistProgress = true,
   className,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
@@ -58,6 +61,7 @@ export function ExploreBoardMount({
     hitChanceLine?: string
     rollResult?: CombatActionResult["roll"]
   }>({})
+  const pending = useRef<Partial<ExplorePersistedState>>({})
   const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const combatTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -65,39 +69,42 @@ export function ExploreBoardMount({
     setCombat(readCombatFromMemory(storyMemory ?? {}))
   }, [storyMemory])
 
-  const conditionContext = useMemo((): Partial<ConditionContext> => {
-    const clock = readWorldClock(storyMemory)
-    const questFlags =
-      storyMemory?.questFlags && typeof storyMemory.questFlags === "object"
-        ? (storyMemory.questFlags as Record<string, boolean | string | number>)
-        : {}
-    return { time: clock.time, allowMature, questFlags }
-  }, [allowMature, storyMemory])
+  const conditionContext = useMemo(
+    () => conditionsForLocation(scene, storyMemory, allowMature),
+    [allowMature, scene, storyMemory],
+  )
 
   const schedulePersist = useCallback(
     (patch: Partial<ExplorePersistedState>) => {
+      if (!persistProgress) return
       if (persistTimer.current) clearTimeout(persistTimer.current)
+      pending.current = { ...pending.current, ...patch }
       persistTimer.current = setTimeout(() => {
-        void patchExploreState(sessionId, patch).catch(() => undefined)
+        const next = pending.current
+        pending.current = {}
+        persistTimer.current = null
+        void patchExploreState(sessionId, next).catch(() => undefined)
       }, 400)
     },
-    [sessionId],
+    [persistProgress, sessionId],
   )
 
   const persistCombat = useCallback(
     (next: ExploreCombatPhase | null) => {
+      if (!persistProgress) return
       if (combatTimer.current) clearTimeout(combatTimer.current)
       combatTimer.current = setTimeout(() => {
         void patchExploreCombat(sessionId, next).catch(() => undefined)
       }, 200)
     },
-    [sessionId],
+    [persistProgress, sessionId],
   )
 
   const buildRequest = useCallback(
-    (verb: RadialActionVerb, hotspotId: string, extra?: Partial<ExploreActionRequest["action"]>): ExploreActionRequest => {
+    (verb: RadialActionVerb | "travel", hotspotId: string, actionId?: string): ExploreActionRequest => {
       const hotspot = scene.hotspots.find((h) => h.id === hotspotId)
       const action = makeHotspotPlayerAction({
+        actionId,
         sessionId,
         source: "radial",
         verb,
@@ -106,7 +113,7 @@ export function ExploreBoardMount({
         clientTurn,
       })
       return {
-        action: { ...action, ...extra },
+        action,
         locationId: scene.locationId,
         exploreState: {
           takenLoot: exploreState.takenLoot,
@@ -136,14 +143,12 @@ export function ExploreBoardMount({
   )
 
   const onArriveAtHotspot = useCallback(
-    (hotspotId: string) => {
-      const avatar = exploreState.pos[scene.locationId] ?? pos
+    (_hotspotId: string, position: NormPoint) => {
       schedulePersist({
-        pos: { ...exploreState.pos, [scene.locationId]: avatar },
+        pos: { ...exploreState.pos, [scene.locationId]: position },
       })
-      void hotspotId
     },
-    [exploreState.pos, pos, scene.locationId, schedulePersist],
+    [exploreState.pos, scene.locationId, schedulePersist],
   )
 
   const runRadialToDm = useCallback(
@@ -218,6 +223,7 @@ export function ExploreBoardMount({
 
   return (
     <ExploreStage
+      key={scene.locationId}
       className={className}
       scene={scene}
       sessionId={sessionId}
@@ -231,6 +237,18 @@ export function ExploreBoardMount({
       composerFocused={false}
       onArriveAtHotspot={onArriveAtHotspot}
       onActionResult={onActionResult}
+      onTravel={async (exit, actionId, departure) => {
+        if (disabled || combat?.status === "active") return
+        const req = buildRequest("travel", exit.hotspotId, actionId)
+        // The travel turn carries the last approach. Don't replay a stale patch after arrival.
+        if (persistTimer.current) clearTimeout(persistTimer.current)
+        persistTimer.current = null
+        req.exploreState = { ...pending.current, pos: { [scene.locationId]: departure } }
+        pending.current = {}
+        const hint = buildExploreCanonicalSentence(scene, req.action)
+        await onSubmitExploreTurn(req, hint)
+        setClientTurn((t) => t + 1)
+      }}
       combat={combat}
       combatBanner={combatUi.banner}
       combatHitChanceLine={combatUi.hitChanceLine}

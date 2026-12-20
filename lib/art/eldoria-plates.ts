@@ -90,14 +90,25 @@ export function locationSlugForId(locationId: string): string {
   return locationId.replaceAll("_", "-")
 }
 
-/** Dawn/morning/afternoon → day; dusk/night → night, except Harbor Docks dusk → dusk plate. */
+/** Only Harbor Docks and the Vaults ship dedicated dusk art in the story view. */
 export function locationPlateVariant(
   locationId: string,
   time: TimeOfDay,
 ): LocationPlateVariant {
   if (time === "dawn" || time === "morning" || time === "afternoon") return "day"
-  if (time === "dusk" && locationId === "loc_harbor_docks") return "dusk"
+  if (time === "dusk" && (locationId === "loc_harbor_docks" || locationId === "loc_harbor_vaults")) return "dusk"
   return "night"
+}
+
+/** These rooms ship Explore layers only. The story view reuses the same artwork. */
+export function hiddenHarborLayers(slug: string, variant: LocationPlateVariant, mobile: boolean) {
+  const root = "/images/eldoria/cartoon/explore"
+  let stem: string
+  if (slug === "harbor-vaults") stem = `${root}/dungeons/location-harbor-vaults-${variant}`
+  else if (slug === "ysras-cove" || slug === "nerissa-reef-shrine") stem = `${root}/templates/scene-template-wild`
+  else return
+  const suffix = mobile ? "-mobile.webp" : ".webp"
+  return { bg: `${stem}-mid${suffix}`, mid: null, fg: `${stem}-fg${suffix}` }
 }
 
 export function eldoriaLocationPlatePath(
@@ -107,7 +118,8 @@ export function eldoriaLocationPlatePath(
   const bucket = typeof time === "string" ? normalizeTimeOfDay(time) : time
   const slug = locationSlugForId(locationId)
   const variant = locationPlateVariant(locationId, bucket)
-  return `/images/eldoria/locations/location-${slug}-${variant}.webp`
+  return hiddenHarborLayers(slug, variant, false)?.bg ??
+    `/images/eldoria/locations/location-${slug}-${variant}.webp`
 }
 
 export function portraitSlugForNpc(npcSlugOrId: string): string {
