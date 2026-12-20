@@ -1,0 +1,431 @@
+{
+ "image": "world-ui-atlas.png",
+ "frames": {
+  "talk-bubble": {
+   "frame": {
+    "x": 4,
+    "y": 4,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   }
+  },
+  "talk-bubble-done": {
+   "frame": {
+    "x": 72,
+    "y": 4,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   }
+  },
+  "quest-marker-available": {
+   "frame": {
+    "x": 140,
+    "y": 4,
+    "w": 48,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64
+   }
+  },
+  "quest-marker-in-progress": {
+   "frame": {
+    "x": 192,
+    "y": 4,
+    "w": 48,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64
+   }
+  },
+  "quest-marker-turn-in": {
+   "frame": {
+    "x": 244,
+    "y": 4,
+    "w": 48,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64
+   }
+  },
+  "selection-ring": {
+   "frame": {
+    "x": 296,
+    "y": 4,
+    "w": 96,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 64
+   }
+  },
+  "exit-arrow-up": {
+   "frame": {
+    "x": 396,
+    "y": 4,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-right": {
+   "frame": {
+    "x": 4,
+    "y": 72,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-down": {
+   "frame": {
+    "x": 72,
+    "y": 72,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-left": {
+   "frame": {
+    "x": 140,
+    "y": 72,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   }
+  }
+ },
+ "meta": {
+  "app": "Eldoria world UI v1",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 140
+  },
+  "scale": "1"
+ },
+ "usage": {
+  "hitAreaRule": "Interactive hit areas are at least 44x44 CSS px. At 0.5 camera scale (32 CSS px tiles) that is 88x88 source px; at 1x it is 44x44 source px. hitAreaSourcePx gives the 0.5-scale-safe size, centered on the element.",
+  "bob": "Quest markers and talk bubbles: optional vertical bob of 3 source px, sine, 1.2 s period. Exit arrows: optional 4 px nudge in the arrow direction, 1 s period.",
+  "night": "All icons carry a dark-plum outline and a soft glow so they read on day and night backgrounds."
+ },
+ "elements": {
+  "talk-bubble": {
+   "size": [
+    64,
+    64
+   ],
+   "anchor": "bottom-center (tail tip)",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    64,
+    64
+   ]
+  },
+  "talk-bubble-done": {
+   "size": [
+    64,
+    64
+   ],
+   "anchor": "bottom-center (tail tip)",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    64,
+    64
+   ]
+  },
+  "quest-marker-available": {
+   "size": [
+    48,
+    64
+   ],
+   "anchor": "bottom-center (pin tip)",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    48,
+    64
+   ]
+  },
+  "quest-marker-in-progress": {
+   "size": [
+    48,
+    64
+   ],
+   "anchor": "bottom-center (pin tip)",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    48,
+    64
+   ]
+  },
+  "quest-marker-turn-in": {
+   "size": [
+    48,
+    64
+   ],
+   "anchor": "bottom-center (pin tip)",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    48,
+    64
+   ]
+  },
+  "selection-ring": {
+   "size": [
+    96,
+    64
+   ],
+   "anchor": "center (under feet)",
+   "hitAreaSourcePx": [
+    96,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    48.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    96,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    96,
+    64
+   ]
+  },
+  "exit-arrow-up": {
+   "size": [
+    64,
+    64
+   ],
+   "anchor": "center",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    64,
+    64
+   ]
+  },
+  "exit-arrow-right": {
+   "size": [
+    64,
+    64
+   ],
+   "anchor": "center",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    64,
+    64
+   ]
+  },
+  "exit-arrow-down": {
+   "size": [
+    64,
+    64
+   ],
+   "anchor": "center",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    64,
+    64
+   ]
+  },
+  "exit-arrow-left": {
+   "size": [
+    64,
+    64
+   ],
+   "anchor": "center",
+   "hitAreaSourcePx": [
+    88,
+    88
+   ],
+   "hitAreaCssPxAt0_5": [
+    44.0,
+    44.0
+   ],
+   "hitAreaCssPxAt1x": [
+    88,
+    88
+   ],
+   "recommendedDisplaySourcePx": [
+    64,
+    64
+   ]
+  }
+ }
+}

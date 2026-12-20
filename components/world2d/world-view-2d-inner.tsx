@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { patchExploreState } from "@/app/actions/explore-state-actions"
-import { conditionsForLocation } from "@/lib/game/explore/conditions"
+import { conditionsForLocation, filterHotspotsForView } from "@/lib/game/explore/conditions"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
@@ -11,18 +11,23 @@ import {
   cameraZoomWithUserMultiplier,
   clampCameraUserZoomMultiplier,
 } from "@/lib/world2d/camera"
+import { ART_SPRITE_SCALE, LOGICAL_TILE_PX, MIN_UI_TAP_TARGET_CSS_PX, PHONE_REFERENCE_CSS_WIDTH } from "@/lib/world2d/constants"
+import { exitArrowFrameForTile, exitArrowFrameForWarp } from "@/lib/world2d/exit-arrow"
+import { createSpritesV1Animations, queueWorld2dSpriteLoads } from "@/lib/world2d/phaser-assets"
+import { questMarkerFrame, questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
+import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
+import { spawnFromSceneNorm } from "@/lib/world2d/map-builder"
 import {
-  ART_SPRITE_SCALE,
-  LOGICAL_TILE_PX,
-  MIN_UI_TAP_TARGET_CSS_PX,
-  PHONE_REFERENCE_CSS_WIDTH,
-  PLAYER_BODY_HEIGHT,
-  PLAYER_BODY_WIDTH,
-  WALK_DIRECTIONS,
-  WALK_FRAME_HEIGHT,
-  WALK_FRAME_WIDTH,
-  WALK_FRAMES_PER_DIRECTION,
-} from "@/lib/world2d/constants"
+  applyCharacterSpriteBody,
+  depthFromFeetY,
+  NPC_MARKER_TEXTURE,
+  spritesV1CharacterForNpc,
+  spritesV1IdleAnimKey,
+  spritesV1WalkAnimKey,
+  npcFacingToWalkDirection,
+  WORLD_UI_ATLAS_KEY,
+  worldUiHitAreaLogicalPx,
+} from "@/lib/world2d/sprites-v1"
 import { manifestTilesetEntries, regionMapUrl, WORLD2D_OVERLAY_LAYERS } from "@/lib/world2d/tile-manifest"
 import { tileCenterPx } from "@/lib/world2d/collision-grid"
 import {
@@ -38,16 +43,21 @@ import type { LoadedWorldRegion, World2dPersistedPosition, WorldRegionWarp } fro
 import type { WorldView2DProps } from "@/components/world2d/world-view-2d"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 
+type HubNpcSpawn = ExploreScene["npcSpawns"][number]
+
 type SceneDeps = {
   region: LoadedWorldRegion
   hubScene: ExploreScene
+  hubChunk: { chunkX: number; chunkY: number }
   spawn: World2dPersistedPosition
   sceneMap: Map<string, ExploreScene>
   dmCtx: Parameters<typeof buildWorld2dHotspotRequest>[0]
-  exploreScenesByLocationId: Record<string, ExploreScene>
+  storyMemory: WorldView2DProps["storyMemory"]
+  visibleNpcSpawns: HubNpcSpawn[]
   onSubmitExploreTurn: WorldView2DProps["onSubmitExploreTurn"]
   persistPos: (pos: World2dPersistedPosition) => void
   setNearHotspot: (id: string | null) => void
+  requestInteract: () => void
   onWarp: (warp: WorldRegionWarp) => void
   getBaseZoom: () => number
   setBaseZoom: (z: number) => void
@@ -140,6 +150,20 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     [clientTurn, conditionContext, exploreState, hubScene, sessionId],
   )
 
+  const hubChunk = useMemo(() => {
+    const chunk = region.chunks.find((c) => c.locationId === hubScene.locationId)
+    return chunk ?? { chunkX: 1, chunkY: 1 }
+  }, [hubScene.locationId, region.chunks])
+
+  const visibleNpcSpawns = useMemo(() => {
+    const visibleIds = new Set(
+      filterHotspotsForView(hubScene, conditionContext).map((h) => canonicalHotspotId(h.id)),
+    )
+    return hubScene.npcSpawns.filter(
+      (s) => visibleIds.has(canonicalHotspotId(s.hotspotId)) || visibleIds.has(s.hotspotId),
+    )
+  }, [conditionContext, hubScene])
+
   const onWarp = useCallback(
     async (warp: WorldRegionWarp) => {
       const nextRegion = warp.toRegionId
@@ -199,13 +223,16 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       const deps: SceneDeps = {
         region,
         hubScene,
+        hubChunk,
         spawn,
         sceneMap,
         dmCtx,
-        exploreScenesByLocationId,
+        storyMemory,
+        visibleNpcSpawns,
         onSubmitExploreTurn,
         persistPos,
         setNearHotspot,
+        requestInteract: () => runInteract(),
         onWarp: (w) => void onWarp(w),
         getBaseZoom: () => zoomState.base,
         setBaseZoom: (z) => {
@@ -218,8 +245,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         player!: Phaser.Physics.Arcade.Sprite
         cursors!: Phaser.Types.Input.Keyboard.CursorKeys
         wasd!: Record<string, Phaser.Input.Keyboard.Key>
+        npcFeet: Array<{ sprite: Phaser.GameObjects.Sprite; npcId: string; hotspotId: string }> = []
+        selectionRing!: Phaser.GameObjects.Image
+        talkBubble!: Phaser.GameObjects.Image
+        questPins = new Map<string, Phaser.GameObjects.Image>()
+        bobPhase = 0
         path: Array<{ col: number; row: number }> = []
         facing = deps.spawn.facing ?? "down"
+        moving = false
         warpCooldown = 0
         joyVec = { x: 0, y: 0 }
         userZoomMult = 1
@@ -284,10 +317,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           for (const { name, image } of manifestTilesetEntries()) {
             if (!this.textures.exists(name)) this.load.image(name, image)
           }
-          this.load.spritesheet("player", "/world/sprites/player-walk.png", {
-            frameWidth: WALK_FRAME_WIDTH,
-            frameHeight: WALK_FRAME_HEIGHT,
-          })
+          queueWorld2dSpriteLoads(this.load)
         }
 
         create() {
@@ -344,39 +374,87 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             }
           }
 
+          createSpritesV1Animations(this.anims)
+
+          const { cols, rows } = deps.region.collision
           for (const warp of deps.region.warps) {
             const c = tileCenterPx(warp.tileX, warp.tileY)
-            this.add.circle(c.x, c.y, 10, 0xc8a850, 0.85).setDepth(2)
+            const frame = exitArrowFrameForWarp(warp, cols, rows)
+            this.add
+              .image(c.x, c.y, WORLD_UI_ATLAS_KEY, frame)
+              .setScale(ART_SPRITE_SCALE)
+              .setDepth(depthFromFeetY(c.y))
           }
 
-          for (const hs of deps.region.hotspots) {
-            if (hs.locationId !== deps.hubScene.locationId) continue
-            const c = tileCenterPx(hs.standTileX, hs.standTileY)
-            this.add.circle(c.x, c.y - 8, 6, 0xe8b89a, 0.9).setDepth(3)
+          for (const exit of deps.hubScene.exits) {
+            const hs = deps.hubScene.hotspots.find((h) => h.id === exit.hotspotId)
+            if (!hs) continue
+            const tile = spawnFromSceneNorm(hs.standAt.x, hs.standAt.y, deps.hubChunk.chunkX, deps.hubChunk.chunkY)
+            const c = tileCenterPx(tile.tileX, tile.tileY)
+            const frame = exitArrowFrameForTile(tile.tileX, tile.tileY, cols, rows)
+            this.add
+              .image(c.x, c.y, WORLD_UI_ATLAS_KEY, frame)
+              .setScale(ART_SPRITE_SCALE)
+              .setDepth(depthFromFeetY(c.y))
           }
 
-          WALK_DIRECTIONS.forEach((dir, row) => {
-            const start = row * WALK_FRAMES_PER_DIRECTION
-            this.anims.create({
-              key: `walk-${dir}`,
-              frames: this.anims.generateFrameNumbers("player", {
-                start,
-                end: start + WALK_FRAMES_PER_DIRECTION - 1,
-              }),
-              frameRate: 8,
-              repeat: -1,
+          for (const spawnRow of deps.visibleNpcSpawns) {
+            const character = spritesV1CharacterForNpc(spawnRow.npcId)
+            const facing = npcFacingToWalkDirection(spawnRow.facing)
+            const tile = spawnFromSceneNorm(spawnRow.at.x, spawnRow.at.y, deps.hubChunk.chunkX, deps.hubChunk.chunkY)
+            const pos = tileCenterPx(tile.tileX, tile.tileY)
+            const texture = character ? `${character}-walk` : NPC_MARKER_TEXTURE
+            const sprite = this.add.sprite(pos.x, pos.y, texture, 0)
+            sprite.setScale(ART_SPRITE_SCALE)
+            sprite.setOrigin(0.5, 1)
+            const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
+            if (idleKey && this.anims.exists(idleKey)) sprite.anims.play(idleKey)
+
+            const pinKind = questMarkerKindForNpc(deps.storyMemory?.explore, spawnRow.npcId)
+            if (pinKind) {
+              const pin = this.add
+                .image(pos.x, pos.y - 56 * ART_SPRITE_SCALE, WORLD_UI_ATLAS_KEY, questMarkerFrame(pinKind))
+                .setScale(ART_SPRITE_SCALE)
+                .setOrigin(0.5, 1)
+              this.questPins.set(spawnRow.hotspotId, pin)
+            }
+
+            const hit = worldUiHitAreaLogicalPx("talk-bubble")
+            const zone = this.add.zone(pos.x, pos.y - 24 * ART_SPRITE_SCALE, hit.width, hit.height)
+            zone.setInteractive({ useHandCursor: true })
+            zone.on("pointerup", () => {
+              deps.setNearHotspot(canonicalHotspotId(spawnRow.hotspotId))
+              deps.requestInteract()
             })
-          })
+
+            this.npcFeet.push({
+              sprite,
+              npcId: spawnRow.npcId,
+              hotspotId: canonicalHotspotId(spawnRow.hotspotId),
+            })
+          }
+
+          this.selectionRing = this.add
+            .image(0, 0, WORLD_UI_ATLAS_KEY, "selection-ring")
+            .setScale(ART_SPRITE_SCALE)
+            .setOrigin(0.5, 0.5)
+            .setVisible(false)
+            .setDepth(5)
+
+          this.talkBubble = this.add
+            .image(0, 0, WORLD_UI_ATLAS_KEY, "talk-bubble")
+            .setScale(ART_SPRITE_SCALE)
+            .setOrigin(0.5, 1)
+            .setVisible(false)
+            .setDepth(20)
 
           const startPos = tileCenterPx(deps.spawn.tileX, deps.spawn.tileY)
-          this.player = this.physics.add.sprite(startPos.x, startPos.y, "player", 0)
-          this.player.setScale(ART_SPRITE_SCALE)
-          this.player.setOrigin(0.5, 1)
-          this.player.setDepth(10)
-          const bw = PLAYER_BODY_WIDTH / ART_SPRITE_SCALE
-          const bh = PLAYER_BODY_HEIGHT / ART_SPRITE_SCALE
-          this.player.body!.setSize(bw, bh)
-          this.player.body!.setOffset((WALK_FRAME_WIDTH - bw) / 2, WALK_FRAME_HEIGHT - bh - 4)
+          this.player = this.physics.add.sprite(startPos.x, startPos.y, "player-walk", 0)
+          applyCharacterSpriteBody(this.player)
+          this.player.setDepth(depthFromFeetY(this.player.y))
+          const spawnFacing = deps.spawn.facing ?? "down"
+          this.facing = spawnFacing
+          this.player.anims.play(spritesV1IdleAnimKey("player", spawnFacing))
 
           this.cursors = this.input.keyboard!.createCursorKeys()
           this.wasd = this.input.keyboard!.addKeys("W,S,A,D") as Record<string, Phaser.Input.Keyboard.Key>
@@ -465,7 +543,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             this.player.setVelocity((vx / len) * speed, (vy / len) * speed)
             this.facing =
               vy > 0 ? "down" : vy < 0 ? "up" : vx < 0 ? "left" : "right"
-            this.player.anims.play(`walk-${this.facing}`, true)
+            this.moving = true
+            this.player.anims.play(spritesV1WalkAnimKey("player", this.facing), true)
           } else if (this.path.length > 1) {
             const next = this.path[1]!
             const target = tileCenterPx(next.col, next.row)
@@ -477,11 +556,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               this.player.setVelocity((dx / dist) * speed, (dy / dist) * speed)
               this.facing =
                 Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy > 0 ? "down" : "up"
-              this.player.anims.play(`walk-${this.facing}`, true)
+              this.moving = true
+              this.player.anims.play(spritesV1WalkAnimKey("player", this.facing), true)
             }
           } else {
             this.player.setVelocity(0, 0)
-            this.player.anims.pause()
+            this.moving = false
+            this.player.anims.play(spritesV1IdleAnimKey("player", this.facing))
+          }
+
+          this.player.setDepth(depthFromFeetY(this.player.y))
+          for (const { sprite } of this.npcFeet) {
+            sprite.setDepth(depthFromFeetY(sprite.y))
           }
 
           const col = Math.floor(this.player.x / LOGICAL_TILE_PX)
@@ -490,15 +576,41 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           let closest: string | null = null
           let closestD = 999
+          let closestX = 0
+          let closestY = 0
           for (const hs of deps.region.hotspots) {
             if (hs.locationId !== deps.hubScene.locationId) continue
             const d = Math.abs(hs.standTileX - col) + Math.abs(hs.standTileY - row)
             if (d <= 1.5 && d < closestD) {
               closestD = d
               closest = hs.hotspotId
+              const c = tileCenterPx(hs.standTileX, hs.standTileY)
+              closestX = c.x
+              closestY = c.y
             }
           }
           deps.setNearHotspot(closest)
+
+          this.bobPhase += delta * 0.005
+          const bob = Math.sin(this.bobPhase) * 3 * ART_SPRITE_SCALE
+          for (const [hotspotId, pin] of this.questPins) {
+            const actor = this.npcFeet.find((n) => n.hotspotId === canonicalHotspotId(hotspotId))
+            if (!actor) continue
+            pin.setPosition(actor.sprite.x, actor.sprite.y - 56 * ART_SPRITE_SCALE + bob)
+            pin.setDepth(depthFromFeetY(actor.sprite.y) + 1)
+          }
+
+          if (closest) {
+            this.selectionRing.setVisible(true)
+            this.selectionRing.setPosition(closestX, closestY + 4 * ART_SPRITE_SCALE)
+            this.selectionRing.setDepth(depthFromFeetY(closestY) - 1)
+            this.talkBubble.setVisible(true)
+            this.talkBubble.setPosition(closestX, closestY - 40 * ART_SPRITE_SCALE + bob)
+            this.talkBubble.setDepth(depthFromFeetY(closestY) + 2)
+          } else {
+            this.selectionRing.setVisible(false)
+            this.talkBubble.setVisible(false)
+          }
 
           if (this.warpCooldown <= 0) {
             for (const warp of deps.region.warps) {
@@ -552,7 +664,20 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       gameRef.current?.destroy(true)
       gameRef.current = null
     }
-  }, [dmCtx, exploreScenesByLocationId, hubScene, onSubmitExploreTurn, onWarp, persistPos, region, spawn])
+  }, [
+    dmCtx,
+    exploreScenesByLocationId,
+    hubChunk,
+    hubScene,
+    onSubmitExploreTurn,
+    onWarp,
+    persistPos,
+    region,
+    runInteract,
+    spawn,
+    storyMemory,
+    visibleNpcSpawns,
+  ])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

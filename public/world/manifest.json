@@ -12,7 +12,7 @@
     "decals": "/world/tilesets/v1.1/rivervale-harbor/decals.tsj"
   },
   "sprites": {
-    "player": "/world/sprites/player-walk.png",
+    "player": "/world/sprites/v1/player-walk.png",
     "npc": "/world/sprites/npc-marker.png"
   },
   "regions": {
