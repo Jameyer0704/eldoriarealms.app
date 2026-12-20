@@ -57,6 +57,7 @@ import {
 import { mapObjectPositions } from "@/lib/world2d/map-objects"
 import {
   readMapContract,
+  resolveEmbeddedTilesetFrame,
   tilesetImageUrl,
   type LoadedMapContract,
   type TiledMapJson,
@@ -627,7 +628,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           if (!this.cache.tilemap.exists("region-map")) return
           const map = this.make.tilemap({ key: "region-map" })
           const tilesets = map.tilesets
-            .map((ts) => map.addTilesetImage(ts.name, ts.name))
+            .map((ts) =>
+              map.addTilesetImage(ts.name, ts.name, ts.tileWidth, ts.tileHeight, ts.tileMargin, ts.tileSpacing),
+            )
             .filter((t): t is Phaser.Tilemaps.Tileset => t !== null)
           if (!tilesets.length) return
 
@@ -700,23 +703,13 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           void map
           const cols = deps.mapContract.cols
           const rows = deps.mapContract.rows
-          const artTile = deps.mapContract.tilewidth
-          const tilesetForGid = (gid: number) => {
-            let chosen = tilesets[0]
-            for (const tileset of tilesets) {
-              if (tileset.firstgid <= gid) chosen = tileset
-            }
-            return chosen
-          }
-          const frameName = (tilesetName: string, frameIndex: number) => {
+          const frameName = (tilesetName: string, frameIndex: number, tilePx: number, columns: number) => {
             const texture = this.textures.get(tilesetName)
             const key = `tile-${frameIndex}`
             if (!texture.has(key)) {
-              const source = texture.getSourceImage() as { width: number }
-              const columns = Math.max(1, Math.floor(source.width / artTile))
               const frameCol = frameIndex % columns
               const frameRow = Math.floor(frameIndex / columns)
-              texture.add(key, 0, frameCol * artTile, frameRow * artTile, artTile, artTile)
+              texture.add(key, 0, frameCol * tilePx, frameRow * tilePx, tilePx, tilePx)
             }
             return key
           }
@@ -727,13 +720,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               for (let col = 0; col < cols; col++) {
                 const gid = source.data[row * cols + col] ?? 0
                 if (!gid) continue
-                const tileset = tilesetForGid(gid)
-                if (!tileset) continue
+                const resolved = resolveEmbeddedTilesetFrame(deps.mapJson, gid)
+                if (!resolved) continue
+                const tileset = tilesets.find((entry) => entry.name === resolved.tileset)
+                const mapTileset = deps.mapJson.tilesets.find((entry) => entry.name === resolved.tileset)
+                if (!tileset || !mapTileset) continue
+                const columns = Math.max(1, mapTileset.columns ?? 1)
                 const image = this.add.image(
                   col * LOGICAL_TILE_PX,
                   row * LOGICAL_TILE_PX,
                   tileset.name,
-                  frameName(tileset.name, gid - tileset.firstgid),
+                  frameName(resolved.tileset, resolved.frame, resolved.width, columns),
                 )
                 image.setOrigin(0, 0)
                 image.setScale(deps.mapContract.layerScale)

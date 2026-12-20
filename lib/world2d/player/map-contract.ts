@@ -23,6 +23,12 @@ export type TiledMapJson = {
     name: string
     image?: string
     firstgid?: number
+    tilewidth?: number
+    tileheight?: number
+    tilecount?: number
+    columns?: number
+    margin?: number
+    spacing?: number
     tiles?: Array<{
       id: number
       animation?: Array<{ tileid: number; duration: number }>
@@ -177,6 +183,55 @@ export function unionCollision(a: CollisionGrid, b: CollisionGrid): CollisionGri
     Array.from({ length: cols }, (_, col) => Boolean(a.walkable[row]?.[col] && b.walkable[row]?.[col])),
   )
   return { cols, rows, walkable }
+}
+
+const TILED_GID_MASK = 0x1fffffff
+
+export type EmbeddedTilesetFrame = {
+  tileset: string
+  image?: string
+  firstgid: number
+  frame: number
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Map a Tiled GID onto the embedded tileset frame that Phaser must draw. */
+export function resolveEmbeddedTilesetFrame(
+  map: TiledMapJson,
+  gid: number,
+): EmbeddedTilesetFrame | null {
+  const clean = gid & TILED_GID_MASK
+  if (!clean) return null
+  const tilesets = [...map.tilesets].sort((a, b) => (a.firstgid ?? 1) - (b.firstgid ?? 1))
+  let chosen: (typeof tilesets)[number] | undefined
+  for (const tileset of tilesets) {
+    if ((tileset.firstgid ?? 1) <= clean) chosen = tileset
+  }
+  if (!chosen) return null
+  const firstgid = chosen.firstgid ?? 1
+  const frame = clean - firstgid
+  if (frame < 0) return null
+  if (typeof chosen.tilecount === "number" && frame >= chosen.tilecount) return null
+  const width = chosen.tilewidth ?? map.tilewidth ?? 64
+  const height = chosen.tileheight ?? map.tileheight ?? 64
+  const columns = Math.max(1, chosen.columns ?? 1)
+  const margin = chosen.margin ?? 0
+  const spacing = chosen.spacing ?? 0
+  const col = frame % columns
+  const row = Math.floor(frame / columns)
+  return {
+    tileset: chosen.name,
+    image: chosen.image,
+    firstgid,
+    frame,
+    x: margin + col * (width + spacing),
+    y: margin + row * (height + spacing),
+    width,
+    height,
+  }
 }
 
 export function tilesetImageUrl(image: string | undefined, tilesetName: string): string {
