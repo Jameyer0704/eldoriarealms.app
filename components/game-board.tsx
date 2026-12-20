@@ -11,7 +11,7 @@ import { CourtProgress, CourtReturn } from "@/components/game/court-progress"
 import { CourtThreads } from "@/components/game/court-threads"
 import play from "@/components/game/play.module.css"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
 import { arrivalAt } from "@/lib/game/arrival"
@@ -21,6 +21,12 @@ import { BoardPlayLayout } from "@/components/game/board-play-layout"
 import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
+import { WorldView2D } from "@/components/world2d/world-view-2d"
+import { isWorld2dSliceRegion } from "@/lib/world2d/region-slice"
+import { regionMapUrl } from "@/lib/world2d/tile-manifest"
+import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { isWorld2dEnabled } from "@/lib/world2d/kill-switch"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
@@ -84,8 +90,10 @@ import {
 import { BondChangeNote } from "@/components/bonds/bond-change-note"
 import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
-import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
-import { LOCATIONS, resolveLocationId } from "@/lib/game/locations"
+import { LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
+import { composerDraftBlocksTravel } from "@/lib/game/composer-travel-guard"
+import { isStoryAdvancingEventType, pinEligibleD20Roll } from "@/lib/game/d20-banner-pin"
+import type { JournalTabId } from "@/components/journal/journal-tabs"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
 import {
@@ -161,7 +169,7 @@ import { RewindLastTurnButton } from "@/components/game/rewind-last-turn"
 import { BossIntro } from "@/components/motion/boss-intro"
 import { JumpToLatestPill } from "@/components/game/jump-to-latest"
 import { playDiceSfx, playMilestoneSfx, playSfx, unlockSfx } from "@/lib/audio/sfx"
-import { d20BannerModel } from "@/lib/game/dice-summary"
+import { d20BannerModel, shouldClearD20BannerForLogEvent } from "@/lib/game/dice-summary"
 import type { ApproachId } from "@/lib/game/approach"
 import { ApproachPills } from "@/components/game/approach-pills"
 import { D20RollBanner } from "@/components/game/d20-roll-banner"
@@ -238,6 +246,11 @@ export function GameBoard({
   exploreScenesByLocationId,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
+  const searchParams = useSearchParams()
+  const world2dKillSwitchOn = useMemo(
+    () => isWorld2dEnabled({ worldQuery: searchParams.get("world") }),
+    [searchParams],
+  )
 
   // Server-synced game data (player, party members, event log, inventory)
   // extracted into a hook for testability and to keep this container smaller.
@@ -248,6 +261,7 @@ export function GameBoard({
     setEvents,
     inventory,
     currentLocation,
+    setCurrentLocation,
     loadGameData,
     reloadFromScratch,
     loadGameDataRef,
@@ -324,6 +338,7 @@ export function GameBoard({
   const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<DrawerTab>("character")
+  const [journalTabRequest, setJournalTabRequest] = useState<JournalTabId | null>(null)
   const [storySearchRequest, setStorySearchRequest] = useState(0)
 
   // Game / interaction state
@@ -347,6 +362,19 @@ export function GameBoard({
   const readerMemory = useMemo(() => storyMemory
     ? savedScene(storyMemory, currentPlayer.location, initialSession.max_players)
     : null, [storyMemory, currentPlayer.location, initialSession.max_players])
+
+  useEffect(() => {
+    if (!storyMemory) return
+    const boardId = resolveExploreBoardLocationId(
+      storyMemory as unknown as Record<string, unknown>,
+      currentPlayer.location ?? "",
+    )
+    if (!boardId) return
+    const label = locationById(boardId).stop ?? locationById(boardId).name
+    if (label && placeLabel(label) !== placeLabel(currentLocation)) {
+      setCurrentLocation(label)
+    }
+  }, [storyMemory, currentPlayer.location, setCurrentLocation])
   const [bondDeltas, setBondDeltas] = useState<AffectionDelta[]>([])
   const [bondWordNotes, setBondWordNotes] = useState<BondWordNote[]>([])
   const bondSnapshotReady = useRef(false)
@@ -797,10 +825,17 @@ export function GameBoard({
     for (const event of events) {
       if (seenSfxIds.current.has(event.id)) continue
       seenSfxIds.current.add(event.id)
+      if (shouldClearD20BannerForLogEvent(event.event_type)) {
+        setLiveRoll(null)
+      }
       if (event.event_type === "dice_roll") {
         playDiceSfx(prefs.sfxEnabled)
         if (event.dice_data && d20BannerModel(event.dice_data)) {
-          setLiveRoll(event.dice_data)
+          const index = events.findIndex((row) => row.id === event.id)
+          const storyAfter = events
+            .slice(index + 1)
+            .some((row) => isStoryAdvancingEventType(row.event_type))
+          if (!storyAfter) setLiveRoll(event.dice_data)
         }
       }
       if (
@@ -811,6 +846,13 @@ export function GameBoard({
       }
     }
   }, [events, prefs.sfxEnabled])
+
+  useEffect(() => {
+    if (seenSfxIds.current === null) return
+    if (!liveRoll) return
+    if (!pinEligibleD20Roll(events)) setLiveRoll(null)
+  }, [events, liveRoll])
+
   const handleBookmarksChange = useCallback((bookmarks: StoryBookmark[]) => {
     setStoryMemory((prev) => (prev ? replaceBookmarks(prev, bookmarks.length > 0 ? bookmarks : undefined) : prev))
   }, [])
@@ -994,6 +1036,7 @@ export function GameBoard({
     setFailedAction(null)
     pendingTurnRef.current = { body, restore, mapClick: opts?.mapClick }
     setStreamingNarration("")
+    if (!body.roll) setLiveRoll(null)
     dmStreamAbortRef.current?.abort()
     const abort = new AbortController()
     dmStreamAbortRef.current = abort
@@ -1001,6 +1044,12 @@ export function GameBoard({
     let paint: number | undefined
     const showText = (text: string) => {
       queued = text
+      if (text === "") {
+        window.clearTimeout(paint)
+        paint = undefined
+        if (!abort.signal.aborted && narrationBaseline.current !== null) setStreamingNarration("")
+        return
+      }
       if (paint !== undefined) return
       paint = window.setTimeout(() => {
         paint = undefined
@@ -1055,7 +1104,9 @@ export function GameBoard({
       }
       if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
       if (restore && isTransportTurnFailure(message)) {
-        setPlayerAction(restore)
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
         setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
       } else if (restore && opts?.mapClick && (message === "AI_QUOTA_EXCEEDED" || message === "RATE_LIMITED")) {
         // A rejected pin click is not a player draft. Keep quota fulfillment's
@@ -1353,7 +1404,11 @@ export function GameBoard({
   )
 
   const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
-  const mapBlocked = travelPrefillDisabled || !!playerAction || streamingNarration !== null ||
+  const unsentDraftBlocksTravel = composerDraftBlocksTravel(
+    playerAction,
+    failedAction?.text,
+  )
+  const mapBlocked = travelPrefillDisabled || unsentDraftBlocksTravel || streamingNarration !== null ||
     (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
 
   const locationChipDisabled =
@@ -1522,6 +1577,11 @@ export function GameBoard({
     [readerMemory, currentLocation],
   )
   const exploreScene = exploreLocationId ? exploreScenesByLocationId?.[exploreLocationId] : undefined
+  const world2dRegionId = useMemo(() => {
+    if (!exploreLocationId) return null
+    const rid = regionIdForGameLocation(exploreLocationId)
+    return isWorld2dSliceRegion(rid) ? rid : null
+  }, [exploreLocationId])
   const missingScenes = exploreScenesByLocationId &&
     LOCATIONS.some(({ id }) => !exploreScenesByLocationId[id])
 
@@ -1579,6 +1639,10 @@ export function GameBoard({
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
+  const hasWorld2dMap = Boolean(world2dRegionId && regionMapUrl(world2dRegionId))
+  const useWorld2D = Boolean(
+    world2dKillSwitchOn && canvas && world2dRegionId && exploreScene && hasWorld2dMap,
+  )
   const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
     scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
       harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)
@@ -1621,7 +1685,7 @@ export function GameBoard({
       <CourtThreads
         save={storyMemory.tideglass}
         blocked={courtBlocked}
-        hasDraft={playerAction.length > 0}
+        hasDraft={unsentDraftBlocksTravel}
         onDraft={draftCourt}
         onReturn={returnToStory}
       />
@@ -1656,6 +1720,7 @@ export function GameBoard({
       }
       if (action.kind === "drawer") {
         setMobileDrawerTab(action.tab)
+        setJournalTabRequest(action.journalTab ?? null)
         setMobileDrawerOpen(true)
         return
       }
@@ -1665,7 +1730,7 @@ export function GameBoard({
     [handleSelectPanel],
   )
 
-  const worldViewport =
+  const exploreBoardMount =
     canvas && exploreScene ? (
       <ExploreBoardMount
         key={exploreScene.locationId}
@@ -1681,7 +1746,31 @@ export function GameBoard({
         persistProgress={!devThreadFixture}
         onSubmitExploreTurn={submitExploreTurn}
       />
-    ) : canvas ? (
+    ) : null
+
+  const world2dView =
+    useWorld2D && exploreScene && world2dRegionId ? (
+      <WorldView2D
+        key={world2dRegionId}
+        className="h-full w-full"
+        sessionId={initialSession.id}
+        regionId={world2dRegionId}
+        scene={exploreScene}
+        exploreScenesByLocationId={exploreScenesByLocationId ?? {}}
+        storyMemory={readerMemory as Record<string, unknown> | null}
+        harborLook={character?.harborLook}
+        ancestry={character?.appearance?.lineage}
+        allowMature={initialSession.content_mode === "mature" && nsfwMode}
+        disabled={isSending || isWaitingForRoll || muted || reading}
+        persistProgress={!devThreadFixture}
+        onSubmitExploreTurn={submitExploreTurn}
+        fallback={exploreBoardMount}
+      />
+    ) : undefined
+
+  const worldViewport =
+    exploreBoardMount ??
+    (canvas ? (
       <WorldCanvas
         area={canvas.area}
         id={canvas.id}
@@ -1694,11 +1783,11 @@ export function GameBoard({
         item={prize}
         busy={isSending}
         blocked={mapBlocked || isOffline}
-        hasDraft={!!playerAction}
+        hasDraft={unsentDraftBlocksTravel}
         travel={travelOnCanvas}
         speak={(name) => draftCourt(`${name}, `)}
       />
-    ) : null
+    ) : null)
 
   const narrationPeekLabel =
     streamingNarration ? "DM is narrating…" : turnBusy ? "Waiting for DM…" : "Story"
@@ -1710,7 +1799,12 @@ export function GameBoard({
         "h-full flex flex-col py-0 gap-0 border-0 bg-transparent shadow-none overflow-hidden rounded-none",
       )}
     >
-      <CardContent className="flex-1 min-h-0 p-0 relative">
+      <CardContent
+        className={cn(
+          "flex-1 min-h-0 p-0 relative",
+          !pinnedToEnd && displayEvents.length > 1 && "pb-14",
+        )}
+      >
         {panel === "loading" ? (
           <NarrationSkeleton label="Summoning your first scene…" />
         ) : harbor && !hasOpeningNarration && !streamingNarration && !optimisticAction ? (
@@ -2040,6 +2134,7 @@ export function GameBoard({
         {canvas && worldViewport ? (
           <PlayWorldStage
             world={worldViewport}
+            worldView={world2dView}
             chrome={
               <PlayNarrationSheet
                 expanded={reading}
@@ -2146,7 +2241,7 @@ export function GameBoard({
                 Waiting for the saved reply. Your words are safe. We’ll check without sending again.
               </p>
             )}
-            {(isOffline || (failedAction && failedAction.text === playerAction)) && (
+            {(isOffline || failedAction) && (
               <div className="min-w-0 rounded-lg border border-border bg-card/90 px-3 py-2" role="status">
                 <p className="text-sm break-words text-foreground">
                   {isOffline
@@ -2182,7 +2277,7 @@ export function GameBoard({
                         type="button"
                         className="min-h-11 text-primary underline"
                         disabled={isSending || isOffline}
-                        onClick={() => void handleSendAction()}
+                        onClick={() => void handleSendAction(failedAction.text)}
                       >
                         Retry action
                       </button>
@@ -2192,6 +2287,8 @@ export function GameBoard({
                       className="min-h-11 underline"
                       disabled={isSending}
                       onClick={() => {
+                        setPlayerAction(failedAction.text)
+                        playerActionRef.current = failedAction.text
                         setFailedAction(null)
                         inputRef.current?.focus()
                       }}
@@ -2280,7 +2377,7 @@ export function GameBoard({
                   draftCourt("I travel to " + journey)
                   setJourney(undefined)
                 }}>
-                {playerAction ? "Finish your draft before travel" : "Plan travel to " + journey}
+                {unsentDraftBlocksTravel ? "Finish your draft before travel" : "Plan travel to " + journey}
               </button>
               <button type="button" className="min-h-11 px-3" onClick={() => setJourney(undefined)}>Stay</button>
             </div>
@@ -2481,6 +2578,7 @@ export function GameBoard({
             searchRequest={storySearchRequest}
             onOpenGuide={() => setGuideOpen(true)}
             onOpenStorybook={() => setStorybookOpen(true)}
+            journalTabRequest={journalTabRequest}
           />
         </DrawerContent>
       </Drawer>

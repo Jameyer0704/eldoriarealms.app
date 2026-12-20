@@ -6,6 +6,7 @@ import { GameLobby } from "@/components/game-lobby"
 import type { LobbyRecap } from "@/app/actions/retention-actions"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
 import type { DailyChronicleView } from "@/lib/game/daily-chronicle"
+import type { LobbyPlanTeaserRow } from "@/lib/billing/plans"
 
 interface HomePageClientProps {
   libraryFailed: boolean
@@ -15,6 +16,7 @@ interface HomePageClientProps {
   chronicle: DailyChronicleView
   signedIn: boolean
   guestReady?: boolean
+  pricingTeaserPlans: LobbyPlanTeaserRow[]
 }
 
 export function HomePageClient({
@@ -25,6 +27,7 @@ export function HomePageClient({
   chronicle,
   signedIn,
   guestReady = false,
+  pricingTeaserPlans,
 }: HomePageClientProps) {
   return (
     <Suspense fallback={null}>
@@ -37,6 +40,7 @@ export function HomePageClient({
         chronicle={chronicle}
         signedIn={signedIn}
         guestReady={guestReady}
+        pricingTeaserPlans={pricingTeaserPlans}
       />
     </Suspense>
   )

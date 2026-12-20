@@ -17,7 +17,7 @@ const FIXTURES: Fixture[] = [
     raw: "You enter the tavern and order a drink.",
     expect: (out) => {
       expect(out.narration.toLowerCase()).toContain("tavern")
-      expect(out.choices).toHaveLength(0)
+      expect(out.choices.length).toBeGreaterThanOrEqual(2)
       expect(out.parsed.diceRollRequested).toBeFalsy()
     },
   },
@@ -144,14 +144,16 @@ const FIXTURES: Fixture[] = [
   {
     raw: "[CHOICES]\n1. Draw steel\n1. Draw steel\n2. Draw steel",
     expect: (out) => {
-      expect(out.choices).toHaveLength(1)
+      expect(out.choices.some((c) => /draw steel/i.test(c))).toBe(true)
+      expect(out.choices.length).toBeGreaterThanOrEqual(2)
       expect(new Set(out.choices.map((c) => c.toLowerCase())).size).toBe(out.choices.length)
     },
   },
   {
     raw: "Line.\n[CHOICES]\n1. Take the bold risk now\n2. Show what you feel\n3. Find the clever angle\n4. Hold, then strike",
     expect: (out) => {
-      expect(out.choices).toHaveLength(0)
+      expect(out.choices.length).toBeGreaterThanOrEqual(2)
+      expect(out.choices.some((c) => /take the bold risk now/i.test(c))).toBe(false)
     },
   },
   {

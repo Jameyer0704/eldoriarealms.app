@@ -1,0 +1,65 @@
+{
+  "columns": 4,
+  "image": "interiors.png",
+  "imageheight": 192,
+  "imagewidth": 256,
+  "margin": 0,
+  "name": "interiors",
+  "spacing": 0,
+  "tilecount": 12,
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "tileset",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "wood_floor"
+    },
+    {
+      "id": 1,
+      "type": "wood_floor_warm"
+    },
+    {
+      "id": 2,
+      "type": "flagstone_floor"
+    },
+    {
+      "id": 3,
+      "type": "flagstone_damp"
+    },
+    {
+      "id": 4,
+      "type": "int_wall_timber_top"
+    },
+    {
+      "id": 5,
+      "type": "int_wall_timber_base"
+    },
+    {
+      "id": 6,
+      "type": "int_wall_stone_top"
+    },
+    {
+      "id": 7,
+      "type": "int_wall_stone_base"
+    },
+    {
+      "id": 8,
+      "type": "int_door_threshold"
+    },
+    {
+      "id": 9,
+      "type": "int_stairs_down"
+    },
+    {
+      "id": 10,
+      "type": "tavern_rug_center"
+    },
+    {
+      "id": 11,
+      "type": "tavern_rug_edge"
+    }
+  ]
+}

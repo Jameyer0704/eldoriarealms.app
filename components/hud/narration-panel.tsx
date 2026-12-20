@@ -41,6 +41,8 @@ import { StoryMomentShare } from "@/components/game/story-moment-share"
 import { TURN_REACTION_LABELS, type TurnReactionKey, type TurnReactions } from "@/lib/game/turn-reactions"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
 import { narrationTurnNumbers } from "@/lib/game/narration-index"
+import { narrationBeatTitle } from "@/lib/game/narration-byline"
+import { splitPlayerActionMessage } from "@/lib/game/player-action-line"
 
 interface NarrationPanelProps {
   events: GameEvent[]
@@ -382,8 +384,10 @@ function EventMessage({
     event.event_type === "system" &&
     (/quest complete|quest fulfilled|objective complete/i.test(event.message) ||
       /side quest.*complete/i.test(event.message))
-  const speakerName = isNarration ? detectSpeakingNpcName(event.message) : null
-  const speakerDef = speakerName ? npcDefinitionByName(speakerName) : null
+  const beatTitle = isNarration ? narrationBeatTitle(event.message, sceneLocation) : null
+  const speakerName = beatTitle
+  const speakerDef = beatTitle ? npcDefinitionByName(beatTitle) : null
+  const playerActionParts = isAction ? splitPlayerActionMessage(event.message) : null
   const showAffection =
     isNarration &&
     speakerDef?.romanceable &&
@@ -411,7 +415,16 @@ function EventMessage({
           <div className="size-7 rounded-full bg-chart-5/15 flex items-center justify-center shrink-0">
             <Icon className="size-3.5 text-chart-5" />
           </div>
-          <p className="min-w-0 flex-1 text-[15px] text-chart-5/95 italic font-sans leading-snug">{event.message}</p>
+          <p className="min-w-0 flex-1 text-[15px] text-chart-5/95 italic font-sans leading-snug">
+            {playerActionParts?.speaker ? (
+              <>
+                <span className="font-medium not-italic text-chart-5">{playerActionParts.speaker}: </span>
+                {formatInline(playerActionParts.body)}
+              </>
+            ) : (
+              formatInline(event.message)
+            )}
+          </p>
           <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
         </div>
       )}
@@ -523,10 +536,14 @@ function EventMessage({
                 </div>
               )
             })()}
-            <span className="text-lg font-medium font-display text-primary leading-snug flex items-center gap-1.5 min-w-0">
-              <span className="truncate">{speakerName ?? "The Story"}</span>
-              <AffectionPulse active={showAffection} />
-            </span>
+            {beatTitle ? (
+              <span className="text-lg font-medium font-display text-primary leading-snug flex items-center gap-1.5 min-w-0">
+                <span className="truncate">{beatTitle}</span>
+                <AffectionPulse active={showAffection} />
+              </span>
+            ) : (
+              <span className="text-sm font-medium text-muted-foreground">Dungeon Master</span>
+            )}
             {sessionId && onBookmarksChange ? (
               <StoryBookmarkButton
                 sessionId={sessionId}

@@ -25,7 +25,7 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
 import { coachStorageKey } from "@/lib/game/coach-marks"
-import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
+import { FREE_DAILY_AI_TURNS, type LobbyPlanTeaserRow } from "@/lib/billing/plans"
 import { ArrowRight, ChevronDown, Users, LogIn, Plus, BookOpen } from "lucide-react"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
 import { SiteFooter } from "@/components/legal/site-footer"
@@ -52,6 +52,7 @@ interface GameLobbyProps {
   chronicle: DailyChronicleView
   signedIn: boolean
   guestReady?: boolean
+  pricingTeaserPlans: LobbyPlanTeaserRow[]
   onShowTutorial?: () => void
 }
 
@@ -62,6 +63,7 @@ export function GameLobby({
   recap,
   signedIn,
   guestReady = false,
+  pricingTeaserPlans,
 }: GameLobbyProps) {
   const reducedMotion = useReducedMotion()
   const router = useRouter()
@@ -425,7 +427,7 @@ export function GameLobby({
                   <BookOpen className="size-3.5 mr-1.5" />
                   How this works
                 </Button>
-                <LobbyPricingTeaser />
+                <LobbyPricingTeaser plans={pricingTeaserPlans} />
                 {coachNonce > 0 ? <Onboarding key={coachNonce} onComplete={() => undefined} /> : null}
               </div>
             </DisclosureSheet>

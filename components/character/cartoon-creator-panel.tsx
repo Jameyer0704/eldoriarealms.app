@@ -23,14 +23,23 @@ import {
   OUTFIT_LAYER_OPTIONS,
   bodyLayerId,
   colorsFromLegacyLook,
-  creatorAssetPath,
   hairFrontLayerId,
   outfitLayerId,
-  type CreatorAssetCategory,
 } from "@/lib/game/cartoon-creator"
+import {
+  creatorV1AccessoryIconSrc,
+  creatorV1BuildIconSrc,
+  creatorV1EyeShapeIconSrc,
+  creatorV1HairIconSrcFromLayerId,
+  creatorV1LineageIconSrc,
+  creatorV1OutfitIconSrcFromLayerId,
+  creatorV1PresentationIconSrc,
+} from "@/lib/character-creator/creator-v1-art"
+import { CreatorV1OptionIcon } from "@/components/character-creator/creator-v1-option-icon"
+import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
+import { lineageToCharacterRace } from "@/lib/game/appearance"
 import { cn } from "@/lib/utils"
 import { Gem, Shirt, Smile, Sparkles, User } from "lucide-react"
-import Image from "next/image"
 import { useMemo, useState, type ReactNode } from "react"
 
 export type CartoonCreatorCategory = "body" | "face" | "hair" | "outfit" | "accessory"
@@ -70,11 +79,6 @@ function SwatchCircle({
   )
 }
 
-function artThumbSrc(category: CreatorAssetCategory, fileName: string | null | undefined): string | undefined {
-  if (!fileName) return undefined
-  return creatorAssetPath(category, fileName)
-}
-
 function OptionTileGrid({ children }: { children: ReactNode }) {
   return <div className="grid grid-cols-3 gap-2 sm:grid-cols-3">{children}</div>
 }
@@ -84,11 +88,13 @@ function OptionThumb({
   label,
   onClick,
   imageSrc,
+  caption,
 }: {
   selected: boolean
   label: string
   onClick: () => void
   imageSrc?: string
+  caption?: ReactNode
 }) {
   return (
     <button
@@ -103,16 +109,15 @@ function OptionThumb({
           : "border-[color:var(--el-outline,#2A1B33)] bg-card/40",
       )}
     >
-      <span className="relative size-24 overflow-hidden rounded-lg border border-[color:var(--el-outline,#2A1B33)]/80 bg-muted/30">
+      <span className="flex min-h-8 min-w-8 items-center justify-center rounded-md border border-[color:var(--el-outline,#2A1B33)]/60 bg-muted/25 p-1">
         {imageSrc ? (
-          <Image src={imageSrc} alt="" fill className="object-cover object-top" sizes="96px" />
+          <CreatorV1OptionIcon src={imageSrc} alt="" size={28} />
         ) : (
-          <span className="flex h-full items-center justify-center px-1 text-[11px] leading-tight text-muted-foreground">
-            {label}
-          </span>
+          <span className="px-0.5 text-[10px] leading-tight text-muted-foreground">{label.slice(0, 1)}</span>
         )}
       </span>
       <span className="line-clamp-2 w-full text-xs leading-tight">{label}</span>
+      {caption ? <span className="w-full">{caption}</span> : null}
     </button>
   )
 }
@@ -180,24 +185,28 @@ export function CartoonCreatorPanel({
                 key={id}
                 selected={appearance.lineage === id}
                 label={LINEAGE_LABELS[id]}
+                imageSrc={creatorV1LineageIconSrc(id)}
+                caption={
+                  <RaceAbilityBonusLine
+                    race={lineageToCharacterRace(id)}
+                    className="line-clamp-2 font-normal text-muted-foreground"
+                  />
+                }
                 onClick={() => onAppearanceChange({ ...appearance, lineage: id })}
               />
             ))}
           </OptionTileGrid>
           <p className="text-sm text-muted-foreground">Presentation</p>
           <OptionTileGrid>
-            {PRESENTATIONS.map((id) => {
-              const previewBody = bodyLayerId(id, appearance.build)
-              return (
-                <OptionThumb
-                  key={id}
-                  selected={appearance.presentation === id}
-                  label={PRESENTATION_LABELS[id]}
-                  imageSrc={artThumbSrc("body", previewBody)}
-                  onClick={() => onAppearanceChange({ ...appearance, presentation: id })}
-                />
-              )
-            })}
+            {PRESENTATIONS.map((id) => (
+              <OptionThumb
+                key={id}
+                selected={appearance.presentation === id}
+                label={PRESENTATION_LABELS[id]}
+                imageSrc={creatorV1PresentationIconSrc(id)}
+                onClick={() => onAppearanceChange({ ...appearance, presentation: id })}
+              />
+            ))}
           </OptionTileGrid>
           <p className="text-sm text-muted-foreground">Build</p>
           <OptionTileGrid>
@@ -206,6 +215,7 @@ export function CartoonCreatorPanel({
                 key={id}
                 selected={appearance.build === id}
                 label={BUILD_LABELS[id]}
+                imageSrc={creatorV1BuildIconSrc(id)}
                 onClick={() => onAppearanceChange({ ...appearance, build: id })}
               />
             ))}
@@ -237,6 +247,7 @@ export function CartoonCreatorPanel({
                 key={id}
                 selected={appearance.eyeShape === id}
                 label={EYE_SHAPE_LABELS[id]}
+                imageSrc={creatorV1EyeShapeIconSrc(id)}
                 onClick={() => onAppearanceChange({ ...appearance, eyeShape: id })}
               />
             ))}
@@ -265,7 +276,7 @@ export function CartoonCreatorPanel({
                 key={row.layerId}
                 selected={activeHairLayer === row.layerId}
                 label={row.label}
-                imageSrc={artThumbSrc("hair", row.layerId)}
+                imageSrc={creatorV1HairIconSrcFromLayerId(row.layerId)}
                 onClick={() => onAppearanceChange({ ...appearance, hairStyle: row.hairStyle })}
               />
             ))}
@@ -294,7 +305,7 @@ export function CartoonCreatorPanel({
                 key={row.layerId}
                 selected={activeOutfitLayer === row.layerId}
                 label={row.label}
-                imageSrc={artThumbSrc("outfit", row.layerId)}
+                imageSrc={creatorV1OutfitIconSrcFromLayerId(row.layerId)}
                 onClick={() => onAppearanceChange({ ...appearance, attire: row.attire })}
               />
             ))}
@@ -306,13 +317,18 @@ export function CartoonCreatorPanel({
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Accessories</p>
           <OptionTileGrid>
-            <OptionThumb selected={!accessoryId} label="None" onClick={() => onAccessoryChange(null)} />
+            <OptionThumb
+              selected={!accessoryId}
+              label="None"
+              imageSrc={creatorV1AccessoryIconSrc(null)}
+              onClick={() => onAccessoryChange(null)}
+            />
             {ACCESSORY_OPTIONS.map((row) => (
               <OptionThumb
                 key={row.layerId}
                 selected={accessoryId === row.layerId}
                 label={row.label}
-                imageSrc={artThumbSrc("accessory", row.layerId)}
+                imageSrc={creatorV1AccessoryIconSrc(row.layerId)}
                 onClick={() => onAccessoryChange(row.layerId)}
               />
             ))}

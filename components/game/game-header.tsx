@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react"
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
-import { Menu, DoorOpen, Loader2, Flame, CircleHelp } from "lucide-react"
+import { Menu, DoorOpen, Loader2, Flame, CircleHelp, Map, BookOpen } from "lucide-react"
+import { openPlayChromeNav } from "@/lib/game/play-chrome-nav"
 import { cn } from "@/lib/utils"
 import play from "./play.module.css"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
@@ -43,6 +44,8 @@ export interface GameHeaderProps {
   onDmLengthChange?: (length: DmLength) => void
   canEditDmLength?: boolean
   onOpenGuide?: () => void
+  onOpenMap?: () => void
+  onOpenQuests?: () => void
 }
 
 /**
@@ -76,6 +79,8 @@ export function GameHeader({
   onDmLengthChange,
   canEditDmLength,
   onOpenGuide,
+  onOpenMap,
+  onOpenQuests,
 }: GameHeaderProps) {
   const interactive = useSyncExternalStore(subscribe, ready, starting)
   return (
@@ -133,6 +138,28 @@ export function GameHeader({
         </div>
 
         <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            aria-label="Map"
+            className="inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 text-[10px] font-medium text-muted-foreground hover:text-primary sm:flex-row sm:gap-1.5 sm:text-xs"
+            onClick={() => (onOpenMap ? onOpenMap() : openPlayChromeNav("map"))}
+          >
+            <span className="inline-flex size-11 items-center justify-center rounded-xl sm:size-9">
+              <Map className="size-5 shrink-0 sm:size-4" aria-hidden />
+            </span>
+            <span className="leading-none">Map</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Quests"
+            className="inline-flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 text-[10px] font-medium text-muted-foreground hover:text-primary sm:flex-row sm:gap-1.5 sm:text-xs"
+            onClick={() => (onOpenQuests ? onOpenQuests() : openPlayChromeNav("quests"))}
+          >
+            <span className="inline-flex size-11 items-center justify-center rounded-xl sm:size-9">
+              <BookOpen className="size-5 shrink-0 sm:size-4" aria-hidden />
+            </span>
+            <span className="leading-none">Quests</span>
+          </button>
           {turnsLabel && onTurnsPillClick && (
             <button
               type="button"

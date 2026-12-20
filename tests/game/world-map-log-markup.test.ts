@@ -26,7 +26,7 @@ describe("world map log markup", () => {
     expect(board.match(/onTravel=\{prefillComposer\}/g)).toHaveLength(2)
     expect(board).toContain("travel={initialSession.max_players === 1 ? prefillComposer")
     expect(board).toContain("if (mapBlocked) return")
-    expect(board).toContain("travelPrefillDisabled || !!playerAction")
+    expect(board).toContain("composerDraftBlocksTravel")
     const prefillIdx = board.indexOf("const prefillComposer")
     expect(prefillIdx).toBeGreaterThan(0)
     const slice = board.slice(prefillIdx, prefillIdx + 900)

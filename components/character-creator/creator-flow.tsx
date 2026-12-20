@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { PrimaryAction } from "@/components/ui/primary-action"
-import { PaintedArchetype } from "@/components/character/painted-archetype"
+import { ArchetypePresetThumb } from "@/components/character-creator/archetype-preset-thumb"
 import { LivePortraitPreview } from "@/components/character-creator/live-portrait-preview"
 import { CreatorSaveErrorCard } from "@/components/character-creator/creator-save-error-card"
 import { CartoonCreatorPanel } from "@/components/character/cartoon-creator-panel"
@@ -64,6 +64,8 @@ import { arrivals, firstPort } from "@/lib/game/arrival"
 import { placeLabel } from "@/lib/game/place-label"
 import { walkingLook } from "@/lib/game/harbor-look"
 import { metaFromArchetypePreset } from "@/lib/character-creator/meta-from-archetype"
+import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
+import type { CharacterRace } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { Shuffle, SlidersHorizontal } from "lucide-react"
 
@@ -104,7 +106,7 @@ export type CreatorArchetypeRow = {
   id: string
   title: string
   tagline: string
-  preset?: { character_class: string; label?: string }
+  preset?: { character_class: string; character_race?: CharacterRace; label?: string }
 }
 
 export function CreatorFlow<T extends CreatorArchetypeRow>({
@@ -625,9 +627,12 @@ function ArchetypeCard<T extends CreatorArchetypeRow>({
         onClick={onSelect}
         className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left text-base"
       >
-        <PaintedArchetype id={row.id} />
+        <ArchetypePresetThumb id={row.id} />
         <span className="min-w-0">
           <span className="font-display block text-primary">{row.title}</span>
+          {row.preset?.character_race ? (
+            <RaceAbilityBonusLine race={row.preset.character_race} className="block py-0.5" />
+          ) : null}
           {suggest ? <span className="block text-sm text-primary">Suggested</span> : null}
           <span className="text-base text-muted-foreground">{row.tagline}</span>
         </span>

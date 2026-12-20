@@ -31,6 +31,8 @@ import {
   parsePartyGate,
 } from "@/lib/game/party-gate"
 import { recoverDmOutput } from "@/lib/game/dm-output"
+import { clearFailedAttemptForRetry, discardUnansweredPlayerAction, voidFailedDmTurn } from "@/lib/game/dm-turn-void"
+import { narrationProviderOptions } from "@/lib/ai/openrouter-reasoning"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
 import {
   evaluateSpendBreaker,
@@ -67,7 +69,12 @@ import {
   textProviderOptions,
   type NarrationRoute,
 } from "@/lib/ai/provider"
-import { assertDmCompletion, DM_EMPTY_COMPLETION, isBlankDmCompletion } from "@/lib/ai/dm-completion"
+import {
+  assertDmCompletion,
+  DM_EMPTY_COMPLETION,
+  isBlankDmCompletion,
+  isTruncatedDmCompletion,
+} from "@/lib/ai/dm-completion"
 import {
   isXaiCreditFailure,
   loadXaiFailover,
@@ -593,6 +600,7 @@ async function callDungeonMasterAI(
   onDelta?: (text: string) => void,
   approach?: string,
   exploreVolatile?: string,
+  onStreamReset?: () => void,
 ): Promise<DMCallResult> {
   const nsfwMode = narration.contentMode === "mature"
   // One round trip for the context the prompt needs. These used to run one
@@ -812,109 +820,128 @@ Continue with the direct consequence of the player's words or action. Use only t
   let usedMatureFallback = false
   let triedMatureXai = false
 
-  // Retry budget: at most 2 retries with linear backoff + jitter on transient
-  // errors. More retries silently multiplies token spend.
+  // Transient API retries (rate limits) are separate from one quality retry
+  // for truncated or interrupted narration streams.
   const maxAttempts = world ? 2 : 3
-  let streamedToClient = false
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      const result = streamText({
-        model: route.model,
-        system: systemPrompt,
-        messages: [...chatHistory, { role: "user", content: userMessage }],
-        maxOutputTokens: isOpeningBeat ? 320 : 360,
-        ...(world ? { maxRetries: 0 } : {}),
-        temperature: isTrustedDiceResult ? 0.45 : 0.7,
-        abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
-        providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
-      })
-      const visible = createVisibleNarrationFilter()
-      let streamed = ""
-      const ttftStart = Date.now()
-      let loggedTtft = false
-      for await (const delta of result.textStream) {
-        if (!loggedTtft) {
-          loggedTtft = true
-          logDmTtft({
-            sessionId: session_id,
-            phase: isOpeningBeat ? "opening" : "turn",
-            provider: route.provider,
-            model: route.modelName,
-            ttftMs: Date.now() - ttftStart,
-          })
+  qualityLoop: for (let qualityAttempt = 1; qualityAttempt <= 2; qualityAttempt++) {
+    if (qualityAttempt > 1) onStreamReset?.()
+    let streamedToClient = false
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const result = streamText({
+          model: route.model,
+          system: systemPrompt,
+          messages: [...chatHistory, { role: "user", content: userMessage }],
+          maxOutputTokens: isOpeningBeat ? 320 : 360,
+          ...(world ? { maxRetries: 0 } : {}),
+          temperature: isTrustedDiceResult ? 0.45 : 0.7,
+          abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
+          providerOptions: narrationProviderOptions(
+            route,
+            route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
+          ),
+        })
+        const visible = createVisibleNarrationFilter()
+        let streamed = ""
+        const ttftStart = Date.now()
+        let loggedTtft = false
+        for await (const delta of result.textStream) {
+          if (!loggedTtft) {
+            loggedTtft = true
+            logDmTtft({
+              sessionId: session_id,
+              phase: isOpeningBeat ? "opening" : "turn",
+              provider: route.provider,
+              model: route.modelName,
+              ttftMs: Date.now() - ttftStart,
+            })
+          }
+          streamed += delta
+          const shown = visible.push(delta)
+          if (shown) {
+            streamedToClient = true
+            onDelta?.(shown)
+          }
         }
-        streamed += delta
-        const shown = visible.push(delta)
-        if (shown) {
+        const tail = visible.flush()
+        if (tail) {
           streamedToClient = true
-          onDelta?.(shown)
+          onDelta?.(tail)
         }
-      }
-      const tail = visible.flush()
-      if (tail) {
-        streamedToClient = true
-        onDelta?.(tail)
-      }
-      const text = assertDmCompletion((await result.text) || streamed)
-      const usage = await result.usage
-      return {
-        text,
-        modelName: route.modelName,
-        provider: route.provider,
-        promptTokens: usage?.inputTokens,
-        completionTokens: usage?.outputTokens,
-        cachedTokens: cachedTokensFromUsage(usage),
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
-      if (msg === AI_NOT_CONFIGURED) throw err
-      if (streamedToClient) {
-        logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
-        throw new Error("DM_UNAVAILABLE")
-      }
-      if (route.provider === "xai" && isXaiCreditFailure(err)) {
-        await markXaiCreditsExhausted()
-        const next = resolveNarrationRoute(nsfwMode)
-        if (next.provider !== "xai") {
-          route = next
-          logger.warn("dm_xai_failover", { sessionId: session_id, model: route.modelName })
-          attempt -= 1
+        const text = assertDmCompletion((await result.text) || streamed)
+        const finishReason = await result.finishReason
+        if (isTruncatedDmCompletion(text, finishReason)) {
+          logger.warn("dm_truncated_completion", {
+            sessionId: session_id,
+            qualityAttempt,
+            finishReason,
+          })
+          if (qualityAttempt < 2) continue qualityLoop
+          throw new Error("DM_UNAVAILABLE")
+        }
+        const usage = await result.usage
+        return {
+          text,
+          modelName: route.modelName,
+          provider: route.provider,
+          promptTokens: usage?.inputTokens,
+          completionTokens: usage?.outputTokens,
+          cachedTokens: cachedTokensFromUsage(usage),
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        if (msg === AI_NOT_CONFIGURED) throw err
+        if (streamedToClient) {
+          logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
+          if (qualityAttempt < 2) continue qualityLoop
+          throw new Error("DM_UNAVAILABLE")
+        }
+        if (route.provider === "xai" && isXaiCreditFailure(err)) {
+          await markXaiCreditsExhausted()
+          const next = resolveNarrationRoute(nsfwMode)
+          if (next.provider !== "xai") {
+            route = next
+            logger.warn("dm_xai_failover", { sessionId: session_id, model: route.modelName })
+            attempt -= 1
+            continue
+          }
+        }
+        if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
+          usedMatureFallback = true
+          route = resolveMatureFallbackRoute(world)
+          logger.warn("dm_mature_fallback", {
+            sessionId: session_id,
+            model: route.modelName,
+            err: msg.slice(0, 140),
+            reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
+          })
           continue
         }
+        if (!world && nsfwMode && route.provider !== "xai" && !triedMatureXai && hasXAI() && !shouldSkipXai()) {
+          triedMatureXai = true
+          route = resolveMatureXaiRoute()
+          logger.warn("dm_mature_xai_fallback", {
+            sessionId: session_id,
+            model: route.modelName,
+            err: msg.slice(0, 140),
+            reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
+          })
+          continue
+        }
+        const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
+        if (transient && attempt < maxAttempts) {
+          logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
+          await new Promise((r) => setTimeout(r, 1500 * attempt + Math.random() * 500))
+          continue
+        }
+        if (qualityAttempt < 2 && msg === DM_EMPTY_COMPLETION) {
+          continue qualityLoop
+        }
+        logger.error("dm_unavailable", { sessionId: session_id, err: msg })
+        throw new Error("DM_UNAVAILABLE")
       }
-      if (route.provider === "openrouter" && !usedMatureFallback && nsfwMode) {
-        usedMatureFallback = true
-        route = resolveMatureFallbackRoute(world)
-        logger.warn("dm_mature_fallback", {
-          sessionId: session_id,
-          model: route.modelName,
-          err: msg.slice(0, 140),
-          reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
-        })
-        continue
-      }
-      if (!world && nsfwMode && route.provider !== "xai" && !triedMatureXai && hasXAI() && !shouldSkipXai()) {
-        triedMatureXai = true
-        route = resolveMatureXaiRoute()
-        logger.warn("dm_mature_xai_fallback", {
-          sessionId: session_id,
-          model: route.modelName,
-          err: msg.slice(0, 140),
-          reason: msg === DM_EMPTY_COMPLETION ? "empty_completion" : "error",
-        })
-        continue
-      }
-      const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
-      if (transient && attempt < maxAttempts) {
-        logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
-        await new Promise((r) => setTimeout(r, 1500 * attempt + Math.random() * 500))
-        continue
-      }
-      logger.error("dm_unavailable", { sessionId: session_id, err: msg })
-      throw new Error("DM_UNAVAILABLE")
     }
   }
-  // Unreachable (the loop either returns or throws), but satisfies the type checker.
   throw new Error("DM_UNAVAILABLE")
 }
 
@@ -999,6 +1026,7 @@ export async function sendPlayerAction(
   opts?: {
     onDelta?: (text: string) => void
     onNarrationReady?: () => void
+    onStreamReset?: () => void
     approach?: string
     exploreTurn?: ExploreActionRequest
   },
@@ -1014,6 +1042,7 @@ export async function sendPlayerAction(
   await processPlayerAction(session_id, sanitizePlayerAction(action), nsfwMode, {
     onDelta: opts?.onDelta,
     onNarrationReady: opts?.onNarrationReady,
+    onStreamReset: opts?.onStreamReset,
     approach: opts?.approach,
     exploreTurn: opts?.exploreTurn,
   })
@@ -1029,6 +1058,7 @@ interface ProcessActionOpts {
   onDelta?: (text: string) => void
   /** Called once the narration row is saved, before slower follow-up work. */
   onNarrationReady?: () => void
+  onStreamReset?: () => void
   approach?: string
   exploreTurn?: ExploreActionRequest
   exploreVolatile?: string
@@ -1297,10 +1327,13 @@ async function processPlayerAction(
   if (!isDiceResult && !quota.allowed) {
     throw new Error("AI_QUOTA_EXCEEDED")
   }
-  if (!isDiceResult && quota.creditSpend > 0) {
-    const paid = await spendCredits(billedUserId, quota.creditSpend)
-    if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
-  }
+  const creditSpentThisTurn =
+    !isDiceResult && quota.creditSpend > 0
+      ? await spendCredits(billedUserId, quota.creditSpend).then((paid) => {
+          if (!paid) throw new Error("AI_QUOTA_EXCEEDED")
+          return quota.creditSpend
+        })
+      : 0
 
   if (!isDiceResult) {
     const breaker = await evaluateSpendBreaker({ tier: quota.tier, inFlightFollowUp: false })
@@ -1332,6 +1365,8 @@ async function processPlayerAction(
   })
 
   if (!isDiceResult) {
+    // A retry of a turn that failed earlier replaces the failed attempt.
+    await clearFailedAttemptForRetry(session_id, player.id)
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${actionForDm}`, player.id)
   }
 
@@ -1346,6 +1381,7 @@ async function processPlayerAction(
       opts.onDelta,
       isDiceResult ? undefined : opts.approach,
       exploreVolatile || undefined,
+      opts.onStreamReset,
     )
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -1357,20 +1393,31 @@ async function processPlayerAction(
         estimatedCostMicrocents: 0,
       })
     }
-    // AI is unavailable — record a system message so the player sees feedback,
-    // preserve the player_action event already written, then signal retry.
     logger.error("send_player_action_dm_unavailable", {
       sessionId: session_id,
       playerId: player.id,
       err: message,
     })
-    await addGameEvent(
-      session_id,
-      "system",
-      unconfigured
-        ? "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server, then try your action again."
-        : "⚠️ The Dungeon Master is momentarily unavailable. Please try your action again.",
-    )
+    if (!isDiceResult) {
+      const voided = await voidFailedDmTurn({
+        sessionId: session_id,
+        playerId: player.id,
+        turnStamp,
+        auditId,
+        creditRefund: creditSpentThisTurn,
+        billedUserId,
+      })
+      // A failed DM turn is never written to the story log. The stream sends an
+      // error code and the client shows a transient retry notice instead.
+      if (!voided) {
+        await discardUnansweredPlayerAction(session_id, player.id)
+      }
+    }
+    logger.warn("dm_turn_failed_not_logged", {
+      sessionId: session_id,
+      unconfigured,
+      diceFollowUp: isDiceResult,
+    })
     revalidatePath(`/game/${session_id}`, "page")
     throw new Error(unconfigured ? AI_NOT_CONFIGURED : "DM_UNAVAILABLE")
   }
@@ -1427,9 +1474,36 @@ async function processPlayerAction(
   const recovered = recoverDmOutput(rawNarration)
   const parsed = recovered.parsed
   const moveTags = parseMoveTags(rawNarration)
-  if (opts.claim && (!rawNarration.trim() || recovered.narration === "The scene holds." ||
-      (parsed.diceRollRequested && !opts.suppressDeathSaveTags &&
-       !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim()))) {
+  const narrationRejected =
+    !rawNarration.trim() ||
+    recovered.narration === "The scene holds." ||
+    isTruncatedDmCompletion(rawNarration) ||
+    (parsed.diceRollRequested &&
+      !opts.suppressDeathSaveTags &&
+      !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim())
+  if (opts.claim && narrationRejected) {
+    throw new Error("DM_UNAVAILABLE")
+  }
+  if (!opts.claim && !isDiceResult && narrationRejected) {
+    if (auditId) {
+      await updateAiCallCost(auditId, {
+        kind: auditKind,
+        status: "error",
+        estimatedCostMicrocents: 0,
+      })
+    }
+    const voided = await voidFailedDmTurn({
+      sessionId: session_id,
+      playerId: player.id,
+      turnStamp,
+      auditId,
+      creditRefund: creditSpentThisTurn,
+      billedUserId,
+    })
+    if (!voided) {
+      await discardUnansweredPlayerAction(session_id, player.id)
+    }
+    revalidatePath(`/game/${session_id}`, "page")
     throw new Error("DM_UNAVAILABLE")
   }
 
@@ -2046,7 +2120,11 @@ export async function prepareGameStoryOpening(
 
 export async function streamGameStoryOpening(
   session_id: string,
-  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+  opts?: {
+    onDelta?: (text: string) => void
+    onNarrationReady?: () => void
+    onStreamReset?: () => void
+  },
 ): Promise<void> {
   await requireAuth()
   await ensureGameStoryInitialized(session_id, opts)
@@ -2470,7 +2548,11 @@ async function persistStoryMemoryAfterTurn(
 
 async function ensureGameStoryInitialized(
   session_id: string,
-  streamOpts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void },
+  streamOpts?: {
+    onDelta?: (text: string) => void
+    onNarrationReady?: () => void
+    onStreamReset?: () => void
+  },
   initAttempt = 0,
 ): Promise<void> {
   const MAX_INIT_ATTEMPTS = 3
@@ -2665,7 +2747,7 @@ ${sceneLine}${loveHint} ${
         ? "Mature mode is on with explicit romance heat permitted for this verified adult campaign. Follow the player's lead; graphic combat violence is allowed."
         : "Mature mode is on: open-door romance and graphic combat violence for adults 18+. Follow the player's lead; respect the current romance heat ceiling."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
-  } Optionally add [CHOICES] with up to 3 concrete actions grounded in this scene. Omit on rolls or when no action fits. Never speak my dialogue or decide my feelings.`
+  } End with [CHOICES] and 2–4 concrete actions grounded in this scene. Omit [CHOICES] only on rolls. Never speak my dialogue or decide my feelings.`
   const openingUserId = billableUserId({
     actorUserId,
     ownerUserId: sessionRow?.owner_user_id ?? null,
@@ -2749,6 +2831,9 @@ ${sceneLine}${loveHint} ${
         openingNarration,
         openingTier,
         streamOpts?.onDelta,
+        undefined,
+        undefined,
+        streamOpts?.onStreamReset,
       )
       narration = dmResult.text
       if (openingAuditId) {
@@ -2880,6 +2965,7 @@ export async function resolvePendingRoll(
     requestId?: string
     onDelta?: (text: string) => void
     onNarrationReady?: () => void
+    onStreamReset?: () => void
     onRollResolved?: (roll: DiceRoll) => void
   },
 ): Promise<DiceRoll> {
@@ -2913,7 +2999,13 @@ export async function resolvePendingRoll(
     if (!resumed) opts?.onRollResolved?.(rollData)
     const { dc, total, success } = rollData
     const rawDie = rollData.results[0]!
-    const followUp = { claim, trustedDiceResult: true, onDelta: opts?.onDelta, onNarrationReady: opts?.onNarrationReady }
+    const followUp = {
+      claim,
+      trustedDiceResult: true,
+      onDelta: opts?.onDelta,
+      onNarrationReady: opts?.onNarrationReady,
+      onStreamReset: opts?.onStreamReset,
+    }
     // Re-check dying state from the database (the narration could be stale).
     const [freshPlayer] = await db.select().from(players).where(eq(players.id, player.id))
     const isDeathSave = /death\s*sav/i.test(request.purpose) && (freshPlayer?.is_dying ?? false)

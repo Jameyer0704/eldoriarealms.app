@@ -67,6 +67,7 @@ describe("social provider env detection", () => {
     const origins = buildBetterAuthTrustedOrigins()
     expect(origins).toContain("https://appleid.apple.com")
     expect(origins).toContain("https://v0-dungeons-and-dragons-game-silk.vercel.app")
+    expect(origins).toContain("https://eldoriarealms.app")
   })
 
   it("trusts this Vercel deployment's preview and production hosts", () => {

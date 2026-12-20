@@ -1,4 +1,4 @@
-import { splitChoicesFromDmText, ensureDistinctChoices } from "@/lib/game/dm-choices"
+import { splitChoicesFromDmText, ensurePlayableChoices } from "@/lib/game/dm-choices"
 import { parseDMResponse, type ParsedDMResponse } from "@/lib/game/response-parser"
 
 export interface RecoveredDmOutput {
@@ -30,7 +30,10 @@ export function recoverDmOutput(raw: unknown): RecoveredDmOutput {
   const parsed = parseDMResponse(split.narration)
   const narration = parsed.narration.trim() || "The scene holds."
   const roll = Boolean(parsed.diceRollRequested)
-  const choices = roll ? [] : ensureDistinctChoices(split.choices)
+  const choices =
+    roll || (narration === "The scene holds." && split.choices.length === 0)
+      ? []
+      : ensurePlayableChoices(split.choices, { narration })
   const distinct = new Set(choices.map((choice) => choice.toLowerCase())).size === choices.length
   const recovered =
     !LEFTOVER.test(narration) &&

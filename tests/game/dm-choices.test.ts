@@ -4,6 +4,7 @@ import {
   playableNarration,
   encodeNarrationMessage,
   splitChoicesFromDmText,
+  ensurePlayableChoices,
 } from "@/lib/game/dm-choices"
 
 describe("dm choices", () => {
@@ -24,6 +25,13 @@ describe("dm choices", () => {
     expect(playableNarration(old).choices).toEqual(["heart: Ask the fare"])
     expect(decodeNarrationMessage(old).choices).toHaveLength(3)
     expect(splitChoicesFromDmText("No choices here.").choices).toEqual([])
+  })
+
+  it("pads to at least two playable choices when the model omits a block", () => {
+    const padded = ensurePlayableChoices([])
+    expect(padded.length).toBeGreaterThanOrEqual(2)
+    expect(padded.length).toBeLessThanOrEqual(4)
+    expect(new Set(padded.map((c) => c.toLowerCase())).size).toBe(padded.length)
   })
 
   it("round-trips choices in narration suffix", () => {

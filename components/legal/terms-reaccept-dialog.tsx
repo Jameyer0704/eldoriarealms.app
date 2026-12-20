@@ -34,7 +34,10 @@ export function TermsReacceptDialog({ open, onResolved }: TermsReacceptDialogPro
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="panel-ornate border-0 sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()}>
+      <DialogContent
+        className="panel-ornate border-0 sm:max-w-md max-h-[min(88dvh,640px)] overflow-y-auto"
+        onPointerDownOutside={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle className="font-display">Updated legal terms</DialogTitle>
           <DialogDescription>

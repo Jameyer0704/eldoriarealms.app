@@ -1,13 +1,16 @@
 "use client"
 
+import { useEffect } from "react"
 import { BookOpen, Map, Package, Sparkles, User } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { registerPlayChromeMobileNav, type PlayChromeNavTarget } from "@/lib/game/play-chrome-nav"
+import type { JournalTabId } from "@/components/journal/journal-tabs"
 import type { DrawerTab } from "./mobile-drawer-content"
 import play from "./play.module.css"
 
 export type PlayDockAction =
   | { kind: "focus-play" }
-  | { kind: "drawer"; tab: DrawerTab }
+  | { kind: "drawer"; tab: DrawerTab; journalTab?: JournalTabId }
   | { kind: "panel"; panel: "map" | "dice" | "inventory" }
 
 export interface PlayBottomDockProps {
@@ -45,8 +48,8 @@ const items: {
     id: "quests",
     label: "Quests",
     icon: BookOpen,
-    action: { kind: "drawer", tab: "tools" },
-    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "tools",
+    action: { kind: "drawer", tab: "story", journalTab: "quests" },
+    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "story",
   },
   {
     id: "bag",
@@ -69,8 +72,30 @@ const items: {
  * Persistent mobile navigation for the play screen. Replaces the header hamburger
  * as the primary way to open character, quests, bag, and map surfaces.
  */
+function scrollQuestJournalIntoView(): void {
+  window.setTimeout(() => {
+    document
+      .getElementById("journal-quests")
+      ?.scrollIntoView({ block: "start", behavior: "smooth" })
+  }, 220)
+}
+
 export function PlayBottomDock(props: PlayBottomDockProps) {
   const { disabled, onAction } = props
+
+  useEffect(() => {
+    const handler = (target: PlayChromeNavTarget) => {
+      if (target === "map") {
+        onAction({ kind: "panel", panel: "map" })
+        return
+      }
+      onAction({ kind: "drawer", tab: "story", journalTab: "quests" })
+      scrollQuestJournalIntoView()
+    }
+    registerPlayChromeMobileNav(handler)
+    return () => registerPlayChromeMobileNav(null)
+  }, [onAction])
+
   return (
     <nav
       className={cn(play.bottomDock, "md:hidden")}
@@ -92,7 +117,10 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
               pulse && !active && "text-primary",
             )}
             aria-current={active ? "page" : undefined}
-            onClick={() => onAction(item.action)}
+            onClick={() => {
+              onAction(item.action)
+              if (item.id === "quests") scrollQuestJournalIntoView()
+            }}
           >
             <span
               className={cn(

@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { portraitLookFingerprint } from "@/lib/client/portrait-look-key"
 import { CartoonPaperDoll } from "@/components/character/cartoon-paper-doll"
 import { creatorPreviewFromPortraitLook } from "@/lib/character-creator/portrait-look-preview"
+import { creatorV1PortraitPlaceholderSrc } from "@/lib/character-creator/creator-v1-art"
 import { resolveCreatorPreview } from "@/lib/character-creator/preview-manifest"
 import type {
   AttireId,
@@ -54,6 +55,7 @@ export function CharacterPortraitPreview({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [paintedKey, setPaintedKey] = useState<string | null>(null)
+  const [generatedImageFailed, setGeneratedImageFailed] = useState(false)
 
   const fingerprint = useMemo(() => lookKey ?? portraitLookFingerprint(look), [look, lookKey])
   const portraitReady = Boolean(imageUrl && paintedKey === fingerprint)
@@ -67,6 +69,7 @@ export function CharacterPortraitPreview({
       setImageUrl(null)
       setPaintedKey(null)
       setError(null)
+      setGeneratedImageFailed(false)
     }
   }, [fingerprint, paintedKey])
 
@@ -108,13 +111,27 @@ export function CharacterPortraitPreview({
       )}
     >
       <div className="relative aspect-[3/4] max-h-72 w-full mx-auto rounded-xl overflow-hidden bg-muted/40 border border-primary/15">
-        {imageUrl ? (
+        {loading || generatedImageFailed || error ? (
+          <Image
+            src={creatorV1PortraitPlaceholderSrc()}
+            alt=""
+            width={480}
+            height={640}
+            loading="lazy"
+            className="h-full w-full object-cover object-top"
+          />
+        ) : imageUrl ? (
           <Image
             src={imageUrl}
             alt="Your character"
             fill
             className="object-cover animate-in fade-in duration-500"
             unoptimized
+            onError={() => {
+              setGeneratedImageFailed(true)
+              setImageUrl(null)
+              setPaintedKey(null)
+            }}
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center p-2">

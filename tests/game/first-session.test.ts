@@ -92,6 +92,7 @@ const lobby = {
   legalStatus: "unavailable" as const,
   recap: null,
   chronicle: chronicleForInstant(new Date("2026-12-01")),
+  pricingTeaserPlans: [],
 }
 function button(text: string) {
   const node = Array.from(document.querySelectorAll("button")).find((b) =>

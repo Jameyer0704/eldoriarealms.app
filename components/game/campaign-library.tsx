@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import type { CampaignLibraryCard } from "@/lib/game/campaign-library"
+import { ADVENTURE_CONTINUE_LABEL, campaignCardDisplayTitle } from "@/lib/game/campaign-display"
 import {
   filterAdventures,
   type AdventureFilter,
@@ -143,7 +144,7 @@ function AdventureCard({
               onChange={(e) => onDraftChange(e.target.value)}
             />
           ) : (
-            <p className="break-words font-display text-xl font-medium">{card.name}</p>
+            <p className="break-words font-display text-xl font-medium">{campaignCardDisplayTitle(card)}</p>
           )}
           <p className="text-sm text-muted-foreground break-words">
             {placeLabel(card.location)}
@@ -183,7 +184,7 @@ function AdventureCard({
         disabled={pendingId === card.sessionId}
         onClick={() => onResume(card)}
       >
-        {card.archivedAt ? "Restore and open" : !card.characterName ? "Finish your hero" : card.status === "waiting" ? "Return to party" : primary ? "Continue" : "Resume"}
+        {card.archivedAt ? "Restore and open" : !card.characterName ? "Finish your hero" : card.status === "waiting" ? "Return to party" : ADVENTURE_CONTINUE_LABEL}
       </Button>
 
       <div className="flex flex-wrap gap-2 min-w-0">
