@@ -21,8 +21,8 @@ it.each(ELDORIA_REGIONS)("keeps $id and each of its landmarks reachable through 
   }
 })
 
-/** Pins on the harbor graph without world-view stops yet (Explore-owned travelGuidance). */
-const HARBOR_PINS_PENDING_TRAVEL_GUIDANCE = new Set(["salt-market", "maren-manor", "moonpetal-grove"])
+/** Harbor pins that still lacked travel guidance on 6c8804a; explore f509182 adds exact-name routing (not the N1 quay/court/garden proposal below). */
+const HARBOR_PINS_PENDING_TRAVEL_GUIDANCE = new Set<string>()
 
 /**
  * Proposed world-view patch (do not apply here — world-view.ts is Explore-owned):
