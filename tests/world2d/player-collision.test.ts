@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   bodyHitsBlocked,
+  clampFeetMove,
   collisionGridFromLayerData,
+  feetTile,
   mergeBlockedRects,
   resolveMoveAgainstGrid,
 } from "@/lib/world2d/player/collision"
@@ -32,6 +34,21 @@ describe("world2d player collision", () => {
     const walk = resolveMoveAgainstGrid(grid, start, { x: 10, y: 0 }, 0.2)
     expect(walk.blockedX).toBe(false)
     expect(walk.x).toBeGreaterThan(start.x)
+  })
+
+  it("refuses a WASD step onto a blocked neighbor and slides on the open axis", () => {
+    const grid = collisionGridFromLayerData(layer, 4, 4)
+    const start = { x: 48, y: 56 }
+    expect(feetTile(start.x, start.y)).toEqual({ col: 1, row: 1 })
+    const intoWall = clampFeetMove(grid, start, { x: 112, y: 56 })
+    expect(intoWall.blockedX).toBe(true)
+    expect(intoWall.x).toBe(start.x)
+    expect(feetTile(intoWall.x, intoWall.y)).toEqual({ col: 1, row: 1 })
+    const slide = clampFeetMove(grid, start, { x: 112, y: 70 })
+    expect(slide.blockedX).toBe(true)
+    expect(slide.x).toBe(start.x)
+    expect(slide.y).toBe(70)
+    expect(feetTile(slide.x, slide.y)).toEqual({ col: 1, row: 2 })
   })
 
   it("merges blocked tiles into arcade rectangles", () => {

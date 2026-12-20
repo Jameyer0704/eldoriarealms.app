@@ -56,7 +56,8 @@ export function applyPlayerBody(sprite: Phaser.Physics.Arcade.Sprite): void {
   const bw = PLAYER_BODY_WIDTH / ART_SPRITE_SCALE
   const bh = PLAYER_BODY_HEIGHT / ART_SPRITE_SCALE
   body.setSize(bw, bh)
-  body.setOffset((WALK_FRAME_WIDTH - bw) / 2, WALK_FRAME_HEIGHT - bh - 4)
+  // Body sits on the feet so arcade colliders stop the occupied tile, including water.
+  body.setOffset((WALK_FRAME_WIDTH - bw) / 2, WALK_FRAME_HEIGHT - bh)
   sprite.setCollideWorldBounds(true)
 }
 

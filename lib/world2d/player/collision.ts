@@ -105,6 +105,55 @@ export function bodyHitsBlocked(
   return false
 }
 
+/** Tile under the player's feet. The 0.001 inset keeps a bottom-edge stand on the tile above. */
+export function feetTile(
+  feetX: number,
+  feetY: number,
+  tilePx = LOGICAL_TILE_PX,
+): { col: number; row: number } {
+  return {
+    col: Math.floor(feetX / tilePx),
+    row: Math.floor((feetY - 0.001) / tilePx),
+  }
+}
+
+export function feetStepBlocked(
+  grid: CollisionGrid,
+  feetX: number,
+  feetY: number,
+  tilePx = LOGICAL_TILE_PX,
+): boolean {
+  const tile = feetTile(feetX, feetY, tilePx)
+  if (!isWalkableTile(grid, tile.col, tile.row)) return true
+  return bodyHitsBlocked(grid, feetX, feetY, tilePx)
+}
+
+/**
+ * Axis-separated WASD/arcade clamp. A step whose dest tile is blocked is refused;
+ * the open axis can still slide along the wall, water, or building.
+ */
+export function clampFeetMove(
+  grid: CollisionGrid,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  tilePx = LOGICAL_TILE_PX,
+): { x: number; y: number; blockedX: boolean; blockedY: boolean } {
+  let x = to.x
+  let y = from.y
+  let blockedX = false
+  if (feetStepBlocked(grid, x, y, tilePx)) {
+    x = from.x
+    blockedX = true
+  }
+  y = to.y
+  let blockedY = false
+  if (feetStepBlocked(grid, x, y, tilePx)) {
+    y = from.y
+    blockedY = true
+  }
+  return { x, y, blockedX, blockedY }
+}
+
 /** Axis-separated slide against blocked tiles. Used by tests and as a physics fallback. */
 export function resolveMoveAgainstGrid(
   grid: CollisionGrid,
@@ -113,18 +162,10 @@ export function resolveMoveAgainstGrid(
   dtSeconds: number,
   tilePx = LOGICAL_TILE_PX,
 ): { x: number; y: number; blockedX: boolean; blockedY: boolean } {
-  let x = from.x + velocity.x * dtSeconds
-  let y = from.y
-  let blockedX = false
-  if (bodyHitsBlocked(grid, x, y, tilePx)) {
-    x = from.x
-    blockedX = true
-  }
-  y = from.y + velocity.y * dtSeconds
-  let blockedY = false
-  if (bodyHitsBlocked(grid, x, y, tilePx)) {
-    y = from.y
-    blockedY = true
-  }
-  return { x, y, blockedX, blockedY }
+  return clampFeetMove(
+    grid,
+    from,
+    { x: from.x + velocity.x * dtSeconds, y: from.y + velocity.y * dtSeconds },
+    tilePx,
+  )
 }
