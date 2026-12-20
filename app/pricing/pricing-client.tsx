@@ -352,16 +352,6 @@ export function PricingClient({
 
         {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
 
-        {usPurchasesAllowed ? (
-          <CheckoutDualConsent
-            subscription
-            termsChecked={subTermsChecked}
-            usChecked={subUsChecked}
-            onTermsCheckedChange={setSubTermsChecked}
-            onUsCheckedChange={setSubUsChecked}
-          />
-        ) : null}
-
         <div className="space-y-4">
           {primaryPlans.map((plan, i) =>
             renderPlanCard(plan, {
@@ -370,6 +360,23 @@ export function PricingClient({
             }),
           )}
         </div>
+
+        {usPurchasesAllowed ? (
+          <div className="space-y-3">
+            {!subTermsChecked || !subUsChecked ? (
+              <p className="text-sm text-muted-foreground" role="status">
+                Check both agreement boxes to enable the subscription buttons.
+              </p>
+            ) : null}
+            <CheckoutDualConsent
+              subscription
+              termsChecked={subTermsChecked}
+              usChecked={subUsChecked}
+              onTermsCheckedChange={setSubTermsChecked}
+              onUsCheckedChange={setSubUsChecked}
+            />
+          </div>
+        ) : null}
 
         <details id="torchlight" className="min-w-0">
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">

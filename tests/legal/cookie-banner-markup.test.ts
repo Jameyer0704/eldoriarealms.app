@@ -10,7 +10,7 @@ describe("cookie banner markup", () => {
     expect(src).toMatch(/Options/)
     expect(src).toMatch(/min-h-11/)
     expect(src).toMatch(/env\(safe-area-inset-bottom\)/)
-    expect(src).toMatch(/data-cookie-banner-spacer/)
+    expect(src).toMatch(/body\.style\.paddingBottom/)
     expect(src).toMatch(/break-words/)
     expect(src).toMatch(/bg-background/)
     expect(src).toMatch(/onAccept/)
