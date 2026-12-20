@@ -61,7 +61,7 @@ export async function readDmStream(
       confirmed = true
       onReady?.()
     } else if (msg.type === "error") {
-      failed = msg.code || "DM_UNAVAILABLE"
+      if (!confirmed) failed = msg.code || "DM_UNAVAILABLE"
     }
   }
 

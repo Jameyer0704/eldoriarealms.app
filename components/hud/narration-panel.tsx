@@ -509,15 +509,17 @@ function EventMessage({
               const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
               if (speaker && !isBlockedSpeakerName(speaker)) {
                 const npc = npcDefinitionByName(speaker)
-                return (
-                  <NpcPortrait
-                    name={speaker}
-                    npcSlug={npc?.id ?? speaker}
-                    size={44}
-                    className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
-                    speaking
-                  />
-                )
+                if (npc) {
+                  return (
+                    <NpcPortrait
+                      name={speaker}
+                      npcSlug={npc.id}
+                      size={44}
+                      className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
+                      speaking
+                    />
+                  )
+                }
               }
               if (speakerName && npcDefinitionByName(speakerName) && !isBlockedSpeakerName(speakerName)) {
                 const npc = npcDefinitionByName(speakerName)

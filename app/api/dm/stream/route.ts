@@ -136,7 +136,7 @@ export async function POST(req: Request) {
         onNarrationReady()
       } catch (error) {
         const code = error instanceof Error ? error.message : "DM_UNAVAILABLE"
-        send({ type: "error", code })
+        if (!toldClient) send({ type: "error", code })
       } finally {
         closed = true
         try {

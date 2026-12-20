@@ -8,6 +8,9 @@
  *   - No emoji:        ROLL: 2d6 for damage
  *   - Negative mod:    d20-1 for Sleight of Hand
  *   - Bare DC:         🎲 ROLL: d20+2 for Perception DC 15
+ *   - Optional markdown around ROLL
+ *   - Optional "for":  🎲 ROLL: d20+2 Stealth (DC 14)
+ *   - Skill check:     Roll a Stealth check (DC 14)
  */
 
 export interface RollRequest {
@@ -37,9 +40,10 @@ export interface RollRequest {
  *   - Optional leading count before "d" (e.g. "1d20" or "d20")
  *   - Die sides
  *   - Optional +/- modifier (signed integer)
- *   - "for" keyword with surrounding whitespace
+ *   - Optional "for" keyword with surrounding whitespace
  *   - Purpose text (greedy, trimmed later)
  *   - Optional DC in either form: "(DC 15)" or bare "DC 15" at end of purpose
+ *   - "Roll a <skill> check" as a d20 request
  */
 export function parseRollRequest(text: string): RollRequest | null {
   // Primary regex: captures dice expression, optional modifier, and purpose.
@@ -47,11 +51,12 @@ export function parseRollRequest(text: string): RollRequest | null {
   // NOTE: 🎲 is a surrogate pair, so it MUST be grouped — a bare `🎲?` would only
   // make the low surrogate optional and leave the high surrogate required, breaking
   // every roll line that omits the emoji.
+  const source = text.replace(/\*+/g, "")
   const ROLL_RE =
-    /(?:🎲)?\s*ROLL:\s*(\d*)d(\d+)\s*([+-]\s*\d+)?\s+for\s+(.+)/i
+    /(?:🎲)?\s*ROLL:\s*(\d*)d(\d+)\s*([+-]\s*\d+)?\s+(?:for\s+)?(.+)/i
 
-  const m = text.match(ROLL_RE)
-  if (!m) return null
+  const m = source.match(ROLL_RE)
+  if (!m) return parseSkillCheckRequest(source)
 
   const rawCount = m[1]
   const rawSides = m[2]
@@ -106,4 +111,22 @@ export function parseRollRequest(text: string): RollRequest | null {
   }
 
   return { dice, sides, count, modifier, purpose, dc, advantage, disadvantage }
+}
+
+function parseSkillCheckRequest(text: string): RollRequest | null {
+  const match = text.match(
+    /\broll\s+(?:a|an)\s+(.+?)\s+check\b(?:[^\n]*?\(\s*DC:?\s*(\d+)\s*\))?/i,
+  )
+  if (!match) return null
+  const purpose = match[1]!.trim()
+  if (!purpose || purpose.length > 80) return null
+  const dc = match[2] ? parseInt(match[2], 10) : undefined
+  return {
+    dice: "d20",
+    sides: 20,
+    count: 1,
+    modifier: 0,
+    purpose,
+    dc,
+  }
 }

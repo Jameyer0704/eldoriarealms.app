@@ -1,4 +1,5 @@
 import { quoteShareState } from "@/lib/game/quote-share"
+import { parseRollRequest } from "@/lib/game/roll-request"
 
 const CHOICE_BLOCK = /\[CHOICES\]\s*([\s\S]*)$/i
 const STAKE_PREFIX = /^\s*(risk|heart|wit)\s*:\s*(.*)$/i
@@ -142,14 +143,32 @@ function trailingChoices(text: string) {
   return narration ? { narration, choices: ensureDistinctChoices(options) } : original
 }
 
+function looksLikeClosedItemList(narration: string): boolean {
+  const lines = narration
+    .trim()
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (lines.length < 3) return false
+  const items = lines.filter((line) => /^(?:\d+[.)]|[-•*])\s+\S/.test(line))
+  return items.length >= 2 && items.length >= lines.length - 1
+}
+
 export function playableNarration(message: string) {
   const saved = decodeNarrationMessage(message)
   const cleaned = splitChoicesFromDmText(saved.narration)
   const stored = ensureDistinctChoices(saved.choices)
-  const choices = cleaned.choices.length ? cleaned.choices : stored
+  const parsed = cleaned.choices.length ? cleaned.choices : stored
+  const narration = stripInlineChoiceProse(cleaned.narration, parsed.length > 0)
+  if (parseRollRequest(narration) || parseRollRequest(saved.narration)) {
+    return { narration, choices: [] as string[] }
+  }
+  if (parsed.length > 0 || looksLikeClosedItemList(narration)) {
+    return { narration, choices: parsed }
+  }
   return {
-    narration: stripInlineChoiceProse(cleaned.narration, choices.length > 0),
-    choices,
+    narration,
+    choices: ensurePlayableChoices([], { narration }),
   }
 }
 

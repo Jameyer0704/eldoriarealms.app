@@ -84,13 +84,13 @@ describe("readDmStream", () => {
     },
   )
 
-  it("handles split CRLF blocks and preserves server errors after readiness", async () => {
+  it("keeps a confirmed turn when a late error follows done", async () => {
     const seen: string[] = []
-    await expect(readDmStream(sseResponse([
+    await readDmStream(sseResponse([
       'data: {"type":"delta","text":"The ferry"}\r',
       '\n\r\ndata: {"type":"done"}\r\n\r\n',
       'data: {"type":"error","code":"SAVE_FAILED"}\r\n\r\n',
-    ]), (line) => seen.push(line))).rejects.toThrow("SAVE_FAILED")
+    ]), (line) => seen.push(line))
     expect(seen).toEqual(["The ferry"])
   })
 

@@ -43,4 +43,18 @@ describe("inline You could choice fallback", () => {
     const fs = await import("node:fs")
     expect(fs.readFileSync("components/game-board.tsx", "utf8")).toMatch(/onChoiceSelect=/)
   })
+
+  it("renders scene action buttons outside the closed Options tray", async () => {
+    const fs = await import("node:fs")
+    const src = fs.readFileSync("components/game-board.tsx", "utf8")
+    const tray = src.indexOf('id="move-options"')
+    const buttons = src.indexOf("{(!journey || journey === currentLocation) && actionButtons}")
+    expect(buttons).toBeGreaterThan(-1)
+    expect(tray).toBeGreaterThan(buttons)
+  })
+
+  it("pads playableNarration for a choiceless non-roll beat", () => {
+    const played = playableNarration("The ferry waits at the lantern dock.")
+    expect(played.choices.length).toBeGreaterThanOrEqual(2)
+  })
 })

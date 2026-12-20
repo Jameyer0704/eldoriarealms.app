@@ -222,6 +222,7 @@ interface GameBoardProps {
   playStreak?: number
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
+  onGuestTurnSettled?: () => void
 }
 
 function draftStorage(): Storage | null {
@@ -244,6 +245,7 @@ export function GameBoard({
   playStreak = 0,
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
+  onGuestTurnSettled,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
   const searchParams = useSearchParams()
@@ -282,6 +284,7 @@ export function GameBoard({
   const [failedAction, setFailedAction] = useState<{
     text: string
     uncertain: boolean
+    narrationCount?: number
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
@@ -1000,7 +1003,17 @@ export function GameBoard({
       setError("You fell. Your save is still here.")
       return
     }
+    if (message === "GUEST_TURN_LIMIT") {
+      setError(null)
+      onGuestTurnSettled?.()
+      return
+    }
     if (message === "AI_QUOTA_EXCEEDED") {
+      if (isGuest) {
+        setError(null)
+        onGuestTurnSettled?.()
+        return
+      }
       if (isMultiplayer && initialSession.owner_user_id !== currentPlayer.user_id) {
         setError(PARTY_HOST_OUT_OF_TURNS)
         return
@@ -1036,7 +1049,7 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer])
+  }, [currentPlayer.user_id, initialSession.owner_user_id, isGuest, isMultiplayer, onGuestTurnSettled])
 
   const streamTurn = useCallback(async (
     body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
@@ -1097,6 +1110,7 @@ export function GameBoard({
         setFailedAction(null)
       }
       void refreshQuota()
+      onGuestTurnSettled?.()
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
         if (restore) setPlayerAction(restore)
@@ -1120,7 +1134,11 @@ export function GameBoard({
         clearComposerDraft(draftStorage(), initialSession.id)
         playerActionRef.current = ""
         setPlayerAction("")
-        setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
+        setFailedAction({
+          text: restore,
+          uncertain: message !== "DM_UNAVAILABLE",
+          narrationCount: narrationBaseline.current ?? countNarrationEvents(events),
+        })
       } else if (restore && opts?.mapClick && (message === "AI_QUOTA_EXCEEDED" || message === "RATE_LIMITED")) {
         // A rejected pin click is not a player draft. Keep quota fulfillment's
         // explicit retry, but let the player choose a different destination.
@@ -1139,7 +1157,7 @@ export function GameBoard({
         setIsSending(false)
       }
     }
-  }, [applyTurnError, events, initialSession.id, loadGameData, refreshQuota])
+  }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSettled, refreshQuota])
 
   const dismissPendingRollPanel = useCallback(() => {
     setRightPanelContent(panel => panel === "dice" ? null : panel)
@@ -1246,6 +1264,20 @@ export function GameBoard({
       }
       const action = (actionText ?? playerActionRef.current).trim()
       if (!action || isSending || isInitializing || sendInFlightRef.current) return
+      if (failedAction && action === failedAction.text && typeof failedAction.narrationCount === "number") {
+        try {
+          const rows = await getGameEvents(initialSession.id)
+          if (countNarrationEvents(rows) > failedAction.narrationCount) {
+            setFailedAction(null)
+            setOptimisticAction(null)
+            await loadGameData()
+            onGuestTurnSettled?.()
+            return
+          }
+        } catch {
+          // The retry send below is the fallback when the log cannot be read.
+        }
+      }
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
       // Preserve fast submissions too, before the normal debounce can run.
@@ -1260,7 +1292,7 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events],
+    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events, failedAction, loadGameData, onGuestTurnSettled],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
@@ -2349,6 +2381,7 @@ export function GameBoard({
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={dismissRollBanner} />
             ) : null}
+            {(!journey || journey === currentLocation) && actionButtons}
             <div className={play.tray}>
               {arriving && !canvas && (
                 <label htmlFor="hero-move" className={play.invitation}>
@@ -2414,7 +2447,6 @@ export function GameBoard({
                 disabled={isSending || isInitializing || muted || isWaitingForRoll}
                 onPrefill={prefillCompanionPrompt}
               />
-              {(!journey || journey === currentLocation) && actionButtons}
             </div>
           </div>
           {journey && journey !== currentLocation && !isInitializing ? (

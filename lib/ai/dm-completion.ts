@@ -1,3 +1,5 @@
+import { parseRollRequest } from "@/lib/game/roll-request"
+
 /** DM returned 200/stream end but no playable narration. */
 export const DM_EMPTY_COMPLETION = "DM_EMPTY_COMPLETION"
 
@@ -31,6 +33,7 @@ export function isTruncatedDmCompletion(
   const lines = trimmed.split("\n")
   const lastLine = (lines[lines.length - 1] ?? "").trim()
   if (/^🎲\s*ROLL:/i.test(lastLine)) return false
+  if (parseRollRequest(lastLine) || parseRollRequest(trimmed)) return false
   if (/\[CHOICES\]\s*$/i.test(trimmed)) return true
   if (/\[\s*[A-Z][A-Z_ ][^\]]*$/i.test(trimmed)) return true
 

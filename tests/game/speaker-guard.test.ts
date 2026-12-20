@@ -18,6 +18,11 @@ describe("pronoun speaker guard", () => {
     expect(detectSpeakingNpcName('**she** whispered, "Hello."')).toBeNull()
   })
 
+  it("does not take she from a trailing speech tag", () => {
+    const blocks = parseStoryBeat('"Stay close," she says.')
+    expect(blocks[0]).toMatchObject({ kind: "dialogue", speaker: null, text: "Stay close" })
+  })
+
   it("does not treat a pronoun as a portrait speaker id", () => {
     expect(isBlockedSpeakerName("she")).toBe(true)
     expect(isBlockedSpeakerName("Miri")).toBe(false)

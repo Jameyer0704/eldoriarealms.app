@@ -49,12 +49,16 @@ function stripLeadingHeader(block: string): string {
   return block
 }
 
+function dialogueSpeaker(name: string | null | undefined): string | null {
+  return canonicalSpeakerName(name)
+}
+
 function parseDialogue(text: string): StoryBlock | null {
   const speakerQuoted = text.match(SPEAKER_QUOTED)
   if (speakerQuoted) {
     return {
       kind: "dialogue",
-      speaker: canonicalSpeakerName(speakerQuoted[1]!.trim()),
+      speaker: dialogueSpeaker(speakerQuoted[1]!.trim()),
       text: speakerQuoted[2]!.trim(),
     }
   }
@@ -63,7 +67,7 @@ function parseDialogue(text: string): StoryBlock | null {
   if (namedTag) {
     return {
       kind: "dialogue",
-      speaker: canonicalSpeakerName(namedTag[2]!.trim()),
+      speaker: dialogueSpeaker(namedTag[2]!.trim()),
       text: cleanQuotedDialogue(namedTag[1]!.trim()),
     }
   }
@@ -78,7 +82,7 @@ function parseDialogue(text: string): StoryBlock | null {
     const nameMatch = tag.match(/^([A-Za-z][A-Za-z\s.'-]{0,30}?)\s+(says|asks)/i)
     return {
       kind: "dialogue",
-      speaker: canonicalSpeakerName(nameMatch?.[1]?.trim() ?? null),
+      speaker: dialogueSpeaker(nameMatch?.[1]?.trim() ?? null),
       text: cleanQuotedDialogue(quotedWithTag[1]!.trim()),
     }
   }

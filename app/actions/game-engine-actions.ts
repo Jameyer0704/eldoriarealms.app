@@ -35,6 +35,12 @@ import {
 import { recoverDmOutput } from "@/lib/game/dm-output"
 import { clearFailedAttemptForRetry, discardUnansweredPlayerAction, voidFailedDmTurn } from "@/lib/game/dm-turn-void"
 import { narrationProviderOptions } from "@/lib/ai/openrouter-reasoning"
+import {
+  canStartDmAttempt,
+  dmAttemptTimeoutMs,
+  isDmTimeoutError,
+  remainingDmBudgetMs,
+} from "@/lib/ai/dm-budget"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
 import {
   evaluateSpendBreaker,
@@ -824,12 +830,19 @@ Continue with the direct consequence of the player's words or action. Use only t
   let triedMatureXai = false
 
   // Transient API retries (rate limits) are separate from one quality retry
-  // for truncated or interrupted narration streams.
-  const maxAttempts = world ? 2 : 3
+  // for truncated or interrupted narration streams. Total wall time stays
+  // under the 60s stream route limit.
+  const startedAt = Date.now()
+  const maxAttempts = 2
   qualityLoop: for (let qualityAttempt = 1; qualityAttempt <= 2; qualityAttempt++) {
     if (qualityAttempt > 1) onStreamReset?.()
     let streamedToClient = false
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const remainingMs = remainingDmBudgetMs(startedAt)
+      if (!canStartDmAttempt(remainingMs)) {
+        logger.error("dm_unavailable", { sessionId: session_id, err: "DM_WALL_BUDGET" })
+        throw new Error("DM_UNAVAILABLE")
+      }
       try {
         const result = streamText({
           model: route.model,
@@ -838,7 +851,7 @@ Continue with the direct consequence of the player's words or action. Use only t
           maxOutputTokens: isOpeningBeat ? 320 : 360,
           ...(world ? { maxRetries: 0 } : {}),
           temperature: isTrustedDiceResult ? 0.45 : 0.7,
-          abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
+          abortSignal: AbortSignal.timeout(dmAttemptTimeoutMs({ opening: isOpeningBeat, remainingMs })),
           providerOptions: narrationProviderOptions(
             route,
             route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
@@ -932,12 +945,14 @@ Continue with the direct consequence of the player's words or action. Use only t
           continue
         }
         const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
-        if (transient && attempt < maxAttempts) {
+        const timedOut = isDmTimeoutError(err)
+        const budgetLeft = remainingDmBudgetMs(startedAt)
+        if ((transient || timedOut) && attempt < maxAttempts && canStartDmAttempt(budgetLeft)) {
           logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
           await new Promise((r) => setTimeout(r, 1500 * attempt + Math.random() * 500))
           continue
         }
-        if (qualityAttempt < 2 && msg === DM_EMPTY_COMPLETION) {
+        if (qualityAttempt < 2 && (msg === DM_EMPTY_COMPLETION || timedOut) && canStartDmAttempt(budgetLeft)) {
           continue qualityLoop
         }
         logger.error("dm_unavailable", { sessionId: session_id, err: msg })
@@ -1486,10 +1501,7 @@ async function processPlayerAction(
   const narrationRejected =
     !rawNarration.trim() ||
     recovered.narration === "The scene holds." ||
-    isTruncatedDmCompletion(rawNarration) ||
-    (parsed.diceRollRequested &&
-      !opts.suppressDeathSaveTags &&
-      !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim())
+    isTruncatedDmCompletion(rawNarration)
   if (opts.claim && narrationRejected) {
     throw new Error("DM_UNAVAILABLE")
   }
@@ -1647,6 +1659,7 @@ async function processPlayerAction(
   }
   opts.onNarrationReady?.()
 
+  try {
   if (!isDiceResult) {
     try {
       const { maybeGrantPlayerReferralOnFirstTurn } = await import("@/lib/growth/player-referral")
@@ -2065,6 +2078,12 @@ async function processPlayerAction(
   }
 
   revalidatePath(`/game/${session_id}`, "page")
+  } catch (err) {
+    logger.error("dm_turn_bookkeeping_failed", {
+      sessionId: session_id,
+      err: String(err),
+    })
+  }
 }
 
 /** Seed templated story memory before the opening stream (no LLM). */
