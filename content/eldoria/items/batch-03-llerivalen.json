@@ -543,5 +543,30 @@
       "itemType": "keepsake"
     },
     "canon_status": "proposed in cast backfill; keepsake not named in cast-roster.md"
+  },
+  {
+    "id": "i-ll-privy-vault-vial",
+    "repo_id": "i_ll_privy_vault_vial",
+    "name": "Dated Vault Vial",
+    "kind": "collectible",
+    "story_kind": "lore",
+    "rarity": "uncommon",
+    "value_gp": 0,
+    "description": "A sealed glass vial from the Privy Vault shelf, labeled with a date instead of a name.",
+    "story": "A sealed glass vial from the Privy Vault shelf, labeled with a date instead of a name.",
+    "look": "Smoky glass, a wax seal the color of dried ink, and a paper label bearing only a date in a clerk's careful hand.",
+    "lore": "In the Privy Vault, the court kept what it took from people it meant to forget. Each vial carries a date instead of a name, as if a day could be owned and a person could not. One date looks familiar, and the wax is still warm to the imagination.",
+    "giftable": false,
+    "quest_ids": [
+      "q-ll-ledger-without-a-name"
+    ],
+    "drop_from": "loc-privy-vault",
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Cool glass, ink-dark wax, and a label with a date and no name.",
+      "mechanical": "Collectible lore item from the sealed shelf in the Privy Vault.",
+      "itemType": "lore"
+    }
   }
 ]

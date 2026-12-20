@@ -58,105 +58,6 @@
       "faction_contacts": [],
       "jobs": [],
       "restricted_for_procedural": false
-    },
-    "explore": {
-      "schema": 1,
-      "locationId": "loc-frosthold",
-      "region": "frosthold",
-      "template": "wild",
-      "layers": {
-        "midground": {
-          "day": "TODO:location-frosthold-day"
-        },
-        "foreground": "TODO:scene-frosthold-fg"
-      },
-      "focal": {
-        "x": 0.5,
-        "y": 0.55
-      },
-      "lighting": {
-        "morning": {
-          "tint": "none"
-        },
-        "dusk": {
-          "tint": "rgba(120,70,140,.18)"
-        },
-        "night": {
-          "tint": "rgba(20,24,60,.28)"
-        }
-      },
-      "walkable": [
-        "################################",
-        "################################",
-        "################################",
-        "###..........................###",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "###..........................###",
-        "####........................####",
-        "################################",
-        "################################"
-      ],
-      "spawns": {
-        "default": {
-          "x": 0.5156,
-          "y": 0.6389
-        },
-        "from:frosthold-road": {
-          "x": 0.0781,
-          "y": 0.5833
-        }
-      },
-      "hotspots": [
-        {
-          "id": "hs-exit-frosthold-road",
-          "type": "door",
-          "label": "Frosthold Road",
-          "shape": {
-            "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
-            "w": 0.08,
-            "h": 0.14
-          },
-          "standAt": {
-            "x": 0.0781,
-            "y": 0.5833
-          },
-          "refId": "loc-frosthold->frosthold-road",
-          "defaultAction": "go_through",
-          "actions": [
-            "go_through",
-            "inspect"
-          ]
-        }
-      ],
-      "npcSpawns": [],
-      "exits": [
-        {
-          "hotspotId": "hs-exit-frosthold-road",
-          "to": "frosthold-road",
-          "exitKey": "loc-frosthold->frosthold-road",
-          "label": "Frosthold Road",
-          "turns": 1,
-          "arriveAt": {
-            "x": 0.0781,
-            "y": 0.5833
-          }
-        }
-      ],
-      "combat": {
-        "enabled": false
-      },
-      "rating": "pg13"
     }
   },
   {
@@ -269,9 +170,9 @@
       "template": "wild",
       "layers": {
         "midground": {
-          "day": "TODO:location-frosthold-road-day"
+          "day": "TODO:location-frosthold-road-day-mid"
         },
-        "foreground": "TODO:scene-frosthold-road-fg"
+        "foreground": "TODO:location-frosthold-road-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -717,9 +618,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-blackmere-castle-day"
+          "day": "TODO:location-blackmere-castle-day-mid"
         },
-        "foreground": "TODO:scene-blackmere-castle-fg"
+        "foreground": "TODO:location-blackmere-castle-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -1050,6 +951,52 @@
             "cast"
           ],
           "inspectText": "Hold banners hang from the beams, faded and proud. One hook is empty."
+        },
+        {
+          "id": "hs-npc-general-korr",
+          "type": "npc",
+          "label": "General Korr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5119,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5469,
+            "y": 0.6389
+          },
+          "refId": "general-korr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ],
+            "all": [
+              {
+                "not": {
+                  "flag": "boss_korr_fight_started"
+                }
+              },
+              {
+                "not": {
+                  "flag": "boss_korr_done"
+                }
+              }
+            ]
+          },
+          "lockedActions": {
+            "attack": {
+              "until": "boss_korr_fight_started",
+              "reason": "He is guarded and not yet ready to fight. The battle comes later, on the walls."
+            }
+          }
         }
       ],
       "npcSpawns": [
@@ -1096,6 +1043,43 @@
             "night": null
           },
           "hotspotId": "hs-npc-crown-envoy-isolde-varr"
+        },
+        {
+          "npcId": "general-korr",
+          "at": {
+            "x": 0.5469,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5469,
+              "y": 0.5833
+            },
+            "night": {
+              "x": 0.5469,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-general-korr",
+          "visibleWhen": {
+            "all": [
+              {
+                "not": {
+                  "flag": "boss_korr_fight_started"
+                }
+              },
+              {
+                "not": {
+                  "flag": "boss_korr_done"
+                }
+              }
+            ]
+          },
+          "offHours": true
         }
       ],
       "exits": [
@@ -1304,9 +1288,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-iron-gates-day"
+          "day": "TODO:location-iron-gates-day-mid"
         },
-        "foreground": "TODO:scene-iron-gates-fg"
+        "foreground": "TODO:location-iron-gates-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -1843,9 +1827,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-blackmere-training-yard-day"
+          "day": "TODO:location-blackmere-training-yard-day-mid"
         },
-        "foreground": "TODO:scene-blackmere-training-yard-fg"
+        "foreground": "TODO:location-blackmere-training-yard-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2264,9 +2248,9 @@
       "template": "tavern",
       "layers": {
         "midground": {
-          "day": "TODO:location-blackmere-mead-hall-day"
+          "day": "TODO:location-blackmere-mead-hall-day-mid"
         },
-        "foreground": "TODO:scene-blackmere-mead-hall-fg"
+        "foreground": "TODO:location-blackmere-mead-hall-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2818,9 +2802,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-blackmere-forge-day"
+          "day": "TODO:location-blackmere-forge-day-mid"
         },
-        "foreground": "TODO:scene-blackmere-forge-fg"
+        "foreground": "TODO:location-blackmere-forge-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3233,9 +3217,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-iron-hearth-day"
+          "day": "TODO:location-iron-hearth-day-mid"
         },
-        "foreground": "TODO:scene-iron-hearth-fg"
+        "foreground": "TODO:location-iron-hearth-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3643,9 +3627,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-blackmere-battlements-day"
+          "day": "TODO:location-blackmere-battlements-day-mid"
         },
-        "foreground": "TODO:scene-blackmere-battlements-fg"
+        "foreground": "TODO:location-blackmere-battlements-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3767,7 +3751,17 @@
           "visibleWhen": {
             "not": {
               "flag": "boss_korr_done"
-            }
+            },
+            "all": [
+              {
+                "flag": "boss_korr_fight_started"
+              },
+              {
+                "not": {
+                  "flag": "boss_korr_done"
+                }
+              }
+            ]
           }
         },
         {
@@ -3936,9 +3930,16 @@
           },
           "hotspotId": "hs-npc-general-korr",
           "visibleWhen": {
-            "not": {
-              "flag": "boss_korr_done"
-            }
+            "all": [
+              {
+                "flag": "boss_korr_fight_started"
+              },
+              {
+                "not": {
+                  "flag": "boss_korr_done"
+                }
+              }
+            ]
           }
         }
       ],
@@ -4091,9 +4092,9 @@
       "template": "wild",
       "layers": {
         "midground": {
-          "day": "TODO:location-korrs-camp-day"
+          "day": "TODO:location-korrs-camp-day-mid"
         },
-        "foreground": "TODO:scene-korrs-camp-fg"
+        "foreground": "TODO:location-korrs-camp-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -4393,9 +4394,96 @@
             "cast"
           ],
           "inspectText": "Armoured war-hounds were chained along this rail. The chains hang empty now."
+        },
+        {
+          "id": "hs-npc-general-korr",
+          "type": "npc",
+          "label": "General Korr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "general-korr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon"
+            ],
+            "all": [
+              {
+                "not": {
+                  "flag": "boss_korr_fight_started"
+                }
+              },
+              {
+                "not": {
+                  "flag": "boss_korr_done"
+                }
+              }
+            ]
+          },
+          "lockedActions": {
+            "attack": {
+              "until": "boss_korr_fight_started",
+              "reason": "He is guarded and not yet ready to fight. The battle comes later, on the walls."
+            }
+          }
         }
       ],
-      "npcSpawns": [],
+      "npcSpawns": [
+        {
+          "npcId": "general-korr",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-general-korr",
+          "visibleWhen": {
+            "all": [
+              {
+                "not": {
+                  "flag": "boss_korr_fight_started"
+                }
+              },
+              {
+                "not": {
+                  "flag": "boss_korr_done"
+                }
+              }
+            ]
+          }
+        }
+      ],
       "exits": [
         {
           "hotspotId": "hs-exit-iron-gates",
@@ -4534,9 +4622,9 @@
       "template": "wild",
       "layers": {
         "midground": {
-          "day": "TODO:location-frosthold-ridge-day"
+          "day": "TODO:location-frosthold-ridge-day-mid"
         },
-        "foreground": "TODO:scene-frosthold-ridge-fg"
+        "foreground": "TODO:location-frosthold-ridge-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -4955,9 +5043,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-hot-spring-lodge-day"
+          "day": "TODO:location-hot-spring-lodge-day-mid"
         },
-        "foreground": "TODO:scene-hot-spring-lodge-fg"
+        "foreground": "TODO:location-hot-spring-lodge-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -5233,9 +5321,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-spared-village-day"
+          "day": "TODO:location-spared-village-day-mid"
         },
-        "foreground": "TODO:scene-spared-village-fg"
+        "foreground": "TODO:location-spared-village-dusk-fg"
       },
       "focal": {
         "x": 0.5,

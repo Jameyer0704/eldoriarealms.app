@@ -13,10 +13,10 @@ describe("explore plate-space (mobile crop)", () => {
   it("keeps a center-plate hotspot on screen after crop", () => {
     const scene = harbor()
     const focal = sceneFocal(scene)
-    const register = scene.hotspots.find((h) => h.id === "hs-tide-register")!
-    expect(pointVisibleInMobileCrop(register.standAt, focal)).toBe(true)
+    const shrine = scene.hotspots.find((h) => h.id === "hs-exit-nerissa-reef-shrine")!
+    expect(pointVisibleInMobileCrop(shrine.standAt, focal)).toBe(true)
 
-    const viewport = plateToMobileViewport(register.standAt, focal)
+    const viewport = plateToMobileViewport(shrine.standAt, focal)
     expect(viewport.x).toBeGreaterThan(0.2)
     expect(viewport.x).toBeLessThan(0.8)
     expect(viewport.y).toBeGreaterThan(0)

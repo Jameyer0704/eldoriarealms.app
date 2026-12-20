@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "note": "ShopDef list (explore-mode-spec §6.3) referenced by explore.shops[] and shop hotspots' refId. merchantNpcId null = unstaffed stall/counter (no named merchant in canon). Stock uses content/items ids.",
+  "note": "ShopDef list (explore-mode-spec §6.3) referenced by explore.shops[] and shop hotspots' refId. Every shop has a named merchant; merchants added for formerly unstaffed shops are adults and non-romanceable (see merchants[]). Stock uses content/items ids.",
   "shops": [
     {
       "id": "shop-harbor-rope",
       "locationId": "loc-harbor-docks",
-      "merchantNpcId": null,
+      "merchantNpcId": "harbor-rope-seller-tobin-hale",
       "stock": [
         {
           "itemId": "i-ferry-rope-bracelet",
@@ -72,7 +72,7 @@
     {
       "id": "shop-salt-market-night",
       "locationId": "loc-salt-market",
-      "merchantNpcId": null,
+      "merchantNpcId": "salt-market-night-trader-sella-quill",
       "stock": [
         {
           "itemId": "i-brass-star-chart",
@@ -125,7 +125,7 @@
     {
       "id": "shop-rivervale-quays",
       "locationId": "loc-rivervale-quays",
-      "merchantNpcId": null,
+      "merchantNpcId": "rivervale-bargeman-bram-tallow",
       "stock": [
         {
           "itemId": "i-rv-rope-knot-bracelet",
@@ -159,7 +159,7 @@
     {
       "id": "shop-sunken-court-champagne",
       "locationId": "loc-sunken-court",
-      "merchantNpcId": null,
+      "merchantNpcId": "sunken-court-champagne-steward-lucan-dey",
       "stock": [
         {
           "itemId": "i-ll-spire-champagne",
@@ -181,7 +181,7 @@
     {
       "id": "shop-marble-spires-favor",
       "locationId": "loc-marble-spires",
-      "merchantNpcId": null,
+      "merchantNpcId": "marble-spires-favor-merchant-ameline-roche",
       "stock": [
         {
           "itemId": "i-ll-masquerade-ribbon",
@@ -208,7 +208,7 @@
     {
       "id": "shop-starfall-concord",
       "locationId": "loc-starfall-academy",
-      "merchantNpcId": null,
+      "merchantNpcId": "starfall-concord-quartermaster-iven-calder",
       "stock": [
         {
           "itemId": "i-sg-cedar-ink",
@@ -243,7 +243,7 @@
     {
       "id": "shop-blackmere-mead-hall",
       "locationId": "loc-blackmere-mead-hall",
-      "merchantNpcId": null,
+      "merchantNpcId": "blackmere-mead-keeper-hesta-keld",
       "stock": [
         {
           "itemId": "i-fh-spiced-wine",
@@ -268,7 +268,7 @@
     {
       "id": "shop-blackmere-forge",
       "locationId": "loc-blackmere-forge",
-      "merchantNpcId": null,
+      "merchantNpcId": "blackmere-forge-factor-garrun-holt",
       "stock": [
         {
           "itemId": "i-fh-iron-ring",
@@ -349,6 +349,186 @@
         "afternoon",
         "dusk",
         "night"
+      ]
+    },
+    {
+      "id": "shop-weavers-glade",
+      "locationId": "loc-weavers-glade",
+      "merchantNpcId": "weavers-glade-trader-linnea-thorne",
+      "stock": [
+        {
+          "itemId": "i-sw-mist-salve",
+          "qty": 3,
+          "restockDays": 2
+        },
+        {
+          "itemId": "i-sw-silk-wraps",
+          "qty": 2,
+          "restockDays": 3
+        },
+        {
+          "itemId": "i-sw-fern-charm",
+          "qty": 2,
+          "restockDays": 3
+        },
+        {
+          "itemId": "i-sw-way-lantern-oil",
+          "qty": 3,
+          "restockDays": 2
+        }
+      ],
+      "buyMultiplier": 1,
+      "sellMultiplier": 0.5,
+      "openTimes": [
+        "morning",
+        "afternoon",
+        "dusk"
+      ]
+    },
+    {
+      "id": "shop-cinderwatch-charter",
+      "locationId": "loc-cinderwatch",
+      "merchantNpcId": "cinderwatch-market-trader-maud-ferris",
+      "stock": [
+        {
+          "itemId": "i-am-border-rations",
+          "qty": "unlimited"
+        },
+        {
+          "itemId": "i-am-dust-salve",
+          "qty": 3,
+          "restockDays": 2
+        },
+        {
+          "itemId": "i-am-leather-bracer",
+          "qty": 2,
+          "restockDays": 3
+        },
+        {
+          "itemId": "i-am-war-draught",
+          "qty": 2,
+          "restockDays": 3
+        }
+      ],
+      "buyMultiplier": 1,
+      "sellMultiplier": 0.5,
+      "openTimes": [
+        "dawn",
+        "morning",
+        "afternoon",
+        "dusk"
+      ]
+    }
+  ],
+  "merchants": [
+    {
+      "id": "harbor-rope-seller-tobin-hale",
+      "name": "Tobin Hale",
+      "role": "rope-seller",
+      "age": 46,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-harbor-rope"
+      ]
+    },
+    {
+      "id": "salt-market-night-trader-sella-quill",
+      "name": "Sella Quill",
+      "role": "night trader",
+      "age": 39,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-salt-market-night"
+      ]
+    },
+    {
+      "id": "rivervale-bargeman-bram-tallow",
+      "name": "Bram Tallow",
+      "role": "bargeman",
+      "age": 52,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-rivervale-quays"
+      ]
+    },
+    {
+      "id": "sunken-court-champagne-steward-lucan-dey",
+      "name": "Lucan Dey",
+      "role": "champagne gallery steward",
+      "age": 41,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-sunken-court-champagne"
+      ]
+    },
+    {
+      "id": "marble-spires-favor-merchant-ameline-roche",
+      "name": "Ameline Roche",
+      "role": "favor merchant",
+      "age": 35,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-marble-spires-favor"
+      ]
+    },
+    {
+      "id": "starfall-concord-quartermaster-iven-calder",
+      "name": "Iven Calder",
+      "role": "Concord quartermaster",
+      "age": 57,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-starfall-concord"
+      ]
+    },
+    {
+      "id": "blackmere-mead-keeper-hesta-keld",
+      "name": "Hesta Keld",
+      "role": "mead keeper",
+      "age": 49,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-blackmere-mead-hall"
+      ]
+    },
+    {
+      "id": "blackmere-forge-factor-garrun-holt",
+      "name": "Garrun Holt",
+      "role": "forge factor",
+      "age": 44,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-blackmere-forge"
+      ]
+    },
+    {
+      "id": "weavers-glade-trader-linnea-thorne",
+      "name": "Linnea Thorne",
+      "role": "glade trader",
+      "age": 29,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-weavers-glade"
+      ]
+    },
+    {
+      "id": "cinderwatch-market-trader-maud-ferris",
+      "name": "Maud Ferris",
+      "role": "charter market trader",
+      "age": 44,
+      "adult": true,
+      "romanceable": false,
+      "shop_ids": [
+        "shop-cinderwatch-charter"
       ]
     }
   ]

@@ -1,0 +1,1626 @@
+[
+  {
+    "id": "rowan-belladonna-greeting-stranger",
+    "npc_id": "rowan-belladonna",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Well. A traveler who hasn't given their name yet. How refreshing."
+      },
+      {
+        "speaker": "npc",
+        "text": "Rowan. That's all you get for free."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-greeting-acquaintance",
+    "npc_id": "rowan-belladonna",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Back again? The forest must like you. Or I do."
+      },
+      {
+        "speaker": "npc",
+        "text": "Careful where you step. Or don't. I'll catch you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-greeting-friend",
+    "npc_id": "rowan-belladonna",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I saved you an orchid."
+      },
+      {
+        "speaker": "npc",
+        "text": "You still haven't told me your name. I like that about you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-greeting-spark",
+    "npc_id": "rowan-belladonna",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I keep finding paths that lead to you. I swear I'm not moving them."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come closer. I don't bite. Unless asked."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-greeting-confidant",
+    "npc_id": "rowan-belladonna",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You know what I did for the Briar Queen. And you stayed."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stay up in the canopy with me tonight?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-greeting-beloved",
+    "npc_id": "rowan-belladonna",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. Every path I walk leads back to you now."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. Let me look at you in the dawn light."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-dialogue-options",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Rowan why the paths shift",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Rowan about the Briar Queen",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Rowan a secret that isn't your name",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Rowan about finding paths that lead to you",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Rowan to a riddle",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to help Rowan free the paths",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Rowan they don't have to bargain for kindness",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Rowan a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-sw-silk-cloak",
+        "i-pear-blossom-comb"
+      ],
+      "liked": [
+        "i-lark-song-box",
+        "i-sg-star-pendant"
+      ],
+      "disliked": [],
+      "hated": [
+        "i-fh-iron-ring"
+      ]
+    },
+    "gift_taste_pending": {
+      "disliked": [
+        "i_am_war_draught"
+      ]
+    },
+    "gift_taste_note": "Roster lists disliked i_am_war_draught; that item belongs to batch-08 (Ashbound Marches) and is recorded here until defined.",
+    "lead_profile": {
+      "repo_id": "rowan_silk",
+      "name": "Rowan Belladonna",
+      "gender": "nonbinary",
+      "pronouns": "they/them",
+      "age": 28,
+      "species": "Fae",
+      "role": "Forest trickster and guide of the Shifting Canopy",
+      "look": "Lithe, moss-emerald silk tunic draped off one shoulder, dark curls woven with night-orchids, pointed ears, teasing emerald eyes.",
+      "voice": "flirtatious, uncanny, unexpectedly tender when trusted",
+      "want": "Free Silkwood's paths from the Briar Queen's grip",
+      "flaw": "Turns every feeling into a bargain so no one can see how much they care",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-sw-rowan-orchids"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "rowan-belladonna-milestone-acquaintance",
+        "rowan-belladonna-milestone-friend",
+        "rowan-belladonna-milestone-spark",
+        "rowan-belladonna-milestone-confidant",
+        "rowan-belladonna-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-sw-rowan-orchid-pin",
+      "schedule": {
+        "dawn": "loc-shifting-canopy",
+        "morning": "loc-shifting-canopy",
+        "afternoon": "loc-weavers-glade",
+        "dusk": "loc-shifting-canopy",
+        "night": "loc-rowan-treehouse"
+      },
+      "schedule_note": "cast-roster.md: Dawn-Night Shifting Canopy & Weaver's Glade. Afternoon in Weaver's Glade and night in the treehouse are batch-07 placements within that range.",
+      "portrait_brief": "Rowan Belladonna, adult nonbinary person, 28, Fae, Forest trickster and guide of the Shifting Canopy. Lithe, moss-emerald silk tunic draped off one shoulder, dark curls woven with night-orchids, pointed ears, teasing emerald eyes. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "open to polyamory",
+      "relationship_preference_note": "open-actions.md §2.4: open to polyamory (enthusiastic if honest).",
+      "vow_ceremony": "Dawn-canopy vow, or private vow ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-gift-loved",
+    "npc_id": "rowan-belladonna",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan's teasing smile softens. You remembered what I love, they say. That's rarer than any bargain."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-gift-liked",
+    "npc_id": "rowan-belladonna",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan turns it over, delighted. Oh, this is lovely. I'll trade you a secret for it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-gift-disliked",
+    "npc_id": "rowan-belladonna",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan wrinkles their nose. War draughts. They smell like borders and endings."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-gift-hated",
+    "npc_id": "rowan-belladonna",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan steps back, ears flat. Cold iron. Take it away, please. It burns."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-milestone-acquaintance",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan offers you an orchid. A gift, they say. No price. Don't look so suspicious."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-milestone-friend",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan sits beside you on a mossy root. You never gave me your name, they say. Good. I'd rather earn it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-milestone-spark",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the dance, Rowan stays close, breathless. I'd trade every secret I have, they say, to dance with you again."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-milestone-confidant",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the canopy, Rowan tells you about guiding for the Briar Queen. I led people into dreams, they say. Help me lead them out."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-milestone-beloved",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At dawn, Rowan holds out a silver orchid pin. No bargains, they say. Just this, if you want it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-beat-competence",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A weaver who doubted you watches you follow the shifting paths without faltering. Rowan grins. Told you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-beat-power",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When the forest's voices press for your name, you bargain with wit and nerve, and the whispers fall silent."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-beat-chosen",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan turns down a fae lord's offer of a safe path out of Silkwood. I've already chosen where I stay, they say, looking at you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-beat-tenderness",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the Briar Queen falls, Rowan tends the thorn scratches on your arm, voice dropping low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-beat-protection",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A razor-vine lashes toward Rowan, and you pull them clear. Later they lead you out of a trap, without a word."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-romance-closed-door",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In a hidden hollow, Rowan takes your hand. If you lean in, they kiss you, teasing and then tender. Fade to black as the mist curls close."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-romance-confidant-closed-door",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Fireflies drift through the treehouse canopy. Rowan takes your hand. Stay, they say. If you lean in, they kiss you slowly. Fade to black as the fireflies dim."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-memory-rowan-lean-in",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "rowan_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Rowan asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You leaned in, they say softly. I keep thinking about it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-memory-rowan-romance-declined",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "rowan_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Rowan a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Friends, they say, and smiles. I'm glad of it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-quest-rowan-orchids",
+    "npc_id": "rowan-belladonna",
+    "context": "quest:q-sw-rowan-orchids",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan sits beside you on a mossy root. You never gave me your name, they say. Good. I'd rather earn it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "rowan-belladonna-mature-slow-burn",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "If you want me to stop, just say it. I'll listen.",
+      "choices": [
+        "heart: Stay with Rowan",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "rowan-belladonna-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Fireflies drift through the treehouse canopy. Rowan takes your hand. Stay, they say. If you lean in, they kiss you slowly. Fade to black as the fireflies dim."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Fireflies drift through the moss-soft canopy. Rowan steps close, orchid-sweet and warm, and stops a breath away. If you want me to stop, they murmur, just say it. I'll listen. If you stay, they lean in, and the kiss is teasing at first, then unexpectedly tender. Fade to black as the fireflies dim."
+      }
+    ],
+    "afterglow": "Rowan admits they kept everyone at a trade's length because they were afraid of being known. You know me now, they say. I'm not running.",
+    "setting_note": "Rowan's moss-soft treehouse canopy lit by fireflies, at night. Adults only (Rowan Belladonna is 28).",
+    "m3_conformance": "Adults 21+ (Rowan Belladonna 28 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "rowan-belladonna-mature-steamy",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "If you want me to stop, just say it. I'll listen.",
+      "choices": [
+        "heart: Stay with Rowan",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "rowan-belladonna-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Fireflies drift through the treehouse canopy. Rowan takes your hand. Stay, they say. If you lean in, they kiss you slowly. Fade to black as the fireflies dim."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Silk mist curls around bare shoulders in a hidden hollow. Rowan draws you in, rain and night-orchids in the air, and pauses. Tell me you want this. When you do, their laughter turns soft. The kiss deepens, slow and hungry, and their fingers trace the line of your collar. Heat and mist carry the scene until the hollow goes quiet."
+      }
+    ],
+    "afterglow": "Rowan admits they kept everyone at a trade's length because they were afraid of being known. You know me now, they say. I'm not running.",
+    "setting_note": "Rowan's moss-soft treehouse canopy lit by fireflies, at night. Adults only (Rowan Belladonna is 28).",
+    "m3_conformance": "Adults 21+ (Rowan Belladonna 28 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "rowan-belladonna-mature-explicit",
+    "npc_id": "rowan-belladonna",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "If you want me to stop, just say it. I'll listen.",
+      "choices": [
+        "heart: Stay with Rowan",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "rowan-belladonna-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Fireflies drift through the treehouse canopy. Rowan takes your hand. Stay, they say. If you lean in, they kiss you slowly. Fade to black as the fireflies dim."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The moss-soft treehouse canopy is lit by fireflies. Rowan closes the silk curtain and turns to you, teasing gone soft. Say you want this, and mean it, they say. When you draw them close, they kiss you slowly, pausing whenever you pause, smiling when you reach for them in turn. They undress you gently, unhurried, learning what makes you say their name. When you move together it is warm and passionate, playful and tender by turns, firefly light moving over you both. Afterward Rowan lies against you, fingers tracing idle lines along your arm. Stay, they murmur. I don't trade this away."
+      }
+    ],
+    "afterglow": "Rowan admits they kept everyone at a trade's length because they were afraid of being known. You know me now, they say. I'm not running.",
+    "setting_note": "Rowan's moss-soft treehouse canopy lit by fireflies, at night. Adults only (Rowan Belladonna is 28).",
+    "m3_conformance": "Adults 21+ (Rowan Belladonna 28 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sylva-nightbloom-greeting-stranger",
+    "npc_id": "sylva-nightbloom",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Stay on the path. The forest moves at dusk."
+      },
+      {
+        "speaker": "npc",
+        "text": "Sylva Nightbloom. I keep travelers alive."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-greeting-acquaintance",
+    "npc_id": "sylva-nightbloom",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You again. Good. Stay close."
+      },
+      {
+        "speaker": "npc",
+        "text": "Need a guide? Or just someone to walk with?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-greeting-friend",
+    "npc_id": "sylva-nightbloom",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I was watching for you."
+      },
+      {
+        "speaker": "npc",
+        "text": "Walk with me. It's quieter with you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-greeting-spark",
+    "npc_id": "sylva-nightbloom",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "I keep finding reasons to take the watch you're on."
+      },
+      {
+        "speaker": "npc",
+        "text": "Stand close. The mist is cold. That's my excuse."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-greeting-confidant",
+    "npc_id": "sylva-nightbloom",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You know about the ones I couldn't bring home. I don't tell anyone that."
+      },
+      {
+        "speaker": "npc",
+        "text": "Keep watch with me tonight?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-greeting-beloved",
+    "npc_id": "sylva-nightbloom",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "There you are. I don't stand guard alone anymore."
+      },
+      {
+        "speaker": "npc",
+        "text": "Come here. Let me see you're safe."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-dialogue-options",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "Ask Sylva how she tracks the shifting paths",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Sylva about the missing courier",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Sylva what you're fighting for",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tease Sylva about watching for you",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Sylva to an archery contest",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand with Sylva against the Briar Queen",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Tell Sylva she doesn't have to keep watch alone",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Sylva a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-sw-silk-cloak",
+        "i-harbor-lantern"
+      ],
+      "liked": [
+        "i-rv-spiced-draught",
+        "i-honey-cakes"
+      ],
+      "disliked": [
+        "i-court-perfume"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "sylva_thorn",
+      "name": "Sylva Nightbloom",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 30,
+      "species": "Wood Elf",
+      "role": "Ranger and quiet bodyguard of the Silkwood Border",
+      "look": "Tall, sun-dappled bronze skin, dark braided hair, fitted forest-leather armor, silver longbow, calm leaf-green eyes.",
+      "voice": "stoic, fiercely watchful, speaks softly and means every word",
+      "want": "Guard travelers lost in Silkwood from the Briar Queen",
+      "flaw": "Keeps watch alone because she fears losing anyone else",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-sw-sylva-arrow"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "stage_greetings": 6,
+      "bond_tiers": {
+        "stranger": "0",
+        "acquaintance": "affection >= 1, >= 2 turns",
+        "friend": "affection >= 3, trust >= 2",
+        "spark": "affection >= 5, trust >= 3, tension <= 3; unlocks Duet Magic",
+        "confidant": "affection >= 6, trust >= 5, secret shared; Mature eligible",
+        "beloved": "affection >= 8, trust >= 5, tension < 3, vow accepted"
+      },
+      "milestone_scenes": [
+        "sylva-nightbloom-milestone-acquaintance",
+        "sylva-nightbloom-milestone-friend",
+        "sylva-nightbloom-milestone-spark",
+        "sylva-nightbloom-milestone-confidant",
+        "sylva-nightbloom-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-sw-sylva-arrowhead",
+      "schedule": {
+        "dawn": "loc-silkwood-border",
+        "morning": "loc-silkwood-border",
+        "afternoon": "loc-weavers-glade",
+        "dusk": "loc-weavers-glade",
+        "night": "loc-weavers-glade"
+      },
+      "schedule_note": "cast-roster.md: Dawn/Morning Silkwood Border; Afternoon/Night Weaver's Glade. Dusk in Weaver's Glade is a batch-07 placement.",
+      "portrait_brief": "Sylva Nightbloom, adult woman, 30, Wood Elf, Ranger and quiet bodyguard of the Silkwood Border. Tall, sun-dappled bronze skin, dark braided hair, fitted forest-leather armor, silver longbow, calm leaf-green eyes. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_preference": "conditional",
+      "relationship_preference_note": "open-actions.md §2.4: conditional; needs trust >= 6 and reassurance.",
+      "vow_ceremony": "Forest-shrine vow, or private vow ([BOND_VOW] at beloved)"
+    },
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-gift-loved",
+    "npc_id": "sylva-nightbloom",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva holds it carefully, and a rare smile touches her face. You remembered, she says softly. Thank you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-gift-liked",
+    "npc_id": "sylva-nightbloom",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva nods, pleased. Good choice, she says. I'll keep it close."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-gift-disliked",
+    "npc_id": "sylva-nightbloom",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva's nose wrinkles slightly. Court perfume, she says. It hides the forest."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-gift-hated",
+    "npc_id": "sylva-nightbloom",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva's face hardens. A forged seal, she says. Someone lost their name to that. Take it away."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-milestone-acquaintance",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva shows you the tracks at the forest edge. Learn to read them, she says, and the forest can't keep you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-milestone-friend",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva lets you carry her spare quiver. I don't trust many people with that, she says."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-milestone-spark",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the campfire, Sylva looks at you a moment longer than usual. I'm glad you stayed, she says softly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-milestone-confidant",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:confidant",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the shrine, Sylva tells you about the travelers she lost. I keep trying, she says. It's easier with you beside me."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-milestone-beloved",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the forest shrine, Sylva holds out a silver arrowhead on a braided cord. This one I want to give to someone who stayed. Will you keep it?"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-beat-competence",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A border trader who doubted you watches you track a trail through the moss. Sylva nods. Good eyes."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-beat-power",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "When travelers argue about turning back, you lay out the safe path, and they listen."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-beat-chosen",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "chosen"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva turns down a Company offer of paid escort work at the border. I guard who I choose, she says, looking at you."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-beat-tenderness",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "tenderness"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the Briar Queen falls, Sylva binds the cut on your arm by the shrine candles, voice dropping low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-beat-protection",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "friend"
+    },
+    "fantasy_beats": [
+      "protection"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A razor-vine lashes toward Sylva, and you knock it aside. Later she steps between you and the thorns."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-romance-closed-door",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the campfire, Sylva takes your hand. If you lean in, she kisses you, quiet and sure. Fade to black as the fire burns low."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-romance-confidant-closed-door",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Lantern light moves on the warm spring. Sylva takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lanterns dim."
+      }
+    ],
+    "choices_note": "PG-13 base for every scene; always available.",
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-memory-sylva-lean-in",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sylva_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Sylva asked what the two of you were.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You leaned in, she says softly. I keep thinking about it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-memory-sylva-romance-declined",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "sylva_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things with Sylva a friendship.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Friends, she says, and smiles. I'm glad of it."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-quest-sylva-arrow",
+    "npc_id": "sylva-nightbloom",
+    "context": "quest:q-sw-sylva-arrow",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva lets you carry her spare quiver. I don't trust many people with that, she says."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-mature-slow-burn",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'll stop.",
+      "choices": [
+        "heart: Stay with Sylva",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "sylva-nightbloom-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Lantern light moves on the warm spring. Sylva takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lanterns dim."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Lantern light moves on the warm spring. Sylva unstraps her quiver and sets it aside, then brushes a strand of hair from your neck with steady fingers. If you'd rather I didn't, she says softly, tell me, and I'll keep watch outside. If you stay, she leans in, and her kiss is careful, then sure. Fade to black as the lanterns burn low."
+      }
+    ],
+    "afterglow": "Sylva admits she kept watch alone because she feared losing anyone else. You stayed, she says. I'll stop standing guard alone.",
+    "setting_note": "The lantern-lit mossy grotto by the warm forest spring, at night. Adults only (Sylva Nightbloom is 30).",
+    "m3_conformance": "Adults 21+ (Sylva Nightbloom 30 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sylva-nightbloom-mature-steamy",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'll stop.",
+      "choices": [
+        "heart: Stay with Sylva",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "sylva-nightbloom-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Lantern light moves on the warm spring. Sylva takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lanterns dim."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva's steady fingers brush hair from your neck, and a rare breathless smile crosses her face. Tell me you want this. When you do, she draws you close, quiet and intent. Her kiss deepens; her hands, sure and gentle, find the fastenings of your collar. Warm water and lantern glow carry the scene until the grotto goes still."
+      }
+    ],
+    "afterglow": "Sylva admits she kept watch alone because she feared losing anyone else. You stayed, she says. I'll stop standing guard alone.",
+    "setting_note": "The lantern-lit mossy grotto by the warm forest spring, at night. Adults only (Sylva Nightbloom is 30).",
+    "m3_conformance": "Adults 21+ (Sylva Nightbloom 30 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "sylva-nightbloom-mature-explicit",
+    "npc_id": "sylva-nightbloom",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'll stop.",
+      "choices": [
+        "heart: Stay with Sylva",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "sylva-nightbloom-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Lantern light moves on the warm spring. Sylva takes your hand. Stay, she says. If you lean in, she kisses you slowly. Fade to black as the lanterns dim."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The mossy grotto is lit by lanterns beside the warm forest spring. Sylva sets her bow aside and looks at you, calm and open. Tell me to stop and I'll stop, she says softly. When you draw her close, she kisses you with quiet hunger, pausing whenever you pause, smiling when you reach for her in turn. She undresses you slowly, steady hands gentle, learning what makes you say her name. When you move together it is heated and tender, patient and deep, lantern light moving over you both. Afterward she lies against you, fingers tracing idle lines along your arm. Stay, she murmurs. I'll keep watch over us both."
+      }
+    ],
+    "afterglow": "Sylva admits she kept watch alone because she feared losing anyone else. You stayed, she says. I'll stop standing guard alone.",
+    "setting_note": "The lantern-lit mossy grotto by the warm forest spring, at night. Adults only (Sylva Nightbloom is 30).",
+    "m3_conformance": "Adults 21+ (Sylva Nightbloom 30 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private adult setting."
+  },
+  {
+    "id": "rowan-belladonna-memory-boss-briar-done",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_briar_done"
+    },
+    "memory": {
+      "text": "You and Rowan broke the Briar Queen's illusion.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The paths are still again, Rowan says. You did that."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "sylva-nightbloom-memory-boss-briar-done",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_briar_done"
+    },
+    "memory": {
+      "text": "You stood beside Sylva against the Briar Queen.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "You stood beside me, Sylva says softly. I won't forget."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "marrow-wick-greeting",
+    "npc_id": "marrow-wick",
+    "context": "greeting",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Welcome to Silkwood. I'm Marrow Wick. And you are? Don't answer that."
+      },
+      {
+        "speaker": "npc",
+        "text": "Names are expensive here. Stories are cheaper, and far more interesting."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "marrow-wick-quest-q-sw-story-price",
+    "npc_id": "marrow-wick",
+    "context": "quest:q-sw-story-price",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The forest demands a toll. A true secret, or a cherished memory. Choose carefully."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "marrow-wick-quest-q-sw-marrow-lanterns",
+    "npc_id": "marrow-wick",
+    "context": "quest:q-sw-marrow-lanterns",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Follow the three lanterns. And whatever you do, don't tell them who you are."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "marrow-wick-quest-q-sw-lost-traveler",
+    "npc_id": "marrow-wick",
+    "context": "quest:q-sw-lost-traveler",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Someone wandered off at dusk. Find them before the dreams do."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "marrow-wick-idle",
+    "npc_id": "marrow-wick",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Never give your true name to a stranger in the trees. Trade a memory or a secret instead."
+      }
+    ],
+    "rating": "pg13",
+    "npc_note": "Marrow Wick's gender and pronouns are not stated in canon; lines avoid pronouns."
+  },
+  {
+    "id": "briar-queen-sylphira-idle",
+    "npc_id": "briar-queen-sylphira",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Stay. Dream. Nothing here can hurt you, and nothing ever will again."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "briar-queen-sylphira-defeated",
+    "npc_id": "briar-queen-sylphira",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "boss_briar_done"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The black roses close. You knew the real face, Sylphira whispers. How cruel, to love something true."
+      }
+    ],
+    "rating": "pg13"
+  }
+]

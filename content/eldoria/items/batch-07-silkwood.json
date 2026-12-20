@@ -1,0 +1,475 @@
+[
+  {
+    "id": "i-sw-silk-cloak",
+    "repo_id": "i_sw_silk_cloak",
+    "name": "Shifting Canopy Cloak",
+    "kind": "gear",
+    "rarity": "epic",
+    "slot": "cloak",
+    "value_gp": 400,
+    "description": "A cloak woven from Silkwood mist that blurs your outline, especially at dusk and night.",
+    "story": "Woven from Silkwood mist; blurs your outline.",
+    "look": "Cloak of pale grey-green mist-silk that ripples even in still air.",
+    "lore": "Woven by the weavers of Weaver's Glade from mist gathered at dusk. Marrow Wick says to wear it when you don't want to be named. Reward for q-sw-marrow-lanterns, and a loved gift for Rowan and Sylva.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "rowan-belladonna",
+      "sylva-nightbloom"
+    ],
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 2
+      },
+      {
+        "stat": "ac",
+        "amount": 1,
+        "when": "dusk|night"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 2
+      }
+    ],
+    "reactions": {
+      "rowan-belladonna": {
+        "kind": "gift_loved",
+        "text": "Rowan swings it around their shoulders and laughs, delighted. Mist that hides a name. You remembered."
+      },
+      "sylva-nightbloom": {
+        "kind": "gift_loved",
+        "text": "Sylva runs her fingers along the hem, quiet. It moves like the forest, she says softly. Thank you."
+      }
+    },
+    "quest_ids": [
+      "q-sw-marrow-lanterns"
+    ],
+    "canon_status": "items-catalog.md entry",
+    "mech": "Gear (epic, cloak). +2 Stealth, +1 AC at dusk/night.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Cloak of pale grey-green mist-silk that ripples even in still air.",
+      "mechanical": "Gear (epic, cloak). +2 Stealth, +1 AC at dusk/night.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-boss-briar-thorn",
+    "repo_id": "i_boss_briar_thorn",
+    "name": "Briar Thorn",
+    "kind": "boss",
+    "rarity": "epic",
+    "slot": "weapon",
+    "value_gp": 500,
+    "description": "A thorned obsidian stiletto that blooms rose-red when drawn.",
+    "story": "Thorned obsidian stiletto that blooms rose-red when drawn.",
+    "look": "Black obsidian stiletto edged with thorns, blooming rose-red along the blade when drawn.",
+    "lore": "Taken from Sylphira, the Briar Queen, when her court of black roses falls. The thorns along its spine bloom red whenever it is drawn, as if the forest still remembers her.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "attack",
+        "amount": 2
+      },
+      {
+        "stat": "stealth",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "attack",
+        "bonus": 2
+      },
+      {
+        "scope": "stealth",
+        "bonus": 2
+      }
+    ],
+    "passive_effect": "On hit, target has -2 to hit your present love interest for 1 turn.",
+    "drop_from": "boss-briar-queen-sylphira",
+    "quest_ids": [
+      "q-sw-story-price"
+    ],
+    "canon_status": "items-catalog.md boss drop",
+    "mech": "Boss drop. +2 attack, +2 Stealth; on hit, target -2 vs your love interest.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Black obsidian stiletto edged with thorns, blooming rose-red along the blade when drawn.",
+      "mechanical": "Boss drop. +2 attack, +2 Stealth; on hit, target -2 vs your love interest.",
+      "itemType": "boss"
+    }
+  },
+  {
+    "id": "i-sw-rowan-orchid-pin",
+    "repo_id": "i_sw_rowan_orchid_pin",
+    "name": "Rowan's Night-Orchid Pin",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 90,
+    "description": "A silver pin shaped like a night-blooming orchid, one petal edged in green.",
+    "story": "A silver pin shaped like a night-blooming orchid, one petal edged in green.",
+    "look": "Silver orchid pin with one petal edged in moss green.",
+    "lore": "Rowan Belladonna keeps one orchid from every bargain they have ever made honestly. This pin is the last one, given only at the dawn-canopy vow. Proposed keepsake; not named in canon.",
+    "keepsake_from": "rowan-belladonna",
+    "giftable": true,
+    "gift_npc_ids": [
+      "rowan-belladonna"
+    ],
+    "canon_status": "proposed by Sage; needs Wren approval",
+    "mech": "Keepsake from Rowan Belladonna.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Silver orchid pin with one petal edged in moss green.",
+      "mechanical": "Keepsake from Rowan Belladonna.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-sw-sylva-arrowhead",
+    "repo_id": "i_sw_sylva_arrowhead",
+    "name": "Sylva's Silver Arrowhead",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 90,
+    "description": "A silver arrowhead on a cord of braided forest grass.",
+    "story": "A silver arrowhead on a cord of braided forest grass.",
+    "look": "Polished silver arrowhead on a cord of braided green grass.",
+    "lore": "Sylva Nightbloom leaves silver arrowheads at the Forest Shrine for travelers she could not bring home. This one she gives away instead, at the forest-shrine vow. Proposed keepsake; not named in canon.",
+    "keepsake_from": "sylva-nightbloom",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sylva-nightbloom"
+    ],
+    "canon_status": "proposed by Sage; needs Wren approval",
+    "mech": "Keepsake from Sylva Nightbloom.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Polished silver arrowhead on a cord of braided green grass.",
+      "mechanical": "Keepsake from Sylva Nightbloom.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-sw-night-orchid",
+    "repo_id": "i_sw_night_orchid",
+    "name": "Silkwood Night-Orchid",
+    "kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 25,
+    "description": "A pale orchid that opens only after dusk and glows faintly.",
+    "story": "A pale orchid that opens only after dusk.",
+    "look": "Pale orchid petals glowing faintly, cool to the touch.",
+    "lore": "Gathered from the Orchid Bough in the Shifting Canopy. Rowan wears them in their curls.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "rowan-belladonna",
+      "sylva-nightbloom"
+    ],
+    "drop_from": "loc-shifting-canopy",
+    "reactions": {
+      "rowan-belladonna": {
+        "kind": "gift_liked",
+        "text": "Rowan tucks it into their curls. You have good taste in flowers."
+      }
+    },
+    "canon_status": "proposed by Sage",
+    "mech": "Gift.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Pale orchid petals glowing faintly, cool to the touch.",
+      "mechanical": "Gift.",
+      "itemType": "gift"
+    }
+  },
+  {
+    "id": "i-sw-mist-salve",
+    "repo_id": "i_sw_mist_salve",
+    "name": "Mist Salve",
+    "kind": "consumable",
+    "rarity": "common",
+    "value_gp": 15,
+    "description": "A cool green salve made from moss and spring water.",
+    "story": "Cool green salve of moss and spring water.",
+    "look": "Small clay pot of cool green salve smelling of moss.",
+    "lore": "Crafted in Weaver's Glade or bought from the weavers.",
+    "craftable": true,
+    "giftable": false,
+    "canon_status": "proposed by Sage",
+    "mech": "Consumable. Heals a scratch wound.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Small clay pot of cool green salve smelling of moss.",
+      "mechanical": "Consumable. Heals a scratch wound.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-sw-orchid-comb",
+    "repo_id": "i_sw_orchid_comb",
+    "name": "Night-Orchid Hair Comb",
+    "kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 30,
+    "description": "A carved wooden comb set with a pressed night-orchid.",
+    "story": "Carved wooden comb set with a pressed night-orchid.",
+    "look": "Pale wood comb with a pressed orchid set in the spine.",
+    "lore": "Crafted in Weaver's Glade.",
+    "craftable": true,
+    "giftable": true,
+    "gift_npc_ids": [
+      "rowan-belladonna"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Gift.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Pale wood comb with a pressed orchid set in the spine.",
+      "mechanical": "Gift.",
+      "itemType": "gift"
+    }
+  },
+  {
+    "id": "i-sw-silk-wraps",
+    "repo_id": "i_sw_silk_wraps",
+    "name": "Mist-Silk Arm Wraps",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "slot": "arms",
+    "value_gp": 45,
+    "description": "Soft wraps of mist-silk that quiet the sound of movement.",
+    "story": "Soft mist-silk wraps that quiet movement.",
+    "look": "Pale green silk wraps wound over leather.",
+    "lore": "Crafted in Weaver's Glade.",
+    "craftable": true,
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 1
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 1
+      }
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Gear. +1 Stealth.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Pale green silk wraps wound over leather.",
+      "mechanical": "Gear. +1 Stealth.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-sw-courier-satchel",
+    "repo_id": "i_sw_courier_satchel",
+    "name": "Missing Courier's Satchel",
+    "kind": "key",
+    "rarity": "uncommon",
+    "value_gp": 0,
+    "description": "A leather satchel with a cut strap and an unbroken seal.",
+    "story": "Leather satchel with a cut strap and unbroken seal.",
+    "look": "Worn leather satchel, strap cut clean, wax seal intact.",
+    "lore": "Found in the abandoned caravan on the Silkwood Road. The courier who carried it vanished into the forest.",
+    "giftable": false,
+    "quest_ids": [
+      "q-sw-sylva-arrow",
+      "q-sw-courier-letters"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Quest key.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Worn leather satchel, strap cut clean, wax seal intact.",
+      "mechanical": "Quest key.",
+      "itemType": "key"
+    }
+  },
+  {
+    "id": "i-sw-toll-thread",
+    "repo_id": "i_sw_toll_thread",
+    "name": "Thread of the Toll",
+    "kind": "collectible",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A single thread of mist-silk knotted once, marking a bargain paid.",
+    "story": "Mist-silk thread knotted once, a bargain paid.",
+    "look": "Single pale thread with one small knot.",
+    "lore": "Marrow Wick ties one of these for every toll paid in Silkwood.",
+    "giftable": false,
+    "quest_ids": [
+      "q-sw-story-price"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible marking the silkwood_toll branch.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Single pale thread with one small knot.",
+      "mechanical": "Collectible marking the silkwood_toll branch.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-sw-briar-petal",
+    "repo_id": "i_sw_briar_petal",
+    "name": "Black Rose Petal",
+    "kind": "collectible",
+    "rarity": "uncommon",
+    "value_gp": 10,
+    "description": "A petal from a black rose of the Briar Queen's court.",
+    "story": "Petal from a black rose of the Briar Queen's court.",
+    "look": "Velvet-black petal with a faint red vein.",
+    "lore": "The roses of the court close when Sylphira falls.",
+    "giftable": false,
+    "drop_from": "loc-briar-queens-court",
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Velvet-black petal with a faint red vein.",
+      "mechanical": "Collectible.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-sw-way-lantern-oil",
+    "repo_id": "i_sw_way_lantern_oil",
+    "name": "Way-Lantern Oil",
+    "kind": "consumable",
+    "rarity": "common",
+    "value_gp": 8,
+    "description": "Pale green oil that makes a lantern burn without smoke.",
+    "story": "Pale green oil that burns without smoke.",
+    "look": "Small glass vial of pale green oil.",
+    "lore": "Used by the way-lantern keepers of the Silkwood Border.",
+    "giftable": false,
+    "canon_status": "proposed by Sage",
+    "mech": "Consumable. Lights a way-lantern.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Small glass vial of pale green oil.",
+      "mechanical": "Consumable. Lights a way-lantern.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-sw-woven-story",
+    "repo_id": "i_sw_woven_story",
+    "name": "Woven Story Strip",
+    "kind": "collectible",
+    "rarity": "common",
+    "value_gp": 5,
+    "description": "A strip of silk with a story woven into it in tiny knots.",
+    "story": "Silk strip with a story woven in tiny knots.",
+    "look": "Narrow silk strip patterned with tiny knots.",
+    "lore": "Traded at the Story Fire Ring in Weaver's Glade.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "rowan-belladonna"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Collectible.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Narrow silk strip patterned with tiny knots.",
+      "mechanical": "Collectible.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-sw-spring-water",
+    "repo_id": "i_sw_spring_water",
+    "name": "Warm Spring Flask",
+    "kind": "consumable",
+    "rarity": "common",
+    "value_gp": 6,
+    "description": "A flask of warm water from the Spring Grotto.",
+    "story": "Flask of warm water from the Spring Grotto.",
+    "look": "Leather flask warm to the hand.",
+    "lore": "Drawn from the warm spring in the grotto.",
+    "giftable": false,
+    "drop_from": "loc-silkwood-grotto",
+    "canon_status": "proposed by Sage",
+    "mech": "Consumable.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Leather flask warm to the hand.",
+      "mechanical": "Consumable.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-sw-fern-charm",
+    "repo_id": "i_sw_fern_charm",
+    "name": "Fern-Knot Charm",
+    "kind": "gift",
+    "rarity": "common",
+    "value_gp": 7,
+    "description": "A charm of knotted fern stems.",
+    "story": "Charm of knotted fern stems.",
+    "look": "Small knot of dried fern stems on a thread.",
+    "lore": "Rangers tie these for luck at the forest edge.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "sylva-nightbloom"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Gift.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Small knot of dried fern stems on a thread.",
+      "mechanical": "Gift.",
+      "itemType": "gift"
+    }
+  },
+  {
+    "id": "i-sw-riddle-leaf",
+    "repo_id": "i_sw_riddle_leaf",
+    "name": "Marrow's Riddle Leaf",
+    "kind": "key",
+    "rarity": "rare",
+    "value_gp": 0,
+    "description": "A silver leaf inscribed with Marrow Wick's riddle.",
+    "story": "Silver leaf inscribed with a riddle.",
+    "look": "Thin silver leaf etched with curling script.",
+    "lore": "Marrow Wick's riddle can outwit the Briar Queen (DC 16 Persuasion/Arcana).",
+    "giftable": false,
+    "quest_ids": [
+      "q-sw-story-price"
+    ],
+    "canon_status": "proposed by Sage",
+    "mech": "Quest key for the outwit option against Boss 5.",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Thin silver leaf etched with curling script.",
+      "mechanical": "Quest key for the outwit option against Boss 5.",
+      "itemType": "key"
+    }
+  }
+]
