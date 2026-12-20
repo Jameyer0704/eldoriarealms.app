@@ -12,7 +12,12 @@ import {
   clampCameraUserZoomMultiplier,
 } from "@/lib/world2d/camera"
 import { ART_SPRITE_SCALE, LOGICAL_TILE_PX, MIN_UI_TAP_TARGET_CSS_PX, PHONE_REFERENCE_CSS_WIDTH } from "@/lib/world2d/constants"
-import { exitArrowFrameForTile, exitArrowFrameForWarp } from "@/lib/world2d/exit-arrow"
+import {
+  exitArrowFrameForTile,
+  exitArrowFrameForWarp,
+  exitArrowLabelOffset,
+  shortenExitLabel,
+} from "@/lib/world2d/exit-arrow"
 import { createSpritesV1Animations, queueWorld2dSpriteLoads } from "@/lib/world2d/phaser-assets"
 import { questMarkerFrame, questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
@@ -66,6 +71,11 @@ type SceneDeps = {
 
 const TAP_MOVE_CANCEL_PX = 14
 const WHEEL_ZOOM_STEP = 0.07
+function measureParentSize(el: HTMLElement): { width: number; height: number } {
+  const width = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
+  const height = el.clientHeight || Math.max(320, Math.floor(width * 0.72))
+  return { width, height }
+}
 
 function activePointerCount(input: Phaser.Input.InputPlugin): number {
   let count = 0
@@ -210,8 +220,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
       if (destroyed) return
 
-      const parentWidth = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
-      const zoomState = { base: cameraZoomForViewport(parentWidth) }
+      const initialSize = measureParentSize(el)
+      const zoomState = { base: cameraZoomForViewport(initialSize.width) }
       let phaserGame: import("phaser").Game | null = null
       const failSceneCreate = () => {
         if (destroyed) return
@@ -329,6 +339,27 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
         }
 
+        placeExitArrow(c: { x: number; y: number }, frame: string, label: string) {
+          const short = shortenExitLabel(label)
+          this.add
+            .image(c.x, c.y, WORLD_UI_ATLAS_KEY, frame)
+            .setScale(ART_SPRITE_SCALE)
+            .setDepth(depthFromFeetY(c.y))
+          const off = exitArrowLabelOffset(frame, ART_SPRITE_SCALE)
+          const text = this.add
+            .text(c.x + off.x, c.y + off.y, short, {
+              fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
+              fontSize: `${Math.round(11 * ART_SPRITE_SCALE)}px`,
+              color: "#ffe7b8",
+              stroke: "#1a1410",
+              strokeThickness: 3,
+              align: off.align,
+            })
+            .setOrigin(off.align === "center" ? 0.5 : off.align === "right" ? 1 : 0, 0.5)
+            .setDepth(depthFromFeetY(c.y) + 1)
+          text.setShadow(0, 1, "#000000", 4, true, true)
+        }
+
         runWorldCreate() {
           const { collision } = deps.region
           const worldW = collision.cols * LOGICAL_TILE_PX
@@ -380,10 +411,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           for (const warp of deps.region.warps) {
             const c = tileCenterPx(warp.tileX, warp.tileY)
             const frame = exitArrowFrameForWarp(warp, cols, rows)
-            this.add
-              .image(c.x, c.y, WORLD_UI_ATLAS_KEY, frame)
-              .setScale(ART_SPRITE_SCALE)
-              .setDepth(depthFromFeetY(c.y))
+            this.placeExitArrow(c, frame, warp.label ?? warp.toRegionId)
           }
 
           for (const exit of deps.hubScene.exits) {
@@ -392,10 +420,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             const tile = spawnFromSceneNorm(hs.standAt.x, hs.standAt.y, deps.hubChunk.chunkX, deps.hubChunk.chunkY)
             const c = tileCenterPx(tile.tileX, tile.tileY)
             const frame = exitArrowFrameForTile(tile.tileX, tile.tileY, cols, rows)
-            this.add
-              .image(c.x, c.y, WORLD_UI_ATLAS_KEY, frame)
-              .setScale(ART_SPRITE_SCALE)
-              .setDepth(depthFromFeetY(c.y))
+            this.placeExitArrow(c, frame, exit.label ?? hs.label ?? exit.to)
           }
 
           for (const spawnRow of deps.visibleNpcSpawns) {
@@ -632,8 +657,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         backgroundColor: "#1a1f28",
         scale: {
           mode: Phaser.Scale.RESIZE,
-          width: parentWidth,
-          height: Math.max(320, Math.floor(parentWidth * 0.75)),
+          width: initialSize.width,
+          height: initialSize.height,
           autoRound: true,
         },
         physics: {
@@ -646,7 +671,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       })
 
       gameRef.current = phaserGame
+
+      const ro = new ResizeObserver(() => {
+        const next = measureParentSize(el)
+        phaserGame?.scale.resize(next.width, next.height)
+        zoomState.base = cameraZoomForViewport(next.width)
+        const scene = phaserGame?.scene.getScene("WorldScene") as { applyCameraZoom?: () => void } | null
+        scene?.applyCameraZoom?.()
+      })
+      ro.observe(el)
+
       return () => {
+        ro.disconnect()
         phaserGame?.destroy(true)
         phaserGame = null
         gameRef.current = null
