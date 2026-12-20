@@ -22,6 +22,8 @@ import { parseTurnReactions, type TurnReactions } from "@/lib/game/turn-reaction
 import { lookupItem } from "@/lib/content/items"
 import { lookupPower } from "@/lib/content/powers"
 import { lookupQuest, QUESTS } from "@/lib/content/quests"
+import { hydrateCanonFields } from "@/lib/game/canon/migrate"
+import type { CanonFields } from "@/lib/game/canon/types"
 import { bondDefaultsFromRaw } from "@/lib/game/bonds/defaults"
 import { buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
 import {
@@ -163,6 +165,12 @@ export interface StoryMemory {
   knownPowerIds?: string[]
   activeQuestId?: string
   doneObjectiveIds?: string[]
+  /** Stream O — canon state v2 (persisted in jsonb, no migration). */
+  canonVersion?: CanonFields["canonVersion"]
+  heroine?: CanonFields["heroine"]
+  world?: CanonFields["world"]
+  canonFacts?: CanonFields["canonFacts"]
+  rollingSummary?: CanonFields["rollingSummary"]
 }
 
 export function createEmptyStoryMemory(input: {
@@ -496,7 +504,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     activeQuestId?: unknown
     doneObjectiveIds?: unknown
   }
-  return {
+  const merged: StoryMemory = {
     ...empty,
     ...oRest,
     lastTurn,
@@ -533,7 +541,13 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(knownPowerIds ? { knownPowerIds } : {}),
     ...(activeQuestId ? { activeQuestId } : {}),
     ...(doneObjectiveIds ? { doneObjectiveIds } : {}),
+    ...(o.canonVersion === 2 ? { canonVersion: 2 as const } : {}),
+    ...(o.heroine ? { heroine: o.heroine } : {}),
+    ...(o.world ? { world: o.world } : {}),
+    ...(Array.isArray(o.canonFacts) ? { canonFacts: o.canonFacts } : {}),
+    ...(o.rollingSummary ? { rollingSummary: o.rollingSummary } : {}),
   }
+  return hydrateCanonFields(merged)
 }
 
 /** Bond word for codex UI — affection number stays out of the label. */

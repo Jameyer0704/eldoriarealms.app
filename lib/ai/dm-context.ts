@@ -17,6 +17,7 @@ import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 import { playableNarration } from "@/lib/game/dm-choices"
 import { BOND_TAG_INSTRUCTION, buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
+import { buildCanonContext, CANON_TAG_PROMPT, type CanonHeroPromptSlice } from "@/lib/game/canon"
 import { buildLocationPromptContext } from "@/lib/game/location-presence"
 import { resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
@@ -51,6 +52,7 @@ export interface DmContextInput {
   beatCounts?: TaleBeatHeatCounts
   heroGender?: "woman" | "man" | "nonbinary"
   heroPronouns?: string
+  heroSheet?: CanonHeroPromptSlice
 }
 
 export interface ChatTurn {
@@ -96,7 +98,9 @@ ${buildNarrationStyleGuide(input.mature, "story-first", DEFAULT_MATURE_CRAFT)}
 
 ${CHOICE_CONTRACT}
 
-${COMBAT_TAG_CONTRACT}`
+${COMBAT_TAG_CONTRACT}
+
+${CANON_TAG_PROMPT}`
 }
 
 function presentNpcIdsFromMemory(memory: StoryMemory): string[] {
@@ -190,11 +194,12 @@ export function buildDmVolatileTail(input: DmContextInput): string {
         bondStages,
       )
     : ""
+  const canonBlock = input.heroSheet ? buildCanonContext(memory, input.heroSheet) : ""
 
   return `${styleVolatile}${lengthBlock}
 ${formatWorldBibleForPrompt(location)}
 
-${libraryBlock}${compactMemoryForPrompt(memory, memoryBudget)}
+${libraryBlock}${canonBlock ? `${canonBlock}\n` : ""}${compactMemoryForPrompt(memory, memoryBudget)}
 ${locationBlock ? `## LOCATION\n${locationBlock}\n` : ""}${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
