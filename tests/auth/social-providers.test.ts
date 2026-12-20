@@ -184,7 +184,8 @@ describe("signup legal checkbox + social OAuth", () => {
     expect(signup).toMatch(/resumeSocial/)
     const form = read("components/auth/auth-form.tsx")
     expect(form).toMatch(/resumeSocial/)
-    expect(form).toMatch(/signIn\.social/)
+    expect(form).toMatch(/setSignupStep\("account"\)/)
+    expect(read("components/auth/social-sign-in-buttons.tsx")).toMatch(/signIn\.social/)
     expect(form).toMatch(/routeNewUsersThroughSignupAge=\{!isSignup\}/)
     expect(read("lib/auth/signup-age-attestation.ts")).toMatch(
       /Complete age verification before creating an account/,
