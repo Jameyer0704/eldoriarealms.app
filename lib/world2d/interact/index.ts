@@ -3,6 +3,7 @@ import { ART_SPRITE_SCALE, MIN_UI_TAP_TARGET_CSS_PX } from "@/lib/world2d/consta
 import { questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
 import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
 import { nearestInRange } from "@/lib/world2d/npc/proximity"
+import { canonicalNpcId, npcIdsEquivalent } from "@/lib/world2d/hotspot-ids"
 import { isChestOpened, takenLootFromMemory } from "@/lib/world2d/interact/chests"
 import {
   markerFrameFor,
@@ -84,6 +85,7 @@ export type CreateInteractionsHandle = {
 type SceneLike = Phaser.Scene & {
   add: Phaser.GameObjects.GameObjectFactory
   textures: Phaser.Textures.TextureManager
+  world2dNpcActors?: Array<{ npcId: string; x: number; y: number }>
 }
 
 function mapFromScene(scene: SceneLike, objects: unknown): unknown {
@@ -197,7 +199,7 @@ export function createInteractions(
   const fire = async (item: Interactable) => {
     if (item.kind === "npc" || item.kind === "quest_giver") {
       const ctx = buildNpcTalkContext({
-        npcId: item.npcId ?? item.id,
+        npcId: canonicalNpcId(item.npcId ?? item.id),
         mapId: handlers.mapId ?? "",
         locationId: handlers.locationId ?? "",
         memory: handlers.storyMemory,
@@ -276,8 +278,23 @@ export function createInteractions(
     }
   }
 
+  const syncNpcFeet = () => {
+    const actors = scene.world2dNpcActors
+    if (!actors?.length) return
+    for (const item of items) {
+      if (item.kind !== "npc" && item.kind !== "quest_giver") continue
+      const actor = actors.find((row) => npcIdsEquivalent(row.npcId, item.npcId ?? item.id))
+      if (!actor) continue
+      item.x = actor.x
+      item.y = actor.y
+      const marker = markers.get(item.id)
+      marker?.setPosition(item.x, item.y - 20)
+    }
+  }
+
   const handle: CreateInteractionsHandle = {
     update(player) {
+      syncNpcFeet()
       const live = items.filter((item) => !openedOnce.has(item.id))
       const hit = nearestInRange(live, player, INTERACT_RANGE_PX)
       current = hit?.actor ?? null

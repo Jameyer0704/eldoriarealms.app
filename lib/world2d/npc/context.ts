@@ -6,6 +6,7 @@ import { lookupNpc } from "@/lib/content/npcs"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
+import { canonicalHotspotId, canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 import { normalizeNpcIdForSprite } from "@/lib/world2d/sprites-v1"
 
 export type NpcActiveQuest = {
@@ -111,7 +112,8 @@ export function buildNpcTalkContext(input: {
   memory?: unknown
   hotspotId?: string
 }): NpcTalkContext {
-  const contentId = resolveNpcContentId(input.npcId)
+  const npcId = canonicalNpcId(input.npcId)
+  const contentId = resolveNpcContentId(npcId)
   const cast = npcDefinitionById(contentId) ?? npcDefinitionById(input.npcId)
   const library = safeLookup(contentId) ?? safeLookup(input.npcId.replaceAll("-", "_"))
   const loc = locationRow(input.locationId)
@@ -124,14 +126,14 @@ export function buildNpcTalkContext(input: {
     loc?.lore ?? loc?.description,
   ].filter((part): part is string => Boolean(part && part.trim()))
   return {
-    npc_id: input.npcId,
+    npc_id: npcId,
     name,
     role,
     lore: loreParts.join(" "),
     mapId: input.mapId,
     locationId: input.locationId,
     locationName: loc?.name ?? input.locationId,
-    activeQuest: activeQuestForNpc(input.memory, input.npcId),
-    ...(input.hotspotId ? { hotspotId: input.hotspotId } : {}),
+    activeQuest: activeQuestForNpc(input.memory, npcId),
+    ...(input.hotspotId ? { hotspotId: canonicalHotspotId(input.hotspotId) } : {}),
   }
 }

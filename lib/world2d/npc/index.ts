@@ -158,6 +158,9 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
     })
   }
 
+  const sceneWithNpcs = scene as SceneLike & { world2dNpcActors?: NpcActor[] }
+  sceneWithNpcs.world2dNpcActors = actors
+
   return {
     actors,
     update(dt: number, player: { x: number; y: number }) {

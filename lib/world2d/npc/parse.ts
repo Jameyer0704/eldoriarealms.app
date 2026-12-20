@@ -10,6 +10,7 @@ import {
   type TiledObjectLike,
 } from "@/lib/world2d/npc/tiled"
 import type { NpcBehaviorKind } from "@/lib/world2d/npc/behavior"
+import { canonicalHotspotId, canonicalNpcId, hotspotIdForCanonicalNpc } from "@/lib/world2d/hotspot-ids"
 
 export type ParsedNpcSpawn = {
   npcId: string
@@ -21,6 +22,7 @@ export type ParsedNpcSpawn = {
   y: number
   questId?: string
   questGiver: boolean
+  hotspotId: string
 }
 
 function behaviorOf(raw: string): NpcBehaviorKind {
@@ -35,11 +37,13 @@ export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[]
     const type = objectType(obj)
     if (type !== "npc" && type !== "quest_giver") continue
     const props = objectProps(obj)
-    const npcId = propString(props, "npc_id") || obj.name || ""
-    if (!npcId) continue
+    const rawId = propString(props, "npc_id") || obj.name || ""
+    if (!rawId) continue
+    const npcId = canonicalNpcId(rawId)
     const feet = objectFeetLogical(map, obj)
     const path = parsePathTiles(propString(props, "path"), map)
     const behavior = type === "quest_giver" ? "idle" : behaviorOf(propString(props, "behavior", "idle"))
+    const hotspotProp = propString(props, "hotspot_id")
     out.push({
       npcId,
       sprite: propString(props, "sprite"),
@@ -50,6 +54,7 @@ export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[]
       y: feet.y,
       questId: propString(props, "quest_id") || undefined,
       questGiver: type === "quest_giver",
+      hotspotId: hotspotProp ? canonicalHotspotId(hotspotProp) : hotspotIdForCanonicalNpc(npcId),
     })
   }
   return out

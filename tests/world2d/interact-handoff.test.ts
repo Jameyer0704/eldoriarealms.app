@@ -98,6 +98,20 @@ describe("DM handoff reuses the hotspot explore path", () => {
     expect(chest?.request.exploreState?.takenLoot).toContain("i-ferry-rope-bracelet")
     const hotspot = buildHotspotHandoff(ctx, "hs-tide-register")
     expect(hotspot.request.action.target?.id).toBe("hs-tide-register")
+    expect(hotspot.request.action.verb).toBe("inspect")
+  })
+
+  it("sends the hotspot default verb for canonical and shipped ids", () => {
+    expect(buildHotspotHandoff(ctx, "hs-ysra").request.action.verb).toBe("talk")
+    expect(buildHotspotHandoff(ctx, "hs-npc-ysra-venn").request.action.verb).toBe("talk")
+    expect(canonicalHotspotId(buildHotspotHandoff(ctx, "hs-npc-ysra-venn").request.action.target?.id ?? "")).toBe(
+      "hs-ysra",
+    )
+    expect(buildHotspotHandoff(ctx, "hs-crates").request.action.verb).toBe("open")
+    expect(buildHotspotHandoff(ctx, "hs-salt-glass-bead").request.action.verb).toBe("pick_up")
+    expect(buildHotspotHandoff(ctx, "hs-rope-seller").request.action.verb).toBe("buy")
+    const door = harborScene.hotspots.find((h) => h.defaultAction === "go_through")!
+    expect(buildHotspotHandoff(ctx, door.id).request.action.verb).toBe("go_through")
   })
 
   it("submits through the injected explore-turn callback and never stores error text", async () => {

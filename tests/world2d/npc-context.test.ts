@@ -25,6 +25,9 @@ describe("npc talk context", () => {
       },
     })
     expect(ctx.npc_id).toBe("ysra-venn")
+    expect(buildNpcTalkContext({ npcId: "hs-npc-ysra-venn", mapId: "harbor_estuary", locationId: "loc-harbor-docks" }).npc_id).toBe(
+      "ysra-venn",
+    )
     expect(ctx.name).toBe("Ysra Venn")
     expect(ctx.role.toLowerCase()).toMatch(/captain|ferry|harbor/)
     expect(ctx.lore.length).toBeGreaterThan(8)

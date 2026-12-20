@@ -3,12 +3,20 @@ import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import {
   buildWorld2dHotspotRequest,
+  findWorld2dHotspot,
   hintForHotspotAction,
+  verbForWorld2dHotspot,
+  world2dInteractVerb,
   type World2dDmContext,
 } from "@/lib/world2d/dm-handoff"
-import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
+import {
+  canonicalHotspotId,
+  canonicalNpcId,
+  hotspotIdForCanonicalNpc,
+  hotspotIdsEquivalent,
+  npcIdsEquivalent,
+} from "@/lib/world2d/hotspot-ids"
 import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
-import { normalizeNpcIdForSprite } from "@/lib/world2d/sprites-v1"
 
 export type World2dDmSubmit = (payload: ExploreActionRequest, hint: string) => Promise<void>
 
@@ -23,25 +31,23 @@ function sceneHotspots(scene: ExploreScene) {
 
 export function hotspotIdForNpc(scene: ExploreScene, npcId: string, explicit?: string): string | null {
   if (explicit) {
-    const canon = canonicalHotspotId(explicit)
-    const hit = sceneHotspots(scene).find(
-      (h) => canonicalHotspotId(h.id) === canon || h.refId === explicit || h.id === explicit,
-    )
+    const hit = findWorld2dHotspot(scene, explicit)
     if (hit) return hit.id
   }
-  const want = normalizeNpcIdForSprite(npcId)
+  const wantNpc = canonicalNpcId(npcId)
+  const wantHotspot = hotspotIdForCanonicalNpc(wantNpc)
   const hit = sceneHotspots(scene).find((h) => {
     if (h.type !== "npc") return false
-    const ref = normalizeNpcIdForSprite(h.refId ?? "")
-    const id = normalizeNpcIdForSprite(h.id.replace(/^hs-npc-/, "").replace(/^hs-/, ""))
-    return ref === want || id === want || canonicalHotspotId(h.id) === `hs-${want}`
+    if (h.refId && npcIdsEquivalent(h.refId, wantNpc)) return true
+    if (npcIdsEquivalent(h.id, wantNpc)) return true
+    return hotspotIdsEquivalent(h.id, wantHotspot)
   })
-  return hit?.id ?? null
+  return hit?.id ?? findWorld2dHotspot(scene, wantHotspot)?.id ?? null
 }
 
 export function hotspotIdForLoot(scene: ExploreScene, lootId: string): string | null {
   const hit = sceneHotspots(scene).find((h) => {
-    if (h.id === lootId || h.refId === lootId) return true
+    if (hotspotIdsEquivalent(h.id, lootId) || h.refId === lootId) return true
     return (h.loot ?? []).some((row) => row.itemId === lootId)
   })
   return hit?.id ?? sceneHotspots(scene).find((h) => h.type === "container" || h.type === "loot")?.id ?? null
@@ -83,7 +89,7 @@ export function buildTalkHandoff(
   ctx: World2dDmContext,
   npcCtx: NpcTalkContext,
 ): DmHandoffTurn | null {
-  const hotspotId = hotspotIdForNpc(ctx.scene, npcCtx.npc_id, npcCtx.hotspotId)
+  const hotspotId = hotspotIdForNpc(ctx.scene, canonicalNpcId(npcCtx.npc_id), npcCtx.hotspotId)
   if (!hotspotId) return null
   const turn = turnFor(ctx, "talk", hotspotId)
   const quest = npcCtx.activeQuest ? ` Quest: ${npcCtx.activeQuest.title}.` : ""
@@ -92,21 +98,15 @@ export function buildTalkHandoff(
 }
 
 export function buildHotspotHandoff(ctx: World2dDmContext, hotspotId: string): DmHandoffTurn {
-  const hs = ctx.scene.hotspots.find(
-    (h) => h.id === hotspotId || canonicalHotspotId(h.id) === canonicalHotspotId(hotspotId),
-  )
-  const verb = (hs?.defaultAction ?? "inspect") as RadialActionVerb
-  const useVerb: RadialActionVerb =
-    verb === "talk" || verb === "inspect" || verb === "open" || verb === "go_through" || verb === "pick_up"
-      ? verb
-      : "inspect"
-  return turnFor(ctx, useVerb, hs?.id ?? hotspotId)
+  const hs = findWorld2dHotspot(ctx.scene, hotspotId)
+  const useVerb = verbForWorld2dHotspot(ctx.scene, hs?.id ?? hotspotId)
+  return turnFor(ctx, useVerb, hs?.id ?? canonicalHotspotId(hotspotId))
 }
 
 export function buildSignHandoff(ctx: World2dDmContext, text: string): DmHandoffTurn | null {
   const hotspotId = hotspotIdForSign(ctx.scene, text)
   if (!hotspotId) return null
-  const turn = turnFor(ctx, "inspect", hotspotId)
+  const turn = turnFor(ctx, world2dInteractVerb("read"), hotspotId)
   if (text.trim()) turn.hint = `I read the sign: ${text.trim()}`
   return turn
 }
@@ -117,9 +117,12 @@ export function buildChestHandoff(
 ): DmHandoffTurn | null {
   const hotspotId = hotspotIdForLoot(ctx.scene, loot.loot_id)
   if (!hotspotId) return null
-  const verb: RadialActionVerb = ctx.scene.hotspots.find((h) => h.id === hotspotId)?.actions.includes("open")
+  const hotspot = findWorld2dHotspot(ctx.scene, hotspotId)
+  const verb: RadialActionVerb = hotspot?.actions.includes("open")
     ? "open"
-    : "pick_up"
+    : hotspot?.defaultAction === "pick_up" || hotspot?.actions.includes("pick_up")
+      ? "pick_up"
+      : "open"
   const turn = turnFor(ctx, verb, hotspotId)
   if (loot.once !== false) {
     const taken = new Set(turn.request.exploreState?.takenLoot ?? [])
@@ -143,7 +146,7 @@ export function buildDoorHandoff(
   if (door.locked) return null
   const hotspotId = hotspotIdForDoor(ctx.scene, door.label ?? "", door.target_map)
   if (!hotspotId) return null
-  return turnFor(ctx, "go_through", hotspotId)
+  return turnFor(ctx, world2dInteractVerb("go_through"), hotspotId)
 }
 
 /**
@@ -194,7 +197,7 @@ export function createWorld2dDmHandlers(opts: {
         npcCtx.role && npcCtx.lore
           ? npcCtx
           : buildNpcTalkContext({
-              npcId: npcCtx.npc_id,
+              npcId: canonicalNpcId(npcCtx.npc_id),
               mapId: npcCtx.mapId || opts.mapId,
               locationId: npcCtx.locationId || dmCtx.scene.locationId,
               memory: opts.memory,

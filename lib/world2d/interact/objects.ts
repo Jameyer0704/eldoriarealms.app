@@ -7,6 +7,7 @@ import {
   propString,
   type TiledObjectLike,
 } from "@/lib/world2d/npc/tiled"
+import { canonicalHotspotId, canonicalNpcId, hotspotIdForCanonicalNpc } from "@/lib/world2d/hotspot-ids"
 
 export type InteractKind = "npc" | "quest_giver" | "door" | "travel" | "sign" | "chest" | "hotspot"
 
@@ -54,9 +55,10 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
       label: propString(props, "label") || obj.name || kind,
     }
     if (kind === "npc" || kind === "quest_giver") {
-      base.npcId = propString(props, "npc_id") || obj.name || id
+      base.npcId = canonicalNpcId(propString(props, "npc_id") || obj.name || id)
       base.questId = propString(props, "quest_id") || undefined
-      base.hotspotId = propString(props, "hotspot_id") || undefined
+      const hotspotProp = propString(props, "hotspot_id")
+      base.hotspotId = hotspotProp ? canonicalHotspotId(hotspotProp) : hotspotIdForCanonicalNpc(base.npcId)
     } else if (kind === "door") {
       base.targetMap = propString(props, "target_map")
       base.targetSpawn = propString(props, "target_spawn")
@@ -73,7 +75,7 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
       base.lootId = propString(props, "loot_id") || obj.name || id
       base.once = propBool(props, "once", true)
     } else if (kind === "hotspot") {
-      base.hotspotId = propString(props, "hotspot_id") || obj.name || id
+      base.hotspotId = canonicalHotspotId(propString(props, "hotspot_id") || obj.name || id)
       base.label = propString(props, "label") || base.hotspotId
     }
     out.push(base)

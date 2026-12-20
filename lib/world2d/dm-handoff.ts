@@ -3,7 +3,7 @@ import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import { makeHotspotPlayerAction } from "@/lib/game/explore/action-client"
 import { hotspotTargetKind } from "@/lib/game/explore/hotspot-target"
 import type { ExplorePersistedState } from "@/lib/game/explore/parse-state"
-import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
+import { hotspotIdsEquivalent } from "@/lib/world2d/hotspot-ids"
 import type { WorldRegionWarp, WorldRegionJson } from "@/lib/world2d/types"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
@@ -16,9 +16,18 @@ export type World2dDmContext = {
   conditionContext?: ExploreActionRequest["conditionContext"]
 }
 
+export function findWorld2dHotspot(scene: ExploreScene, hotspotId: string) {
+  return scene.hotspots.find(
+    (h) =>
+      hotspotIdsEquivalent(h.id, hotspotId) ||
+      h.id === hotspotId ||
+      h.refId === hotspotId ||
+      (h.refId ? hotspotIdsEquivalent(h.refId, hotspotId) : false),
+  )
+}
+
 function findHotspot(scene: ExploreScene, hotspotId: string) {
-  const canon = canonicalHotspotId(hotspotId)
-  return scene.hotspots.find((h) => canonicalHotspotId(h.id) === canon)
+  return findWorld2dHotspot(scene, hotspotId)
 }
 
 export function buildWorld2dHotspotRequest(
@@ -58,10 +67,31 @@ export function hintForHotspotAction(
   return buildExploreCanonicalSentence(scene, request.action, hotspot)
 }
 
-const DM_VERBS = new Set<RadialActionVerb>(["inspect", "talk", "flirt", "cast"])
+const DM_VERBS = new Set<RadialActionVerb>([
+  "inspect",
+  "talk",
+  "flirt",
+  "cast",
+  "go_through",
+  "open",
+  "buy",
+  "pick_up",
+])
 
 export function isWorld2dDmVerb(verb: RadialActionVerb): boolean {
   return DM_VERBS.has(verb)
+}
+
+/** Keep the hotspot default verb. `read` is the prompt label for inspect. */
+export function world2dInteractVerb(verb: string | undefined): RadialActionVerb {
+  if (verb === "read") return "inspect"
+  if (verb && isWorld2dDmVerb(verb as RadialActionVerb)) return verb as RadialActionVerb
+  return "inspect"
+}
+
+export function verbForWorld2dHotspot(scene: ExploreScene, hotspotId: string): RadialActionVerb {
+  const hotspot = findWorld2dHotspot(scene, hotspotId)
+  return world2dInteractVerb(hotspot?.defaultAction)
 }
 
 export function buildWorld2dWarpRequest(

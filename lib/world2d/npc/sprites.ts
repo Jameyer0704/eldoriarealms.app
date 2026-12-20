@@ -6,7 +6,8 @@ import {
   WALK_FRAMES_PER_DIRECTION,
   type WalkDirection,
 } from "@/lib/world2d/constants"
-import { normalizeNpcIdForSprite, spritesV1CharacterForNpc } from "@/lib/world2d/sprites-v1"
+import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
+import { spritesV1CharacterForNpc } from "@/lib/world2d/sprites-v1"
 
 export const NPC_SPRITE_BASE = "/world/sprites/npc"
 
@@ -49,7 +50,7 @@ export function npcSheetKeyFor(npcId: string, spriteProp?: string): NpcSheetKey 
   const sprite = (spriteProp ?? "").trim().toLowerCase()
   if (sprite && sprite in NPC_SHEET_FILES) return sprite as NpcSheetKey
   if (sprite && NPC_SHEET_BY_ID[sprite]) return NPC_SHEET_BY_ID[sprite]!
-  const id = normalizeNpcIdForSprite(npcId)
+  const id = canonicalNpcId(npcId)
   if (NPC_SHEET_BY_ID[id]) return NPC_SHEET_BY_ID[id]!
   const v1 = spritesV1CharacterForNpc(npcId)
   if (v1 === "mira" || v1 === "doran" || v1 === "selene") return v1

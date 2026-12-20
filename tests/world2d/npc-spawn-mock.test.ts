@@ -101,6 +101,52 @@ describe("spawnNpcs and createInteractions contract", () => {
     expect(talked).toEqual(["ysra-venn"])
   })
 
+  it("shows Talk at the map npc object, including shipped hs-npc ids", async () => {
+    const scene = mockScene()
+    const map = {
+      tilewidth: 32,
+      width: 96,
+      height: 54,
+      layers: [{ name: "collision", width: 96, height: 54, data: Array(96 * 54).fill(0) }],
+    }
+    const objects = [
+      {
+        type: "npc",
+        x: 1696,
+        y: 928,
+        properties: [{ name: "npc_id", value: "hs-npc-ysra-venn" }, { name: "behavior", value: "idle" }],
+      },
+    ]
+    const npcs = spawnNpcs(scene as never, map, objects)
+    expect(npcs.actors[0]?.npcId).toBe("ysra-venn")
+    expect(npcs.actors[0]?.x).toBe(1696)
+    expect(npcs.actors[0]?.y).toBe(928)
+
+    const talked: string[] = []
+    const interactions = createInteractions(scene as never, objects, {
+      onTalk: (ctx) => {
+        talked.push(ctx.npc_id)
+      },
+      onDoor: () => undefined,
+      onTravel: () => undefined,
+      onSign: () => undefined,
+      onChest: () => undefined,
+      onHotspot: () => undefined,
+      mapId: "harbor_estuary",
+      locationId: "loc-harbor-docks",
+      mobile: false,
+    })
+    interactions.update({ x: 1696, y: 928 })
+    expect(interactions.prompt().visible).toBe(true)
+    expect(interactions.prompt().verb).toBe("Talk")
+    expect(interactions.nearest()?.npcId).toBe("ysra-venn")
+    expect(interactions.nearest()?.hotspotId).toBe("hs-ysra")
+    await interactions.trigger()
+    expect(talked).toEqual(["ysra-venn"])
+    interactions.update({ x: 1152, y: 992 })
+    expect(interactions.prompt().visible).toBe(false)
+  })
+
   it("hides a once-chest after it is opened", async () => {
     const scene = mockScene()
     const opened: string[] = []

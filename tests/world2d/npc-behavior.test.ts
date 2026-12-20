@@ -180,6 +180,24 @@ describe("npc proximity and tiled parsing", () => {
     expect(spawns[0]?.x).toBe(64)
     expect(spawns[0]?.y).toBe(128)
     expect(spawns[1]?.questGiver).toBe(true)
+    expect(spawns[1]?.npcId).toBe("ysra-venn")
+    expect(spawns[1]?.hotspotId).toBe("hs-ysra")
+  })
+
+  it("canonicalizes shipped npc object ids onto the map feet", () => {
+    const map = { tilewidth: 32, width: 96, height: 54 }
+    const spawns = parseNpcSpawns(map, [
+      {
+        type: "npc",
+        x: 1696,
+        y: 928,
+        properties: [{ name: "npc_id", value: "hs-npc-ysra-venn" }],
+      },
+    ])
+    expect(spawns[0]?.npcId).toBe("ysra-venn")
+    expect(spawns[0]?.hotspotId).toBe("hs-ysra")
+    expect(spawns[0]?.x).toBe(1696)
+    expect(spawns[0]?.y).toBe(928)
   })
 
   it("reads a collision layer where non-zero gids block", () => {
