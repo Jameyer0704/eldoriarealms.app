@@ -169,7 +169,6 @@ export function AuthForm({
         : await authClient.signIn.email({
             email: identifier,
             password,
-            callbackURL: returnPath,
           })
 
       if (result.error) {
