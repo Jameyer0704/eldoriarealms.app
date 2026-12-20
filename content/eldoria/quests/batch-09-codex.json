@@ -1,0 +1,5047 @@
+[
+  {
+    "id": "q-harbor-ysra-hollow-pier",
+    "repo_id": "q_harbor_ysra_hollow_pier",
+    "title": "Knocking at Low Water",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "ysra-venn",
+    "summary": "A ferry distress call comes from inside a solid piling. Ysra won't leave the berth until she knows who is knocking.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-harbor-docks"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "ysra-hollow-pier-listen",
+    "steps": [
+      {
+        "id": "ysra-hollow-pier-listen",
+        "title": "Three short knocks",
+        "objective": "Hear the call with Ysra",
+        "journal_text": "Meet Ysra by the third mooring ring on the Harbor Docks.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "pier",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "ysra-venn"
+        },
+        "next": ["ysra-hollow-pier-sound"],
+        "scene": "Three knocks travel up through the planks into the soles of your boots. Ysra answers with the heel of her knife."
+      },
+      {
+        "id": "ysra-hollow-pier-sound",
+        "title": "Under the boards",
+        "objective": "Trace the knocks beneath the pier",
+        "journal_text": "Listen along the wet beams for the source of the reply. Perception, DC 12.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "under_pier",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A passing wake drenches you. As it drains, the float catches on the third nail in plain view.",
+        "next": ["ysra-hollow-pier-signal"],
+        "scene": "Inside a split piling, a brass float rises with each swell and taps a little row of nails."
+      },
+      {
+        "id": "ysra-hollow-pier-signal",
+        "title": "A different tune",
+        "objective": "Give the old float a new signal",
+        "journal_text": "Decide how to retune the float so it stops calling for rescue.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "pier",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "ysra-hollow-pier-signal"
+        },
+        "next": {
+          "branch": "ysra-hollow-pier-signal",
+          "options": {
+            "depth": [],
+            "mud": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "depth",
+            "text": "Set two nails to signal a clear channel.",
+            "sets_flags": ["ysra_hollow_pier_depth"]
+          },
+          {
+            "branch": "mud",
+            "text": "Rig a warning rattle for the shallows.",
+            "sets_flags": ["ysra_hollow_pier_mud"]
+          }
+        ],
+        "scene": "Ysra lays out two spare nails and a length of soft rope. Either signal could earn its keep here."
+      }
+    ],
+    "rewards": {
+      "xp": 95,
+      "gold": 20,
+      "bond": [
+        {
+          "npc_id": "ysra-venn",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "95 XP, 20 gp, and Brass Sounding Float.",
+      "item_ids": ["i-harbor-sounding-float"]
+    }
+  },
+  {
+    "id": "q-harbor-ysra-land-race",
+    "repo_id": "q_harbor_ysra_land_race",
+    "title": "The Captain Runs Aground",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "ysra-venn",
+    "summary": "Ysra has entered a footrace through the Moon Garden. She needs a navigator who understands the peculiar habits of dry land.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "ysra-venn"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "ysra-land-race-course",
+    "steps": [
+      {
+        "id": "ysra-land-race-course",
+        "title": "The disputed course",
+        "objective": "Inspect Ysra's race chart",
+        "journal_text": "Find out why Ysra's route from the ferry to the Moon Garden ends in a wall. Investigation, DC 11.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "ferry_deck",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 11
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You follow the arrow into a blank patch of parchment. Ysra turns the chart over to reveal a tiny sketch of the garden wall.",
+        "next": ["ysra-land-race-scout"],
+        "scene": "A perfectly scaled chart shows every shoal in the estuary. The entire uphill stretch is a single arrow."
+      },
+      {
+        "id": "ysra-land-race-scout",
+        "title": "A turn inland",
+        "objective": "Scout the garden wall",
+        "journal_text": "Reach the garden wall and locate the chalk arrows above the ivy.",
+        "location_id": "loc-moon-garden",
+        "room_id": "garden_wall",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-moon-garden"
+        },
+        "next": ["ysra-land-race-run"],
+        "scene": "Wind stirs the ivy. A chalk arrow points up a narrow flight of steps behind the pear trees."
+      },
+      {
+        "id": "ysra-land-race-run",
+        "title": "Windward leg",
+        "objective": "Pace Ysra through the pear walk",
+        "journal_text": "Run the uphill leg together and call the turn before the gravel gives way. Athletics, DC 12.",
+        "location_id": "loc-moon-garden",
+        "room_id": "pear_walk",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You skid into the ivy. Ysra circles back, and you finish the last stretch at a walk, laughing too hard to run.",
+        "next": ["ysra-land-race-finish"],
+        "scene": "A spray of loose gravel follows each footfall. The ferry pennant snaps from Ysra's belt."
+      },
+      {
+        "id": "ysra-land-race-finish",
+        "title": "Shore leave",
+        "objective": "Meet Ysra at the finish",
+        "journal_text": "Bring the pennant to the bell stair and ask how the harbor looks from here.",
+        "location_id": "loc-moon-garden",
+        "room_id": "bell_stair",
+        "npc_ids": ["ysra-venn"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "ysra-venn"
+        },
+        "next": [],
+        "scene": "Ysra ties the pennant to the rail. Far below, the ferry looks small enough to rock in a palm."
+      }
+    ],
+    "rewards": {
+      "xp": 100,
+      "gold": 25,
+      "bond": [
+        {
+          "npc_id": "ysra-venn",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["ysra_land_race_done"],
+      "text": "100 XP and 25 gp."
+    }
+  },
+  {
+    "id": "q-harbor-orren-late-noon",
+    "repo_id": "q_harbor_orren_late_noon",
+    "title": "Seven Minutes Past Noon",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "orren-vale",
+    "summary": "The observatory clock and the dock bell disagree. By the time the discrepancy reaches the Salt Archive, a whole ferry shift has lost its pay.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "orren-vale"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "orren-late-noon-shadow",
+    "steps": [
+      {
+        "id": "orren-late-noon-shadow",
+        "title": "A punctual shadow",
+        "objective": "Check the meridian line",
+        "journal_text": "Compare the balcony sundial with Orren's regulator at solar noon. Investigation, DC 12.",
+        "location_id": "loc-tide-observatory",
+        "room_id": "balcony",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 12
+        },
+        "requires_time": ["morning", "afternoon"],
+        "fail_forward": true,
+        "fail_forward_text": "Clouds swallow the shadow. A mirrored noon mark across the bay flashes just long enough to settle the question.",
+        "next": ["orren-late-noon-bell"],
+        "scene": "The shadow crosses its brass line precisely as the clock strikes twelve. The harbor bell is still silent."
+      },
+      {
+        "id": "orren-late-noon-bell",
+        "title": "Slack in the line",
+        "objective": "Inspect the dock bell",
+        "journal_text": "Follow the bell rope to its winch on the pier.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "pier",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-harbor-docks"
+        },
+        "next": ["orren-late-noon-tally"],
+        "scene": "A second barrel of rope feeds a tally wheel before the clapper can move. Seven minutes of winding go uncounted."
+      },
+      {
+        "id": "orren-late-noon-tally",
+        "title": "The unpaid watch",
+        "objective": "Reconstruct the missing wages",
+        "journal_text": "Use the old bell schedule to calculate what the ferry crew is owed. History, DC 12.",
+        "location_id": "loc-salt-archive",
+        "room_id": "reading_room",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "History",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The schedules are out of order. A bundle of dated pay stubs supplies the missing sequence.",
+        "next": ["orren-late-noon-proof"],
+        "scene": "Orren runs a finger down forty entries. Rounded to the nearest watch, the lost minutes come to a full shift."
+      },
+      {
+        "id": "orren-late-noon-proof",
+        "title": "Signed in full",
+        "objective": "Have Orren certify the correction",
+        "journal_text": "Ask Orren to sign the crew's claim as royal astronomer.",
+        "location_id": "loc-salt-archive",
+        "room_id": "reading_room",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "orren-vale"
+        },
+        "next": [],
+        "scene": "He writes out every honorific in his possession. A clerk reluctantly counts out the arrears."
+      }
+    ],
+    "rewards": {
+      "xp": 105,
+      "gold": 25,
+      "bond": [
+        {
+          "npc_id": "orren-vale",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["orren_late_noon_done"],
+      "text": "105 XP and 25 gp."
+    }
+  },
+  {
+    "id": "q-harbor-orren-sparrow",
+    "repo_id": "q_harbor_orren_sparrow",
+    "title": "A Constellation of One",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "orren-vale",
+    "summary": "A small brown bird appears on every chart Orren draws. Find out why the observatory has acquired a second illustrator.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-tide-observatory"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "orren-sparrow-prints",
+    "steps": [
+      {
+        "id": "orren-sparrow-prints",
+        "title": "Five toes",
+        "objective": "Examine Orren's altered chart",
+        "journal_text": "Compare the tiny brown shapes on the star charts in the study.",
+        "location_id": "loc-tide-observatory",
+        "room_id": "study",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "orren-vale"
+        },
+        "next": ["orren-sparrow-track"],
+        "scene": "Each bird has the same tilted head and the same absurdly long middle toe."
+      },
+      {
+        "id": "orren-sparrow-track",
+        "title": "The paper sky",
+        "objective": "Follow the enchanted ink",
+        "journal_text": "Trace a wet stroke back through the projecting lens in the dome. Arcana, DC 11.",
+        "location_id": "loc-tide-observatory",
+        "room_id": "dome",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 11
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The charm copies your sleeve over half the sky. In the cuff, a tiny brass tail pivots with the wind.",
+        "next": ["orren-sparrow-edition"],
+        "scene": "A brass weathercock shaped like a sparrow turns above the lens. The copying charm dutifully includes it in the sky."
+      },
+      {
+        "id": "orren-sparrow-edition",
+        "title": "A useful bird",
+        "objective": "Decide how to print the charts",
+        "journal_text": "Choose a use for the sparrow on the next run of harbor charts.",
+        "location_id": "loc-tide-observatory",
+        "room_id": "study",
+        "npc_ids": ["orren-vale"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "orren-sparrow-edition"
+        },
+        "next": {
+          "branch": "orren-sparrow-edition",
+          "options": {
+            "pilots": [],
+            "atlas": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "pilots",
+            "text": "Print it as a wind marker on the pilots' charts.",
+            "sets_flags": ["orren_sparrow_pilots"]
+          },
+          {
+            "branch": "atlas",
+            "text": "Let a flock collect on the atlas endpapers.",
+            "sets_flags": ["orren_sparrow_atlas"]
+          }
+        ],
+        "scene": "Orren sets out the pilots' plates and the blank endpapers of his own atlas."
+      }
+    ],
+    "rewards": {
+      "xp": 90,
+      "gold": 20,
+      "bond": [
+        {
+          "npc_id": "orren-vale",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "90 XP and 20 gp."
+    }
+  },
+  {
+    "id": "q-harbor-miri-empty-plate",
+    "repo_id": "q_harbor_miri_empty_plate",
+    "title": "Supper for the House",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "miri-lark",
+    "summary": "The Lantern & Lark sells every supper it cooks. Miri's night staff have been making do with crusts. Find a way to feed the people who feed the Harbor.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-lantern-lark"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "miri-empty-plate-count",
+    "steps": [
+      {
+        "id": "miri-empty-plate-count",
+        "title": "Clean plates",
+        "objective": "Count the covers with Miri",
+        "journal_text": "Check the supper tally against the places laid for the night staff.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "taproom",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "miri-lark"
+        },
+        "next": ["miri-empty-plate-stretch"],
+        "scene": "Six clean plates sit in a row beside an empty pot. Miri puts her own untouched supper in the middle."
+      },
+      {
+        "id": "miri-empty-plate-stretch",
+        "title": "Past closing",
+        "objective": "Arrange a standing order",
+        "journal_text": "Ask the market cooks what goes unsold after the last ferry. Persuasion, DC 11.",
+        "location_id": "loc-salt-market",
+        "room_id": "stalls",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 11
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Nobody will promise a fixed price. Miri trades a standing table for the day's surplus instead.",
+        "next": ["miri-empty-plate-serve"],
+        "scene": "A fishmonger weighs a basket of small but perfectly fresh flatfish. Beyond the stalls, the bread ovens are cooling."
+      },
+      {
+        "id": "miri-empty-plate-serve",
+        "title": "Before the rush",
+        "objective": "Choose the staff supper",
+        "journal_text": "Set up a meal the whole night shift can count on before service.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "taproom",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "miri-empty-plate-serve"
+        },
+        "next": {
+          "branch": "miri-empty-plate-serve",
+          "options": {
+            "pie": [],
+            "rolls": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "pie",
+            "text": "Set the long table and break a fish pie together.",
+            "sets_flags": ["miri_empty_plate_pie"]
+          },
+          {
+            "branch": "rolls",
+            "text": "Keep warm fish rolls by the kitchen door.",
+            "sets_flags": ["miri_empty_plate_rolls"]
+          }
+        ],
+        "scene": "The cook sets down two samples. Miri takes a bite of each and pushes the plate your way."
+      }
+    ],
+    "rewards": {
+      "xp": 90,
+      "gold": 20,
+      "bond": [
+        {
+          "npc_id": "miri-lark",
+          "kind": "kindness"
+        }
+      ],
+      "text": "90 XP and 20 gp."
+    }
+  },
+  {
+    "id": "q-harbor-miri-taproom-thunder",
+    "repo_id": "q_harbor_miri_taproom_thunder",
+    "title": "Thunder by Request",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "miri-lark",
+    "summary": "A theater troupe lost its thunder machine overboard. Help Miri conjure a storm in the taproom before the evening show.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "miri-lark"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "miri-taproom-thunder-script",
+    "steps": [
+      {
+        "id": "miri-taproom-thunder-script",
+        "title": "A very dry storm",
+        "objective": "Bring the storm scene to the inn",
+        "journal_text": "Take the players' waterlogged script to the hearth at the Lantern & Lark.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "taproom",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-lantern-lark"
+        },
+        "next": ["miri-taproom-thunder-wind"],
+        "scene": "As the pages dry, a single word appears on three sheets, underlined more fiercely each time. Thunder."
+      },
+      {
+        "id": "miri-taproom-thunder-wind",
+        "title": "An ill wind",
+        "objective": "Find a convincing gale",
+        "journal_text": "Test the upstairs window catches for a steady whistle. Perception, DC 11.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "upstairs",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 11
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The sash bangs shut. Air whistling through the keyhole gives you a fine substitute.",
+        "next": ["miri-taproom-thunder-rain"],
+        "scene": "One sash sings a low, mournful note when wedged open with a spoon."
+      },
+      {
+        "id": "miri-taproom-thunder-rain",
+        "title": "Rain in a barrel",
+        "objective": "Build the storm's crescendo",
+        "journal_text": "Roll dried peas in a sieve and rumble an empty cask beneath the stage. Performance, DC 12.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "cellar",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The cask strikes a beam with a deafening crack. Miri marks the spot in chalk for the shipwreck.",
+        "next": ["miri-taproom-thunder-curtain"],
+        "scene": "The first drops patter up through the floor. A growl rises through the boards and shakes the candles in their cups."
+      },
+      {
+        "id": "miri-taproom-thunder-curtain",
+        "title": "The encore",
+        "objective": "Take a bow with the crew",
+        "journal_text": "Return to the taproom for the company's final bow.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "taproom",
+        "npc_ids": ["miri-lark"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "miri-lark"
+        },
+        "next": [],
+        "scene": "The audience stamps for more. The loudest cheers are for the cellar door."
+      }
+    ],
+    "rewards": {
+      "xp": 110,
+      "gold": 25,
+      "bond": [
+        {
+          "npc_id": "miri-lark",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["miri_taproom_thunder_done"],
+      "text": "110 XP, 25 gp, and Pocket Rain Sieve.",
+      "item_ids": ["i-harbor-rain-sieve"]
+    }
+  },
+  {
+    "id": "q-harbor-cael-portraits",
+    "repo_id": "q_harbor_cael_portraits",
+    "title": "The West Wall Sits for Its Portrait",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "cael-maren",
+    "summary": "Sea damp threatens a row of Maren family portraits. A glance behind the frames reveals a second exhibition Cael never knew his family owned.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-maren-manor"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "cael-portraits-tilt",
+    "steps": [
+      {
+        "id": "cael-portraits-tilt",
+        "title": "A crooked duke",
+        "objective": "Help Cael lift a portrait",
+        "journal_text": "Ease the west gallery's heaviest frame away from the damp plaster.",
+        "location_id": "loc-maren-manor",
+        "room_id": "gallery",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "cael-maren"
+        },
+        "next": ["cael-portraits-study"],
+        "scene": "On the back, in quick strokes of leftover paint, a laundress stands laughing in a gale of sheets."
+      },
+      {
+        "id": "cael-portraits-study",
+        "title": "The painter's mark",
+        "objective": "Identify the reverse portraits",
+        "journal_text": "Match the painted initials to the estate's household rolls. History, DC 13.",
+        "location_id": "loc-maren-manor",
+        "room_id": "library",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "check",
+          "skill": "History",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Mildew has eaten the rolls. A list of sittings folded into a paint invoice preserves the names.",
+        "next": ["cael-portraits-hang"],
+        "scene": "One winter a dozen workers sat for one another on their days off. Each signed the portrait of the next."
+      },
+      {
+        "id": "cael-portraits-hang",
+        "title": "Both sides of the frame",
+        "objective": "Arrange a new exhibition",
+        "journal_text": "Decide how the household portraits will be shown once the wall is dry.",
+        "location_id": "loc-maren-manor",
+        "room_id": "gallery",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cael-portraits-hang"
+        },
+        "next": {
+          "branch": "cael-portraits-hang",
+          "options": {
+            "hinges": [],
+            "wall": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "hinges",
+            "text": "Hang the frames on pivots and let visitors turn them.",
+            "sets_flags": ["cael_portraits_hinges"]
+          },
+          {
+            "branch": "wall",
+            "text": "Have copies made for a gallery facing the originals.",
+            "sets_flags": ["cael_portraits_wall"]
+          }
+        ],
+        "scene": "Cael has had the damp sealed. A stack of hinges lies beside a roll of clean canvas."
+      }
+    ],
+    "rewards": {
+      "xp": 115,
+      "gold": 30,
+      "bond": [
+        {
+          "npc_id": "cael-maren",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "115 XP and 30 gp."
+    }
+  },
+  {
+    "id": "q-harbor-cael-open-house",
+    "repo_id": "q_harbor_cael_open_house",
+    "title": "A Key for a Rainy Day",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "cael-maren",
+    "summary": "The cliff road floods whenever a southerly blows. Cael can open a dry passage through the manor if he can persuade the household to trust the arrangement.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "cael-maren"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "cael-open-house-survey",
+    "steps": [
+      {
+        "id": "cael-open-house-survey",
+        "title": "The high path",
+        "objective": "Trace a passage above the flood line",
+        "journal_text": "Follow last winter's salt stains to dry ground in the walled garden. Survival, DC 12.",
+        "location_id": "loc-maren-manor",
+        "room_id": "walled_garden",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Fresh gravel covers the stains. A line of empty snail shells against the wall marks the highest tide.",
+        "next": ["cael-open-house-terms"],
+        "scene": "A strip of pale gravel runs from the side gate to a little door beside the hall."
+      },
+      {
+        "id": "cael-open-house-terms",
+        "title": "House rules",
+        "objective": "Hear the household's concerns",
+        "journal_text": "Ask Cael what would make a public crossing safe for the household.",
+        "location_id": "loc-maren-manor",
+        "room_id": "hall",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "cael-maren"
+        },
+        "next": ["cael-open-house-choose"],
+        "scene": "A ring of keys passes from hand to hand. Nobody wants to be on door duty all night."
+      },
+      {
+        "id": "cael-open-house-choose",
+        "title": "Who opens the gate",
+        "objective": "Settle how the gate will open",
+        "journal_text": "Choose a way to admit travelers during a flood without waking the household.",
+        "location_id": "loc-maren-manor",
+        "room_id": "hall",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cael-open-house-choose"
+        },
+        "next": {
+          "branch": "cael-open-house-choose",
+          "options": {
+            "inn": ["cael-open-house-inn-end"],
+            "float": ["cael-open-house-float-end"]
+          }
+        },
+        "choices": [
+          {
+            "branch": "inn",
+            "text": "Leave a storm key with the night staff at the inn.",
+            "sets_flags": ["cael_open_house_inn"]
+          },
+          {
+            "branch": "float",
+            "text": "Link the latch to the cistern float.",
+            "sets_flags": ["cael_open_house_float"]
+          }
+        ],
+        "scene": "The latch can take a second key or a chain from the rain cistern."
+      },
+      {
+        "id": "cael-open-house-inn-end",
+        "title": "A bell downstairs",
+        "objective": "Agree on a key service",
+        "journal_text": "Arrange a sign-out book for the storm key at the Lantern & Lark. Persuasion, DC 12.",
+        "location_id": "loc-lantern-lark",
+        "room_id": "taproom",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The staff won't take on another book. They settle on swapping the key for a coat token, and Cael supplies the tokens.",
+        "next": [],
+        "scene": "A brass hook goes up by the bar. Under it Cael writes his own name as the first relief keeper."
+      },
+      {
+        "id": "cael-open-house-float-end",
+        "title": "Rain on demand",
+        "objective": "Test the storm latch",
+        "journal_text": "Fill the cistern to the storm mark and check the gate chain. Investigation, DC 13.",
+        "location_id": "loc-maren-manor",
+        "room_id": "walled_garden",
+        "npc_ids": ["cael-maren"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chain fouls on a vine. Cael threads it through a curtain ring, and the gate swings free on the second try.",
+        "next": [],
+        "scene": "The rising float lifts the latch. Beyond the gate lies a dry path wide enough for a handcart."
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "cael-maren",
+          "kind": "kindness"
+        }
+      ],
+      "text": "120 XP and 35 gp."
+    }
+  },
+  {
+    "id": "q-harbor-nerissa-borrowed-foam",
+    "repo_id": "q_harbor_nerissa_borrowed_foam",
+    "title": "The Sea in a Stoppered Jar",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "nerissa-tide",
+    "summary": "A Salt Market trader is selling bottled sea foam. Every time a customer pulls a cork, a wave goes missing beneath Lantern Quay.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-salt-market"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "nerissa-borrowed-foam-sample",
+    "steps": [
+      {
+        "id": "nerissa-borrowed-foam-sample",
+        "title": "A suspicious calm",
+        "objective": "Watch Nerissa open a sample",
+        "journal_text": "Join Nerissa by the bottles of white foam in the Salt Market.",
+        "location_id": "loc-salt-market",
+        "room_id": "stalls",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "nerissa-tide"
+        },
+        "next": ["nerissa-borrowed-foam-dive"],
+        "scene": "A cork pops. A wave breaks across the counter, leaving a tiny silver fish in the coin dish."
+      },
+      {
+        "id": "nerissa-borrowed-foam-dive",
+        "title": "A seam in the surf",
+        "objective": "Find the bottling charm",
+        "journal_text": "Look beneath Lantern Quay for a spell that pulls the crests off waves. Arcana, DC 13.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "under-lantern-quay",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The spell slips your grasp and blows a ring of bubbles around the funnel. Nerissa pinches its narrow end shut.",
+        "next": ["nerissa-borrowed-foam-release"],
+        "scene": "A blown-glass funnel hangs upside down from a mussel bed. The surf comes through it smooth as oil."
+      },
+      {
+        "id": "nerissa-borrowed-foam-release",
+        "title": "A mouthful of sea",
+        "objective": "Return the stolen surf",
+        "journal_text": "Choose how to empty the funnel without swamping the moored boats.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "sea-stairs",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "nerissa-borrowed-foam-release"
+        },
+        "next": {
+          "branch": "nerissa-borrowed-foam-release",
+          "options": {
+            "tide": [],
+            "sky": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "tide",
+            "text": "Meter the crests back into the incoming tide.",
+            "sets_flags": ["nerissa_borrowed_foam_tide"]
+          },
+          {
+            "branch": "sky",
+            "text": "Turn the funnel skyward and let the surf fall as rain.",
+            "sets_flags": ["nerissa_borrowed_foam_sky"]
+          }
+        ],
+        "scene": "Nerissa holds the glass to her ear. The surf inside has built to a roar."
+      }
+    ],
+    "rewards": {
+      "xp": 115,
+      "gold": 30,
+      "bond": [
+        {
+          "npc_id": "nerissa-tide",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "115 XP and 30 gp."
+    }
+  },
+  {
+    "id": "q-harbor-nerissa-pearl-dividend",
+    "repo_id": "q_harbor_nerissa_pearl_dividend",
+    "title": "Pirate Dividends",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "giver_npc_id": "nerissa-tide",
+    "summary": "Nerissa's former crew voted to share a prize equally. The prize is one pearl, and it has started singing their old rowing song in several keys.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "nerissa-tide"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "nerissa-pearl-dividend-chorus",
+    "steps": [
+      {
+        "id": "nerissa-pearl-dividend-chorus",
+        "title": "Unwelcome harmony",
+        "objective": "Pick out the voices in the pearl",
+        "journal_text": "Listen for distinct notes under the pearl's shrill melody. Perception, DC 12.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "pier",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A gull drowns out the song. Seven little rings in the sand give away the count.",
+        "next": ["nerissa-pearl-dividend-tune"],
+        "scene": "The pearl shivers in a nesting cup of sand. Seven neat ripples spread out from it."
+      },
+      {
+        "id": "nerissa-pearl-dividend-tune",
+        "title": "A sympathetic string",
+        "objective": "Find seven resonant shells",
+        "journal_text": "Take the singing pearl to the shell stalls after dusk.",
+        "location_id": "loc-salt-market",
+        "room_id": "night_stalls",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-salt-market"
+        },
+        "requires_time": ["dusk", "night"],
+        "next": ["nerissa-pearl-dividend-echo"],
+        "scene": "Seven scallop shells clatter in their trays as the pearl passes. The vendor accepts a verse in payment."
+      },
+      {
+        "id": "nerissa-pearl-dividend-echo",
+        "title": "The captain's pitch",
+        "objective": "Divide the song among the shells",
+        "journal_text": "Sing each part into a separate shell on the sea-stairs. Performance, DC 13.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "sea-stairs",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "One shell stays silent. Nerissa sings the last part in the boatswain's falsetto and the shell answers in kind.",
+        "next": ["nerissa-pearl-dividend-settle"],
+        "scene": "One by one the harmonies settle into the ridges of the shells. The pearl falls silent."
+      },
+      {
+        "id": "nerissa-pearl-dividend-settle",
+        "title": "A fair cut",
+        "objective": "Settle the shares with Nerissa",
+        "journal_text": "Ask Nerissa what becomes of the silent pearl now that each singer has a share.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "ferry_deck",
+        "npc_ids": ["nerissa-tide"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "nerissa-tide"
+        },
+        "next": [],
+        "scene": "Seven parcels wait for the ferry. Nerissa rolls the pearl over the rail, back to the oyster bed."
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "nerissa-tide",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["nerissa_pearl_dividend_done"],
+      "text": "120 XP, 35 gp, and Echo Scallop.",
+      "item_ids": ["i-harbor-chorus-cup"]
+    }
+  },
+  {
+    "id": "q-rv-kael-empty-casks",
+    "repo_id": "q_rv_kael_empty_casks",
+    "title": "A Fine on Empty Air",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "giver_npc_id": "kael-thornmantle",
+    "summary": "Gran Hesk is being charged a freight toll on empty cider casks. Kael wants one legal victory on the Lantern Bridge, just to see what it feels like.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "kael-thornmantle"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "kael-empty-casks-weigh",
+    "steps": [
+      {
+        "id": "kael-empty-casks-weigh",
+        "title": "The tare weight",
+        "objective": "Weigh the returned barrels",
+        "journal_text": "Balance a dry cask against the Flagon's stamped counterweights. Investigation, DC 12.",
+        "location_id": "loc-tarnished-flagon",
+        "room_id": "press-yard",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The balance sticks. Gran's old spring scale creaks through the same test and fingers the collar.",
+        "next": ["kael-empty-casks-cross"],
+        "scene": "The cask balances perfectly until the iron toll collar goes on. That tips the scale into the next band."
+      },
+      {
+        "id": "kael-empty-casks-cross",
+        "title": "An honest cargo",
+        "objective": "Show Kael the extra weight",
+        "journal_text": "Bring the cask and collar to Kael at the toll house.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "toll-house",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "kael-thornmantle"
+        },
+        "next": ["kael-empty-casks-remedy"],
+        "scene": "The tariff expressly exempts bridge property. A brass bridge crest gleams on the collar."
+      },
+      {
+        "id": "kael-empty-casks-remedy",
+        "title": "Payable to the Flagon",
+        "objective": "Negotiate the refund",
+        "journal_text": "Choose between Gran's immediate refund and a public ruling for every carter.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "midspan",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "kael-empty-casks-remedy"
+        },
+        "next": {
+          "branch": "kael-empty-casks-remedy",
+          "options": {
+            "silver": [],
+            "ruling": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "silver",
+            "text": "Take the refund and tell the carters how to claim their own.",
+            "sets_flags": ["kael_empty_casks_silver"]
+          },
+          {
+            "branch": "ruling",
+            "text": "Wait for a ruling and have it posted on the scales.",
+            "sets_flags": ["kael_empty_casks_ruling"]
+          }
+        ],
+        "scene": "The collector offers a purse for a quiet settlement. Kael eyes the long queue behind you."
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "kael-thornmantle",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "120 XP and 35 gp."
+    }
+  },
+  {
+    "id": "q-rv-kael-eel-run",
+    "repo_id": "q_rv_kael_eel_run",
+    "title": "The Great Eel Run",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "giver_npc_id": "kael-thornmantle",
+    "summary": "A racing eel has escaped into the quay drains with the Flagon's sweepstake ribbon. Kael needs help catching up with an unusually slippery favorite.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-tarnished-flagon"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "kael-eel-run-odds",
+    "steps": [
+      {
+        "id": "kael-eel-run-odds",
+        "title": "A sure thing",
+        "objective": "Get a description of the favorite",
+        "journal_text": "Ask Kael how to identify Gran's racing eel among the wild ones.",
+        "location_id": "loc-tarnished-flagon",
+        "room_id": "taproom",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "kael-thornmantle"
+        },
+        "next": ["kael-eel-run-trail"],
+        "scene": "A chalkboard gives even odds on a long green smear called Magistrate. The tank beneath it is empty."
+      },
+      {
+        "id": "kael-eel-run-trail",
+        "title": "Through the sluice",
+        "objective": "Find the escaped eel",
+        "journal_text": "Trace the wet trail from the press drain through the crates. Survival, DC 12.",
+        "location_id": "loc-rivervale-quays",
+        "room_id": "crate-stacks",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Handcart tracks cut across the trail. A kingfisher dives at a flash of green by the ropes.",
+        "next": ["kael-eel-run-lure"],
+        "scene": "A ribbon flicks out from under a fish basket and disappears toward the moorings."
+      },
+      {
+        "id": "kael-eel-run-lure",
+        "title": "A racing start",
+        "objective": "Coax Magistrate into a bucket",
+        "journal_text": "Tap the starting rhythm against a submerged bucket and wait for Magistrate. Animal Handling, DC 13.",
+        "location_id": "loc-rivervale-quays",
+        "room_id": "moorings",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Animal Handling",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "He ignores the rhythm but comes to investigate Kael's dripping boot. You scoop him up with it.",
+        "next": ["kael-eel-run-retire"],
+        "scene": "The eel shoots through the handle, doubles back and settles inside with the air of a champion."
+      },
+      {
+        "id": "kael-eel-run-retire",
+        "title": "An honorable exit",
+        "objective": "Unravel the ribbon",
+        "journal_text": "Help Kael slip the ribbon free and release Magistrate into the river.",
+        "location_id": "loc-rivervale-quays",
+        "room_id": "treaty-stones",
+        "npc_ids": ["kael-thornmantle"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "kael-thornmantle"
+        },
+        "next": [],
+        "scene": "The eel vanishes in a clean silver curve. Kael scratches all bets off the slate with a thumbnail."
+      }
+    ],
+    "rewards": {
+      "xp": 105,
+      "gold": 25,
+      "bond": [
+        {
+          "npc_id": "kael-thornmantle",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["kael_eel_run_done"],
+      "text": "105 XP, 25 gp, and Magistrate's Finish Ribbon.",
+      "item_ids": ["i-rv-finish-ribbon"]
+    }
+  },
+  {
+    "id": "q-rv-isyra-windfalls",
+    "repo_id": "q_rv_isyra_windfalls",
+    "title": "A Basket of Alibis",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "giver_npc_id": "isyra-vale",
+    "summary": "A Crown spy has learned the orchard couriers' hand signs. Help Isyra get a warning through the gate while every hand is in plain sight.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "isyra-vale"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "isyra-windfalls-watch",
+    "steps": [
+      {
+        "id": "isyra-windfalls-watch",
+        "title": "The patient buyer",
+        "objective": "Spot the watcher",
+        "journal_text": "Observe the buyers from behind the espaliered trees. Insight, DC 13.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "orchard-rows",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The crowd closes around the buyer. Isyra quietly points out the only clean pair of boots in the row.",
+        "next": ["isyra-windfalls-warn"],
+        "scene": "One buyer waits until a porter scratches an ear before making a mark on a cuff."
+      },
+      {
+        "id": "isyra-windfalls-warn",
+        "title": "A signal in plain sight",
+        "objective": "Choose a warning the watcher will miss",
+        "journal_text": "Find a way to tell the couriers to avoid the cellar tonight.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "orchard-gate",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "isyra-windfalls-warn"
+        },
+        "next": {
+          "branch": "isyra-windfalls-warn",
+          "options": {
+            "frost": ["isyra-windfalls-bell-end"],
+            "rot": ["isyra-windfalls-fruit-end"]
+          }
+        },
+        "choices": [
+          {
+            "branch": "frost",
+            "text": "Sound the frost warning from the shed.",
+            "sets_flags": ["isyra_windfalls_frost"]
+          },
+          {
+            "branch": "rot",
+            "text": "Send a basket of bruised apples down the line.",
+            "sets_flags": ["isyra_windfalls_rot"]
+          }
+        ],
+        "scene": "A handbell hangs over the press shed. Beside it, a row of empty market baskets waits for windfalls."
+      },
+      {
+        "id": "isyra-windfalls-bell-end",
+        "title": "Late frost",
+        "objective": "Sound the orchard warning",
+        "journal_text": "Ring the slow pair of notes that means a killing frost. Performance, DC 12.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "press-shed",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bell sticks on the first strike. Isyra finishes the second with the butt of a knife, and the couriers turn back.",
+        "next": [],
+        "scene": "The workers rush to cover the press. In the confusion the couriers slip out through the rows."
+      },
+      {
+        "id": "isyra-windfalls-fruit-end",
+        "title": "A poor harvest",
+        "objective": "Slip the warning into the load",
+        "journal_text": "Tuck the spoiled basket in front of the courier's place in line. Sleight of Hand, DC 12.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "orchard-rows",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bottom falls out. The porters recognize the bruised windfalls as they roll downhill and wheel their carts away.",
+        "next": [],
+        "scene": "The first porter lifts a split apple, frowns and turns the cart around. The others follow."
+      }
+    ],
+    "rewards": {
+      "xp": 130,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "isyra-vale",
+          "kind": "kept_secret"
+        }
+      ],
+      "sets_flags": ["isyra_windfalls_done"],
+      "text": "130 XP and 35 gp."
+    }
+  },
+  {
+    "id": "q-rv-isyra-ink-moth",
+    "repo_id": "q_rv_isyra_ink_moth",
+    "title": "The Moth That Read Too Much",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "giver_npc_id": "isyra-vale",
+    "summary": "A moth in the copy room is laying its eggs in the shape of confidential sentences. Isyra wants it safely out of the intelligence trade.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-cider-cellar"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "isyra-ink-moth-specimen",
+    "steps": [
+      {
+        "id": "isyra-ink-moth-specimen",
+        "title": "A line of eggs",
+        "objective": "Inspect the moth's handiwork",
+        "journal_text": "Ask Isyra to show you the underside of the copying desk.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "copy-room",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "isyra-vale"
+        },
+        "next": ["isyra-ink-moth-feed"],
+        "scene": "Pale dots spell out the first half of a safe house address. A brown moth fans its wings above the final letter."
+      },
+      {
+        "id": "isyra-ink-moth-feed",
+        "title": "A taste for secrets",
+        "objective": "Identify the moth's food",
+        "journal_text": "Compare samples of ink, gum and cider lees under a glass. Nature, DC 13.",
+        "location_id": "loc-cider-cellar",
+        "room_id": "barrel-vaults",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Nature",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A drop of gum runs across your glove. The moth follows your fingers faithfully until Isyra offers a fresh sheet.",
+        "next": ["isyra-ink-moth-shelter"],
+        "scene": "The moth ignores the ink. Its feet follow every curl of the pear gum used to size the sheets."
+      },
+      {
+        "id": "isyra-ink-moth-shelter",
+        "title": "Safer reading",
+        "objective": "Settle the moth and its eggs",
+        "journal_text": "Choose a new supply of pear gum well away from the copy room.",
+        "location_id": "loc-hesk-orchard",
+        "room_id": "press-shed",
+        "npc_ids": ["isyra-vale"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "isyra-ink-moth-shelter"
+        },
+        "next": {
+          "branch": "isyra-ink-moth-shelter",
+          "options": {
+            "verse": [],
+            "stock": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "verse",
+            "text": "Hang the poem beneath the rafters.",
+            "sets_flags": ["isyra_ink_moth_verse"]
+          },
+          {
+            "branch": "stock",
+            "text": "Line an empty fruit box with the inventory.",
+            "sets_flags": ["isyra_ink_moth_stock"]
+          }
+        ],
+        "scene": "Isyra has lifted the whole clutch on a sliver of wood. A new line of tiny dots curls across the test sheet."
+      }
+    ],
+    "rewards": {
+      "xp": 125,
+      "gold": 30,
+      "bond": [
+        {
+          "npc_id": "isyra-vale",
+          "kind": "kindness"
+        }
+      ],
+      "text": "125 XP and 30 gp."
+    }
+  },
+  {
+    "id": "q-rv-tomas-lost-scents",
+    "repo_id": "q_rv_tomas_lost_scents",
+    "title": "When the Lavender Went Quiet",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "giver_npc_id": "tomas-briar",
+    "summary": "Every herb in the priory loft has lost its scent. Tomas has closed the dispensary until he knows what else might be missing.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-rivervale-priory"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "tomas-lost-scents-test",
+    "steps": [
+      {
+        "id": "tomas-lost-scents-test",
+        "title": "A silent nose",
+        "objective": "Check the jars with Tomas",
+        "journal_text": "Compare the scents of fresh lavender and a sealed jar in the loft.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "apothecary-loft",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tomas-briar"
+        },
+        "next": ["tomas-lost-scents-track"],
+        "scene": "A purple sprig smells sweet on the stairs. Over the threshold even the sharpest leaves lose their bite."
+      },
+      {
+        "id": "tomas-lost-scents-track",
+        "title": "A wandering perfume",
+        "objective": "Follow the scent through the cloister",
+        "journal_text": "Trace the mingled herbs to the arch where the old wards meet. Perception, DC 12.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "cloister",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You lose the trail in a gust. A cloud of bees clusters under the arch and gives away the source.",
+        "next": ["tomas-lost-scents-mend"],
+        "scene": "The air under a single arch smells like an entire hillside in June. A loose copper charm turns in the draft."
+      },
+      {
+        "id": "tomas-lost-scents-mend",
+        "title": "A twist of copper",
+        "objective": "Turn the draft ward outward",
+        "journal_text": "Align the charm to draw damp air away from the medicine stores. Arcana, DC 12.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "cloister",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ward snaps shut. Tomas props the leaf open with a cork until the scents flow back upstairs.",
+        "next": ["tomas-lost-scents-open"],
+        "scene": "The copper leaf trembles, turns and releases a long breath of lavender."
+      },
+      {
+        "id": "tomas-lost-scents-open",
+        "title": "Pepper test",
+        "objective": "Return the loft to service",
+        "journal_text": "Ask Tomas to check the stores before reopening the dispensary.",
+        "location_id": "loc-rivervale-priory",
+        "room_id": "apothecary-loft",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tomas-briar"
+        },
+        "next": [],
+        "scene": "Tomas checks each jar in turn. At the last one, he sneezes hard enough to fog the glass."
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "gold": 30,
+      "bond": [
+        {
+          "npc_id": "tomas-briar",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["tomas_lost_scents_done"],
+      "text": "120 XP, 30 gp, and Copper Scent Leaf.",
+      "item_ids": ["i-rv-scent-leaf"]
+    }
+  },
+  {
+    "id": "q-rv-tomas-moon-bench",
+    "repo_id": "q_rv_tomas_moon_bench",
+    "title": "A Seat Above the River",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "rivervale",
+    "region_id": "rivervale",
+    "giver_npc_id": "tomas-briar",
+    "summary": "Tomas needs a place where people overwhelmed by market noise can sit for a while. Help him find a useful corner of Lantern Bridge.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "tomas-briar"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "tomas-moon-bench-crossing",
+    "steps": [
+      {
+        "id": "tomas-moon-bench-crossing",
+        "title": "Too many bells",
+        "objective": "Listen at the height of the rush",
+        "journal_text": "Stand with Tomas in the stream of carts and listen for a break in the noise. Perception, DC 12.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "midspan",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A wagon rattles past, drowning out everything. Tomas leads you down the west stair, where the clatter suddenly fades.",
+        "next": ["tomas-moon-bench-rest"],
+        "scene": "Below the west parapet, a deep stone recess swallows the clatter of iron rims."
+      },
+      {
+        "id": "tomas-moon-bench-rest",
+        "title": "Room to breathe",
+        "objective": "Measure the recess with Tomas",
+        "journal_text": "Check the width of the landing and the distance to the handrail.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "west-stair",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "tomas-briar"
+        },
+        "next": ["tomas-moon-bench-finish"],
+        "scene": "A bench will fit with room for a walking stick at either end. There is space for one more comfort."
+      },
+      {
+        "id": "tomas-moon-bench-finish",
+        "title": "The last plank",
+        "objective": "Finish the bench",
+        "journal_text": "Use the remaining timber for a shade or a low reading rail.",
+        "location_id": "loc-lantern-bridge",
+        "room_id": "west-stair",
+        "npc_ids": ["tomas-briar"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "tomas-moon-bench-finish"
+        },
+        "next": {
+          "branch": "tomas-moon-bench-finish",
+          "options": {
+            "shade": [],
+            "rail": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "shade",
+            "text": "Fit a slatted shade above the seat.",
+            "sets_flags": ["tomas_moon_bench_shade"]
+          },
+          {
+            "branch": "rail",
+            "text": "Fit the rail so it faces the river.",
+            "sets_flags": ["tomas_moon_bench_rail"]
+          }
+        ],
+        "scene": "Sunlight fills the sheltered corner. Tomas steadies the board while you try both positions."
+      }
+    ],
+    "rewards": {
+      "xp": 110,
+      "gold": 25,
+      "bond": [
+        {
+          "npc_id": "tomas-briar",
+          "kind": "kindness"
+        }
+      ],
+      "text": "110 XP and 25 gp."
+    }
+  },
+  {
+    "id": "q-ll-seraphine-fan-language",
+    "repo_id": "q_ll_seraphine_fan_language",
+    "title": "The Language of Fans",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "seraphine-dumont",
+    "summary": "A misprint in the palace etiquette cards has turned a request for fresh towels into a challenge to a duel. Seraphine has until the next dance to prevent a scandal.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-sunken-court"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "seraphine-fan-language-lesson",
+    "steps": [
+      {
+        "id": "seraphine-fan-language-lesson",
+        "title": "Two flicks to the left",
+        "objective": "Learn the disputed gesture",
+        "journal_text": "Ask Seraphine to demonstrate both versions of the palace fan code.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "seraphine-dumont"
+        },
+        "next": ["seraphine-fan-language-card"],
+        "scene": "Two dripping courtiers stand back to back on the flooded parquet. Both look deeply confused."
+      },
+      {
+        "id": "seraphine-fan-language-card",
+        "title": "Reading backward",
+        "objective": "Find the error on the card",
+        "journal_text": "Check the engraved diagram against the gestures in the gallery mirrors. Investigation, DC 13.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "mirror-walk",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The mirrors turn cloudy. An ink stain on the printed thumb places the fan in the wrong hand.",
+        "next": ["seraphine-fan-language-repair"],
+        "scene": "The engraving shows the fan in a left hand. The printed instructions describe a right one."
+      },
+      {
+        "id": "seraphine-fan-language-repair",
+        "title": "Saving face",
+        "objective": "Call off the duel discreetly",
+        "journal_text": "Choose a correction both courtiers can accept in public.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "seraphine-fan-language-repair"
+        },
+        "next": {
+          "branch": "seraphine-fan-language-repair",
+          "options": {
+            "errata": [],
+            "fashion": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "errata",
+            "text": "Slip a corrected card onto every tray with the printer's compliments.",
+            "sets_flags": ["seraphine_fan_language_errata"]
+          },
+          {
+            "branch": "fashion",
+            "text": "Demonstrate a harmless new dance with the towels.",
+            "sets_flags": ["seraphine_fan_language_fashion"]
+          }
+        ],
+        "scene": "White gloves and a pair of practice foils arrive on the same tray as the linen."
+      }
+    ],
+    "rewards": {
+      "xp": 135,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "seraphine-dumont",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "135 XP and 35 gp."
+    }
+  },
+  {
+    "id": "q-ll-seraphine-dry-step",
+    "repo_id": "q_ll_seraphine_dry_step",
+    "title": "The Dry Step",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "seraphine-dumont",
+    "summary": "People who ask for an audience have to stand in ankle-deep water. Seraphine thinks an obscure rule of precedence might get them a seat on higher ground.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "seraphine-dumont"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "seraphine-dry-step-witness",
+    "steps": [
+      {
+        "id": "seraphine-dry-step-witness",
+        "title": "A wet petition",
+        "objective": "Observe the petition line",
+        "journal_text": "Find out who can pass the rope at the top of the flooded stairs. Insight, DC 12.",
+        "location_id": "loc-sunken-court",
+        "room_id": "drowned-stairs",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The herald won't answer questions. A wet footprint ends neatly at the rope, where a musician has just been admitted.",
+        "next": ["seraphine-dry-step-custom"],
+        "scene": "A herald waves the musicians through to dry benches. Even the triangle player has a seat."
+      },
+      {
+        "id": "seraphine-dry-step-custom",
+        "title": "An old privilege",
+        "objective": "Recover the musicians' privilege",
+        "journal_text": "Find the original wording of the singers' right to wait on the landing. History, DC 14.",
+        "location_id": "loc-llerivalen-tide-ledger",
+        "room_id": "lower-shelf",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "check",
+          "skill": "History",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bottom line has washed away. A dry rubbing on the shelf above preserves the crucial phrase.",
+        "next": ["seraphine-dry-step-rehearse"],
+        "scene": "The charter reserves the landing for anyone prepared to raise a voice before the court."
+      },
+      {
+        "id": "seraphine-dry-step-rehearse",
+        "title": "Recitative",
+        "objective": "Present a petition in song",
+        "journal_text": "Sing the first petition on a single note to establish the right of entry. Performance, DC 13.",
+        "location_id": "loc-llerivalen-queens-stair",
+        "room_id": "landing",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your voice cracks. Seraphine supplies the next note and the petitioners take it from there.",
+        "next": ["seraphine-dry-step-ruling"],
+        "scene": "A fish seller picks up the refrain, pitching the price of herring a full octave higher."
+      },
+      {
+        "id": "seraphine-dry-step-ruling",
+        "title": "Seats in the chorus",
+        "objective": "Confirm the new seating order",
+        "journal_text": "Ask Seraphine to secure the benches for the rest of the queue.",
+        "location_id": "loc-llerivalen-queens-stair",
+        "room_id": "landing",
+        "npc_ids": ["seraphine-dumont"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "seraphine-dumont"
+        },
+        "next": [],
+        "scene": "Dry cushions are carried onto the landing. The herald makes a careful addition to the seating plan."
+      }
+    ],
+    "rewards": {
+      "xp": 140,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "seraphine-dumont",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["seraphine_dry_step_done"],
+      "text": "140 XP, 40 gp, and Petitioner's Pitch Pipe.",
+      "item_ids": ["i-ll-petition-pitch"]
+    }
+  },
+  {
+    "id": "q-ll-cassian-mirror-tax",
+    "repo_id": "q_ll_cassian_mirror_tax",
+    "title": "What the Mirrors Kept",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "voss-valen",
+    "summary": "A blackmailer has found a way to identify the guests of Cassian's midnight salon. Trace the leak before the next batch of sketches leaves the palace.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-llerivalen-masked-gallery"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "cassian-mirror-tax-trace",
+    "steps": [
+      {
+        "id": "cassian-mirror-tax-trace",
+        "title": "An impossible likeness",
+        "objective": "Compare the sketches to the glass",
+        "journal_text": "Ask Cassian how the blackmailer recognized the masked guests.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "mirror-walk",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "voss-valen"
+        },
+        "requires_time": ["dusk", "night"],
+        "next": ["cassian-mirror-tax-angle"],
+        "scene": "Faceless charcoal figures fill a folded sheet. Each cuff link, ring and brooch is drawn to scale."
+      },
+      {
+        "id": "cassian-mirror-tax-angle",
+        "title": "A second observer",
+        "objective": "Find the copying enchantment",
+        "journal_text": "Follow the reflected glint of Cassian's ring to the gallery door. Arcana, DC 14.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "right-door",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "requires_time": ["dusk", "night"],
+        "fail_forward": true,
+        "fail_forward_text": "Your spell lights up every pane at once. One thin beam of light escapes through the keyhole, exposing the roll.",
+        "next": ["cassian-mirror-tax-protect"],
+        "scene": "A sliver of mirror set in the keyhole sends a fine silver image to a roll of paper inside the door."
+      },
+      {
+        "id": "cassian-mirror-tax-protect",
+        "title": "A crowded page",
+        "objective": "Protect the guests' identities",
+        "journal_text": "Choose how to ruin the sketches and the next delivery to the blackmailer.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "left-door",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cassian-mirror-tax-protect"
+        },
+        "requires_time": ["dusk", "night"],
+        "next": {
+          "branch": "cassian-mirror-tax-protect",
+          "options": {
+            "cinders": [],
+            "decoys": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "cinders",
+            "text": "Burn the sketches and cover the glass with sealing wax.",
+            "sets_flags": ["cassian_mirror_tax_cinders"]
+          },
+          {
+            "branch": "decoys",
+            "text": "Pass the costume gems before the lens until every sketch is buried.",
+            "sets_flags": ["cassian_mirror_tax_decoys"]
+          }
+        ],
+        "scene": "Cassian opens a velvet case of costume gems while you hold the recovered paper over a candle."
+      }
+    ],
+    "rewards": {
+      "xp": 145,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "voss-valen",
+          "kind": "kept_secret"
+        }
+      ],
+      "text": "145 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-ll-cassian-last-light",
+    "repo_id": "q_ll_cassian_last_light",
+    "title": "A Small Bequest of Daylight",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "voss-valen",
+    "summary": "Cassian has inherited a casket of summer afternoons. The first one he opens burns a hole in the ballroom carpet.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "voss-valen"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "cassian-last-light-shade",
+    "steps": [
+      {
+        "id": "cassian-last-light-shade",
+        "title": "A scorched square",
+        "objective": "Examine the closed casket",
+        "journal_text": "Look for a way to view the stored sunlight safely after dark. Investigation, DC 13.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "requires_time": ["dusk", "night"],
+        "fail_forward": true,
+        "fail_forward_text": "A bright seam opens in the lid. A splash from the flooded floor turns the beam a harmless blue.",
+        "next": ["cassian-last-light-filter"],
+        "scene": "An enamel diagram shows light passing through a column of sea water. Cassian waits behind a velvet curtain."
+      },
+      {
+        "id": "cassian-last-light-filter",
+        "title": "A bottle of tide",
+        "objective": "Find the matching bottle",
+        "journal_text": "Take the enamel pattern to the blue bottles in the cellar.",
+        "location_id": "loc-sunken-court",
+        "room_id": "wine-cellar",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-sunken-court"
+        },
+        "requires_time": ["dusk", "night"],
+        "next": ["cassian-last-light-project"],
+        "scene": "A stoppered flask bears the same sunburst. Its neck fits a groove at the front of the casket."
+      },
+      {
+        "id": "cassian-last-light-project",
+        "title": "High summer",
+        "objective": "Filter a single afternoon",
+        "journal_text": "Set the flask in place and project the light onto the gallery wall. Arcana, DC 14.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "requires_time": ["dusk", "night"],
+        "fail_forward": true,
+        "fail_forward_text": "The image ripples and breaks. You catch the light on the ceiling instead, and a canopy of green spreads overhead.",
+        "next": ["cassian-last-light-watch"],
+        "scene": "An orchard swims into focus. Bees hover in a shaft of light that falls cool across Cassian's sleeve."
+      },
+      {
+        "id": "cassian-last-light-watch",
+        "title": "Until the sun goes down",
+        "objective": "Share the last of the projection",
+        "journal_text": "Ask Cassian what he most wants to remember of the day.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": ["voss-valen"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "voss-valen"
+        },
+        "requires_time": ["dusk", "night"],
+        "next": [],
+        "scene": "The bright field dwindles to a single blade of grass. He closes the empty clasp with care."
+      }
+    ],
+    "rewards": {
+      "xp": 155,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "voss-valen",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["cassian_last_light_done"],
+      "text": "155 XP, 45 gp, and Last Flask of August.",
+      "item_ids": ["i-ll-summer-flask"]
+    }
+  },
+  {
+    "id": "q-ll-calista-bad-review",
+    "repo_id": "q_ll_calista_bad_review",
+    "title": "One Honest Critic",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "calista-vane",
+    "summary": "Calista suspects the court's annual satire is being censored for her benefit. She wants to hear the verse that made the musicians go pale.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "calista-vane"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "calista-bad-review-encore",
+    "steps": [
+      {
+        "id": "calista-bad-review-encore",
+        "title": "The missing rhyme",
+        "objective": "Listen for the skipped verse",
+        "journal_text": "Count the measures when the musicians reach the duchess's portrait in the song. Perception, DC 13.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Applause covers the break, but the drummer's discarded part marks eight bars of compulsory silence.",
+        "next": ["calista-bad-review-promise"],
+        "scene": "The drummer plays eight bars alone. Several mouths silently form a word that rhymes with throne."
+      },
+      {
+        "id": "calista-bad-review-promise",
+        "title": "A royal guarantee",
+        "objective": "Ask for protection for the players",
+        "journal_text": "Get Calista's word that nobody will lose work for singing the original.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": ["calista-bad-review-verse"],
+        "scene": "Calista signs a guarantee on the back of a menu and has the orchestra keep the original."
+      },
+      {
+        "id": "calista-bad-review-verse",
+        "title": "The duchess alone",
+        "objective": "Let the missing verse be heard",
+        "journal_text": "Choose how to deliver the jibe about a duchess who laughs alone on her throne.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "calista-bad-review-verse"
+        },
+        "next": {
+          "branch": "calista-bad-review-verse",
+          "options": {
+            "solo": [],
+            "chorus": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "solo",
+            "text": "Hand Calista the music and cue the drum.",
+            "sets_flags": ["calista_bad_review_solo"]
+          },
+          {
+            "branch": "chorus",
+            "text": "Give the players the floor and join the audience.",
+            "sets_flags": ["calista_bad_review_chorus"]
+          }
+        ],
+        "scene": "The offending stanza is written in chalk behind the music stand. Calista reads it twice."
+      }
+    ],
+    "rewards": {
+      "xp": 130,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "calista-vane",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "130 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-ll-calista-borrowed-garden",
+    "repo_id": "q_ll_calista_borrowed_garden",
+    "title": "The Garden by the Hour",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "giver_npc_id": "calista-vane",
+    "summary": "A noble house has bought exclusive rights to every sunny hour in the palace garden. Calista remembers signing the grant. Now she means to undo it.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-marble-spires"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "calista-borrowed-garden-deed",
+    "steps": [
+      {
+        "id": "calista-borrowed-garden-deed",
+        "title": "A generous signature",
+        "objective": "Review the garden grant",
+        "journal_text": "Ask Calista which hours the house actually purchased.",
+        "location_id": "loc-marble-spires",
+        "room_id": "favor-market",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": ["calista-borrowed-garden-dial"],
+        "scene": "A gold signature curls beneath a promise of every hour marked by the garden sundial."
+      },
+      {
+        "id": "calista-borrowed-garden-dial",
+        "title": "The moving line",
+        "objective": "Inspect the sundial",
+        "journal_text": "Check the dial against the noon line carved into the paving. Investigation, DC 13.",
+        "location_id": "loc-marble-spires",
+        "room_id": "palace-garden",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The paint resists your cloth. Rainwater gathers in the old engravings and reveals the hidden intervals.",
+        "next": ["calista-borrowed-garden-terms"],
+        "scene": "The stone face can turn on its plinth. Someone has painted over the half-hour marks reserved for common use."
+      },
+      {
+        "id": "calista-borrowed-garden-terms",
+        "title": "Reserved intervals",
+        "objective": "Defend the gardeners' hours",
+        "journal_text": "Present the original divisions to the house steward on the bridge. Persuasion, DC 14.",
+        "location_id": "loc-marble-spires",
+        "room_id": "spire-bridge",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The steward refuses until Calista offers up her own private evening hour as well. The new timetable is signed.",
+        "next": ["calista-borrowed-garden-gate"],
+        "scene": "The steward puts away a purse and accepts a timetable giving every other half hour back to the public."
+      },
+      {
+        "id": "calista-borrowed-garden-gate",
+        "title": "Half past",
+        "objective": "Open the garden at the half hour",
+        "journal_text": "Return with Calista and admit the first public visitors.",
+        "location_id": "loc-marble-spires",
+        "room_id": "palace-garden",
+        "npc_ids": ["calista-vane"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": [],
+        "scene": "The gate swings inward. A gardener walks straight to the best patch of sunshine and lies down."
+      }
+    ],
+    "rewards": {
+      "xp": 145,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "calista-vane",
+          "kind": "promise_kept"
+        }
+      ],
+      "sets_flags": ["calista_borrowed_garden_done"],
+      "text": "145 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-sg-lyra-rest-day",
+    "repo_id": "q_sg_lyra_rest_day",
+    "title": "A Day the Vault Can Spare",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "lyra-moonwhisper",
+    "summary": "A living calendar is stealing a day from everyone who consults it. Lyra wants to know why an entire city keeps missing its day of rest.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "lyra-moonwhisper"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "lyra-rest-day-date",
+    "steps": [
+      {
+        "id": "lyra-rest-day-date",
+        "title": "A blank square",
+        "objective": "Compare calendars with Lyra",
+        "journal_text": "Use the public almanac and the readers' diaries to identify the missing day. History, DC 13.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "check",
+          "skill": "History",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The diaries use three different calendars. Lyra brings out the library's loan book, which skips the seventh on every page.",
+        "next": ["lyra-rest-day-dream"],
+        "scene": "The almanac jumps from the sixth to the eighth. In the margin, a tiny ink moon sleeps under a blanket of clouds."
+      },
+      {
+        "id": "lyra-rest-day-dream",
+        "title": "Beneath the binding",
+        "objective": "Read the calendar's dream",
+        "journal_text": "Ease the binding open and follow the loose thread of time inside. Arcana, DC 14.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The binding snaps shut. A yawn runs through the shelves and spits a handful of missing hours onto the table.",
+        "next": ["lyra-rest-day-holiday"],
+        "scene": "A sweep of folded hours unfurls across the table. The calendar has been keeping a day off for itself."
+      },
+      {
+        "id": "lyra-rest-day-holiday",
+        "title": "A fair exchange",
+        "objective": "Arrange a rest for the calendar",
+        "journal_text": "Return the lost hours and give the living almanac a regular break.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "lyra-workroom",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "lyra-rest-day-holiday"
+        },
+        "next": {
+          "branch": "lyra-rest-day-holiday",
+          "options": {
+            "moon": [],
+            "scribes": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "moon",
+            "text": "Connect the moon dial and let the book sleep under the stars.",
+            "sets_flags": ["lyra_rest_day_moon"]
+          },
+          {
+            "branch": "scribes",
+            "text": "Invite the readers to keep the seventh day by hand.",
+            "sets_flags": ["lyra_rest_day_scribes"]
+          }
+        ],
+        "scene": "A plain paper copy lies beside a tiny moon dial. Either could take over for one day in seven."
+      }
+    ],
+    "rewards": {
+      "xp": 145,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "lyra-moonwhisper",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "145 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-sg-lyra-last-page",
+    "repo_id": "q_sg_lyra_last_page",
+    "title": "The Last Page Belongs to Her",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "lyra-moonwhisper",
+    "summary": "A retired courier has asked to withdraw the ending of her memoir from the Memory-Vaults. The living pages keep growing it back.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-starfall-academy"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "lyra-last-page-petition",
+    "steps": [
+      {
+        "id": "lyra-last-page-petition",
+        "title": "A letter of withdrawal",
+        "objective": "Review the courier's request",
+        "journal_text": "Read only the instructions on the outside of the sealed memoir.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "lyra-workroom",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "lyra-moonwhisper"
+        },
+        "next": ["lyra-last-page-root"],
+        "scene": "A red thread bars the last gathering. The courier has signed her request in a firm, looping hand."
+      },
+      {
+        "id": "lyra-last-page-root",
+        "title": "Roots of ink",
+        "objective": "Find what feeds the page",
+        "journal_text": "Trace the catalogue roots from the memoir to the return shelf without opening the seal. Investigation, DC 14.",
+        "location_id": "loc-silvergale-archive-stair",
+        "room_id": "stair-landing",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ink slips from sight. Lyra dusts the stair with cedar shavings, and a blue trail rises through them to the list.",
+        "next": ["lyra-last-page-route"],
+        "scene": "Fine roots of blue ink disappear into a list of destinations. The archive has indexed her arrival under every place she left."
+      },
+      {
+        "id": "lyra-last-page-route",
+        "title": "A shorter journey",
+        "objective": "Rebind the index",
+        "journal_text": "Tie the loose catalogue roots to the last public chapter instead. Arcana, DC 14.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "shard-alcove",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A root catches on the seal. Lyra lends you a strand of her braid to bridge the gap, leaving the seal whole.",
+        "next": ["lyra-last-page-return"],
+        "scene": "The ink draws back to the final milestone. Under the red thread, the last pages loosen like leaves in autumn."
+      },
+      {
+        "id": "lyra-last-page-return",
+        "title": "By her own hand",
+        "objective": "Give Lyra the sealed pages",
+        "journal_text": "Entrust the unopened gathering to Lyra for return by private courier.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "readers-hall",
+        "npc_ids": ["lyra-moonwhisper"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "lyra-moonwhisper"
+        },
+        "next": [],
+        "scene": "Lyra places the pages inside a cedar case. The book settles on its shelf, a little slimmer and perfectly still."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "lyra-moonwhisper",
+          "kind": "kept_secret"
+        }
+      ],
+      "sets_flags": ["lyra_last_page_done"],
+      "text": "160 XP, 45 gp, and Cedar Page Guard.",
+      "item_ids": ["i-sg-cedar-guard"]
+    }
+  },
+  {
+    "id": "q-sg-zephyr-uphill",
+    "repo_id": "q_sg_zephyr_uphill",
+    "title": "The Uphill Waterfall",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "zephyr-quill",
+    "summary": "Water is falling upward out of a starlit pool and soaking the Conclave's charts. Help Zephyr plot the curve of a leyline nobody can see.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "zephyr-quill"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "zephyr-uphill-bottle",
+    "steps": [
+      {
+        "id": "zephyr-uphill-bottle",
+        "title": "Rain from below",
+        "objective": "Catch an ascending drop",
+        "journal_text": "Use a strip of dry cloth to find the start of the rising stream. Survival, DC 13.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "starlit-pool",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The cloth soaks through. Droplets rising from your sleeves outline a bright arc toward the dome.",
+        "next": ["zephyr-uphill-bearing"],
+        "scene": "One end of the cloth climbs skyward. On the way up it bends sharply toward the observatory dome."
+      },
+      {
+        "id": "zephyr-uphill-bearing",
+        "title": "A choice of instruments",
+        "objective": "Choose a way to chart the leyline",
+        "journal_text": "Pick an instrument to measure the stream's bend before it reaches the Conclave.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "cliffside-overlook",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "zephyr-uphill-bearing"
+        },
+        "next": {
+          "branch": "zephyr-uphill-bearing",
+          "options": {
+            "kite": ["zephyr-uphill-kite-end"],
+            "prism": ["zephyr-uphill-prism-end"]
+          }
+        },
+        "choices": [
+          {
+            "branch": "kite",
+            "text": "Fly the pencil kite into the current.",
+            "sets_flags": ["zephyr_uphill_kite"]
+          },
+          {
+            "branch": "prism",
+            "text": "Project the current onto a map.",
+            "sets_flags": ["zephyr_uphill_prism"]
+          }
+        ],
+        "scene": "Zephyr unrolls a kite made of old star charts and a prism with a loop of ribbon."
+      },
+      {
+        "id": "zephyr-uphill-kite-end",
+        "title": "A line in the sky",
+        "objective": "Guide the kite over the pool",
+        "journal_text": "Pay out the kite string to draw a return loop above the pool. Sleight of Hand, DC 14.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "cliffside-overlook",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The kite tangles in a cedar. Its tail finishes the loop and brings the stream splashing down among the roots.",
+        "next": [],
+        "scene": "Graphite scribbles a spiral across the sky. The water follows it down in a curtain of glitter."
+      },
+      {
+        "id": "zephyr-uphill-prism-end",
+        "title": "A map in the grass",
+        "objective": "Close the loop in miniature",
+        "journal_text": "Rotate the prism until the projected stream runs back into the pool. Arcana, DC 14.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "grove-path",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The image doubles. Zephyr folds the map until the two streams meet, and the falling water finds the pool.",
+        "next": [],
+        "scene": "A narrow rainbow crawls over the map. The waterfall bows, hesitates and pours back into its own reflection."
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "zephyr-quill",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["zephyr_uphill_done"],
+      "text": "150 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-sg-zephyr-fold",
+    "repo_id": "q_sg_zephyr_fold",
+    "title": "The Fold in the Walk Home",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "zephyr-quill",
+    "summary": "Once the air clears, Zephyr spots a fold in the survey map that shortens the evening walk by a mile. Everything in the missing mile still needs a way out.",
+    "prereq_quest_ids": ["q-sg-zephyr-uphill"],
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-starfall-academy"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "zephyr-fold-crease",
+    "steps": [
+      {
+        "id": "zephyr-fold-crease",
+        "title": "Half a milestone",
+        "objective": "Inspect Zephyr's new survey",
+        "journal_text": "Check the fold where a footpath leaves the edge of the survey chart.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "observatory-dome",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "zephyr-quill"
+        },
+        "next": ["zephyr-fold-search"],
+        "scene": "A beetle crawls along the inked footpath. It disappears into a crease and emerges on the far side carrying half a crumb."
+      },
+      {
+        "id": "zephyr-fold-search",
+        "title": "Inside the paper",
+        "objective": "Locate the missing mile",
+        "journal_text": "Hold the crease against the real path and look for anything caught between the layers. Investigation, DC 14.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "grove-path",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The lines won't match until the scent of hot buns draws you to a paper-thin gap in the air.",
+        "next": ["zephyr-fold-unfold"],
+        "scene": "Inside the fold lies a very small bakery cart, its driver calmly buttering a bun while waiting for rescue."
+      },
+      {
+        "id": "zephyr-fold-unfold",
+        "title": "The long way back",
+        "objective": "Bring the driver and cart back to scale",
+        "journal_text": "Choose how to release the missing stretch of road without overturning the cart.",
+        "location_id": "loc-moon-silver-groves",
+        "room_id": "grove-path",
+        "npc_ids": ["zephyr-quill"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "zephyr-fold-unfold"
+        },
+        "next": {
+          "branch": "zephyr-fold-unfold",
+          "options": {
+            "straight": [],
+            "spiral": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "straight",
+            "text": "Pull the mile straight and set a clear sight line.",
+            "sets_flags": ["zephyr_fold_straight"]
+          },
+          {
+            "branch": "spiral",
+            "text": "Wind the missing mile around the cedar grove.",
+            "sets_flags": ["zephyr_fold_spiral"]
+          }
+        ],
+        "scene": "The driver braces the wheels. Zephyr grips two corners of the chart and offers you the others."
+      }
+    ],
+    "rewards": {
+      "xp": 155,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "zephyr-quill",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "155 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-sg-corvus-interest",
+    "repo_id": "q_sg_corvus_interest",
+    "title": "Compound Interest",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "corvus-ash",
+    "summary": "A dragon's ward has mistaken borrowed memories for treasure and started charging interest. Corvus wants to return every extra minute before the owners notice the loss.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silvergale-memory-vault"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "corvus-interest-audit",
+    "steps": [
+      {
+        "id": "corvus-interest-audit",
+        "title": "An extra minute",
+        "objective": "Check the returns with Corvus",
+        "journal_text": "Compare the durations on the loan slips with the lengths of the returned memories.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "corvus-ash"
+        },
+        "next": ["corvus-interest-separate"],
+        "scene": "An hourglass fills a finger above the hour. A thin gold scale clings to its rim."
+      },
+      {
+        "id": "corvus-interest-separate",
+        "title": "The gold seam",
+        "objective": "Separate the excess minutes",
+        "journal_text": "Tease the bright seams free without opening any borrowed memories. Arcana, DC 14.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "shard-alcove",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bands tighten around the glass. Corvus sheds a scale to distract the ward while you slide them free.",
+        "next": ["corvus-interest-disburse"],
+        "scene": "Twelve narrow bands of gold coil around the stem of the hourglass. Corvus keeps both hands behind his back."
+      },
+      {
+        "id": "corvus-interest-disburse",
+        "title": "A clean account",
+        "objective": "Return the time and retire the ward",
+        "journal_text": "Choose a safeguard for the restored loan desk once the minutes have gone home.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "corvus-interest-disburse"
+        },
+        "next": {
+          "branch": "corvus-interest-disburse",
+          "options": {
+            "measure": [],
+            "fellows": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "measure",
+            "text": "Fit a plain glass measure that can hold exactly one hour.",
+            "sets_flags": ["corvus_interest_measure"]
+          },
+          {
+            "branch": "fellows",
+            "text": "Require two fellows to witness each return.",
+            "sets_flags": ["corvus_interest_fellows"]
+          }
+        ],
+        "scene": "Twelve flecks of light sail through the return slots. The old ward lies curled like a sleeping lizard."
+      }
+    ],
+    "rewards": {
+      "xp": 155,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "corvus-ash",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "155 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-sg-corvus-first-edition",
+    "repo_id": "q_sg_corvus_first_edition",
+    "title": "A First Edition of Fire",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silvergale",
+    "region_id": "silvergale",
+    "giver_npc_id": "corvus-ash",
+    "summary": "An inscription on basalt only appears in the heat of dragon fire. Corvus needs a partner to make a copy before his breath turns the last surviving recipe for fireproof ink to glass.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "corvus-ash"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "corvus-first-edition-trial",
+    "steps": [
+      {
+        "id": "corvus-first-edition-trial",
+        "title": "A cautious flame",
+        "objective": "Find the reading temperature",
+        "journal_text": "Test a chipped corner of the first tablet under a thread of dragon fire. Arcana, DC 14.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "upper-conclave-terrace",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chip glazes over, preserving a perfect impression of the first letter. Corvus halves the flame for the next pass.",
+        "next": ["corvus-first-edition-copy"],
+        "scene": "Letters glow amber at the edge. One shade brighter and the basalt begins to shine like a mirror."
+      },
+      {
+        "id": "corvus-first-edition-copy",
+        "title": "Two hands and a tail",
+        "objective": "Copy the glowing formula",
+        "journal_text": "Trace each lit row on translucent vellum as Corvus steadies the slab. Sleight of Hand, DC 13.",
+        "location_id": "loc-starfall-academy",
+        "room_id": "observatory-dome",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The vellum buckles. Corvus lays it flat beneath a cool scale, revealing the last ingredients in reverse.",
+        "next": ["corvus-first-edition-cool"],
+        "scene": "A great scaled tail curls around the stand. The writing runs from the bottom upward like a climbing spark."
+      },
+      {
+        "id": "corvus-first-edition-cool",
+        "title": "Cold proof",
+        "objective": "Bring the cooled copy to the vault",
+        "journal_text": "Carry the transcription to the slate desk for a trial batch.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-silvergale-memory-vault"
+        },
+        "next": ["corvus-first-edition-read"],
+        "scene": "The ingredients yield a plain gray ink. Corvus writes a single word on a scrap of paper."
+      },
+      {
+        "id": "corvus-first-edition-read",
+        "title": "The surviving word",
+        "objective": "Read the test with Corvus",
+        "journal_text": "Check what remains of the inscription after the paper burns.",
+        "location_id": "loc-silvergale-memory-vault",
+        "room_id": "vault-antechamber",
+        "npc_ids": ["corvus-ash"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "corvus-ash"
+        },
+        "next": [],
+        "scene": "The paper falls away in flakes. Suspended in the air, still perfectly legible, is the word TEA."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "corvus-ash",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["corvus_first_edition_done"],
+      "text": "160 XP, 45 gp, and Vial of Ash Script.",
+      "item_ids": ["i-sg-ash-script"]
+    }
+  },
+  {
+    "id": "q-fh-theron-white-road",
+    "repo_id": "q_fh_theron_white_road",
+    "title": "The White Road",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "theron-ashvein",
+    "summary": "A blizzard has swallowed the road from the Iron Gates. Theron can hear a freight sledge circling on the ice.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "theron-ashvein"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "theron-white-road-runners",
+    "steps": [
+      {
+        "id": "theron-white-road-runners",
+        "title": "Iron on ice",
+        "objective": "Locate the sledge by sound",
+        "journal_text": "Listen for runners scraping beyond the gate and judge the distance between passes. Perception, DC 13.",
+        "location_id": "loc-iron-gates",
+        "room_id": "gate-walk",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Wind tears the sound away. Theron puts a sword tip against the rail and feels the runners through the iron.",
+        "next": ["theron-white-road-signal"],
+        "scene": "The scrape repeats at shorter intervals. A team is spiraling toward the thin ice over the ford."
+      },
+      {
+        "id": "theron-white-road-signal",
+        "title": "Through the white",
+        "objective": "Choose a guide through the storm",
+        "journal_text": "Use a line of flame or the sound of the gate to lead the team in.",
+        "location_id": "loc-iron-gates",
+        "room_id": "gate-arch",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "theron-white-road-signal"
+        },
+        "next": {
+          "branch": "theron-white-road-signal",
+          "options": {
+            "flame": ["theron-white-road-ford-end"],
+            "iron": ["theron-white-road-arch-end"]
+          }
+        },
+        "choices": [
+          {
+            "branch": "flame",
+            "text": "Take the brazier down to the ford.",
+            "sets_flags": ["theron_white_road_flame"]
+          },
+          {
+            "branch": "iron",
+            "text": "Beat a steady call on the gate.",
+            "sets_flags": ["theron_white_road_iron"]
+          }
+        ],
+        "scene": "The watch can spare a single brazier and a long iron bar. Snow is already filling in the tracks."
+      },
+      {
+        "id": "theron-white-road-ford-end",
+        "title": "A moving beacon",
+        "objective": "Lead the runners to solid ground",
+        "journal_text": "Mark the safe bank with the brazier and walk the team back to the gate. Survival, DC 14.",
+        "location_id": "frosthold-road",
+        "room_id": "frozen-ford",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A gust kills the flame. Theron fans the embers with his cloak until the team picks up the glow and follows.",
+        "next": [],
+        "scene": "One horse snorts at the glow. Then the whole team turns toward you, the sledge creaking behind."
+      },
+      {
+        "id": "theron-white-road-arch-end",
+        "title": "Sounding the arch",
+        "objective": "Keep the iron ringing",
+        "journal_text": "Strike the arch at regular intervals until the drivers find the gate. Athletics, DC 14.",
+        "location_id": "loc-iron-gates",
+        "room_id": "gate-arch",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bar slips from your grip. The watch takes up the beat with their shields and the team comes in to a roar.",
+        "next": [],
+        "scene": "The answering crack of a whip grows nearer. Snow spills from the lintel as the team comes through."
+      }
+    ],
+    "rewards": {
+      "xp": 145,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "theron-ashvein",
+          "kind": "defended"
+        }
+      ],
+      "sets_flags": ["theron_white_road_done"],
+      "text": "145 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-fh-theron-peace-iron",
+    "repo_id": "q_fh_theron_peace_iron",
+    "title": "A Different Edge",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "theron-ashvein",
+    "summary": "Theron has promised the first bread from the rescued flour to the village he spared. An old unit stamp on the loaves threatens to turn a gift into an insult.",
+    "prereq_quest_ids": ["q-fh-theron-white-road"],
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-iron-hearth"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "theron-peace-iron-loaf",
+    "steps": [
+      {
+        "id": "theron-peace-iron-loaf",
+        "title": "The mark in the crust",
+        "objective": "Examine the first loaf",
+        "journal_text": "Ask Theron why he stopped the bread cart at the Iron Hearth.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "hearthstone",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "theron-ashvein"
+        },
+        "next": ["theron-peace-iron-stamp"],
+        "scene": "A black wolf's head stares up from the flour. The same mark once sealed orders against the village."
+      },
+      {
+        "id": "theron-peace-iron-stamp",
+        "title": "A baker's seal",
+        "objective": "Find the source of the mark",
+        "journal_text": "Check the underside of the garrison bread boards in the courtyard. Investigation, DC 13.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "courtyard",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A stubborn pin tears the wood. The die drops free and lands open hand up.",
+        "next": ["theron-peace-iron-offer"],
+        "scene": "An iron die is pinned into every board. Turned over, each bears the open hand of the bakers' guild."
+      },
+      {
+        "id": "theron-peace-iron-offer",
+        "title": "The village table",
+        "objective": "Deliver the bread on the villagers' terms",
+        "journal_text": "Choose together with the village bakers how to share the first batch.",
+        "location_id": "loc-spared-village",
+        "room_id": "village-hall",
+        "npc_ids": ["theron-ashvein"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "theron-peace-iron-offer"
+        },
+        "next": {
+          "branch": "theron-peace-iron-offer",
+          "options": {
+            "slice": [],
+            "stew": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "slice",
+            "text": "Trim the crusts with the bakers and lay out fresh slices.",
+            "sets_flags": ["theron_peace_iron_slice"]
+          },
+          {
+            "branch": "stew",
+            "text": "Break the loaves into the communal stew.",
+            "sets_flags": ["theron_peace_iron_stew"]
+          }
+        ],
+        "scene": "The bakers bring out knives and a great stew pot. They have two good uses for bread with an unwelcome crust."
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "theron-ashvein",
+          "kind": "promise_kept"
+        }
+      ],
+      "text": "150 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-fh-brenna-short-measure",
+    "repo_id": "q_fh_brenna_short_measure",
+    "title": "An Inch of Honor",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "brenna-kestrel",
+    "summary": "Brenna's winning practice blade measures an inch too long. She wants you to find out who rigged the rack before the next tournament.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-blackmere-training-yard"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "brenna-short-measure-rack",
+    "steps": [
+      {
+        "id": "brenna-short-measure-rack",
+        "title": "Too long by a thumb",
+        "objective": "Inspect Brenna's practice blade",
+        "journal_text": "Compare the winning blade to the length marked on the rack.",
+        "location_id": "loc-blackmere-training-yard",
+        "room_id": "weapon-racks",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "brenna-kestrel"
+        },
+        "next": ["brenna-short-measure-measure"],
+        "scene": "The wooden tip extends past the chalk line. Brenna unbuckles her prize belt and lays it on the snow."
+      },
+      {
+        "id": "brenna-short-measure-measure",
+        "title": "A measure of frost",
+        "objective": "Check the yard standard",
+        "journal_text": "Match the rack markings to the iron measuring bar at the center of the ring. Investigation, DC 13.",
+        "location_id": "loc-blackmere-training-yard",
+        "room_id": "sparring-ring",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bar is frozen into the post. A length of belt leather carries the measurement back to the melting rack.",
+        "next": ["brenna-short-measure-verdict"],
+        "scene": "The blade fits the bar exactly. The chalk was drawn while a thumb of ice clung to the foot of the rack."
+      },
+      {
+        "id": "brenna-short-measure-verdict",
+        "title": "The prize belt",
+        "objective": "Settle the wagers",
+        "journal_text": "Choose how to settle the disputed result before the next round of betting.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "wager-table",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "brenna-short-measure-verdict"
+        },
+        "next": {
+          "branch": "brenna-short-measure-verdict",
+          "options": {
+            "ruling": [],
+            "rematch": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "ruling",
+            "text": "Post the correct measurement and uphold the win.",
+            "sets_flags": ["brenna_short_measure_ruling"]
+          },
+          {
+            "branch": "rematch",
+            "text": "Clear the stakes and call for a friendly rematch.",
+            "sets_flags": ["brenna_short_measure_rematch"]
+          }
+        ],
+        "scene": "Both finalists agree that the blades were fair. Half the room would still pay to see a rematch."
+      }
+    ],
+    "rewards": {
+      "xp": 145,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "brenna-kestrel",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "145 XP, 40 gp, and Blackmere Measure.",
+      "item_ids": ["i-fh-yard-standard"]
+    }
+  },
+  {
+    "id": "q-fh-brenna-last-place",
+    "repo_id": "q_fh_brenna_last_place",
+    "title": "Last Place Gets the Fire",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "brenna-kestrel",
+    "summary": "The gate watch takes turns warming up by rank. Brenna proposes a contest that might get the coldest guard to the brazier first.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "brenna-kestrel"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "brenna-last-place-chill",
+    "steps": [
+      {
+        "id": "brenna-last-place-chill",
+        "title": "The back of the line",
+        "objective": "Find out who never gets warm",
+        "journal_text": "Watch a full change of guard beside the brazier. Insight, DC 13.",
+        "location_id": "loc-iron-gates",
+        "room_id": "guard-brazier",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The guards close ranks. A line of frozen boot prints tells you exactly who stood longest in one spot.",
+        "next": ["brenna-last-place-rules"],
+        "scene": "Every time a senior knight arrives, the guard at the end steps back into the snow."
+      },
+      {
+        "id": "brenna-last-place-rules",
+        "title": "A race in reverse",
+        "objective": "Hear Brenna's challenge",
+        "journal_text": "Ask Brenna how a knight wins a place at the back of the line.",
+        "location_id": "loc-iron-gates",
+        "room_id": "gate-walk",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "brenna-kestrel"
+        },
+        "next": ["brenna-last-place-match"],
+        "scene": "She unpins her badge and hands it to the guard in blue gloves. A dozen helms swivel in unison."
+      },
+      {
+        "id": "brenna-last-place-match",
+        "title": "Hold your ground",
+        "objective": "Stand your ground against Brenna",
+        "journal_text": "Brace a practice shield and try to hold the chalk circle for ten counts. Athletics, DC 14.",
+        "location_id": "loc-blackmere-training-yard",
+        "room_id": "sparring-ring",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You skid out on nine. Brenna offers a hand up and claims the first cold watch to a roar of approval.",
+        "next": ["brenna-last-place-fire"],
+        "scene": "The watching knights shout the count. By eight, nearly every rank has thrown a badge into the wager pot."
+      },
+      {
+        "id": "brenna-last-place-fire",
+        "title": "A new rotation",
+        "objective": "Post the volunteer list",
+        "journal_text": "Help Brenna give the longest-serving guards the first turn by the fire.",
+        "location_id": "loc-iron-gates",
+        "room_id": "guard-brazier",
+        "npc_ids": ["brenna-kestrel"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "brenna-kestrel"
+        },
+        "next": [],
+        "scene": "Blue wool steams over the brazier. Behind it a new slate lists the volunteers by the hour."
+      }
+    ],
+    "rewards": {
+      "xp": 140,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "brenna-kestrel",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["brenna_last_place_done"],
+      "text": "140 XP and 35 gp."
+    }
+  },
+  {
+    "id": "q-fh-freya-bench",
+    "repo_id": "q_fh_freya_bench",
+    "title": "A Place for the Latecomer",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "freya-stonehelm",
+    "summary": "Freya's model for a new clan hall seats everyone she knows. A traveler at the mead hall points out the flaw in that design.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-blackmere-forge"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "freya-bench-model",
+    "steps": [
+      {
+        "id": "freya-bench-model",
+        "title": "A full house",
+        "objective": "Count the places in the model",
+        "journal_text": "Look over Freya's little hall and find room for one unexpected guest.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "hearthstone-shelf",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "freya-stonehelm"
+        },
+        "next": ["freya-bench-brace"],
+        "scene": "A dozen carved shields crowd the model benches. One more tips the whole arrangement into the hearth."
+      },
+      {
+        "id": "freya-bench-brace",
+        "title": "A trick of the hinge",
+        "objective": "Examine the folding high bench",
+        "journal_text": "Look under the high bench for a joint that can bear a guest in full armor. Investigation, DC 13.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "high-bench",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The joint is jammed. A hefty kick from Freya sends the spare seat down and exposes the sliding pin.",
+        "next": ["freya-bench-build"],
+        "scene": "A pair of iron knees locks straight under the oak. Both are worn bright where boots have kicked them open."
+      },
+      {
+        "id": "freya-bench-build",
+        "title": "Test of hospitality",
+        "objective": "Forge a pair of locking knees",
+        "journal_text": "Hold the iron steady while Freya bends the two braces to match. Athletics, DC 14.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "anvil-floor",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The first bend comes out crooked. Freya nests the braces together and straightens both with a single blow.",
+        "next": ["freya-bench-toast"],
+        "scene": "The braces cool to the same dull red. Freya drops a full suit of mail on the test seat and waits for a creak."
+      },
+      {
+        "id": "freya-bench-toast",
+        "title": "One more",
+        "objective": "Offer the first spare place",
+        "journal_text": "Join Freya as she puts the full-sized seat to use by the fire.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "fire-pit",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "freya-stonehelm"
+        },
+        "next": [],
+        "scene": "A late traveler stamps snow from a cloak. Before anyone can stand, a boot flicks out the spare seat."
+      }
+    ],
+    "rewards": {
+      "xp": 145,
+      "gold": 35,
+      "bond": [
+        {
+          "npc_id": "freya-stonehelm",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["freya_bench_done"],
+      "text": "145 XP and 35 gp."
+    }
+  },
+  {
+    "id": "q-fh-freya-stone-soup",
+    "repo_id": "q_fh_freya_stone_soup",
+    "title": "Soup for a Shield Wall",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "freya-stonehelm",
+    "summary": "The mead hall's big kettle has split before the night watch comes off duty. Freya has twelve clean shields, a heap of hot stones and an idea.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "freya-stonehelm"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "freya-stone-soup-heat",
+    "steps": [
+      {
+        "id": "freya-stone-soup-heat",
+        "title": "A stubborn boil",
+        "objective": "Select stones for the cook pots",
+        "journal_text": "Sort the dry heating stones from the damp ones near the quench trough. Survival, DC 13.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "anvil-floor",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The stones feel equally cold. Freya points out the smith's stamp on the dry batch and sets them to heat.",
+        "next": ["freya-stone-soup-wall"],
+        "scene": "Freya gathers the dense black stones in a pair of tongs. An assortment of little pots waits by the door."
+      },
+      {
+        "id": "freya-stone-soup-wall",
+        "title": "A shield against winter",
+        "objective": "Set up the field kitchen",
+        "journal_text": "Ask Freya to show you what the shields are for at the Iron Gates.",
+        "location_id": "loc-iron-gates",
+        "room_id": "guard-brazier",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "freya-stonehelm"
+        },
+        "next": ["freya-stone-soup-season"],
+        "scene": "She plants the shields edge to edge around the pots. Out of the wind, the soup begins to bubble."
+      },
+      {
+        "id": "freya-stone-soup-season",
+        "title": "A clan divided",
+        "objective": "Season the watch supper",
+        "journal_text": "Decide which flavor will carry the broth through a long watch.",
+        "location_id": "loc-iron-gates",
+        "room_id": "guard-brazier",
+        "npc_ids": ["freya-stonehelm"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "freya-stone-soup-season"
+        },
+        "next": {
+          "branch": "freya-stone-soup-season",
+          "options": {
+            "smoke": [],
+            "juniper": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "smoke",
+            "text": "Grate in the smoked roots for a deep, sweet broth.",
+            "sets_flags": ["freya_stone_soup_smoke"]
+          },
+          {
+            "branch": "juniper",
+            "text": "Add the juniper for a sharp mountain tang.",
+            "sets_flags": ["freya_stone_soup_juniper"]
+          }
+        ],
+        "scene": "Freya presents a knot of smoked roots and a packet of crushed juniper. The watch has split evenly over the matter."
+      }
+    ],
+    "rewards": {
+      "xp": 140,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "freya-stonehelm",
+          "kind": "kindness"
+        }
+      ],
+      "text": "140 XP, 40 gp, and Shield Wall Broth.",
+      "item_ids": ["i-fh-watch-broth"]
+    }
+  },
+  {
+    "id": "q-fh-torin-stone-choir",
+    "repo_id": "q_fh_torin_stone_choir",
+    "title": "A Cairn Out of Tune",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "torin-skaldsson",
+    "summary": "The wind through the ridge cairn has begun to whistle a clan's retreat call. Torin wants to correct it before a patrol turns back in bad weather.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "torin-skaldsson"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "torin-stone-choir-pitch",
+    "steps": [
+      {
+        "id": "torin-stone-choir-pitch",
+        "title": "The wrong note",
+        "objective": "Match the ridge call",
+        "journal_text": "Hum the notes back to Torin until you find the one that bends in the wind. Performance, DC 13.",
+        "location_id": "loc-frosthold-ridge",
+        "room_id": "lookout-rock",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your voice breaks in the cold. Torin repeats the phrase on a bone whistle and the cairn supplies the missing note.",
+        "next": ["torin-stone-choir-gap"],
+        "scene": "The third note sinks half a step whenever the wind veers north. Below, the patrol flag dips in answer."
+      },
+      {
+        "id": "torin-stone-choir-gap",
+        "title": "A singer of stone",
+        "objective": "Find the shifting stone",
+        "journal_text": "Check the cairn for a gap that changes shape under pressure. Investigation, DC 13.",
+        "location_id": "loc-frosthold-ridge",
+        "room_id": "cairn",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The stones refuse to move. Frost gathering on your sleeve points to a thin jet of air below the white stone.",
+        "next": ["torin-stone-choir-tune"],
+        "scene": "A wedge of ice has lifted one flat stone just far enough to let it sing."
+      },
+      {
+        "id": "torin-stone-choir-tune",
+        "title": "A call for home",
+        "objective": "Give the cairn a safe voice",
+        "journal_text": "Choose a harmless call to carry through the new gap once the ice is clear.",
+        "location_id": "loc-frosthold-ridge",
+        "room_id": "cairn",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "torin-stone-choir-tune"
+        },
+        "next": {
+          "branch": "torin-stone-choir-tune",
+          "options": {
+            "hearth": [],
+            "quiet": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "hearth",
+            "text": "Fit the pitched reed so the cairn sings of shelter.",
+            "sets_flags": ["torin_stone_choir_hearth"]
+          },
+          {
+            "branch": "quiet",
+            "text": "Pack the gap with wool and leave the wind in peace.",
+            "sets_flags": ["torin_stone_choir_quiet"]
+          }
+        ],
+        "scene": "Torin holds a reed and a strip of wool over the gap. One sings, the other stills the air."
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "torin-skaldsson",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "150 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-fh-torin-empty-chair",
+    "repo_id": "q_fh_torin_empty_chair",
+    "title": "A Song with No Chief",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "region_id": "frosthold",
+    "giver_npc_id": "torin-skaldsson",
+    "summary": "Two northern holds refuse to sing at the same table unless their own chief gets the first verse. Torin has asked both chiefs to come without their titles.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-blackmere-mead-hall"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "torin-empty-chair-gather",
+    "steps": [
+      {
+        "id": "torin-empty-chair-gather",
+        "title": "The high bench",
+        "objective": "Ask Torin about the seating",
+        "journal_text": "Find out why the high bench is empty while both choirs stand.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "high-bench",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "torin-skaldsson"
+        },
+        "next": ["torin-empty-chair-verse"],
+        "scene": "Two cloaks hang from the back of the vacant bench. Each choir faces the fire and pointedly ignores the other."
+      },
+      {
+        "id": "torin-empty-chair-verse",
+        "title": "The old refrain",
+        "objective": "Read the hearth weaving",
+        "journal_text": "Trace the embroidered verses in the Iron Hearth to their common refrain. History, DC 14.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "pelt-alcove",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "check",
+          "skill": "History",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Soot hides the center of the cloth. On the reverse a line of barley stalks joins both halves.",
+        "next": ["torin-empty-chair-lead"],
+        "scene": "The thread runs in from both edges. It meets in a single embroidered sheaf of barley."
+      },
+      {
+        "id": "torin-empty-chair-lead",
+        "title": "A third voice",
+        "objective": "Recruit the granary workers",
+        "journal_text": "Ask the courtyard grain crew to start the harvest refrain on their way to supper. Persuasion, DC 14.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "courtyard",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The crew is shy of the chiefs. Torin takes a sack himself and they agree to sing if he carries it all the way in.",
+        "next": ["torin-empty-chair-table"],
+        "scene": "The crew lifts the last sacks to a walking beat. Someone starts to hum."
+      },
+      {
+        "id": "torin-empty-chair-table",
+        "title": "Bread between them",
+        "objective": "Join Torin at the table",
+        "journal_text": "Bring the refrain into the hall and hear who takes the next line.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "fire-pit",
+        "npc_ids": ["torin-skaldsson"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "torin-skaldsson"
+        },
+        "next": [],
+        "scene": "Both choirs come in on the same breath. The chiefs sit down together, each breaking a loaf for the other."
+      }
+    ],
+    "rewards": {
+      "xp": 155,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "torin-skaldsson",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["torin_empty_chair_done"],
+      "text": "155 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-ef-daren-left-hand",
+    "repo_id": "q_ef_daren_left_hand",
+    "title": "A Handle of Her Own",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "daren-coalhand",
+    "summary": "A smith returning to work after an injury has rejected three pairs of Daren's tongs. Find the fault that only shows up on a working forge floor.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-magma-crucibles"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "daren-left-hand-grip",
+    "steps": [
+      {
+        "id": "daren-left-hand-grip",
+        "title": "The fourth pair",
+        "objective": "Study the returned tongs",
+        "journal_text": "Ask Daren which joint keeps failing under load.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "daren-coalhand"
+        },
+        "next": ["daren-left-hand-reach"],
+        "scene": "Every hinge turns freely. On each grip the soot has worn away on the same narrow edge."
+      },
+      {
+        "id": "daren-left-hand-reach",
+        "title": "Across the channel",
+        "objective": "Recreate the smith's reach",
+        "journal_text": "Stand on the left side of the channel with a cold billet and test the tongs. Investigation, DC 14.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "channel-bridge",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The billet slips. Its chalk print on the rail shows exactly where the grip turns over.",
+        "next": ["daren-left-hand-temper"],
+        "scene": "As you turn toward the cooling rack the handles roll inward, forcing the left wrist against the stop."
+      },
+      {
+        "id": "daren-left-hand-temper",
+        "title": "The other way round",
+        "objective": "Fit the reversed hinge",
+        "journal_text": "Seat the pivot pin while Daren holds the jaws square. Sleight of Hand, DC 14.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "crucible-floor",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The pin bends. You use the shaft as a guide while Daren drives a fresh pin in from the other side.",
+        "next": ["daren-left-hand-mark"],
+        "scene": "The pin slips into place and the tongs lift the billet in a clean arc."
+      },
+      {
+        "id": "daren-left-hand-mark",
+        "title": "A maker's opinion",
+        "objective": "Hear the smith's verdict",
+        "journal_text": "Meet Daren after the new tongs have been through a shift.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "daren-coalhand"
+        },
+        "next": [],
+        "scene": "A small iron curl lies on the anvil. The smith made it one-handed at the end of her shift and sent it back in place of a complaint."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "daren-coalhand",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["daren_left_hand_done"],
+      "text": "160 XP, 45 gp, and Iron Fiddlehead.",
+      "item_ids": ["i-ef-iron-fiddlehead"]
+    }
+  },
+  {
+    "id": "q-ef-daren-offbeat",
+    "repo_id": "q_ef_daren_offbeat",
+    "title": "The Anvil on the Offbeat",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "daren-coalhand",
+    "summary": "An unattended anvil answers every hammer blow in the forge. Daren thinks it might be trying to play along.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "daren-coalhand"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "daren-offbeat-duet",
+    "steps": [
+      {
+        "id": "daren-offbeat-duet",
+        "title": "One beat late",
+        "objective": "Play a rhythm for the anvil",
+        "journal_text": "Tap a simple phrase and leave space for a reply. Performance, DC 13.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You lose the beat. The anvil patiently taps out a slower count until you catch it.",
+        "next": ["daren-offbeat-spring"],
+        "scene": "A beat after you stop, the far anvil finishes the phrase with a flourish."
+      },
+      {
+        "id": "daren-offbeat-spring",
+        "title": "Under the horn",
+        "objective": "Find the answering spring",
+        "journal_text": "Follow the vibration to the ore vein beneath the ledge. Arcana, DC 14.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "obsidian-ledge",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your spell sets every nail humming. The only quiet spot is directly over the coil, drawing the sound inward.",
+        "next": ["daren-offbeat-partner"],
+        "scene": "A coil of living iron flexes in the rock. It has spent years learning the work songs overhead."
+      },
+      {
+        "id": "daren-offbeat-partner",
+        "title": "A place in the band",
+        "objective": "Teach the iron a new part",
+        "journal_text": "Choose a rhythm for the coil to carry into the next shift.",
+        "location_id": "loc-magma-crucibles",
+        "room_id": "daren-forge",
+        "npc_ids": ["daren-coalhand"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "daren-offbeat-partner"
+        },
+        "next": {
+          "branch": "daren-offbeat-partner",
+          "options": {
+            "work": [],
+            "jig": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "work",
+            "text": "Give the iron the steady count for lifting crucibles.",
+            "sets_flags": ["daren_offbeat_work"]
+          },
+          {
+            "branch": "jig",
+            "text": "Teach it the tavern jig for the end of shift.",
+            "sets_flags": ["daren_offbeat_jig"]
+          }
+        ],
+        "scene": "Daren rests his hammer on the block. The coil waits, vibrating faintly underfoot."
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "daren-coalhand",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "150 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-ef-ignis-cold-bid",
+    "repo_id": "q_ef_ignis_cold_bid",
+    "title": "A Cold Bid",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "ignis-ashborn",
+    "summary": "The guild auctions its cheapest forge hours before the night shift can leave the floor. Ignis wants to put one of those hours into the hands of an independent smith.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "ignis-ashborn"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "ignis-cold-bid-auction",
+    "steps": [
+      {
+        "id": "ignis-cold-bid-auction",
+        "title": "A closed market",
+        "objective": "Watch the opening bids",
+        "journal_text": "Find out why a dozen independent bids all arrive too late. Insight, DC 14.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "bid-slate",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bidding is too fast to follow. Ignis stops you at the door, and you hear the second bell long after the slate is clean.",
+        "next": ["ignis-cold-bid-motion"],
+        "scene": "The clerk wipes the slate at the sound of the first shift bell. The forge doors open at the second."
+      },
+      {
+        "id": "ignis-cold-bid-motion",
+        "title": "A foot in the door",
+        "objective": "Choose a way to open the bidding",
+        "journal_text": "Help Ignis decide how to get the night crew's bids in before the slate closes.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "head-table",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "ignis-cold-bid-motion"
+        },
+        "next": {
+          "branch": "ignis-cold-bid-motion",
+          "options": {
+            "agent": ["ignis-cold-bid-agent-end"],
+            "vote": ["ignis-cold-bid-vote-end"]
+          }
+        },
+        "choices": [
+          {
+            "branch": "agent",
+            "text": "Have Ignis submit the sealed bids as the crew's agent.",
+            "sets_flags": ["ignis_cold_bid_agent"]
+          },
+          {
+            "branch": "vote",
+            "text": "Challenge the closing bell before the full guild.",
+            "sets_flags": ["ignis_cold_bid_vote"]
+          }
+        ],
+        "scene": "The charter permits an agent to bid for a smith. It also allows the guild to move the auction by common vote."
+      },
+      {
+        "id": "ignis-cold-bid-agent-end",
+        "title": "Under seal",
+        "objective": "Authenticate the sealed bids",
+        "journal_text": "Match the smiths' countermarks to the bids in the iron court. Investigation, DC 14.",
+        "location_id": "loc-ironspire",
+        "room_id": "iron-court",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "One seal has cracked. The matching impression inside the fold verifies the bid and the independent smith takes the hour.",
+        "next": [],
+        "scene": "The cheapest hour goes to a maker of stove hinges. Ignis crosses her own house off the slate."
+      },
+      {
+        "id": "ignis-cold-bid-vote-end",
+        "title": "A show of hands",
+        "objective": "Win a later closing bell",
+        "journal_text": "Ask the guild to hold the slate open until the night crew can bid. Persuasion, DC 15.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "head-table",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The vote ties. Ignis invokes the chair's right to a trial auction, and a night smith takes the first hour to forge stove hinges.",
+        "next": [],
+        "scene": "The motion passes by a single raised hand. A smith in a scorched apron wins the first hour for a batch of stove hinges."
+      }
+    ],
+    "rewards": {
+      "xp": 165,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "ignis-ashborn",
+          "kind": "helped_goal"
+        }
+      ],
+      "sets_flags": ["ignis_cold_bid_done"],
+      "text": "165 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-ef-ignis-heat-sink",
+    "repo_id": "q_ef_ignis_heat_sink",
+    "title": "Room for a Dragon",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "ignis-ashborn",
+    "summary": "When guild debates get heated, so does the ironwork under Ignis's hands. Build her somewhere to put the fire without walking out of the room.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-ironspire-guild-hall"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "ignis-heat-sink-print",
+    "steps": [
+      {
+        "id": "ignis-heat-sink-print",
+        "title": "Five bright marks",
+        "objective": "Look at the table with Ignis",
+        "journal_text": "Examine the marks left on the iron rail after the last session.",
+        "location_id": "loc-ironspire-guild-hall",
+        "room_id": "head-table",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "ignis-ashborn"
+        },
+        "next": ["ignis-heat-sink-test"],
+        "scene": "Five finger-shaped hollows glow along the edge of the table. A sixth belongs to a startled clerk's pen."
+      },
+      {
+        "id": "ignis-heat-sink-test",
+        "title": "Glass and stone",
+        "objective": "Select a stone to take the heat",
+        "journal_text": "Compare the cooling rates of glass and basalt in the terrace wind. Nature, DC 14.",
+        "location_id": "loc-magma-terrace",
+        "room_id": "basalt-pillars",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Nature",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Both samples tumble off the rail into the sand. Only the basalt comes back in one piece.",
+        "next": ["ignis-heat-sink-design"],
+        "scene": "Glass sings and cracks. The basalt holds the warmth in a soft red band around its middle."
+      },
+      {
+        "id": "ignis-heat-sink-design",
+        "title": "An honest signal",
+        "objective": "Choose how the stone will show heat",
+        "journal_text": "Set a basalt strip into the rail with its bright face visible or turned inward.",
+        "location_id": "loc-ironspire",
+        "room_id": "spire-stair",
+        "npc_ids": ["ignis-ashborn"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "ignis-heat-sink-design"
+        },
+        "next": {
+          "branch": "ignis-heat-sink-design",
+          "options": {
+            "outward": [],
+            "inward": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "outward",
+            "text": "Show the heat as a warning to the whole table.",
+            "sets_flags": ["ignis_heat_sink_outward"]
+          },
+          {
+            "branch": "inward",
+            "text": "Give Ignis a private reminder under her palm.",
+            "sets_flags": ["ignis_heat_sink_inward"]
+          }
+        ],
+        "scene": "Ignis balances the finished strip on one palm. A fine gold line appears as the stone warms."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "ignis-ashborn",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "160 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-ef-malakai-debt-of-sleep",
+    "repo_id": "q_ef_malakai_debt_of_sleep",
+    "title": "A Debt of Sleep",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "malakai-dusk",
+    "summary": "A dormant contract is collecting an hour of sleep from half the forge quarter every night. Malakai recognizes his own flourish on the last page.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "malakai-dusk"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "malakai-debt-of-sleep-yawn",
+    "steps": [
+      {
+        "id": "malakai-debt-of-sleep-yawn",
+        "title": "Office hours",
+        "objective": "Find what the sleepers have in common",
+        "journal_text": "Listen to the exhausted guild delegates in the salon as the hour turns. Insight, DC 13.",
+        "location_id": "loc-emberforge-back-room-salon",
+        "room_id": "corner-table",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You nod off halfway through the introductions. Malakai lines up the matching ribbons on the table when you wake.",
+        "next": ["malakai-debt-of-sleep-clause"],
+        "scene": "Six people yawn together. Each wears the faded ribbon of a company dissolved last winter."
+      },
+      {
+        "id": "malakai-debt-of-sleep-clause",
+        "title": "Payable in rest",
+        "objective": "Locate the old night clause",
+        "journal_text": "Search the dissolved company's contracts for a promise to cover lost sleep. Investigation, DC 14.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "debt-chests",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The file has slipped behind the chest. A tremendous snore from the accumulated hours gives it away.",
+        "next": ["malakai-debt-of-sleep-refund"],
+        "scene": "A margin promises the company an hour of rest for each missed night shift. A column of tiny moons shines beside it."
+      },
+      {
+        "id": "malakai-debt-of-sleep-refund",
+        "title": "An unexpected holiday",
+        "objective": "Set the repayment schedule",
+        "journal_text": "Cancel the clause and choose how to return the stored hours to the crews.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "broker-table",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "malakai-debt-of-sleep-refund"
+        },
+        "next": {
+          "branch": "malakai-debt-of-sleep-refund",
+          "options": {
+            "holiday": [],
+            "nights": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "holiday",
+            "text": "Give each crew a paid holiday on its next rotation.",
+            "sets_flags": ["malakai_debt_of_sleep_holiday"]
+          },
+          {
+            "branch": "nights",
+            "text": "Let the crews draw back their sleep one hour at a time.",
+            "sets_flags": ["malakai_debt_of_sleep_nights"]
+          }
+        ],
+        "scene": "Malakai draws a line through the clause. The moons lift from the paper and hover, waiting."
+      }
+    ],
+    "rewards": {
+      "xp": 165,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "malakai-dusk",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "165 XP and 45 gp."
+    }
+  },
+  {
+    "id": "q-ef-malakai-unpriced",
+    "repo_id": "q_ef_malakai_unpriced",
+    "title": "The Unpriced Favor",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "malakai-dusk",
+    "summary": "Malakai once pledged to do a good turn without taking credit. Every time he tries, the contract itself announces his name.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-ironspire-undercroft"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "malakai-unpriced-boast",
+    "steps": [
+      {
+        "id": "malakai-unpriced-boast",
+        "title": "A voice from the ink",
+        "objective": "Hear the contract speak",
+        "journal_text": "Ask Malakai to try recording an anonymous donation in the broker's book.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "broker-table",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "malakai-dusk"
+        },
+        "next": ["malakai-unpriced-silence"],
+        "scene": "The letters rise like tiny trumpets. Malakai drops a blotter on them just as they draw breath."
+      },
+      {
+        "id": "malakai-unpriced-silence",
+        "title": "The quiet copy",
+        "objective": "Separate the deed from the signature",
+        "journal_text": "Move the speaking ink to a witness sheet while leaving the gift clause intact. Arcana, DC 15.",
+        "location_id": "loc-ironspire-undercroft",
+        "room_id": "debt-chests",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The ink loudly protests the transfer. Malakai reads the witness clause over it until it settles onto the spare sheet.",
+        "next": ["malakai-unpriced-deliver"],
+        "scene": "Two identical lines glow, one on the witness sheet and one on the original. Only the first hums."
+      },
+      {
+        "id": "malakai-unpriced-deliver",
+        "title": "A tab quietly paid",
+        "objective": "Settle the supper bill unseen",
+        "journal_text": "Leave the payment for the off-duty porters where the keeper will find it. Stealth, DC 13.",
+        "location_id": "loc-emberforge-back-room-salon",
+        "room_id": "velvet-alcove",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A porter spots you and offers thanks. You direct the thanks to the house, and the keeper lets the benefactor remain a mystery.",
+        "next": ["malakai-unpriced-close"],
+        "scene": "The keeper pockets the coin and chalks a round of suppers off the slate. The contract utters a tiny hiccup."
+      },
+      {
+        "id": "malakai-unpriced-close",
+        "title": "The cost of discretion",
+        "objective": "Release the witness sheet",
+        "journal_text": "Ask Malakai whether he still needs a record of the favor.",
+        "location_id": "loc-emberforge-back-room-salon",
+        "room_id": "corner-table",
+        "npc_ids": ["malakai-dusk"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "malakai-dusk"
+        },
+        "next": [],
+        "scene": "The ink dries. Malakai tears his own signature into small, precise squares and lets them fall into a saucer."
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "gold": 50,
+      "bond": [
+        {
+          "npc_id": "malakai-dusk",
+          "kind": "kept_secret"
+        }
+      ],
+      "sets_flags": ["malakai_unpriced_done"],
+      "text": "170 XP, 50 gp, and Velvet Blotter.",
+      "item_ids": ["i-ef-hush-blotter"]
+    }
+  },
+  {
+    "id": "q-ef-sable-high-load",
+    "repo_id": "q_ef_sable_high_load",
+    "title": "The Tallest Wagon",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "emberforge",
+    "region_id": "emberforge",
+    "giver_npc_id": "sable-marr",
+    "summary": "A loaded wagon just fits under the escort arch. Sable knows it'll get stuck coming back empty.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "sable-marr"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "sable-high-load-sight",
+    "steps": [
+      {
+        "id": "sable-high-load-sight",
+        "title": "A finger of daylight",
+        "objective": "Check the wagon clearance",
+        "journal_text": "Stand level with the escort arch and sight along the tallest load. Perception, DC 13.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The wagon rolls too quickly to measure. A scrape of paint on the arch and a flattened spring tell the story.",
+        "next": ["sable-high-load-road"],
+        "scene": "The beam clears the cargo by a finger. Under the bed the springs are pressed nearly flat."
+      },
+      {
+        "id": "sable-high-load-road",
+        "title": "At the slag bend",
+        "objective": "Stop the returning team before the bend",
+        "journal_text": "Signal the unloaded wagon to halt on the wide stretch of road. Animal Handling, DC 13.",
+        "location_id": "emberforge-road",
+        "room_id": "slag-bend",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Animal Handling",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The team shies at the flag. Sable walks beside the mare and brings the wagon to a halt just past the bend.",
+        "next": ["sable-high-load-passage"],
+        "scene": "The horses settle by the road. As predicted, the empty wagon's fixed canopy rides above the height of the arch."
+      },
+      {
+        "id": "sable-high-load-passage",
+        "title": "An inch to spare",
+        "objective": "Get the empty wagon through",
+        "journal_text": "Choose how to lower the wagon before it reaches the gate beam.",
+        "location_id": "loc-emberforge-caravan-gate",
+        "room_id": "escort-arch",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "sable-high-load-passage"
+        },
+        "next": {
+          "branch": "sable-high-load-passage",
+          "options": {
+            "hinge": [],
+            "grain": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "hinge",
+            "text": "Pull the pins and fold the canopy down.",
+            "sets_flags": ["sable_high_load_hinge"]
+          },
+          {
+            "branch": "grain",
+            "text": "Weigh the wagon down with the waiting sacks.",
+            "sets_flags": ["sable_high_load_grain"]
+          }
+        ],
+        "scene": "The driver points out the canopy pins and a stack of sacks waiting for a lift inside."
+      }
+    ],
+    "rewards": {
+      "xp": 155,
+      "gold": 40,
+      "bond": [
+        {
+          "npc_id": "sable-marr",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "155 XP and 40 gp."
+    }
+  },
+  {
+    "id": "q-am-sable-red-thread",
+    "repo_id": "q_am_sable_red_thread",
+    "title": "A Thread Through the Dust",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "giver_npc_id": "sable-marr",
+    "summary": "A dust storm cuts the picket line off from the cookfires at Cinderwatch. Sable needs a way for the camp to find water by touch.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-cinderwatch-camp"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "sable-red-thread-line",
+    "steps": [
+      {
+        "id": "sable-red-thread-line",
+        "title": "Three paces of sight",
+        "objective": "Assess the camp with Sable",
+        "journal_text": "Ask Sable which camp paths are still clear in the dust.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "picket-line",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "sable-marr"
+        },
+        "next": ["sable-red-thread-crossing"],
+        "scene": "Canvas walls strain at their pegs. Beyond the last tent rope the road disappears into a wall of red."
+      },
+      {
+        "id": "sable-red-thread-crossing",
+        "title": "A line at hand height",
+        "objective": "String a guide across the ground",
+        "journal_text": "Run a cord at hand height from the pickets to the water cart, clear of the horses. Survival, DC 15.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "drill-ground",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A tent peg pulls free in the soft ground. Sable anchors the line to a weighted practice dummy instead.",
+        "next": ["sable-red-thread-test"],
+        "scene": "Sable braces the final post. The line thrums in the wind, leading straight past the last row of tents."
+      },
+      {
+        "id": "sable-red-thread-test",
+        "title": "Eyes shut",
+        "objective": "Test the guide in both directions",
+        "journal_text": "Follow the knots from the water cart to Sable's fire and check for confusing turns. Investigation, DC 14.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "sable-fire",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You turn toward the command tent. Sable catches the error and ties a second loop on the safer path.",
+        "next": ["sable-red-thread-clear"],
+        "scene": "One fork leads toward the command tent. A doubled loop marks the safe way back to the cookfires."
+      },
+      {
+        "id": "sable-red-thread-clear",
+        "title": "The walk back",
+        "objective": "Report back to Sable",
+        "journal_text": "Meet Sable at the pickets once everyone has made the return trip.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "picket-line",
+        "npc_ids": ["sable-marr"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "sable-marr"
+        },
+        "next": [],
+        "scene": "The last full waterskin bumps against its owner's belt. Beneath the rasp of wind, Sable starts to hum."
+      }
+    ],
+    "rewards": {
+      "xp": 175,
+      "gold": 50,
+      "bond": [
+        {
+          "npc_id": "sable-marr",
+          "kind": "defended"
+        }
+      ],
+      "sets_flags": ["sable_red_thread_done"],
+      "text": "175 XP and 50 gp."
+    }
+  },
+  {
+    "id": "q-sw-rowan-spare-ending",
+    "repo_id": "q_sw_rowan_spare_ending",
+    "title": "The Path That Ended Early",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "giver_npc_id": "rowan-belladonna",
+    "summary": "A path through the Shifting Canopy ends in midair. Rowan suspects a storyteller was interrupted during the last telling of the road.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-shifting-canopy"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "rowan-spare-ending-edge",
+    "steps": [
+      {
+        "id": "rowan-spare-ending-edge",
+        "title": "A sudden full stop",
+        "objective": "Inspect the unfinished path",
+        "journal_text": "Ask Rowan to show you where the path runs out beneath the canopy.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "shifting-fork",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "rowan-belladonna"
+        },
+        "next": ["rowan-spare-ending-thread"],
+        "scene": "A neat black dot hangs in the air just past the last step of the road. Two beetles wait patiently on the brink."
+      },
+      {
+        "id": "rowan-spare-ending-thread",
+        "title": "A loose sentence",
+        "objective": "Recover the interrupted story",
+        "journal_text": "Find the strand that hums when you speak the words at the edge of the road. Arcana, DC 15.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "silk-loom",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Three threads answer at once. Rowan offers a rhyme for 'fox' and the gold thread leaps straight into a box.",
+        "next": ["rowan-spare-ending-ending"],
+        "scene": "A gold thread carries a tale of a fox taking a pie home through the woods. The thread runs out at the first fork."
+      },
+      {
+        "id": "rowan-spare-ending-ending",
+        "title": "A fork and a knife",
+        "objective": "Finish the fox's story",
+        "journal_text": "Tell the canopy where the fox shares the pie so the path can reach its end.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "bargain-hollow",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "rowan-spare-ending-ending"
+        },
+        "next": {
+          "branch": "rowan-spare-ending-ending",
+          "options": {
+            "weavers": [],
+            "roost": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "weavers",
+            "text": "Send the fox to supper with the weavers.",
+            "sets_flags": ["rowan_spare_ending_weavers"]
+          },
+          {
+            "branch": "roost",
+            "text": "Let the fox climb up to share with the roosting birds.",
+            "sets_flags": ["rowan_spare_ending_roost"]
+          }
+        ],
+        "scene": "The black dot swells into a dark round pie. Two pale trails sketch themselves through the leaves."
+      }
+    ],
+    "rewards": {
+      "xp": 175,
+      "gold": 50,
+      "bond": [
+        {
+          "npc_id": "rowan-belladonna",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "175 XP and 50 gp."
+    }
+  },
+  {
+    "id": "q-sw-rowan-shadow-puppet",
+    "repo_id": "q_sw_rowan_shadow_puppet",
+    "title": "An Understudy in the Leaves",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "giver_npc_id": "rowan-belladonna",
+    "summary": "Rowan's shadow has walked out halfway through a puppet show. Track down the runaway and hear its terms before the evening performance.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "rowan-belladonna"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "rowan-shadow-puppet-curtain",
+    "steps": [
+      {
+        "id": "rowan-shadow-puppet-curtain",
+        "title": "One empty sheet",
+        "objective": "Stand in for the missing shadow",
+        "journal_text": "Keep the puppet show going while Rowan watches the edge of the firelight. Performance, DC 14.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "fire-ring",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Performance",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Your wolf resembles a duck. An indignant shadow emerges beside the loom and demonstrates the ears.",
+        "next": ["rowan-shadow-puppet-talk"],
+        "scene": "As the shadow of your hand becomes a wolf, another hand makes a rabbit underneath the loom."
+      },
+      {
+        "id": "rowan-shadow-puppet-talk",
+        "title": "A quiet negotiation",
+        "objective": "Read the shadow's demands",
+        "journal_text": "Watch the little play that the shadow performs on the hanging silk. Insight, DC 14.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "silk-loom",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The signs go too fast. Rowan writes two names in the dust and the shadow claps at the second.",
+        "next": ["rowan-shadow-puppet-poster"],
+        "scene": "A silhouette bows to applause, then gestures pointedly at a second, empty place on the bill."
+      },
+      {
+        "id": "rowan-shadow-puppet-poster",
+        "title": "Equal billing",
+        "objective": "Collect a leaf for the new playbill",
+        "journal_text": "Choose a broad, pale leaf from the orchid bough for both performers to sign.",
+        "location_id": "loc-shifting-canopy",
+        "room_id": "orchid-bough",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-shifting-canopy"
+        },
+        "next": ["rowan-shadow-puppet-bow"],
+        "scene": "Rowan signs on the bright side. The shadow signs on the back in a fine angular hand."
+      },
+      {
+        "id": "rowan-shadow-puppet-bow",
+        "title": "Two encores",
+        "objective": "Give Rowan and the shadow their curtain call",
+        "journal_text": "Return to the fire ring and introduce both performers by name.",
+        "location_id": "loc-weavers-glade",
+        "room_id": "fire-ring",
+        "npc_ids": ["rowan-belladonna"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "rowan-belladonna"
+        },
+        "next": [],
+        "scene": "Rowan bows. A heartbeat later the shadow steps forward, steals their hat and takes a much deeper bow."
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "gold": 45,
+      "bond": [
+        {
+          "npc_id": "rowan-belladonna",
+          "kind": "kindness"
+        }
+      ],
+      "sets_flags": ["rowan_shadow_puppet_done"],
+      "text": "170 XP, 45 gp, and Two-Sided Playbill.",
+      "item_ids": ["i-sw-double-bill"]
+    }
+  },
+  {
+    "id": "q-sw-sylva-wrong-way",
+    "repo_id": "q_sw_sylva_wrong_way",
+    "title": "Tracks in the Wrong Direction",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "giver_npc_id": "sylva-nightbloom",
+    "summary": "A set of footprints is luring travelers away from the ranger shelter. Sylva has walked the trail twice without finding anyone who made them.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "sylva-nightbloom"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "sylva-wrong-way-heel",
+    "steps": [
+      {
+        "id": "sylva-wrong-way-heel",
+        "title": "A careful walker",
+        "objective": "Read the prints by the shelter",
+        "journal_text": "Check the depth of each heel and toe mark before the ground shifts. Survival, DC 14.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "ranger-shelter",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Rain blurs the prints. Sylva sets her bow between two sheltered heels and shows you the exact spacing.",
+        "next": ["sylva-wrong-way-snare"],
+        "scene": "The heels are deep, the toes barely visible. Each stride is the exact length of Sylva's bow."
+      },
+      {
+        "id": "sylva-wrong-way-snare",
+        "title": "Above the trail",
+        "objective": "Find what makes the prints",
+        "journal_text": "Look overhead where the footprints pass the milestone. Perception, DC 15.",
+        "location_id": "silkwood-road",
+        "room_id": "roadside-milestone",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A boot lands squarely on your pack. You look up in time to see the roots swing back into the leaves.",
+        "next": ["sylva-wrong-way-turn"],
+        "scene": "Two roots dangle from a briar, each ending in a stolen boot. When the wind blows, the boots walk."
+      },
+      {
+        "id": "sylva-wrong-way-turn",
+        "title": "An honest trail",
+        "objective": "End the false trail",
+        "journal_text": "Decide how to use the boots once Sylva cuts them down.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "way-lanterns",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "sylva-wrong-way-turn"
+        },
+        "next": {
+          "branch": "sylva-wrong-way-turn",
+          "options": {
+            "mark": [],
+            "shelter": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "mark",
+            "text": "Make a trail of prints toward the lanterns and hang the boots above it.",
+            "sets_flags": ["sylva_wrong_way_mark"]
+          },
+          {
+            "branch": "shelter",
+            "text": "Dry the boots and put them by the shelter fire.",
+            "sets_flags": ["sylva_wrong_way_shelter"]
+          }
+        ],
+        "scene": "Sylva lays both boots beside the ranger lanterns. Beyond them the false tracks slowly fill with rain."
+      }
+    ],
+    "rewards": {
+      "xp": 175,
+      "gold": 50,
+      "bond": [
+        {
+          "npc_id": "sylva-nightbloom",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "175 XP and 50 gp."
+    }
+  },
+  {
+    "id": "q-sw-sylva-still-arrow",
+    "repo_id": "q_sw_sylva_still_arrow",
+    "title": "Where the Arrow Waits",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "silkwood",
+    "region_id": "silkwood",
+    "giver_npc_id": "sylva-nightbloom",
+    "summary": "One of Sylva's silver arrows hangs motionless above the spring. Somewhere in the woods a ranger is holding the other end of the spell.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-silkwood-grotto"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "sylva-still-arrow-shaft",
+    "steps": [
+      {
+        "id": "sylva-still-arrow-shaft",
+        "title": "Silver over water",
+        "objective": "Examine the suspended arrow",
+        "journal_text": "Ask Sylva why the shaft is turning against the wind.",
+        "location_id": "loc-silkwood-grotto",
+        "room_id": "warm-spring",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "sylva-nightbloom"
+        },
+        "next": ["sylva-still-arrow-listen"],
+        "scene": "A fine bead of water hangs from the silver point. The arrow slowly pivots toward the forest shrine."
+      },
+      {
+        "id": "sylva-still-arrow-listen",
+        "title": "One breath in three",
+        "objective": "Read the returning signal",
+        "journal_text": "Touch the carved leaves in the order the arrow points them out. Arcana, DC 15.",
+        "location_id": "loc-sylva-forest-shrine",
+        "room_id": "altar-stone",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The leaves stay cold until Sylva presses her bow to the altar. A voice comes through the string, asking who will take the next watch.",
+        "next": ["sylva-still-arrow-relief"],
+        "scene": "A tired voice speaks from the stone. A ranger on the border has been keeping the search spell alive for every patrol since."
+      },
+      {
+        "id": "sylva-still-arrow-relief",
+        "title": "A hand to take over",
+        "objective": "Arrange relief for the watch",
+        "journal_text": "Convince the border rangers to take the spell in shifts and let their keeper rest. Persuasion, DC 14.",
+        "location_id": "loc-silkwood-border",
+        "room_id": "ranger-shelter",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Nobody wants to risk losing the signal. Sylva holds it through a full change of hands, and the watch agrees to a rotation.",
+        "next": ["sylva-still-arrow-rest"],
+        "scene": "One by one the rangers touch the silver string in the shelter. The keeper lets go, flexing his fingers in disbelief."
+      },
+      {
+        "id": "sylva-still-arrow-rest",
+        "title": "The first drop",
+        "objective": "Watch the spell settle",
+        "journal_text": "Meet Sylva by the spring as the first shared watch begins.",
+        "location_id": "loc-silkwood-grotto",
+        "room_id": "warm-spring",
+        "npc_ids": ["sylva-nightbloom"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "sylva-nightbloom"
+        },
+        "next": [],
+        "scene": "The arrow settles across two stones. The bead on its point finally falls, sending one clear ring across the pool."
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 55,
+      "bond": [
+        {
+          "npc_id": "sylva-nightbloom",
+          "kind": "kindness"
+        }
+      ],
+      "sets_flags": ["sylva_still_arrow_done"],
+      "text": "180 XP and 55 gp."
+    }
+  },
+  {
+    "id": "q-am-garrick-stray-banner",
+    "repo_id": "q_am_garrick_stray_banner",
+    "title": "A Flag for the Uncounted",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "giver_npc_id": "garrick-vance",
+    "summary": "A torn company banner turns up among the supply wagons. Garrick knows every company on the ridge, and none of them march under that flag.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "garrick-vance"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "garrick-stray-banner-find",
+    "steps": [
+      {
+        "id": "garrick-stray-banner-find",
+        "title": "A patchwork standard",
+        "objective": "Examine the seams of the flag",
+        "journal_text": "Look for a maker's mark where the cloth has torn away from the staff. Investigation, DC 15.",
+        "location_id": "loc-ashbound-supply-road",
+        "room_id": "column-bend",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The seams are choked with dust. A shake in the wind exposes a repair made with a cook's checked towel.",
+        "next": ["garrick-stray-banner-owners"],
+        "scene": "Each patch is a square of work cloth. A flour sack borders a farrier's apron, stitched with the same waxed thread."
+      },
+      {
+        "id": "garrick-stray-banner-owners",
+        "title": "Beyond the muster",
+        "objective": "Find the people behind the banner",
+        "journal_text": "Show the patches around the charter market and ask who stitched them. Insight, DC 14.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "charter-market",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The traders are wary of recruitment. Garrick lays his own ration token on the table and the teamsters come over to explain.",
+        "next": ["garrick-stray-banner-record"],
+        "scene": "Cooks, teamsters and farriers step forward. Their old company folded and the new muster left them off the ration lists."
+      },
+      {
+        "id": "garrick-stray-banner-record",
+        "title": "A place on the roll",
+        "objective": "Secure rations for the road crews",
+        "journal_text": "Help the crews choose a way to claim their rations while keeping their freedom to leave.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "parley-hall",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "garrick-stray-banner-record"
+        },
+        "next": {
+          "branch": "garrick-stray-banner-record",
+          "options": {
+            "charter": [],
+            "roster": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "charter",
+            "text": "Back the crews' petition for a free supply charter.",
+            "sets_flags": ["garrick_stray_banner_charter"]
+          },
+          {
+            "branch": "roster",
+            "text": "Stand witness for the crews on a civilian roster.",
+            "sets_flags": ["garrick_stray_banner_roster"]
+          }
+        ],
+        "scene": "The charter permits a free supply company or a civilian roster. Neither requires a war oath."
+      }
+    ],
+    "rewards": {
+      "xp": 185,
+      "gold": 55,
+      "bond": [
+        {
+          "npc_id": "garrick-vance",
+          "kind": "defended"
+        }
+      ],
+      "text": "185 XP, 55 gp, and Square of the Free Road.",
+      "item_ids": ["i-am-road-square"]
+    }
+  },
+  {
+    "id": "q-am-garrick-night-muster",
+    "repo_id": "q_am_garrick_night_muster",
+    "title": "The Night Muster",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "giver_npc_id": "garrick-vance",
+    "summary": "At night muster Garrick hears a familiar voice answer a name struck from the rolls a year ago. He needs a second pair of ears.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-cinderwatch-camp"
+    },
+    "rating": "pg13",
+    "characters_min_age": 21,
+    "start_step_id": "garrick-night-muster-answer",
+    "steps": [
+      {
+        "id": "garrick-night-muster-answer",
+        "title": "One voice too many",
+        "objective": "Listen with Garrick at muster",
+        "journal_text": "Stand just behind the captain and listen as the last rank answers.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "drill-ground",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "garrick-vance"
+        },
+        "requires_time": ["night"],
+        "next": ["garrick-night-muster-echo"],
+        "scene": "The company falls silent. Garrick turns toward the ridge, ears pricked, and mouths one more name."
+      },
+      {
+        "id": "garrick-night-muster-echo",
+        "title": "Wind off the ridge",
+        "objective": "Locate the familiar voice",
+        "journal_text": "Wait for the change of wind at the scout post and follow the faint reply. Perception, DC 15.",
+        "location_id": "loc-ashbound-border-ridge",
+        "room_id": "scout-post",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The wind shifts away. Garrick follows a trace of horn oil to a crack in the cairn and you hear a muffled cough.",
+        "next": ["garrick-night-muster-horn"],
+        "scene": "The voice comes from under the cairn. Each answer carries the hollow rasp of a speaking horn."
+      },
+      {
+        "id": "garrick-night-muster-horn",
+        "title": "The stored company",
+        "objective": "Release the old muster from the horn",
+        "journal_text": "Lift the echo charm beneath the cairn and let the recording play to its end. Arcana, DC 15.",
+        "location_id": "loc-ashbound-border-ridge",
+        "room_id": "ridge-cairn",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The charm sticks on the last name. Garrick answers for his old comrade and the horn plays the laughter through.",
+        "next": ["garrick-night-muster-home"],
+        "scene": "A forgotten drill horn repeats the roll from last winter. Voices tumble out, followed by a terrible joke about a mule."
+      },
+      {
+        "id": "garrick-night-muster-home",
+        "title": "Off the record",
+        "objective": "Bring the quiet horn back to camp",
+        "journal_text": "Ask Garrick what he wants to do with the old drill horn.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "picket-line",
+        "npc_ids": ["garrick-vance"],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "garrick-vance"
+        },
+        "next": [],
+        "scene": "He hangs it on a peg above the cookfire. A spoon strikes the rim and the whole camp turns for supper."
+      }
+    ],
+    "rewards": {
+      "xp": 190,
+      "gold": 55,
+      "bond": [
+        {
+          "npc_id": "garrick-vance",
+          "kind": "shared_moment"
+        }
+      ],
+      "sets_flags": ["garrick_night_muster_done"],
+      "text": "190 XP and 55 gp."
+    }
+  }
+]
