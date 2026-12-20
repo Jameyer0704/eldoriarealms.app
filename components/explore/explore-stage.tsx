@@ -4,13 +4,12 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type MouseEvent,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
 } from "react"
-import { DoorOpen, Gem, MessageCircle, Move, Package, Search, ShoppingBag, Swords, X } from "lucide-react"
 import { defaultHarborLook } from "@/components/character/harbor-sprite"
 import { ExploreAvatar } from "@/components/explore/explore-avatar"
 import { ExploreNpcActor } from "@/components/explore/explore-npc-actor"
@@ -25,17 +24,12 @@ import { ExploreShopSheet } from "@/components/explore/shop/explore-shop-sheet"
 import type { ActionResult } from "@/lib/game/explore/action-types"
 import { isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
-import {
-  EXPLORE_WALK_COLS,
-  EXPLORE_WALK_ROWS,
-  type ExploreHotspot,
-  type ExploreScene,
-  type PlayerAction,
-} from "@/lib/game/explore/schema"
-import { filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
+import type { ExploreHotspot } from "@/lib/game/explore/schema"
+import { evaluateCondition, filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
 import { mobileCameraOffset } from "@/lib/game/explore/explore-camera"
-import { PLATE_ASPECT } from "@/lib/game/explore/plate-space"
+import { MOBILE_VISIBLE_PLATE_WIDTH } from "@/lib/game/explore/plate-space"
 import {
+  EXPLORE_REDUCED_MOTION_MS,
   EXPLORE_WALK_SPEED_PX_PER_S,
   findWalkPath,
   pathLengthNorm,
@@ -43,47 +37,13 @@ import {
   type NormPoint,
 } from "@/lib/game/explore/path"
 import { normalizeTimeOfDay } from "@/lib/art/eldoria-plates"
+import type { ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
 import { ExploreCombatOverlay } from "@/components/explore/combat/explore-combat-overlay"
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { cn } from "@/lib/utils"
 
 export type ExploreViewMode = "explore" | "read"
-
-const markerIcons = {
-  door: DoorOpen,
-  object: Search,
-  npc: MessageCircle,
-  loot: Gem,
-  container: Package,
-  shop: ShoppingBag,
-  enemy: Swords,
-}
-
-// Match .hotspotButton and keep a clear space around the movement toggle.
-const TARGET_SIZE = 44
-const RADIUS = TARGET_SIZE / 2
-const PAD_CLEARANCE = 8 + TARGET_SIZE + RADIUS
-
-// The Read list includes crowded and off-camera targets.
-function sceneMarkers(
-  hotspots: ExploreHotspot[],
-  { width, height }: { width: number; height: number },
-  plateWidth: number,
-  offset: number,
-) {
-  const markers: { hotspot: ExploreHotspot; x: number; y: number }[] = []
-  for (const hotspot of hotspots) {
-    const shape = hotspot.shape
-    const x = (shape.x + (shape.kind === "rect" ? shape.w / 2 : 0) - offset) * plateWidth
-    const y = (shape.y + (shape.kind === "rect" ? shape.h / 2 : 0)) * height
-    if (x < RADIUS || y < RADIUS || x > width - RADIUS || y > height - RADIUS) continue
-    if (x > width - PAD_CLEARANCE && y > height - PAD_CLEARANCE) continue
-    if (markers.some((other) => Math.abs(other.x - x) < TARGET_SIZE && Math.abs(other.y - y) < TARGET_SIZE)) continue
-    markers.push({ hotspot, x, y })
-  }
-  return markers
-}
 
 export type ExploreStageProps = {
   scene: ExploreScene
@@ -95,8 +55,13 @@ export type ExploreStageProps = {
   conditionContext?: Partial<ConditionContext>
   className?: string
   sessionId?: string
-  onArriveAtHotspot?: (hotspotId: string, avatar: NormPoint) => void
+  onArriveAtHotspot?: (hotspotId: string, position: NormPoint) => void
   onActionResult?: (result: ActionResult) => void
+  onTravel?: (
+    exit: ExploreScene["exits"][number],
+    actionId: string,
+    departure: NormPoint,
+  ) => void | Promise<void>
   onDmVerbSelect?: (verb: RadialActionVerb, hotspotId: string) => boolean
   interactionDisabled?: boolean
   initialTakenLoot?: string[]
@@ -109,9 +74,9 @@ export type ExploreStageProps = {
   onRequestCombat?: (hotspot: ExploreHotspot) => void
 }
 
-function defaultContext(partial?: Partial<ConditionContext>): ConditionContext {
+function defaultContext(timeOfDay: string, partial?: Partial<ConditionContext>): ConditionContext {
   return {
-    time: "afternoon",
+    time: normalizeTimeOfDay(timeOfDay),
     allowMature: true,
     questFlags: {},
     inventoryItemIds: new Set(),
@@ -132,6 +97,7 @@ export function ExploreStage({
   sessionId = "explore-dev-preview",
   onArriveAtHotspot,
   onActionResult,
+  onTravel,
   onDmVerbSelect,
   interactionDisabled = false,
   initialTakenLoot,
@@ -150,40 +116,35 @@ export function ExploreStage({
   const [walking, setWalking] = useState(false)
   const [viewMode, setViewMode] = useState<ExploreViewMode>("explore")
   const [dpadVisible, setDpadVisible] = useState(false)
-  const [cameraLeft, setCameraLeft] = useState<number | null>(null)
-  const cameraNorm = cameraLeft ?? 0
+  const [cameraNorm, setCameraNorm] = useState(0)
   const [pointer, setPointer] = useState<NormPoint | null>(null)
   const bandRef = useRef<HTMLDivElement>(null)
-  const plateRef = useRef<HTMLDivElement>(null)
-  const walkTimer = useRef<number | undefined>(undefined)
+  const walkToken = useRef(0)
+  const travelPending = useRef<{ door: string } | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
   const [radialHotspot, setRadialHotspot] = useState<ExploreHotspot | null>(null)
   const [banner, setBanner] = useState<{ text: string; tone: "refused" | "hint" | "ok" } | null>(null)
-  const [bandSize, setBandSize] = useState({ width: 0, height: 0 })
+  const [bandSize, setBandSize] = useState<{ width: number; height: number } | null>(null)
   const headingId = useId()
-  const plateWidth = Math.max(bandSize.width, bandSize.height * PLATE_ASPECT)
-  const visibleWidth = plateWidth ? bandSize.width / plateWidth : 1
 
-  // The composer, reader and safe areas all change how much of the art is visible.
-  useLayoutEffect(() => {
-    const band = bandRef.current!
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      if (width && height) setBandSize({ width, height })
-    })
-    observer.observe(band)
-    return () => observer.disconnect()
+  const isMobile =
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false
+  const [mobileLayout, setMobileLayout] = useState(isMobile)
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)")
+    const update = () => setMobileLayout(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
   }, [])
 
-  useLayoutEffect(() => {
-    if (!plateWidth) return
-    // CSS interpolates the camera and avatar over the same step.
-    setCameraLeft((left) =>
-      mobileCameraOffset(avatar, left ?? avatar.x - visibleWidth / 2, { visibleWidth, reducedMotion, lerp: 1 }),
-    )
-  }, [avatar, plateWidth, reducedMotion, visibleWidth])
+  useEffect(() => () => {
+    // A late server response belongs to the scene that initiated the walk.
+    travelPending.current = null
+    walkToken.current++
+  }, [scene.locationId, sessionId])
 
-  const ctx = useMemo(() => defaultContext(conditionContext), [conditionContext])
+  const ctx = useMemo(() => defaultContext(timeOfDay, conditionContext), [timeOfDay, conditionContext])
 
   const economy = useExploreEconomyActions({
     scene,
@@ -206,75 +167,95 @@ export function ExploreStage({
     [scene, ctx, economy.takenLoot],
   )
 
-  const visibleNpcSpawns = useMemo(() => {
-    const time = normalizeTimeOfDay(timeOfDay)
-    return scene.npcSpawns.filter((spawn) => {
-      if (!spawn.schedule) return true
-      const slot = spawn.schedule[time]
-      return slot !== null && slot !== undefined
-    })
-  }, [scene.npcSpawns, timeOfDay])
-
-  const blocked = interactionDisabled || !!economy.shopUi || combat?.status === "active"
-  const canWalk = !blocked && !radialHotspot && viewMode === "explore"
-
+  const blocked = interactionDisabled || combat?.status === "active" || viewMode === "read"
   useEffect(() => {
-    if (canWalk) return () => window.clearTimeout(walkTimer.current)
-    setWalking(false)
-  }, [canWalk])
+    const trip = travelPending.current
+    if (!trip) return
+    const door = hotspots.find((h) => h.id === trip.door)
+    if (blocked || !door || (door.lockedWhen && evaluateCondition(door.lockedWhen, ctx))) {
+      travelPending.current = null
+    }
+  }, [blocked, ctx, hotspots])
+
+  const visibleNpcSpawns = useMemo(() => {
+    const visibleIds = new Set(hotspots.map((hotspot) => hotspot.id))
+    return scene.npcSpawns.filter((spawn) => visibleIds.has(spawn.hotspotId))
+  }, [scene.npcSpawns, hotspots])
 
   const walkTo = useCallback(
     (target: NormPoint, hotspotId?: string) => {
-      window.clearTimeout(walkTimer.current)
+      const token = ++walkToken.current
       const goal = snapToNearestWalkable(scene.walkable, target.x, target.y)
       const path = findWalkPath(scene.walkable, avatar, goal)
       if (!path.length) return
       setFacing(goal.x >= avatar.x ? "right" : "left")
-      setWalking(!reducedMotion)
+      setWalking(true)
 
+      const plateWidth = bandRef.current?.clientWidth ?? 390
       const totalNorm = pathLengthNorm([avatar, ...path])
       const durationMs = reducedMotion
-        ? 0
+        ? EXPLORE_REDUCED_MOTION_MS
         : Math.max(120, (totalNorm * plateWidth) / EXPLORE_WALK_SPEED_PX_PER_S * 1000)
 
       const steps = reducedMotion ? [path[path.length - 1]!] : path
       const stepMs = steps.length <= 1 ? durationMs : durationMs / steps.length
-      bandRef.current?.style.setProperty("--explore-step-ms", `${Math.round(stepMs)}ms`)
+      document.documentElement.style.setProperty("--explore-step-ms", `${Math.round(stepMs)}ms`)
 
       let idx = 0
       const advance = () => {
-        if (idx < steps.length) {
-          setAvatar(steps[idx++])
-          if (stepMs) {
-            walkTimer.current = window.setTimeout(advance, stepMs)
-            return
-          }
+        if (walkToken.current !== token) return
+        const next = steps[idx]
+        if (!next) return
+        setAvatar(next)
+        if (mobileLayout) {
+          setCameraNorm((prev) =>
+            mobileCameraOffset(next, prev, { reducedMotion: reducedMotion }),
+          )
         }
-        setWalking(false)
-        if (hotspotId) {
-          onArriveAtHotspot?.(hotspotId, steps[steps.length - 1])
-          setRadialHotspot(hotspots.find((h) => h.id === hotspotId) ?? null)
+        idx += 1
+        if (idx < steps.length) {
+          window.setTimeout(advance, stepMs)
+        } else {
+          setWalking(false)
+          if (hotspotId) {
+            onArriveAtHotspot?.(hotspotId, next)
+            const hs = hotspots.find((h) => h.id === hotspotId)
+            if (hs && bandRef.current) {
+              setBandSize({ width: bandRef.current.clientWidth, height: bandRef.current.clientHeight })
+              setRadialHotspot(hs)
+            }
+          }
         }
       }
       advance()
     },
-    [avatar, hotspots, onArriveAtHotspot, plateWidth, reducedMotion, scene.walkable],
+    [avatar, hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
   )
 
   const runHotspotAction = useCallback(
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
       setRadialHotspot(null)
-      if (interactionDisabled) return
+      if (blocked || travelPending.current) return
       if (verb === "attack" && hotspot.type === "enemy" && onRequestCombat) {
         onRequestCombat(hotspot)
         return
       }
       if (onDmVerbSelect?.(verb, hotspot.id)) return
+      const trip = verb === "go_through" ? { door: hotspot.id } : null
+      if (trip) travelPending.current = trip
       try {
         const result = await economy.onRadialVerb(hotspot, verb)
-        if (!result) return
+        if (!result || (trip && travelPending.current !== trip)) return
         if (result.refused) {
           setBanner({ text: result.refused.reason, tone: "refused" })
+        } else if (verb === "go_through") {
+          const exit = scene.exits.find((e) => e.hotspotId === hotspot.id)
+          const travel = result.applied.find((effect) => effect.type === "travel")
+          if (!onTravel || !exit || travel?.locationId !== exit.to) {
+            setBanner({ text: "That way is not open.", tone: "refused" })
+            return
+          }
+          await onTravel(exit, result.actionId, avatar)
         } else {
           setBanner({ text: result.narrationHint, tone: "hint" })
           for (const effect of result.applied) {
@@ -285,10 +266,12 @@ export function ExploreStage({
         }
       } catch {
         setBanner({ text: "Something interrupted that action. Try again.", tone: "refused" })
+      } finally {
+        if (trip === travelPending.current) travelPending.current = null
       }
       void source
     },
-    [economy, interactionDisabled, onDmVerbSelect, onRequestCombat],
+    [avatar, blocked, economy, onDmVerbSelect, onRequestCombat, onTravel, scene.exits],
   )
 
   const engageHotspot = useCallback(
@@ -297,15 +280,15 @@ export function ExploreStage({
         setBanner({ text: "You cannot reach that from here.", tone: "refused" })
         return
       }
-      setViewMode("explore")
+      setRadialHotspot(null)
       walkTo(hotspot.standAt, hotspot.id)
     },
     [scene, walkTo],
   )
 
-  const handlePlateClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!canWalk || !plateRef.current) return
-    const rect = plateRef.current.getBoundingClientRect()
+  const handlePlateClick = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (viewMode === "read" || combat?.status === "active") return
+    const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
     walkTo({ x, y })
@@ -313,20 +296,20 @@ export function ExploreStage({
 
   const stepByCell = useCallback(
     (dx: number, dy: number) => {
+      const cellX = 1 / 32
+      const cellY = 1 / 18
       walkTo({
-        x: avatar.x + dx / EXPLORE_WALK_COLS,
-        y: avatar.y + dy / EXPLORE_WALK_ROWS,
+        x: avatar.x + dx * cellX,
+        y: avatar.y + dy * cellY,
       })
     },
     [avatar.x, avatar.y, walkTo],
   )
 
   useEffect(() => {
-    if (composerFocused || !canWalk) return
+    if (composerFocused || viewMode === "read") return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
-      const target = event.target
-      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role=dialog]"))) return
+      if (event.metaKey || event.ctrlKey || event.altKey) return
       if (event.isComposing) return
       const run = event.shiftKey ? 2 : 1
       switch (event.key) {
@@ -360,19 +343,17 @@ export function ExploreStage({
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [canWalk, composerFocused, stepByCell])
+  }, [composerFocused, stepByCell, viewMode])
 
   const parallax =
-    visibleWidth === 1 && pointer && !reducedMotion
+    !mobileLayout && pointer && !reducedMotion
       ? { x: (pointer.x - 0.5) * 12, y: (pointer.y - 0.5) * 8 }
       : undefined
 
-  const markers = sceneMarkers(hotspots, bandSize, plateWidth, cameraNorm)
-  const changeView = (view: ExploreViewMode) => {
-    setRadialHotspot(null)
-    setDpadVisible(false)
-    setViewMode(view)
-  }
+  const cameraTransform =
+    mobileLayout && viewMode === "explore"
+      ? `translateX(${-cameraNorm * ((1 / MOBILE_VISIBLE_PLATE_WIDTH - 1) * 100)}%)`
+      : undefined
 
   return (
     <section
@@ -381,7 +362,7 @@ export function ExploreStage({
       data-view-mode={viewMode}
     >
       <header className={styles.sceneHeader}>
-        <h2 id={headingId} className="sr-only">
+        <h2 id={headingId} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
           {scene.locationId.replace(/^loc-/, "").replace(/-/g, " ")}
         </h2>
         <div className={styles.viewToggle} role="tablist" aria-label="Scene view">
@@ -390,7 +371,7 @@ export function ExploreStage({
             role="tab"
             aria-selected={viewMode === "explore"}
             data-active={viewMode === "explore"}
-            onClick={() => changeView("explore")}
+            onClick={() => setViewMode("explore")}
           >
             Explore
           </button>
@@ -399,51 +380,40 @@ export function ExploreStage({
             role="tab"
             aria-selected={viewMode === "read"}
             data-active={viewMode === "read"}
-            disabled={blocked}
-            onClick={() => changeView("read")}
+            onClick={() => setViewMode("read")}
           >
             Read
           </button>
         </div>
-        <ExploreInventoryBar goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
       </header>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
+      <ExploreInventoryBar goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
 
       <div
         ref={bandRef}
         className={styles.sceneBand}
-        data-walking={walking}
+        data-read={viewMode === "read"}
         onPointerMove={(e) => {
-          if (e.pointerType !== "mouse" || reducedMotion || visibleWidth < 1 || !canWalk) return
           const rect = e.currentTarget.getBoundingClientRect()
           setPointer({
             x: (e.clientX - rect.left) / rect.width,
             y: (e.clientY - rect.top) / rect.height,
           })
         }}
+        onPointerDown={(e) => {
+          if (viewMode !== "explore") return
+          const rect = e.currentTarget.getBoundingClientRect()
+          const relY = (e.clientY - rect.top) / rect.height
+          const relX = (e.clientX - rect.left) / rect.width
+          if (relY > 0.66 && relX < 0.33) setDpadVisible(true)
+        }}
+        style={{ "--explore-visible-fraction": MOBILE_VISIBLE_PLATE_WIDTH } as CSSProperties}
       >
-        {viewMode === "read" && (
-          <div className={styles.readPanel}>
-            {hotspots.map((hotspot) => {
-              const Icon = markerIcons[hotspot.type]
-              return (
-                <button key={hotspot.id} type="button" disabled={blocked} onClick={() => engageHotspot(hotspot)}>
-                  <Icon size={18} aria-hidden />
-                  {hotspot.label}
-                </button>
-              )
-            })}
-            {!hotspots.length && <p>Nothing nearby to interact with.</p>}
-          </div>
-        )}
-        <div className={styles.plateViewport} aria-hidden={viewMode === "read"}>
-          <div
-            ref={plateRef}
-            className={styles.plateInner}
-            style={{ width: plateWidth || "100%", transform: `translateX(${-cameraNorm * 100}%)` }}
-          >
-            <ExplorePlate scene={scene} timeOfDay={timeOfDay} parallax={parallax} />
+        <div className={styles.plateViewport} data-mobile={mobileLayout}>
+          <div className={styles.plateInner} style={{ transform: cameraTransform }}>
+            <ExplorePlate scene={scene} timeOfDay={ctx.time} parallax={parallax} />
+            <button type="button" className={styles.walkPlane} aria-label="Walk in scene" onClick={handlePlateClick} />
             {visibleNpcSpawns.map((spawn) => (
               <ExploreNpcActor
                 key={spawn.npcId}
@@ -451,6 +421,26 @@ export function ExploreStage({
                 x={spawn.at.x}
                 y={spawn.at.y}
                 facing={spawn.facing}
+              />
+            ))}
+            {hotspots.map((hotspot) => (
+              <button
+                key={hotspot.id}
+                type="button"
+                className={styles.hotspotButton}
+                style={{ left: `${hotspot.standAt.x * 100}%`, top: `${hotspot.standAt.y * 100}%` }}
+                aria-label={`${hotspot.label}, ${hotspot.type}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  engageHotspot(hotspot)
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  if (bandRef.current) {
+                    setBandSize({ width: bandRef.current.clientWidth, height: bandRef.current.clientHeight })
+                    setRadialHotspot(hotspot)
+                  }
+                }}
               />
             ))}
             <ExploreAvatar
@@ -463,36 +453,12 @@ export function ExploreStage({
               ancestry={ancestry}
             />
           </div>
-          {canWalk && (
-            <button type="button" className={styles.walkPlane} aria-label="Walk in scene" onClick={handlePlateClick} />
-          )}
-          {canWalk && !dpadVisible && markers.map(({ hotspot, x, y }) => {
-            const Icon = markerIcons[hotspot.type]
-            return (
-              <button
-                key={hotspot.id}
-                type="button"
-                className={styles.hotspotButton}
-                style={{ left: x, top: y }}
-                title={hotspot.label}
-                aria-label={`${hotspot.label}, ${hotspot.type}`}
-                aria-haspopup="menu"
-                onClick={() => engageHotspot(hotspot)}
-                onContextMenu={(e) => {
-                  e.preventDefault()
-                  setRadialHotspot(hotspot)
-                }}
-              >
-                <Icon size={17} aria-hidden />
-              </button>
-            )
-          })}
         </div>
 
-        {radialHotspot && !blocked ? (
+        {radialHotspot && bandSize ? (
           <ExploreRadialMenu
             hotspot={radialHotspot}
-            anchorNorm={{ x: (radialHotspot.standAt.x - cameraNorm) / visibleWidth, y: radialHotspot.standAt.y }}
+            anchorNorm={radialHotspot.standAt}
             bandSize={bandSize}
             onSelect={(verb) => void runHotspotAction(radialHotspot, verb)}
             onClose={() => setRadialHotspot(null)}
@@ -535,34 +501,34 @@ export function ExploreStage({
           />
         ) : null}
 
-        {canWalk && (
-          <button
-            type="button"
-            aria-label="Movement pad"
-            aria-expanded={dpadVisible}
-            className={cn(styles.dpadButton, styles.padToggle)}
-            onClick={() => setDpadVisible((visible) => !visible)}
-          >
-            {dpadVisible ? <X size={20} aria-hidden /> : <Move size={20} aria-hidden />}
+        <div
+          className={styles.dpad}
+          data-visible={dpadVisible && combat?.status !== "active" ? "true" : "false"}
+          aria-label="Movement pad"
+        >
+          <span />
+          <button type="button" className={styles.dpadButton} aria-label="Walk up" onClick={() => stepByCell(0, -1)}>
+            ↑
           </button>
-        )}
-        {canWalk && dpadVisible && (
-          <div className={styles.dpad} role="group" aria-label="Walk">
-            <button type="button" className={styles.dpadButton} aria-label="Walk up" onClick={() => stepByCell(0, -1)}>
-              ↑
-            </button>
-            <button type="button" className={styles.dpadButton} aria-label="Walk left" onClick={() => stepByCell(-1, 0)}>
-              ←
-            </button>
-            <button type="button" className={styles.dpadButton} aria-label="Walk down" onClick={() => stepByCell(0, 1)}>
-              ↓
-            </button>
-            <button type="button" className={styles.dpadButton} aria-label="Walk right" onClick={() => stepByCell(1, 0)}>
-              →
-            </button>
-          </div>
-        )}
+          <span />
+          <button type="button" className={styles.dpadButton} aria-label="Walk left" onClick={() => stepByCell(-1, 0)}>
+            ←
+          </button>
+          <button type="button" className={styles.dpadButton} aria-label="Walk down" onClick={() => stepByCell(0, 1)}>
+            ↓
+          </button>
+          <button type="button" className={styles.dpadButton} aria-label="Walk right" onClick={() => stepByCell(1, 0)}>
+            →
+          </button>
+        </div>
       </div>
+
+      {viewMode === "read" ? (
+        <div className={styles.readPanel}>
+          <h2>Read view</h2>
+          <p>Text-first layout placeholder. Scene actions still use the same hotspots when you switch back to Explore.</p>
+        </div>
+      ) : null}
     </section>
   )
 }

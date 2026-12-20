@@ -11,8 +11,13 @@ import {
 import { locationById } from "@/lib/game/locations"
 
 describe("locations graph", () => {
-  it("has eight starter locations", () => {
-    expect(LOCATIONS).toHaveLength(8)
+  it("keeps eight starter locations and three hidden Harbor rooms", () => {
+    expect(LOCATIONS.filter((loc) => !loc.hidden)).toHaveLength(8)
+    expect(LOCATIONS.filter((loc) => loc.hidden).map((loc) => loc.id).sort()).toEqual([
+      "loc_harbor_vaults",
+      "loc_nerissa_reef_shrine",
+      "loc_ysras_cove",
+    ])
   })
 
   it("raises discovered location cap to twelve", () => {
@@ -31,7 +36,13 @@ describe("locations graph", () => {
 
   it("reaches every location from harbor when hidden exits are revealed", () => {
     const memory = {
-      questFlags: { grove_found: true, manor_garden_door: true },
+      questFlags: {
+        grove_found: true,
+        manor_garden_door: true,
+        archive_key: true,
+        ysra_cove_unlocked: true,
+        "q-harbor-nerissa-salt-gold:outwit-crown-divers": true,
+      },
     }
     expect(allLocationsReachableFromHarbor(memory)).toBe(true)
   })

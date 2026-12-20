@@ -1,5 +1,4 @@
 import { z } from "zod"
-import { locationSlugForId } from "@/lib/art/eldoria-plates"
 
 export const EXPLORE_WALK_ROWS = 18
 export const EXPLORE_WALK_COLS = 32
@@ -60,6 +59,8 @@ export interface ExploreCondition {
   hasItem?: string
   bondMin?: { npcId: string; stage: string }
   not?: ExploreCondition
+  any?: ExploreCondition[]
+  all?: ExploreCondition[]
 }
 
 export const exploreConditionSchema: z.ZodType<ExploreCondition> = z.lazy(() =>
@@ -71,6 +72,8 @@ export const exploreConditionSchema: z.ZodType<ExploreCondition> = z.lazy(() =>
     hasItem: z.string().optional(),
     bondMin: z.object({ npcId: z.string(), stage: z.string() }).optional(),
     not: exploreConditionSchema.optional(),
+    any: z.array(exploreConditionSchema).optional(),
+    all: z.array(exploreConditionSchema).optional(),
   }),
 )
 
@@ -112,6 +115,22 @@ const sceneExitTurnsSchema = z.preprocess(
   z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
 )
 
+const exitUnlockSchema = z.union([
+  z.object({
+    item_id: z.string().min(1),
+    flag: z.string().min(1).optional(),
+    also_quest_step: z.object({ questId: z.string(), stepId: z.string() }).optional(),
+    label: z.string().optional(),
+  }),
+  z.object({ quest_id: z.string(), step_id: z.string() }),
+  z.object({
+    npc_id: z.string(),
+    min_stage: z.string(),
+    or_romance_declined: z.boolean().optional(),
+    label: z.string().optional(),
+  }),
+])
+
 export const sceneExitSchema = z.object({
   hotspotId: z.string(),
   to: z.string(),
@@ -123,7 +142,20 @@ export const sceneExitSchema = z.object({
   hidden: z.boolean().optional(),
   revealFlag: z.string().optional(),
   lockedUntil: z.string().optional(),
+  unlock: exitUnlockSchema.optional(),
 })
+
+// Region records are map nodes and have no walk grid of their own. Enter
+// through their world-catalog hub. A door leaving that hub leads to its road.
+const regionEntrances = new Map([
+  ["loc-rivervale", "loc-lantern-bridge"],
+  ["loc-llerivalen", "loc-sunken-court"],
+  ["loc-silvergale", "loc-starfall-academy"],
+  ["loc-frosthold", "loc-blackmere-castle"],
+  ["loc-emberforge", "loc-ironspire"],
+  ["loc-silkwood", "loc-shifting-canopy"],
+  ["loc-ashbound", "loc-cinderwatch"],
+])
 
 export const exploreSceneSchema = z.object({
   schema: z.literal(1),
@@ -175,6 +207,13 @@ export const exploreSceneSchema = z.object({
     })
     .optional(),
   rating: z.enum(["pg13", "mature"]),
+}).transform((scene) => {
+  // Keep exitKey and hotspotId stable for saved unlocks and return travel.
+  for (const exit of scene.exits) {
+    const hub = regionEntrances.get(exit.to)
+    if (hub) exit.to = hub === scene.locationId ? `${scene.region}-road` : hub
+  }
+  return scene
 })
 
 export type ExploreScene = z.infer<typeof exploreSceneSchema>
@@ -267,8 +306,10 @@ export function isWalkableCell(walkable: string[], row: number, col: number): bo
 
 const ART_TIMES = ["day", "dusk", "night"] as const
 
-function artLocationSlug(locationId: string): string {
-  return locationSlugForId(locationId.replaceAll("-", "_"))
+function artLocationPattern(locationId: string): string {
+  // The shipped tavern uses "lantern-and-lark", the location ID omits "and".
+  if (locationId === "loc-lantern-lark") return "lantern-(?:and-)?lark"
+  return locationId.replace(/^loc-/, "")
 }
 
 function isPlaceholderArtKey(key: string): boolean {
@@ -281,7 +322,7 @@ export function validateExploreLayerArtKeys(
   layers: ExploreScene["layers"],
 ): string[] {
   const errors: string[] = []
-  const slug = artLocationSlug(locationId)
+  const slug = artLocationPattern(locationId)
 
   if (layers.background) {
     for (const time of ART_TIMES) {
@@ -335,7 +376,10 @@ export function validateExploreLayerArtKeys(
 }
 
 function hotspotAnchor(h: z.infer<typeof exploreHotspotSchema>): { x: number; y: number } {
-  return { x: h.shape.x, y: h.shape.y }
+  const { shape } = h
+  if (shape.kind === "circle") return shape
+  const actor = h.type === "npc" || h.type === "enemy"
+  return { x: shape.x + shape.w / 2, y: shape.y + (actor ? shape.h : shape.h / 2) }
 }
 
 export function validateExploreScene(scene: ExploreScene): string[] {
@@ -363,7 +407,8 @@ export function validateExploreScene(scene: ExploreScene): string[] {
     checkPoint(pt, `spawn_${key}`)
   }
   for (const h of scene.hotspots) {
-    checkPoint(hotspotAnchor(h), `hotspot_${h.id}`)
+    // Door art can sit on a wall or at a plate edge. Its approach must still be reachable.
+    if (h.type !== "door") checkPoint(hotspotAnchor(h), `hotspot_${h.id}`)
     checkPoint(h.standAt, `standAt_${h.id}`)
   }
   for (const spawn of scene.npcSpawns) {
@@ -399,15 +444,13 @@ function reachableFromDefault(scene: ExploreScene): boolean {
   const key = (r: number, c: number) => `${r},${c}`
   seen.add(key(start.row, start.col))
 
+  // Every legal diagonal has an open cardinal route. Counting diagonals here
+  // would also admit paths through two touching wall corners that A* forbids.
   const dirs = [
     [-1, 0],
     [1, 0],
     [0, -1],
     [0, 1],
-    [-1, -1],
-    [-1, 1],
-    [1, -1],
-    [1, 1],
   ]
 
   while (q.length) {

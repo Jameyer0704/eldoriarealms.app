@@ -1,11 +1,14 @@
-import type { TimeOfDay } from "@/lib/game/world-clock"
+import { normalizeExploreItemId } from "@/lib/game/explore/explore-item-ids"
+import { ROMANCE_STAGE_ORDER } from "@/lib/world/cast/types"
+import { readQuestProgress } from "@/lib/game/quests/progress"
+import { readWorldClock, type TimeOfDay } from "@/lib/game/world-clock"
 import type { ExploreCondition, ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
 
 export type ConditionContext = {
   time: TimeOfDay
   allowMature: boolean
   questFlags: Record<string, boolean | string | number>
-  questProgress?: Record<string, string>
+  questProgress?: Record<string, string | string[]>
   inventoryItemIds: Set<string>
   bondStages: Record<string, string>
 }
@@ -33,17 +36,78 @@ export function questFlagsFromMemory(memory: unknown): Record<string, boolean | 
   return out
 }
 
-export function evaluateCondition(cond: ExploreCondition | undefined, ctx: ConditionContext): boolean {
-  if (!cond) return true
-
-  if (cond.not) {
-    return !evaluateCondition(cond.not, ctx)
+/** Read gates without changing the player's quest or inventory records. */
+export function conditionsForLocation(
+  scene: ExploreScene | null,
+  memory: Record<string, unknown> | null | undefined,
+  allowMature: boolean,
+): ConditionContext {
+  const questFlags = questFlagsFromMemory(memory)
+  const questProgress: NonNullable<ConditionContext["questProgress"]> = {}
+  for (const progress of readQuestProgress(memory)) {
+    if (progress.status === "active") questProgress[progress.questId] = progress.currentStepIds
+  }
+  if (isRecord(memory?.questProgress)) {
+    for (const [id, step] of Object.entries(memory.questProgress)) {
+      if (typeof step === "string") questProgress[id] = step
+    }
+  }
+  const inventoryItemIds = new Set<string>()
+  if (Array.isArray(memory?.heldItemIds)) {
+    for (const id of memory.heldItemIds)
+      if (typeof id === "string") inventoryItemIds.add(normalizeExploreItemId(id))
+  }
+  const bondStages: Record<string, string> = {}
+  for (const cast of [memory?.companions, memory?.npcs]) {
+    if (!Array.isArray(cast)) continue
+    for (const row of cast) {
+      if (isRecord(row) && typeof row.id === "string" && typeof row.stage === "string") {
+        bondStages[row.id.replaceAll("_", "-")] = row.stage
+      }
+    }
   }
 
+  // The radial endpoint accepts flags and the local satchel. Project active
+  // steps and held keys onto the equivalent gate names for this view only.
+  for (const [id, steps] of Object.entries(questProgress)) {
+    for (const step of typeof steps === "string" ? [steps] : steps) {
+      questFlags[`${id}:${step}`] = true
+    }
+  }
+  for (const { unlock } of scene?.exits ?? []) {
+    if (
+      unlock &&
+      "item_id" in unlock &&
+      unlock.flag &&
+      inventoryItemIds.has(normalizeExploreItemId(unlock.item_id))
+    ) {
+      questFlags[unlock.flag] = true
+    }
+  }
+  return {
+    time: readWorldClock(memory).time,
+    allowMature,
+    questFlags,
+    questProgress,
+    inventoryItemIds,
+    bondStages,
+  }
+}
+
+export function evaluateCondition(
+  cond: ExploreCondition | undefined,
+  ctx: ConditionContext,
+): boolean {
+  if (!cond) return true
+
+  if (cond.not && evaluateCondition(cond.not, ctx)) return false
+  if (cond.any && !cond.any.some((child) => evaluateCondition(child, ctx))) return false
+  if (cond.all && !cond.all.every((child) => evaluateCondition(child, ctx))) return false
+
   if (cond.flag !== undefined) {
-    const got = ctx.questFlags[cond.flag]
-    if (cond.flagValue === undefined) return Boolean(got)
-    return got === cond.flagValue
+    // Flag lists only store true values. Missing flags are false for lockedWhen.
+    const got = ctx.questFlags[cond.flag] ?? false
+    if (cond.flagValue === undefined ? !got : got !== cond.flagValue) return false
   }
 
   if (cond.time?.length) {
@@ -51,17 +115,22 @@ export function evaluateCondition(cond: ExploreCondition | undefined, ctx: Condi
   }
 
   if (cond.questStep) {
-    const step = ctx.questProgress?.[cond.questStep.questId]
-    if (step !== cond.questStep.stepId) return false
+    const { questId, stepId } = cond.questStep
+    const current = ctx.questProgress?.[questId]
+    const active = Array.isArray(current) ? current.includes(stepId) : current === stepId
+    if (!active && (ctx.questProgress || !ctx.questFlags[`${questId}:${stepId}`])) return false
   }
 
   if (cond.hasItem) {
-    if (!ctx.inventoryItemIds.has(cond.hasItem)) return false
+    const key = normalizeExploreItemId(cond.hasItem)
+    if (![...ctx.inventoryItemIds].some((id) => normalizeExploreItemId(id) === key)) return false
   }
 
   if (cond.bondMin) {
-    const stage = ctx.bondStages[cond.bondMin.npcId]
-    if (!stage || stage < cond.bondMin.stage) return false
+    const { npcId, stage: minimum } = cond.bondMin
+    const stage = ctx.bondStages[npcId]
+    const required = ROMANCE_STAGE_ORDER.findIndex((s) => s === minimum)
+    if (required < 0 || ROMANCE_STAGE_ORDER.findIndex((s) => s === stage) < required) return false
   }
 
   return true
@@ -71,15 +140,52 @@ export function hotspotVisible(hotspot: ExploreHotspot, ctx: ConditionContext): 
   return evaluateCondition(hotspot.visibleWhen, ctx)
 }
 
-export function matureRatingBlocked(rating: "pg13" | "mature" | undefined, allowMature: boolean): boolean {
+export function matureRatingBlocked(
+  rating: "pg13" | "mature" | undefined,
+  allowMature: boolean,
+): boolean {
   return rating === "mature" && !allowMature
 }
 
-export function filterHotspotsForView(scene: ExploreScene, ctx: ConditionContext): ExploreHotspot[] {
+/** The exit is authoritative even if an overlay or an older pack omits visibleWhen. */
+function exitRevealed(exit: ExploreScene["exits"][number], ctx: ConditionContext): boolean {
+  const { unlock, revealFlag } = exit
+  if (revealFlag && !ctx.questFlags[revealFlag]) return false
+  if (!unlock) return true
+  if ("item_id" in unlock) {
+    return (
+      evaluateCondition({ hasItem: unlock.item_id }, ctx) ||
+      Boolean(unlock.flag && ctx.questFlags[unlock.flag]) ||
+      Boolean(
+        unlock.also_quest_step && evaluateCondition({ questStep: unlock.also_quest_step }, ctx),
+      )
+    )
+  }
+  if ("quest_id" in unlock) {
+    return evaluateCondition(
+      { questStep: { questId: unlock.quest_id, stepId: unlock.step_id } },
+      ctx,
+    )
+  }
+  // The Cove's saved reveal flag already records the result of its relationship rule.
+  return (
+    Boolean(revealFlag) ||
+    evaluateCondition({ bondMin: { npcId: unlock.npc_id, stage: unlock.min_stage } }, ctx)
+  )
+}
+
+export function filterHotspotsForView(
+  scene: ExploreScene,
+  ctx: ConditionContext,
+): ExploreHotspot[] {
   if (matureRatingBlocked(scene.rating, ctx.allowMature)) return []
 
   return scene.hotspots.filter((h) => {
     if (matureRatingBlocked(h.rating, ctx.allowMature)) return false
-    return hotspotVisible(h, ctx)
+    const spawn = scene.npcSpawns.find((actor) => actor.hotspotId === h.id)
+    if (spawn && !evaluateCondition(spawn.visibleWhen, ctx)) return false
+    if (spawn?.schedule && !spawn.schedule[ctx.time]) return false
+    const exit = h.type === "door" && scene.exits.find((e) => e.hotspotId === h.id)
+    return (!exit || exitRevealed(exit, ctx)) && hotspotVisible(h, ctx)
   })
 }
