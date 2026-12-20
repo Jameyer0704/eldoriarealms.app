@@ -40,7 +40,8 @@ describe("resolveExplorePlayerAction", () => {
   })
 
   it("hides cove exit until the reveal flag is set", () => {
-    const cove = scene().hotspots.find((h) => h.id === "hs-exit-cove")!
+    const cove = scene().hotspots.find((h) => h.id === "hs-exit-ysras-cove" || h.id === "hs-exit-cove")
+    if (!cove) throw new Error("expected harbor cove exit hotspot")
     const hidden = resolveExplorePlayerAction(
       {
         action: action({
