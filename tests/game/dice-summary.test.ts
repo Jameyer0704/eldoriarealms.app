@@ -13,7 +13,19 @@ describe("formatPlainDiceSummary", () => {
       success: true,
       dc: 15,
     })
-    expect(line).toBe("🎲 Natural 14 + 2 = 16 vs DC 15 · Charm · Success")
+    expect(line).toBe("You rolled 14 + 2 = 16 for Charm · Success")
+  })
+
+  it("maps informal purpose labels to skills", () => {
+    const line = formatPlainDiceSummary({
+      dice: "d20",
+      results: [11],
+      modifier: 6,
+      total: 17,
+      purpose: "hiding",
+      success: true,
+    })
+    expect(line).toContain("for Stealth")
   })
 
   it("keeps multi-word skill names intact", () => {
@@ -41,7 +53,7 @@ describe("formatPlainDiceSummary", () => {
       dropped: [7],
     })
     expect(line).toBe(
-      "🎲 Natural 18 + 5 = 23 · Attack! · d20 18 + 5 = 23 (advantage, dropped 7)",
+      "You rolled 18 + 5 = 23 for Attack · d20 18 + 5 = 23 (advantage, dropped 7)",
     )
   })
 })

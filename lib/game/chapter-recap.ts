@@ -1,4 +1,8 @@
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { pendingTravelDestinationId } from "@/lib/game/explore/sync-board-scene"
+import { locationById } from "@/lib/game/locations"
+import { placeLabel } from "@/lib/game/place-label"
 import { countPlayerActions } from "@/lib/game/save-story"
 import { milestoneForScore, type StoryMemory, type StoryMemoryCompanion } from "@/lib/game/story-memory"
 
@@ -53,7 +57,30 @@ function stripPlayerAction(message: string): string {
   return clip(message.replace(/^\*\*[^*]{0,80}:\*\*\s*/, ""), 140)
 }
 
+function labelForLocationId(id: string): string {
+  try {
+    const record = locationById(id as never)
+    return placeLabel(record.stop ?? record.name)
+  } catch {
+    return placeLabel(id)
+  }
+}
+
 function locationLine(input: ChapterRecapInput): string {
+  const memoryRecord = input.memory as (StoryMemory & { world?: { currentLocationId?: string } }) | null
+  const focused = input.players.find((player) => player.id === input.focusPlayerId)
+  const fromPlayer = focused?.location?.trim() ?? ""
+
+  const pending = memoryRecord ? pendingTravelDestinationId(memoryRecord as never) : undefined
+  if (pending) {
+    return `You are heading to ${clip(labelForLocationId(pending), 80)}.`
+  }
+
+  const boardId = resolveExploreBoardLocationId(memoryRecord as never, fromPlayer)
+  if (boardId) {
+    return `You are in ${clip(labelForLocationId(boardId), 80)}.`
+  }
+
   const scene = input.memory?.scene?.where?.trim() ?? ""
   if (scene) return `You are in ${clip(scene, 80)}.`
   const places = input.memory?.places ?? []
@@ -61,8 +88,6 @@ function locationLine(input: ChapterRecapInput): string {
     const place = places[i]?.trim() ?? ""
     if (place) return `You are in ${clip(place, 80)}.`
   }
-  const focused = input.players.find((player) => player.id === input.focusPlayerId)
-  const fromPlayer = focused?.location?.trim() ?? ""
   if (fromPlayer) return `You are in ${clip(fromPlayer, 80)}.`
   return "You are on a road the story has not named."
 }

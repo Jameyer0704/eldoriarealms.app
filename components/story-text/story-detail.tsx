@@ -32,7 +32,11 @@ export function StoryDetail({
         <div className={styles.detailBody}>
           <StoryParagraph text={body} />
         </div>
-      ) : null}
+      ) : (
+        <div className={styles.detailBody}>
+          <StoryParagraph text={fullText} />
+        </div>
+      )}
     </details>
   )
 }

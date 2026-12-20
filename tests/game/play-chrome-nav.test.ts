@@ -58,7 +58,7 @@ describe("play-chrome-nav", () => {
 
   it("scrolls quests after opening the mobile dock tab", async () => {
     const target = document.createElement("div")
-    target.id = "library-quests"
+    target.id = "journal-quests"
     const scrollSpy = vi.fn()
     target.scrollIntoView = scrollSpy
     document.body.append(target)

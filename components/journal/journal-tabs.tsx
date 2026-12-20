@@ -15,18 +15,25 @@ const TABS: { id: JournalTabId; label: string }[] = [
 
 export function JournalTabs({
   defaultTab = "quests",
+  requestTab,
   quests,
   bonds,
   places,
   choices,
 }: {
   defaultTab?: JournalTabId
+  /** When set, switches the visible journal section (e.g. Quests chrome). */
+  requestTab?: JournalTabId | null
   quests: ReactNode
   bonds: ReactNode
   places: ReactNode
   choices: ReactNode
 }) {
   const [tab, setTab] = useState(defaultTab)
+
+  useEffect(() => {
+    if (requestTab) setTab(requestTab)
+  }, [requestTab])
   const listRef = useRef<HTMLDivElement>(null)
   const [indicator, setIndicator] = useState({ width: 0, left: 0 })
 

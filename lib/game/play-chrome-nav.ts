@@ -41,7 +41,7 @@ function expandComposerKit(): void {
 
 function scrollToQuests(): void {
   window.setTimeout(() => {
-    document.getElementById("library-quests")?.scrollIntoView({ block: "start", behavior: "smooth" })
+    document.getElementById("journal-quests")?.scrollIntoView({ block: "start", behavior: "smooth" })
   }, 220)
 }
 
