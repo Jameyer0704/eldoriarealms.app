@@ -24,12 +24,15 @@ export function ScenePlateStack({
       className={cn(styles.plateLayer, slideIn && styles.slideIn, className)}
       style={style}
     >
-      <PlateImageLayer
-        src={layers.bg}
-        alt=""
-        driftClass={parallax ? styles.driftBg : undefined}
-        sizes="(max-width: 639px) 100vw, (max-width: 1200px) 90vw, 1280px"
-      />
+      {layers.bg ? (
+        <PlateImageLayer
+          src={layers.bg}
+          mobileSrc={layers.mobileBg}
+          alt=""
+          driftClass={parallax ? styles.driftBg : undefined}
+          sizes="(max-width: 639px) 100vw, (max-width: 1200px) 90vw, 1280px"
+        />
+      ) : null}
       {layers.mid ? (
         <PlateImageLayer
           src={layers.mid}
@@ -54,19 +57,22 @@ export function ScenePlateStack({
 
 function PlateImageLayer({
   src,
+  mobileSrc,
   alt,
   driftClass,
   sizes,
   className,
 }: {
   src: string
+  mobileSrc?: string
   alt: string
   driftClass?: string
   sizes: string
   className?: string
 }) {
   return (
-    <div className={cn("absolute inset-0", driftClass, className)} aria-hidden={!alt}>
+    <picture className={cn("absolute inset-0", driftClass, className)}>
+      {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
       <Image
         src={src}
         alt={alt}
@@ -76,6 +82,6 @@ function PlateImageLayer({
         draggable={false}
         unoptimized
       />
-    </div>
+    </picture>
   )
 }

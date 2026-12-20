@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ExploreStage } from "@/components/explore/explore-stage"
 import { patchExploreCombat, patchExploreState } from "@/app/actions/explore-state-actions"
 import type { ActionResult } from "@/lib/game/explore/action-types"
@@ -16,7 +16,7 @@ import type { CombatActionResult, ExploreCombatPhase } from "@/lib/game/explore/
 import { hotspotTargetKind } from "@/lib/game/explore/hotspot-target"
 import { parseExploreState, type ExplorePersistedState } from "@/lib/game/explore/parse-state"
 import type { ExploreHotspot, ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
-import { normToWalkCell } from "@/lib/game/explore/schema"
+import { normToWalkCell } from "@/lib/game/explore/walk-grid"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
 import { readWorldClock } from "@/lib/game/world-clock"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
@@ -36,7 +36,7 @@ export type ExploreBoardMountProps = {
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
 
-export function ExploreBoardMount({
+export const ExploreBoardMount = memo(function ExploreBoardMount({
   sessionId,
   scene,
   storyMemory,
@@ -245,4 +245,4 @@ export function ExploreBoardMount({
       interactionDisabled={disabled}
     />
   )
-}
+})

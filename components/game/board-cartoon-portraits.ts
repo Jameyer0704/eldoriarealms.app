@@ -14,13 +14,6 @@ const CARTOON_PORTRAIT_SLUGS = new Set([
   "orren-vale",
   "miri",
   "cael-maren",
-  "mara",
-  "kael-thornmantle",
-  "seraphine-dumont",
-  "theron-ashvein",
-  "lyra-moonwhisper",
-  "daren-coalhand",
-  "isyra-vale",
   "nerissa-solis",
   "tomas-redfern",
   "cassian-valen",
@@ -36,6 +29,31 @@ const CARTOON_PORTRAIT_SLUGS = new Set([
   "garrick-vance",
 ])
 
+// These actors have a painted neutral image, with no cartoon variants.
+const PAINTED_ONLY = new Set([
+  "mara",
+  "kael-thornmantle",
+  "seraphine-dumont",
+  "theron-ashvein",
+  "lyra-moonwhisper",
+  "daren-coalhand",
+  "isyra-vale",
+])
+
+const portraitSlugs = [...CARTOON_PORTRAIT_SLUGS, ...PAINTED_ONLY]
+
+// Narration often attributes dialogue by first name only. Resolve unique
+// matches before requesting a portrait that would go through the 404 chain.
+export function portraitSlugForSpeaker(slug: string): string {
+  if (slug.includes("-") || portraitSlugs.includes(slug)) return slug
+  const matches = portraitSlugs.filter((name) => name.startsWith(`${slug}-`))
+  return matches.length === 1 ? matches[0]! : slug
+}
+
+export function hasOnlyPaintedPortrait(slug: string) {
+  return PAINTED_ONLY.has(slug)
+}
+
 export function boardCartoonPortraitPath(
   npcIdOrSlug: string,
   mood: PortraitMood = "neutral",
@@ -50,5 +68,6 @@ export function boardPortraitSrc(
   npcIdOrSlug: string,
   mood: PortraitMood = "neutral",
 ): string {
-  return boardCartoonPortraitPath(npcIdOrSlug, mood) ?? eldoriaPortraitPath(npcIdOrSlug, mood)
+  const slug = portraitSlugForSpeaker(portraitSlugForNpc(npcIdOrSlug.toLowerCase()))
+  return boardCartoonPortraitPath(slug, mood) ?? eldoriaPortraitPath(slug, "neutral")
 }

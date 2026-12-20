@@ -19,7 +19,7 @@
   z-index: 3;
 }
 
-.mobileCover :global([data-testid="scene-stage"]) {
-  aspect-ratio: 16 / 9;
-  max-height: min(38dvh, 14.5rem);
+/* Keep a 16:9 scene from pushing the log and composer off short screens. */
+.band .boardStage {
+  max-height: 38dvh;
 }

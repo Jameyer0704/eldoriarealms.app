@@ -3,7 +3,7 @@ import {
   EXPLORE_WALK_ROWS,
   isWalkableCell,
   normToWalkCell,
-} from "@/lib/game/explore/schema"
+} from "@/lib/game/explore/walk-grid"
 
 export type NormPoint = { x: number; y: number }
 export type GridCell = { row: number; col: number }

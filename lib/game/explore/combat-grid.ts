@@ -2,7 +2,7 @@ import {
   EXPLORE_WALK_COLS,
   EXPLORE_WALK_ROWS,
   isWalkableCell,
-} from "@/lib/game/explore/schema"
+} from "@/lib/game/explore/walk-grid"
 import type { GridCell } from "@/lib/game/explore/path"
 
 const NEIGHBORS8: Array<[number, number]> = [

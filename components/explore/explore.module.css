@@ -56,21 +56,23 @@
 .plateViewport {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 639px) {
-  .plateViewport[data-mobile="true"] {
-    width: calc(100% / var(--explore-visible-fraction, 0.31640625));
-  }
+  container-type: size;
 }
 
 .plateInner {
   position: relative;
   width: 100%;
   height: 100%;
-  will-change: transform;
+}
+
+/* The mobile layers are 16:9. Use the actual band height instead of assuming
+   a full-screen portrait crop, and clamp the camera to both painted edges. */
+@media (max-width: 639px) {
+  .sceneBand[data-read="false"] .plateInner {
+    width: max(100%, calc(100cqh * 16 / 9));
+    transform: translate3d(clamp(100cqw - 100%, 50cqw - var(--camera-focus), 0px), 0, 0);
+    transition: transform var(--explore-step-ms, 0ms) linear;
+  }
 }
 
 .plateStack {
@@ -81,11 +83,6 @@
 .plateLayer {
   position: absolute;
   inset: 0;
-}
-
-.plateLayerOverscan {
-  transform-origin: center center;
-  scale: 1.03;
 }
 
 .spriteActor {
@@ -155,16 +152,18 @@
   outline-offset: 2px;
 }
 
+/* The track is plate-sized so percentage transforms use scene coordinates.
+   The inner sprite keeps its foot anchor and bob independent of travel. */
+.avatarTrack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform var(--explore-step-ms, 0ms) linear;
+}
+
 .avatar {
   position: absolute;
   transform: translate(-50%, -90%);
-  pointer-events: none;
-  z-index: 3;
-  transition: left var(--explore-step-ms, 0ms) linear, top var(--explore-step-ms, 0ms) linear;
-}
-
-.avatarReducedMotion {
-  transition: left 160ms ease, top 160ms ease, opacity 160ms ease;
 }
 
 .avatarWalking {
@@ -199,8 +198,9 @@
     animation: none;
   }
 
-  .plateInner {
-    transition: transform 160ms ease;
+  .sceneBand[data-read="false"] .plateInner,
+  .avatarTrack {
+    transition: none;
   }
 }
 

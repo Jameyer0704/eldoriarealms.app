@@ -22,7 +22,7 @@ import {
   type EngineEffect,
   type ExploreCombatPhase,
 } from "@/lib/game/explore/combat-types"
-import { isWalkableCell } from "@/lib/game/explore/schema"
+import { isWalkableCell } from "@/lib/game/explore/walk-grid"
 
 const PLAYER_ID = "player"
 

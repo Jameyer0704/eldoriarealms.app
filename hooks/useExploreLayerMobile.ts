@@ -1,25 +1,19 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
-/** Lyra batch-10: serve 768×432 layer variants below 768px or when Save-Data is on. */
-export function useExploreLayerMobile(): boolean {
-  const [mobile, setMobile] = useState(false)
+function connection() {
+  return (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection
+}
 
-  useEffect(() => {
-    const update = () => {
-      const narrow = window.matchMedia("(max-width: 767px)").matches
-      const saveData =
-        typeof navigator !== "undefined" &&
-        "connection" in navigator &&
-        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
-      setMobile(narrow || Boolean(saveData))
-    }
-    update()
-    const mq = window.matchMedia("(max-width: 767px)")
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
+function subscribe(onChange: () => void) {
+  const network = connection()
+  network?.addEventListener?.("change", onChange)
+  return () => network?.removeEventListener?.("change", onChange)
+}
 
-  return mobile
+// The browser handles viewport selection in <picture>, even before hydration.
+// Save-Data can also request the lightweight layers on a wide screen.
+export function useExploreLayerMobile() {
+  return useSyncExternalStore(subscribe, () => connection()?.saveData === true, () => false)
 }
