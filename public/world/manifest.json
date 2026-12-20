@@ -28,5 +28,13 @@
     "harbor_estuary": "/world/maps/harbor_estuary.tmj",
     "rivervale": "/world/maps/rivervale.tmj",
     "harbor-street-sample": "/world/maps/harbor-street-sample.tmj"
+  },
+  "objects": {
+    "door": "/world/objects/v1/obj-door-wood.png",
+    "chest": "/world/objects/v1/obj-chest-oak.png",
+    "signpost": "/world/objects/v1/obj-signpost.png",
+    "boat": "/world/objects/v1/obj-moored-boat.png",
+    "lantern": "/world/objects/v1/obj-lantern-post.png",
+    "anims": "/world/objects/v1/objects-v1-anims.json"
   }
 }

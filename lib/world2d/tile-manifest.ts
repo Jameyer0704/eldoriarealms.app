@@ -14,6 +14,7 @@ export type WorldManifest = {
   sprites: { player: string; npc: string }
   regions: Record<string, string>
   maps: Record<string, string>
+  objects?: Record<string, string>
 }
 
 const m = manifest as WorldManifest

@@ -1,12 +1,15 @@
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import sharp from "sharp"
+import { canonicalContentHotspotId, canonicalLocationId } from "@/lib/game/location-id"
 import {
   detectAdjacentBuildingStamps,
   detectDominantGroundFill,
   detectEmptyGround,
   detectGroundCheckerboard,
   detectIdenticalRegionMaps,
+  detectMissingCollision,
   detectRepeatedFacadeWalls,
   detectRivervaleRiver,
   detectStripePattern,
@@ -30,6 +33,12 @@ type TiledMap = {
     name: string
     firstgid: number
     tilecount: number
+    columns: number
+    tilewidth: number
+    tileheight: number
+    margin?: number
+    spacing?: number
+    image: string
     source?: string
     tiles?: Array<{ id: number; type?: string; animation?: unknown[] }>
   }>
@@ -52,6 +61,49 @@ function prop(object: MapObject, name: string): string | number | boolean | unde
 
 function objectKind(object: MapObject): string {
   return object.type || object.class || ""
+}
+
+async function groundRowLuminance(map: TiledMap): Promise<number[]> {
+  const images = new Map<string, { data: Buffer; width: number; channels: number }>()
+  const luma = new Map<number, number>()
+  for (const tileset of map.tilesets) {
+    const rel = tileset.image.replace(/^\//, "")
+    let image = images.get(tileset.name)
+    if (!image) {
+      const decoded = await sharp(join(process.cwd(), "public", rel)).ensureAlpha().raw().toBuffer({
+        resolveWithObject: true,
+      })
+      image = { data: decoded.data, width: decoded.info.width, channels: decoded.info.channels }
+      images.set(tileset.name, image)
+    }
+    for (let id = 0; id < tileset.tilecount; id++) {
+      const col = id % tileset.columns
+      const row = Math.floor(id / tileset.columns)
+      const x0 = (tileset.margin ?? 0) + col * (tileset.tilewidth + (tileset.spacing ?? 0))
+      const y0 = (tileset.margin ?? 0) + row * (tileset.tileheight + (tileset.spacing ?? 0))
+      let sum = 0
+      let count = 0
+      for (let y = 0; y < tileset.tileheight; y++) {
+        for (let x = 0; x < tileset.tilewidth; x++) {
+          const i = ((y0 + y) * image.width + (x0 + x)) * image.channels
+          if ((image.data[i + 3] ?? 0) < 16) continue
+          sum += ((image.data[i] ?? 0) + (image.data[i + 1] ?? 0) + (image.data[i + 2] ?? 0)) / 3
+          count++
+        }
+      }
+      luma.set(tileset.firstgid + id, count ? sum / count : 0)
+    }
+  }
+  const ground = map.layers.find((layer) => layer.name === "ground")?.data ?? []
+  const rows: number[] = []
+  for (let row = 0; row < map.height; row++) {
+    let sum = 0
+    for (let col = 0; col < map.width; col++) {
+      sum += luma.get(ground[row * map.width + col] ?? 0) ?? 0
+    }
+    rows.push(sum / map.width)
+  }
+  return rows
 }
 
 function tileTypes(map: TiledMap): Map<number, string> {
@@ -89,12 +141,18 @@ function contentNpcIds(): Set<string> {
 
 describe("world2d region maps", () => {
   for (const regionId of ["harbor_estuary", "rivervale"] as const) {
-    it(`${regionId} tmj is embedded, mapped, and collision-aligned`, () => {
+    it(`${regionId} tmj is embedded, mapped, and collision-aligned`, async () => {
       const map = loadMap(`${regionId}.tmj`)
       expect(map.tilesets.every((tileset) => tileset.source === undefined)).toBe(true)
       const used = new Set(map.layers.flatMap((layer) => layer.data ?? []).filter(Boolean))
       expect(used.size).toBeGreaterThanOrEqual(MIN_DISTINCT_TILES)
       expect(detectEmptyGround(map), detectEmptyGround(map).join("\n")).toEqual([])
+      expect(detectMissingCollision(map), detectMissingCollision(map).join("\n")).toEqual([])
+      const rowLuma = await groundRowLuminance(map)
+      const darkRows = rowLuma
+        .map((avg, row) => (avg < 50 ? `ground_black_band:${row}:${avg.toFixed(1)}` : ""))
+        .filter(Boolean)
+      expect(darkRows, darkRows.join("\n")).toEqual([])
       expect(detectDominantGroundFill(map), detectDominantGroundFill(map).join("\n")).toEqual([])
       expect(detectGroundCheckerboard(map), detectGroundCheckerboard(map).join("\n")).toEqual([])
       expect(
@@ -206,6 +264,17 @@ describe("world2d map layer contract", () => {
       const objects = map.layers.find((layer) => layer.name === "objects")
       expect(objects?.type, file).toBe("objectgroup")
       expect(objects?.objects?.length, file).toBeGreaterThan(0)
+    }
+  })
+
+  it("keys region objects by unique names", () => {
+    for (const file of ["harbor_estuary.tmj", "rivervale.tmj"]) {
+      const map = loadMap(file)
+      const names = (map.layers.find((layer) => layer.name === "objects")?.objects ?? []).map(
+        (object) => object.name,
+      )
+      expect(names.every((name) => name.length > 0), file).toBe(true)
+      expect(new Set(names).size, file).toBe(names.length)
     }
   })
 
@@ -374,14 +443,16 @@ describe("world2d map layer contract", () => {
       for (const object of objects) {
         const hotspotId = prop(object, "hotspot_id")
         if (typeof hotspotId === "string") {
-          expect(hotspotId.includes("_"), `${file}:${hotspotId}`).toBe(false)
-          expect(hotspotIds.has(hotspotId), `${file}:${hotspotId}`).toBe(true)
+          const canonical = canonicalContentHotspotId(hotspotId)
+          expect(canonical.includes("_"), `${file}:${hotspotId}`).toBe(false)
+          expect(hotspotIds.has(canonical), `${file}:${hotspotId}`).toBe(true)
         }
         for (const key of ["location_id", "target_location_id"]) {
           const locationId = prop(object, key)
           if (typeof locationId === "string") {
-            expect(locationId.startsWith("loc-"), `${file}:${locationId}`).toBe(true)
-            expect(locationIds.has(locationId), `${file}:${locationId}`).toBe(true)
+            const canonical = canonicalLocationId(locationId)
+            expect(canonical.startsWith("loc-"), `${file}:${locationId}`).toBe(true)
+            expect(locationIds.has(canonical), `${file}:${locationId}`).toBe(true)
           }
         }
       }
@@ -391,6 +462,22 @@ describe("world2d map layer contract", () => {
       .find((layer) => layer.name === "objects")
       ?.objects?.map((object) => prop(object, "hotspot_id"))
     expect(harborHotspots).toContain("hs-npc-ysra-venn")
+    expect(canonicalLocationId("loc_harbor_docks")).toBe("loc-harbor-docks")
+    expect(canonicalContentHotspotId("hs-ysra")).toBe("hs-npc-ysra-venn")
+  })
+
+  it("ships objects-v1 sprites and anims under 250 KB", () => {
+    const dir = join(process.cwd(), "public/world/objects/v1")
+    for (const name of [
+      "obj-door-wood.png",
+      "obj-chest-oak.png",
+      "obj-signpost.png",
+      "obj-moored-boat.png",
+      "obj-lantern-post.png",
+      "objects-v1-anims.json",
+    ]) {
+      expect(statSync(join(dir, name)).size, name).toBeLessThan(250 * 1024)
+    }
   })
 
   it("uses npc ids that exist in content", () => {

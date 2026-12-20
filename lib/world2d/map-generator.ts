@@ -1818,6 +1818,20 @@ export function detectDominantGroundFill(
   return []
 }
 
+export function detectMissingCollision(map: {
+  width?: number
+  height?: number
+  layers: Array<{ name: string; data?: number[]; opacity?: number }>
+}): string[] {
+  const collision = map.layers.find((layer) => layer.name === "collision")
+  const width = map.width ?? REGION_COLS
+  const height = map.height ?? REGION_ROWS
+  if (!collision?.data) return ["collision_missing"]
+  if (collision.data.length !== width * height) return ["collision_size"]
+  if (!collision.data.some((gid) => gid !== 0)) return ["collision_empty"]
+  return []
+}
+
 export function detectEmptyGround(map: {
   width?: number
   height?: number
