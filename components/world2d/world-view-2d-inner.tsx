@@ -6,10 +6,11 @@ import { conditionsForLocation } from "@/lib/game/explore/conditions"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
+import { cameraZoomForViewport } from "@/lib/world2d/camera"
 import {
   ART_SPRITE_SCALE,
-  BASE_CAMERA_ZOOM,
   LOGICAL_TILE_PX,
+  MIN_UI_TAP_TARGET_CSS_PX,
   PHONE_REFERENCE_CSS_WIDTH,
   PLAYER_BODY_HEIGHT,
   PLAYER_BODY_WIDTH,
@@ -18,6 +19,7 @@ import {
   WALK_FRAME_WIDTH,
   WALK_FRAMES_PER_DIRECTION,
 } from "@/lib/world2d/constants"
+import { regionMapUrl } from "@/lib/world2d/tile-manifest"
 import { tileCenterPx } from "@/lib/world2d/collision-grid"
 import {
   buildWorld2dHotspotRequest,
@@ -181,6 +183,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         preload() {
+          const mapPath = regionMapUrl(deps.region.regionId)
+          if (mapPath) {
+            this.load.tilemapTiledJSON("region-map", mapPath)
+          }
           this.load.spritesheet("player", "/world/sprites/player-walk.png", {
             frameWidth: WALK_FRAME_WIDTH,
             frameHeight: WALK_FRAME_HEIGHT,
@@ -192,18 +198,40 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const worldW = collision.cols * LOGICAL_TILE_PX
           const worldH = collision.rows * LOGICAL_TILE_PX
 
-          for (let row = 0; row < collision.rows; row++) {
-            for (let col = 0; col < collision.cols; col++) {
-              const walk = collision.walkable[row]?.[col]
-              this.add
-                .rectangle(
-                  col * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
-                  row * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
-                  LOGICAL_TILE_PX,
-                  LOGICAL_TILE_PX,
-                  walk ? 0x4a7a52 : 0x2a2e36,
-                )
-                .setDepth(0)
+          let paintedTiles = false
+          if (this.cache.tilemap.exists("region-map")) {
+            try {
+              const map = this.make.tilemap({ key: "region-map" })
+              const tilesets = map.tilesets
+                .map((ts) => map.addTilesetImage(ts.name, ts.name))
+                .filter((t): t is Phaser.Tilemaps.Tileset => t !== null)
+              if (tilesets.length) {
+                for (const layerName of ["ground", "water_and_edges", "buildings"]) {
+                  if (map.getLayerIndex(layerName) === null) continue
+                  const layer = map.createLayer(layerName, tilesets, 0, 0)
+                  layer?.setScale(ART_SPRITE_SCALE).setDepth(layerName === "ground" ? 0 : 1)
+                  paintedTiles = Boolean(layer)
+                }
+              }
+            } catch (err) {
+              logger.warn("world2d_tilemap_layer_failed", { reason: String(err) })
+            }
+          }
+
+          if (!paintedTiles) {
+            for (let row = 0; row < collision.rows; row++) {
+              for (let col = 0; col < collision.cols; col++) {
+                const walk = collision.walkable[row]?.[col]
+                this.add
+                  .rectangle(
+                    col * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+                    row * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+                    LOGICAL_TILE_PX,
+                    LOGICAL_TILE_PX,
+                    walk ? 0x4a7a52 : 0x2a2e36,
+                  )
+                  .setDepth(0)
+              }
             }
           }
 
@@ -324,10 +352,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
 
       const parentWidth = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
-      const zoom = BASE_CAMERA_ZOOM * (parentWidth / PHONE_REFERENCE_CSS_WIDTH)
-
-      const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
-
+      const zoom = cameraZoomForViewport(parentWidth)
       const game = new Phaser.Game({
         type: Phaser.WEBGL,
         parent: el,
@@ -337,7 +362,6 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           width: parentWidth,
           height: Math.max(320, Math.floor(parentWidth * 0.75)),
           autoRound: true,
-          zoom: dpr,
         },
         physics: {
           default: "arcade",
@@ -392,7 +416,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       {nearHotspot && (
         <button
           type="button"
-          className="absolute bottom-4 right-4 z-20 min-h-11 min-w-11 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg"
+          className="absolute bottom-4 right-4 z-20 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg"
+          style={{ minHeight: MIN_UI_TAP_TARGET_CSS_PX, minWidth: MIN_UI_TAP_TARGET_CSS_PX }}
           disabled={disabled}
           onClick={() => void runInteract()}
         >

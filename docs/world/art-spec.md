@@ -42,9 +42,13 @@ NPC marker (slice): `public/world/sprites/npc-marker.png` (single 64×96 frame).
 
 | Property | Value |
 |----------|--------|
-| Phone reference width | **390** CSS px |
-| Visible logical tiles | **~12** across |
-| Base zoom | `(390 / 12) / 32` ≈ **1.015625** at reference width; scale with play area width |
+| Phone reference | **390 × 844** CSS px |
+| Mobile visible tiles | **~12** across × **~23** tall |
+| Desktop visible tiles | **~20** across × **~11** tall |
+| Zoom on logical grid | **`LOGICAL_CAMERA_ZOOM_REFERENCE = 1`** at mobile reference (~32 CSS px per 32px logical tile); see `lib/world2d/camera.ts` |
+| Art on grid | **64px** tiles/sprites at **`ART_SPRITE_SCALE = 0.5`** |
+| DPR | Canvas backed at device pixel ratio where supported; **`roundPixels: true`** |
+| Hotspot / NPC UI taps | **≥ 44 CSS px** (UI chrome, not tile size) |
 | Bounds | Clamped to region **96 × 54** logical tiles |
 | Target frame rate | **60 fps** on mid-tier phones |
 

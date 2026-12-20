@@ -1,44 +1,37 @@
 // @vitest-environment jsdom
+import fs from "node:fs"
 import * as React from "react"
 import { hydrateRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { expect, it, vi } from "vitest"
-import { GameHeader } from "@/components/game/game-header"
-import { devThreadFixturePlayer } from "@/lib/game/dev-thread-fixture"
+import { PlayBottomDock } from "@/components/game/play-bottom-dock"
 
-vi.mock("@/components/hud/settings-panel", () => ({ GameSettingsPanel: () => null }))
-vi.mock("@/components/game/hero-portrait", () => ({ HeroPortrait: () => null }))
+it("keeps the header HP meter before the tale title on small screens", () => {
+  const header = fs.readFileSync("components/game/game-header.tsx", "utf8")
+  expect(header).toMatch(/aria-label="Hit points"/)
+  expect(header.indexOf('aria-label="Hit points"')).toBeLessThan(header.indexOf("<h1"))
+})
 
-it("offers one mobile menu when the saved court can handle the first tap", async () => {
+it("offers one play dock when the saved court can handle the first tap", async () => {
   vi.stubGlobal("React", React)
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
-  const onOpenMobileDrawer = vi.fn()
+  const onAction = vi.fn()
   const container = document.body.appendChild(document.createElement("div"))
-  const header = React.createElement(GameHeader, {
-    currentPlayer: devThreadFixturePlayer(),
-    sessionName: "The Sunken Court",
-    hpPercent: 100,
-    isExiting: false,
-    mobileDrawerOpen: false,
-    leftSidebarOpen: true,
-    onOpenMobileDrawer,
-    onOpenSidebar: vi.fn(),
-    onSaveAndExit: vi.fn(),
-  })
+  const dock = React.createElement(PlayBottomDock, { onAction })
   let root: Root | undefined
   try {
-    container.innerHTML = renderToString(header)
-    const menu = container.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!
-    expect(menu.disabled).toBe(true)
-    expect(menu.getAttribute("aria-expanded")).toBe("false")
-    menu.click()
-    expect(onOpenMobileDrawer).not.toHaveBeenCalled()
+    container.innerHTML = renderToString(dock)
+    const hero =
+      [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Hero")) ??
+      container.querySelector("button")
+    expect(hero).toBeTruthy()
+    hero!.click()
+    expect(onAction).not.toHaveBeenCalled()
     await React.act(async () => {
-      root = hydrateRoot(container, header)
+      root = hydrateRoot(container, dock)
     })
-    expect(menu.disabled).toBe(false)
-    menu.click()
-    expect(onOpenMobileDrawer).toHaveBeenCalledTimes(1)
+    hero!.click()
+    expect(onAction).toHaveBeenCalledWith({ kind: "drawer", tab: "character" })
   } finally {
     await React.act(async () => root?.unmount())
     container.remove()

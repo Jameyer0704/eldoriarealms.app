@@ -2,8 +2,14 @@
   "schema": 1,
   "tileSizeLogical": 32,
   "tileSizeArt": 64,
-  "artScale": 0.5,
-  "tileset": "/world/tiles/eldoria-placeholder.png",
+  "tilesetPack": "v1/rivervale-harbor",
+  "tilesets": {
+    "terrain": "/world/tilesets/v1/rivervale-harbor/terrain.tsj",
+    "water": "/world/tilesets/v1/rivervale-harbor/water.tsj",
+    "buildings": "/world/tilesets/v1/rivervale-harbor/buildings.tsj",
+    "props": "/world/tilesets/v1/rivervale-harbor/props.tsj",
+    "interiors": "/world/tilesets/v1/rivervale-harbor/interiors.tsj"
+  },
   "sprites": {
     "player": "/world/sprites/player-walk.png",
     "npc": "/world/sprites/npc-marker.png"
@@ -11,5 +17,10 @@
   "regions": {
     "harbor_estuary": "/world/regions/harbor_estuary.json",
     "rivervale": "/world/regions/rivervale.json"
+  },
+  "maps": {
+    "harbor_estuary": "/world/maps/harbor_estuary.tmj",
+    "rivervale": "/world/maps/rivervale.tmj",
+    "harbor-street-sample": "/world/maps/harbor-street-sample.tmj"
   }
 }

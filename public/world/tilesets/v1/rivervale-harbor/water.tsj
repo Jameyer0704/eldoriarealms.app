@@ -1,0 +1,95 @@
+{
+  "columns": 4,
+  "image": "water.png",
+  "imageheight": 256,
+  "imagewidth": 256,
+  "margin": 0,
+  "name": "water",
+  "spacing": 0,
+  "tilecount": 16,
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "tileset",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "water_deep_1",
+      "animation": [
+        {
+          "tileid": 0,
+          "duration": 420
+        },
+        {
+          "tileid": 1,
+          "duration": 420
+        },
+        {
+          "tileid": 2,
+          "duration": 420
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "water_deep_2"
+    },
+    {
+      "id": 2,
+      "type": "water_deep_3"
+    },
+    {
+      "id": 3,
+      "type": "water_shallow"
+    },
+    {
+      "id": 4,
+      "type": "shore_sand_n"
+    },
+    {
+      "id": 5,
+      "type": "shore_sand_s"
+    },
+    {
+      "id": 6,
+      "type": "shore_sand_e"
+    },
+    {
+      "id": 7,
+      "type": "shore_sand_w"
+    },
+    {
+      "id": 8,
+      "type": "shore_sand_nw"
+    },
+    {
+      "id": 9,
+      "type": "shore_sand_ne"
+    },
+    {
+      "id": 10,
+      "type": "shore_sand_sw"
+    },
+    {
+      "id": 11,
+      "type": "shore_sand_se"
+    },
+    {
+      "id": 12,
+      "type": "quay_water_n"
+    },
+    {
+      "id": 13,
+      "type": "quay_water_s"
+    },
+    {
+      "id": 14,
+      "type": "quay_water_e"
+    },
+    {
+      "id": 15,
+      "type": "quay_water_w"
+    }
+  ]
+}
