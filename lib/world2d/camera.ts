@@ -24,3 +24,15 @@ export function cameraZoomForViewport(cssWidth: number): number {
   const across = tilesAcrossForViewport(cssWidth)
   return (cssWidth / across / LOGICAL_TILE_PX) * LOGICAL_CAMERA_ZOOM_REFERENCE
 }
+
+/** User pinch / wheel multiplier on top of {@link cameraZoomForViewport} (world-design §2.0). */
+export const CAMERA_USER_ZOOM_MIN = 0.75
+export const CAMERA_USER_ZOOM_MAX = 1.5
+
+export function clampCameraUserZoomMultiplier(multiplier: number): number {
+  return Math.min(CAMERA_USER_ZOOM_MAX, Math.max(CAMERA_USER_ZOOM_MIN, multiplier))
+}
+
+export function cameraZoomWithUserMultiplier(baseZoom: number, userMultiplier: number): number {
+  return baseZoom * clampCameraUserZoomMultiplier(userMultiplier)
+}

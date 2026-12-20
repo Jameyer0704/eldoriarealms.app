@@ -6,7 +6,11 @@ import { conditionsForLocation } from "@/lib/game/explore/conditions"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
-import { cameraZoomForViewport } from "@/lib/world2d/camera"
+import {
+  cameraZoomForViewport,
+  cameraZoomWithUserMultiplier,
+  clampCameraUserZoomMultiplier,
+} from "@/lib/world2d/camera"
 import {
   ART_SPRITE_SCALE,
   LOGICAL_TILE_PX,
@@ -45,6 +49,31 @@ type SceneDeps = {
   persistPos: (pos: World2dPersistedPosition) => void
   setNearHotspot: (id: string | null) => void
   onWarp: (warp: WorldRegionWarp) => void
+  getBaseZoom: () => number
+  setBaseZoom: (z: number) => void
+}
+
+const TAP_MOVE_CANCEL_PX = 14
+const WHEEL_ZOOM_STEP = 0.07
+
+function activePointerCount(input: Phaser.Input.InputPlugin): number {
+  let count = 0
+  if (input.pointer1.isDown) count++
+  if (input.pointer2.isDown) count++
+  return count
+}
+
+function pointerById(input: Phaser.Input.InputPlugin, id: number): Phaser.Input.Pointer | undefined {
+  if (input.pointer1.id === id) return input.pointer1
+  if (input.pointer2.id === id) return input.pointer2
+  return undefined
+}
+
+function pinchSpan(input: Phaser.Input.InputPlugin): number | null {
+  const p1 = input.pointer1
+  const p2 = input.pointer2
+  if (!p1.isDown || !p2.isDown) return null
+  return Math.hypot(p2.x - p1.x, p2.y - p1.y)
 }
 
 export default function WorldView2DInner(props: WorldView2DProps) {
@@ -156,6 +185,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
       if (destroyed) return
 
+      const parentWidth = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
+      const zoomState = { base: cameraZoomForViewport(parentWidth) }
       const deps: SceneDeps = {
         region,
         hubScene,
@@ -167,6 +198,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         persistPos,
         setNearHotspot,
         onWarp: (w) => void onWarp(w),
+        getBaseZoom: () => zoomState.base,
+        setBaseZoom: (z) => {
+          zoomState.base = z
+        },
       }
 
       class WorldScene extends Phaser.Scene {
@@ -177,9 +212,58 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         facing = deps.spawn.facing ?? "down"
         warpCooldown = 0
         joyVec = { x: 0, y: 0 }
+        userZoomMult = 1
+        pinchSpan0 = 0
+        pinchMult0 = 1
+        pinchActive = false
+        tapPointerId: number | null = null
+        tapStartX = 0
+        tapStartY = 0
+        tapCancelled = false
 
         constructor() {
           super("WorldScene")
+        }
+
+        applyCameraZoom() {
+          const cam = this.cameras.main
+          cam.setZoom(cameraZoomWithUserMultiplier(deps.getBaseZoom(), this.userZoomMult))
+        }
+
+        setUserZoomMult(next: number) {
+          this.userZoomMult = clampCameraUserZoomMultiplier(next)
+          this.applyCameraZoom()
+        }
+
+        tryStartPinch() {
+          const span = pinchSpan(this.input)
+          if (span === null || span < 8) return false
+          this.pinchActive = true
+          this.pinchSpan0 = span
+          this.pinchMult0 = this.userZoomMult
+          this.tapCancelled = true
+          this.tapPointerId = null
+          return true
+        }
+
+        updatePinch() {
+          const span = pinchSpan(this.input)
+          if (span === null) {
+            this.pinchActive = false
+            return
+          }
+          if (!this.pinchActive) this.tryStartPinch()
+          if (!this.pinchActive || this.pinchSpan0 <= 0) return
+          this.setUserZoomMult(this.pinchMult0 * (span / this.pinchSpan0))
+        }
+
+        queueTapMove(pointer: Phaser.Input.Pointer) {
+          if (pointer.y > this.scale.height * 0.72) return
+          const col = Math.floor(pointer.worldX / LOGICAL_TILE_PX)
+          const row = Math.floor(pointer.worldY / LOGICAL_TILE_PX)
+          const startCol = Math.floor(this.player.x / LOGICAL_TILE_PX)
+          const startRow = Math.floor(this.player.y / LOGICAL_TILE_PX)
+          this.path = findPath(deps.region.collision, { col: startCol, row: startRow }, { col, row })
         }
 
         preload() {
@@ -282,14 +366,68 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           cam.setBounds(0, 0, worldW, worldH)
           cam.startFollow(this.player, true, 0.12, 0.12)
           cam.setRoundPixels(true)
+          this.applyCameraZoom()
+
+          this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
+            deps.setBaseZoom(cameraZoomForViewport(size.width))
+            this.applyCameraZoom()
+          })
+
+          this.input.on(
+            "wheel",
+            (
+              _pointer: Phaser.Input.Pointer,
+              _currentlyOver: Phaser.GameObjects.GameObject[],
+              _dx: number,
+              dy: number,
+              _dz: number,
+              event?: WheelEvent,
+            ) => {
+              event?.preventDefault()
+              const dir = dy > 0 ? -1 : 1
+              this.setUserZoomMult(this.userZoomMult + dir * WHEEL_ZOOM_STEP)
+            },
+          )
 
           this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-            if (pointer.y > this.scale.height * 0.72) return
-            const col = Math.floor(pointer.worldX / LOGICAL_TILE_PX)
-            const row = Math.floor(pointer.worldY / LOGICAL_TILE_PX)
-            const startCol = Math.floor(this.player.x / LOGICAL_TILE_PX)
-            const startRow = Math.floor(this.player.y / LOGICAL_TILE_PX)
-            this.path = findPath(collision, { col: startCol, row: startRow }, { col, row })
+            if (activePointerCount(this.input) >= 2) {
+              this.tryStartPinch()
+              return
+            }
+            this.tapPointerId = pointer.id
+            this.tapStartX = pointer.x
+            this.tapStartY = pointer.y
+            this.tapCancelled = false
+          })
+
+          this.input.on("pointermove", () => {
+            if (activePointerCount(this.input) >= 2) {
+              this.updatePinch()
+              return
+            }
+            if (this.tapPointerId === null || this.tapCancelled) return
+            const p =
+              this.tapPointerId === null ? undefined : pointerById(this.input, this.tapPointerId)
+            if (!p?.isDown) return
+            if (Math.hypot(p.x - this.tapStartX, p.y - this.tapStartY) > TAP_MOVE_CANCEL_PX) {
+              this.tapCancelled = true
+            }
+          })
+
+          this.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+            if (activePointerCount(this.input) >= 1) {
+              this.updatePinch()
+              return
+            }
+            this.pinchActive = false
+            if (
+              this.tapPointerId === pointer.id &&
+              !this.tapCancelled &&
+              !this.pinchActive
+            ) {
+              this.queueTapMove(pointer)
+            }
+            this.tapPointerId = null
           })
         }
 
@@ -357,8 +495,6 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
       }
 
-      const parentWidth = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
-      const zoom = cameraZoomForViewport(parentWidth)
       const game = new Phaser.Game({
         type: Phaser.WEBGL,
         parent: el,
@@ -376,11 +512,6 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         render: { pixelArt: true, roundPixels: true, antialias: false },
         fps: { target: 60 },
         scene: WorldScene,
-      })
-
-      game.events.once("ready", () => {
-        const worldScene = game.scene.getScene("WorldScene")
-        if (worldScene?.cameras?.main) worldScene.cameras.main.setZoom(zoom)
       })
 
       gameRef.current = game
