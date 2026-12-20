@@ -1,3 +1,4 @@
+import { canonicalSpeakerName } from "@/lib/game/speaker-guard"
 import type { StoryBlock } from "./types"
 
 const CHOICES_TAIL = /\[CHOICES\][\s\S]*$/i
@@ -53,7 +54,7 @@ function parseDialogue(text: string): StoryBlock | null {
   if (speakerQuoted) {
     return {
       kind: "dialogue",
-      speaker: speakerQuoted[1]!.trim(),
+      speaker: canonicalSpeakerName(speakerQuoted[1]!.trim()),
       text: speakerQuoted[2]!.trim(),
     }
   }
@@ -62,7 +63,7 @@ function parseDialogue(text: string): StoryBlock | null {
   if (namedTag) {
     return {
       kind: "dialogue",
-      speaker: namedTag[2]!.trim(),
+      speaker: canonicalSpeakerName(namedTag[2]!.trim()),
       text: cleanQuotedDialogue(namedTag[1]!.trim()),
     }
   }
@@ -77,7 +78,7 @@ function parseDialogue(text: string): StoryBlock | null {
     const nameMatch = tag.match(/^([A-Za-z][A-Za-z\s.'-]{0,30}?)\s+(says|asks)/i)
     return {
       kind: "dialogue",
-      speaker: nameMatch?.[1]?.trim() ?? null,
+      speaker: canonicalSpeakerName(nameMatch?.[1]?.trim() ?? null),
       text: cleanQuotedDialogue(quotedWithTag[1]!.trim()),
     }
   }

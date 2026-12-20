@@ -1709,6 +1709,25 @@ export function GameBoard({
     if (canvas && streamingNarration) setReading(true)
   }, [canvas, streamingNarration])
 
+  const scrollQuestJournal = useCallback(() => {
+    window.setTimeout(() => {
+      document
+        .getElementById("journal-quests")
+        ?.scrollIntoView({ block: "start", behavior: "smooth" })
+    }, 220)
+  }, [])
+
+  const openQuestJournal = useCallback(() => {
+    setJournalTabRequest("quests")
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+      setMobileDrawerTab("story")
+      setMobileDrawerOpen(true)
+    } else {
+      setLeftSidebarOpen(true)
+    }
+    scrollQuestJournal()
+  }, [scrollQuestJournal])
+
   const handlePlayDock = useCallback(
     (action: PlayDockAction) => {
       if (action.kind === "focus-play") {
@@ -1722,12 +1741,13 @@ export function GameBoard({
         setMobileDrawerTab(action.tab)
         setJournalTabRequest(action.journalTab ?? null)
         setMobileDrawerOpen(true)
+        if (action.journalTab === "quests") scrollQuestJournal()
         return
       }
       setMobileDrawerOpen(false)
       handleSelectPanel(action.panel === "inventory" ? "inventory" : action.panel)
     },
-    [handleSelectPanel],
+    [handleSelectPanel, scrollQuestJournal],
   )
 
   const exploreBoardMount =
@@ -1973,6 +1993,7 @@ export function GameBoard({
         onPlayerNotesChange={handlePlayerNotesChange}
         searchRequest={storySearchRequest}
         onOpenStorybook={() => setStorybookOpen(true)}
+        journalTabRequest={journalTabRequest}
       />
 
       {/* ══════════════════════════════════════
@@ -2045,6 +2066,7 @@ export function GameBoard({
             setStoryMemory((prev) => (prev ? applyFreshDmLength(prev, dmLength) : prev))
           }}
           onOpenGuide={() => setGuideOpen(true)}
+          onOpenQuests={openQuestJournal}
         />
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
         <StorybookReaderModal

@@ -112,7 +112,7 @@ export function formatPlainDiceSummary(roll: DiceRoll): string {
   return tail
 }
 
-/** Clears a composer roll banner when narration advances without a new d20. */
+/** Clears the composer roll banner when the player starts a new turn (or combat advances). */
 export function shouldClearD20BannerForLogEvent(eventType: string): boolean {
-  return eventType === "narration" || eventType === "player_action" || eventType === "combat"
+  return eventType === "player_action" || eventType === "combat"
 }

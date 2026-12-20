@@ -59,9 +59,9 @@ describe("formatPlainDiceSummary", () => {
 })
 
 describe("shouldClearD20BannerForLogEvent", () => {
-  it("clears on narration and player actions", async () => {
+  it("clears on the next player action, not the roll result narration", async () => {
     const { shouldClearD20BannerForLogEvent } = await import("@/lib/game/dice-summary")
-    expect(shouldClearD20BannerForLogEvent("narration")).toBe(true)
+    expect(shouldClearD20BannerForLogEvent("narration")).toBe(false)
     expect(shouldClearD20BannerForLogEvent("player_action")).toBe(true)
     expect(shouldClearD20BannerForLogEvent("dice_roll")).toBe(false)
   })

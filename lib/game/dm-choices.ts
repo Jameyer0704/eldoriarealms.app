@@ -63,12 +63,50 @@ export function stakeDisplayLabel(stake: ChoiceStake): string {
   return stake === "risk" ? "Risk" : stake === "heart" ? "Heart" : "Wit"
 }
 const CHOICE_SUFFIX = /\n?__choices__:(\[[\s\S]*\])$/
+const INLINE_YOU_COULD =
+  /^([\s\S]*?)\bYou could(?:\s*…|\s*\.\.\.)?\s*[—–\-:,]\s*([\s\S]+)$/i
+
+function cleanInlineChoicePart(part: string): string {
+  return part
+    .replace(/\*\*|__/g, "")
+    .replace(/^["'“”]+|["'“”]+$/g, "")
+    .replace(/[.!?…]+$/g, "")
+    .trim()
+}
+
+/** Romantasy-style inline hints: "You could — a — b — c" */
+export function parseInlineYouCouldChoices(text: string): { narration: string; choices: string[] } | null {
+  const trimmed = text.trim()
+  const match = trimmed.match(INLINE_YOU_COULD)
+  if (!match || match.index === undefined) return null
+  const narration = match[1]!.trim()
+  const tail = match[2]!.trim()
+  const parts = tail
+    .split(/\s+[—–-]\s+/)
+    .map(cleanInlineChoicePart)
+    .filter((part) => part.length > 0)
+  if (parts.length < 2 || parts.length > 4) return null
+  if (parts.some((part) => part.length > 240 || /[<>\[\]]/.test(part))) return null
+  const choices = ensureDistinctChoices(parts)
+  return choices.length >= 2 ? { narration, choices } : null
+}
+
+/** Remove inline choice hints from narration when chips already exist. */
+export function stripInlineChoiceProse(narration: string, hasChoices: boolean): string {
+  if (!hasChoices) return narration
+  const inline = parseInlineYouCouldChoices(narration)
+  if (inline) return inline.narration
+  return narration.replace(/\bYou could(?:\s*…|\s*\.\.\.)?\s*[—–\-:,][\s\S]*$/i, "").trim()
+}
 
 /** Parse [CHOICES] block from raw DM text (before persistence). */
 export function splitChoicesFromDmText(text: string): { narration: string; choices: string[] } {
   const match = text.match(CHOICE_BLOCK)
   if (!match || match.index === undefined) {
-    return trailingChoices(text)
+    const trailing = trailingChoices(text)
+    if (trailing.choices.length > 0) return trailing
+    const inline = parseInlineYouCouldChoices(text)
+    return inline ?? trailing
   }
   const narration = text.slice(0, match.index).trim()
   const parsed = parseChoiceLines(match[1]
@@ -76,7 +114,9 @@ export function splitChoicesFromDmText(text: string): { narration: string; choic
     .replace(/\s+(?=[123][.)]\s+)/g, "\n")
     .replace(/([^\s.)•-])[ \t]+(?=(?:risk|heart|wit):\s+)/gi, "$1\n"))
   const choices = parsed.length > 0 ? ensureDistinctChoices(parsed) : parsed
-  return { narration, choices }
+  if (choices.length > 0) return { narration, choices }
+  const inline = parseInlineYouCouldChoices(narration)
+  return inline ?? { narration, choices }
 }
 
 // Accept a closing action list, never an inventory or a list in the
@@ -105,9 +145,11 @@ function trailingChoices(text: string) {
 export function playableNarration(message: string) {
   const saved = decodeNarrationMessage(message)
   const cleaned = splitChoicesFromDmText(saved.narration)
+  const stored = ensureDistinctChoices(saved.choices)
+  const choices = cleaned.choices.length ? cleaned.choices : stored
   return {
-    narration: cleaned.narration,
-    choices: cleaned.choices.length ? cleaned.choices : ensureDistinctChoices(saved.choices),
+    narration: stripInlineChoiceProse(cleaned.narration, choices.length > 0),
+    choices,
   }
 }
 

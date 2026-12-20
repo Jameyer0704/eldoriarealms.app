@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
+import type { JournalTabId } from "@/components/journal/journal-tabs"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import { CompanionCodex } from "@/components/game/companion-codex"
 import type { HeroCardData } from "@/lib/game/hero-card"
@@ -54,6 +55,7 @@ export interface GameSidebarProps {
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
   onOpenStorybook?: () => void
+  journalTabRequest?: JournalTabId | null
 }
 
 const TOOL_BUTTONS = [
@@ -100,6 +102,7 @@ export function GameSidebar({
   timelineMessages,
   searchRequest,
   onOpenStorybook,
+  journalTabRequest,
 }: GameSidebarProps) {
   return (
     <aside
@@ -158,6 +161,7 @@ export function GameSidebar({
                 canReact={isHost}
                 searchRequest={searchRequest}
                 onOpenStorybook={onOpenStorybook}
+                journalTabRequest={journalTabRequest}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

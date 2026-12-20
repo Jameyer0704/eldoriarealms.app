@@ -101,7 +101,7 @@ describe("G8 dice log and banner pin", () => {
     expect(line).toBe("You rolled 11 + 6 = 17 for Stealth · Success")
   })
 
-  it("unpins the d20 card after narration advances", () => {
+  it("keeps the d20 card through the result narration and clears on the next player turn", () => {
     const roll = {
       dice: "d20",
       results: [11],
@@ -114,9 +114,15 @@ describe("G8 dice log and banner pin", () => {
       { event_type: "dice_roll", dice_data: roll },
     ])
     expect(pinned).toEqual(roll)
+    const throughResult = pinEligibleD20Roll([
+      { event_type: "dice_roll", dice_data: roll },
+      { event_type: "narration", dice_data: null },
+    ])
+    expect(throughResult).toEqual(roll)
     const cleared = pinEligibleD20Roll([
       { event_type: "dice_roll", dice_data: roll },
       { event_type: "narration", dice_data: null },
+      { event_type: "player_action", dice_data: null },
     ])
     expect(cleared).toBeNull()
   })

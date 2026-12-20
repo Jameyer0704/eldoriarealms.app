@@ -10,8 +10,10 @@ import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
+import { exploreDoorTravelDestinationForScene } from "@/lib/game/explore/explore-door-arrival"
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import { confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
-import { resolveLocationId } from "@/lib/game/locations"
+import { resolveLocationId, type LocationId } from "@/lib/game/locations"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -1137,6 +1139,7 @@ async function processPlayerAction(
   let dmAction = action.trim().slice(0, 2000)
   if (!dmAction) throw new Error("Action cannot be empty")
   let exploreVolatile = opts.exploreVolatile ?? ""
+  let exploreSceneForTurn: ExploreScene | undefined
 
   // Get the player for this user in this session
   const [player] = await db.select().from(players)
@@ -1243,6 +1246,7 @@ async function processPlayerAction(
     const rawScene = getExploreSceneByLocationId(parsed.data.locationId)
     if (!rawScene) throw new Error("EXPLORE_REFUSED")
     const scene = sceneForRenderer(rawScene)
+    exploreSceneForTurn = scene
     const validation = validateExplorePlayerAction(parsed.data, scene, {
       memory: (session.story_memory ?? {}) as Record<string, unknown>,
       allowMature: effectiveNsfw,
@@ -1526,10 +1530,44 @@ async function processPlayerAction(
 
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
-  const arrival = resolveMapArrival(actionForDm, recovered.narration, parsed.newLocation, !!parsed.diceRollRequested)
+  const awaitingRoll = !!parsed.diceRollRequested
+  const arrival = resolveMapArrival(actionForDm, recovered.narration, parsed.newLocation, awaitingRoll)
+  const exploreDoorDest =
+    exploreSceneForTurn && opts.exploreTurn
+      ? exploreDoorTravelDestinationForScene(opts.exploreTurn, exploreSceneForTurn)
+      : undefined
+  const memoryArrivalId: LocationId | undefined =
+    !awaitingRoll
+      ? (parsed.newLocation
+          ? resolveLocationId(parsed.newLocation)
+          : arrival
+            ? resolveLocationId(arrival)
+            : exploreDoorDest) ?? undefined
+      : undefined
   const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
-    if (arrival) await tx.update(players).set({ location: arrival, updated_at: new Date() })
-      .where(eq(players.id, player.id))
+    if (arrival) {
+      await tx
+        .update(players)
+        .set({ location: arrival, updated_at: new Date() })
+        .where(eq(players.id, player.id))
+    }
+    if (memoryArrivalId) {
+      const [row] = await tx
+        .select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(eq(gameSessions.id, session_id))
+        .for("update")
+      if (row?.story_memory) {
+        const merged = confirmMapArrivalInMemory(
+          row.story_memory as Record<string, unknown>,
+          memoryArrivalId,
+        )
+        await tx
+          .update(gameSessions)
+          .set({ story_memory: merged, updated_at: new Date() })
+          .where(eq(gameSessions.id, session_id))
+      }
+    }
   }
   if (opts.claim) {
     const claim = opts.claim
@@ -1580,7 +1618,7 @@ async function processPlayerAction(
       })
     })
     revalidatePath(`/game/${session_id}`)
-  } else if (arrival) {
+  } else if (arrival || memoryArrivalId) {
     await db.transaction(async tx => {
       await saveArrival(tx)
       await tx.insert(gameEvents).values({
