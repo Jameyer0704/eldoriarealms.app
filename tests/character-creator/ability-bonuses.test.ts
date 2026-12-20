@@ -6,7 +6,10 @@ import {
   racialAbilityBonuses,
   type AbilityScores,
 } from "@/lib/game/progression"
-import { raceKeyFromCharacterRace } from "@/lib/character-creator/ability-scores"
+import {
+  formatRacialAbilityBonusLabel,
+  raceKeyFromCharacterRace,
+} from "@/lib/character-creator/ability-scores"
 
 const BASE: AbilityScores = {
   strength: 10,
@@ -42,6 +45,15 @@ describe("character creator ability bonuses", () => {
     expect(withBonuses.strength).toBe(12)
     expect(withBonuses.charisma).toBe(11)
     expect(withBonuses.intelligence).toBe(11)
+  })
+
+  it("formats racial bonus labels for race cards", () => {
+    expect(formatRacialAbilityBonusLabel("Elf")).toBe("+2 DEX")
+    expect(formatRacialAbilityBonusLabel("Tiefling")).toBe("+2 CHA, +1 INT")
+    for (const race of CHARACTER_RACES) {
+      const label = formatRacialAbilityBonusLabel(race)
+      expect(label.length).toBeGreaterThan(0)
+    }
   })
 
   it("matches the Dragonborn + Wizard combo users flagged in QA", () => {

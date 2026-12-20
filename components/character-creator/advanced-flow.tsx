@@ -57,6 +57,7 @@ import {
   formatModifier,
   STAT_KEYS,
 } from "@/lib/character-creator/ability-scores"
+import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
 import { cn } from "@/lib/utils"
 
 const CLASS_INFO: Record<
@@ -152,62 +153,62 @@ const CLASS_INFO: Record<
 const RACE_INFO: Record<string, { description: string; traits: string[]; speed: number }> = {
   Human: {
     description: "Versatile and ambitious, humans are the most adaptable of races.",
-    traits: ["+1 to all ability scores", "Extra language"],
+    traits: ["Extra language"],
     speed: 30,
   },
   Elf: {
     description: "Elves are a magical people of otherworldly grace.",
-    traits: ["+2 Dexterity", "Darkvision", "Fey Ancestry", "Trance"],
+    traits: ["Darkvision", "Fey Ancestry", "Trance"],
     speed: 30,
   },
   Dwarf: {
     description: "Bold and hardy, dwarves are known as skilled warriors and craftsmen.",
-    traits: ["+2 Constitution", "Darkvision", "Dwarven Resilience", "Stonecunning"],
+    traits: ["Darkvision", "Dwarven Resilience", "Stonecunning"],
     speed: 25,
   },
   Halfling: {
     description: "Small but brave, halflings are nimble and lucky.",
-    traits: ["+2 Dexterity", "Lucky", "Brave", "Halfling Nimbleness"],
+    traits: ["Lucky", "Brave", "Halfling Nimbleness"],
     speed: 25,
   },
   Dragonborn: {
     description: "Born of dragons, they walk proudly through a world that greets them with fear.",
-    traits: ["+2 Strength, +1 Charisma", "Breath Weapon", "Damage Resistance"],
+    traits: ["Breath Weapon", "Damage Resistance"],
     speed: 30,
   },
   Tiefling: {
     description: "Tieflings are derived from human bloodlines touched by the lower planes.",
-    traits: ["+2 Charisma, +1 Intelligence", "Darkvision", "Hellish Resistance", "Infernal Legacy"],
+    traits: ["Darkvision", "Hellish Resistance", "Infernal Legacy"],
     speed: 30,
   },
   "Half-Elf": {
     description: "Half-elves combine the best qualities of their elf and human parents.",
-    traits: ["+2 Charisma, +1 to two others", "Darkvision", "Fey Ancestry", "Skill Versatility"],
+    traits: ["Darkvision", "Fey Ancestry", "Skill Versatility"],
     speed: 30,
   },
   "Half-Orc": {
     description: "Half-orcs combine the best qualities of humans and orcs.",
-    traits: ["+2 Strength, +1 Constitution", "Darkvision", "Relentless Endurance", "Savage Attacks"],
+    traits: ["Darkvision", "Relentless Endurance", "Savage Attacks"],
     speed: 30,
   },
   Gnome: {
     description: "Gnomes are small, curious, and inventive.",
-    traits: ["+2 Intelligence", "Darkvision", "Gnome Cunning"],
+    traits: ["Darkvision", "Gnome Cunning"],
     speed: 25,
   },
   Goliath: {
     description: "Goliaths are massive humanoids who live in the highest mountains.",
-    traits: ["+2 Strength, +1 Constitution", "Natural Athlete", "Stone's Endurance", "Powerful Build"],
+    traits: ["Natural Athlete", "Stone's Endurance", "Powerful Build"],
     speed: 30,
   },
   Aasimar: {
     description: "Aasimar bear celestial blood in their veins.",
-    traits: ["+2 Charisma", "Darkvision", "Celestial Resistance", "Healing Hands"],
+    traits: ["Darkvision", "Celestial Resistance", "Healing Hands"],
     speed: 30,
   },
   Tabaxi: {
     description: "Tabaxi are feline humanoids with a love for exploration.",
-    traits: ["+2 Dexterity, +1 Charisma", "Darkvision", "Feline Agility", "Cat's Claws"],
+    traits: ["Darkvision", "Feline Agility", "Cat's Claws"],
     speed: 30,
   },
 }
@@ -566,6 +567,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
                       )}
                     >
                       <div className="text-sm font-semibold">{race}</div>
+                      <RaceAbilityBonusLine race={race} className="mt-0.5 block" />
                       <div className="line-clamp-2 text-[11px] text-muted-foreground">{RACE_INFO[race]?.description}</div>
                     </button>
                   ))}
@@ -573,6 +575,9 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
                 {selectedRace && RACE_INFO[selectedRace] ? (
                   <div className="mt-3 animate-in fade-in rounded-xl bg-muted/50 p-3">
                     <h4 className="mb-2 text-sm font-semibold">{selectedRace} traits</h4>
+                    <div className="mb-2">
+                      <RaceAbilityBonusLine race={selectedRace} />
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {RACE_INFO[selectedRace].traits.map((trait) => (
                         <Badge key={trait} variant="secondary" className="text-xs">

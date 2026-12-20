@@ -28,6 +28,8 @@ import {
   outfitLayerId,
   type CreatorAssetCategory,
 } from "@/lib/game/cartoon-creator"
+import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
+import { lineageToCharacterRace } from "@/lib/game/appearance"
 import { cn } from "@/lib/utils"
 import { Gem, Shirt, Smile, Sparkles, User } from "lucide-react"
 import Image from "next/image"
@@ -84,11 +86,13 @@ function OptionThumb({
   label,
   onClick,
   imageSrc,
+  caption,
 }: {
   selected: boolean
   label: string
   onClick: () => void
   imageSrc?: string
+  caption?: ReactNode
 }) {
   return (
     <button
@@ -113,6 +117,7 @@ function OptionThumb({
         )}
       </span>
       <span className="line-clamp-2 w-full text-xs leading-tight">{label}</span>
+      {caption ? <span className="w-full">{caption}</span> : null}
     </button>
   )
 }
@@ -180,6 +185,12 @@ export function CartoonCreatorPanel({
                 key={id}
                 selected={appearance.lineage === id}
                 label={LINEAGE_LABELS[id]}
+                caption={
+                  <RaceAbilityBonusLine
+                    race={lineageToCharacterRace(id)}
+                    className="line-clamp-2 font-normal text-muted-foreground"
+                  />
+                }
                 onClick={() => onAppearanceChange({ ...appearance, lineage: id })}
               />
             ))}
