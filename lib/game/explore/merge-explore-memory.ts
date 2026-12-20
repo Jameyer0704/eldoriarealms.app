@@ -10,6 +10,7 @@ export function mergeExploreIntoStoryMemory(
     shops: { ...current.shops, ...patch.shops },
     takenLoot: patch.takenLoot ?? current.takenLoot,
     mode: patch.mode ?? current.mode,
+    world2d: patch.world2d ?? current.world2d,
   }
   return { ...storyMemory, explore: next }
 }

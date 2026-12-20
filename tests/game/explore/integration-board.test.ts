@@ -42,8 +42,9 @@ describe("X-I board integration", () => {
     )
   })
 
-  it("mounts ExploreBoardMount on the play board when a scene exists", () => {
+  it("mounts WorldView2D (with Explore fallback) on the play board when a scene exists", () => {
     const board = read("components/game-board.tsx")
+    expect(board).toMatch(/WorldView2D/)
     expect(board).toMatch(/ExploreBoardMount/)
     expect(board).toMatch(/exploreScenesByLocationId/)
     expect(board).toMatch(/submitExploreTurn/)

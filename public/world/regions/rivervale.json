@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "regionId": "rivervale",
+  "tileSize": 32,
+  "width": 96,
+  "height": 54,
+  "hubLocationId": "loc-lantern-bridge",
+  "chunks": [{ "locationId": "loc-lantern-bridge", "chunkX": 1, "chunkY": 1 }],
+  "spawns": {
+    "default": { "tileX": 48, "tileY": 29 },
+    "from:loc-harbor-docks": { "tileX": 48, "tileY": 33 }
+  },
+  "warps": [
+    {
+      "id": "warp-rivervale-harbor",
+      "tileX": 48,
+      "tileY": 33,
+      "toRegionId": "harbor_estuary",
+      "toSpawnKey": "from:loc-rivervale",
+      "turns": 1,
+      "label": "Downriver to the Harbor",
+      "exitHotspotId": "hs-exit-harbor-docks"
+    }
+  ],
+  "hotspots": [],
+  "triggers": []
+}

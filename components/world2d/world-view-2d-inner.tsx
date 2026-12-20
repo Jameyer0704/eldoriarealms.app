@@ -1,0 +1,404 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { patchExploreState } from "@/app/actions/explore-state-actions"
+import { conditionsForLocation } from "@/lib/game/explore/conditions"
+import { parseExploreState } from "@/lib/game/explore/parse-state"
+import { logger } from "@/lib/logger"
+import { cn } from "@/lib/utils"
+import {
+  ART_SPRITE_SCALE,
+  BASE_CAMERA_ZOOM,
+  LOGICAL_TILE_PX,
+  PHONE_REFERENCE_CSS_WIDTH,
+  PLAYER_BODY_HEIGHT,
+  PLAYER_BODY_WIDTH,
+  WALK_DIRECTIONS,
+  WALK_FRAME_HEIGHT,
+  WALK_FRAME_WIDTH,
+  WALK_FRAMES_PER_DIRECTION,
+} from "@/lib/world2d/constants"
+import { tileCenterPx } from "@/lib/world2d/collision-grid"
+import {
+  buildWorld2dHotspotRequest,
+  buildWorld2dWarpRequest,
+  hintForHotspotAction,
+  isWorld2dDmVerb,
+} from "@/lib/world2d/dm-handoff"
+import { findPath } from "@/lib/world2d/pathfind"
+import { parseWorld2dPosition, resolveSpawnPosition, world2dPatch } from "@/lib/world2d/position"
+import { buildSceneMapFromPack, loadSliceRegion } from "@/lib/world2d/region-loader"
+import type { LoadedWorldRegion, World2dPersistedPosition, WorldRegionWarp } from "@/lib/world2d/types"
+import type { WorldView2DProps } from "@/components/world2d/world-view-2d"
+import type { ExploreScene } from "@/lib/game/explore/schema"
+
+type SceneDeps = {
+  region: LoadedWorldRegion
+  hubScene: ExploreScene
+  spawn: World2dPersistedPosition
+  sceneMap: Map<string, ExploreScene>
+  dmCtx: Parameters<typeof buildWorld2dHotspotRequest>[0]
+  exploreScenesByLocationId: Record<string, ExploreScene>
+  onSubmitExploreTurn: WorldView2DProps["onSubmitExploreTurn"]
+  persistPos: (pos: World2dPersistedPosition) => void
+  setNearHotspot: (id: string | null) => void
+  onWarp: (warp: WorldRegionWarp) => void
+}
+
+export default function WorldView2DInner(props: WorldView2DProps) {
+  const {
+    sessionId,
+    regionId: initialRegionId,
+    scene,
+    exploreScenesByLocationId,
+    storyMemory,
+    allowMature,
+    disabled = false,
+    persistProgress = true,
+    className,
+    onSubmitExploreTurn,
+    fallback,
+  } = props
+
+  const containerRef = useRef<HTMLDivElement>(null)
+  const gameRef = useRef<import("phaser").Game | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [regionId, setRegionId] = useState(initialRegionId)
+  const [nearHotspot, setNearHotspot] = useState<string | null>(null)
+  const [clientTurn, setClientTurn] = useState(0)
+
+  const exploreState = useMemo(() => parseExploreState(storyMemory?.explore), [storyMemory])
+  const conditionContext = useMemo(
+    () => conditionsForLocation(scene, storyMemory, allowMature),
+    [allowMature, scene, storyMemory],
+  )
+
+  const sceneMap = useMemo(() => buildSceneMapFromPack(exploreScenesByLocationId), [exploreScenesByLocationId])
+  const region = useMemo(() => loadSliceRegion(regionId, sceneMap), [regionId, sceneMap])
+  const hubScene = useMemo(
+    () => exploreScenesByLocationId[region.hubLocationId] ?? scene,
+    [exploreScenesByLocationId, region.hubLocationId, scene],
+  )
+
+  const spawn = useMemo(
+    () => resolveSpawnPosition(region, parseWorld2dPosition(exploreState), "default"),
+    [exploreState, region],
+  )
+
+  const persistPos = useCallback(
+    (pos: World2dPersistedPosition) => {
+      if (!persistProgress) return
+      void patchExploreState(sessionId, world2dPatch(pos)).catch(() => undefined)
+    },
+    [persistProgress, sessionId],
+  )
+
+  const dmCtx = useMemo(
+    () => ({
+      sessionId,
+      clientTurn,
+      scene: hubScene,
+      exploreState,
+      conditionContext: {
+        time: conditionContext.time,
+        allowMature: conditionContext.allowMature,
+        questFlags: conditionContext.questFlags,
+      },
+    }),
+    [clientTurn, conditionContext, exploreState, hubScene, sessionId],
+  )
+
+  const onWarp = useCallback(
+    async (warp: WorldRegionWarp) => {
+      const nextRegion = warp.toRegionId
+      const nextLoaded = loadSliceRegion(nextRegion, sceneMap)
+      const nextSpawn = resolveSpawnPosition(nextLoaded, null, warp.toSpawnKey)
+      persistPos({ ...nextSpawn, regionId: nextRegion })
+      const nextHub = exploreScenesByLocationId[nextLoaded.hubLocationId] ?? hubScene
+      const { request, hint } = buildWorld2dWarpRequest(
+        { ...dmCtx, scene: nextHub },
+        warp,
+        region,
+      )
+      await onSubmitExploreTurn(request, hint)
+      setClientTurn((t) => t + 1)
+      setRegionId(nextRegion)
+    },
+    [dmCtx, exploreScenesByLocationId, hubScene, onSubmitExploreTurn, persistPos, region, sceneMap],
+  )
+
+  const runInteract = useCallback(async () => {
+    if (disabled || !nearHotspot) return
+    const hs = hubScene.hotspots.find((h) => h.id === nearHotspot)
+    const verb = hs?.defaultAction ?? "inspect"
+    const useVerb = isWorld2dDmVerb(verb as never) ? verb : "inspect"
+    const req = buildWorld2dHotspotRequest(dmCtx, useVerb as never, nearHotspot)
+    await onSubmitExploreTurn(req, hintForHotspotAction(hubScene, req, nearHotspot))
+    setClientTurn((t) => t + 1)
+  }, [disabled, dmCtx, hubScene, nearHotspot, onSubmitExploreTurn])
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    let destroyed = false
+
+    const boot = async () => {
+      let Phaser: typeof import("phaser")
+      try {
+        Phaser = await import("phaser")
+      } catch (err) {
+        logger.warn("world2d_phaser_unavailable", { reason: String(err) })
+        setLoadFailed(true)
+        return
+      }
+      if (destroyed) return
+
+      const deps: SceneDeps = {
+        region,
+        hubScene,
+        spawn,
+        sceneMap,
+        dmCtx,
+        exploreScenesByLocationId,
+        onSubmitExploreTurn,
+        persistPos,
+        setNearHotspot,
+        onWarp: (w) => void onWarp(w),
+      }
+
+      class WorldScene extends Phaser.Scene {
+        player!: Phaser.Physics.Arcade.Sprite
+        cursors!: Phaser.Types.Input.Keyboard.CursorKeys
+        wasd!: Record<string, Phaser.Input.Keyboard.Key>
+        path: Array<{ col: number; row: number }> = []
+        facing = deps.spawn.facing ?? "down"
+        warpCooldown = 0
+        joyVec = { x: 0, y: 0 }
+
+        constructor() {
+          super("WorldScene")
+        }
+
+        preload() {
+          this.load.spritesheet("player", "/world/sprites/player-walk.png", {
+            frameWidth: WALK_FRAME_WIDTH,
+            frameHeight: WALK_FRAME_HEIGHT,
+          })
+        }
+
+        create() {
+          const { collision } = deps.region
+          const worldW = collision.cols * LOGICAL_TILE_PX
+          const worldH = collision.rows * LOGICAL_TILE_PX
+
+          for (let row = 0; row < collision.rows; row++) {
+            for (let col = 0; col < collision.cols; col++) {
+              const walk = collision.walkable[row]?.[col]
+              this.add
+                .rectangle(
+                  col * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+                  row * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+                  LOGICAL_TILE_PX,
+                  LOGICAL_TILE_PX,
+                  walk ? 0x4a7a52 : 0x2a2e36,
+                )
+                .setDepth(0)
+            }
+          }
+
+          for (const warp of deps.region.warps) {
+            const c = tileCenterPx(warp.tileX, warp.tileY)
+            this.add.circle(c.x, c.y, 10, 0xc8a850, 0.85).setDepth(2)
+          }
+
+          for (const hs of deps.region.hotspots) {
+            if (hs.locationId !== deps.hubScene.locationId) continue
+            const c = tileCenterPx(hs.standTileX, hs.standTileY)
+            this.add.circle(c.x, c.y - 8, 6, 0xe8b89a, 0.9).setDepth(3)
+          }
+
+          WALK_DIRECTIONS.forEach((dir, row) => {
+            const start = row * WALK_FRAMES_PER_DIRECTION
+            this.anims.create({
+              key: `walk-${dir}`,
+              frames: this.anims.generateFrameNumbers("player", {
+                start,
+                end: start + WALK_FRAMES_PER_DIRECTION - 1,
+              }),
+              frameRate: 8,
+              repeat: -1,
+            })
+          })
+
+          const startPos = tileCenterPx(deps.spawn.tileX, deps.spawn.tileY)
+          this.player = this.physics.add.sprite(startPos.x, startPos.y, "player", 0)
+          this.player.setScale(ART_SPRITE_SCALE)
+          this.player.setOrigin(0.5, 1)
+          this.player.setDepth(10)
+          const bw = PLAYER_BODY_WIDTH / ART_SPRITE_SCALE
+          const bh = PLAYER_BODY_HEIGHT / ART_SPRITE_SCALE
+          this.player.body!.setSize(bw, bh)
+          this.player.body!.setOffset((WALK_FRAME_WIDTH - bw) / 2, WALK_FRAME_HEIGHT - bh - 4)
+
+          this.cursors = this.input.keyboard!.createCursorKeys()
+          this.wasd = this.input.keyboard!.addKeys("W,S,A,D") as Record<string, Phaser.Input.Keyboard.Key>
+
+          const cam = this.cameras.main
+          cam.setBounds(0, 0, worldW, worldH)
+          cam.startFollow(this.player, true, 0.12, 0.12)
+          cam.setRoundPixels(true)
+
+          this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+            if (pointer.y > this.scale.height * 0.72) return
+            const col = Math.floor(pointer.worldX / LOGICAL_TILE_PX)
+            const row = Math.floor(pointer.worldY / LOGICAL_TILE_PX)
+            const startCol = Math.floor(this.player.x / LOGICAL_TILE_PX)
+            const startRow = Math.floor(this.player.y / LOGICAL_TILE_PX)
+            this.path = findPath(collision, { col: startCol, row: startRow }, { col, row })
+          })
+        }
+
+        update(_time: number, delta: number) {
+          const speed = 110
+          let vx = 0
+          let vy = 0
+          if (this.cursors.left?.isDown || this.wasd.A?.isDown) vx = -1
+          else if (this.cursors.right?.isDown || this.wasd.D?.isDown) vx = 1
+          if (this.cursors.up?.isDown || this.wasd.W?.isDown) vy = -1
+          else if (this.cursors.down?.isDown || this.wasd.S?.isDown) vy = 1
+
+          if (vx !== 0 || vy !== 0) {
+            this.path = []
+            const len = Math.hypot(vx, vy) || 1
+            this.player.setVelocity((vx / len) * speed, (vy / len) * speed)
+            this.facing =
+              vy > 0 ? "down" : vy < 0 ? "up" : vx < 0 ? "left" : "right"
+            this.player.anims.play(`walk-${this.facing}`, true)
+          } else if (this.path.length > 1) {
+            const next = this.path[1]!
+            const target = tileCenterPx(next.col, next.row)
+            const dx = target.x - this.player.x
+            const dy = target.y - this.player.y
+            const dist = Math.hypot(dx, dy)
+            if (dist < 4) this.path.shift()
+            else {
+              this.player.setVelocity((dx / dist) * speed, (dy / dist) * speed)
+              this.facing =
+                Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy > 0 ? "down" : "up"
+              this.player.anims.play(`walk-${this.facing}`, true)
+            }
+          } else {
+            this.player.setVelocity(0, 0)
+            this.player.anims.pause()
+          }
+
+          const col = Math.floor(this.player.x / LOGICAL_TILE_PX)
+          const row = Math.floor(this.player.y / LOGICAL_TILE_PX)
+          deps.persistPos({ regionId: deps.region.regionId, tileX: col, tileY: row, facing: this.facing })
+
+          let closest: string | null = null
+          let closestD = 999
+          for (const hs of deps.region.hotspots) {
+            if (hs.locationId !== deps.hubScene.locationId) continue
+            const d = Math.abs(hs.standTileX - col) + Math.abs(hs.standTileY - row)
+            if (d <= 1.5 && d < closestD) {
+              closestD = d
+              closest = hs.hotspotId
+            }
+          }
+          deps.setNearHotspot(closest)
+
+          if (this.warpCooldown <= 0) {
+            for (const warp of deps.region.warps) {
+              if (warp.tileX === col && warp.tileY === row) {
+                deps.onWarp(warp)
+                this.warpCooldown = 2000
+                break
+              }
+            }
+          } else {
+            this.warpCooldown -= delta
+          }
+        }
+      }
+
+      const parentWidth = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
+      const zoom = BASE_CAMERA_ZOOM * (parentWidth / PHONE_REFERENCE_CSS_WIDTH)
+
+      const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
+
+      const game = new Phaser.Game({
+        type: Phaser.WEBGL,
+        parent: el,
+        backgroundColor: "#1a1f28",
+        scale: {
+          mode: Phaser.Scale.RESIZE,
+          width: parentWidth,
+          height: Math.max(320, Math.floor(parentWidth * 0.75)),
+          autoRound: true,
+          zoom: dpr,
+        },
+        physics: {
+          default: "arcade",
+          arcade: { gravity: { x: 0, y: 0 } },
+        },
+        render: { pixelArt: true, roundPixels: true, antialias: false },
+        fps: { target: 60 },
+        scene: WorldScene,
+      })
+
+      game.events.once("ready", () => {
+        const worldScene = game.scene.getScene("WorldScene")
+        if (worldScene?.cameras?.main) worldScene.cameras.main.setZoom(zoom)
+      })
+
+      gameRef.current = game
+      return () => {
+        game.destroy(true)
+        gameRef.current = null
+      }
+    }
+
+    let cleanup: (() => void) | undefined
+    void boot().then((fn) => {
+      cleanup = fn
+    })
+
+    return () => {
+      destroyed = true
+      cleanup?.()
+      gameRef.current?.destroy(true)
+      gameRef.current = null
+    }
+  }, [dmCtx, exploreScenesByLocationId, hubScene, onSubmitExploreTurn, onWarp, persistPos, region, spawn])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "e" || e.key === "E") void runInteract()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [runInteract])
+
+  if (loadFailed) {
+    logger.warn("world2d_fallback_explore", { regionId })
+    return <>{fallback ?? null}</>
+  }
+
+  return (
+    <div className={cn("relative h-full min-h-[38dvh] w-full overflow-hidden", className)}>
+      <div ref={containerRef} className="h-full w-full touch-none" aria-label="World map" />
+      {nearHotspot && (
+        <button
+          type="button"
+          className="absolute bottom-4 right-4 z-20 min-h-11 min-w-11 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg"
+          disabled={disabled}
+          onClick={() => void runInteract()}
+        >
+          Interact (E)
+        </button>
+      )}
+    </div>
+  )
+}

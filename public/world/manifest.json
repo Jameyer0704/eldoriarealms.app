@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "tileSizeLogical": 32,
+  "tileSizeArt": 64,
+  "artScale": 0.5,
+  "tileset": "/world/tiles/eldoria-placeholder.png",
+  "sprites": {
+    "player": "/world/sprites/player-walk.png",
+    "npc": "/world/sprites/npc-marker.png"
+  },
+  "regions": {
+    "harbor_estuary": "/world/regions/harbor_estuary.json",
+    "rivervale": "/world/regions/rivervale.json"
+  }
+}
