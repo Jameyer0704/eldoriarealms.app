@@ -14,6 +14,12 @@ import {
 } from "@/lib/world2d/ambient/pool"
 import { advanceAnimatedCell, collectAnimatedCells, collectShorePoints } from "@/lib/world2d/ambient/tiles"
 import { startAmbient } from "@/lib/world2d/ambient"
+import {
+  approachWeight,
+  fogScrollDeltaPx,
+  overlayTargets,
+  stepOverlayWeights,
+} from "@/lib/world2d/ambient/overlays"
 
 describe("world2d ambient flicker", () => {
   it("keeps intensity in range and changes faster for torches than windows", () => {
@@ -84,5 +90,41 @@ describe("world2d ambient tiles and objects", () => {
     expect(typeof handle.destroy).toBe("function")
     handle.update(16, { x: 10, y: 12 })
     handle.destroy()
+  })
+})
+
+describe("world2d ambient time-of-day overlays", () => {
+  it("targets dusk, night, and fog alphas from Lyra's lighting params", () => {
+    expect(overlayTargets("afternoon")).toMatchObject({ dusk: 0, night: 0 })
+    expect(overlayTargets("dusk").dusk).toBeGreaterThan(0)
+    expect(overlayTargets("dusk").night).toBe(0)
+    expect(overlayTargets("night").night).toBeGreaterThan(overlayTargets("dusk").dusk)
+    expect(overlayTargets("night").fog).toBeGreaterThan(overlayTargets("afternoon").fog)
+  })
+
+  it("fades overlay weights and snaps when reduced motion is on", () => {
+    const start = { dusk: 0, night: 0, fog: 0.18 }
+    const dusk = overlayTargets("dusk")
+    const mid = stepOverlayWeights(start, dusk, 400, false)
+    expect(mid.dusk).toBeGreaterThan(0)
+    expect(mid.dusk).toBeLessThan(dusk.dusk)
+    expect(stepOverlayWeights(start, dusk, 16, true)).toEqual(dusk)
+    expect(approachWeight(0, 1, 800, false)).toBe(1)
+  })
+
+  it("stops fog scroll when reduced motion is requested", () => {
+    expect(fogScrollDeltaPx(1000, false)).toBeCloseTo(14, 5)
+    expect(fogScrollDeltaPx(1000, true)).toBe(0)
+  })
+
+  it("ships overlay PNGs under 250 KB", () => {
+    for (const file of [
+      "overlay-dusk-tint-v1.png",
+      "overlay-night-tint-v1.png",
+      "overlay-bridge-fog-v1.png",
+    ]) {
+      const size = readFileSync(join(process.cwd(), "public/world/overlays", file)).byteLength
+      expect(size).toBeLessThanOrEqual(250 * 1024)
+    }
   })
 })

@@ -21,6 +21,21 @@ import {
   type AnimatedCell,
   type ShorePoint,
 } from "@/lib/world2d/ambient/tiles"
+import {
+  DUSK_OVERLAY_KEY,
+  DUSK_OVERLAY_URL,
+  FOG_OVERLAY_KEY,
+  FOG_OVERLAY_URL,
+  NIGHT_OVERLAY_KEY,
+  NIGHT_OVERLAY_URL,
+  fogBandRect,
+  fogScrollDeltaPx,
+  overlayTargets,
+  prefersReducedMotion,
+  readAmbientTimeOfDay,
+  stepOverlayWeights,
+  type OverlayWeights,
+} from "@/lib/world2d/ambient/overlays"
 import { getAudioHandle } from "@/lib/world2d/audio/registry"
 
 export type AmbientHandle = {
@@ -43,14 +58,28 @@ type ParticleSprite = {
   destroy?: () => void
 }
 
+type OverlaySprite = {
+  setAlpha?(value: number): unknown
+  setDepth?: (depth: number) => unknown
+  setScrollFactor?: (x: number, y?: number) => unknown
+  setDisplaySize?: (w: number, h: number) => unknown
+  setBlendMode?: (mode: unknown) => unknown
+  setOrigin?: (x: number, y?: number) => unknown
+  setTint?: (tint: number) => unknown
+  destroy?: () => void
+  tilePositionX?: number
+}
+
 type SceneLike = {
   add?: {
-    image?: (x: number, y: number, key: string) => GlowSprite & ParticleSprite & {
-      setBlendMode?: (mode: unknown) => unknown
-      setDepth?: (depth: number) => unknown
-      setTint?: (tint: number) => unknown
-      setDisplaySize?: (w: number, h: number) => unknown
-    }
+    image?: (x: number, y: number, key: string) => GlowSprite & ParticleSprite & OverlaySprite
+    tileSprite?: (
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+      key: string,
+    ) => OverlaySprite
   }
   textures?: {
     exists?: (key: string) => boolean
@@ -59,7 +88,13 @@ type SceneLike = {
       refresh?: () => void
     } | null
   }
-  scale?: { width?: number }
+  load?: {
+    image?: (key: string, url: string) => unknown
+    start?: () => unknown
+    isLoading?: () => boolean
+  }
+  cameras?: { main?: { width?: number; height?: number } }
+  scale?: { width?: number; height?: number }
   events?: { once?: (event: string, fn: () => void) => void }
 }
 
@@ -79,6 +114,7 @@ const SPARK_KEY = "world2d-ambient-spark"
 const SMOKE_KEY = "world2d-ambient-smoke"
 const MOTE_KEY = "world2d-ambient-mote"
 const ADD_BLEND = 1
+const MULTIPLY_BLEND = 2
 
 /**
  * Contract: `startAmbient(scene, map, objects) -> { update(dt, player), destroy() }`
@@ -105,6 +141,12 @@ class AmbientRuntime implements AmbientHandle {
   private hidden = false
   private destroyed = false
   private player = { x: 0, y: 0 }
+  private overlayWeights: OverlayWeights = { dusk: 0, night: 0, fog: 0 }
+  private duskOverlay: OverlaySprite | null = null
+  private nightOverlay: OverlaySprite | null = null
+  private fogOverlay: OverlaySprite | null = null
+  private overlaysRequested = false
+  private reducedMotion = false
   private readonly onVisibility = () => {
     this.hidden = typeof document !== "undefined" ? document.hidden : false
   }
@@ -128,6 +170,9 @@ class AmbientRuntime implements AmbientHandle {
     this.ensureTextures()
     this.spawnGlows()
     this.spawnSpritePool()
+    this.reducedMotion = prefersReducedMotion()
+    this.requestOverlayLoads()
+    this.ensureOverlays()
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this.onVisibility)
       this.hidden = document.hidden
@@ -146,6 +191,7 @@ class AmbientRuntime implements AmbientHandle {
     this.updateTiles(dtMs)
     this.updateLights()
     this.updateParticles(dtMs)
+    this.updateOverlays(dtMs)
 
     if (point) {
       const audio = getAudioHandle(this.scene as object)
@@ -160,6 +206,87 @@ class AmbientRuntime implements AmbientHandle {
     for (const glow of this.glows) glow.sprite?.destroy?.()
     for (const sprite of this.sprites.values()) sprite.destroy?.()
     this.sprites.clear()
+    this.duskOverlay?.destroy?.()
+    this.nightOverlay?.destroy?.()
+    this.fogOverlay?.destroy?.()
+    this.duskOverlay = null
+    this.nightOverlay = null
+    this.fogOverlay = null
+  }
+
+  private requestOverlayLoads(): void {
+    const load = this.scene.load
+    const textures = this.scene.textures
+    if (!load?.image) return
+    let queued = false
+    if (!textures?.exists?.(DUSK_OVERLAY_KEY)) {
+      load.image(DUSK_OVERLAY_KEY, DUSK_OVERLAY_URL)
+      queued = true
+    }
+    if (!textures?.exists?.(NIGHT_OVERLAY_KEY)) {
+      load.image(NIGHT_OVERLAY_KEY, NIGHT_OVERLAY_URL)
+      queued = true
+    }
+    if (!textures?.exists?.(FOG_OVERLAY_KEY)) {
+      load.image(FOG_OVERLAY_KEY, FOG_OVERLAY_URL)
+      queued = true
+    }
+    if (queued && !load.isLoading?.()) load.start?.()
+    this.overlaysRequested = true
+  }
+
+  private ensureOverlays(): void {
+    if (this.duskOverlay && this.nightOverlay && this.fogOverlay) return
+    const textures = this.scene.textures
+    const add = this.scene.add
+    if (!add?.image) return
+    const viewW = this.scene.cameras?.main?.width ?? this.scene.scale?.width ?? 390
+    const viewH = this.scene.cameras?.main?.height ?? this.scene.scale?.height ?? 844
+    if (!this.duskOverlay && textures?.exists?.(DUSK_OVERLAY_KEY)) {
+      const sprite = add.image(0, 0, DUSK_OVERLAY_KEY)
+      sprite.setOrigin?.(0, 0)
+      sprite.setScrollFactor?.(0)
+      sprite.setDisplaySize?.(viewW, viewH)
+      sprite.setBlendMode?.(MULTIPLY_BLEND)
+      sprite.setDepth?.(9500)
+      sprite.setAlpha?.(this.overlayWeights.dusk)
+      this.duskOverlay = sprite
+    }
+    if (!this.nightOverlay && textures?.exists?.(NIGHT_OVERLAY_KEY)) {
+      const sprite = add.image(0, 0, NIGHT_OVERLAY_KEY)
+      sprite.setOrigin?.(0, 0)
+      sprite.setScrollFactor?.(0)
+      sprite.setDisplaySize?.(viewW, viewH)
+      sprite.setBlendMode?.(MULTIPLY_BLEND)
+      sprite.setDepth?.(9501)
+      sprite.setAlpha?.(this.overlayWeights.night)
+      this.nightOverlay = sprite
+    }
+    if (!this.fogOverlay && textures?.exists?.(FOG_OVERLAY_KEY)) {
+      const band = fogBandRect()
+      const sprite = add.tileSprite
+        ? add.tileSprite(band.x, band.y, band.width, band.height, FOG_OVERLAY_KEY)
+        : add.image(band.x, band.y, FOG_OVERLAY_KEY)
+      sprite.setOrigin?.(0, 0)
+      sprite.setDisplaySize?.(band.width, band.height)
+      sprite.setDepth?.(40)
+      sprite.setAlpha?.(this.overlayWeights.fog)
+      this.fogOverlay = sprite
+    }
+  }
+
+  private updateOverlays(dtMs: number): void {
+    if (!this.overlaysRequested) this.requestOverlayLoads()
+    this.ensureOverlays()
+    this.reducedMotion = prefersReducedMotion()
+    const target = overlayTargets(readAmbientTimeOfDay(this.scene))
+    this.overlayWeights = stepOverlayWeights(this.overlayWeights, target, dtMs, this.reducedMotion)
+    this.duskOverlay?.setAlpha?.(this.overlayWeights.dusk)
+    this.nightOverlay?.setAlpha?.(this.overlayWeights.night)
+    this.fogOverlay?.setAlpha?.(this.overlayWeights.fog)
+    if (this.fogOverlay && typeof this.fogOverlay.tilePositionX === "number") {
+      this.fogOverlay.tilePositionX += fogScrollDeltaPx(dtMs, this.reducedMotion)
+    }
   }
 
   private updateTiles(dtMs: number): void {
