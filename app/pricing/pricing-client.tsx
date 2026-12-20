@@ -352,15 +352,6 @@ export function PricingClient({
 
         {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
 
-        <div className="space-y-4">
-          {primaryPlans.map((plan, i) =>
-            renderPlanCard(plan, {
-              featured: plan.id === featuredPlanId,
-              index: i,
-            }),
-          )}
-        </div>
-
         {usPurchasesAllowed ? (
           <div className="space-y-3">
             {!subTermsChecked || !subUsChecked ? (
@@ -377,6 +368,15 @@ export function PricingClient({
             />
           </div>
         ) : null}
+
+        <div className="space-y-4">
+          {primaryPlans.map((plan, i) =>
+            renderPlanCard(plan, {
+              featured: plan.id === featuredPlanId,
+              index: i,
+            }),
+          )}
+        </div>
 
         <details id="torchlight" className="min-w-0">
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">

@@ -22,6 +22,17 @@ describe("pricing and paywall display", () => {
     expect(compare).toMatch(/Compare plans/)
   })
 
+  it("places the required subscription consent boxes above the plan cards", () => {
+    const client = read("app/pricing/pricing-client.tsx")
+    const consentAt = client.indexOf("Check both agreement boxes to enable the subscription buttons.")
+    const cardsAt = client.indexOf("primaryPlans.map")
+    expect(consentAt).toBeGreaterThan(-1)
+    expect(cardsAt).toBeGreaterThan(-1)
+    expect(consentAt).toBeLessThan(cardsAt)
+    expect(client).toMatch(/!subTermsChecked \|\| !subUsChecked/)
+    expect(client).toMatch(/disabled=\{disabled\}/)
+  })
+
   it("renders the same required one-time consent boxes in the Keepsake section", () => {
     const client = read("app/pricing/pricing-client.tsx")
     const keepsakeStart = client.indexOf('id="keepsakes"')
