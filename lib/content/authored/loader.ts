@@ -41,7 +41,7 @@ const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 export const PROVISIONAL_LOCATION_IDS = new Set<string>()
 
 /** Forward refs not yet in shipped batches (validated but allowed under strict load). */
-export const PENDING_REFS = new Set<string>(["silkwood-road"])
+export const PENDING_REFS = new Set<string>()
 
 /**
  * Directed location edges allowed to be one-way until Sage patches upstream batches.
@@ -119,9 +119,9 @@ function collectQuestRefs(quests: QuestRecord[]) {
   const questIds = new Set(quests.map((q) => q.id))
 
   for (const quest of quests) {
-    for (const prereq of quest.prereq_quest_ids ?? []) {
+    for (const prereq of [...(quest.prereq_quest_ids ?? []), ...(quest.soft_prereq_quest_ids ?? [])]) {
       if (!questIds.has(prereq)) {
-        issues.push(`quest "${quest.id}" prereq_quest_ids references missing quest "${prereq}"`)
+        issues.push(`quest "${quest.id}" prereq references missing quest "${prereq}"`)
       }
     }
   }

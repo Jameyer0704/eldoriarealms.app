@@ -129,13 +129,16 @@ export const exploreSceneSchema = z.object({
   locationId: z.string(),
   region: z.string(),
   template: z.enum(["tavern", "shop", "cave", "wild", "room", "street"]).optional(),
-  layers: z.object({
-    background: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
-    midground: z.record(z.enum(["day", "dusk", "night"]), z.string()),
-    foreground: z.string().optional(),
-    ambient: z.array(z.string()).max(3).optional(),
-    mobileMidground: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
-  }),
+  layers: z
+    .object({
+      background: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
+      midground: z.record(z.enum(["day", "dusk", "night"]), z.string()),
+      foreground: z.string().optional(),
+      foregroundByTime: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
+      ambient: z.array(z.string()).max(3).optional(),
+      mobileMidground: z.record(z.enum(["day", "dusk", "night"]), z.string()).optional(),
+    })
+    .passthrough(),
   focal: pointSchema.optional(),
   lighting: z
     .record(
@@ -194,14 +197,28 @@ export const exploreShopDefSchema = z.object({
   openTimes: z.array(timeOfDayOpenSchema).min(1),
 })
 
+export const exploreShopMerchantSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    role: z.string().optional(),
+    age: z.number().int().optional(),
+    adult: z.boolean().optional(),
+    romanceable: z.boolean().optional(),
+    shop_ids: z.array(z.string()).min(1),
+  })
+  .passthrough()
+
 export const exploreShopsFileSchema = z
   .object({
     schema: z.literal(1),
     shops: z.array(exploreShopDefSchema),
+    merchants: z.array(exploreShopMerchantSchema).optional(),
   })
   .passthrough()
 
 export type ExploreShopDef = z.infer<typeof exploreShopDefSchema>
+export type ExploreShopMerchant = z.infer<typeof exploreShopMerchantSchema>
 
 export const exploreTemplateDefSchema = z.object({
   sceneKey: z.string().min(1),
@@ -293,12 +310,23 @@ export function validateExploreLayerArtKeys(
     }
   }
 
-  if (layers.foreground && !isPlaceholderArtKey(layers.foreground)) {
-    const fg = layers.foreground
+  const validateFgKey = (key: string, label: string) => {
+    if (isPlaceholderArtKey(key)) return
     const fgTime = new RegExp(`^location-${slug}-(?:day|dusk|night)-fg$`)
     const fgScene = new RegExp(`^scene-${slug}-fg$`)
-    if (!fgTime.test(fg) && !fgScene.test(fg)) {
-      errors.push(`art_key_foreground:${fg}`)
+    if (!fgTime.test(key) && !fgScene.test(key)) {
+      errors.push(`art_key_${label}:${key}`)
+    }
+  }
+
+  if (layers.foreground) {
+    validateFgKey(layers.foreground, "foreground")
+  }
+
+  const fgByTime = (layers as { foregroundByTime?: Record<string, string> }).foregroundByTime
+  if (fgByTime) {
+    for (const [time, key] of Object.entries(fgByTime)) {
+      validateFgKey(key, `foregroundByTime_${time}`)
     }
   }
 

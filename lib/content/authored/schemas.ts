@@ -75,6 +75,41 @@ const questStepSchema = z
   })
   .passthrough()
 
+/** Sage quest trigger / completion conditions (supports composite `type: "any"`). */
+export type QuestCondition = {
+  type: string
+  conditions?: QuestCondition[]
+}
+
+export const questConditionSchema: z.ZodType<QuestCondition> = z.lazy(() =>
+  z
+    .object({
+      type: z.string(),
+      conditions: z.array(questConditionSchema).optional(),
+    })
+    .passthrough(),
+)
+
+const questFallbackIntroSchema = z
+  .object({
+    when_not_flag: z.string().optional(),
+    location_id: kebabIdSchema.optional(),
+    room_id: z.string().optional(),
+    npc_id: kebabIdSchema.optional(),
+    complete_when: questConditionSchema.optional(),
+    sets_flags: z.array(z.string()).optional(),
+    bond_floor: z
+      .object({
+        npc_id: kebabIdSchema,
+        stage: z.string(),
+      })
+      .passthrough()
+      .optional(),
+    rating: contentRatingSchema.optional(),
+    scene: z.string().optional(),
+  })
+  .passthrough()
+
 const questRewardsSchema = z
   .object({
     item_ids: z.array(kebabIdSchema).optional(),
@@ -105,6 +140,9 @@ export const questRecordSchema = z
     giver_npc_id: kebabIdSchema.optional(),
     summary: z.string(),
     prereq_quest_ids: z.array(kebabIdSchema).optional(),
+    soft_prereq_quest_ids: z.array(kebabIdSchema).optional(),
+    start_when: z.union([questConditionSchema, z.string()]).optional(),
+    fallback_intro: questFallbackIntroSchema.optional(),
     steps: z.array(questStepSchema).min(1),
     rewards: questRewardsSchema.optional(),
     cliffhanger: z.string().optional(),

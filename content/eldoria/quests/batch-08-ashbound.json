@@ -1,0 +1,1424 @@
+[
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-cinderwatch",
+    "repo_id": "q_am_cinderwatch",
+    "title": "War Drums at Cinderwatch",
+    "kind": "main",
+    "repo_kind": "main",
+    "chapter": 9,
+    "giver_npc_id": "commander-venn",
+    "prereq_quest_ids": [
+      "q-sw-story-price"
+    ],
+    "summary": "Come down from the red ridge into the Ashbound Marches, where two armies clash beneath a sky split by hollow gold light. Parley with Commander Venn of the Ashbound Companies, use your faction alliances to turn or break the mercenary lines, choose the vanguard plan, and share the eve-of-battle vow.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "ashbound-road"
+    },
+    "start_step_id": "red-ridge-descent",
+    "steps": [
+      {
+        "id": "red-ridge-descent",
+        "title": "Down the Ashbound Road",
+        "objective": "Follow the Ashbound Road down into the Marches",
+        "journal_text": "Follow the Ashbound Road down from the red ridge into the Ashbound Marches.",
+        "location_id": "ashbound-road",
+        "room_id": "first-switchback",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-cinderwatch"
+        },
+        "next": [
+          "parley-venn"
+        ],
+        "scene": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown. At the first switchback, a tiefling in a dark leather duster waits. You kept watch, Sable says calmly. So did I."
+      },
+      {
+        "id": "parley-venn",
+        "title": "Parley with Venn",
+        "objective": "Parley with Commander Venn at Cinderwatch",
+        "journal_text": "Parley with Commander Venn of the Ashbound Companies at Cinderwatch. Persuasion or Intimidation, DC 16.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "parley-hall",
+        "npc_ids": [
+          "commander-venn"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Intimidation",
+          "dc": 16
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Venn is unmoved, but the captains behind Venn exchange glances. Your allies speak up where you could not.",
+        "dc_note": "DC -2 per allied faction with reputation >= 2.",
+        "next": [
+          "allied-aid"
+        ],
+        "scene": "The parley hall is crowded with captains. Commander Venn stands at the scarred table, arms folded. Terms, Venn says. Everyone wants terms. Tell me why yours are worth more than the Crown's coin."
+      },
+      {
+        "id": "allied-aid",
+        "title": "Allies arrive",
+        "objective": "Gather the aid sent by your companions and allied factions",
+        "journal_text": "Gather the aid sent by every surviving friend and allied faction at Cinderwatch Camp.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "drill-ground",
+        "npc_ids": [
+          "garrick-vance",
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-cinderwatch-camp"
+        },
+        "next": [
+          "vanguard-plan"
+        ],
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-am-allied-banner"
+          }
+        ],
+        "scene": "By dusk the camp is full of new banners. Every surviving friend and allied faction has sent aid: healers, riders, smiths, spies. Garrick watches them arrive and shakes his head. Didn't think anyone would come, he says. Turns out they came for you."
+      },
+      {
+        "id": "vanguard-plan",
+        "title": "The vanguard plan",
+        "objective": "Choose: lead a covert midnight strike, or march at the head of the allied host",
+        "journal_text": "Choose: lead a covert midnight strike with your love interest, or march at the head of the allied host.",
+        "location_id": "loc-command-tent",
+        "room_id": "map-table",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "vanguard-plan"
+        },
+        "next": {
+          "branch": "vanguard-plan",
+          "options": {
+            "midnight_strike": [
+              "eve-vow"
+            ],
+            "allied_host": [
+              "eve-vow"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "midnight_strike",
+            "text": "risk: Lead a covert midnight strike with your love interest to the dais",
+            "sets_flags": [
+              "vanguard_plan:midnight_strike"
+            ],
+            "sets_world_flag": {
+              "vanguard_plan": "midnight_strike"
+            }
+          },
+          {
+            "branch": "allied_host",
+            "text": "heart: March at the head of the allied host",
+            "sets_flags": [
+              "vanguard_plan:allied_host"
+            ],
+            "sets_world_flag": {
+              "vanguard_plan": "allied_host"
+            }
+          }
+        ],
+        "sets_world_flag": "vanguard_plan",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-am-vanguard-map"
+          }
+        ],
+        "scene": "The map lies open on the table, two routes marked in red and black. One is a hidden ravine for a midnight strike. The other is the open plain for the allied host. Your companion looks at you. Your call, they say. I'll be beside you either way."
+      },
+      {
+        "id": "eve-vow",
+        "title": "Eve-of-battle vow",
+        "objective": "Share the eve-of-battle vow with your love interest",
+        "journal_text": "Share the eve-of-battle vow with your love interest on the night before the siege.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "sable-fire",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-cinderwatch-camp"
+        },
+        "next": [
+          "wards-crack"
+        ],
+        "scene": "The night before the storm, the camp is quiet. Your love interest finds you by the fire, and for a while neither of you speaks. Come back to me, they say at last. Promise me that much.",
+        "closed_door_note": "PG-13 closed-door vow; full heat optional in Mature Mode through the lead scenes."
+      },
+      {
+        "id": "wards-crack",
+        "title": "The wards crack",
+        "objective": "Watch the wards around the Sunken Dais crack open",
+        "journal_text": "Watch the wards around the Sunken Dais crack open.",
+        "location_id": "loc-sunken-dais",
+        "room_id": "ward-ring",
+        "complete_when": {
+          "type": "flag",
+          "flag": "chapter_9_complete"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "chapter_9_complete"
+          }
+        ],
+        "scene": "The wards around the Sunken Dais crack open. Vespera turns, her eyes burning empty gold, and speaks your erased true name."
+      }
+    ],
+    "rewards": {
+      "xp": 550,
+      "item_ids": [
+        "i-am-allied-banner"
+      ],
+      "sets_flags": [
+        "allied_vanguard",
+        "chapter_9_complete"
+      ],
+      "text": "550 XP and the allied vanguard flag."
+    },
+    "cliffhanger": "The wards around the Sunken Dais crack open. Vespera turns, her eyes burning empty gold, and speaks your erased true name.",
+    "notes": "vanguard_plan values midnight_strike and allied_host are proposed from main-story.md. Prereq q-sw-story-price is batch-07's main quest, which unlocks ashbound-road."
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-hollow-crown",
+    "repo_id": "q_am_hollow_crown",
+    "title": "The Shattered Crown",
+    "kind": "main",
+    "repo_kind": "main",
+    "chapter": 10,
+    "giver_npc_id": "companion",
+    "prereq_quest_ids": [
+      "q-am-cinderwatch"
+    ],
+    "summary": "Enter the Sunken Dais and face High Queen Vespera, Vessel of the Hollow Crown, in a three-phase climax supported by your partner's Duet Magic and Second Breath. Decide the fate of the Crown and the erased names.",
+    "start_when": {
+      "type": "flag",
+      "flag": "chapter_9_complete"
+    },
+    "start_step_id": "enter-dais",
+    "steps": [
+      {
+        "id": "enter-dais",
+        "title": "The Sunken Dais",
+        "objective": "Enter the Sunken Dais",
+        "journal_text": "Enter the Sunken Dais, where High Queen Vespera waits with the Hollow Crown.",
+        "location_id": "loc-sunken-dais",
+        "room_id": "ward-ring",
+        "npc_ids": [
+          "high-queen-vespera",
+          "companion"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-sunken-dais"
+        },
+        "next": [
+          "vespera-fight"
+        ],
+        "scene": "Black glass stretches ahead, and the wards lie broken in a ring around the dais. Your companion stands at your shoulder. Whatever happens, they say, we finish it together."
+      },
+      {
+        "id": "vespera-fight",
+        "title": "Vessel of the Hollow Crown",
+        "objective": "Defeat High Queen Vespera",
+        "journal_text": "Defeat High Queen Vespera, Vessel of the Hollow Crown, on the Sunken Dais.",
+        "location_id": "loc-sunken-dais",
+        "room_id": "obsidian-dais",
+        "npc_ids": [
+          "high-queen-vespera",
+          "companion"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_vespera_done"
+        },
+        "next": [
+          "ending-choice"
+        ],
+        "boss_id": "boss-high-queen-vespera",
+        "boss": {
+          "boss_id": "boss-high-queen-vespera",
+          "name": "High Queen Vespera, Vessel of the Hollow Crown",
+          "ac": 17,
+          "hp": 135,
+          "phases": [
+            {
+              "phase": 1,
+              "name": "Sovereign's Decree",
+              "text": "Commands golden memory-lances and summons royal ward-shields.",
+              "save": "DC 15 Dex",
+              "damage": "2d10 radiant",
+              "note": "Cindervow bypasses shields; otherwise DC 16 attack/spell to crack."
+            },
+            {
+              "phase": 2,
+              "name": "The Chorus of the Erased",
+              "threshold_hp": 90,
+              "text": "The Crown screams with thousands of stolen voices, trying to erase your memory of your beloved.",
+              "save": "DC 16 Wisdom; automatic +3 if your beloved is present and speaks your vow"
+            },
+            {
+              "phase": 3,
+              "name": "Hollow Eclipse",
+              "threshold_hp": 45,
+              "text": "Vespera sheds her regalia into blinding cracked gold; every turn is an all-out clash.",
+              "save": "DC 16 checks",
+              "note": "Allied factions and Duet Magic break her final ward."
+            }
+          ],
+          "sets_flag": "boss_vespera_done",
+          "drops": [
+            "i-boss-vespera-diadem",
+            "i-leg-crown-shard"
+          ]
+        },
+        "scene": "Vespera stands on the obsidian dais, the Hollow Crown burning above her brow. I remember every name it took, she says, and her voice is almost gentle. I will not remember mine.",
+        "combat_text": {
+          "pg13": "Golden lances of light strike the black glass. The Crown screams with stolen voices, and the allied banners surge forward. Your partner's hand finds yours, and the Duet Magic rises.",
+          "mature": "Golden lances shatter against the obsidian, and crown-gold cracks and splinters across scorched stone. Crimson blood spatters the gilded marble as the duel turns brutal. At the very end, Vespera's eyes clear, and she remembers who she was.",
+          "mature_rating": "mature",
+          "violence_note": "Mature Mode violence only. Follows bosses.md Boss 6 mature violence note."
+        },
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-boss-vespera-diadem"
+          },
+          {
+            "type": "give_item",
+            "item_id": "i-leg-crown-shard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "boss_vespera_done"
+          }
+        ]
+      },
+      {
+        "id": "ending-choice",
+        "title": "The fate of the Crown",
+        "objective": "Choose: shatter the Crown, claim and remake it, or sail beyond the Register",
+        "journal_text": "Choose: shatter the Crown, claim and remake it, or sail beyond the Register.",
+        "location_id": "loc-sunken-dais",
+        "room_id": "obsidian-dais",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "ending-choice"
+        },
+        "next": {
+          "branch": "ending-choice",
+          "options": {
+            "shatter": [
+              "epilogue"
+            ],
+            "claim_remake": [
+              "epilogue"
+            ],
+            "sail_beyond": [
+              "epilogue"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "shatter",
+            "text": "Shatter the Crown",
+            "sets_flags": [
+              "ending_choice:shatter"
+            ],
+            "sets_world_flag": {
+              "ending_choice": "shatter"
+            },
+            "ending_text": "Every erased name and memory floods back across Eldoria; the twelve passengers remember their lives; the old monarchy falls into a new Concord."
+          },
+          {
+            "branch": "claim_remake",
+            "text": "Claim and remake the Crown",
+            "sets_flags": [
+              "ending_choice:claim_remake"
+            ],
+            "sets_world_flag": {
+              "ending_choice": "claim_remake"
+            },
+            "ending_text": "Take the throne on your own terms, binding the Crown with Oathbinding magic so it preserves memory instead of devouring it."
+          },
+          {
+            "branch": "sail_beyond",
+            "text": "heart: Sail beyond the Register with your beloved",
+            "sets_flags": [
+              "ending_choice:sail_beyond"
+            ],
+            "sets_world_flag": {
+              "ending_choice": "sail_beyond"
+            },
+            "requires": "a beloved partner",
+            "unavailable_note": "Without a beloved, this ending is hidden.",
+            "ending_text": "Burn the Crown's tether and vanish across the sea with your beloved."
+          }
+        ],
+        "sets_world_flag": "ending_choice",
+        "scene": "The Crown lies cracked on the obsidian, gold light leaking from its seams. Thousands of stolen voices wait inside it. The choice is yours."
+      },
+      {
+        "id": "epilogue",
+        "title": "After the Crown",
+        "objective": "See the epilogue",
+        "journal_text": "See the epilogue, and the open-world postgame that follows.",
+        "location_id": "loc-sunken-dais",
+        "room_id": "obsidian-dais",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_vespera_done"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "postgame_unlocked"
+          }
+        ],
+        "scene": "The gold light fades from the sky. Across Eldoria, people begin to remember. Your companion takes your hand, and the road ahead is open."
+      }
+    ],
+    "rewards": {
+      "xp": 600,
+      "item_ids": [
+        "i-leg-crown-shard",
+        "i-boss-vespera-diadem"
+      ],
+      "sets_flags": [
+        "chapter_10_complete",
+        "postgame_unlocked"
+      ],
+      "text": "600 XP, the Shard of the Remade Crown, Vespera's Diadem, the epilogue and the open-world postgame."
+    },
+    "cliffhanger": "The gold light fades from the sky, and across Eldoria, people begin to remember.",
+    "notes": "ending_choice values shatter, claim_remake and sail_beyond follow main-story.md."
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-garrick-hold-line",
+    "repo_id": "q_am_garrick_hold_line",
+    "title": "Hold the Line",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "garrick-vance",
+    "giver_npc_id": "garrick-vance",
+    "summary": "Captain Garrick Vance, a scarred werewolf mercenary captain, wants to keep his company alive and break Commander Venn's war contract. Earn his trust, win his squad's respect, patch his ribs after a skirmish, help turn his company against the Crown conspirator, and meet him for the eve-of-siege vow.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "garrick-vance"
+    },
+    "start_step_id": "garrick-friend",
+    "steps": [
+      {
+        "id": "garrick-friend",
+        "title": "The scarred captain",
+        "objective": "Reach Friend with Garrick Vance",
+        "journal_text": "Grow close enough to Captain Garrick Vance that he counts you a friend.",
+        "location_id": "loc-ashbound-border-ridge",
+        "room_id": "scout-post",
+        "npc_ids": [
+          "garrick-vance"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "garrick-vance",
+          "stage": "friend"
+        },
+        "next": [
+          "squad-respect"
+        ],
+        "scene": "Garrick stands against the wind on the ridge, watching the Company lines. He glances at you. You walk like someone who's seen a fight, he says gruffly. Stay out of mine, and we'll get along."
+      },
+      {
+        "id": "squad-respect",
+        "title": "The squad's respect",
+        "objective": "Earn the respect of Garrick's squad",
+        "journal_text": "Earn the respect of Garrick's squad on the drill ground. Athletics or Persuasion, DC 15.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "drill-ground",
+        "npc_ids": [
+          "garrick-vance"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Persuasion",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The squad is unimpressed at first, but you get back up, and one of them offers a hand.",
+        "next": [
+          "patch-ribs"
+        ],
+        "scene": "Garrick's squad watches you from the drill ground, arms folded. Captain says you're worth watching, one says. Prove it."
+      },
+      {
+        "id": "patch-ribs",
+        "title": "After the skirmish",
+        "objective": "Patch Garrick's ribs after a skirmish",
+        "journal_text": "Patch Garrick Vance's ribs after a skirmish at the Border Ridge.",
+        "location_id": "loc-ashbound-border-ridge",
+        "room_id": "ridge-cairn",
+        "npc_ids": [
+          "garrick-vance"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-ashbound-border-ridge"
+        },
+        "next": [
+          "turn-company"
+        ],
+        "scene": "After the skirmish, Garrick sits against the cairn, one hand pressed to his ribs. It's nothing, he grunts. Then, more quietly: Don't stop. It's been a long time since anyone bothered."
+      },
+      {
+        "id": "turn-company",
+        "title": "Turning the company",
+        "objective": "Help Garrick turn his company against the Crown conspirator",
+        "journal_text": "Help Garrick Vance turn his company against the Crown conspirator. Persuasion, DC 15.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "parley-hall",
+        "npc_ids": [
+          "garrick-vance"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Some captains hesitate, but Garrick's voice carries, and the doubters fall quiet.",
+        "next": [
+          "eve-siege-vow"
+        ],
+        "scene": "In the parley hall, Garrick lays Venn's war contract on the table. We were paid to start a war that hides what the Crown did, he says. I won't bury my company for that."
+      },
+      {
+        "id": "eve-siege-vow",
+        "title": "Garrick on the eve of the siege",
+        "objective": "Answer Garrick on the eve of the siege",
+        "journal_text": "Answer Garrick on the eve of the siege, and decide what the two of you are to each other.",
+        "location_id": "loc-garrick-tent",
+        "room_id": "tent-interior",
+        "npc_ids": [
+          "garrick-vance"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "eve-siege-vow"
+        },
+        "next": {
+          "branch": "eve-siege-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "garrick_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "garrick_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "garrick_romance_declined"
+            ]
+          }
+        ],
+        "scene": "In his tent, Garrick holds out a dented iron badge stamped with a wolf. I kept my company alive, he says roughly. I'd like to keep you, too. Come back to me.",
+        "scene_if_romance_declined": "Garrick nods, gruff and warm. Then we hold the line as friends, he says. That's enough.",
+        "milestone": {
+          "stage": "beloved",
+          "label": "A moment with Garrick on the eve of the siege",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Lamplight glows through the canvas of the tent. Garrick draws you out of the red dust and stops, close enough that his breath stirs your hair. If you want me to stop, he says, rough and quiet, say it. I'll step outside. If you stay, he leans in, and his kiss is careful at first, then sure. Fade to black as the lamp burns low.",
+            "steamy": "Garrick pulls you into his tent out of the red dust, forehead pressed to yours, his rough voice breaking on your name. Tell me you want this. When you do, the gruffness falls away. His kiss deepens; his scarred hands, careful and warm, find the fastenings of your collar. Heat and lamplight carry the scene until the camp goes quiet.",
+            "explicit": "At quiet dawn in Cinderwatch, after the Crown falls, pale light seeps through the canvas. Garrick turns to you, armor set aside, open and unguarded. Say you want this, and mean it, he says. When you draw him close, he kisses you with slow, fierce tenderness, pausing whenever you pause, smiling when you reach for him in turn. He undresses you carefully, rough hands gentle, learning what makes you say his name. When you move together it is heated and tender, strong and unhurried, dawn light moving over you both. Afterward he lies against you, fingers tracing idle lines along your arm. Stay, he murmurs. The war can wait."
+          },
+          "consent": {
+            "check_in": "If you want me to stop, say it. I'll step outside.",
+            "choices": [
+              "heart: Stay with Garrick",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Garrick admits he kept everyone at arm's length because he buried too many friends. Not you, he says. I'm not letting go of you.",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Garrick's tent at the edge of Cinderwatch Camp; the explicit beat is a quiet dawn in Cinderwatch after the Crown falls. Adults only (Garrick Vance is 35)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 260,
+      "item_ids": [
+        "i-am-garrick-company-badge"
+      ],
+      "bond": [
+        {
+          "npc_id": "garrick-vance",
+          "kind": "confided"
+        }
+      ],
+      "text": "260 XP, Garrick's Company Badge, and Garrick's vow."
+    },
+    "notes": "Follows the roster's 5-step arc Hold the Line."
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-sable-eve-vow",
+    "repo_id": "q_am_sable_eve_vow",
+    "title": "The Watch She Kept",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "romance_npc_id": "sable-marr",
+    "giver_npc_id": "sable-marr",
+    "prereq_quest_ids": [],
+    "summary": "Sable Marr returns at the border, as she promised at the Emberforge gate, carrying her brother's charter. Find her on the Ashbound Road, free her brother from his contract with her, share a watch under desert stars, stand with her on the eve of the siege, and answer her eve-of-battle vow.",
+    "start_when": {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "flag",
+          "flag": "sable_returns_ashbound"
+        },
+        {
+          "type": "flag",
+          "flag": "sable_met_ashbound"
+        }
+      ]
+    },
+    "start_step_id": "border-reunion",
+    "steps": [
+      {
+        "id": "border-reunion",
+        "title": "The promise kept",
+        "objective": "Find Sable Marr on the Ashbound Road",
+        "journal_text": "Find Sable Marr on the Ashbound Road, where she promised to find you again.",
+        "location_id": "ashbound-road",
+        "room_id": "first-switchback",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "sable-marr"
+        },
+        "next": [
+          "free-brother"
+        ],
+        "scene": "At the first switchback, Sable waits, twin blades at her hips. She touches the cord at her wrist. I said I'd find you at the border, she says calmly. I keep my promises."
+      },
+      {
+        "id": "free-brother",
+        "title": "Her brother's freedom",
+        "objective": "Help Sable free her brother from his debt contract",
+        "journal_text": "Help Sable Marr free her brother from his Company debt contract in the Mercenary Camps. Persuasion or Stealth, DC 14.",
+        "location_id": "loc-mercenary-camps",
+        "room_id": "debt-board",
+        "npc_ids": [
+          "sable-marr",
+          "corin-marr"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Stealth",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The broker stalls, but Sable lays the saved coin on the table without a word, and the price is paid.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-am-marr-charter-freed"
+          }
+        ],
+        "next": [
+          "desert-watch"
+        ],
+        "scene": "In the mercenary camps, a lean tiefling with short horns looks up from hauling water. Sable stops. Corin, she says, and her calm voice breaks just slightly. Her brother stares, then smiles."
+      },
+      {
+        "id": "desert-watch",
+        "title": "Watch under desert stars",
+        "objective": "Share a watch with Sable under desert stars",
+        "journal_text": "Share a watch with Sable Marr under desert stars at the Cinderwatch Camp picket line.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "picket-line",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-cinderwatch-camp"
+        },
+        "next": [
+          "eve-of-siege"
+        ],
+        "scene": "The stars are clear of smoke. Sable pulls her cloak over both of you against the cold, and her tail curls softly around your wrist. He's free, she says quietly. I don't know who I am without that weight. I'd like to find out with you."
+      },
+      {
+        "id": "eve-of-siege",
+        "title": "The night before",
+        "objective": "Stand with Sable on the eve of the siege",
+        "journal_text": "Stand with Sable Marr in the command tent on the eve of the Ashbound siege.",
+        "location_id": "loc-command-tent",
+        "room_id": "map-table",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-command-tent"
+        },
+        "next": [
+          "eve-battle-vow"
+        ],
+        "scene": "In the command tent, Sable studies the map of the dais. I chose you over the contract, she says. I'd choose you again."
+      },
+      {
+        "id": "eve-battle-vow",
+        "title": "Sable on the eve of battle",
+        "objective": "Answer Sable on the eve of battle",
+        "journal_text": "Answer Sable on the eve of battle, and decide what the two of you are to each other.",
+        "location_id": "loc-command-tent",
+        "room_id": "map-table",
+        "npc_ids": [
+          "sable-marr"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "eve-battle-vow"
+        },
+        "next": {
+          "branch": "eve-battle-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "sable_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "sable_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "sable_romance_declined"
+            ]
+          }
+        ],
+        "scene": "Sable ties a silver star knot into the cord at your wrist. Come back to me, she says softly. I'll be watching for you. Will you come back?",
+        "scene_if_romance_declined": "Sable nods, calm and warm. Then I'll guard your back as a friend, she says. Always.",
+        "milestone": {
+          "stage": "beloved",
+          "label": "A moment with Sable on the eve of battle",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Stars crowd the sky over the camp, clear of smoke. Sable sits close by the watchfire and stops, calm and quiet. If you'd rather I didn't, she says, tell me, and I'll keep watch from over there. If you stay, she leans in, and her kiss is calm and warm. Fade to black as the fire burns low.",
+            "steamy": "On a shared watch under desert stars, Sable pulls her cloak over both of you, her tail curling softly around your wrist. Tell me you want this. When you do, her calm turns warm. Her kiss deepens; her hands, steady and gentle, find the fastenings of your collar. Starlight and the low fire carry the scene until the watch ends.",
+            "explicit": "The command tent is lit by a single lamp on the eve of the Ashbound siege, maps spread across the table. Sable sets her blades aside and looks at you, calm and open. Tell me to stop and I'll stop, she says softly. When you draw her close, she kisses you with quiet hunger, pausing whenever you pause, smiling when you reach for her in turn. She undresses you slowly, steady hands gentle, learning what makes you say her name. When you move together it is heated and tender, patient and deep, lamplight moving over you both. Afterward she lies against you, fingers tracing idle lines along your arm. Come back to me, she murmurs. I'll be watching for you."
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'll stop.",
+            "choices": [
+              "heart: Stay with Sable",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Sable admits she kept everyone at a distance because she was afraid of leaving someone behind. Not you, she says. I'm staying.",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "The command tent on the eve of the Ashbound siege, at night. Adults only (Sable Marr is 26)."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 260,
+      "item_ids": [
+        "i-am-sable-star-cord"
+      ],
+      "bond": [
+        {
+          "npc_id": "sable-marr",
+          "kind": "confided"
+        }
+      ],
+      "sets_flags": [
+        "sable_eve_vow_done"
+      ],
+      "text": "260 XP, Sable's Star Cord, and Sable's eve-of-battle vow."
+    },
+    "notes": "Continuation of batch-06 q-ef-sable-contract (steps 1-4 of the roster arc The Contract She Broke, ending at Confidant with the farewell promise and flag sable_returns_ashbound). This quest delivers the deferred step 5, the eve-of-battle vow, and Sable's mature beats. Steps 1-4 here are Ashbound lead-in beats, not repeats of Emberforge. Starts on the flag sable_returns_ashbound; if the Emberforge quest was not completed, the engine may fall back to bond friend. Fallback (eldoriadev request): if q-ef-sable-contract was skipped, fallback_intro plays on first meeting at ashbound-road, sets sable_met_ashbound, and lifts Sable to at least friend so the arc can start; Emberforge is a soft prereq only.",
+    "soft_prereq_quest_ids": [
+      "q-ef-sable-contract"
+    ],
+    "fallback_intro": {
+      "when_not_flag": "sable_returns_ashbound",
+      "location_id": "ashbound-road",
+      "room_id": "first-switchback",
+      "npc_id": "sable-marr",
+      "complete_when": {
+        "type": "talk",
+        "npc_id": "sable-marr"
+      },
+      "sets_flags": [
+        "sable_met_ashbound"
+      ],
+      "bond_floor": {
+        "npc_id": "sable-marr",
+        "stage": "friend"
+      },
+      "rating": "pg13",
+      "scene": "At the first switchback, a tiefling sellsword leans on the road marker, twin blades at her hips, a frayed cord knotted at her wrist. She looks you over once, slow and amused. \"You are the one the Companies keep whispering about,\" she says. \"Sable Marr. I am hunting a charter with my brother's name on it, and you look like trouble that walks the same way.\""
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-venn-contract",
+    "repo_id": "q_am_venn_contract",
+    "title": "Blood & Charter",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "ashbound-companies",
+    "giver_npc_id": "commander-venn",
+    "summary": "Commander Venn wants a Crown supply column broken on the Supply Road. Scout it and break it, and earn the Companies' trust.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "commander-venn"
+    },
+    "start_step_id": "scout-column",
+    "steps": [
+      {
+        "id": "scout-column",
+        "title": "Scouting the column",
+        "objective": "Scout the Crown supply column",
+        "journal_text": "Scout the Crown supply column on the Supply Road. Stealth or Investigation, DC 14.",
+        "location_id": "loc-ashbound-supply-road",
+        "room_id": "column-bend",
+        "npc_ids": [
+          "commander-venn"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth/Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A guard turns, but the dust hides you, and you count the wagons anyway.",
+        "next": [
+          "break-column"
+        ]
+      },
+      {
+        "id": "break-column",
+        "title": "Breaking the column",
+        "objective": "Break the Crown supply column",
+        "journal_text": "Break the Crown supply column on the Supply Road. Combat or Tactics, DC 15.",
+        "location_id": "loc-ashbound-supply-road",
+        "room_id": "column-bend",
+        "complete_when": {
+          "type": "check",
+          "skill": "Combat/Tactics",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The guards rally, but the lead wagon loses a wheel, and the column stalls.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-am-crown-supply-seal"
+          }
+        ],
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 260,
+      "gold": 180,
+      "faction_rep": [
+        {
+          "faction_id": "ashbound-companies",
+          "delta": 2
+        }
+      ],
+      "item_ids": [
+        "i-am-crown-supply-seal"
+      ],
+      "text": "260 XP, 180 gp, and +2 Ashbound Companies standing."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-crown-envoy",
+    "repo_id": "q_am_crown_envoy",
+    "title": "The Crown's Envoy",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "crown",
+    "giver_npc_id": "commander-venn",
+    "summary": "A Crown envoy in Cinderwatch offers terms to anyone who will carry a message to the dais. Learn what the envoy wants, and decide whether to carry it.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-cinderwatch"
+    },
+    "start_step_id": "hear-envoy",
+    "steps": [
+      {
+        "id": "hear-envoy",
+        "title": "The envoy's offer",
+        "objective": "Learn what the Crown envoy wants",
+        "journal_text": "Learn what the Crown envoy in Cinderwatch wants. Insight, DC 13.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "charter-market",
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The envoy smiles too smoothly, but the seal on the message is the hollow circlet.",
+        "next": [
+          "envoy-choice"
+        ]
+      },
+      {
+        "id": "envoy-choice",
+        "title": "Carrying the message",
+        "objective": "Choose whether to carry the envoy's message",
+        "journal_text": "Choose whether to carry the Crown envoy's message.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "charter-market",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "crown-envoy"
+        },
+        "next": {
+          "branch": "crown-envoy",
+          "options": {
+            "carry": [],
+            "refuse": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "carry",
+            "text": "Carry the envoy's message",
+            "sets_flags": [
+              "crown_envoy:carry"
+            ]
+          },
+          {
+            "branch": "refuse",
+            "text": "risk: Refuse and warn the allied captains",
+            "sets_flags": [
+              "crown_envoy:refuse"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "faction_rep": [
+        {
+          "faction_id": "crown",
+          "delta": 1
+        }
+      ],
+      "text": "180 XP and +1 Crown standing."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-veiled-refugees",
+    "repo_id": "q_am_veiled_refugees",
+    "title": "Names on the Road",
+    "kind": "faction",
+    "repo_kind": "faction",
+    "faction_id": "veiled-circle",
+    "giver_npc_id": "sable-marr",
+    "summary": "Refugees on the Ashbound Road carry names the Crown tried to erase. Help a Veiled Circle contact keep those names safe.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "sable-marr"
+    },
+    "start_step_id": "find-names",
+    "steps": [
+      {
+        "id": "find-names",
+        "title": "The refugees' list",
+        "objective": "Find the refugees carrying erased names",
+        "journal_text": "Find the refugees carrying erased names at the refugee rest on the Ashbound Road. Investigation, DC 13.",
+        "location_id": "ashbound-road",
+        "room_id": "refugee-rest",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bundles are ordinary, but one holds a list of names written in careful ink.",
+        "next": [
+          "keep-safe"
+        ]
+      },
+      {
+        "id": "keep-safe",
+        "title": "Keeping them safe",
+        "objective": "Choose how to keep the names safe",
+        "journal_text": "Choose how to keep the refugees' list of names safe.",
+        "location_id": "ashbound-road",
+        "room_id": "refugee-rest",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "veiled-refugees"
+        },
+        "next": {
+          "branch": "veiled-refugees",
+          "options": {
+            "circle": [],
+            "keep": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "circle",
+            "text": "Give the list to the Veiled Circle",
+            "sets_flags": [
+              "veiled_refugees:circle"
+            ]
+          },
+          {
+            "branch": "keep",
+            "text": "heart: Keep the list yourself and guard it",
+            "sets_flags": [
+              "veiled_refugees:keep"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "faction_rep": [
+        {
+          "faction_id": "veiled-circle",
+          "delta": 2
+        }
+      ],
+      "text": "180 XP and +2 Veiled Circle standing."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-ridge-scouts",
+    "repo_id": "q_am_ridge_scouts",
+    "title": "Signals on the Ridge",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "garrick-vance",
+    "summary": "Scouts on the Border Ridge have gone silent. Find out what happened to them.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "garrick-vance"
+    },
+    "start_step_id": "scout-trail",
+    "steps": [
+      {
+        "id": "scout-trail",
+        "title": "The silent scouts",
+        "objective": "Find the missing scouts",
+        "journal_text": "Find the missing scouts on the Border Ridge. Survival, DC 13.",
+        "location_id": "loc-ashbound-border-ridge",
+        "room_id": "scout-post",
+        "npc_ids": [
+          "garrick-vance"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The signal mirror lies cracked, but tracks lead to a hollow in the rocks.",
+        "next": [
+          "bring-back"
+        ]
+      },
+      {
+        "id": "bring-back",
+        "title": "Bringing them back",
+        "objective": "Bring the scouts back to camp",
+        "journal_text": "Bring the scouts back to Cinderwatch Camp. Medicine or Athletics, DC 12.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "drill-ground",
+        "complete_when": {
+          "type": "check",
+          "skill": "Medicine/Athletics",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The way is rough, but the camp medic meets you halfway.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 150,
+      "item_ids": [
+        "i-am-signal-mirror"
+      ],
+      "text": "150 XP and a Scout Signal Mirror."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-debt-board",
+    "repo_id": "q_am_debt_board",
+    "title": "Debts for Sale",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "corin-marr",
+    "summary": "The debt board in the mercenary camps lists contracts sold to soldiers who cannot pay. Find which ones are forged.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-mercenary-camps"
+    },
+    "start_step_id": "read-board",
+    "steps": [
+      {
+        "id": "read-board",
+        "title": "Reading the board",
+        "objective": "Find the forged contracts",
+        "journal_text": "Find the forged contracts on the debt board in the Mercenary Camps. Investigation, DC 14.",
+        "location_id": "loc-mercenary-camps",
+        "room_id": "debt-board",
+        "npc_ids": [
+          "corin-marr"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Most seals are real, but one wolf stamp is pressed twice.",
+        "next": [
+          "debt-choice"
+        ]
+      },
+      {
+        "id": "debt-choice",
+        "title": "What to do",
+        "objective": "Choose what to do about the forged contracts",
+        "journal_text": "Choose what to do about the forged contracts.",
+        "location_id": "loc-mercenary-camps",
+        "room_id": "debtors-row",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "debt-board"
+        },
+        "next": {
+          "branch": "debt-board",
+          "options": {
+            "expose": [],
+            "buy": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "expose",
+            "text": "risk: Expose the forgeries to the camps",
+            "sets_flags": [
+              "debt_board:expose"
+            ]
+          },
+          {
+            "branch": "buy",
+            "text": "heart: Buy the forged contracts and free the debtors",
+            "sets_flags": [
+              "debt_board:buy"
+            ]
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 50,
+      "text": "160 XP and 50 gp."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-wounded-camp",
+    "repo_id": "q_am_wounded_camp",
+    "title": "The Medic's Tent",
+    "kind": "side",
+    "repo_kind": "world",
+    "giver_npc_id": "garrick-vance",
+    "summary": "The camp medic is short of supplies before the siege. Gather salve and bandages for the wounded.",
+    "start_when": {
+      "type": "talk",
+      "npc_id": "garrick-vance"
+    },
+    "start_step_id": "gather-supplies",
+    "steps": [
+      {
+        "id": "gather-supplies",
+        "title": "Gathering supplies",
+        "objective": "Gather supplies for the medic",
+        "journal_text": "Gather salve and bandages for the camp medic at Cinderwatch. Survival, DC 12.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "charter-market",
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Supplies are scarce, but a trader parts with a tin of salve.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 120,
+      "item_ids": [
+        "i-am-dust-salve"
+      ],
+      "text": "120 XP and Red Dust Salve."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-daily-wall",
+    "repo_id": "q_am_daily_wall",
+    "title": "Watch on the Wall",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_wall",
+    "summary": "Keep watch on the walls of Cinderwatch.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-cinderwatch"
+    },
+    "start_step_id": "wall-watch",
+    "steps": [
+      {
+        "id": "wall-watch",
+        "title": "The wall walk",
+        "objective": "Keep watch on the wall",
+        "journal_text": "Keep watch on the wall walk of Cinderwatch. Perception, DC 12.",
+        "location_id": "loc-cinderwatch",
+        "room_id": "wall-walk",
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The plain is quiet, but dust rises far to the north.",
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "gold": 20,
+      "item_ids": [
+        "i-am-border-rations"
+      ],
+      "text": "40 XP, 20 gp, and Border Rations."
+    }
+  },
+  {
+    "region": "ashbound",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "id": "q-am-daily-hearth",
+    "repo_id": "q_am_daily_hearth",
+    "title": "A Quiet Hour by the Fire",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "template_id": "q_daily_hearth",
+    "summary": "Ashbound version of A Quiet Hour: spend a quiet hour with a companion by a camp watchfire.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-cinderwatch-camp"
+    },
+    "start_step_id": "sit-by-fire",
+    "steps": [
+      {
+        "id": "sit-by-fire",
+        "title": "By the watchfire",
+        "objective": "Spend a quiet hour with a companion by the watchfire",
+        "journal_text": "Spend a quiet hour with a companion by the watchfire at Cinderwatch Camp.",
+        "location_id": "loc-cinderwatch-camp",
+        "room_id": "sable-fire",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-cinderwatch-camp"
+        },
+        "next": [],
+        "scene": "The watchfire crackles. The drums are far away tonight. Your companion settles beside you, and for an hour nothing needs doing."
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "item_ids": [
+        "i-am-dust-salve"
+      ],
+      "text": "40 XP, a shared moment with a companion, and Red Dust Salve."
+    }
+  }
+]
