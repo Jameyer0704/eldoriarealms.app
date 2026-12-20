@@ -1,5 +1,5 @@
 export { JournalQuests } from "@/components/journal/journal-quests"
-export { JournalTabs } from "@/components/journal/journal-tabs"
+export { JournalTabs, type JournalTabId } from "@/components/journal/journal-tabs"
 export { QuestCard } from "@/components/journal/quest-card"
 export { QuestFilters } from "@/components/journal/quest-filters"
 export { QuestNote, QuestNoteStack } from "@/components/journal/quest-note"

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { parseStoryBeat, visiblePaceCount } from "@/lib/game/story-text"
+import { blockToPlain } from "@/lib/game/story-text/parse-beat"
 import { STORY_STEP_MS } from "@/lib/game/story-text/pace"
 import styles from "./story-text.module.css"
 import { StoryChoiceDeck } from "./story-choice-deck"
@@ -23,7 +24,6 @@ export function StoryBeatView({
   choicesDisabled?: boolean
   onChoice?: (choice: string) => void
 }) {
-  const blocks = useMemo(() => parseStoryBeat(narration), [narration])
   const [elapsedMs, setElapsedMs] = useState(0)
   const [expandLatestDetail, setExpandLatestDetail] = useState(false)
   const beatRef = useRef<HTMLDivElement>(null)
@@ -42,6 +42,14 @@ export function StoryBeatView({
     const pages = page.parentElement.querySelectorAll(".story-narration-page")
     setExpandLatestDetail(page === pages[pages.length - 1])
   }, [narration])
+
+  const blocks = useMemo(() => {
+    const parsed = parseStoryBeat(narration)
+    if (!expandLatestDetail) return parsed
+    return parsed.map((block) =>
+      block.kind === "detail" ? ({ kind: "paragraph" as const, text: blockToPlain(block) }) : block,
+    )
+  }, [narration, expandLatestDetail])
 
   const visibleCount = visiblePaceCount({
     blockCount: blocks.length,
