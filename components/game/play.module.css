@@ -712,3 +712,112 @@
     max-height: min(70dvh, 36rem);
   }
 }
+
+/* slice-hud-v2: choice buttons and the narration frame.
+   Navy fills need cream labels. Side slices stay wide enough for the end gems.
+   Tap targets stay at least 44px. Rights for the art are UNKNOWN. */
+.moves button,
+.first .moves button {
+  box-sizing: border-box;
+  min-height: 44px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px 26px;
+  border-radius: 0;
+  border-image: url("/play/slice-hud-v2/choice-button-default-9slice.png") 18 44 18 44 fill / 10px 26px stretch;
+  background: transparent;
+  color: #fff4dc;
+  padding: 0.05rem 0.1rem;
+}
+.moves button:first-child,
+.first .moves button:first-child {
+  border-image-source: url("/play/slice-hud-v2/choice-button-primary-9slice.png");
+}
+.moves button:enabled:hover,
+.moves button:focus-visible,
+.moves button:enabled:active,
+.first .moves button:enabled:is(:hover, :focus-visible),
+.first .moves button:enabled:active {
+  color: #fff4dc;
+  background: transparent;
+  border-image-source: url("/play/slice-hud-v2/choice-button-pressed-9slice.png");
+}
+.moves button:focus-visible,
+.first .moves button:focus-visible {
+  outline: 2px solid #acece1;
+  outline-offset: 2px;
+}
+.moves button:disabled,
+.first .moves button:disabled {
+  opacity: 0.72;
+}
+/* Desktop choices sit in three columns. Keep the labels on one line so the
+   taller wrapped buttons do not push the composer below the fold. */
+@media (min-width: 48rem) {
+  .moves button,
+  .first .moves button {
+    border-width: 8px 16px;
+    border-image-width: 8px 16px;
+    font-size: 0.84rem;
+    line-height: 1.2;
+  }
+  /* A wrapped choice must not push the composer out of the viewport. */
+  .ink:has(.moves) .worldShell {
+    min-height: 0;
+  }
+}
+
+.reader :global([aria-label="Story choices"] button) {
+  box-sizing: border-box;
+  min-height: 52px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px 26px;
+  border-radius: 0;
+  border-image: url("/play/slice-hud-v2/choice-button-default-9slice.png") 18 44 18 44 fill / 10px 26px stretch;
+  background: transparent;
+  color: #fff4dc;
+  padding: 0.1rem 0.15rem;
+  box-shadow: none;
+}
+.reader :global([aria-label="Story choices"] li:first-child button) {
+  border-image-source: url("/play/slice-hud-v2/choice-button-primary-9slice.png");
+}
+.reader :global([aria-label="Story choices"] button:enabled:hover),
+.reader :global([aria-label="Story choices"] button:focus-visible),
+.reader :global([aria-label="Story choices"] button:enabled:active) {
+  color: #fff4dc;
+  background: transparent;
+  border-image-source: url("/play/slice-hud-v2/choice-button-pressed-9slice.png");
+}
+.reader :global([aria-label="Story choices"] button:focus-visible) {
+  outline: 2px solid #acece1;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.reader :global([aria-label="Story choices"] button span) {
+  color: #fff4dc;
+}
+.reader :global([aria-label="Story choices"] button span:first-child) {
+  color: #f4bd6e;
+}
+
+.reader :global([data-testid="dialogue-glass-frame"]) {
+  border: 12px solid transparent;
+  border-image: url("/play/slice-hud-v2/dialogue-frame-9slice.png") 48 fill / 12px stretch;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 0.3rem 0.4rem;
+  color: #fff0cf;
+}
+/* The collapsed story peek is only three lines tall. Keep that preview unframed
+   so the prose stays readable; the open story uses the narration frame. */
+.narrationSheetPeekLog :global([data-testid="dialogue-glass-frame"]) {
+  border: none;
+  border-image: none;
+  padding: 0;
+  background: transparent;
+}
