@@ -57,6 +57,7 @@ import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
 import { arrivalAt } from "@/lib/game/arrival"
 import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
 import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
+import { acceptDiceFollowUp, fallbackDiceOutcome } from "@/lib/game/dice-follow-up"
 import type { DiceRoll, GameEvent } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -834,13 +835,20 @@ Continue with the direct consequence of the player's words or action. Use only t
   // under the 60s stream route limit.
   const startedAt = Date.now()
   const maxAttempts = 2
+  let keptDiceReply: DMCallResult | null = null
+  const rememberDiceReply = (text: string, modelName: string, provider: DMCallResult["provider"]) => {
+    if (!isTrustedDiceResult || !acceptDiceFollowUp(text, action)) return
+    keptDiceReply = { text, modelName, provider }
+  }
   qualityLoop: for (let qualityAttempt = 1; qualityAttempt <= 2; qualityAttempt++) {
     if (qualityAttempt > 1) onStreamReset?.()
     let streamedToClient = false
+    let streamed = ""
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const remainingMs = remainingDmBudgetMs(startedAt)
       if (!canStartDmAttempt(remainingMs)) {
         logger.error("dm_unavailable", { sessionId: session_id, err: "DM_WALL_BUDGET" })
+        if (keptDiceReply) return keptDiceReply
         throw new Error("DM_UNAVAILABLE")
       }
       try {
@@ -858,7 +866,7 @@ Continue with the direct consequence of the player's words or action. Use only t
           ),
         })
         const visible = createVisibleNarrationFilter()
-        let streamed = ""
+        streamed = ""
         const ttftStart = Date.now()
         let loggedTtft = false
         for await (const delta of result.textStream) {
@@ -886,6 +894,7 @@ Continue with the direct consequence of the player's words or action. Use only t
         }
         const text = assertDmCompletion((await result.text) || streamed)
         const finishReason = await result.finishReason
+        rememberDiceReply(text, route.modelName, route.provider)
         if (isTruncatedDmCompletion(text, finishReason)) {
           logger.warn("dm_truncated_completion", {
             sessionId: session_id,
@@ -893,6 +902,7 @@ Continue with the direct consequence of the player's words or action. Use only t
             finishReason,
           })
           if (qualityAttempt < 2) continue qualityLoop
+          if (keptDiceReply) return keptDiceReply
           throw new Error("DM_UNAVAILABLE")
         }
         const usage = await result.usage
@@ -909,7 +919,9 @@ Continue with the direct consequence of the player's words or action. Use only t
         if (msg === AI_NOT_CONFIGURED) throw err
         if (streamedToClient) {
           logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
+          if (streamed) rememberDiceReply(streamed, route.modelName, route.provider)
           if (qualityAttempt < 2) continue qualityLoop
+          if (keptDiceReply) return keptDiceReply
           throw new Error("DM_UNAVAILABLE")
         }
         if (route.provider === "xai" && isXaiCreditFailure(err)) {
@@ -956,10 +968,12 @@ Continue with the direct consequence of the player's words or action. Use only t
           continue qualityLoop
         }
         logger.error("dm_unavailable", { sessionId: session_id, err: msg })
+        if (keptDiceReply) return keptDiceReply
         throw new Error("DM_UNAVAILABLE")
       }
     }
   }
+  if (keptDiceReply) return keptDiceReply
   throw new Error("DM_UNAVAILABLE")
 }
 
@@ -1489,8 +1503,9 @@ async function processPlayerAction(
   // Parse structured tags before persisting anything
   // A model can echo the just-completed check verbatim. Never save that
   // echo as another required roll or count an empty reply as a resolution.
+  const diceFollowUp = opts.claim ? acceptDiceFollowUp(rawNarration, action) : null
   if (opts.claim && !opts.suppressDeathSaveTags) {
-    rawNarration = rawNarration.split("\n").filter(line => {
+    rawNarration = diceFollowUp?.raw ?? rawNarration.split("\n").filter(line => {
       const echo = parseRollRequest(line)
       return !echo || !action.startsWith(`[DICE ROLL RESULT] ${echo.purpose}:`)
     }).join("\n")
@@ -1502,7 +1517,7 @@ async function processPlayerAction(
     !rawNarration.trim() ||
     recovered.narration === "The scene holds." ||
     isTruncatedDmCompletion(rawNarration)
-  if (opts.claim && narrationRejected) {
+  if (opts.claim && narrationRejected && !diceFollowUp) {
     throw new Error("DM_UNAVAILABLE")
   }
   if (!opts.claim && !isDiceResult && narrationRejected) {
@@ -3145,6 +3160,28 @@ export async function resolvePendingRoll(
     await db.update(gameEvents).set({ dice_data: { ...rollData, requestId: claim.requestId, expires: 0 } })
       .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
       .catch(() => {})
+    const message = error instanceof Error ? error.message : ""
+    if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
+      const narration = fallbackDiceOutcome(rollData)
+      const saved = await db.transaction(async (tx) => {
+        const { turn } = await lockedCheck(tx, session_id)
+        if (!claimMatches(turn, claim)) return false
+        await tx.insert(gameEvents).values({
+          id: randomUUID(),
+          session_id,
+          event_type: "narration",
+          message: encodeNarrationMessage(narration, ensurePlayableChoices([], { narration })),
+          player_id: player.id,
+        })
+        return true
+      }).catch(() => false)
+      if (saved) {
+        opts?.onDelta?.(narration)
+        opts?.onNarrationReady?.()
+        revalidatePath(`/game/${session_id}`)
+        return rollData
+      }
+    }
     throw error
   }
   revalidatePath(`/game/${session_id}`)

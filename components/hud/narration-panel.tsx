@@ -590,11 +590,11 @@ function EventMessage({
             />
           </div>
 
-          {event.dice_data && (
+          {event.dice_data && event.event_type !== "narration" && event.event_type !== "dice_roll" ? (
             <div className="mt-3">
               <DiceRollDisplay roll={event.dice_data} />
             </div>
-          )}
+          ) : null}
 
           {isLatest && bondLine && (
             <p

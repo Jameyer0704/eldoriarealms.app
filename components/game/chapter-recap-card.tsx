@@ -63,6 +63,15 @@ export function ChapterRecapBanner({
     }
   }, [sessionId])
 
+  useEffect(() => {
+    if (!visible || dismissed) return
+    try {
+      sessionStorage.setItem(dismissKey(sessionId), "1")
+    } catch {
+      /* best-effort */
+    }
+  }, [visible, dismissed, sessionId])
+
   if (!visible || dismissed) return null
 
   const onDismiss = () => {

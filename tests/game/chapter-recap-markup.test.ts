@@ -20,6 +20,7 @@ describe("chapter recap markup", () => {
     expect(src).toMatch(/break-words/)
     expect(src).toMatch(/text-base/)
     expect(src).toMatch(/eldoria_chapter_recap_dismissed:/)
+    expect(src).toMatch(/sessionStorage\.setItem\(dismissKey\(sessionId\), "1"\)/)
     expect(src).not.toMatch(/position:\s*fixed|fixed inset|mature|nsfw|21\+/i)
     expect(src).not.toMatch(/<img|CachedArtImage|next\/image/)
   })

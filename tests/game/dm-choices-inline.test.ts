@@ -29,6 +29,18 @@ describe("inline You could choice fallback", () => {
     expect(stripInlineChoiceProse(inline, true)).toBe("Salt air clings to the rigging.")
   })
 
+  it("turns repeated You could sentences into choices", () => {
+    const played = playableNarration(
+      "The ferryman waits by the lantern. You could press him for the tide table. You could pay the toll and board.",
+    )
+    expect(played.choices).toEqual([
+      "press him for the tide table",
+      "pay the toll and board",
+    ])
+    expect(played.narration).toBe("The ferryman waits by the lantern.")
+    expect(played.narration).not.toMatch(/You could/i)
+  })
+
   it("recovers inline hints for persistence instead of leaving prose-only turns", () => {
     const recovered = recoverDmOutput(inline)
     expect(recovered.choices).toEqual([

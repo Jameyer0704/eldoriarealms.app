@@ -377,6 +377,9 @@ export function GameBoard({
   const check = useMemo(() => rollTurn(events), [events])
   const pendingDiceRoll = check && !check.saved ? check.request : null
   const isWaitingForRoll = !!check
+  useEffect(() => {
+    if (!check && error?.startsWith("Narration paused")) setError(null)
+  }, [check, error])
   const [bossIntro, setBossIntro] = useState<{ title: string; subtitle?: string } | null>(null)
   const [bossIntroActive, setBossIntroActive] = useState(false)
   const lastBossIntroEventId = useRef<string | null>(null)
@@ -428,14 +431,27 @@ export function GameBoard({
   )
 
   const chapterRecap = useMemo(
-    () =>
-      buildChapterRecap({
+    () => {
+      const boardId = resolveExploreBoardLocationId(
+        storyMemory as unknown as Record<string, unknown> | null,
+        currentLocation,
+      )
+      let recapLocation = currentLocation
+      if (boardId) {
+        try {
+          recapLocation = locationById(boardId).stop ?? locationById(boardId).name
+        } catch {
+          recapLocation = currentLocation
+        }
+      }
+      return buildChapterRecap({
         memory: storyMemory,
         players: allPlayers,
         events,
         focusPlayerId: currentPlayer.id,
-        currentLocation,
-      }),
+        currentLocation: recapLocation,
+      })
+    },
     [storyMemory, allPlayers, events, currentPlayer.id, currentLocation],
   )
 
@@ -1159,15 +1175,23 @@ export function GameBoard({
         body: JSON.stringify({ sessionId: initialSession.id, ...body }),
         signal: abort.signal,
       })
+      let confirmed = false
       await readDmStream(
         response,
         showText,
-        undefined,
+        () => {
+          confirmed = true
+        },
         (roll) => {
           if (d20BannerModel(roll)) setLiveRoll(roll)
           opts?.onRoll?.(roll)
         },
       )
+      if (!confirmed) {
+        const rows = await getGameEvents(initialSession.id).catch(() => null)
+        const landed = !!rows && narrationBaseline.current != null && countNarrationEvents(rows) > narrationBaseline.current
+        if (!landed) throw new Error("DM_UNAVAILABLE")
+      }
       const loaded = await loadGameData()
       window.clearTimeout(paint)
       if (!loaded) setError("Your turn was saved. Reload to read the reply.")
@@ -2555,7 +2579,7 @@ export function GameBoard({
                 )}
               </div>
             )}
-            {rollBannerModel ? (
+            {rollBannerModel && !check?.saved ? (
               <D20RollBanner model={rollBannerModel} onDismiss={dismissRollBanner} />
             ) : null}
             <ApproachPills

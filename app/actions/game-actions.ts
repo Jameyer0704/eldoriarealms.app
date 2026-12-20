@@ -941,7 +941,7 @@ export async function startGame(session_id: string): Promise<void> {
     id: randomUUID(),
     session_id,
     event_type: "system",
-    message: "The adventure begins! Roll for initiative!",
+    message: "The adventure begins!",
   })
   
   revalidatePath(`/game/${session_id}`)

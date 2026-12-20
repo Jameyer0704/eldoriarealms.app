@@ -13,6 +13,18 @@ const CARTOON_LOCATIONS_ROOT = "/assets/cartoon/locations"
 /** §10.1f ships dusk plates for harbor-docks only; other slugs reuse day for dusk buckets. */
 const SLUGS_WITH_DUSK_PLATE = new Set(["harbor-docks"])
 
+/** Night plates that are actually on disk. A missing night file uses the day plate. */
+const SLUGS_WITH_NIGHT_PLATE = new Set([
+  "harbor-docks",
+  "lantern-and-lark",
+  "maren-manor",
+  "moon-garden",
+  "moonpetal-grove",
+  "salt-archive",
+  "salt-market",
+  "tide-observatory",
+])
+
 export const CARTOON_LOCATION_SLUGS = [
   "harbor-docks",
   "lantern-and-lark",
@@ -23,6 +35,8 @@ export const CARTOON_LOCATION_SLUGS = [
   "moonpetal-grove",
   "salt-archive",
 ] as const
+
+const SHIPPED_DAY_PLATES = new Set<string>(CARTOON_LOCATION_SLUGS)
 
 export function cartoonPlateFileName(
   locationSlug: string,
@@ -38,6 +52,7 @@ export function effectiveCartoonPlateVariant(
   variant: LocationPlateVariant,
 ): LocationPlateVariant {
   if (variant === "dusk" && !SLUGS_WITH_DUSK_PLATE.has(locationSlug)) return "day"
+  if (variant === "night" && !SLUGS_WITH_NIGHT_PLATE.has(locationSlug)) return "day"
   return variant
 }
 
@@ -49,7 +64,9 @@ export function cartoonLocationPlateUrl(
   const hidden = hiddenHarborLayers(locationSlug, variant, mobile)
   if (hidden) return hidden.bg
   const fileVariant = effectiveCartoonPlateVariant(locationSlug, variant)
-  return `${CARTOON_LOCATIONS_ROOT}/${cartoonPlateFileName(locationSlug, fileVariant, mobile)}`
+  const slug = SHIPPED_DAY_PLATES.has(locationSlug) ? locationSlug : "harbor-docks"
+  const shippedVariant = SHIPPED_DAY_PLATES.has(locationSlug) ? fileVariant : "day"
+  return `${CARTOON_LOCATIONS_ROOT}/${cartoonPlateFileName(slug, shippedVariant, mobile)}`
 }
 
 export function cartoonPlateVariantForLocation(

@@ -31,6 +31,16 @@ describe("cartoon location plates (S2)", () => {
     }
   })
 
+  it("uses the day plate when a night asset is missing", () => {
+    expect(cartoonLocationPlateUrl("starting-village", "night", false)).toBe(
+      "/assets/cartoon/locations/location-harbor-docks-day.webp",
+    )
+    expect(cartoonLocationPlateUrl("harbor-estuary", "night", true)).toBe(
+      "/assets/cartoon/locations/location-harbor-docks-day-mobile.webp",
+    )
+    expect(cartoonLocationPlateUrl("moon-garden", "night", false)).toContain("moon-garden-night")
+  })
+
   it("defaults parallax stack to bg plate only", () => {
     const layers = defaultCartoonLayers("harbor-docks", "dusk", false)
     expect(layers.mid).toBeNull()
