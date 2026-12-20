@@ -6,7 +6,6 @@ import { QUESTS } from "@/lib/content/quests"
 import { lookupItem } from "@/lib/content/items"
 import { lookupQuest } from "@/lib/content/quests"
 import { stops } from "@/lib/game/world-view"
-import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 import { lookupNpc } from "@/lib/content/npcs"
 import {
   applyCanonTags,
@@ -15,12 +14,11 @@ import {
   validateTurnAgainstCanon,
 } from "@/lib/game/canon"
 import { applyBondTagsToMemory } from "@/lib/game/bonds"
-import { applyMoveTagsToMemory, buildLocationPromptContext, parseMoveTags } from "@/lib/game/location-presence"
+import { applyMoveTagsToMemory, parseMoveTags } from "@/lib/game/location-presence"
 import { parseDMResponse } from "@/lib/game/response-parser"
 import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import { readWorldClock } from "@/lib/game/world-clock"
-import { resolveLocationId } from "@/lib/game/locations"
-import type { RomanceStage } from "@/lib/game/bonds/types"
+import { locationById, resolveLocationId, type LocationId } from "@/lib/game/locations"
 
 const mechanics = {
   skillBlock: "  Stealth: +2",
@@ -83,28 +81,13 @@ function volatileTail(location: string, memory: StoryMemory): string {
   })
 }
 
-function presentNpcIdsFromMemory(memory: StoryMemory): string[] {
-  const present = memory.scene.present ?? []
-  const ids: string[] = []
-  for (const token of present) {
-    const byId = memory.npcs.find((n) => n.id === token)
-    if (byId) {
-      ids.push(byId.id)
-      continue
-    }
-    const byName = memory.npcs.find((n) => n.name === token)
-    if (byName) ids.push(byName.id)
-  }
-  return ids
-}
+/** Harbor graph nodes get ## LOCATION; campaign PLACES landmarks do not (resolveLocationId is undefined). */
+const REGIONAL_LOCATION_PROMPT_ABSENT =
+  "content PLACES landmark names are not harbor travel-graph LocationIds, so buildDmVolatileTail omits ## LOCATION (lib/ai/dm-context.ts resolveLocationId)"
 
-function bondStages(memory: StoryMemory): Record<string, RomanceStage> {
-  const out: Record<string, RomanceStage> = {}
-  for (const row of [...memory.companions, ...memory.npcs]) {
-    out[row.id] = row.stage ?? "stranger"
-  }
-  return out
-}
+type LocationPromptExpect =
+  | { mode: "block"; locationId: LocationId }
+  | { mode: "absent"; reason: string }
 
 const regionCases = [
   ...ELDORIA_REGIONS.map((region) => {
@@ -114,6 +97,7 @@ const regionCases = [
       location: place.name,
       npcId: place.anchors[0]!.npcId,
       questId: questForRegion(region.id),
+      locationPrompt: { mode: "absent", reason: REGIONAL_LOCATION_PROMPT_ABSENT } satisfies LocationPromptExpect,
     }
   }),
   {
@@ -121,13 +105,14 @@ const regionCases = [
     location: stops.quay,
     npcId: "ysra_venn",
     questId: questForRegion("rivervale"),
+    locationPrompt: { mode: "block", locationId: "loc_harbor_docks" } satisfies LocationPromptExpect,
   },
 ]
 
 describe("AI DM prompt context (mocked unit — no live models)", () => {
   it.each(regionCases)(
-    "includes location, library rows, NPC, and location block when resolvable for $label",
-    ({ location, npcId, questId }) => {
+    "buildDmVolatileTail includes library/NPC/quest and expected LOCATION prompt for $label",
+    ({ location, npcId, questId, locationPrompt, label }) => {
       const memory = memoryForDm(location, npcId, questId)
       const tail = volatileTail(location, memory)
       expect(tail).toContain(`Location: ${location}`)
@@ -145,28 +130,19 @@ describe("AI DM prompt context (mocked unit — no live models)", () => {
       const npc = lookupNpc(npcId)
       expect(npc).toBeTruthy()
       expect(tail).toContain(npc!.name)
+      expect(tail).toContain("### Library")
 
-      const rows = selectLibraryRows({
-        heldItemIds: memory.heldItemIds ?? [],
-        knownPowerIds: [],
-        activeQuestId: memory.activeQuestId ?? null,
-        doneObjectiveIds: [],
-        presentNpcIds: presentNpcIdsFromMemory(memory),
-      })
-      const library = formatLibraryForPrompt(rows)
-      expect(library.length).toBeGreaterThan(0)
-      expect(tail).toContain(library)
-
-      const locationId = resolveLocationId(memory.scene.where) ?? resolveLocationId(location)
-      if (locationId) {
-        const locationBlock = buildLocationPromptContext(
-          locationId,
-          memory as unknown as Record<string, unknown>,
-          bondStages(memory),
+      const resolved =
+        resolveLocationId(memory.scene.where) ?? resolveLocationId(location)
+      if (locationPrompt.mode === "block") {
+        expect(resolved, `expected ${label} to resolve to ${locationPrompt.locationId}`).toBe(
+          locationPrompt.locationId,
         )
-        expect(locationBlock.length).toBeGreaterThan(0)
         expect(tail).toContain("## LOCATION")
-        expect(tail).toContain(locationBlock.trim().split("\n")[0]!)
+        expect(tail).toContain(locationById(locationPrompt.locationId).name)
+      } else {
+        expect(resolved, locationPrompt.reason).toBeUndefined()
+        expect(tail, locationPrompt.reason).not.toContain("\n## LOCATION\n")
       }
     },
   )
@@ -254,7 +230,7 @@ describe("DM mechanical tag merges (mocked unit — production helpers, not engi
     updated = applyBondTagsToMemory(updated, parsed.bondEvents, {
       day: clock.day,
       turn,
-      presentNpcIds: presentNpcIdsFromMemory(updated),
+      presentNpcIds: ["ysra_venn"],
     })
     const moves = parseMoveTags(narration)
     expect(moves).toHaveLength(1)

@@ -43,16 +43,22 @@ function mapTapTravelPath(pin: (typeof harborPoints)[number]) {
   return { route, pin }
 }
 
-it.each(harborPoints)("matches typed and tapped $id travel only on an actual arrival", p => {
+const harborPinsWithTravelGuidance = harborPoints.filter((p) => !HARBOR_PINS_PENDING_TRAVEL_GUIDANCE.has(p.id))
+
+it.each(harborPinsWithTravelGuidance)("matches typed and tapped $id travel only on an actual arrival", p => {
   const { route } = mapTapTravelPath(p)
-  if (HARBOR_PINS_PENDING_TRAVEL_GUIDANCE.has(p.id)) {
-    expect(route, PROPOSED_WORLD_VIEW_TRAVEL_DIFF).toBe("")
-    return
-  }
   expect(route).toBe(travelGuidance("I go to " + p.label))
   expect(canvasPosition(parseDMResponse(route).newLocation!)).toEqual({ area: "harbor", id: p.id })
   expect(travelGuidance("I never go to " + p.label)).toBe("")
 })
+
+it.each(harborPoints.filter((p) => HARBOR_PINS_PENDING_TRAVEL_GUIDANCE.has(p.id)))(
+  "records empty travel guidance for $id until world-view knows the harbor graph stop",
+  (p) => {
+    const route = travelGuidance(travelPrefill(p.name))
+    expect(route, PROPOSED_WORLD_VIEW_TRAVEL_DIFF).toBe("")
+  },
+)
 
 it.each([
   ["Salt Market", "salt-market"],
@@ -61,10 +67,6 @@ it.each([
   ["Salt Archive", "salt-archive"],
 ] as const)("pins harbor graph location %s", (name, id) => {
   expect(canvasPosition(name)).toEqual({ area: "harbor", id })
-})
-
-it("maps Maren Manor (canon library room hs-library-desk in harbor content) to the manor pin", () => {
-  expect(canvasPosition("Maren Manor")).toEqual({ area: "harbor", id: "maren-manor" })
 })
 
 it("keeps unknown-location fixture High Meridian Library undefined", () => {

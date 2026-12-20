@@ -4,6 +4,47 @@ import { describe, expect, it } from "vitest"
 
 const ROOT = process.cwd()
 const CLIENT_ENTRY_ROOTS = ["app", "components", "hooks", "lib"]
+const CRYPTO_TAIL = "lib/growth/player-referral-crypto.ts"
+
+export type FixtureGraph = Record<
+  string,
+  { imports: string[]; inlineNodeCrypto?: boolean; useServer?: boolean }
+>
+
+/** Walk runtime import edges; skip import type–only statements and type-only specifiers. */
+export function parseRuntimeImportSpecs(source: string): string[] {
+  const specs: string[] = []
+  const fromRe =
+    /^\s*import\s+(?!type\s)(?:[\w*{][\s\S]*?)\s+from\s+["']([^"']+)["']/gm
+  let m: RegExpExecArray | null
+  while ((m = fromRe.exec(source)) !== null) specs.push(m[1]!)
+  const sideEffect = /^\s*import\s+["']([^"']+)["']/gm
+  while ((m = sideEffect.exec(source)) !== null) specs.push(m[1]!)
+  const dynamicRe = /import\s*\(\s*["']([^"']+)["']\s*\)/g
+  while ((m = dynamicRe.exec(source)) !== null) specs.push(m[1]!)
+  const exportFrom = /^\s*export\s+(?!type\s)(?:[\w*{][\s\S]*?)\s+from\s+["']([^"']+)["']/gm
+  while ((m = exportFrom.exec(source)) !== null) specs.push(m[1]!)
+  return specs
+}
+
+export function resolveImportSpec(fromFile: string, spec: string): string | null {
+  if (spec === "server-only" || spec === "node:crypto") return null
+  const tryFile = (base: string) => {
+    const exts = ["", ".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"]
+    for (const ext of exts) {
+      const candidate = base + ext
+      try {
+        if (statSync(candidate).isFile()) return candidate
+      } catch {
+        /* next */
+      }
+    }
+    return null
+  }
+  if (spec.startsWith("@/")) return tryFile(path.join(ROOT, spec.slice(2)))
+  if (spec.startsWith(".")) return tryFile(path.resolve(path.dirname(fromFile), spec))
+  return null
+}
 
 function isDirectory(p: string) {
   try {
@@ -29,74 +70,41 @@ function isUseClientFile(abs: string): boolean {
   return /^\s*["']use client["']/m.test(head)
 }
 
-function resolveImport(fromFile: string, spec: string): string | null {
-  if (!spec.startsWith("@/")) return null
-  const rel = spec.slice(2)
-  const base = path.join(ROOT, rel)
-  const exts = ["", ".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"]
-  for (const ext of exts) {
-    const candidate = base + ext
-    try {
-      if (statSync(candidate).isFile()) return candidate
-    } catch {
-      /* try next */
-    }
-  }
-  return null
-}
-
-function parseStaticImports(source: string): string[] {
-  const specs: string[] = []
-  const patterns = [
-    /import\s+[^'"]+['"]([^'"]+)['"]/g,
-    /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-    /export\s+[^'"]+['"]([^'"]+)['"]/g,
-  ]
-  for (const re of patterns) {
-    let m: RegExpExecArray | null
-    while ((m = re.exec(source)) !== null) specs.push(m[1]!)
-  }
-  return specs
-}
-
 function isUseServerBoundary(abs: string): boolean {
   const head = readFileSync(abs, "utf8").slice(0, 400)
   return /^\s*["']use server["']/m.test(head)
 }
 
-function referralClientRoots(): string[] {
-  const clientFiles = CLIENT_ENTRY_ROOTS.flatMap((d) => listSourceFiles(path.join(ROOT, d))).filter(isUseClientFile)
-  return clientFiles.filter((abs) => {
-    const src = readFileSync(abs, "utf8")
-    return (
-      abs.endsWith("components/growth/invite-friend-card.tsx") ||
-      /player-referral-math/.test(src)
-    )
-  })
+function isServerModule(abs: string): boolean {
+  const head = readFileSync(abs, "utf8").slice(0, 400)
+  return (
+    /^\s*["']use server["']/m.test(head) ||
+    /^\s*import\s+["']server-only["']/m.test(head)
+  )
 }
 
-function chainsFromRoots(roots: string[], stop: (file: string, chain: string[]) => boolean): string[][] {
+/** BFS from every use client entry; chains that reach player-referral-crypto.ts. */
+export function clientRuntimeChainsToReferralCrypto(): string[][] {
+  const clientFiles = CLIENT_ENTRY_ROOTS.flatMap((d) => listSourceFiles(path.join(ROOT, d))).filter(isUseClientFile)
   const chains: string[][] = []
   const visited = new Set<string>()
-  const q: Array<{ file: string; chain: string[] }> = roots.map((file) => ({
-    file,
-    chain: [path.relative(ROOT, file)],
-  }))
+  const q = clientFiles.map((file) => ({ file, chain: [path.relative(ROOT, file)] }))
 
   while (q.length) {
     const { file, chain } = q.shift()!
     if (visited.has(file)) continue
     visited.add(file)
 
-    if (stop(file, chain)) {
+    if (isUseServerBoundary(file) || isServerModule(file)) continue
+
+    const src = readFileSync(file, "utf8")
+    if (file.replace(/\\/g, "/").endsWith(CRYPTO_TAIL)) {
       chains.push(chain)
       continue
     }
-    if (isUseServerBoundary(file)) continue
 
-    const src = readFileSync(file, "utf8")
-    for (const spec of parseStaticImports(src)) {
-      const resolved = resolveImport(file, spec)
+    for (const spec of parseRuntimeImportSpecs(src)) {
+      const resolved = resolveImportSpec(file, spec)
       if (resolved && !visited.has(resolved)) {
         q.push({ file: resolved, chain: [...chain, path.relative(ROOT, resolved)] })
       }
@@ -105,22 +113,62 @@ function chainsFromRoots(roots: string[], stop: (file: string, chain: string[]) 
   return chains
 }
 
-function referralChainsReachingCrypto(): string[][] {
-  return chainsFromRoots(
-    referralClientRoots(),
-    (file) => file.includes("player-referral-crypto") || file.includes("player-referral.ts"),
-  )
+/** use client files must not import node:crypto directly (runtime bundle hazard). */
+export function useClientFilesImportingNodeCrypto(): string[] {
+  const clientFiles = CLIENT_ENTRY_ROOTS.flatMap((d) => listSourceFiles(path.join(ROOT, d))).filter(isUseClientFile)
+  return clientFiles
+    .filter((f) => /\bfrom\s+["']node:crypto["']/.test(readFileSync(f, "utf8")))
+    .map((f) => path.relative(ROOT, f))
+}
+
+export function fixtureChainsToCrypto(
+  roots: string[],
+  graph: FixtureGraph,
+): string[][] {
+  const chains: string[][] = []
+  const visited = new Set<string>()
+  const q = roots.map((id) => ({ id, chain: [id] }))
+  while (q.length) {
+    const { id, chain } = q.shift()!
+    if (visited.has(id)) continue
+    visited.add(id)
+    const node = graph[id]
+    if (!node) continue
+    if (node.useServer) continue
+    if (node.inlineNodeCrypto || id === "crypto") {
+      chains.push(chain)
+      continue
+    }
+    for (const target of node.imports) {
+      if (!visited.has(target)) q.push({ id: target, chain: [...chain, target] })
+    }
+  }
+  return chains
 }
 
 describe("player referral client bundle (import graph)", () => {
-  it("has no client import chain from invite UI to player-referral-crypto", () => {
-    const chains = referralChainsReachingCrypto()
-    expect(chains).toEqual([])
+  it("has no runtime import chain from any use client file to player-referral-crypto", () => {
+    expect(clientRuntimeChainsToReferralCrypto()).toEqual([])
   })
 
-  it("keeps invite UI on client-safe math only", () => {
-    const card = readFileSync("components/growth/invite-friend-card.tsx", "utf8")
-    expect(card).toMatch(/player-referral-math/)
-    expect(card).not.toMatch(/player-referral-crypto/)
+  it("has no use client file that directly imports node:crypto", () => {
+    expect(useClientFilesImportingNodeCrypto()).toEqual([])
+  })
+
+  it("detects a synthetic violating chain in an in-memory fixture graph", () => {
+    const graph: FixtureGraph = {
+      "client/root.tsx": { imports: ["client/mid.ts"] },
+      "client/mid.ts": { imports: ["crypto"] },
+      crypto: { imports: [] },
+    }
+    expect(fixtureChainsToCrypto(["client/root.tsx"], graph)).toEqual([
+      ["client/root.tsx", "client/mid.ts", "crypto"],
+    ])
+    expect(fixtureChainsToCrypto(["client/root.tsx"], { ...graph, "client/mid.ts": { imports: [] } })).toEqual([])
+
+    const nodeGraph: FixtureGraph = {
+      "client/bad.tsx": { imports: [], inlineNodeCrypto: true },
+    }
+    expect(fixtureChainsToCrypto(["client/bad.tsx"], nodeGraph)).toEqual([["client/bad.tsx"]])
   })
 })
