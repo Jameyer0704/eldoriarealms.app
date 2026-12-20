@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest"
 import { isWorld2dEnabled } from "@/lib/world2d/kill-switch"
 
 describe("world2d kill switch", () => {
-  it("defaults on when env is unset", () => {
-    expect(isWorld2dEnabled({ envFlag: undefined })).toBe(true)
-    expect(isWorld2dEnabled({ envFlag: "" })).toBe(true)
+  it("defaults off when env is unset", () => {
+    expect(isWorld2dEnabled({ envFlag: undefined })).toBe(false)
+    expect(isWorld2dEnabled({ envFlag: "" })).toBe(false)
+    expect(isWorld2dEnabled({ envFlag: "1" })).toBe(true)
+    expect(isWorld2dEnabled({ envFlag: undefined, worldQuery: "2d" })).toBe(true)
   })
 
   it("respects NEXT_PUBLIC_WORLD2D off values", () => {
