@@ -14,14 +14,16 @@ import {
 import { isGuestEmail } from "@/lib/auth/guest-session"
 import { assertCanJoinSession } from "@/app/actions/party-actions"
 import { canEnableMature } from "@/lib/game/party-gate"
-import { assertCanCreateAdventure } from "@/lib/billing/entitlements"
+import { assertCanCreateAdventure, EntitlementError } from "@/lib/billing/entitlements"
+import { getUserTier } from "@/lib/billing/quota"
+import type { Tier } from "@/lib/billing/plans"
 import {
   MATURE_AGE_REQUIRED,
   MATURE_SIGN_IN_REQUIRED,
   parseMatureCraft,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { applyHarborCampaignStart, createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import {
   applyStarterScenario,
   sanitizeStarterScenarioId,
@@ -122,7 +124,7 @@ export async function createGameWithEmptyPlayer(
   customWorldRaw?: unknown,
   tideglass = false,
   attestedGuestUserId?: string,
-): Promise<GameSession> {
+): Promise<GameSession | { ok: false; code: "ADVENTURE_LIMIT"; tier: Tier }> {
   const input = createGameWithEmptyPlayerSchema.parse({
     sessionName,
     isSinglePlayer,
@@ -141,13 +143,29 @@ export async function createGameWithEmptyPlayer(
     ? { ...input, isSinglePlayer: true, matureMode: false as const }
     : input
   if (playInput.matureMode) await assertMatureAllowed()
-  await assertCanCreateAdventure(userId)
+  try {
+    await assertCanCreateAdventure(userId)
+  } catch (error) {
+    if (error instanceof EntitlementError && error.code === "ADVENTURE_LIMIT") {
+      return { ok: false, code: "ADVENTURE_LIMIT", tier: await getUserTier(userId) }
+    }
+    throw error
+  }
 
   const sessionId = randomUUID()
   const mode = parseDifficultyMode(playInput.difficulty)
-  const seedMemory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
-  seedMemory.player.difficulty = mode
   const scenario = starterScenarioById(sanitizeStarterScenarioId(playInput.scenarioId))
+  const harborStart =
+    Boolean(playInput.tideglass) &&
+    scenario?.id === "sunken-court" &&
+    playInput.isSinglePlayer &&
+    !playInput.matureMode
+  const seedMemory = createEmptyStoryMemory({
+    pronouns: "she/her",
+    loveInterest: "anyone",
+    ...(harborStart ? { start: "harbor" as const } : {}),
+  })
+  seedMemory.player.difficulty = mode
   const premiseRaw =
     playInput.customWorld && typeof playInput.customWorld === "object"
       ? (playInput.customWorld as { premise?: unknown }).premise
@@ -161,13 +179,14 @@ export async function createGameWithEmptyPlayer(
           ? { ...(playInput.customWorld as object), premise: premise.premise }
           : undefined,
       )
-  const memory = scenario
+  const seeded = scenario
     ? applyStarterScenario({ ...seedMemory, starterScenarioId: scenario.id }, scenario)
     : custom
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
+  const memory = harborStart ? applyHarborCampaignStart(seeded) : seeded
 
-  if (playInput.tideglass && scenario?.id === "sunken-court" && playInput.isSinglePlayer && !playInput.matureMode) {
+  if (harborStart) {
     memory.tideglass = tideStart()
   }
 

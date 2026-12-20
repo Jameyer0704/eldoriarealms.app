@@ -93,7 +93,7 @@ import { BondChangeNote } from "@/components/bonds/bond-change-note"
 import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
-import { composerDraftBlocksTravel } from "@/lib/game/composer-travel-guard"
+import { composerDraftBlocksTravel, travelBlockMessage } from "@/lib/game/composer-travel-guard"
 import { guestTurnMeterLabel } from "@/lib/game/guest-turn-meter"
 import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { isStoryAdvancingEventType, pinEligibleD20Roll } from "@/lib/game/d20-banner-pin"
@@ -720,7 +720,11 @@ export function GameBoard({
             e.event_type === "narration" &&
             decodeNarrationMessage(e.message).narration.trim().length > 0,
         )
-        if (!harbor && !hasNarration && (!record || record.stage === "invited")) {
+        if (harbor) {
+          await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
+          const raw = await getSessionStoryMemory(initialSession.id)
+          setStoryMemory(parseStoryMemory(raw) ?? null)
+        } else if (!hasNarration && (!record || record.stage === "invited")) {
           const prep = await invokeServerAction(() => prepareGameStoryOpening(initialSession.id))
           if (!prep.hasOpening) {
             await streamOpening()
@@ -1233,6 +1237,9 @@ export function GameBoard({
         onGuestTurnSettled?.()
         return
       }
+      await loadGameData()
+      const raw = await getSessionStoryMemory(initialSession.id).catch(() => null)
+      if (raw) setStoryMemory(parseStoryMemory(raw) ?? null)
       if (body.roll) {
         const rows = await getGameEvents(initialSession.id).catch(() => null)
         await loadGameData()
@@ -1577,6 +1584,12 @@ export function GameBoard({
     : composerDraftBlocksTravel(playerAction, null)
   const mapBlocked = travelPrefillDisabled || unsentDraftBlocksTravel || streamingNarration !== null ||
     (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
+  const travelBlockedCopy = travelBlockMessage({
+    draft: playerAction,
+    failedDraft: failedAction?.text,
+    pendingRoll: isWaitingForRoll,
+    busy: mapBlocked && !isWaitingForRoll && !unsentDraftBlocksTravel,
+  })
 
   const locationChipDisabled =
     mapBlocked || isSending || streamingNarration !== null || isWaitingForRoll
@@ -2480,6 +2493,7 @@ export function GameBoard({
                   travel={initialSession.max_players === 1 ? prefillComposer : undefined}
                   inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
                   blocked={mapBlocked}
+                  blockedMessage={travelBlockedCopy}
                   location={scene.location}
                   timeOfDay={
                     storyMemory
@@ -2821,6 +2835,7 @@ export function GameBoard({
             discoveredLocations={discoveredLocations}
             onPrefillTravel={prefillComposer}
             travelDisabled={mapBlocked}
+            travelBlockedMessage={travelBlockedCopy}
             diceMessages={events}
             storyMemory={readerMemory as unknown as Record<string, unknown> | null}
             roomLocationId={roomLocationId}
@@ -2988,6 +3003,7 @@ export function GameBoard({
                 discoveredLocations={discoveredLocations}
                 onPrefillTravel={prefillComposer}
                 travelDisabled={mapBlocked}
+                travelBlockedMessage={travelBlockedCopy}
                 diceMessages={events}
                 storyMemory={readerMemory as unknown as Record<string, unknown> | null}
                 roomLocationId={roomLocationId}

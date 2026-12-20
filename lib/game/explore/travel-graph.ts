@@ -1,5 +1,5 @@
 import type { Exit, LocationDef, LocationId } from "@/lib/game/locations"
-import { LOCATIONS, locationById } from "@/lib/game/locations"
+import { GRAPH_LOCATIONS, LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
 import { hasQuestFlag, isExitRevealed } from "@/lib/game/location-presence"
 import { conditionsForLocation, evaluateCondition } from "@/lib/game/explore/conditions"
 import type {
@@ -11,6 +11,7 @@ import type {
   TravelTurnCost,
   WorldRegionMapNode,
 } from "@/lib/game/explore/travel-types"
+import { sameLocationId } from "@/lib/game/location-id"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { REGION_CATALOG, regionById } from "@/lib/world/regions/catalog"
 import { isRegionUnlocked } from "@/lib/world/regions/gating"
@@ -34,9 +35,8 @@ export function exitTravelTurns(from: LocationId, exit: Exit): TravelTurnCost {
   return exit.turns === 0 ? 0 : 1
 }
 
-const HARBOR_LAYOUT: Record<
-  LocationId,
-  { x: number; y: number; label: string }
+const HARBOR_LAYOUT: Partial<
+  Record<LocationId, { x: number; y: number; label: string }>
 > = {
   loc_harbor_docks: { x: 0.18, y: 0.68, label: "Harbor Docks" },
   loc_lantern_lark: { x: 0.15, y: 0.21, label: "Lantern & Lark" },
@@ -49,6 +49,19 @@ const HARBOR_LAYOUT: Record<
   loc_harbor_vaults: { x: 0.3, y: 0.5, label: "Harbor Vaults" },
   loc_ysras_cove: { x: 0.84, y: 0.42, label: "Ysra's Cove" },
   loc_nerissa_reef_shrine: { x: 0.49, y: 0.6, label: "Reef Shrine Cove" },
+  loc_lantern_bridge: { x: 0.5, y: 0.08, label: "Lantern Bridge" },
+}
+
+const RIVERVALE_LAYOUT: Partial<
+  Record<LocationId, { x: number; y: number; label: string }>
+> = {
+  loc_lantern_bridge: { x: 0.5, y: 0.42, label: "Lantern Bridge" },
+  loc_tarnished_flagon: { x: 0.28, y: 0.58, label: "Tarnished Flagon" },
+  loc_cider_cellar: { x: 0.22, y: 0.78, label: "Cider Cellar" },
+  loc_rivervale_quays: { x: 0.72, y: 0.62, label: "Rivervale Quays" },
+  loc_rivervale_priory: { x: 0.5, y: 0.18, label: "Priory" },
+  loc_hesk_orchard: { x: 0.78, y: 0.28, label: "Hesk Orchard" },
+  loc_harbor_docks: { x: 0.5, y: 0.88, label: "Harbor Docks" },
 }
 
 function mapExitVisibility(memory: Record<string, unknown> | null) {
@@ -59,7 +72,21 @@ function mapExitVisibility(memory: Record<string, unknown> | null) {
 }
 
 function locationsInRegion(regionId: RegionId): LocationDef[] {
-  return LOCATIONS.filter((loc) => regionIdForGameLocation(loc.id) === regionId)
+  const locs = GRAPH_LOCATIONS.filter((loc) => regionIdForGameLocation(loc.id) === regionId)
+  if (regionId === "harbor_estuary") {
+    const bridge = GRAPH_LOCATIONS.find((loc) => loc.id === "loc_lantern_bridge")
+    return bridge ? [...locs, bridge] : locs
+  }
+  if (regionId === "rivervale") {
+    const docks = LOCATIONS.find((loc) => loc.id === "loc_harbor_docks")
+    return docks ? [...locs, docks] : locs
+  }
+  return locs
+}
+
+function layoutFor(regionId: RegionId, locId: LocationId) {
+  if (regionId === "rivervale") return RIVERVALE_LAYOUT[locId]
+  return HARBOR_LAYOUT[locId]
 }
 
 function discoveredSet(state: ExploreTravelWorldState): Set<LocationId> {
@@ -79,7 +106,7 @@ function adjacentDiscovered(
     if (!revealed.has(exit)) continue
     if (discovered.has(exit.to)) return true
   }
-  for (const other of LOCATIONS) {
+  for (const other of GRAPH_LOCATIONS) {
     for (const exit of other.exits) {
       if (exit.to !== locId) continue
       if (!revealed.has(exit)) continue
@@ -94,7 +121,7 @@ function nodeState(
   state: ExploreTravelWorldState,
   revealed: ReadonlySet<Exit>,
 ): MapNodeState {
-  if (locId === state.currentLocationId) return "current"
+  if (sameLocationId(locId, state.currentLocationId) || locId === state.currentLocationId) return "current"
   const visits = state.placeVisits.get(locId)?.visits ?? 0
   if (state.discoveredLocationIds.has(locId) || visits > 0) return "discovered"
   if (adjacentDiscovered(locId, state, revealed)) return "rumored"
@@ -122,7 +149,7 @@ export function buildRegionMapModel(
   const revealed = new Set(exits.filter(mapExitVisibility(memory)))
   // An always-open return door must not reveal a secret room from the outside.
   const visible = locs.filter((loc) => {
-    if (loc.id === state.currentLocationId) return true
+    if (sameLocationId(loc.id, state.currentLocationId) || loc.id === state.currentLocationId) return true
     const entrances = exits.filter((exit) => exit.to === loc.id)
     return !entrances.length || entrances.some((exit) => revealed.has(exit))
   })
@@ -130,8 +157,8 @@ export function buildRegionMapModel(
   const edges: RegionMapEdge[] = []
 
   for (const loc of visible) {
-    const layout = HARBOR_LAYOUT[loc.id]
-    if (!layout && regionId === "harbor_estuary") continue
+    const layout = layoutFor(regionId, loc.id)
+    if (!layout && (regionId === "harbor_estuary" || regionId === "rivervale")) continue
     const visits = state.placeVisits.get(loc.id)?.visits ?? 0
     nodes.push({
       id: loc.id,
@@ -236,14 +263,19 @@ function reachableRegionsFrom(from: RegionId, ctx: RegionGateContext): RegionId[
     .map((r) => r.to)
 }
 
+function graphLocationId(id: LocationId): LocationId {
+  return (resolveLocationId(id) ?? id) as LocationId
+}
+
 export function neighbors(
   from: LocationId,
   memory: Record<string, unknown> | null,
 ): Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> {
   const loc = locationById(from)
+  const origin = loc.id
   const out: Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> = []
   for (const exit of loc.exits.filter(mapExitVisibility(memory))) {
-    out.push({ to: exit.to, exit, travelTurns: exitTravelTurns(from, exit) })
+    out.push({ to: exit.to, exit, travelTurns: exitTravelTurns(origin, exit) })
   }
   return out
 }
@@ -254,10 +286,12 @@ export function shortestTravelPath(
   to: LocationId,
   memory: Record<string, unknown> | null,
 ): { path: LocationId[]; costs: TravelTurnCost[] } | null {
-  if (from === to) return { path: [from], costs: [] }
-  const queue: LocationId[] = [from]
+  const start = graphLocationId(from)
+  const goal = graphLocationId(to)
+  if (sameLocationId(start, goal) || start === goal) return { path: [start], costs: [] }
+  const queue: LocationId[] = [start]
   const prev = new Map<LocationId, { from: LocationId; cost: TravelTurnCost }>()
-  const seen = new Set<LocationId>([from])
+  const seen = new Set<LocationId>([start])
 
   while (queue.length) {
     const id = queue.shift()!
@@ -266,11 +300,11 @@ export function shortestTravelPath(
       if (seen.has(edge.to)) continue
       seen.add(edge.to)
       prev.set(edge.to, { from: id, cost: edge.travelTurns })
-      if (edge.to === to) {
-        const path: LocationId[] = [to]
+      if (edge.to === goal) {
+        const path: LocationId[] = [goal]
         const costs: TravelTurnCost[] = []
-        let cur: LocationId | undefined = to
-        while (cur && cur !== from) {
+        let cur: LocationId | undefined = goal
+        while (cur && cur !== start) {
           const step = prev.get(cur)
           if (!step) break
           costs.unshift(step.cost)

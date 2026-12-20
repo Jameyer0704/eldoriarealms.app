@@ -200,7 +200,7 @@ export function ExploreBoardMount({
       const next = er.combat ?? phase
       setCombat(next.status === "active" ? next : null)
       setCombatUi({ banner: er.ui?.banner ?? er.narrationHint, hitChanceLine: er.roll?.label, rollResult: er.roll })
-      persistCombat(next.status === "active" ? next : null)
+      persistCombat(next)
       if (next.status === "active") {
         window.setTimeout(() => runEnemyTurns(next), 400)
       }
@@ -221,7 +221,7 @@ export function ExploreBoardMount({
         hitChanceLine: res.roll?.label,
         rollResult: res.roll,
       })
-      persistCombat(active)
+      persistCombat(next)
       if (active) {
         window.setTimeout(() => runEnemyTurns(active), 300)
       }

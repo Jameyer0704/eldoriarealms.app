@@ -15,6 +15,7 @@ describe("starter scenario survives the opening rebuild", () => {
     expect(fn).toMatch(/applyStarterScenario/)
     expect(fn).toMatch(/location: scenario\.location/)
     expect(fn).not.toMatch(/matureMode:\s*true/)
+    expect(fn).toMatch(/code: "ADVENTURE_LIMIT"/)
   })
 
   it("prepareGameStoryOpening re-applies the catalog and does not touch lastTurn", () => {

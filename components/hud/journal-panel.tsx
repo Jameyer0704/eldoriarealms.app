@@ -83,6 +83,32 @@ export function JournalPanel({
   const searchButton = useRef<HTMLButtonElement>(null)
   const [reading, setReading] = useState<"tools" | "recap" | "search" | "chapters" | "saved" | null>(null)
   const questView = buildQuestJournalView(memory)
+  const questCards = [
+    ...questView.main,
+    ...questView.romance,
+    ...questView.faction,
+    ...questView.world,
+    ...questView.completed,
+  ]
+  const pathMemory =
+    memory && (memory.quests?.length ?? 0) === 0 && questCards.length > 0
+      ? {
+          ...memory,
+          quests: questCards.map((card) => ({
+            id: card.questId,
+            title: card.title,
+            kind: card.kind === "main" ? ("main" as const) : ("side" as const),
+            status: card.status,
+            objectives: card.steps.map((step) => ({
+              id: step.id,
+              text: step.journalText,
+              done: step.state === "done",
+            })),
+            reward: "",
+          })),
+        }
+      : memory
+  const pathQuests = pathMemory ? buildReaderJournal(pathMemory).quests : journal.quests
   const searchOpen = reading === "search"
   const canSearch = Boolean(transcriptMessages && onJumpToMessage && currentPlayerId)
   const timeline = reading === "chapters" ? buildChapterTimeline({
@@ -287,7 +313,7 @@ export function JournalPanel({
           <div id="journal-quests" className="space-y-2">
             {journal.voyage && <VoyageLog voyage={journal.voyage} />}
             <JournalQuests memory={memory} />
-            <QuestPath memory={memory} quests={journal.quests} />
+            <QuestPath memory={pathMemory} quests={pathQuests} />
           </div>
         }
         bonds={

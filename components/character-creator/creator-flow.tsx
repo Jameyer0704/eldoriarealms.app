@@ -383,7 +383,13 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
     {
       key: "craft",
       label: "Appearance",
-      text: `${LINEAGE_LABELS[appearance.lineage]} · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
+      text: `${
+        archetype.id === "enchantress" &&
+        savedPreset?.character_race === "Half-Elf" &&
+        appearance.lineage === "high-elf"
+          ? "Half-Elf"
+          : LINEAGE_LABELS[appearance.lineage]
+      } · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
     },
     {
       key: "craft",

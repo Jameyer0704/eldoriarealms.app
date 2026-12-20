@@ -5,6 +5,7 @@ import type { ExploreTravelWorldState, WorldRegionMapNode } from "@/lib/game/exp
 import { buildWorldRegionMap } from "@/lib/game/explore/travel-graph"
 import type { RegionGateContext, RegionId } from "@/lib/world/regions/types"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { MapLegend } from "@/components/explore/map/map-legend"
 import { MapNodeMarker } from "@/components/explore/map/map-node-marker"
 import styles from "@/components/explore/map/region-map.module.css"
 import { cn } from "@/lib/utils"
@@ -41,6 +42,7 @@ export function WorldRegionsMap({
         <p className={styles.mapTitle}>Map</p>
         <h2 className={styles.regionTitle}>The Realms of Eldoria</h2>
       </header>
+      <MapLegend />
       <div className={styles.chart} role="group" aria-label="World map">
         <div className={styles.atlas} aria-hidden />
         <div className={styles.vignette} aria-hidden />
@@ -55,6 +57,8 @@ export function WorldRegionsMap({
               kind="region_hub"
               state={node.state}
               selected={selection === node.id || node.id === current}
+              x={node.x}
+              y={node.y}
               style={{ left: `${node.x * 100}%`, top: `${node.y * 100}%` }}
               onClick={() => onSelectRegion?.(node.id)}
             />

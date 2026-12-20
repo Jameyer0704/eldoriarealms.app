@@ -48,11 +48,8 @@ export const PENDING_REFS = new Set<string>()
  * Keys are `from->to`.
  */
 export const KNOWN_ONE_WAY_LOCATION_EDGES = new Set<string>([
-  "loc-rivervale->loc-harbor-docks",
-  "loc-lantern-bridge->loc-harbor-docks",
   "loc-cider-cellar->loc-rivervale-quays",
   "loc-llerivalen->loc-lantern-bridge",
-  "loc-sunken-court->loc-lantern-bridge",
   /** Sage batch-06: Ironspire lists the entry road without a matching return on emberforge-road. */
   "loc-ironspire->emberforge-road",
 ])

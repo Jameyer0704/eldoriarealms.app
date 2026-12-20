@@ -1,24 +1,37 @@
 "use client"
 
+import styles from "@/components/explore/map/region-map.module.css"
+
+const LEGEND = [
+  { key: "current", label: "Current location" },
+  { key: "open", label: "Open" },
+  { key: "locked", label: "Locked" },
+  { key: "undiscovered", label: "Undiscovered" },
+] as const
+
 export function MapLegend() {
   return (
-    <aside
-      className="mx-3 mb-2 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs leading-relaxed text-[#b9c4d2]"
-      aria-label="Map legend"
-    >
-      <p className="font-medium text-[#f6ecdc]">Map legend</p>
-      <ul className="mt-1 list-disc space-y-1 pl-4">
+    <aside className={styles.legendPanel} aria-label="Map legend">
+      <ul className={styles.legend}>
+        {LEGEND.map((item) => (
+          <li key={item.key}>
+            <span className={styles.legendSwatch} data-legend-swatch={item.key} aria-hidden />
+            {item.label}
+          </li>
+        ))}
+      </ul>
+      <ul className={styles.legendNotes}>
         <li>
-          <span className="text-[#f6ecdc]">?</span> marks a rumored place you have heard of but not visited.
+          <span>?</span> marks a rumored place you have heard of but not visited.
         </li>
         <li>
-          <span className="text-[#f6ecdc]">Enter</span> opens the place you are already in.
+          <span>Enter</span> opens the place you are already in.
         </li>
         <li>
-          <span className="text-[#f6ecdc]">Travel</span> walks you to a neighboring place.
+          <span>Travel</span> walks you to a neighboring place.
         </li>
         <li>
-          <span className="text-[#f6ecdc]">Go straight there</span> returns to a place you have already visited.
+          <span>Go straight there</span> returns to a place you have already visited.
         </li>
       </ul>
     </aside>

@@ -23,7 +23,8 @@
     "connections": [
       {
         "to": "loc-harbor-docks",
-        "turns": 1
+        "turns": 1,
+        "locked_until": "chapter_2_complete"
       }
     ],
     "child_ids": [
@@ -68,7 +69,8 @@
       "loc-rivervale-quays",
       "loc-tarnished-flagon",
       "loc-rivervale-priory",
-      "loc-harbor-docks"
+      "loc-harbor-docks",
+      "loc-sunken-court"
     ],
     "connections": [
       {
@@ -85,7 +87,13 @@
       },
       {
         "to": "loc-harbor-docks",
-        "turns": 1
+        "turns": 1,
+        "locked_until": "chapter_2_complete"
+      },
+      {
+        "to": "loc-sunken-court",
+        "turns": 1,
+        "locked_until": "sera_invitation"
       }
     ],
     "art_key": "lantern_bridge",
@@ -207,6 +215,10 @@
         "from:loc-harbor-docks": {
           "x": 0.5156,
           "y": 0.8611
+        },
+        "from:loc-sunken-court": {
+          "x": 0.7656,
+          "y": 0.3056
         }
       },
       "hotspots": [
@@ -292,6 +304,28 @@
             "y": 0.8611
           },
           "refId": "loc-lantern-bridge->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          },
+          "refId": "loc-lantern-bridge->loc-sunken-court",
           "defaultAction": "go_through",
           "actions": [
             "go_through",
@@ -712,9 +746,22 @@
           "exitKey": "loc-lantern-bridge->loc-harbor-docks",
           "label": "Harbor Docks",
           "turns": 1,
+          "lockedUntil": "chapter_2_complete",
           "arriveAt": {
             "x": 0.5156,
             "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "loc-lantern-bridge->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 1,
+          "lockedUntil": "sera_invitation",
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.3056
           }
         }
       ],
