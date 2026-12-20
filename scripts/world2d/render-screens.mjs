@@ -50,11 +50,9 @@ function startStaticServer() {
       const type =
         ext === "png"
           ? "image/png"
-          : ext === "json"
+          : ext === "json" || ext === "tmj" || ext === "tsj"
             ? "application/json"
-            : ext === "tmj"
-              ? "application/json"
-              : "application/octet-stream"
+            : "application/octet-stream"
       res.writeHead(200, { "Content-Type": type })
       res.end(data)
     })
@@ -69,6 +67,9 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
   await page.setViewportSize(viewport)
   const logs = []
   page.on("pageerror", (e) => logs.push(e.message))
+  page.on("console", (msg) => {
+    if (msg.type() === "error") logs.push(msg.text())
+  })
   await page.goto(`${baseUrl}/harness.html`, { waitUntil: "domcontentloaded" })
   await page.addStyleTag({
     content:
@@ -85,55 +86,51 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
       const scale = 0.5
       class S extends Phaser.Scene {
         preload() {
-          for (const n of [
-            "terrain",
-            "water",
-            "buildings",
-            "props",
-            "interiors",
-            "decals",
-            "terrain-rivervale-append",
-            "buildings-rivervale-append-1",
-            "buildings-rivervale-append-2",
-          ]) {
-            this.load.image(
-              n,
-              `${base}/world/tilesets/v1.3/rivervale-harbor/${n}.png`,
-            )
-          }
-          this.load.tilemapTiledJSON(
-            "map",
-            `${base}/world/maps/${region.replace(/-fit$/, "")}.tmj`,
-          )
+          const mapName = region.replace(/-fit$/, "")
+          this.load.tilemapTiledJSON("map", `${base}/world/maps/${mapName}.tmj`)
         }
         create() {
           const map = this.make.tilemap({ key: "map" })
-          const tss = map.tilesets
-            .map((ts) => map.addTilesetImage(ts.name, ts.name))
-            .filter(Boolean)
-          const layerOrder = ["ground", "decor", "above"]
-          for (const name of layerOrder) {
-            const layer = map.getLayer(name)
-            if (!layer) continue
-            const created = map.createLayer(name, tss, 0, 0)
-            created?.setScale(scale)
-            if (name === "above") created?.setDepth(4)
-            else if (name === "decor") created?.setDepth(2)
-            else created?.setDepth(0)
+          const pending = map.tilesets.filter((ts) => !this.textures.exists(ts.name))
+          const draw = () => {
+            const tss = map.tilesets
+              .map((ts) => map.addTilesetImage(ts.name, ts.name))
+              .filter(Boolean)
+            for (const name of ["ground", "decor", "above"]) {
+              if (!map.getLayer(name)) continue
+              const created = map.createLayer(name, tss, 0, 0)
+              created?.setScale(scale)
+              if (name === "above") created?.setDepth(4)
+              else if (name === "decor") created?.setDepth(2)
+              else created?.setDepth(0)
+            }
+            const collision = map.getLayer("collision")
+            if (collision) collision.visible = false
+            const mapW = map.widthInPixels * scale
+            const mapH = map.heightInPixels * scale
+            this.cameras.main.setBounds(0, 0, mapW, mapH)
+            const fit = Math.min(window.innerWidth / mapW, window.innerHeight / mapH)
+            this.cameras.main.setZoom(region.endsWith("-fit") ? fit : 1)
+            this.cameras.main.centerOn(mapW / 2, mapH / 2)
+            window.__phaserReady = true
+            window.__layerCount = tss.length
+            window.__groundFilled = (map.getLayer("ground")?.data ?? [])
+              .flat()
+              .every((tile) => tile && tile.index > 0)
           }
-          const collision = map.getLayer("collision")
-          if (collision) collision.visible = false
-          const fit = Math.min(
-            window.innerWidth / (map.widthInPixels * scale),
-            window.innerHeight / (map.heightInPixels * scale),
-          )
-          this.cameras.main.setZoom(region.endsWith("-fit") ? fit : 1)
-          this.cameras.main.centerOn(
-            (map.widthInPixels * scale) / 2,
-            (map.heightInPixels * scale) / 2,
-          )
-          window.__phaserReady = true
-          window.__layerCount = tss.length
+          if (pending.length === 0) {
+            draw()
+            return
+          }
+          for (const ts of pending) {
+            // Load by tileset name. Phaser resolves embedded image paths against the map URL.
+            this.load.image(
+              ts.name,
+              `${base}/world/tilesets/v1.4/rivervale-harbor/${ts.name}.png`,
+            )
+          }
+          this.load.once("complete", draw)
+          this.load.start()
         }
       }
       new Phaser.Game({
@@ -152,8 +149,12 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
   })
   await page.waitForTimeout(800)
   const layerCount = await page.evaluate(() => window.__layerCount)
+  const groundFilled = await page.evaluate(() => window.__groundFilled)
   if (!layerCount) {
-    console.warn("no tilesets bound for", regionId, logs)
+    throw new Error(`no tilesets bound for ${regionId}: ${logs.join(" | ")}`)
+  }
+  if (!groundFilled) {
+    console.warn("ground layer has empty cells for", regionId)
   }
   await page.screenshot({ path: outPath, type: "png" })
 }
@@ -166,8 +167,10 @@ async function main() {
   const shots = [
     { region: "harbor_estuary", name: "harbor-desktop", w: 1440, h: 900 },
     { region: "harbor_estuary", name: "harbor-mobile", w: 390, h: 844 },
+    { region: "harbor_estuary", name: "harbor-1280", w: 1280, h: 800 },
     { region: "rivervale", name: "rivervale-desktop", w: 1440, h: 900 },
     { region: "rivervale", name: "rivervale-mobile", w: 390, h: 844 },
+    { region: "rivervale", name: "rivervale-1280", w: 1280, h: 800 },
     { region: "lantern_lark", name: "lantern-lark", w: 1024, h: 576 },
     { region: "tarnished_flagon", name: "tarnished-flagon", w: 1024, h: 576 },
     { region: "harbor_estuary-fit", name: "harbor-full", w: 1536, h: 864 },

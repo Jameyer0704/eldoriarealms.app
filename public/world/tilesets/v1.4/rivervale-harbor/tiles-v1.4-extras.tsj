@@ -1,0 +1,149 @@
+{
+  "columns": 8,
+  "image": "tiles-v1.4-extras.png",
+  "imageheight": 192,
+  "imagewidth": 512,
+  "margin": 0,
+  "name": "tiles-v1.4-extras",
+  "spacing": 0,
+  "tilecount": 24,
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "tileset",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "lantern_flame_0",
+      "animation": [
+        {
+          "tileid": 0,
+          "duration": 180
+        },
+        {
+          "tileid": 1,
+          "duration": 180
+        },
+        {
+          "tileid": 2,
+          "duration": 180
+        },
+        {
+          "tileid": 3,
+          "duration": 180
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "lantern_flame_1"
+    },
+    {
+      "id": 2,
+      "type": "lantern_flame_2"
+    },
+    {
+      "id": 3,
+      "type": "lantern_flame_3"
+    },
+    {
+      "id": 4,
+      "type": "wall_torch_0",
+      "animation": [
+        {
+          "tileid": 4,
+          "duration": 160
+        },
+        {
+          "tileid": 5,
+          "duration": 160
+        },
+        {
+          "tileid": 6,
+          "duration": 160
+        },
+        {
+          "tileid": 7,
+          "duration": 160
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "wall_torch_1"
+    },
+    {
+      "id": 6,
+      "type": "wall_torch_2"
+    },
+    {
+      "id": 7,
+      "type": "wall_torch_3"
+    },
+    {
+      "id": 8,
+      "type": "orchard_canopy_low_l"
+    },
+    {
+      "id": 9,
+      "type": "orchard_canopy_low_r"
+    },
+    {
+      "id": 10,
+      "type": "orchard_trunk_l"
+    },
+    {
+      "id": 11,
+      "type": "orchard_trunk_r"
+    },
+    {
+      "id": 12,
+      "type": "pear_canopy_low_l"
+    },
+    {
+      "id": 13,
+      "type": "pear_canopy_low_r"
+    },
+    {
+      "id": 14,
+      "type": "pear_trunk_l"
+    },
+    {
+      "id": 15,
+      "type": "pear_trunk_r"
+    },
+    {
+      "id": 16,
+      "type": "stall_awning_fringe_l"
+    },
+    {
+      "id": 17,
+      "type": "stall_awning_fringe_r"
+    },
+    {
+      "id": 18,
+      "type": "stall_counter_l"
+    },
+    {
+      "id": 19,
+      "type": "stall_counter_r"
+    },
+    {
+      "id": 20,
+      "type": "roof_slate_eave_overhang"
+    },
+    {
+      "id": 21,
+      "type": "roof_wine_eave_overhang"
+    },
+    {
+      "id": 22,
+      "type": "bridge_parapet_cap"
+    },
+    {
+      "id": 23,
+      "type": "collision_solid"
+    }
+  ]
+}

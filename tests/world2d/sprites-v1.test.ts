@@ -41,9 +41,9 @@ describe("sprites-v1.1 manifest", () => {
     expect(spritesV1CharacterForNpc("corwin-tamsell")).toBeNull()
   })
 
-  it("points the manifest at the v1.3 tileset pack and walk-v2 player sheet", () => {
+  it("points the manifest at the v1.4 tileset pack and walk-v2 player sheet", () => {
     const manifest = getWorldManifest()
-    expect(manifest.tilesets.water).toContain("v1.3/rivervale-harbor/water.tsj")
+    expect(manifest.tilesets.water).toContain("v1.4/rivervale-harbor/water.tsj")
     expect(manifest.tilesets["terrain-rivervale-append"]).toContain("terrain-rivervale-append.tsj")
     expect(tilesetImageUrl(manifest.tilesets.water)).toMatch(/water\.png$/)
     expect(manifest.sprites.player).toBe("/world/sprites/v1.1/player-walk-v2.png")

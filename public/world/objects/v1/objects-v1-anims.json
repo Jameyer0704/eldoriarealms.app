@@ -1,0 +1,113 @@
+{
+  "version": "objects-v1",
+  "note": "Interactive world object sprites with states/loops. Origin bottom-center recommended; 64px art = 32 CSS px at 0.5 scale.",
+  "sheets": {
+    "obj-door-wood": {
+      "file": "obj-door-wood.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 4,
+      "states": {
+        "closed": 0,
+        "open": 3
+      }
+    },
+    "obj-chest-oak": {
+      "file": "obj-chest-oak.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 4,
+      "states": {
+        "closed": 0,
+        "open": 3
+      }
+    },
+    "obj-signpost": {
+      "file": "obj-signpost.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 2,
+      "states": {
+        "idle": 0,
+        "highlight": 1
+      }
+    },
+    "obj-moored-boat": {
+      "file": "obj-moored-boat.png",
+      "frameWidth": 128,
+      "frameHeight": 64,
+      "frames": 4,
+      "loop": true
+    },
+    "obj-lantern-post": {
+      "file": "obj-lantern-post.png",
+      "frameWidth": 64,
+      "frameHeight": 128,
+      "frames": 4,
+      "loop": true
+    }
+  },
+  "anims": [
+    {
+      "key": "obj-door-wood-open",
+      "sheet": "obj-door-wood",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "obj-door-wood-close",
+      "sheet": "obj-door-wood",
+      "frames": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "frameRate": 10,
+      "repeat": 0
+    },
+    {
+      "key": "obj-chest-oak-open",
+      "sheet": "obj-chest-oak",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": 0
+    },
+    {
+      "key": "obj-moored-boat-bob",
+      "sheet": "obj-moored-boat",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "obj-lantern-post-burn",
+      "sheet": "obj-lantern-post",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    }
+  ],
+  "talkInteractRef": "slice-markers-v1/slice-markers-atlas.json (talk-bubble-available, talk-bubble-done, interact-sparkle-day, interact-sparkle-night, inspect-day, inspect-night)"
+}

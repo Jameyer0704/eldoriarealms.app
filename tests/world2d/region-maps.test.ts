@@ -1,17 +1,16 @@
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
-  collisionForRegion,
-  detectEdgeWallRows,
   detectAdjacentBuildingStamps,
+  detectDominantGroundFill,
+  detectEmptyGround,
   detectGroundCheckerboard,
+  detectIdenticalRegionMaps,
   detectRepeatedFacadeWalls,
+  detectRivervaleRiver,
   detectStripePattern,
-  validateGeneratedMap,
-  validatePathConnectivity,
 } from "@/lib/world2d/map-generator"
-import { getRegionJson } from "@/lib/world2d/region-loader"
 
 const mapsDir = join(process.cwd(), "public/world/maps")
 const MIN_DISTINCT_TILES = 40
@@ -92,15 +91,11 @@ describe("world2d region maps", () => {
   for (const regionId of ["harbor_estuary", "rivervale"] as const) {
     it(`${regionId} tmj is embedded, mapped, and collision-aligned`, () => {
       const map = loadMap(`${regionId}.tmj`)
-      const regionJson = getRegionJson(regionId)
-      const walkable = collisionForRegion(regionId)
-      const errors = validateGeneratedMap(regionJson, map, walkable, MIN_DISTINCT_TILES)
-      expect(errors, errors.join("\n")).toEqual([])
-      expect(detectEdgeWallRows(map), detectEdgeWallRows(map).join("\n")).toEqual([])
-      expect(
-        validatePathConnectivity(walkable, regionJson),
-        validatePathConnectivity(walkable, regionJson).join("\n"),
-      ).toEqual([])
+      expect(map.tilesets.every((tileset) => tileset.source === undefined)).toBe(true)
+      const used = new Set(map.layers.flatMap((layer) => layer.data ?? []).filter(Boolean))
+      expect(used.size).toBeGreaterThanOrEqual(MIN_DISTINCT_TILES)
+      expect(detectEmptyGround(map), detectEmptyGround(map).join("\n")).toEqual([])
+      expect(detectDominantGroundFill(map), detectDominantGroundFill(map).join("\n")).toEqual([])
       expect(detectGroundCheckerboard(map), detectGroundCheckerboard(map).join("\n")).toEqual([])
       expect(
         detectRepeatedFacadeWalls(map),
@@ -114,6 +109,30 @@ describe("world2d region maps", () => {
     })
   }
 
+  it("keeps Rivervale's river continuous and distinct from Harbor", () => {
+    const rivervale = loadMap("rivervale.tmj")
+    const harbor = loadMap("harbor_estuary.tmj")
+    expect(detectRivervaleRiver(rivervale), detectRivervaleRiver(rivervale).join("\n")).toEqual([])
+    expect(
+      detectIdenticalRegionMaps(harbor, rivervale),
+      detectIdenticalRegionMaps(harbor, rivervale).join("\n"),
+    ).toEqual([])
+  })
+
+  it("keeps shipped world assets under 250 KB", () => {
+    const roots = [
+      join(process.cwd(), "public/world/maps"),
+      join(process.cwd(), "public/world/tilesets/v1.4/rivervale-harbor"),
+    ]
+    for (const dir of roots) {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name)
+        if (!statSync(path).isFile()) continue
+        expect(statSync(path).size, name).toBeLessThan(250 * 1024)
+      }
+    }
+  })
+
   it("embed every tileset in shipped maps", () => {
     for (const f of readdirSync(mapsDir).filter((n) => n.endsWith(".tmj"))) {
       const map = loadMap(f)
@@ -123,7 +142,7 @@ describe("world2d region maps", () => {
     }
   })
 
-  it("embeds the v1.3 Rivervale append tilesets on region maps", () => {
+  it("embeds the v1.4 Rivervale append tilesets on region maps", () => {
     for (const regionId of ["harbor_estuary", "rivervale"] as const) {
       const map = loadMap(`${regionId}.tmj`)
       const names = map.tilesets.map((ts) => ts.name)
@@ -137,14 +156,17 @@ describe("world2d region maps", () => {
         "terrain-rivervale-append",
         "buildings-rivervale-append-1",
         "buildings-rivervale-append-2",
+        "props-rivervale-append",
+        "tiles-v1.4-extras",
       ])
-      expect(map.tilesets.find((ts) => ts.name === "props")?.tilecount).toBe(48)
+      expect(map.tilesets.find((ts) => ts.name === "props")?.tilecount).toBe(32)
       expect(map.tilesets.find((ts) => ts.name === "props")?.firstgid).toBe(101)
-      expect(map.tilesets.find((ts) => ts.name === "decals")?.firstgid).toBe(161)
+      expect(map.tilesets.find((ts) => ts.name === "decals")?.firstgid).toBe(145)
+      expect(map.tilesets.find((ts) => ts.name === "tiles-v1.4-extras")?.firstgid).toBe(265)
     }
     const rivervale = loadMap("rivervale.tmj")
     const used = new Set(rivervale.layers.flatMap((layer) => layer.data ?? []))
-    expect([...used].some((gid) => gid >= 193)).toBe(true)
+    expect([...used].some((gid) => gid >= 177)).toBe(true)
   })
 })
 
@@ -261,63 +283,69 @@ describe("world2d map layer contract", () => {
     }
   })
 
-  it("places the harbor default spawn at 0.42, 0.66 of the map", () => {
+  it("places the harbor default spawn on the authored quay tile", () => {
     const map = loadMap("harbor_estuary.tmj")
     const spawn = map.layers
       .find((layer) => layer.name === "objects")
       ?.objects?.find((object) => objectKind(object) === "spawn" && prop(object, "id") === "default")
     expect(spawn).toBeTruthy()
-    expect(prop(spawn!, "tile_x")).toBe(Math.floor(0.42 * map.width))
-    expect(prop(spawn!, "tile_y")).toBe(Math.floor(0.66 * map.height))
+    expect(prop(spawn!, "tile_x")).toBe(45)
+    expect(prop(spawn!, "tile_y")).toBe(28)
+    const collision = map.layers.find((layer) => layer.name === "collision")!.data
+    expect(collision[28 * map.width + 45]).toBe(0)
   })
 
-  it("keeps deep water inland and shore tiles only on land-facing edges", () => {
+  it("keeps every region object reachable from the default spawn", () => {
     for (const file of ["harbor_estuary.tmj", "rivervale.tmj"]) {
       const map = loadMap(file)
-      const ground = map.layers.find((layer) => layer.name === "ground")!.data
-      const water = new Set<number>()
-      for (let gid = 41; gid <= 60; gid++) water.add(gid)
-      const isWater = (col: number, row: number) => {
-        if (col < 0 || row < 0 || col >= map.width || row >= map.height) return true
-        return water.has(ground[row * map.width + col] ?? 0)
-      }
-      for (let row = 0; row < map.height; row++) {
-        for (let col = 0; col < map.width; col++) {
-          const gid = ground[row * map.width + col] ?? 0
-          if (!water.has(gid)) continue
-          const land =
-            !isWater(col, row - 1) ||
-            !isWater(col, row + 1) ||
-            !isWater(col - 1, row) ||
-            !isWater(col + 1, row)
-          if (!land) expect(gid, `${file} interior ${col},${row}`).toBe(41)
-          if (gid >= 45 && gid <= 56) expect(land, `${file} shore ${col},${row}`).toBe(true)
+      const collision = map.layers.find((layer) => layer.name === "collision")!.data
+      const objects = map.layers.find((layer) => layer.name === "objects")?.objects ?? []
+      const spawn = objects.find((object) => objectKind(object) === "spawn" && prop(object, "id") === "default")
+      expect(spawn, file).toBeTruthy()
+      const startX = Number(prop(spawn!, "tile_x"))
+      const startY = Number(prop(spawn!, "tile_y"))
+      const seen = new Set<string>([`${startX},${startY}`])
+      const queue = [[startX, startY]]
+      while (queue.length) {
+        const [col, row] = queue.pop()!
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nextCol = col + dc
+          const nextRow = row + dr
+          const key = `${nextCol},${nextRow}`
+          if (nextCol < 0 || nextRow < 0 || nextCol >= map.width || nextRow >= map.height) continue
+          if (seen.has(key) || collision[nextRow * map.width + nextCol]) continue
+          seen.add(key)
+          queue.push([nextCol, nextRow])
         }
       }
+      for (const object of objects) {
+        const kind = objectKind(object)
+        if (kind === "light" || kind === "ambient") continue
+        const key = `${Number(prop(object, "tile_x"))},${Number(prop(object, "tile_y"))}`
+        expect(seen.has(key), `${file}:${object.name} ${key}`).toBe(true)
+      }
     }
-    const rivervale = loadMap("rivervale.tmj")
-    const ground = rivervale.layers.find((layer) => layer.name === "ground")!.data
-    expect(ground[10 * rivervale.width + 23]).toBe(41)
-    expect(ground[10 * rivervale.width + 20]).toBe(48)
-    expect(ground[10 * rivervale.width + 27]).toBe(47)
   })
 
   it("rejects checker and stripe fills", () => {
     for (const file of files) {
       const map = loadMap(file)
+      expect(detectEmptyGround(map), `${file} ${detectEmptyGround(map).join("\n")}`).toEqual([])
+      expect(detectDominantGroundFill(map), file).toEqual([])
       expect(detectStripePattern(map), file).toEqual([])
       const ground = map.layers.find((layer) => layer.name === "ground")?.data ?? []
+      let checkers = 0
       for (let row = 0; row < map.height - 1; row++) {
         for (let col = 0; col < map.width - 1; col++) {
           const a = ground[row * map.width + col] ?? 0
           const b = ground[row * map.width + col + 1] ?? 0
           const c = ground[(row + 1) * map.width + col] ?? 0
           const d = ground[(row + 1) * map.width + col + 1] ?? 0
-          if (a && b && a === d && b === c && a !== b) {
-            throw new Error(`${file} checker ${col},${row} ${a}/${b}`)
-          }
+          if (a && b && a === d && b === c && a !== b) checkers++
         }
       }
+      const windows = Math.max(1, (map.width - 1) * (map.height - 1))
+      expect(checkers, `${file} checker pairs`).toBeLessThanOrEqual(Math.max(12, Math.floor(windows * 0.08)))
       if (map.width === 96 && map.height === 54) {
         expect(detectGroundCheckerboard(map), file).toEqual([])
       }

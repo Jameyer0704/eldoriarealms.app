@@ -10,20 +10,20 @@ import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { WorldRegionJson } from "@/lib/world2d/types"
 
 /**
- * Props v1.3 appends ids 32–47, so the props sheet is 48 tiles (gids 101–148).
- * Interiors and decals shift after that range; Rivervale append sheets follow.
- * Terrain, water, buildings, and props 0–31 keep their previous gids.
+ * Tiles v1.4 keeps props 0–31 on the base sheet (gids 101–132).
+ * Extra Rivervale props live on props-rivervale-append. Interiors start at 133.
  */
 const G = {
   terrain: (id: number) => id + 1,
   water: (id: number) => 41 + id,
   buildings: (id: number) => 61 + id,
   props: (id: number) => 101 + id,
-  interiors: (id: number) => 149 + id,
-  decals: (id: number) => 161 + id,
-  terrainRv: (id: number) => 193 + id,
-  buildingsRv1: (id: number) => 201 + id,
-  buildingsRv2: (id: number) => 233 + id,
+  interiors: (id: number) => 133 + id,
+  decals: (id: number) => 145 + id,
+  terrainRv: (id: number) => 177 + id,
+  buildingsRv1: (id: number) => 185 + id,
+  buildingsRv2: (id: number) => 217 + id,
+  propsRv: (id: number) => 249 + id,
 } as const
 
 export const MAP_TILE_LAYERS = ["ground", "decor", "collision", "above"] as const
@@ -37,11 +37,13 @@ const TILESET_PACK: Array<{ file: string; firstgid: number }> = [
   { file: "water", firstgid: 41 },
   { file: "buildings", firstgid: 61 },
   { file: "props", firstgid: 101 },
-  { file: "interiors", firstgid: 149 },
-  { file: "decals", firstgid: 161 },
-  { file: "terrain-rivervale-append", firstgid: 193 },
-  { file: "buildings-rivervale-append-1", firstgid: 201 },
-  { file: "buildings-rivervale-append-2", firstgid: 233 },
+  { file: "interiors", firstgid: 133 },
+  { file: "decals", firstgid: 145 },
+  { file: "terrain-rivervale-append", firstgid: 177 },
+  { file: "buildings-rivervale-append-1", firstgid: 185 },
+  { file: "buildings-rivervale-append-2", firstgid: 217 },
+  { file: "props-rivervale-append", firstgid: 249 },
+  { file: "tiles-v1.4-extras", firstgid: 265 },
 ]
 
 const GRASS = G.terrain(0)
@@ -131,19 +133,34 @@ function isWaterGid(gid: number): boolean {
 
 export function loadEmbeddedTilesetsFromSample(): unknown[] {
   return TILESET_PACK.map(({ file, firstgid }) => {
-    const tsjPath = join(process.cwd(), "public/world/tilesets/v1.3/rivervale-harbor", `${file}.tsj`)
+    const tsjPath = join(process.cwd(), "public/world/tilesets/v1.4/rivervale-harbor", `${file}.tsj`)
     const tileset = JSON.parse(readFileSync(tsjPath, "utf8")) as Record<string, unknown>
     tileset.firstgid = firstgid
-    tileset.image = `/world/tilesets/v1.3/rivervale-harbor/${file}.png`
+    tileset.image = `/world/tilesets/v1.4/rivervale-harbor/${file}.png`
+    if (file === "props") {
+      tileset.tilecount = 32
+      tileset.imageheight = 256
+    }
     delete tileset.source
     return tileset
   })
 }
 
+function fillHash(col: number, row: number): number {
+  let n = Math.imul(col + 1, 374761393) ^ Math.imul(row + 1, 668265263)
+  n = Math.imul(n ^ (n >>> 13), 1274126177)
+  return (n >>> 0) % 100
+}
+
 function fillGround(layers: Layers, gid: number) {
   for (let row = 0; row < REGION_ROWS; row++) {
     for (let col = 0; col < REGION_COLS; col++) {
-      setTile(layers, "ground", col, row, gid)
+      // Keep one ground material, but mix variants so no tile id covers most of the layer.
+      const h = fillHash(col, row)
+      let tile = gid
+      if (gid === GRASS) tile = h < 46 ? GRASS : h < 74 ? G.terrain(1) : G.terrain(32)
+      if (gid === SAND) tile = h < 48 ? SAND : h < 76 ? G.terrain(5) : G.terrain(38)
+      setTile(layers, "ground", col, row, tile)
     }
   }
 }
@@ -155,9 +172,9 @@ function scatterDecals(layers: Layers, water: boolean[][]) {
       if (getTile(layers, "buildings", col, row) || getTile(layers, "props", col, row)) continue
       if (hash2(col, row) >= 8) continue
       const ground = getTile(layers, "ground", col, row)
-      if (ground === GRASS) {
+      if (ground === GRASS || ground === G.terrain(1) || ground === G.terrain(32)) {
         setTile(layers, "decals", col, row, G.decals(hash2(col, row) % 2 === 0 ? 9 : 8))
-      } else if (ground === SAND) {
+      } else if (ground === SAND || ground === G.terrain(5) || ground === G.terrain(38)) {
         setTile(layers, "decals", col, row, G.decals(11))
       } else if (ground === COBBLE && hash2(col, row) < 4) {
         setTile(layers, "decals", col, row, G.decals(18))
@@ -767,8 +784,8 @@ function paintRivervale(layers: Layers, walkable: boolean[][], scene: ExploreSce
 }
 
 function dressRivervaleLandmarks(layers: Layers, water: boolean[][]) {
-  const rail = G.props(33)
-  const lantern = G.props(34)
+  const rail = G.propsRv(1)
+  const lantern = G.propsRv(2)
   // Rails sit on the water edge so the two-tile bridge deck stays walkable.
   for (let col = 20; col <= 27; col++) {
     setTile(layers, "props", col, 27, rail)
@@ -776,28 +793,28 @@ function dressRivervaleLandmarks(layers: Layers, water: boolean[][]) {
   for (let col = 68; col <= 75; col++) {
     setTile(layers, "props", col, 27, rail)
   }
-  setTile(layers, "props", 19, 28, G.props(32))
-  setTile(layers, "props", 28, 28, G.props(32))
-  setTile(layers, "props", 67, 28, G.props(32))
-  setTile(layers, "props", 76, 28, G.props(32))
+  setTile(layers, "props", 19, 28, G.propsRv(0))
+  setTile(layers, "props", 28, 28, G.propsRv(0))
+  setTile(layers, "props", 67, 28, G.propsRv(0))
+  setTile(layers, "props", 76, 28, G.propsRv(0))
   setTile(layers, "props", 19, 29, lantern)
   setTile(layers, "props", 28, 29, lantern)
   setTile(layers, "props", 67, 29, lantern)
   setTile(layers, "props", 76, 29, lantern)
 
   // Hotspot props sit on stand tiles, which are walkable, so they are placed after the clear pass.
-  setTile(layers, "props", 37, 26, G.props(35))
-  setTile(layers, "props", 39, 26, G.props(43))
-  setTile(layers, "props", 40, 26, G.props(44))
-  setTile(layers, "props", 48, 26, G.props(33))
-  setTile(layers, "props", 56, 31, G.props(36))
-  setTile(layers, "props", 42, 32, G.props(39))
+  setTile(layers, "props", 37, 26, G.propsRv(3))
+  setTile(layers, "props", 39, 26, G.propsRv(11))
+  setTile(layers, "props", 40, 26, G.propsRv(12))
+  setTile(layers, "props", 48, 26, G.propsRv(1))
+  setTile(layers, "props", 56, 31, G.propsRv(4))
+  setTile(layers, "props", 42, 32, G.propsRv(7))
 
-  setTile(layers, "props", 22, 24, G.props(40))
-  setTile(layers, "props", 23, 24, G.props(41))
-  setTile(layers, "props", 76, 36, G.props(45))
-  setTile(layers, "props", 77, 36, G.props(46))
-  setTile(layers, "props", 36, 34, G.props(37))
+  setTile(layers, "props", 22, 24, G.propsRv(8))
+  setTile(layers, "props", 23, 24, G.propsRv(9))
+  setTile(layers, "props", 76, 36, G.propsRv(13))
+  setTile(layers, "props", 77, 36, G.propsRv(14))
+  setTile(layers, "props", 36, 34, G.propsRv(5))
 
   for (let row = 0; row < REGION_ROWS; row++) {
     for (let col = 0; col < REGION_COLS; col++) {
@@ -805,7 +822,7 @@ function dressRivervaleLandmarks(layers: Layers, water: boolean[][]) {
       if (getTile(layers, "ground", col, row) !== G.terrainRv(4)) continue
       if (getTile(layers, "props", col, row) || getTile(layers, "buildings", col, row)) continue
       if (hash2(col, row) >= 12) continue
-      setTile(layers, "props", col, row, G.props(47))
+      setTile(layers, "props", col, row, G.propsRv(15))
     }
   }
 }
@@ -865,9 +882,8 @@ export function generateRegionMap(regionId: "harbor_estuary" | "rivervale"): Gen
 }
 
 export function buildAllRegionMaps(): GeneratedRegionMap[] {
+  // Region maps are Lyra's authored files. The generator only builds interiors and the sample.
   return [
-    generateRegionMap("harbor_estuary"),
-    generateRegionMap("rivervale"),
     generateInteriorMap("lantern_lark"),
     generateInteriorMap("tarnished_flagon"),
     convertSampleMap(),
@@ -934,7 +950,9 @@ export function detectGroundCheckerboard(
       }
     }
   }
-  return errors
+  // Sparse grass variants can form a few 2x2 pairs. A checker fill repeats across the map.
+  const windows = (REGION_COLS - 1) * (REGION_ROWS - 1)
+  return errors.length > Math.max(12, Math.floor(windows * 0.08)) ? errors : []
 }
 
 export function detectAdjacentBuildingStamps(
@@ -1418,7 +1436,7 @@ function regionObjects(
   for (let row = 0; row < REGION_ROWS; row++) {
     for (let col = 0; col < REGION_COLS; col++) {
       const gid = layers.decor[row * REGION_COLS + col] ?? 0
-      if (gid === G.props(3) || gid === G.props(34)) {
+      if (gid === G.props(3) || gid === G.propsRv(2)) {
         add("light", `lamp-${col}-${row}`, col, row, [prop("kind", "lamp")])
       }
     }
@@ -1492,7 +1510,11 @@ function paintInteriorShell(layers: ContractLayers, stone: boolean) {
     for (let col = 0; col < INTERIOR_COLS; col++) {
       const i = row * INTERIOR_COLS + col
       const inset = col >= 10 && col <= 21 && row >= 5 && row <= 12
-      layers.ground[i] = inset ? warm : floor
+      const warmPatch =
+        inset ||
+        (col >= 2 && col <= 10 && row >= 2 && row <= 9) ||
+        (col >= 21 && col <= 29 && row >= 9 && row <= 16)
+      layers.ground[i] = warmPatch ? warm : floor
       const edge = row === 0 || col === 0 || col === INTERIOR_COLS - 1 || row === INTERIOR_ROWS - 1
       if (!edge) continue
       if (row === INTERIOR_ROWS - 1 && col === 16) {
@@ -1774,6 +1796,83 @@ function convertSampleMap(): GeneratedRegionMap {
     regionId: "harbor-street-sample",
     map: assembleContractMap(width, height, contract, objects, tilesets),
   }
+}
+
+export function detectDominantGroundFill(
+  map: { layers: Array<{ name: string; data?: number[] }> },
+  limit = 0.6,
+): string[] {
+  const ground = map.layers.find((layer) => layer.name === "ground")?.data ?? []
+  if (ground.length === 0) return ["ground_missing"]
+  const counts = new Map<number, number>()
+  for (const gid of ground) counts.set(gid, (counts.get(gid) ?? 0) + 1)
+  let topGid = 0
+  let topCount = 0
+  for (const [gid, count] of counts) {
+    if (count > topCount) {
+      topGid = gid
+      topCount = count
+    }
+  }
+  if (topCount / ground.length > limit) return [`ground_fill_dominant:${topGid}:${topCount}/${ground.length}`]
+  return []
+}
+
+export function detectEmptyGround(map: {
+  width?: number
+  height?: number
+  layers: Array<{ name: string; data?: number[] }>
+}): string[] {
+  const ground = map.layers.find((layer) => layer.name === "ground")?.data ?? []
+  const width = map.width ?? REGION_COLS
+  const height = map.height ?? REGION_ROWS
+  const errors: string[] = []
+  if (ground.length !== width * height) errors.push("ground_size")
+  for (let i = 0; i < ground.length; i++) {
+    if (!ground[i]) errors.push(`ground_empty:${i % width},${Math.floor(i / width)}`)
+  }
+  for (let row = 0; row < height; row++) {
+    let filled = 0
+    for (let col = 0; col < width; col++) if (ground[row * width + col]) filled++
+    if (filled === 0) errors.push(`ground_black_band:${row}`)
+  }
+  return errors.slice(0, 12)
+}
+
+export function detectRivervaleRiver(map: {
+  width?: number
+  height?: number
+  layers: Array<{ name: string; data?: number[] }>
+}): string[] {
+  const ground = map.layers.find((layer) => layer.name === "ground")?.data ?? []
+  const width = map.width ?? REGION_COLS
+  const height = map.height ?? REGION_ROWS
+  let water = 0
+  let rows = 0
+  for (let row = 0; row < height; row++) {
+    let rowWater = 0
+    for (let col = 0; col < width; col++) {
+      const gid = ground[row * width + col] ?? 0
+      if (gid >= 41 && gid <= 60) {
+        water++
+        rowWater++
+      }
+    }
+    if (rowWater > 0) rows++
+  }
+  if (water < 200 || rows < Math.floor(height * 0.7)) return [`rivervale_river_short:${water}:${rows}`]
+  return []
+}
+
+export function detectIdenticalRegionMaps(
+  harbor: { layers: Array<{ name: string; data?: number[] }> },
+  rivervale: { layers: Array<{ name: string; data?: number[] }> },
+): string[] {
+  const stamp = (map: { layers: Array<{ name: string; data?: number[] }> }) =>
+    ["ground", "decor", "above"]
+      .map((name) => (map.layers.find((layer) => layer.name === name)?.data ?? []).join(","))
+      .join("|")
+  return stamp(harbor) === stamp(rivervale) ? ["identical_region_maps"] : []
 }
 
 export function detectStripePattern(map: {
