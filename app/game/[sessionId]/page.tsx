@@ -6,6 +6,7 @@ import { isGuest, requirePlayUser, AuthRequiredError, type RequirePlayUserOption
 import { GUEST_PLAY_COOKIE } from "@/lib/auth/guest-play-cookie"
 import { verifyGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
 import { runWithPlayUserBootstrap } from "@/lib/auth/play-user-store"
+import { canShowSharePublishControl } from "@/components/share/share-publish-visibility"
 import { notFound, redirect } from "next/navigation"
 import { isGameSessionAccessDenied } from "@/lib/auth/game-session-access"
 import { GameRoom } from "@/components/game-room"
@@ -78,6 +79,13 @@ async function GameContent({ sessionId, playUserId }: { sessionId: string; playU
       currentPlayer={player}
       allPlayers={players}
       isGuest={guest}
+      canPublishShareMoment={await canShowSharePublishControl({
+        sessionId,
+        playUserId,
+        ownerUserId: session.owner_user_id,
+        guest,
+        contentMode: session.content_mode,
+      })}
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
       exploreScenesByLocationId={exploreScenesByLocationId}

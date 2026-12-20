@@ -35,7 +35,7 @@ export async function publicShareAllowed(sessionId: string, turnId: string): Pro
   }
 }
 
-async function ownerOrSessionMature(sessionId: string): Promise<boolean> {
+export async function ownerOrSessionMature(sessionId: string): Promise<boolean> {
   const [session] = await db
     .select({
       content_mode: gameSessions.content_mode,
