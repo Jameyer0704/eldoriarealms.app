@@ -138,12 +138,74 @@
   color: var(--map-ivory);
 }
 
+.legendPanel {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--map-muted);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendNotes {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.legendNotes span {
+  color: var(--map-ivory);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--map-ivory);
+  background: rgba(22, 30, 44, 0.92);
+}
+
+.legendSwatch[data-legend-swatch="current"] {
+  border-color: var(--map-gold-bright);
+  background: rgba(198, 138, 69, 0.92);
+}
+
+.legendSwatch[data-legend-swatch="locked"] {
+  border-color: rgba(185, 196, 210, 0.35);
+  opacity: 0.75;
+}
+
+.legendSwatch[data-legend-swatch="undiscovered"] {
+  border-style: dashed;
+  border-color: rgba(185, 196, 210, 0.45);
+  background: transparent;
+}
+
 .markerLabel {
   position: absolute;
   top: calc(100% - 4px);
+  left: 50%;
+  translate: -50% 0;
   width: max-content;
   pointer-events: none;
-  max-width: 14ch;
+  max-width: 18ch;
   padding: 3px 6px;
   border-radius: 999px;
   background: var(--map-glass);
@@ -156,6 +218,24 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.markerLabelStart {
+  top: 50%;
+  left: calc(100% - 6px);
+  translate: 0 -50%;
+}
+
+.markerLabelEnd {
+  top: 50%;
+  left: auto;
+  right: calc(100% - 6px);
+  translate: 0 -50%;
+}
+
+.markerLabelAbove {
+  top: auto;
+  bottom: calc(100% - 4px);
 }
 
 .marker_current .markerVisual {
@@ -251,8 +331,18 @@
 
 /* The board already reserves space for the sheet header and home indicator. */
 @media (max-width: 767px) {
-  .shell:not(.sheet) { min-height: min(60dvh, 32rem); }
-  .shell:not(.sheet) .card { padding-bottom: 12px; }
+  .shell:not(.sheet) { min-height: 0; }
+  .shell:not(.sheet) .chart {
+    flex: 0 0 auto;
+    min-height: 140px;
+    height: 148px;
+  }
+  .shell:not(.sheet) .card {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-bottom: 12px;
+  }
 }
 
 .actions {

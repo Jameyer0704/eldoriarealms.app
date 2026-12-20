@@ -135,6 +135,7 @@ describe("solo story opening (integration)", () => {
   it("returns existing opening without re-seeding when narration is already stored", async () => {
     const { prepareGameStoryOpening } = await import("@/app/actions/game-engine-actions")
     queueSelect([{ id: "n1", message: JSON.stringify({ narration: "A full scene.", choices: [] }) }])
+    queueSelect([{ story_memory: null }])
     queueSelect([{ character_name: "Aria" }])
     const prep = await prepareGameStoryOpening(SESSION_ID)
     expect(prep.hasOpening).toBe(true)

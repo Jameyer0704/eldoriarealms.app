@@ -1,5 +1,7 @@
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { LocationId } from "@/lib/game/locations"
-import { locationById } from "@/lib/game/locations"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
+import { aliasLocationId, sameLocationId } from "@/lib/game/location-id"
 import { hasQuestFlag } from "@/lib/game/location-presence"
 import {
   applyTravelClockTurns,
@@ -38,22 +40,21 @@ export function readExploreTravelWorldState(
         }
       : { day: 1, time: "dusk" as const }
 
+  const currentId = resolveLocationId(currentLocationId) ?? currentLocationId
   const discovered = new Set<LocationId>()
-  discovered.add(currentLocationId)
+  discovered.add(currentId)
+  const rememberPlace = (raw: string) => {
+    const resolved = resolveLocationId(raw)
+    if (resolved) discovered.add(resolved)
+  }
   if (isRecord(memory?.world) && Array.isArray(memory.world.discoveredLocationIds)) {
     for (const id of memory.world.discoveredLocationIds) {
-      if (typeof id === "string") {
-        const resolved = id as LocationId
-        discovered.add(resolved)
-      }
+      if (typeof id === "string") rememberPlace(id)
     }
   }
   if (Array.isArray(memory?.places)) {
     for (const place of memory.places) {
-      if (typeof place === "string") {
-        const id = place as LocationId
-        discovered.add(id)
-      }
+      if (typeof place === "string") rememberPlace(place)
     }
   }
 
@@ -62,18 +63,29 @@ export function readExploreTravelWorldState(
   if (isRecord(visitsRaw)) {
     for (const [key, value] of Object.entries(visitsRaw)) {
       if (!isRecord(value)) continue
+      const resolved = resolveLocationId(key)
+      if (!resolved) continue
       const visits = typeof value.visits === "number" ? value.visits : 0
-      placeVisits.set(key as LocationId, {
-        visits,
-        lastTurn: typeof value.lastTurn === "number" ? value.lastTurn : undefined,
-        memory: typeof value.memory === "string" ? value.memory : undefined,
+      const previous = placeVisits.get(resolved)
+      placeVisits.set(resolved, {
+        visits: Math.max(previous?.visits ?? 0, visits),
+        lastTurn:
+          typeof value.lastTurn === "number"
+            ? value.lastTurn
+            : previous?.lastTurn,
+        memory: typeof value.memory === "string" ? value.memory : previous?.memory,
       })
     }
   }
 
   const questFlags = new Set<string>()
-  if (isRecord(memory?.questFlags)) {
-    for (const [key, value] of Object.entries(memory.questFlags)) {
+  const rawFlags = memory?.questFlags
+  if (Array.isArray(rawFlags)) {
+    for (const flag of rawFlags) {
+      if (typeof flag === "string" && flag) questFlags.add(flag)
+    }
+  } else if (isRecord(rawFlags)) {
+    for (const [key, value] of Object.entries(rawFlags)) {
       if (value) questFlags.add(key)
     }
   }
@@ -89,10 +101,10 @@ export function readExploreTravelWorldState(
       if (typeof r === "string") reached.add(r as never)
     }
   }
-  reached.add(regionIdForGameLocation(currentLocationId))
+  reached.add(regionIdForGameLocation(currentId))
 
   return {
-    currentLocationId,
+    currentLocationId: currentId,
     discoveredLocationIds: discovered,
     placeVisits,
     questFlags,
@@ -133,15 +145,18 @@ export function resolveTravel(
   const blocked = travelBlockedMessage(request.blockers)
   if (blocked) return { ok: false, refused: blocked }
 
-  const { from, to, mode } = request
-  if (from !== state.currentLocationId) {
+  const from = (resolveLocationId(request.from) ?? request.from) as LocationId
+  const to = (resolveLocationId(request.to) ?? request.to) as LocationId
+  const current = (resolveLocationId(state.currentLocationId) ?? state.currentLocationId) as LocationId
+  const mode = request.mode
+  if (from !== current && !sameLocationId(from, current)) {
     return { ok: false, refused: "You are not there." }
   }
 
   const departRegion = regionIdForGameLocation(from)
 
   if (mode === "walk") {
-    const step = neighbors(from, memory).find((n) => n.to === to)
+    const step = neighbors(from, memory).find((n) => n.to === to || sameLocationId(n.to, to))
     if (!step) return { ok: false, refused: "That way is not open." }
     if (step.exit.lockedUntil && !hasQuestFlag(memory, step.exit.lockedUntil)) {
       const reason = step.exit.lockedUntil.replace(/_/g, " ")
@@ -275,23 +290,160 @@ export function applyTravelToMemory(
   return next
 }
 
+function arrivalRecord(to: LocationId) {
+  try {
+    return locationById(to)
+  } catch {
+    const resolved = resolveLocationId(to)
+    if (!resolved) throw new Error(`Unknown location: ${to}`)
+    return locationById(resolved)
+  }
+}
+
 /** Commit a map/DM arrival into explore + world fields (clears deferred walk state). */
 export function confirmMapArrivalInMemory(
   memory: Record<string, unknown>,
   to: LocationId,
 ): Record<string, unknown> {
-  const record = locationById(to)
+  const record = arrivalRecord(to)
   const label = record.stop ?? record.name
   const world = isRecord(memory.world) ? { ...memory.world } : {}
-  world.currentLocationId = to
+  world.currentLocationId = record.id
   const explore = isRecord(memory.explore) ? { ...memory.explore } : {}
   if ("pendingTravel" in explore) delete explore.pendingTravel
   const scene = isRecord(memory.scene) ? { ...memory.scene, where: label } : { where: label }
   return { ...memory, world, explore, scene, location: label }
 }
 
+/** Door travel writes narration and must also commit the board/world arrival. */
+export function commitHarborDoorArrivalInMemory(
+  memory: Record<string, unknown>,
+  destination: string,
+): Record<string, unknown> {
+  const resolved =
+    resolveLocationId(destination) ??
+    resolveLocationId(aliasLocationId(destination) ?? destination)
+  if (!resolved) {
+    const scene = isRecord(memory.scene) ? { ...memory.scene, where: destination } : { where: destination }
+    return { ...memory, scene, location: destination }
+  }
+  return confirmMapArrivalInMemory(memory, resolved)
+}
+
+export interface ResolvedExploreArrival {
+  verb: "travel" | "go_through"
+  fromLocationId: string
+  toLocationId?: string
+  hotspotId?: string
+  mode?: "walk" | "fast"
+  scene?: ExploreScene
+}
+
+/** Map travel and door travel, including the radial door request the board sends. */
+export function pendingArrivalFromExploreRequest(
+  request: {
+    action: { verb: string; source?: string; target?: { kind: string; id: string }; choiceId?: string }
+    locationId: string
+  },
+  scene: ExploreScene,
+): ResolvedExploreArrival | undefined {
+  const target = request.action.target
+  if (request.action.verb === "travel" && target?.kind === "location") {
+    return {
+      verb: "travel",
+      fromLocationId: request.locationId,
+      toLocationId: target.id,
+      mode: request.action.choiceId === "fast" ? "fast" : "walk",
+    }
+  }
+  if (!target?.id) return undefined
+  const doorTravel = request.action.verb === "travel" && target.kind === "door"
+  const goThrough = request.action.verb === "go_through"
+  if (!doorTravel && !goThrough) return undefined
+  const hotspot = scene.hotspots.find((row) => row.id === target.id || row.refId === target.id)
+  const hotspotId = hotspot?.id ?? target.id
+  if (!scene.exits.some((exit) => exit.hotspotId === hotspotId)) return undefined
+  return {
+    verb: "go_through",
+    fromLocationId: request.locationId,
+    hotspotId,
+    scene,
+  }
+}
+
+function currentTravelId(memory: Record<string, unknown>, fallback: string): LocationId {
+  const world = isRecord(memory.world) ? memory.world : {}
+  const raw =
+    (typeof world.currentLocationId === "string" && world.currentLocationId) ||
+    (typeof memory.location === "string" && memory.location) ||
+    fallback
+  return (resolveLocationId(raw) ?? raw) as LocationId
+}
+
+function commitTravelNow(
+  memory: Record<string, unknown>,
+  result: Extract<TravelResult, { ok: true }>,
+): Record<string, unknown> {
+  const applied = applyTravelToMemory(memory, { ...result, storyTurns: 0, skippedTravelEvent: true })
+  return confirmMapArrivalInMemory(applied, result.to)
+}
+
+/**
+ * Commit a validated map Travel or Go through as soon as the move resolves.
+ * Narration happens afterwards, so a failed narrator cannot leave the hero behind.
+ */
+export function commitResolvedExploreArrival(
+  memory: Record<string, unknown>,
+  input: ResolvedExploreArrival,
+): Record<string, unknown> {
+  const from = currentTravelId(memory, input.fromLocationId)
+  if (input.verb === "travel") {
+    const to = (resolveLocationId(input.toLocationId) ?? input.toLocationId) as LocationId | undefined
+    if (!to) return memory
+    if (from === to || sameLocationId(from, to)) return confirmMapArrivalInMemory(memory, to)
+    const state = readExploreTravelWorldState(memory, from)
+    const result = resolveTravel({ from, to, mode: input.mode ?? "walk" }, state, memory)
+    if (!result.ok) return memory
+    return commitTravelNow(memory, result)
+  }
+
+  const exit = input.scene?.exits.find((row) => row.hotspotId === input.hotspotId)
+  if (!exit) return memory
+  if (exit.lockedUntil && !hasQuestFlag(memory, exit.lockedUntil)) return memory
+  if (exit.hidden && exit.revealFlag && !hasQuestFlag(memory, exit.revealFlag)) return memory
+  const to = (resolveLocationId(exit.to) ?? exit.to) as LocationId
+  if (from === to || sameLocationId(from, to)) return confirmMapArrivalInMemory(memory, to)
+  const state = readExploreTravelWorldState(memory, from)
+  const walked = resolveTravel({ from, to, mode: "walk" }, state, memory)
+  if (walked.ok) return commitTravelNow(memory, walked)
+  try {
+    return confirmMapArrivalInMemory(memory, to)
+  } catch {
+    return memory
+  }
+}
+
+/** A failed narration restores the turn snapshot, except a travel arrival already committed. */
+export function preserveArrivalAfterNarrationFailure(
+  snapshot: Record<string, unknown>,
+  committed: Record<string, unknown>,
+): Record<string, unknown> {
+  const before = currentTravelId(snapshot, "")
+  const after = currentTravelId(committed, "")
+  if (!after || after === before || sameLocationId(before, after)) return snapshot
+  const kept = confirmMapArrivalInMemory(snapshot, after)
+  return {
+    ...kept,
+    ...(isRecord(committed.world) ? { world: committed.world } : {}),
+    ...(isRecord(committed.explore) ? { explore: committed.explore } : {}),
+    ...(committed.placeVisits !== undefined ? { placeVisits: committed.placeVisits } : {}),
+    ...(committed.clock !== undefined ? { clock: committed.clock } : {}),
+  }
+}
+
 export function edgeStoryTurnCost(from: LocationId, to: LocationId, memory: Record<string, unknown> | null): 0 | 1 {
-  const step = neighbors(from, memory).find((n) => n.to === to)
+  const dest = (resolveLocationId(to) ?? to) as LocationId
+  const step = neighbors(from, memory).find((n) => n.to === dest || sameLocationId(n.to, dest))
   if (!step) return 1
   const turns = exitTravelTurns(from, step.exit)
   return turns > 0 ? 1 : 0

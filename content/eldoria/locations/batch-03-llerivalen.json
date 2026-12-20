@@ -101,7 +101,8 @@
       },
       {
         "to": "loc-lantern-bridge",
-        "turns": 1
+        "turns": 1,
+        "locked_until": "sera_invitation"
       },
       {
         "to": "silvergale-road",
@@ -991,6 +992,7 @@
           "exitKey": "loc-sunken-court->loc-lantern-bridge",
           "label": "Lantern Bridge",
           "turns": 1,
+          "lockedUntil": "sera_invitation",
           "arriveAt": {
             "x": 0.7656,
             "y": 0.3056

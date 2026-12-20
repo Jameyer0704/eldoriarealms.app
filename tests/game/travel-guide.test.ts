@@ -40,6 +40,7 @@ it("carries the same hero and pack between region and harbor and protects a pend
     const docks = Array.from(element.querySelectorAll("nav button")).find(b => b.textContent === "Harbor Docks")
     await React.act(async () => { (docks as HTMLButtonElement).click() })
     expect(draft).toHaveBeenCalledTimes(1)
+    expect(element.textContent).toContain("Ready to go to Harbor Docks.")
     expect(travelGuidance(draft.mock.results[0].value)).toContain("[LOCATION: Lantern Quay]")
     await render("Lantern Quay", true)
     await openPack()

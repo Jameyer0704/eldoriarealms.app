@@ -127,7 +127,7 @@ export function StoryStage({travel, blocked, inventory, exploreBand, ...props}: 
   )
 }
 
-export function TravelGuide({ hero, location, look, ancestry, inventory = [], travel, blocked }: {
+export function TravelGuide({ hero, location, look, ancestry, inventory = [], travel, blocked, blockedMessage, part = "all" }: {
   hero: string
   location: string
   look?: string
@@ -135,20 +135,46 @@ export function TravelGuide({ hero, location, look, ancestry, inventory = [], tr
   inventory?: readonly InventoryItem[]
   travel: (destination: string) => void
   blocked?: boolean
+  blockedMessage?: string | null
+  /** Map panel shows destinations first, then the region chart, then the rest. */
+  part?: "all" | "destinations" | "details"
 }) {
   const [showRoads, setShowRoads] = useState(() => travelDestinations.some(realm => realm.location === location))
   const [showPack, setShowPack] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
   const stop = (["tower", "garden", "quay", "tavern"] as const).find(id => savedPlace(location) === stops[id])
   const carried = inventory.filter(item => item.quantity > 0)
+  const blockedHint = blockedMessage?.trim() || "Travel is paused. Finish the moment you're in."
+  const chooseDestination = (destination: string) => {
+    if (blocked) {
+      setNotice(blockedHint)
+      return
+    }
+    setNotice(`Ready to go to ${placeLabel(destination)}. Send the move when you are ready.`)
+    travel(destination)
+  }
+  const hint = notice ?? (blocked ? blockedHint
+    : "Choose a destination to prepare your move. Send it when ready.")
+  if (part === "destinations") {
+    return (
+      <section className={styles.guide} aria-label="Travel with your hero">
+        <p>{hero} · {placeLabel(location)}</p>
+        <HarborRoutes at={stop} look={look} ancestry={ancestry} pending={!!blocked} travel={id => {
+          chooseDestination(placeLabel(stops[id]))
+        }} />
+        <p role="status">{hint}</p>
+      </section>
+    )
+  }
   return (
-    <section className={styles.guide} aria-label="Travel with your hero">
-      <p>{hero} · {placeLabel(location)}</p>
-      <HarborRoutes at={stop} look={look} ancestry={ancestry} pending={!!blocked} travel={id => {
-        if (blocked) return
-        travel(placeLabel(stops[id]))
-      }} />
-      <p>{blocked ? "Finish your current move or clear your draft to travel."
-        : "Choose a destination to prepare your move. Send it when ready."}</p>
+    <section className={styles.guide} aria-label={part === "details" ? "More travel" : "Travel with your hero"}>
+      {part === "all" ? <>
+        <p>{hero} · {placeLabel(location)}</p>
+        <HarborRoutes at={stop} look={look} ancestry={ancestry} pending={!!blocked} travel={id => {
+          chooseDestination(placeLabel(stops[id]))
+        }} />
+        <p role="status">{hint}</p>
+      </> : null}
       <details className={styles.roads} open={showRoads} onToggle={e => setShowRoads(e.currentTarget.open)}>
         <summary>Beyond the harbor · {travelDestinations.length} regions</summary>
         {showRoads && travelDestinations.map(realm => {
@@ -157,7 +183,7 @@ export function TravelGuide({ hero, location, look, ancestry, inventory = [], tr
           return (
             <button key={realm.id} type="button" disabled={blocked || here}
               aria-current={here ? "location" : undefined}
-              onClick={() => travel(realm.location)}>
+              onClick={() => chooseDestination(realm.location)}>
               <span className={styles.seal} aria-hidden>
                 {here ? <HarborSprite actor="hero" look={look} ancestry={ancestry} size={48} />
                   : contact ? <WorldCompanion name={contact.name} size={48} /> : <WorldItem name="Map" />}

@@ -160,9 +160,16 @@ describe("authored visit, check, completion and reload", () => {
   it("shows a browser-safe active journal card from serialized memory without a global registry mutation", () => {
     const { memory } = resolveAuthoredTurn(initial, practicePack)
     const view = buildQuestJournalView(reload(memory))
-    expect(view.world).toMatchObject([
-      { questId: "q_qa_practice", currentJournalText: "Meet Freya.", kind: "world" },
-    ])
+    expect(view.world).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          questId: "q_qa_practice",
+          currentJournalText: "Meet Freya.",
+          kind: "world",
+        }),
+        expect.objectContaining({ questId: "q_legacy", title: "Older errand" }),
+      ]),
+    )
     expect(JSON.stringify(view)).not.toContain("qa-picnic")
     vi.stubGlobal("React", React)
     try {

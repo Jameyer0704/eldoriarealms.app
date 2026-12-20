@@ -46,6 +46,36 @@ export const portOpenings: Record<HarborPort, PortOpening> = {
   },
 }
 
+const OPENING_IDS: Record<string, HarborPort> = {
+  quay: "quay",
+  tower: "tower",
+  garden: "garden",
+  tavern: "tavern",
+  "lantern quay": "quay",
+  "harbor docks": "quay",
+  "loc-harbor-docks": "quay",
+  loc_harbor_docks: "quay",
+  "tide observatory": "tower",
+  "loc-tide-observatory": "tower",
+  loc_tide_observatory: "tower",
+  "moon garden": "garden",
+  "loc-moon-garden": "garden",
+  loc_moon_garden: "garden",
+  "the lantern & lark": "tavern",
+  "lantern & lark": "tavern",
+  "the lantern and lark": "tavern",
+  "loc-lantern-lark": "tavern",
+  loc_lantern_lark: "tavern",
+}
+
+/** Three authored turn-0 ideas for a Harbor opening port, location name, or location id. */
+export function getOpeningChoices(openingId: string): string[] {
+  const key = openingId.trim().toLowerCase().replace(/^the\s+/, "the ")
+  const port = OPENING_IDS[openingId.trim().toLowerCase()] ?? OPENING_IDS[key]
+  if (!port) return []
+  return [...portOpenings[port].ideas]
+}
+
 export function openingWordCount(opening: PortOpening): number {
   const prose = `${opening.scene} ${opening.dialogue.replace(/^"|"$/g, "")}`
   return prose.split(/\s+/).filter(Boolean).length
