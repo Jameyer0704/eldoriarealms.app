@@ -1,7 +1,12 @@
 import { z } from "zod"
 
 import type { ConditionContext } from "@/lib/game/explore/conditions"
-import { evaluateCondition, filterHotspotsForView, hotspotVisible } from "@/lib/game/explore/conditions"
+import {
+  conditionsForLocation,
+  evaluateCondition,
+  filterHotspotsForView,
+  hotspotVisible,
+} from "@/lib/game/explore/conditions"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { hotspotTargetKind, rejectNonWalkableHotspot } from "@/lib/game/explore/hotspot-target"
 import type { LocationId } from "@/lib/game/locations"
@@ -81,12 +86,67 @@ function contextFromRequest(req: ExploreActionRequest): ConditionContext {
   }
 }
 
+/** Merge saved session gates when the client omits condition context (stream / map travel). */
+export function hydrateExploreActionRequest(
+  req: ExploreActionRequest,
+  scene: ExploreScene,
+  memory: Record<string, unknown> | null | undefined,
+  allowMature = true,
+): ExploreActionRequest {
+  const saved = conditionsForLocation(scene, memory, allowMature)
+  const client = req.conditionContext
+  const stacks = req.economyState?.stacks ?? []
+  const inventoryItemIds = new Set([
+    ...saved.inventoryItemIds,
+    ...stacks.map((s) => s.itemId),
+  ])
+  return {
+    ...req,
+    conditionContext: {
+      time: (client?.time as ConditionContext["time"]) ?? saved.time,
+      allowMature: client?.allowMature ?? saved.allowMature ?? allowMature,
+      questFlags: { ...saved.questFlags, ...(client?.questFlags ?? {}) },
+    },
+    economyState: req.economyState
+      ? { ...req.economyState, stacks: req.economyState.stacks ?? [] }
+      : undefined,
+    exploreState: req.exploreState,
+    action: req.action,
+    locationId: req.locationId,
+  }
+}
+
+function mergedContext(
+  req: ExploreActionRequest,
+  scene: ExploreScene,
+  memory?: Record<string, unknown> | null,
+  allowMature?: boolean,
+): ConditionContext {
+  if (!memory) return contextFromRequest(req)
+  const hydrated = hydrateExploreActionRequest(req, scene, memory, allowMature ?? true)
+  const saved = conditionsForLocation(scene, memory, hydrated.conditionContext?.allowMature ?? true)
+  const client = hydrated.conditionContext
+  const stacks = req.economyState?.stacks ?? []
+  return {
+    time: (client?.time as ConditionContext["time"]) ?? saved.time,
+    allowMature: client?.allowMature ?? saved.allowMature,
+    questFlags: { ...saved.questFlags, ...(client?.questFlags ?? {}) },
+    questProgress: saved.questProgress,
+    inventoryItemIds: new Set([...saved.inventoryItemIds, ...stacks.map((s) => s.itemId)]),
+    bondStages: saved.bondStages,
+  }
+}
+
 export function validateExplorePlayerAction(
   req: ExploreActionRequest,
   scene: ExploreScene,
+  options?: { memory?: Record<string, unknown> | null; allowMature?: boolean },
 ): ExploreActionValidation {
-  const ctx = contextFromRequest(req)
-  const action = req.action
+  const reqForValidation = options?.memory
+    ? hydrateExploreActionRequest(req, scene, options.memory, options.allowMature ?? true)
+    : req
+  const ctx = mergedContext(reqForValidation, scene, options?.memory, options?.allowMature)
+  const action = reqForValidation.action
 
   if (action.verb === "move") {
     return { ok: false, reason: "Local movement does not use the explore action endpoint." }
@@ -99,10 +159,11 @@ export function validateExplorePlayerAction(
   ) {
     const to = action.target.id as LocationId
     const memory: Record<string, unknown> = {
+      ...(options?.memory ?? {}),
       questFlags: ctx.questFlags,
-      explore: req.exploreState ? { ...req.exploreState } : {},
+      explore: reqForValidation.exploreState ? { ...reqForValidation.exploreState } : {},
     }
-    const from = req.locationId as LocationId
+    const from = reqForValidation.locationId as LocationId
     const state = readExploreTravelWorldState(memory, from)
     const mode = action.choiceId === "fast" ? "fast" : "walk"
     const result = resolveTravel({ from, to, mode }, state, memory)

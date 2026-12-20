@@ -1,5 +1,8 @@
 import { normalizeExploreItemId } from "@/lib/game/explore/explore-item-ids"
 import { ROMANCE_STAGE_ORDER } from "@/lib/world/cast/types"
+import { questStepFlagKeys } from "@/lib/game/explore/quest-step-flags"
+import { syncRelationshipRevealFlags } from "@/lib/game/location-reveal-flags"
+import type { StoryMemory } from "@/lib/game/story-memory"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 import { readWorldClock, type TimeOfDay } from "@/lib/game/world-clock"
 import type { ExploreCondition, ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
@@ -42,7 +45,11 @@ export function conditionsForLocation(
   memory: Record<string, unknown> | null | undefined,
   allowMature: boolean,
 ): ConditionContext {
-  const questFlags = questFlagsFromMemory(memory)
+  const gatedMemory =
+    memory && typeof memory === "object" && Array.isArray((memory as { npcs?: unknown }).npcs)
+      ? syncRelationshipRevealFlags(memory as unknown as StoryMemory)
+      : memory
+  const questFlags = questFlagsFromMemory(gatedMemory)
   const questProgress: NonNullable<ConditionContext["questProgress"]> = {}
   for (const progress of readQuestProgress(memory)) {
     if (progress.status === "active") questProgress[progress.questId] = progress.currentStepIds
@@ -71,7 +78,7 @@ export function conditionsForLocation(
   // steps and held keys onto the equivalent gate names for this view only.
   for (const [id, steps] of Object.entries(questProgress)) {
     for (const step of typeof steps === "string" ? [steps] : steps) {
-      questFlags[`${id}:${step}`] = true
+      for (const key of questStepFlagKeys(id, step)) questFlags[key] = true
     }
   }
   for (const { unlock } of scene?.exits ?? []) {

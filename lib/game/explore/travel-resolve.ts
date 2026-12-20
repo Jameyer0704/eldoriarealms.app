@@ -227,31 +227,67 @@ export function applyTravelToMemory(
   memory: Record<string, unknown>,
   result: Extract<TravelResult, { ok: true }>,
 ): Record<string, unknown> {
+  const deferArrival = result.storyTurns > 0 && !result.skippedTravelEvent
   const world = isRecord(memory.world) ? { ...memory.world } : {}
   const discovered = new Set<string>(
     Array.isArray(world.discoveredLocationIds) ? world.discoveredLocationIds.map(String) : [],
   )
   for (const id of result.discoveredLocationIds) discovered.add(id)
   world.discoveredLocationIds = [...discovered]
-  world.currentLocationId = result.to
-  world.reachedRegionIds = [...new Set(result.reachedRegions)]
+  if (!deferArrival) {
+    world.currentLocationId = result.to
+    world.reachedRegionIds = [...new Set(result.reachedRegions)]
+  }
 
   const placeVisits = isRecord(memory.placeVisits) ? { ...memory.placeVisits } : {}
-  for (const [id, rec] of result.placeVisits.entries()) {
-    placeVisits[id] = rec
+  if (!deferArrival) {
+    for (const [id, rec] of result.placeVisits.entries()) {
+      placeVisits[id] = rec
+    }
   }
 
   const explore = isRecord(memory.explore) ? { ...memory.explore } : {}
   explore.travelTicks = result.travelTicks
+  if (deferArrival) {
+    explore.pendingTravel = {
+      to: result.to,
+      from: world.currentLocationId ?? memory.location,
+      mode: result.mode,
+    }
+  } else if ("pendingTravel" in explore) {
+    delete explore.pendingTravel
+  }
 
-  return {
+  const next: Record<string, unknown> = {
     ...memory,
-    clock: { ...result.clock, turnCount: memory.clock && isRecord(memory.clock) ? memory.clock.turnCount : undefined },
+    clock: {
+      ...result.clock,
+      turnCount:
+        memory.clock && isRecord(memory.clock) ? memory.clock.turnCount : undefined,
+    },
     world,
     placeVisits,
     explore,
-    location: locationById(result.to).stop ?? locationById(result.to).name,
   }
+  if (!deferArrival) {
+    next.location = locationById(result.to).stop ?? locationById(result.to).name
+  }
+  return next
+}
+
+/** Commit a map/DM arrival into explore + world fields (clears deferred walk state). */
+export function confirmMapArrivalInMemory(
+  memory: Record<string, unknown>,
+  to: LocationId,
+): Record<string, unknown> {
+  const record = locationById(to)
+  const label = record.stop ?? record.name
+  const world = isRecord(memory.world) ? { ...memory.world } : {}
+  world.currentLocationId = to
+  const explore = isRecord(memory.explore) ? { ...memory.explore } : {}
+  if ("pendingTravel" in explore) delete explore.pendingTravel
+  const scene = isRecord(memory.scene) ? { ...memory.scene, where: label } : { where: label }
+  return { ...memory, world, explore, scene, location: label }
 }
 
 export function edgeStoryTurnCost(from: LocationId, to: LocationId, memory: Record<string, unknown> | null): 0 | 1 {

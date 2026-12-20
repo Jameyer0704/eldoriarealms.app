@@ -5,6 +5,7 @@ import type { StoryMemory } from "@/lib/game/story-memory"
 import { authoredNpcId } from "@/lib/world/cast/authored-id"
 import { applyAuthoredBoundary } from "./bond-stage-stub"
 import { evaluateQuestTurn, type QuestTurnInput } from "./evaluate"
+import { settleQuestTurnGrants } from "./reward-grants"
 import { engineId, type QuestPack } from "./pack"
 import { mergeQuestFlags, readQuestProgress } from "./progress"
 import type { QuestProgress } from "./types"
@@ -98,13 +99,17 @@ export function resolveAuthoredTurn(input: AuthoredTurn, pack: QuestPack) {
       stepId: engineId(tag.stepId),
     })),
   })
-  const { memoryPatch, decisions, completions, notes, itemAwards } = result
-  const updated = {
+  const { memoryPatch, decisions, notes } = result
+  const settled = settleQuestTurnGrants(memory, result)
+  const { completions, itemAwards } = settled
+  let next: StoryMemory = {
     ...memory,
     ...memoryPatch,
+    ...(settled.grantedQuestRewardKeys
+      ? { grantedQuestRewardKeys: settled.grantedQuestRewardKeys }
+      : {}),
     questFlags: mergeQuestFlags(memory, memoryPatch.questFlags),
-  }
-  let next: StoryMemory = updated
+  } as StoryMemory
   for (const decision of decisions) {
     if (decision.npcId) next = applyAuthoredBoundary(next, decision.npcId, decision.branch)
   }

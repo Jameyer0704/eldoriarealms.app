@@ -84,6 +84,7 @@ import {
 import { BondChangeNote } from "@/components/bonds/bond-change-note"
 import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
 import { LOCATIONS, resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
@@ -1170,7 +1171,7 @@ export function GameBoard({
         setError("Finish the check above to continue your story.")
         return
       }
-      const action = (actionText || playerAction).trim()
+      const action = (actionText ?? playerActionRef.current).trim()
       if (!action || isSending || isInitializing || sendInFlightRef.current) return
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
@@ -1507,7 +1508,10 @@ export function GameBoard({
   const character = characterMetaFromConditions(currentPlayer.conditions)
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
-  const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
+  const exploreLocationId = useMemo(
+    () => resolveExploreBoardLocationId(readerMemory, currentLocation),
+    [readerMemory, currentLocation],
+  )
   const exploreScene = exploreLocationId ? exploreScenesByLocationId?.[exploreLocationId] : undefined
   const missingScenes = exploreScenesByLocationId &&
     LOCATIONS.some(({ id }) => !exploreScenesByLocationId[id])

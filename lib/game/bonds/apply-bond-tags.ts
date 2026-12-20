@@ -1,3 +1,4 @@
+import { syncRelationshipRevealFlags } from "@/lib/game/location-reveal-flags"
 import type { StoryMemory, StoryMemoryCompanion, StoryMemoryNpc } from "@/lib/game/story-memory"
 import { syncRelationshipJournal } from "@/lib/game/relationship-arcs"
 import { applyBondEvent } from "./apply-bond-event"
@@ -100,6 +101,6 @@ export function applyBondTagsToMemory(
       c.id === tag.npcId ? updateRow(c, options.turn, tag, options.day) : c,
     )
   }
-  const next = { ...memory, npcs, companions }
+  const next = syncRelationshipRevealFlags({ ...memory, npcs, companions })
   return syncRelationshipJournal(next)
 }

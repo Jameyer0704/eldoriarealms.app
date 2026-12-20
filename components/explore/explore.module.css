@@ -142,11 +142,13 @@
   z-index: 2;
   cursor: crosshair;
   background: transparent;
+  pointer-events: auto;
 }
 
 .hotspotButton {
   position: absolute;
   z-index: 3;
+  pointer-events: auto;
   width: 44px;
   height: 44px;
   display: grid;
@@ -204,6 +206,7 @@
   color: #ffe6ad;
   font-size: 1.25rem;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .dpadButton:first-child {

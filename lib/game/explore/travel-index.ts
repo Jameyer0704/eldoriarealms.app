@@ -27,6 +27,10 @@ export {
   shortestTravelPath,
 } from "@/lib/game/explore/travel-graph"
 export {
+  hydrateExploreActionRequest,
+  validateExplorePlayerAction,
+} from "@/lib/game/explore/action-validate"
+export {
   applyTravelToMemory,
   destinationCardCopy,
   edgeStoryTurnCost,

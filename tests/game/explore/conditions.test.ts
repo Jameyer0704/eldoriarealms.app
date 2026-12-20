@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  conditionsForLocation,
   evaluateCondition,
   filterHotspotsForView,
   hotspotVisible,
@@ -75,6 +76,23 @@ describe("explore conditions", () => {
 
     const matureCtx = { ...ctx, allowMature: true }
     expect(filterHotspotsForView(scene, matureCtx).map((h) => h.id)).toContain("hs-mature-test")
+  })
+
+  it("projects active quest steps with dashed and underscored gate keys", () => {
+    const ctx = conditionsForLocation(harbor(), {
+      questProgress: [
+        {
+          questId: "q_harbor_nerissa_salt_gold",
+          status: "active",
+          currentStepIds: ["outwit_crown_divers"],
+          doneStepIds: [],
+          branchChoices: {},
+          updatedTurn: 1,
+        },
+      ],
+    }, false)
+    expect(ctx.questFlags["q-harbor-nerissa-salt-gold:outwit-crown-divers"]).toBe(true)
+    expect(ctx.questFlags["q_harbor_nerissa_salt_gold:outwit_crown_divers"]).toBe(true)
   })
 
   it("evaluates nested not conditions", () => {
