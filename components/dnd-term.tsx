@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { jargonTip } from "@/lib/game/jargon-tooltips"
 
 const GLOSSARY: Record<string, string> = {
   Cantrip: "A small spell you can cast again and again without using a spell slot—your magical basics.",
@@ -14,10 +15,11 @@ const GLOSSARY: Record<string, string> = {
   Alignment: "Your moral vibe in the story—here we use Kind, Balanced, or Ruthless hearts.",
   "Spell slot": "A daily charge for your bigger spells; cantrips don't spend slots.",
   DC: "Difficulty Class—the number a roll must meet to succeed.",
+  modifier: "The bonus or penalty added to the d20 from your ability score and training.",
 }
 
 export function DndTerm({ term, children }: { term: keyof typeof GLOSSARY | string; children: ReactNode }) {
-  const tip = GLOSSARY[term]
+  const tip = GLOSSARY[term] ?? jargonTip(term)
   if (!tip) return <>{children}</>
 
   return (

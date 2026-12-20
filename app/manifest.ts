@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next"
+import { POSITIONING_LINE, SHARE_SITE_NAME } from "@/lib/seo/public-routes"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     lang: "en-US",
-    name: "Eldoria: Living Realms",
+    name: SHARE_SITE_NAME,
     short_name: "Eldoria",
     categories: ["games", "entertainment"],
-    description: "A fantasy romance adventure you play on your phone.",
+    description: POSITIONING_LINE,
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { audienceJsonLd, creativeWorkJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/seo/json-ld"
+import {
+  audienceJsonLd,
+  creativeWorkJsonLd,
+  faqPageJsonLd,
+  homepageVideoGameJsonLd,
+  organizationJsonLd,
+  serializeJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo/json-ld"
 
 describe("json-ld serialization", () => {
   it("escapes angle brackets so a script tag cannot close early", () => {
@@ -35,5 +43,28 @@ describe("json-ld serialization", () => {
     expect(work.url).toBe("https://eldoria.app/world/sunken-court")
     expect(work.isPartOf).toEqual({ "@type": "WebSite", name: "Eldoria", url: "https://eldoria.app" })
     expect(JSON.stringify(work)).not.toMatch(/aggregateRating|offers|mature|nsfw|21\+/i)
+  })
+
+  it("builds homepage WebSite, Organization, and VideoGame graphs", () => {
+    const origin = "https://eldoriarealms.app"
+    const site = websiteJsonLd({
+      origin,
+      name: "Eldoria Realms",
+      description: "Eldoria: a free AI fantasy RPG in your browser",
+    })
+    expect(site["@type"]).toBe("WebSite")
+    expect(site.publisher).toMatchObject({ "@type": "Organization", name: "ValidatedHire" })
+    const org = organizationJsonLd({ origin })
+    expect(org["@type"]).toBe("Organization")
+    expect(org.name).toBe("ValidatedHire")
+    expect(org.owns).toMatchObject({ "@type": "WebSite", name: "Eldoria Realms", url: origin })
+    const game = homepageVideoGameJsonLd({
+      origin,
+      name: "Eldoria Realms",
+      description: "Eldoria: a free AI fantasy RPG you play in your browser.",
+    })
+    expect(game["@type"]).toBe("VideoGame")
+    expect(game.offers).toMatchObject({ price: "0", priceCurrency: "USD" })
+    expect(JSON.stringify([site, org, game])).not.toMatch(/mature|nsfw|21\+/i)
   })
 })

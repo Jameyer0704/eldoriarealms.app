@@ -13,6 +13,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "Privacy Policy — Eldoria",
   path: "/privacy",
+  description:
+    "What Eldoria collects for accounts, gameplay, and billing, which providers process it, and the choices you have.",
 })
 
 export default function PrivacyPage() {

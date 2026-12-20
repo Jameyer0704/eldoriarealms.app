@@ -24,6 +24,7 @@ import { backgroundSkillBonuses } from "@/lib/game/story-picks"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
 import { HeroPortrait } from "@/components/game/hero-portrait"
+import { DndTerm } from "@/components/dnd-term"
 import { formatAppearanceSummary, lineageToCharacterRace } from "@/lib/game/appearance"
 import type { CharacterMeta } from "@/lib/game/character-meta"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
@@ -483,7 +484,7 @@ export function CharacterPanel({
                       mod > 0 ? "text-accent" : mod < 0 ? "text-destructive" : "text-muted-foreground",
                     )}
                   >
-                    {formatMod(mod)}
+                    <DndTerm term="modifier">{formatMod(mod)}</DndTerm>
                   </span>
                 </div>
               )

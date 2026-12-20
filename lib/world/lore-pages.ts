@@ -28,7 +28,7 @@ export interface LorePage {
   heroImage?: string
 }
 
-const PLAY_LINKS: LoreRelatedLink[] = [{ href: "/world", label: "All of Eldoria" }]
+const PLAY_LINKS: LoreRelatedLink[] = [{ href: "/worlds", label: "All of Eldoria" }]
 
 function withPlayLinks(related: LoreRelatedLink[]): LoreRelatedLink[] {
   const seen = new Set<string>()

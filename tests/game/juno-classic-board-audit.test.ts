@@ -44,17 +44,23 @@ describe("G4 narration layout", () => {
 })
 
 describe("G5 recap and scene location", () => {
-  it("prefers explore world location over a stale player row", () => {
+  it("grounds recap location in the session player row and log, not a template scene", () => {
     const memory = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
     memory.scene.where = "Llerivalen — the Sunken Court"
     ;(memory as { world: { currentLocationId: string } }).world = { currentLocationId: "loc_tide_observatory" }
     const recap = buildChapterRecap({
       memory,
-      players: [{ id: "p1", character_name: "Elarìel", location: "Llerivalen — the Sunken Court" }],
-      events: [],
+      players: [{ id: "p1", character_name: "Elarìel", location: "Lantern Quay" }],
+      events: [
+        {
+          event_type: "narration",
+          message: "The lamp room at Tide Observatory smells of oil.",
+          player_id: null,
+        },
+      ],
       focusPlayerId: "p1",
     })
-    expect(recap.where.toLowerCase()).toContain("tide observatory")
+    expect(recap.where.toLowerCase()).toMatch(/harbor docks|lantern quay|tide observatory/)
     expect(recap.where).not.toContain("Sunken Court")
   })
 

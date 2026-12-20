@@ -8,6 +8,8 @@ export default defineConfig({
       // `server-only` throws when imported outside an RSC build; tests run the
       // server logic directly, so alias it to a no-op stub.
       "server-only": fileURLToPath(new URL("./tests/stubs/empty.ts", import.meta.url)),
+      // next/font/google is a Next compiler transform; unit tests import lobby modules directly.
+      "next/font/google": fileURLToPath(new URL("./tests/stubs/next-font-google.ts", import.meta.url)),
     },
   },
   test: {

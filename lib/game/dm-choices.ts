@@ -1,4 +1,5 @@
 import { quoteShareState } from "@/lib/game/quote-share"
+import { PLAYABLE_FALLBACK_PHRASES, expandQuickAction } from "@/lib/game/quick-actions"
 
 const CHOICE_BLOCK = /\[CHOICES\]\s*([\s\S]*)$/i
 const STAKE_PREFIX = /^\s*(risk|heart|wit)\s*:\s*(.*)$/i
@@ -102,12 +103,19 @@ function trailingChoices(text: string) {
   return narration ? { narration, choices: ensureDistinctChoices(options) } : original
 }
 
+function expandPlayableChoice(choice: string): string {
+  const parsed = parseStakedChoice(choice, 0)
+  const expanded = expandQuickAction(parsed.text)
+  return parsed.stake ? `${parsed.stake}: ${expanded}` : expanded
+}
+
 export function playableNarration(message: string) {
   const saved = decodeNarrationMessage(message)
   const cleaned = splitChoicesFromDmText(saved.narration)
+  const choices = cleaned.choices.length ? cleaned.choices : ensureDistinctChoices(saved.choices)
   return {
     narration: cleaned.narration,
-    choices: cleaned.choices.length ? cleaned.choices : ensureDistinctChoices(saved.choices),
+    choices: choices.map(expandPlayableChoice),
   }
 }
 
@@ -143,12 +151,7 @@ export function ensureDistinctChoices(choices: string[]): string[] {
   return out
 }
 
-const PLAYABLE_FALLBACKS = [
-  "Look around the scene",
-  "Ask a direct question",
-  "Wait and watch",
-  "Step closer",
-] as const
+const PLAYABLE_FALLBACKS = PLAYABLE_FALLBACK_PHRASES
 
 function sceneNpcHint(narration: string): string | null {
   const m = narration.match(
@@ -163,13 +166,13 @@ export function ensurePlayableChoices(
   opts?: { narration?: string; rollPending?: boolean },
 ): string[] {
   if (opts?.rollPending) return []
-  const out = ensureDistinctChoices(choices)
+  const out = ensureDistinctChoices(choices).map((choice) => expandPlayableChoice(choice))
   if (out.length >= 2) return out.slice(0, 4)
 
   const seen = new Set(out.map((c) => c.toLowerCase()))
   const npc = opts?.narration ? sceneNpcHint(opts.narration) : null
   if (npc) {
-    const line = `Talk to ${npc}`
+    const line = expandQuickAction(`Talk to ${npc}`)
     if (!seen.has(line.toLowerCase())) {
       seen.add(line.toLowerCase())
       out.push(line)

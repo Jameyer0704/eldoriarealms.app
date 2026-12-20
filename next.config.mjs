@@ -6,14 +6,17 @@ const nextConfig = {
   poweredByHeader: false,
   async redirects() {
     // Redirect old player-facing links, not the legacy OAuth/API callbacks.
-    return ["/game/:path*", "/join/:path*", "/invite/:path*"].map((source) => ({
-      source,
-      has: [{ type: "host", value: "v0-dungeons-and-dragons-game-silk\\.vercel\\.app" }],
-      destination: `https://eldoriarealms.app${source}`,
-      permanent: false,
-    }));
+    return [
+      ...["/game/:path*", "/join/:path*", "/invite/:path*"].map((source) => ({
+        source,
+        has: [{ type: "host", value: "v0-dungeons-and-dragons-game-silk\\.vercel\\.app" }],
+        destination: `https://eldoriarealms.app${source}`,
+        permanent: false,
+      })),
+    ];
   },
   async headers() {
+    const longCache = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     // /images and /world filenames are stable and overwritten in place, so they
     // are not content-addressed. A one-day TTL with a week of SWR lets caches
     // reuse bytes without pinning a replaced file for a year.
@@ -28,6 +31,9 @@ const nextConfig = {
         source: "/:path*",
         headers: LAUNCH_SECURITY_HEADERS,
       },
+      { source: "/og.png", headers: longCache },
+      { source: "/opengraph-image", headers: longCache },
+      { source: "/favicon.ico", headers: longCache },
       {
         // Match files, not App Router HTML. Legacy PNG URLs still rewrite here.
         source: "/images/:path*\\.(webp|png|jpg|jpeg|svg)",

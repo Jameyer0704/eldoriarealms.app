@@ -83,7 +83,7 @@ export const WORLD_REALMS: readonly WorldRealm[] = [
       { href: "/world/crown", label: "The Crown of Llerivalen" },
       { href: "/world/blackmere-castle", label: "Blackmere Castle" },
       { href: "/world/starfall-academy", label: "Starfall Academy" },
-      { href: "/world", label: "All of Eldoria" },
+      { href: "/worlds", label: "All of Eldoria" },
     ],
   },
   {
@@ -126,7 +126,7 @@ export const WORLD_REALMS: readonly WorldRealm[] = [
       { href: "/world/ember_pact", label: "Ember Pact" },
       { href: "/world/ashen-frontier", label: "The Ashen Frontier" },
       { href: "/world/sunken-court", label: "The Sunken Court" },
-      { href: "/world", label: "All of Eldoria" },
+      { href: "/worlds", label: "All of Eldoria" },
     ],
   },
   {
@@ -167,7 +167,7 @@ export const WORLD_REALMS: readonly WorldRealm[] = [
       { href: "/world/theron_frosthold", label: "Theron Ashvein" },
       { href: "/world/sunken-court", label: "The Sunken Court" },
       { href: "/world/ashen-frontier", label: "The Ashen Frontier" },
-      { href: "/world", label: "All of Eldoria" },
+      { href: "/worlds", label: "All of Eldoria" },
     ],
   },
   {
@@ -210,7 +210,7 @@ export const WORLD_REALMS: readonly WorldRealm[] = [
       { href: "/world/silver_concord", label: "Silver Concord" },
       { href: "/world/briarwood-mystery", label: "The Briarwood" },
       { href: "/world/sunken-court", label: "The Sunken Court" },
-      { href: "/world", label: "All of Eldoria" },
+      { href: "/worlds", label: "All of Eldoria" },
     ],
   },
   {
@@ -251,7 +251,7 @@ export const WORLD_REALMS: readonly WorldRealm[] = [
       { href: "/world/kael_rivervale", label: "Kael Thornmantle" },
       { href: "/world/starfall-academy", label: "Starfall Academy" },
       { href: "/world/blackmere-castle", label: "Blackmere Castle" },
-      { href: "/world", label: "All of Eldoria" },
+      { href: "/worlds", label: "All of Eldoria" },
     ],
   },
   {
@@ -294,7 +294,7 @@ export const WORLD_REALMS: readonly WorldRealm[] = [
       { href: "/world/ashbound_companies", label: "Ashbound Companies" },
       { href: "/world/ironspire-heist", label: "Ironspire" },
       { href: "/world/blackmere-castle", label: "Blackmere Castle" },
-      { href: "/world", label: "All of Eldoria" },
+      { href: "/worlds", label: "All of Eldoria" },
     ],
   },
 ]

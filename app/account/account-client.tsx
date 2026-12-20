@@ -41,13 +41,15 @@ import { CampaignStatsSummary } from "@/components/game/campaign-stats-summary"
 import type { AdventurerStats } from "@/lib/game/campaign-stats"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { MatureOptInControl } from "@/components/account/mature-opt-in"
+import { accountPlanPriceLabel } from "@/lib/billing/account-plan-price"
 
 interface AccountClientProps {
   talePrimaryHref: string
   talePrimaryLabel: string
   stats: AdventurerStats
   milestones: MilestoneStatus[]
-  plan: { id: string; name: string; priceUsd: number } | null
+  plan: { id: string; name: string; priceUsd: number; annualPriceUsd: number } | null
+  billingInterval: "month" | "year"
   quota: { used: number; limit: number | null; credits: number; window: "day" | "month" }
   renewsAt: string | null
   cancelAtPeriodEnd: boolean
@@ -73,6 +75,7 @@ export function AccountClient({
   stats,
   milestones,
   plan,
+  billingInterval,
   quota,
   renewsAt,
   cancelAtPeriodEnd,
@@ -278,7 +281,13 @@ export function AccountClient({
           <div className="space-y-3">
             <div className="flex items-baseline justify-between">
               <p className="text-lg font-display text-gilt">{plan.name}</p>
-              <p className="text-sm text-muted-foreground">${plan.priceUsd}/month</p>
+              <p className="text-sm text-muted-foreground">
+                {accountPlanPriceLabel({
+                  priceUsd: plan.priceUsd,
+                  annualPriceUsd: plan.annualPriceUsd,
+                  interval: billingInterval,
+                })}
+              </p>
             </div>
             {renewsAt && (
               <p className="text-xs text-muted-foreground">

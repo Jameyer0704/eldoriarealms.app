@@ -7,7 +7,7 @@ function read(rel: string): string {
 
 describe("batch 08 landing polish", () => {
   it("ships cartoon hero paths and entrance hooks in the lobby", () => {
-    expect(read("components/landing/cartoon-hero-paths.ts")).toMatch(/cartoon\/hero/)
+    expect(read("components/landing/cartoon-hero-paths.ts")).toMatch(/location-harbor-docks-night/)
     expect(read("components/landing/landing-hero.tsx")).toMatch(/LandingHero/)
     expect(read("components/game-lobby.tsx")).toMatch(/LandingHero/)
     expect(read("components/landing/landing-hero.module.css")).toMatch(/prefers-reduced-motion/)

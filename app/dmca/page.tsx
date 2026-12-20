@@ -10,6 +10,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "DMCA — Eldoria",
   path: "/dmca",
+  description:
+    "How to send Eldoria a copyright notice, what that notice must include, and where to reach the designated agent.",
 })
 
 export default function DmcaPage() {
