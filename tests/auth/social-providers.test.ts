@@ -4,7 +4,9 @@ import path from "node:path"
 import {
   authSwitchHref,
   buildSocialAuthCallbackURL,
+  buildSocialAuthErrorCallbackURL,
   guestContinueHref,
+  signupSocialResumeHref,
   resolveAuthReturnFromSearchParams,
   sanitizeAuthReturnPath,
 } from "@/lib/auth-return-path"
@@ -168,6 +170,25 @@ describe("signup legal checkbox + social OAuth", () => {
     const form = read("components/auth/auth-form.tsx")
     expect(form).toMatch(/recordLegalOnSuccess=\{isSignup\}/)
     expect(form).toMatch(/onRequireLegal=\{isSignup \? focusLegalTerms : undefined\}/)
+  })
+
+  it("routes first-time social users through the existing signup age step", () => {
+    expect(buildSocialAuthErrorCallbackURL("/pricing", "google")).toBe(
+      "/login?social=google&next=%2Fpricing",
+    )
+    expect(signupSocialResumeHref("/pricing", "apple")).toBe("/signup?social=apple&next=%2Fpricing")
+    const login = read("app/login/page.tsx")
+    expect(login).toMatch(/unable_to_create_user|SOCIAL_SIGNUP_AGE_ERROR/)
+    expect(login).toMatch(/signupSocialResumeHref/)
+    const signup = read("app/signup/page.tsx")
+    expect(signup).toMatch(/resumeSocial/)
+    const form = read("components/auth/auth-form.tsx")
+    expect(form).toMatch(/resumeSocial/)
+    expect(form).toMatch(/signIn\.social/)
+    expect(form).toMatch(/routeNewUsersThroughSignupAge=\{!isSignup\}/)
+    expect(read("lib/auth/signup-age-attestation.ts")).toMatch(
+      /Complete age verification before creating an account/,
+    )
   })
 })
 

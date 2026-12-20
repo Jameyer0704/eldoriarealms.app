@@ -17,11 +17,11 @@ import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
 import {
   requireSignedInAccount,
-  requireAuth,
   isAdultAccount,
   isAdultUserId,
   isGuest,
 } from "@/lib/auth"
+import { assertSessionAccess } from "@/lib/auth/assert-session-access"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { user } from "@/lib/db/schema"
 import {
@@ -295,8 +295,8 @@ function getClassFeaturesSummary(character_class: string, level: number, chaMod?
 }
 
 export async function getGameEvents(session_id: string) {
-  await requireAuth()
-  
+  await assertSessionAccess(session_id)
+
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
     .orderBy(gameEvents.created_at, gameEvents.id)
@@ -305,8 +305,8 @@ export async function getGameEvents(session_id: string) {
 }
 
 export async function getGameEventsSince(session_id: string, cursor?: string | null) {
-  await requireAuth()
-  
+  await assertSessionAccess(session_id)
+
   if (!cursor) {
     return []
   }
@@ -2017,7 +2017,7 @@ async function processPlayerAction(
 export async function prepareGameStoryOpening(
   session_id: string,
 ): Promise<{ heroName: string; hasOpening: boolean }> {
-  await requireAuth()
+  await assertSessionAccess(session_id)
 
   const [existingNarration] = await db
     .select({ id: gameEvents.id, message: gameEvents.message })
@@ -2126,7 +2126,7 @@ export async function streamGameStoryOpening(
     onStreamReset?: () => void
   },
 ): Promise<void> {
-  await requireAuth()
+  await assertSessionAccess(session_id)
   await ensureGameStoryInitialized(session_id, opts)
 }
 

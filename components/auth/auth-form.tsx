@@ -14,7 +14,12 @@ import styles from "./auth-shell.module.css"
 import { toast } from "sonner"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { SocialSignInButtons } from "@/components/auth/social-sign-in-buttons"
-import { authSwitchHref, type SocialProviderAvailability } from "@/lib/auth-return-path"
+import {
+  authSwitchHref,
+  buildSocialAuthCallbackURL,
+  buildSocialAuthErrorCallbackURL,
+  type SocialProviderAvailability,
+} from "@/lib/auth-return-path"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { cn } from "@/lib/utils"
 import { attestSignupAge } from "@/app/actions/signup-age-actions"
@@ -24,6 +29,8 @@ interface AuthFormProps {
   mode: "login" | "signup"
   providers: SocialProviderAvailability
   returnPath?: string
+  /** First-time social users resume this provider after the existing age step. */
+  resumeSocial?: "google" | "apple" | null
 }
 
 // Username sign-in support: identifiers without "@" map to internal emails.
@@ -34,7 +41,7 @@ function resolveIdentifier(raw: string): string {
   return `${v.toLowerCase()}@users.eldoria.app`
 }
 
-export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
+export function AuthForm({ mode, providers, returnPath = "/", resumeSocial = null }: AuthFormProps) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -129,6 +136,18 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
         window.sessionStorage.removeItem(SIGNUP_AGE_BLOCKED_SESSION_KEY)
       }
       setAgeBlocked(false)
+      if (resumeSocial) {
+        const callbackURL = buildSocialAuthCallbackURL(returnPath)
+        const oauth = await authClient.signIn.social({
+          provider: resumeSocial,
+          callbackURL,
+          errorCallbackURL: buildSocialAuthErrorCallbackURL(returnPath, resumeSocial),
+        })
+        if (oauth.error) {
+          setError(oauth.error.message ?? "Could not start sign-in. Try again or use email instead.")
+        }
+        return
+      }
       setSignupStep("account")
     } finally {
       setIsSubmitting(false)
@@ -391,6 +410,7 @@ export function AuthForm({ mode, providers, returnPath = "/" }: AuthFormProps) {
             legalAccepted={agreedToLegal}
             signupAgeOk={!isSignup || signupStep === "account"}
             onRequireLegal={isSignup ? focusLegalTerms : undefined}
+            routeNewUsersThroughSignupAge={!isSignup}
           />
         </form>
       )}

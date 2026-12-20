@@ -1,8 +1,9 @@
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { readPlayStreakDays } from "@/app/actions/milestone-actions"
 import { usPurchasesAllowedFromHeaders } from "@/lib/billing/us-purchase"
 import { getGameSession, getMyPlayer, getSessionPlayers } from "@/app/actions/game-actions"
 import { isGuest, requirePlayUser, AuthRequiredError, type RequirePlayUserOptions } from "@/lib/auth"
+import { GUEST_PLAY_COOKIE } from "@/lib/auth/guest-play-cookie"
 import { verifyGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
 import { runWithPlayUserBootstrap } from "@/lib/auth/play-user-store"
 import { redirect } from "next/navigation"
@@ -16,7 +17,7 @@ export const revalidate = 0
 
 interface GamePageProps {
   params: Promise<{ sessionId: string }>
-  searchParams: Promise<{ guest_play?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 function LoadingFallback() {
@@ -71,10 +72,20 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
   const { sessionId } = await params
   const query = await searchParams
 
+  const guestPlay = typeof query.guest_play === "string" ? query.guest_play : undefined
+  if (guestPlay) {
+    const next = new URLSearchParams()
+    for (const [key, value] of Object.entries(query)) {
+      if (typeof value === "string") next.set(key, value)
+    }
+    redirect(`/game/${sessionId}/guest-play?${next.toString()}`)
+  }
+
   let playOpts: RequirePlayUserOptions | undefined
   const secret = process.env.BETTER_AUTH_SECRET?.trim()
-  if (query.guest_play && secret) {
-    const guestId = verifyGuestPlayTicket(query.guest_play, sessionId, secret)
+  const cookieTicket = (await cookies()).get(GUEST_PLAY_COOKIE)?.value
+  if (cookieTicket && secret) {
+    const guestId = verifyGuestPlayTicket(cookieTicket, sessionId, secret)
     if (guestId) playOpts = { attestedGuestUserId: guestId }
   }
 
