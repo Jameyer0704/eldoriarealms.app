@@ -45,6 +45,14 @@ import { PrimaryAction } from "@/components/ui/primary-action"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { GuestAgeGate } from "@/components/game/guest-age-gate"
+
+function freeAdventureLimit(result: unknown): boolean {
+  if (!result || typeof result !== "object") return false
+  const code = "code" in result ? String(result.code) : ""
+  const tier = "tier" in result ? String(result.tier) : ""
+  return code === "ADVENTURE_LIMIT" && tier === "free"
+}
+
 interface GameLobbyProps {
   libraryFailed?: boolean
   initialCampaigns: CampaignLibraryCard[]
@@ -109,6 +117,7 @@ export function GameLobby({
   const busy = isCreating || joiningSessionId !== null
   const pending = useRef(false)
   const [failure, setFailure] = useState("")
+  const [failurePricing, setFailurePricing] = useState(false)
   const [guestGateOpen, setGuestGateOpen] = useState(false)
   const [guestGatePortalReady, setGuestGatePortalReady] = useState(false)
 
@@ -148,16 +157,33 @@ export function GameLobby({
   }
 
   // Serialize all entry actions, including repeated Enter presses and touch events.
-  const openTale = async (create: () => Promise<{ id: string }>, join = false, query = "") => {
+  const openTale = async (
+    create: () => Promise<{ id: string } | { ok: false; code: "ADVENTURE_LIMIT"; tier: string }>,
+    join = false,
+    query = "",
+  ) => {
     if (pending.current) return
     if (signedIn && !legalResolved) return
     if (join && !signedIn) return
     pending.current = true
     setFailure("")
+    setFailurePricing(false)
     if (join) setJoiningSessionId("invite")
     else setIsCreating(true)
     try {
       const session = await create()
+      if (!("id" in session)) {
+        pending.current = false
+        setIsCreating(false)
+        setJoiningSessionId(null)
+        if (signedIn && freeAdventureLimit(session)) {
+          setFailurePricing(true)
+          reportFailure("Free play includes 1 saved adventure.")
+        } else {
+          reportFailure("Couldn’t confirm your new tale. Check Saved adventures before trying again.")
+        }
+        return
+      }
       router.push(`/game/${session.id}${query}`)
     } catch (error) {
       pending.current = false
@@ -217,6 +243,11 @@ export function GameLobby({
   const failureNotice = failure && (
     <div role="alert" tabIndex={-1} ref={errorBox} className="mt-4 rounded-xl border border-destructive p-3">
       <p>{failure}</p>
+      {failurePricing ? (
+        <Link href="/pricing" className="mt-1 inline-flex min-h-11 items-center underline">
+          See plans
+        </Link>
+      ) : null}
       <button type="button" onClick={() => window.location.reload()} className="min-h-11 underline">
         Reload lobby
       </button>

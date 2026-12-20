@@ -30,6 +30,15 @@ describe("character_race on createCharacter payloads", () => {
     expect(src).toContain("character_race: selectedRace")
   })
 
+  it("keeps the saved race when an appearance restyle is saved", () => {
+    const src = readFileSync(path.join(repoRoot, "app/actions/character-actions.ts"), "utf8")
+    const start = src.indexOf("export async function updateCharacterAppearance")
+    const block = src.slice(start)
+    expect(block).toContain("encodeCharacterMeta")
+    expect(block).not.toContain("character_race")
+    expect(block).not.toContain("lineageToCharacterRace")
+  })
+
   it("createCharacter applies bonuses from data.character_race, not lineage mapping", () => {
     const src = readFileSync(path.join(repoRoot, "app/actions/character-actions.ts"), "utf8")
     const start = src.indexOf("async function createHeroInSeat")

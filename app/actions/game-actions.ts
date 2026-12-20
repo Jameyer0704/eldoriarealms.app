@@ -14,7 +14,9 @@ import {
 import { isGuestEmail } from "@/lib/auth/guest-session"
 import { assertCanJoinSession } from "@/app/actions/party-actions"
 import { canEnableMature } from "@/lib/game/party-gate"
-import { assertCanCreateAdventure } from "@/lib/billing/entitlements"
+import { assertCanCreateAdventure, EntitlementError } from "@/lib/billing/entitlements"
+import { getUserTier } from "@/lib/billing/quota"
+import type { Tier } from "@/lib/billing/plans"
 import {
   MATURE_AGE_REQUIRED,
   MATURE_SIGN_IN_REQUIRED,
@@ -122,7 +124,7 @@ export async function createGameWithEmptyPlayer(
   customWorldRaw?: unknown,
   tideglass = false,
   attestedGuestUserId?: string,
-): Promise<GameSession> {
+): Promise<GameSession | { ok: false; code: "ADVENTURE_LIMIT"; tier: Tier }> {
   const input = createGameWithEmptyPlayerSchema.parse({
     sessionName,
     isSinglePlayer,
@@ -141,7 +143,14 @@ export async function createGameWithEmptyPlayer(
     ? { ...input, isSinglePlayer: true, matureMode: false as const }
     : input
   if (playInput.matureMode) await assertMatureAllowed()
-  await assertCanCreateAdventure(userId)
+  try {
+    await assertCanCreateAdventure(userId)
+  } catch (error) {
+    if (error instanceof EntitlementError && error.code === "ADVENTURE_LIMIT") {
+      return { ok: false, code: "ADVENTURE_LIMIT", tier: await getUserTier(userId) }
+    }
+    throw error
+  }
 
   const sessionId = randomUUID()
   const mode = parseDifficultyMode(playInput.difficulty)

@@ -84,6 +84,7 @@ export async function beginGuestSoloPlay(input: {
       true,
       attest.guestUserId,
     )
+    if (!("id" in session)) return { ok: false, code: session.code }
     const secret = process.env.BETTER_AUTH_SECRET?.trim()
     if (!secret) throw new Error("BETTER_AUTH_SECRET is required for guest play")
     const playTicket = encodeGuestPlayTicket(session.id, attest.guestUserId, secret)
