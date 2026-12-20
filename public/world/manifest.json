@@ -2,13 +2,14 @@
   "schema": 1,
   "tileSizeLogical": 32,
   "tileSizeArt": 64,
-  "tilesetPack": "v1/rivervale-harbor",
+  "tilesetPack": "v1.1/rivervale-harbor",
   "tilesets": {
-    "terrain": "/world/tilesets/v1/rivervale-harbor/terrain.tsj",
-    "water": "/world/tilesets/v1/rivervale-harbor/water.tsj",
-    "buildings": "/world/tilesets/v1/rivervale-harbor/buildings.tsj",
-    "props": "/world/tilesets/v1/rivervale-harbor/props.tsj",
-    "interiors": "/world/tilesets/v1/rivervale-harbor/interiors.tsj"
+    "terrain": "/world/tilesets/v1.1/rivervale-harbor/terrain.tsj",
+    "water": "/world/tilesets/v1.1/rivervale-harbor/water.tsj",
+    "buildings": "/world/tilesets/v1.1/rivervale-harbor/buildings.tsj",
+    "props": "/world/tilesets/v1.1/rivervale-harbor/props.tsj",
+    "interiors": "/world/tilesets/v1.1/rivervale-harbor/interiors.tsj",
+    "decals": "/world/tilesets/v1.1/rivervale-harbor/decals.tsj"
   },
   "sprites": {
     "player": "/world/sprites/player-walk.png",

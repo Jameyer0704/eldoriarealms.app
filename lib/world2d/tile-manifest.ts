@@ -28,6 +28,22 @@ export function tilesetUrl(name: keyof WorldManifest["tilesets"] | string): stri
   return path
 }
 
+/** PNG sibling of a manifest `.tsj` path (swap water.tsj only in manifest for v1.2). */
+export function tilesetImageUrl(tsjPath: string): string {
+  return tsjPath.replace(/\.tsj$/i, ".png")
+}
+
+export function manifestTilesetEntries(): Array<{ name: string; tsj: string; image: string }> {
+  return Object.entries(m.tilesets).map(([name, tsj]) => ({
+    name,
+    tsj,
+    image: tilesetImageUrl(tsj),
+  }))
+}
+
+/** Optional overlay tile layers (painted when present in a `.tmj`). */
+export const WORLD2D_OVERLAY_LAYERS = ["decals", "shadows_and_decals"] as const
+
 export function regionMapUrl(regionId: string): string | undefined {
   return m.maps[regionId]
 }

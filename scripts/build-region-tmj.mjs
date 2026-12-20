@@ -135,15 +135,28 @@ function main() {
           height: MAP_H,
           data: fillLayer(MAP_W, MAP_H, 0),
         },
+        {
+          id: 4,
+          name: "decals",
+          type: "tilelayer",
+          visible: true,
+          opacity: 1,
+          x: 0,
+          y: 0,
+          width: MAP_W,
+          height: MAP_H,
+          data: fillLayer(MAP_W, MAP_H, 0),
+        },
       ],
-      nextlayerid: 4,
+      nextlayerid: 5,
       nextobjectid: 1,
       tilesets: [
-        { firstgid: 1, source: "../tilesets/v1/rivervale-harbor/terrain.tsj" },
-        { firstgid: 33, source: "../tilesets/v1/rivervale-harbor/water.tsj" },
-        { firstgid: 49, source: "../tilesets/v1/rivervale-harbor/buildings.tsj" },
-        { firstgid: 81, source: "../tilesets/v1/rivervale-harbor/props.tsj" },
-        { firstgid: 113, source: "../tilesets/v1/rivervale-harbor/interiors.tsj" },
+        { firstgid: 1, source: "../tilesets/v1.1/rivervale-harbor/terrain.tsj" },
+        { firstgid: 41, source: "../tilesets/v1.1/rivervale-harbor/water.tsj" },
+        { firstgid: 61, source: "../tilesets/v1.1/rivervale-harbor/buildings.tsj" },
+        { firstgid: 101, source: "../tilesets/v1.1/rivervale-harbor/props.tsj" },
+        { firstgid: 133, source: "../tilesets/v1.1/rivervale-harbor/interiors.tsj" },
+        { firstgid: 145, source: "../tilesets/v1.1/rivervale-harbor/decals.tsj" },
       ],
     }
 
@@ -153,15 +166,14 @@ function main() {
     console.log("wrote", out)
   }
 
-  const sampleSrc = path.join(ROOT, "public/world/tilesets/v1/rivervale-harbor/harbor-street-sample.tmj")
+  const packRel = "../tilesets/v1.1/rivervale-harbor"
+  const sampleSrc = path.join(ROOT, "public/world/tilesets/v1.1/rivervale-harbor/harbor-street-sample.tmj")
   const sampleDst = path.join(ROOT, "public/world/maps/harbor-street-sample.tmj")
   if (fs.existsSync(sampleSrc)) {
     let raw = fs.readFileSync(sampleSrc, "utf8")
-    raw = raw.replaceAll('"source": "terrain.tsj"', '"source": "../tilesets/v1/rivervale-harbor/terrain.tsj"')
-    raw = raw.replaceAll('"source": "water.tsj"', '"source": "../tilesets/v1/rivervale-harbor/water.tsj"')
-    raw = raw.replaceAll('"source": "buildings.tsj"', '"source": "../tilesets/v1/rivervale-harbor/buildings.tsj"')
-    raw = raw.replaceAll('"source": "props.tsj"', '"source": "../tilesets/v1/rivervale-harbor/props.tsj"')
-    raw = raw.replaceAll('"source": "interiors.tsj"', '"source": "../tilesets/v1/rivervale-harbor/interiors.tsj"')
+    for (const name of ["terrain", "water", "buildings", "props", "interiors", "decals"]) {
+      raw = raw.replaceAll(`"source": "${name}.tsj"`, `"source": "${packRel}/${name}.tsj"`)
+    }
     fs.writeFileSync(sampleDst, raw)
     console.log("wrote", sampleDst)
   }

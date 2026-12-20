@@ -19,7 +19,7 @@ import {
   WALK_FRAME_WIDTH,
   WALK_FRAMES_PER_DIRECTION,
 } from "@/lib/world2d/constants"
-import { regionMapUrl } from "@/lib/world2d/tile-manifest"
+import { manifestTilesetEntries, regionMapUrl, WORLD2D_OVERLAY_LAYERS } from "@/lib/world2d/tile-manifest"
 import { tileCenterPx } from "@/lib/world2d/collision-grid"
 import {
   buildWorld2dHotspotRequest,
@@ -187,6 +187,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           if (mapPath) {
             this.load.tilemapTiledJSON("region-map", mapPath)
           }
+          for (const { name, image } of manifestTilesetEntries()) {
+            if (!this.textures.exists(name)) this.load.image(name, image)
+          }
           this.load.spritesheet("player", "/world/sprites/player-walk.png", {
             frameWidth: WALK_FRAME_WIDTH,
             frameHeight: WALK_FRAME_HEIGHT,
@@ -206,11 +209,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                 .map((ts) => map.addTilesetImage(ts.name, ts.name))
                 .filter((t): t is Phaser.Tilemaps.Tileset => t !== null)
               if (tilesets.length) {
-                for (const layerName of ["ground", "water_and_edges", "buildings"]) {
+                const baseLayers = ["ground", "water_and_edges", "buildings"] as const
+                const overlaySet = new Set<string>(WORLD2D_OVERLAY_LAYERS)
+                for (const layerName of [...baseLayers, ...WORLD2D_OVERLAY_LAYERS]) {
                   if (map.getLayerIndex(layerName) === null) continue
                   const layer = map.createLayer(layerName, tilesets, 0, 0)
-                  layer?.setScale(ART_SPRITE_SCALE).setDepth(layerName === "ground" ? 0 : 1)
-                  paintedTiles = Boolean(layer)
+                  const depth = overlaySet.has(layerName) ? 4 : layerName === "ground" ? 0 : layerName === "water_and_edges" ? 1 : 2
+                  layer?.setScale(ART_SPRITE_SCALE).setDepth(depth)
+                  paintedTiles = Boolean(layer) || paintedTiles
                 }
               }
             } catch (err) {
