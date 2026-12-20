@@ -38,9 +38,15 @@ export async function runSceneImagePipeline(input: {
   vision: SceneVisionAdapter
   generate: SceneImageGenerator
   fallbackComposite: (spec: SceneSpec) => string
+  imageModel?: string
 }): Promise<ScenePipelineOutcome> {
   const pkg = buildScenePrompt(input.spec, input.refSheets)
-  const key = sceneCacheKey({ spec: input.spec, tier: input.spec.tier, seed: pkg.seed })
+  const key = sceneCacheKey({
+    spec: input.spec,
+    tier: input.spec.tier,
+    seed: pkg.seed,
+    model: input.imageModel,
+  })
   const cached = await input.cache.get(key)
   if (cached) {
     return { phase: "cache_hit", imageUrl: cached, cacheKey: key }

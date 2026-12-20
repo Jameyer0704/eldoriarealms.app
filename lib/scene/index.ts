@@ -14,3 +14,4 @@ export {
   type SceneVisionCheckResult,
 } from "@/lib/scene/vision-check"
 export { runSceneImagePipeline } from "@/lib/scene/pipeline"
+export { sceneFallbackCompositeUrl } from "@/lib/scene/fallback-composite"

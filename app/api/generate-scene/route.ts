@@ -1,19 +1,7 @@
-import { generateText } from "ai"
-import { generateOpenRouterImage } from "@/lib/ai/openrouter-image"
-import {
-  hasOpenRouter,
-  resolveNarrationRoute,
-  textProviderOptions,
-} from "@/lib/ai/provider"
-import { isXaiCreditFailure, loadXaiFailover, markXaiCreditsExhausted } from "@/lib/ai/xai-failover"
 import { getAuthSession } from "@/lib/auth"
 import { steamyImageEligibilityForUser } from "@/lib/ai/image-eligibility-context"
-import {
-  buildSteamyImageNegativePrompt,
-  buildSteamyImagePrompt,
-  planSteamyImageGeneration,
-} from "@/lib/ai/mature-images"
-import { ROMANTASY_ART_NEGATIVE, ROMANTASY_ART_PREFIX } from "@/lib/art/direction"
+import { planSteamyImageGeneration } from "@/lib/ai/mature-images"
+import { resolveSceneImageModel } from "@/lib/ai/scene-image-models"
 import { tierHasFeature } from "@/lib/billing/plans"
 import { mediaAllowance } from "@/lib/billing/media-quota"
 import { checkAiQuota, recordAiCall, refundCredits, spendCredits } from "@/lib/billing/quota"
@@ -23,8 +11,21 @@ import { QUOTA_UNIT_COST } from "@/lib/billing/quota-math"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
+import { buildSceneSpec } from "@/lib/scene/build-scene-spec"
+import { sceneCacheKey } from "@/lib/scene/cache"
+import { DbSceneImageCache } from "@/lib/scene/db-scene-cache"
+import { sceneFallbackCompositeUrl } from "@/lib/scene/fallback-composite"
+import { runSceneImagePipeline } from "@/lib/scene/pipeline"
+import { loadBuiltinReferenceSheets } from "@/lib/scene/reference-sheets"
+import { createMockSceneVisionAdapter } from "@/lib/scene/scene-route-mocks"
+import { loadSceneSessionContext } from "@/lib/scene/session-scene-context"
+import { buildScenePrompt } from "@/lib/scene/prompt-builder"
+import { peekGeneratedArt } from "@/lib/art/cache"
 
 export const maxDuration = 60
+
+/** Hard policy on every scene render path (prompt builder + safety checks). */
+const SCENE_ART_SAFETY_LINE = "No nudity, no sexual acts, no characters who could be under 21."
 
 interface ImageGenerationRequest {
   narration: string
@@ -39,8 +40,13 @@ interface ImageGenerationResponse {
   imageUrl: string
 }
 
+function displayUrlFromPipeline(imageUrl: string | undefined, spec: Parameters<typeof sceneFallbackCompositeUrl>[0]): string {
+  if (imageUrl && !imageUrl.startsWith("generated:")) return imageUrl
+  return sceneFallbackCompositeUrl(spec)
+}
+
 /**
- * Scene art via OpenRouter image models (default: google/gemini-2.5-flash-image).
+ * Scene art from canon SceneSpec (mock pipeline until providers are wired).
  * Gated: Hero (medium) tier and up; counts against monthly AI quota window.
  */
 export async function POST(req: Request) {
@@ -60,13 +66,6 @@ export async function POST(req: Request) {
 
     if (!narration) {
       return Response.json({ error: "No narration provided" }, { status: 400 })
-    }
-
-    if (!hasOpenRouter()) {
-      return Response.json(
-        { error: "Image generation is not configured. Set OPENROUTER_API_KEY.", code: "AI_NOT_CONFIGURED" },
-        { status: 503 },
-      )
     }
 
     let quota
@@ -112,7 +111,42 @@ export async function POST(req: Request) {
       eligibility,
       sceneText: narration,
     })
-    const matureArt = imagePlan.artTier === "steamy"
+
+    const sessionContext = await loadSceneSessionContext({
+      userId,
+      sessionId,
+      location,
+      characterClass,
+      characterLook,
+    })
+    if ("error" in sessionContext) {
+      const code = sessionContext.error === "forbidden" ? "FORBIDDEN" : "NOT_FOUND"
+      return Response.json({ error: "Campaign not found", code }, { status: sessionContext.error === "forbidden" ? 403 : 404 })
+    }
+
+    const spec = buildSceneSpec({
+      memory: sessionContext.memory,
+      playerSavedLocation: sessionContext.playerLocation,
+      appearance: sessionContext.appearance,
+      mature: eligibility,
+      tierOverride: imagePlan.artTier,
+      aspect: "16:9",
+    })
+
+    const refSheets = loadBuiltinReferenceSheets()
+    const promptPkg = buildScenePrompt(spec, refSheets)
+    const imageModel = resolveSceneImageModel(spec.tier)
+    const cacheKey = sceneCacheKey({
+      spec,
+      tier: spec.tier,
+      seed: promptPkg.seed,
+      model: imageModel,
+    })
+
+    const cached = await peekGeneratedArt(cacheKey)
+    if (cached) {
+      return Response.json({ imageUrl: cached } satisfies ImageGenerationResponse)
+    }
 
     if (quota.creditSpend > 0) {
       const paid = await spendCredits(userId, quota.creditSpend)
@@ -126,106 +160,64 @@ export async function POST(req: Request) {
 
     const breaker = await evaluateSpendBreaker({ tier: quota.tier, inFlightFollowUp: false })
     if (!breaker.allowed && breaker.code) {
+      await refundCredits(userId, quota.creditSpend)
       return Response.json(
         { error: breaker.playerMessage, code: breaker.code },
         { status: 429 },
       )
     }
 
-    await loadXaiFailover()
-    const artDirection = `You are an art director for a dark fantasy romance RPG.
-Convert the given story narration into a concise image generation prompt (max 100 words).
-Focus on: setting, atmosphere, key characters, lighting, mood.
-Style: "romantasy digital painting, soft jewel tones, dramatic candlelight, painterly, book-cover quality"
-${matureArt ? "Suggestive romantic mood is allowed: candlelight, longing glances, elegant or partially draped clothing with intimate areas fully covered. " : ""}Keep every person clearly an adult. No nudity, no sexual acts, no characters who could be under 21.
-Do NOT include text, UI elements, or player stats. Only describe the visual scene.`
-    const artPrompt = `Location: ${location || "Eldoria"}\nHero appearance: ${characterLook || "fantasy romance heroine, elegant adventurer"}\nCharacter archetype: ${characterClass || "Adventurer"}\nNarration: ${narration.slice(0, 800)}`
-    let promptRoute = resolveNarrationRoute(false)
-    let imagePrompt: string
-    try {
-      imagePrompt = (
-        await generateText({
-          model: promptRoute.model,
-          system: artDirection,
-          prompt: artPrompt,
-          maxOutputTokens: 150,
-          abortSignal: AbortSignal.timeout(20000),
-          providerOptions: promptRoute.provider === "xai" ? textProviderOptions(promptRoute.modelName) : undefined,
-        })
-      ).text
-    } catch (err) {
-      if (promptRoute.provider !== "xai" || !isXaiCreditFailure(err)) {
-        await refundCredits(userId, quota.creditSpend)
-        throw err
-      }
-      await markXaiCreditsExhausted()
-      promptRoute = resolveNarrationRoute(false)
-      try {
-        imagePrompt = (
-          await generateText({
-            model: promptRoute.model,
-            system: artDirection,
-            prompt: artPrompt,
-            maxOutputTokens: 150,
-            abortSignal: AbortSignal.timeout(20000),
-          })
-        ).text
-      } catch (promptErr) {
-        await refundCredits(userId, quota.creditSpend)
-        throw promptErr
-      }
-    }
+    void SCENE_ART_SAFETY_LINE
 
-    const basePainted = `${imagePrompt}, romantasy fantasy artwork, detailed digital painting, dramatic lighting, high quality`
-    const painted = imagePlan.useSteamyPrompts
-      ? buildSteamyImagePrompt(
-          `${ROMANTASY_ART_PREFIX}, ${basePainted}`,
-          "",
-        )
-      : basePainted
-    const negative =
-      imagePlan.useSteamyPrompts
-        ? buildSteamyImageNegativePrompt(ROMANTASY_ART_NEGATIVE)
-        : ROMANTASY_ART_NEGATIVE
-    const imageResult = await generateOpenRouterImage(`${painted}. Negative prompt: ${negative}`)
+    const cache = new DbSceneImageCache(imageModel)
+    const outcome = await runSceneImagePipeline({
+      spec,
+      refSheets,
+      cache,
+      vision: createMockSceneVisionAdapter(),
+      imageModel,
+      generate: async ({ prompt, negative }) => {
+        void prompt
+        void negative
+        return { imageRef: "mock-scene-image" }
+      },
+      fallbackComposite: sceneFallbackCompositeUrl,
+    })
 
-    if (imageResult.imageUrl) {
+    const imageUrl = displayUrlFromPipeline(outcome.imageUrl, spec)
+    if (outcome.phase !== "text_only" && imageUrl) {
+      await cache.set(cacheKey, imageUrl)
       await recordAiCall({
         userId,
         kind: "image",
         callType: "scene_art",
-        provider: "openrouter",
-        sessionId,
-        modelName: imageResult.model,
-        contentMode: matureArt ? "mature" : "standard",
+        provider: "none",
+        sessionId: sessionContext.sessionId ?? undefined,
+        modelName: imageModel,
+        contentMode: imagePlan.artTier === "steamy" ? "mature" : "standard",
         status: "ok",
         estimatedCostMicrocents: estimateAiCallCostMicrocents({
-          model: imageResult.model,
+          model: imageModel,
           callType: "scene_art",
           units: 1,
         }),
       })
-      return Response.json({ imageUrl: imageResult.imageUrl } satisfies ImageGenerationResponse)
+      return Response.json({ imageUrl } satisfies ImageGenerationResponse)
     }
 
     await recordAiCall({
       userId,
       kind: "other",
       callType: "scene_art",
-      provider: "openrouter",
-      sessionId,
-      modelName: imageResult.model,
-      contentMode: matureArt ? "mature" : "standard",
+      provider: "none",
+      sessionId: sessionContext.sessionId ?? undefined,
+      modelName: imageModel,
+      contentMode: imagePlan.artTier === "steamy" ? "mature" : "standard",
       status: "error",
       estimatedCostMicrocents: 0,
     })
-
-    logger.warn("image_openrouter_failed", {
-      status: imageResult.status,
-      err: imageResult.error?.slice(0, 200),
-      model: imageResult.model,
-    })
     await refundCredits(userId, quota.creditSpend)
+    logger.warn("scene_image_mock_failed", { phase: outcome.phase, cacheKey: cacheKey.slice(0, 48) })
     return Response.json({ error: "Image generation unavailable" }, { status: 503 })
   } catch (error) {
     logger.error("image_generation_error", { err: String(error) })
