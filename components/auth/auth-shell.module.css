@@ -5,10 +5,12 @@
   --primary: #f4bd6e;
   --border: #a987576b;
   --display: var(--font-fraunces), Georgia, serif;
+  --cookie-banner-clearance: var(--eldoria-cookie-banner-height, 0px);
   min-height: 100dvh;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), system-ui, sans-serif;
+  scroll-padding-bottom: calc(var(--cookie-banner-clearance) + env(safe-area-inset-bottom, 0px));
 }
 
 .spread {
@@ -181,6 +183,17 @@
   outline: 3px solid #f4bd6e;
   outline-offset: 3px;
   scroll-margin-block: 1rem;
+  scroll-margin-bottom: calc(var(--cookie-banner-clearance, 0px) + 1rem);
+}
+
+.page :is(input, button, textarea, select, a, label, [data-slot="checkbox"], [data-slot="button"], [type="submit"]) {
+  scroll-margin-bottom: calc(var(--cookie-banner-clearance, 0px) + 0.75rem);
+  scroll-margin-top: 0.75rem;
+}
+
+.cookieBannerSpacer {
+  height: calc(var(--cookie-banner-clearance, 0px) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
 }
 
 .page :focus-visible {
@@ -191,6 +204,19 @@
   margin-top: 0;
   padding-inline: max(1.25rem, 6vw);
   padding-top: 1rem;
+}
+
+@media (max-width: 55.99rem) {
+  .cover {
+    min-height: max(
+      5.5rem,
+      calc(clamp(8rem, 22svh, 13rem) - var(--cookie-banner-clearance, 0px))
+    );
+  }
+
+  .paper {
+    padding-bottom: calc(2rem + var(--cookie-banner-clearance, 0px));
+  }
 }
 
 @media (min-width: 56rem) {
