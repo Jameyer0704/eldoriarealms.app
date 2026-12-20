@@ -21,7 +21,6 @@ export function CookieBanner() {
   const [hasStoredPref, setHasStoredPref] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const barRef = useRef<HTMLDivElement>(null)
-  const [reserveHeight, setReserveHeight] = useState(0)
 
   const refresh = useCallback(() => {
     setHasStoredPref(readCookiePrefsFromDocument() !== null)
@@ -59,11 +58,12 @@ export function CookieBanner() {
 
   useLayoutEffect(() => {
     const root = document.documentElement
+    const body = document.body
     const clearBannerHeight = () => {
       root.style.setProperty("--eldoria-cookie-banner-height", "0px")
+      body.style.paddingBottom = ""
     }
     if (!showBar) {
-      setReserveHeight(0)
       clearBannerHeight()
       return
     }
@@ -71,8 +71,8 @@ export function CookieBanner() {
     if (!el) return
     const sync = () => {
       const height = el.offsetHeight
-      setReserveHeight(height)
       root.style.setProperty("--eldoria-cookie-banner-height", `${height}px`)
+      body.style.paddingBottom = `${height}px`
     }
     sync()
     const observer = new ResizeObserver(sync)
@@ -97,22 +97,14 @@ export function CookieBanner() {
 
   return (
     <>
-      {showBar && reserveHeight > 0 ? (
-        <div
-          aria-hidden
-          className="shrink-0"
-          style={{ height: reserveHeight }}
-          data-cookie-banner-spacer=""
-        />
-      ) : null}
       {showBar ? (
         <div
           ref={barRef}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgb(0_0_0/35%)]"
           role="region"
           aria-label="Cookie consent"
         >
-          <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
+          <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-2 sm:gap-3">
             <p className="min-w-0 flex-1 break-words text-sm leading-snug text-foreground">
               Essential cookies keep you signed in. Analytics stay off unless you allow them.
             </p>

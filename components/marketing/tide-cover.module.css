@@ -8,7 +8,7 @@
   --primary-foreground: var(--night);
   --foreground: var(--ivory);
   --border: var(--line);
-  --font-book: var(--font-fraunces), Georgia, serif;
+  --font-book: var(--font-cormorant), Georgia, serif;
 }
 
 .page {
@@ -114,6 +114,22 @@
   min-width: 0;
 }
 
+@media screen and (min-width: 50.01rem) {
+  .cover {
+    min-height: clamp(40rem, min(92svh, 52rem), 56rem);
+  }
+
+  .opening {
+    align-self: center;
+    width: min(38rem, 44vw);
+    padding-block: clamp(2.5rem, 10svh, 5.5rem) clamp(3.5rem, 9svh, 6.5rem);
+  }
+
+  .landmark {
+    object-position: 55% 44%;
+  }
+}
+
 .overline, .caption {
   font-size: .76rem;
   font-weight: 550;
@@ -131,8 +147,12 @@
 }
 
 .title {
-  font: 420 clamp(2.5rem, 7.05vw, 4rem) / 1.01 var(--font-book);
-  letter-spacing: -.061em;
+  font-family: var(--font-book);
+  font-size: clamp(2.5rem, 7.05vw, 4rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  word-spacing: .04em;
   margin: .95rem 0 1.25rem;
   text-wrap: balance;
   text-shadow: 0 .08em .5em rgb(4 16 29 / 40%);
@@ -150,7 +170,8 @@
 .title em {
   display: block;
   color: var(--amber);
-  font-weight: 350;
+  font-weight: 500;
+  letter-spacing: -.01em;
 }
 
 .summary, .lead {
@@ -281,7 +302,7 @@
   .navigation a[href="/account"] { max-width: 5rem; }
   .plate { height: var(--plate-height); }
 
-  .landmark { object-position: 87% 47%; }
+  .landmark { object-position: 72% 38%; }
 
   .plate::after {
     background: linear-gradient(to bottom, rgb(4 17 30 / 90%), transparent 31%, transparent 55%, var(--night) 99%);
