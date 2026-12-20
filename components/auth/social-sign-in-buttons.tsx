@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 import {
   buildSocialAuthCallbackURL,
+  buildSocialAuthErrorCallbackURL,
   type SocialProviderAvailability,
 } from "@/lib/auth-return-path"
 
@@ -17,6 +18,8 @@ type SocialSignInButtonsProps = {
   legalAccepted?: boolean
   signupAgeOk?: boolean
   onRequireLegal?: () => void
+  /** Login surface: send first-time OAuth create failures back through signup age. */
+  routeNewUsersThroughSignupAge?: boolean
 }
 
 function AppleIcon({ className }: { className?: string }) {
@@ -50,6 +53,7 @@ export function SocialSignInButtons({
   legalAccepted = true,
   signupAgeOk = true,
   onRequireLegal,
+  routeNewUsersThroughSignupAge = false,
 }: SocialSignInButtonsProps) {
   const [busy, setBusy] = useState<"google" | "apple" | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -80,7 +84,13 @@ export function SocialSignInButtons({
     setError(null)
     setLegalAlert(null)
     try {
-      const result = await authClient.signIn.social({ provider, callbackURL })
+      const result = await authClient.signIn.social({
+        provider,
+        callbackURL,
+        ...(routeNewUsersThroughSignupAge
+          ? { errorCallbackURL: buildSocialAuthErrorCallbackURL(returnPath, provider) }
+          : {}),
+      })
       if (result.error) {
         setError(result.error.message ?? "Could not start sign-in. Try again or use email instead.")
         setBusy(null)
