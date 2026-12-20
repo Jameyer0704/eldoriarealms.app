@@ -124,13 +124,20 @@ export function listEffectivePlans(): Plan[] {
 /** Serializable rows for the signed-in lobby pricing teaser (resolve on the server). */
 export type LobbyPlanTeaserRow = Pick<Plan, "id" | "name" | "priceUsd" | "featured">
 
+/** Lobby chips only render for finite, positive monthly prices. */
+export function isValidLobbyPlanTeaserPrice(priceUsd: number): boolean {
+  return typeof priceUsd === "number" && Number.isFinite(priceUsd) && priceUsd > 0
+}
+
 export function lobbyPlanTeaserRows(): LobbyPlanTeaserRow[] {
-  return listEffectivePlans().map(({ id, name, priceUsd, featured }) => ({
-    id,
-    name,
-    priceUsd,
-    featured,
-  }))
+  return listEffectivePlans()
+    .map(({ id, name, priceUsd, featured }) => ({
+      id,
+      name,
+      priceUsd,
+      featured,
+    }))
+    .filter((row) => isValidLobbyPlanTeaserPrice(row.priceUsd))
 }
 
 /**
