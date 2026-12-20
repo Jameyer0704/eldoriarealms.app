@@ -48,6 +48,36 @@ const SHORT_BY_FULL: Record<keyof AbilityScores, string> = {
   charisma: "cha",
 }
 
+const SHORT_TO_DISPLAY: Record<string, string> = {
+  str: "STR",
+  dex: "DEX",
+  con: "CON",
+  int: "INT",
+  wis: "WIS",
+  cha: "CHA",
+}
+
+const BONUS_STAT_ORDER: (keyof AbilityScores)[] = [
+  "strength",
+  "dexterity",
+  "constitution",
+  "intelligence",
+  "wisdom",
+  "charisma",
+]
+
+/** e.g. "+2 DEX, +1 INT" — same source as `abilityScoresWithBonuses` racial leg. */
+export function formatRacialAbilityBonusLabel(race: CharacterRace | null): string {
+  const bonuses = racialBonusesForRace(race)
+  const entries = BONUS_STAT_ORDER.map((full, order) => ({
+    short: SHORT_BY_FULL[full],
+    amount: bonuses[SHORT_BY_FULL[full]] ?? 0,
+    order,
+  })).filter((entry) => entry.amount > 0)
+  entries.sort((a, b) => b.amount - a.amount || a.order - b.order)
+  return entries.map((entry) => `+${entry.amount} ${SHORT_TO_DISPLAY[entry.short]}`).join(", ")
+}
+
 export function bonusForStat(
   stat: keyof AbilityScores,
   race: CharacterRace | null,

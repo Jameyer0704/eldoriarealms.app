@@ -12,6 +12,7 @@ import {
   type StoryArchetype,
 } from "@/components/character-creator/story-archetypes"
 import { metaFromArchetypePreset } from "@/lib/character-creator/meta-from-archetype"
+import { characterRaceForCreateCharacter } from "@/lib/character-creator/character-race-for-save"
 
 interface CharacterCreatorProps {
   sessionId: string
@@ -46,7 +47,7 @@ export function CharacterCreator({ sessionId, recommendedId, tideglassOpening, o
         session_id: sessionId,
         character_name: name.trim() || preset.label,
         character_class: preset.character_class,
-        character_race: preset.character_race,
+        character_race: characterRaceForCreateCharacter(meta, preset.character_race),
         background: getStoryBackground(meta.storyBackground ?? "everyfolk").dbBackground as CharacterBackground,
         alignment: getStoryHeart(meta.storyHeart ?? "balanced").label as CharacterAlignment,
         spells: [...preset.spells],
