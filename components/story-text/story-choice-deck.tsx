@@ -1,7 +1,7 @@
 "use client"
 
 import type { ChoiceStake } from "@/lib/game/dm-choices"
-import { parseStakedChoice, stakeDisplayLabel } from "@/lib/game/dm-choices"
+import { ensurePlayableChoices, parseStakedChoice, stakeDisplayLabel } from "@/lib/game/dm-choices"
 import styles from "./story-text.module.css"
 
 function stakeClass(stake: ChoiceStake | null): string {
@@ -20,9 +20,10 @@ export function StoryChoiceDeck({
   onChoice?: (choice: string) => void
   disabled?: boolean
 }) {
-  if (choices.length === 0) return null
+  const displayChoices = ensurePlayableChoices(choices)
+  if (displayChoices.length === 0) return null
 
-  const buttons = choices.map((choice, index) => {
+  const buttons = displayChoices.map((choice, index) => {
     const { text, stake } = parseStakedChoice(choice, index)
     const ariaLabel = stake !== null ? `${stakeDisplayLabel(stake)}: ${text}` : text
     return (
@@ -46,11 +47,11 @@ export function StoryChoiceDeck({
   return (
     <section className={styles.choices} aria-label="Story choices">
       <p className={styles.choicesHeading}>What do you do?</p>
-      <ul className={styles.choiceList}>{buttons.slice(0, 3)}</ul>
-      {buttons.length > 3 ? (
+      <ul className={styles.choiceList}>{buttons.slice(0, 4)}</ul>
+      {buttons.length > 4 ? (
         <details className={styles.moreChoices}>
           <summary className={styles.moreSummary}>More choices</summary>
-          <ul className={styles.choiceList}>{buttons.slice(3)}</ul>
+          <ul className={styles.choiceList}>{buttons.slice(4)}</ul>
         </details>
       ) : null}
     </section>
