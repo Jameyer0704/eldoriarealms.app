@@ -104,6 +104,25 @@ async function generateAndPersist(assetKey: string, prompt: string): Promise<str
   return row?.url ?? url
 }
 
+/** Persist a finished art URL without calling image providers (scene mock pipeline). */
+export async function persistGeneratedArtUrl(
+  assetKey: string,
+  url: string,
+  model: string,
+): Promise<void> {
+  try {
+    await db
+      .insert(generatedArt)
+      .values({ asset_key: assetKey, url, model })
+      .onConflictDoUpdate({
+        target: generatedArt.asset_key,
+        set: { url, model },
+      })
+  } catch (err) {
+    logger.warn("art_cache_insert_failed", { assetKey, err: String(err) })
+  }
+}
+
 /** Read a cached art URL without generating. */
 export async function peekGeneratedArt(assetKey: string): Promise<string | null> {
   const [existing] = await db.select().from(generatedArt).where(eq(generatedArt.asset_key, assetKey)).limit(1)

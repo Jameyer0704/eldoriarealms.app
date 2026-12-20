@@ -28,6 +28,8 @@ export type BuildSceneSpecInput = {
   combat?: SceneSpec["combat"]
   playerDamagedThisTurn?: boolean
   lastBondEventByNpc?: Record<string, string>
+  /** When input blocklist or plan downgrades art tier, force outfits/prompts to match. */
+  tierOverride?: SceneTier
 }
 
 function positionForIndex(index: number, total: number): SceneCharacterPosition {
@@ -74,7 +76,7 @@ export function buildSceneSpec(input: BuildSceneSpecInput): SceneSpec {
   const world = readCanonWorldV2(memory)
   const heroine = readCanonHeroineV2(memory)
   const clock = world.clock ?? readWorldClock(memory as unknown as Record<string, unknown>)
-  const tier = resolveTier(input.mature)
+  const tier = input.tierOverride ?? resolveTier(input.mature)
   const { locationId, locationSlug } = resolveLocation(memory, input.playerSavedLocation)
   const dead = new Set((world.deadNpcIds ?? []).map((id) => id.toLowerCase()))
   let presentIds = presentNpcIdsFromMemory(memory)

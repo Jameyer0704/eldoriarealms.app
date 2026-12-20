@@ -26,8 +26,8 @@ describe("signed-in account gate", () => {
   ]
 
   const imageRoutes: { file: string; before: string }[] = [
-    { file: "app/api/generate-scene/route.ts", before: "generateText" },
-    { file: "app/api/generate-portrait/route.ts", before: "getOrCreateGeneratedArt" },
+    { file: "app/api/generate-scene/route.ts", before: "checkAiQuota" },
+    { file: "app/api/generate-portrait/route.ts", before: "getUserTier" },
     { file: "app/api/art/[assetKey]/route.ts", before: "getArtImagePayload" },
   ]
 

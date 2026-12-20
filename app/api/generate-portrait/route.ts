@@ -1,5 +1,5 @@
-import { generateOpenRouterImage } from "@/lib/ai/openrouter-image"
-import { hasOpenRouter } from "@/lib/ai/provider"
+import { getOrCreateMockTieredArt } from "@/lib/ai/mature-images-mock-art"
+import { resolveSceneImageModel } from "@/lib/ai/scene-image-models"
 import type { CharacterGender } from "@/lib/game/character-meta"
 import { getAuthSession } from "@/lib/auth"
 import { mediaAllowance } from "@/lib/billing/media-quota"
@@ -10,7 +10,7 @@ import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 import { logger } from "@/lib/logger"
-import { peekGeneratedArt, getOrCreateGeneratedArt } from "@/lib/art/cache"
+import { peekGeneratedArt } from "@/lib/art/cache"
 import {
   buildPlayerPortraitPrompt,
   portraitCacheKey,
@@ -39,13 +39,6 @@ export async function POST(req: Request) {
   try {
     const look = (await req.json()) as PortraitPromptInput & { steamyEligible?: boolean }
     void look.steamyEligible
-
-    if (!hasOpenRouter()) {
-      return Response.json(
-        { error: "Portrait preview is not configured.", code: "AI_NOT_CONFIGURED", fallback: "silhouette" },
-        { status: 503 },
-      )
-    }
 
     const eligibility = await steamyImageEligibilityForUser(userId)
     const basePrompt = buildPlayerPortraitPrompt(look)
@@ -90,36 +83,22 @@ export async function POST(req: Request) {
       return Response.json({ error: breaker.playerMessage, code: breaker.code }, { status: 429 })
     }
 
-    const imageUrl = await getOrCreateGeneratedArt(key, () => prompt)
-    if (imageUrl) {
-      await recordAiCall({
-        userId,
-        kind: "portrait",
-        callType: "portrait",
-        provider: "openrouter",
-        modelName: "google/gemini-2.5-flash-image",
-        status: "ok",
-        estimatedCostMicrocents: estimateAiCallCostMicrocents({
-          model: "google/gemini-2.5-flash-image",
-          callType: "portrait",
-          units: 1,
-        }),
-      })
-      return Response.json({ imageUrl, cached: false, fallback: null })
-    }
-
+    const portraitModel = resolveSceneImageModel(imagePlan.artTier)
+    const imageUrl = await getOrCreateMockTieredArt(key, imagePlan.artTier)
     await recordAiCall({
       userId,
-      kind: "other",
+      kind: "portrait",
       callType: "portrait",
-      provider: "openrouter",
-      modelName: "google/gemini-2.5-flash-image",
-      status: "error",
-      estimatedCostMicrocents: 0,
+      provider: "none",
+      modelName: portraitModel,
+      status: "ok",
+      estimatedCostMicrocents: estimateAiCallCostMicrocents({
+        model: portraitModel,
+        callType: "portrait",
+        units: 1,
+      }),
     })
-
-    logger.warn("portrait_openrouter_failed", { key: key.slice(0, 32) })
-    return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" })
+    return Response.json({ imageUrl, cached: false, fallback: null })
   } catch (error) {
     logger.error("portrait_generation_error", { err: String(error) })
     return Response.json({ imageUrl: null, cached: false, fallback: "silhouette" }, { status: 200 })
