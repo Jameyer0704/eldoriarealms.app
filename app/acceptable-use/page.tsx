@@ -9,6 +9,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "Acceptable Use — Eldoria",
   path: "/acceptable-use",
+  description:
+    "What you may not do on Eldoria, including scraping, evading quotas, illegal content, and harming other players.",
 })
 
 export default function AcceptableUsePage() {

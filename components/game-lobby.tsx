@@ -45,7 +45,6 @@ import { PrimaryAction } from "@/components/ui/primary-action"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { GuestAgeGate } from "@/components/game/guest-age-gate"
-
 interface GameLobbyProps {
   libraryFailed?: boolean
   initialCampaigns: CampaignLibraryCard[]
@@ -266,6 +265,8 @@ export function GameLobby({
             {recap && recap.streak > 0 ? (
               <DailyStreakChip streak={recap.streak} continuesToday={recap.continuesToday} />
             ) : null}
+            <Link href="/worlds">Worlds</Link>
+            <Link href="/guides">Guides</Link>
             <Link href="/pricing">Pricing</Link>
             <AccountMenu />
           </nav>
@@ -320,14 +321,33 @@ export function GameLobby({
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>
             ) : signedIn ? (
-              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void playEldoria(newGameName.trim() || "Eldoria")}>
-                {isCreating ? "Opening your tale…" : "Play Eldoria"}<ArrowRight size={18} aria-hidden />
-              </PrimaryAction>
-            ) : (
-              <PrimaryAction disabled={busy} onClick={() => startGuestOrSignedPlay()}>
+              <Link
+                href="/"
+                aria-disabled={busy || !legalResolved || undefined}
+                className={busy || !legalResolved ? "pointer-events-none opacity-50" : undefined}
+                onClick={(event) => {
+                  event.preventDefault()
+                  if (busy || !legalResolved) return
+                  void playEldoria(newGameName.trim() || "Eldoria")
+                }}
+              >
                 {isCreating ? "Opening your tale…" : "Play Eldoria"}
                 <ArrowRight size={18} aria-hidden />
-              </PrimaryAction>
+              </Link>
+            ) : (
+              <Link
+                href="/"
+                aria-disabled={busy || undefined}
+                className={busy ? "pointer-events-none opacity-50" : undefined}
+                onClick={(event) => {
+                  event.preventDefault()
+                  if (busy) return
+                  startGuestOrSignedPlay()
+                }}
+              >
+                {isCreating ? "Opening your tale…" : "Play Eldoria"}
+                <ArrowRight size={18} aria-hidden />
+              </Link>
             )}
             {signedIn && active ? (
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[16rem]">
@@ -487,6 +507,14 @@ export function GameLobby({
               </div>
             </DisclosureSheet>
           </div>
+          {!active && !signedIn && (
+            <p className={styles.mobileGuestNote}>Free · 4 guest turns · no download</p>
+          )}
+          {!active && (
+            <p className={styles.keyword}>
+              Eldoria Realms is a free AI fantasy RPG in your browser. Choose a hero, make a choice, roll the dice, and keep a story that remembers you. No download.
+            </p>
+          )}
           {!active && !signedIn && (
             <p className={styles.fine}>
               Guests get {guestTurnCountLabel()} after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
