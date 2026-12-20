@@ -1049,10 +1049,16 @@
       "template": "tavern",
       "layers": {
         "midground": {
-          "day": "TODO:location-lantern-lark-day-mid",
-          "night": "TODO:location-lantern-lark-night-mid"
+          "day": "location-lantern-lark-day-mid",
+          "dusk": "location-lantern-lark-dusk-mid",
+          "night": "location-lantern-lark-night-mid"
         },
-        "foreground": "TODO:location-lantern-lark-dusk-fg"
+        "foreground": "location-lantern-lark-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-lantern-lark-day-fg",
+          "dusk": "location-lantern-lark-dusk-fg",
+          "night": "location-lantern-lark-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
