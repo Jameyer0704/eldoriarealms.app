@@ -1,7 +1,7 @@
 # Release prep: `eldoria-overhaul` → `main` (R1)
 
 **Prepared:** 2026-12-20  
-**Branch tip:** `eldoria-overhaul` @ `1f68e98` (after #156 combat test fix)  
+**Branch tip:** `eldoria-overhaul` @ `9a11092` (#156–#158: combat test, release doc, lint)  
 **Scope:** Documentation and local gate only — **do not merge to `main` or change production** until the X-I stream and release owner sign off.
 
 Prod database referenced below: Neon project `viyypbukyfwipddenpcr`, application role `eldoria_app`. Idempotency was verified from SQL (`IF NOT EXISTS`, `ON CONFLICT DO NOTHING`, `DROP … IF EXISTS`) and unit tests under `tests/**/migration-*.test.ts`; **no live apply was run against prod in this prep.**
@@ -32,7 +32,7 @@ Roughly **880 files** delta. Major themes:
 
 | Step | Command | Result |
 |------|---------|--------|
-| Lint | `npm run lint` | **Fail** — exit `1`; **5 errors**, 79 warnings. Errors: `react-hooks/refs` in `use-explore-economy-actions.ts`, `scene-portrait.tsx`, `scene-stage.tsx`; `prefer-const` in `tests/game/explore/travel.test.ts` (2). Warnings are mostly unused vars / `no-img-element`. |
+| Lint | `npm run lint` | **Pass** — exit `0`; **0 errors**, 79 warnings (unused vars / `no-img-element`; pre-existing style). Fixed in #158. |
 | Typecheck | `npm run typecheck` | **Pass** |
 | Tests | `npm run coverage` | **Pass** — **428** files, **1897** tests (after #156 end-turn test fix). |
 | Production build | `npm run build` | **Pass** — Next.js 16.2.6; expected Better Auth warnings without local secrets. |
@@ -142,8 +142,7 @@ Use **390×844** (iPhone) for explore where noted. Billing pages must show **no 
 
 ## 8. Known follow-ups (not blocking doc)
 
-1. **Lint errors** (5) on overhaul-only files — fix before treating lint as green in CI.  
-2. **026 affiliate RLS** — Tables have RLS on without `eldoria_app` policies; confirm app DB role matches how Drizzle connects in prod.  
+1. **026 affiliate RLS** — Tables have RLS on without `eldoria_app` policies; confirm app DB role matches how Drizzle connects in prod.  
 3. **X-I stream** — Still in flight elsewhere; keep `main` / prod unchanged until coordinated release.
 
 ---
