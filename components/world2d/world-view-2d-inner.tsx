@@ -51,6 +51,7 @@ type SceneDeps = {
   onWarp: (warp: WorldRegionWarp) => void
   getBaseZoom: () => number
   setBaseZoom: (z: number) => void
+  onSceneCreateFailed: () => void
 }
 
 const TAP_MOVE_CANCEL_PX = 14
@@ -187,6 +188,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
       const parentWidth = el.clientWidth || PHONE_REFERENCE_CSS_WIDTH
       const zoomState = { base: cameraZoomForViewport(parentWidth) }
+      let phaserGame: import("phaser").Game | null = null
+      const failSceneCreate = () => {
+        if (destroyed) return
+        phaserGame?.destroy(true)
+        phaserGame = null
+        gameRef.current = null
+        setLoadFailed(true)
+      }
       const deps: SceneDeps = {
         region,
         hubScene,
@@ -202,6 +211,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         setBaseZoom: (z) => {
           zoomState.base = z
         },
+        onSceneCreateFailed: failSceneCreate,
       }
 
       class WorldScene extends Phaser.Scene {
@@ -281,6 +291,15 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         create() {
+          try {
+            this.runWorldCreate()
+          } catch (err) {
+            logger.warn("world2d_scene_create_failed", { reason: String(err) })
+            deps.onSceneCreateFailed()
+          }
+        }
+
+        runWorldCreate() {
           const { collision } = deps.region
           const worldW = collision.cols * LOGICAL_TILE_PX
           const worldH = collision.rows * LOGICAL_TILE_PX
@@ -495,7 +514,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
       }
 
-      const game = new Phaser.Game({
+      phaserGame = new Phaser.Game({
         type: Phaser.WEBGL,
         parent: el,
         backgroundColor: "#1a1f28",
@@ -514,9 +533,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         scene: WorldScene,
       })
 
-      gameRef.current = game
+      gameRef.current = phaserGame
       return () => {
-        game.destroy(true)
+        phaserGame?.destroy(true)
+        phaserGame = null
         gameRef.current = null
       }
     }
