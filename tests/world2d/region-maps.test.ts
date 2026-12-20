@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import {
   collisionForRegion,
   detectEdgeWallRows,
+  detectAdjacentBuildingStamps,
   detectGroundCheckerboard,
   detectRepeatedFacadeWalls,
   validateGeneratedMap,
@@ -36,6 +37,10 @@ describe("world2d region maps", () => {
       expect(
         detectRepeatedFacadeWalls(map),
         detectRepeatedFacadeWalls(map).join("\n"),
+      ).toEqual([])
+      expect(
+        detectAdjacentBuildingStamps(map),
+        detectAdjacentBuildingStamps(map).join("\n"),
       ).toEqual([])
     })
   }
