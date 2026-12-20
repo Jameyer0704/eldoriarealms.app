@@ -9,8 +9,8 @@ import {
 } from "@/lib/world2d/constants"
 import {
   createPlayerWalkV2Animations,
+  getActivePlayerIdleSheet,
   PLAYER_IDLE_TEXTURE,
-  PLAYER_IDLE_URL,
   PLAYER_WALK_TEXTURE,
   PLAYER_WALK_V2_URL,
   playerIdleAnimKey,
@@ -42,7 +42,8 @@ export function queuePlayerSpriteLoads(load: Phaser.Loader.LoaderPlugin): void {
     frameWidth: WALK_FRAME_WIDTH,
     frameHeight: WALK_FRAME_HEIGHT,
   })
-  load.spritesheet(PLAYER_IDLE_TEXTURE, PLAYER_IDLE_URL, {
+  const idle = getActivePlayerIdleSheet()
+  load.spritesheet(PLAYER_IDLE_TEXTURE, idle.url, {
     frameWidth: WALK_FRAME_WIDTH,
     frameHeight: WALK_FRAME_HEIGHT,
   })
@@ -66,7 +67,7 @@ export function createPlayer(
   _map: unknown,
   spawn: PlayerSpawn,
 ): PlayerHandle {
-  createPlayerWalkV2Animations(scene.anims)
+  createPlayerWalkV2Animations(scene.anims, getActivePlayerIdleSheet())
   const facing0 = spawn.facing ?? "down"
   const sprite = scene.physics.add.sprite(spawn.x, spawn.y, PLAYER_WALK_TEXTURE, 0)
   applyPlayerBody(sprite)

@@ -24,6 +24,11 @@ import {
 import { findPath, nearestWalkableTile } from "@/lib/world2d/pathfinding"
 import { createPlayer, queuePlayerSpriteLoads, type PlayerHandle } from "@/lib/world2d/player"
 import {
+  probePlayerIdleV14Present,
+  resolvePlayerIdleSheet,
+  setActivePlayerIdleSheet,
+} from "@/lib/world2d/player/anims"
+import {
   WORLD2D_ACTORS_CHANGED_EVENT,
   desiredActorMarkers,
   desiredActorMarkersFromMap,
@@ -499,6 +504,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         return
       }
       if (destroyed) return
+
+      const idleV14Present = await probePlayerIdleV14Present()
+      if (destroyed) return
+      setActivePlayerIdleSheet(resolvePlayerIdleSheet(idleV14Present))
 
       const mapContract = readMapContract(mapJson)
       const collision = region.collision

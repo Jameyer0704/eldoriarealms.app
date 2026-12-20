@@ -6,6 +6,7 @@ import {
   prefersM4a,
   resolveAmbientName,
   resolveSfxName,
+  world2dAudioTracksPresent,
   type AmbientLoopName,
   type WorldAudioName,
 } from "@/lib/world2d/audio/catalog"
@@ -299,6 +300,7 @@ class SceneAudio implements World2dAudioHandle {
   }
 
   private async loadAll(): Promise<void> {
+    if (!world2dAudioTracksPresent()) return
     const ctx = this.ensureContext()
     if (!ctx || typeof fetch === "undefined") return
     const names: WorldAudioName[] = [...AMBIENT_LOOP_NAMES, ...SFX_NAMES]
