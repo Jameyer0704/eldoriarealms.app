@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
+import Image from "next/image"
 import Link from "next/link"
 import { LandingHero, landingTitleMotionClass } from "@/components/landing/landing-hero"
 import { DailyStreakChip } from "@/components/landing/daily-streak-chip"
@@ -13,7 +14,8 @@ import landingMobile from "@/components/landing/landing-mobile.module.css"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import styles from "@/components/marketing/tide-cover.module.css"
 import { HarborPortrait } from "@/components/character/harbor-sprite"
-import { canvasPosition, localMapPaintings } from "@/lib/game/world-canvas"
+import { AtlasPainting } from "@/components/game/atlas-painting"
+import { canvasPosition, regionArtUrl } from "@/lib/game/world-canvas"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -206,7 +208,6 @@ export function GameLobby({
   )
 
   const savedArea = active?.location ? canvasPosition(active.location)?.area : undefined
-  const savedPainting = savedArea ? localMapPaintings[savedArea] : undefined
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
   const heroAlt = "Lantern light over the harbor — Eldoria title art."
   const guestHeroMotion = landingTitleMotionClass(reducedMotion)
@@ -217,17 +218,19 @@ export function GameLobby({
       <header className={coverClass}>
         {signedIn ? (
           <div className={styles.plate} aria-hidden="true">
-            {savedPainting ? (
-              <svg className={styles.savedSceneArt} data-saved-region={savedArea}
-                viewBox={`${savedPainting.column * 768} ${savedPainting.row * 512} 768 512`}
-                preserveAspectRatio="xMidYMid slice" focusable="false">
-                <image href={savedPainting.src} width="1536" height="1024" />
-              </svg>
+            {savedArea ? (
+              <Image
+                data-saved-region={savedArea}
+                src={regionArtUrl(savedArea)}
+                alt=""
+                className={styles.savedSceneArt}
+                fill
+                unoptimized
+                loading="lazy"
+                fetchPriority="high"
+              />
             ) : (
-              <svg className={styles.savedSceneArt} viewBox="0 0 1536 1024"
-                preserveAspectRatio="xMidYMid slice" focusable="false">
-                <image href="/images/eldoria-painted-atlas.webp" width="1536" height="1024" />
-              </svg>
+              <AtlasPainting className={styles.savedSceneArt} />
             )}
           </div>
         ) : (

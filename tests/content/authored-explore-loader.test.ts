@@ -28,6 +28,27 @@ describe("authored explore loader", () => {
     expect(byLocationId.get("loc-harbor-docks")).toBeDefined()
   })
 
+  it("validates embeds on demand without leaking fixture lookups into the shared cache", () => {
+    const locations = loadAuthoredLocations().map((location) =>
+      location.id === "loc-moon-garden" ? { ...location, explore: {} } : location,
+    )
+    expect(getExploreSceneByLocationId("loc_harbor_docks", { locations })?.locationId).toBe("loc-harbor-docks")
+    expect(() => getExploreSceneByLocationId("loc-moon-garden", { locations })).toThrow(/explore_scene_invalid/)
+    expect(() => loadAllExploreScenes({ locations })).toThrow(/explore_scene_invalid/)
+    expect(getExploreSceneByLocationId("loc-moon-garden")?.locationId).toBe("loc-moon-garden")
+  })
+
+  it("also resolves a map id when a location has only a standalone scene", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eldoria-explore-"))
+    tempDirs.push(dir)
+    const location = loadAuthoredLocations().find((row) => row.id === "loc-harbor-docks")!
+    const scene = getExploreSceneByLocationId(location.id)!
+    const standalone = { ...scene, walkable: scene.walkable.map((row) => ".".repeat(row.length)) }
+    fs.writeFileSync(path.join(dir, "batch-01-test.json"), JSON.stringify([standalone]))
+    const options = { locations: [{ ...location, explore: undefined }], exploreDir: dir }
+    expect(getExploreSceneByLocationId("loc_harbor_docks", options)?.walkable).toEqual(standalone.walkable)
+  })
+
   it("does not change Sage location batch loading", () => {
     const locations = loadAuthoredLocations()
     expect(locations.some((l) => l.id === "loc-harbor-docks")).toBe(true)

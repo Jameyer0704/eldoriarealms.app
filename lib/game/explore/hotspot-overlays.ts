@@ -83,6 +83,14 @@ export function applyHotspotOverlay(scene: ExploreScene, overlay: HotspotOverlay
   }
 }
 
+// Authored scenes are immutable. Reuse the overlay for board loads and turns
+// without keeping stale scenes alive when the content cache is cleared.
+const renderedScenes = new WeakMap<ExploreScene, ExploreScene>()
+
 export function sceneForRenderer(scene: ExploreScene): ExploreScene {
-  return applyHotspotOverlay(scene, loadHotspotOverlay(scene.locationId))
+  const cached = renderedScenes.get(scene)
+  if (cached) return cached
+  const rendered = applyHotspotOverlay(scene, loadHotspotOverlay(scene.locationId))
+  renderedScenes.set(scene, rendered)
+  return rendered
 }

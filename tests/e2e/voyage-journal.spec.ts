@@ -1,6 +1,6 @@
 import { test, expect } from "./local"
 
-test("a returning phone player reads chapter outcomes and finds the witnesses and places", async ({
+test("a returning phone player reads chapter outcomes and finds their witness and places", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 680 })
@@ -26,10 +26,14 @@ test("a returning phone player reads chapter outcomes and finds the witnesses an
   await expect(voyage.getByText("The Salt Archive")).toHaveCount(0)
   await voyage.locator("summary").filter({ hasText: "The Bell Below" }).press("Enter")
   await expect(voyage.getByText(/owe the harbor/)).toBeVisible()
-  await page.getByRole("tab", { name: "People", exact: true }).press("Enter")
-  await expect(page.getByText("Neris Reed", { exact: true })).toBeVisible()
-  await page.getByRole("tab", { name: "World", exact: true }).press("Enter")
+  // The journal and the surrounding drawer each have their own Bonds tab.
+  const journal = page.getByRole("tablist", { name: "Journal sections" })
+  await journal.getByRole("tab", { name: "Bonds" }).press("Enter")
+  await expect(page.getByText("Orren Vale · Oathkeepers", { exact: true })).toBeVisible()
+  await expect(page.getByText(/You braid your witness threads together/)).toBeVisible()
+  await journal.getByRole("tab", { name: "Places" }).press("Enter")
   await expect(page.getByText("Moon Garden", { exact: true })).toBeVisible()
+  await journal.getByRole("tab", { name: "Choices" }).press("Enter")
   await expect(page.getByText(/owe the harbor/)).toBeVisible()
   expect(await menu.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)

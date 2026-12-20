@@ -1,7 +1,7 @@
 import { BOSS_HARBOR_BAILIFF_VANE, bossById, type BossDef } from "@/lib/game/bosses"
 import type { GridCell } from "@/lib/game/explore/path"
 import type { ExploreScene } from "@/lib/game/explore/schema"
-import { normToWalkCell } from "@/lib/game/explore/schema"
+import { normToWalkCell } from "@/lib/game/explore/walk-grid"
 import type { ExploreCombatFighter } from "@/lib/game/explore/combat-types"
 
 export type MockEnemyTemplate = {

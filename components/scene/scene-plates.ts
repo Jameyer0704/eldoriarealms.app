@@ -67,6 +67,7 @@ export function defaultCartoonLayers(
   variant: LocationPlateVariant,
   mobile: boolean,
 ): SceneLayerSet {
+  if (!CARTOON_LOCATION_SLUGS.some((slug) => slug === locationSlug)) return { bg: null }
   const plate = cartoonLocationPlateUrl(locationSlug, variant, mobile)
   return { bg: plate, mid: null, fg: null }
 }

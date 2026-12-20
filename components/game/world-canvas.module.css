@@ -90,7 +90,6 @@
 }
 .painting {object-fit:cover; border-radius:inherit}
 .localPainting {position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
-.localPainting img {position:absolute;display:block;width:200%;height:200%;max-width:none;object-fit:fill}
 .landscape {position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 .landscape img {object-fit:cover;object-position:right center;transform:scale(1.35);transform-origin:right center}
 [data-art="frosthold"] .landscape img {object-position:left center;transform:scale(2.25);transform-origin:left 35%}

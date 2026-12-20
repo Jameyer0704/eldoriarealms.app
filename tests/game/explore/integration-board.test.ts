@@ -1,6 +1,9 @@
 import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
+import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
+import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { resolveLocationId } from "@/lib/game/locations"
 
 function read(rel: string): string {
   return fs.readFileSync(path.join(process.cwd(), rel), "utf8")
@@ -18,7 +21,13 @@ describe("X-I board integration", () => {
 
   it("passes explore scenes from the game page server loader", () => {
     expect(read("app/game/[sessionId]/page.tsx")).toMatch(/serializeExploreScenesPack/)
-    expect(read("lib/game/explore/explore-scenes-pack.ts")).toMatch(/loadAllExploreScenes/)
+    const scenes = serializeExploreScenesPack()
+    const id = resolveLocationId("Lantern Quay")!
+    expect(Object.keys(scenes)).toEqual([id])
+    expect(scenes[id].locationId).toBe("loc-harbor-docks")
+    expect(scenes[id].hotspots.find((h) => h.id === "hs-tide-register")?.standAt).toEqual({ x: 0.2, y: 0.64 })
+    expect(requireExploreSceneByLocationId(id)).toBe(requireExploreSceneByLocationId(scenes[id].locationId))
+    expect(serializeExploreScenesPack()[id]).toBe(scenes[id])
   })
 
   it("exposes explore mount from world-scene for living-scene integration", () => {

@@ -97,8 +97,11 @@ function mechanicalFor(item: CanonicalItem): string {
 
 export function libraryItemFromCanonical(id: string): LibraryItem | undefined {
   const item = allCanonical().find((c) => c.id === id)
-  if (!item) return undefined
-  const sensory = CANONICAL_SENSORY[id] ?? item.description.split(/(?<=[.!?])\s+/)[0].trim()
+  return item && toLibraryItem(item)
+}
+
+function toLibraryItem(item: CanonicalItem): LibraryItem {
+  const sensory = CANONICAL_SENSORY[item.id] ?? item.description.split(/(?<=[.!?])\s+/)[0].trim()
   return {
     kind: "item",
     id: item.id,
@@ -113,4 +116,4 @@ export function libraryItemFromCanonical(id: string): LibraryItem | undefined {
 /** 58 canonical items adapted from lib/game/content/items.ts */
 export const CANONICAL_LIBRARY_ITEMS: LibraryItem[] = allCanonical()
   .sort((a, b) => a.id.localeCompare(b.id))
-  .map((c) => libraryItemFromCanonical(c.id)!)
+  .map(toLibraryItem)

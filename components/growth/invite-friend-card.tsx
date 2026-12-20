@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { getMyPlayerInvite } from "@/app/actions/growth-actions"
-import { INVITE_CARD_BODY, INVITE_CARD_TITLE, INVITE_SHARE_TEXT } from "@/lib/growth/player-referral-math"
+import { INVITE_CARD_BODY, INVITE_CARD_TITLE, INVITE_SHARE_TEXT } from "@/lib/growth/invite-copy"
 
 export function InviteFriendCard({ variant }: { variant: "account" | "compact" }) {
   const [code, setCode] = useState<string | null>(null)

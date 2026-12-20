@@ -1,8 +1,10 @@
 "use client"
 
+import dynamic from "next/dynamic"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { placeLabel } from "@/lib/game/place-label"
 import { savedScene } from "@/lib/game/saved-scene"
-import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo, useReducer } from "react"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
 import { NarratorMode } from "./game/narrator-mode"
@@ -18,9 +20,7 @@ import { arrivalAt } from "@/lib/game/arrival"
 import { BoardCreatorEntry } from "@/components/game/board-creator-entry"
 import { BoardLivingScene } from "@/components/game/board-living-scene"
 import { BoardPlayLayout } from "@/components/game/board-play-layout"
-import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
-import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
@@ -30,7 +30,6 @@ import { canvasPosition } from "@/lib/game/world-canvas"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { RoleplayInput } from "./game/roleplay-input"
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import {
   ChevronDown,
@@ -86,17 +85,16 @@ import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
-import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
+import { readWorldClock } from "@/lib/game/world-clock"
 import {
   giveStoryItem,
   useStoryItem as consumeStoryItem,
 } from "@/app/actions/inventory-actions"
-import { LevelUpModal } from "@/components/level-up-modal"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 
 // HUD Components
-import { CombatPanel, NarrationPanel } from "@/components/hud"
+import { NarrationPanel } from "@/components/hud/narration-panel"
 import { CombatActionBar } from "@/components/hud/combat-action-bar"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import {
@@ -133,13 +131,9 @@ import { TurnUpgradeSheet } from "@/components/billing/turn-upgrade-sheet"
 import { shouldOfferTurnRefill, turnsRemaining } from "@/lib/billing/turn-remaining"
 
 // Game board sub-components (presentational; this container owns all state)
-import {
-  GameHeader,
-  GameSidebar,
-  MobileDrawerContent,
-  type DrawerTab,
-  AgeVerificationModal,
-} from "@/components/game"
+import { GameHeader } from "@/components/game/game-header"
+import { AgeVerificationModal } from "@/components/game/age-verification-modal"
+import type { DrawerTab } from "@/components/game/mobile-drawer-content"
 import { ChapterRecapBanner } from "@/components/game/chapter-recap-card"
 import { SaveStoryBanner } from "@/components/game/save-story-banner"
 import {
@@ -171,8 +165,6 @@ import { applyFreshPlayerNotes } from "@/lib/game/player-notes"
 import { applyFreshTurnReactions, type TurnReactions } from "@/lib/game/turn-reactions"
 import { applyFreshDmLength, type DmLength } from "@/lib/game/dm-length"
 import { buildHeroCardData } from "@/lib/game/hero-card"
-import { QuickReferenceModal } from "@/components/hud/quick-reference-modal"
-import { StorybookReaderModal } from "@/components/hud/storybook-reader-modal"
 import { AmbienceHost } from "@/components/hud/ambience-host"
 import {
   COMPOSER_DRAFT_DEBOUNCE_MS,
@@ -190,6 +182,45 @@ import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
 import { buildQuickGlance } from "@/lib/game/quick-glance"
 import { QuickGlanceStrip } from "@/components/game/quick-glance-strip"
 import { buildDiscoveredLocations, travelPrefill } from "@/lib/game/world-map-log"
+
+function LoadingPanel() {
+  return <div role="status" className="p-3 text-sm text-muted-foreground">Loading…</div>
+}
+
+// A panel can be closed by a keyboard shortcut or travel even before the
+// drawer has been opened. Avoid pulling in its chunk for a no-op close.
+function drawerVisibility(previous: boolean | undefined, open: boolean) {
+  return !open && previous === undefined ? undefined : open
+}
+
+function LoadingOverlay() {
+  return <div role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 text-center">Loading…</div>
+}
+
+const GameSidebar = dynamic(() => import("@/components/game/game-sidebar").then((m) => m.GameSidebar), {
+  loading: LoadingPanel,
+})
+const MobileGameDrawer = dynamic(() => import("@/components/game/mobile-drawer-content").then((m) => m.MobileGameDrawer), {
+  loading: LoadingOverlay,
+})
+const BoardToolPanels = dynamic(() => import("@/components/game/board-tool-panels").then((m) => m.BoardToolPanels), {
+  loading: LoadingPanel,
+})
+const ExploreBoardMount = dynamic(() => import("@/components/explore/explore-board-mount").then((m) => m.ExploreBoardMount), {
+  loading: () => <Skeleton className={play.sceneSlot} aria-label="Loading scene" role="status" />,
+})
+const CombatPanel = dynamic(() => import("@/components/hud/combat-panel").then((m) => m.CombatPanel), {
+  loading: LoadingPanel,
+})
+const LevelUpModal = dynamic(() => import("@/components/level-up-modal").then((m) => m.LevelUpModal), {
+  loading: LoadingOverlay,
+})
+const QuickReferenceModal = dynamic(() => import("@/components/hud/quick-reference-modal").then((m) => m.QuickReferenceModal), {
+  loading: LoadingOverlay,
+})
+const StorybookReaderModal = dynamic(() => import("@/components/hud/storybook-reader-modal").then((m) => m.StorybookReaderModal), {
+  loading: LoadingOverlay,
+})
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -285,8 +316,10 @@ export function GameBoard({
   const [error, setError] = useState<string | null>(null)
   const [quotaView, setQuotaView] = useState<(QuotaView & { payer?: "you" | "host" }) | null>(null)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
-  const [guideOpen, setGuideOpen] = useState(false)
-  const [storybookOpen, setStorybookOpen] = useState(false)
+  const isMobile = useIsMobile()
+  // Load these sheets on first use, then preserve reader settings between visits.
+  const [guideOpen, setGuideOpen] = useState<boolean>()
+  const [storybookOpen, setStorybookOpen] = useState<boolean>()
   const [billingOffers, setBillingOffers] = useState<{
     plans: UpgradePlanCard[]
     pack: UpgradePackCard
@@ -310,7 +343,7 @@ export function GameBoard({
   const [rightPanelContent, setRightPanelContent] = useState<RightPanel | null>(null)
 
   // Mobile drawer state
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useReducer(drawerVisibility, undefined)
   const [transcriptJump, setTranscriptJump] = useState<{ id: string; token: number } | null>(null)
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<DrawerTab>("character")
@@ -1427,7 +1460,7 @@ export function GameBoard({
   }, [])
 
   // Derive player spells from currentPlayer.spells (JSONB: string[] or stringified string[])
-  const playerSpells: string[] = (() => {
+  const playerSpells = useMemo<string[]>(() => {
     const raw = currentPlayer.spells
     if (!raw) return []
     if (Array.isArray(raw)) return raw as string[]
@@ -1440,7 +1473,7 @@ export function GameBoard({
       }
     }
     return []
-  })()
+  }, [currentPlayer.spells])
 
   const hpPercent = Math.round((currentPlayer.hit_points / currentPlayer.max_hit_points) * 100)
   // armor_class is already the full AC (armor base + shield + Dex, from
@@ -1450,44 +1483,46 @@ export function GameBoard({
 
   // Append the optimistic echo of the player's own action (cleared once the
   // real event is persisted) so the feed feels instant.
-  const showOptimisticAction =
-    optimisticAction != null &&
-    !hasPersistedPlayerAction(events, currentPlayer.id, optimisticAction, currentPlayer.character_name)
+  const displayEvents = useMemo(() => {
+    if (
+      optimisticAction == null ||
+      hasPersistedPlayerAction(events, currentPlayer.id, optimisticAction, currentPlayer.character_name)
+    ) return events
 
-  const displayEvents: GameEvent[] = showOptimisticAction
-    ? [
-        ...events,
-        {
-          id: "optimistic-pending",
-          session_id: initialSession.id,
-          player_id: currentPlayer.id,
-          event_type: "player_action",
-          message: formatPlayerActionMessage(currentPlayer.character_name, optimisticAction),
-          created_at: new Date().toISOString(),
-          dice_data: null,
-        } as unknown as GameEvent,
-      ]
-    : events
+    return [
+      ...events,
+      {
+        id: "optimistic-pending",
+        session_id: initialSession.id,
+        player_id: currentPlayer.id,
+        event_type: "player_action",
+        message: formatPlayerActionMessage(currentPlayer.character_name, optimisticAction),
+        created_at: new Date().toISOString(),
+        dice_data: null,
+      } as unknown as GameEvent,
+    ]
+  }, [events, currentPlayer.id, currentPlayer.character_name, initialSession.id, optimisticAction])
 
-  const transcriptMessages: TranscriptSearchMessage[] = displayEvents.map((event) => ({
-    id: event.id,
-    eventType: event.event_type,
-    message: event.message,
-    playerId: event.player_id,
-  }))
-  const timelineMessages: ChapterTimelineMessage[] = displayEvents.map((event) => ({
-    id: event.id,
-    eventType: event.event_type,
-    message: event.message,
-    diceData: event.dice_data,
-  }))
-  const bookmarkedIds = storyMemory?.bookmarks?.map((row) => row.eventId) ?? []
-
-  const quickGlance = buildQuickGlance({
-    memory: storyMemory,
-    items: inventory,
-    spells: playerSpells,
-  })
+  // Search and chapter views share the same history. Avoid scanning the
+  // entire transcript twice for every draft keystroke or streamed token.
+  const timelineMessages = useMemo<(TranscriptSearchMessage & ChapterTimelineMessage)[]>(
+    () => displayEvents.map((event) => ({
+      id: event.id,
+      eventType: event.event_type,
+      message: event.message,
+      playerId: event.player_id,
+      diceData: event.dice_data,
+    })),
+    [displayEvents],
+  )
+  const bookmarkedIds = useMemo(
+    () => storyMemory?.bookmarks?.map((row) => row.eventId) ?? [],
+    [storyMemory?.bookmarks],
+  )
+  const quickGlance = useMemo(
+    () => buildQuickGlance({ memory: storyMemory, items: inventory, spells: playerSpells }),
+    [storyMemory, inventory, playerSpells],
+  )
 
   // Multiplayer presence: whose turn is it (only meaningful with >1 seat).
   const turnPlayer = currentTurnPlayerId
@@ -1662,40 +1697,42 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           DESKTOP LEFT SIDEBAR (hidden on mobile)
          ══════════════════════════════════════ */}
-      <GameSidebar
-        open={leftSidebarOpen}
-        currentPlayer={currentPlayer}
-        allPlayers={allPlayers}
-        inventory={inventory}
-        effectiveAC={effectiveAC}
-        playerSpells={playerSpells}
-        isWaitingForRoll={isWaitingForRoll}
-        rightPanelContent={rightPanelContent}
-        onClose={() => setLeftSidebarOpen(false)}
-        onSelectPanel={handleSelectPanel}
-        onToggleEquip={handleToggleEquip}
-        storyMemory={readerMemory}
-        recap={chapterRecap}
-        sessionId={initialSession.id}
-        milestones={milestoneStatuses}
-        bondDeltas={bondDeltas}
-        onAppearanceSaved={() => void loadGameData()}
-        onUseItem={handleUseItem}
-        onDropItem={handleDropItem}
-        isHost={initialSession.owner_user_id === currentPlayer.user_id}
-        currentTurnPlayerId={currentTurnPlayerId}
-        onBookmarksChange={handleBookmarksChange}
-        heroCard={heroCard}
-        onSpeakCompanion={prefillCompanionPrompt}
-        transcriptMessages={transcriptMessages}
-        timelineMessages={timelineMessages}
-        bookmarkedIds={bookmarkedIds}
-        onJumpToMessage={jumpToTranscriptMessage}
-        onPinnedFactsChange={handlePinnedFactsChange}
-        onPlayerNotesChange={handlePlayerNotesChange}
-        searchRequest={storySearchRequest}
-        onOpenStorybook={() => setStorybookOpen(true)}
-      />
+      {leftSidebarOpen && !isMobile && (
+        <GameSidebar
+          open={leftSidebarOpen}
+          currentPlayer={currentPlayer}
+          allPlayers={allPlayers}
+          inventory={inventory}
+          effectiveAC={effectiveAC}
+          playerSpells={playerSpells}
+          isWaitingForRoll={isWaitingForRoll}
+          rightPanelContent={rightPanelContent}
+          onClose={() => setLeftSidebarOpen(false)}
+          onSelectPanel={handleSelectPanel}
+          onToggleEquip={handleToggleEquip}
+          storyMemory={readerMemory}
+          recap={chapterRecap}
+          sessionId={initialSession.id}
+          milestones={milestoneStatuses}
+          bondDeltas={bondDeltas}
+          onAppearanceSaved={() => void loadGameData()}
+          onUseItem={handleUseItem}
+          onDropItem={handleDropItem}
+          isHost={initialSession.owner_user_id === currentPlayer.user_id}
+          currentTurnPlayerId={currentTurnPlayerId}
+          onBookmarksChange={handleBookmarksChange}
+          heroCard={heroCard}
+          onSpeakCompanion={prefillCompanionPrompt}
+          transcriptMessages={timelineMessages}
+          timelineMessages={timelineMessages}
+          bookmarkedIds={bookmarkedIds}
+          onJumpToMessage={jumpToTranscriptMessage}
+          onPinnedFactsChange={handlePinnedFactsChange}
+          onPlayerNotesChange={handlePlayerNotesChange}
+          searchRequest={storySearchRequest}
+          onOpenStorybook={() => setStorybookOpen(true)}
+        />
+      )}
 
       {/* ══════════════════════════════════════
           MAIN CONTENT AREA
@@ -1719,7 +1756,7 @@ export function GameBoard({
           currentPlayer={currentPlayer}
           hpPercent={hpPercent}
           leftSidebarOpen={leftSidebarOpen}
-          mobileDrawerOpen={mobileDrawerOpen}
+          mobileDrawerOpen={!!mobileDrawerOpen}
           isExiting={isExiting}
           onOpenSidebar={() => setLeftSidebarOpen(true)}
           onOpenMobileDrawer={() => {
@@ -1768,14 +1805,18 @@ export function GameBoard({
           }}
           onOpenGuide={() => setGuideOpen(true)}
         />
-        <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
-        <StorybookReaderModal
-          open={storybookOpen}
-          onOpenChange={setStorybookOpen}
-          title={initialSession.name || "Eldoria"}
-          messages={timelineMessages}
-          voyage={soloCourt ? storyMemory?.tideglass : undefined}
-        />
+        {guideOpen !== undefined && (
+          <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
+        )}
+        {storybookOpen !== undefined && (
+          <StorybookReaderModal
+            open={storybookOpen}
+            onOpenChange={setStorybookOpen}
+            title={initialSession.name || "Eldoria"}
+            messages={timelineMessages}
+            voyage={soloCourt ? storyMemory?.tideglass : undefined}
+          />
+        )}
         <AmbienceHost />
 
         {!isInitializing && (
@@ -1861,6 +1902,8 @@ export function GameBoard({
         <div className={canvas ? play.explore : "contents"} data-reading={reading}>
         {canvas && exploreScene && !reading ? (
           <ExploreBoardMount
+            key={exploreScene.locationId}
+            className={play.sceneSlot}
             sessionId={initialSession.id}
             scene={exploreScene}
             storyMemory={readerMemory as Record<string, unknown> | null}
@@ -1871,7 +1914,7 @@ export function GameBoard({
             onSubmitExploreTurn={submitExploreTurn}
           />
         ) : canvas ? (
-          <WorldCanvas
+          !exploreScene && <WorldCanvas
             area={canvas.area} id={canvas.id} location={currentLocation}
             hero={currentPlayer.character_name || "Hero"}
             look={character?.harborLook} ancestry={character?.appearance?.lineage}
@@ -2256,7 +2299,7 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           DESKTOP RIGHT PANEL
          ══════════════════════════════════════ */}
-      {rightPanelContent && (
+      {rightPanelContent && !isMobile && (
         <aside className="hidden md:flex w-80 lg:w-96 border-l border-border bg-card/80 backdrop-blur-sm flex-col animate-in slide-in-from-right duration-200 shrink-0">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
@@ -2323,9 +2366,9 @@ export function GameBoard({
       {/* ══════════════════════════════════════
           MOBILE BOTTOM DRAWER (character/tools)
          ══════════════════════════════════════ */}
-      <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
-        <DrawerContent
-          className="h-[75dvh] flex flex-col"
+      {mobileDrawerOpen !== undefined && (
+        <MobileGameDrawer
+          open={mobileDrawerOpen}
           onCloseAutoFocus={(event) => {
             if (returnFocusToComposer.current) {
               event.preventDefault()
@@ -2338,55 +2381,48 @@ export function GameBoard({
             event.preventDefault()
             scrollTranscriptMessage(pending.id)
           }}
-        >
-          <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
-          <DrawerDescription className="sr-only">
-            Open Story for your journal, Items for keepsakes, or Bonds for companions.
-          </DrawerDescription>
-          <MobileDrawerContent
-            mobileDrawerTab={mobileDrawerTab}
-            storyMemory={readerMemory}
-            recap={chapterRecap}
-            setMobileDrawerTab={setMobileDrawerTab}
-            currentPlayer={currentPlayer}
-            inventory={inventory}
-            allPlayers={allPlayers}
-            playerSpells={playerSpells}
-            isWaitingForRoll={isWaitingForRoll}
-            setRightPanelContent={setRightPanelContent}
-            setMobileDrawerOpen={setMobileDrawerOpen}
-            effectiveAC={effectiveAC}
-            sessionId={initialSession.id}
-            milestones={milestoneStatuses}
-            bondDeltas={bondDeltas}
-            onAppearanceSaved={() => void loadGameData()}
-            onToggleEquip={handleToggleEquip}
-            onUseItem={handleUseItem}
-            onDropItem={handleDropItem}
-            isHost={initialSession.owner_user_id === currentPlayer.user_id}
-            currentTurnPlayerId={currentTurnPlayerId}
-            onBookmarksChange={handleBookmarksChange}
-            heroCard={heroCard}
-            onSpeakCompanion={prefillCompanionPrompt}
-            onComposeAction={prefillCompanionPrompt}
-            transcriptMessages={transcriptMessages}
-            timelineMessages={timelineMessages}
-            bookmarkedIds={bookmarkedIds}
-            onJumpToMessage={jumpToTranscriptMessage}
-            onPinnedFactsChange={handlePinnedFactsChange}
-            onPlayerNotesChange={handlePlayerNotesChange}
-            searchRequest={storySearchRequest}
-            onOpenGuide={() => setGuideOpen(true)}
-            onOpenStorybook={() => setStorybookOpen(true)}
-          />
-        </DrawerContent>
-      </Drawer>
+          mobileDrawerTab={mobileDrawerTab}
+          storyMemory={readerMemory}
+          recap={chapterRecap}
+          setMobileDrawerTab={setMobileDrawerTab}
+          currentPlayer={currentPlayer}
+          inventory={inventory}
+          allPlayers={allPlayers}
+          playerSpells={playerSpells}
+          isWaitingForRoll={isWaitingForRoll}
+          setRightPanelContent={setRightPanelContent}
+          setMobileDrawerOpen={setMobileDrawerOpen}
+          effectiveAC={effectiveAC}
+          sessionId={initialSession.id}
+          milestones={milestoneStatuses}
+          bondDeltas={bondDeltas}
+          onAppearanceSaved={() => void loadGameData()}
+          onToggleEquip={handleToggleEquip}
+          onUseItem={handleUseItem}
+          onDropItem={handleDropItem}
+          isHost={initialSession.owner_user_id === currentPlayer.user_id}
+          currentTurnPlayerId={currentTurnPlayerId}
+          onBookmarksChange={handleBookmarksChange}
+          heroCard={heroCard}
+          onSpeakCompanion={prefillCompanionPrompt}
+          onComposeAction={prefillCompanionPrompt}
+          transcriptMessages={timelineMessages}
+          timelineMessages={timelineMessages}
+          bookmarkedIds={bookmarkedIds}
+          onJumpToMessage={jumpToTranscriptMessage}
+          onPinnedFactsChange={handlePinnedFactsChange}
+          onPlayerNotesChange={handlePlayerNotesChange}
+          searchRequest={storySearchRequest}
+          onOpenGuide={() => setGuideOpen(true)}
+          onOpenStorybook={() => setStorybookOpen(true)}
+        />
+      )}
 
       {/* ══════════════════════════════════════
           MOBILE TOOL SHEET (dice/map/spells)
          ══════════════════════════════════════ */}
       <Sheet
-        open={!!rightPanelContent && typeof window !== "undefined" && window.innerWidth < 768}
+        open={!!rightPanelContent && isMobile}
         onOpenChange={(open) => { if (!open) setRightPanelContent(null) }}
       >
         <SheetContent

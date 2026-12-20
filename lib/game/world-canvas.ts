@@ -9,6 +9,10 @@ export type MapArea = PlaceRegionId | "harbor"
 type LocalMapPainting = {src: string; column: 0 | 1; row: 0 | 1}
 const platesA = "/images/eldoria-regional-plates-a.webp"
 const platesB = "/images/eldoria-regional-plates-b.webp"
+export const atlasPainting = {
+  src: "/images/eldoria-painted-atlas.webp",
+  mobileFile: "atlas-mobile.webp",
+}
 
 /** The position of each 3:2 scene in its 2×2 painting sheet. */
 export const localMapPaintings = {
@@ -21,6 +25,11 @@ export const localMapPaintings = {
   llerivalen: {src: platesB, column: 0, row: 1},
   harbor: {src: platesB, column: 1, row: 1},
 } satisfies Record<MapArea, LocalMapPainting>
+
+/** Public URL of one build-time crop, shared by the lobby and the play board. */
+export function regionArtUrl(area: MapArea) {
+  return `/images/regions/${area}.webp`
+}
 
 // All three scales use the same 720 × 480 coordinate system. Detached labels
 // keep the buildings, bridges and the moving hero visible on small displays.
@@ -94,6 +103,9 @@ function placeNamedIn(location: string) {
   let best: (typeof PLACES)[number] | undefined
   for (const place of PLACES) {
     const phrase = place.name.toLowerCase().replace(/[’‘]/g, "'")
+    // Most locations name a region only. Avoid compiling a Unicode boundary
+    // expression for every landmark that is absent from the label.
+    if (!hay.includes(phrase)) continue
     const pattern = new RegExp(
       `(?:^|[^\\p{L}\\p{N}'-])${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}'-])`,
       "u",

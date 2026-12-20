@@ -17,7 +17,7 @@ import type {
   EngineEffect,
 } from "@/lib/game/explore/combat-types"
 import type { ExploreScene } from "@/lib/game/explore/schema"
-import { normToWalkCell } from "@/lib/game/explore/schema"
+import { normToWalkCell } from "@/lib/game/explore/walk-grid"
 
 const PLAYER_ID = "player"
 

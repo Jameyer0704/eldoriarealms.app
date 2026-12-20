@@ -1,16 +1,25 @@
 "use client"
 
 import { memo, useId, useLayoutEffect, useRef, useState } from "react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import { Compass, MapPin, MessageCircle } from "lucide-react"
 import { HarborFigure } from "../character/harbor-figure"
-import { HarborLandscape, harborRoutes } from "./harbor-landscape"
-import { WorldBackdrop } from "./world-backdrop"
+import { AtlasPainting } from "./atlas-painting"
+import { harborRoutes } from "./harbor-trails"
 import { companionLook, WorldCompanion, WorldItem } from "./world-props"
 import { locationScene, mapPinAction } from "@/lib/game/location-scenes"
-import { localChart, localMapPaintings, regionPaintings, spriteShift, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
+import { localChart, regionArtUrl, regionPaintings, spriteShift, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
 import { placeLabel } from "@/lib/game/place-label"
 import styles from "./world-canvas.module.css"
+
+// These large SVGs are only needed inside a room or when a painting fails.
+const HarborLandscape = dynamic(() => import("./harbor-landscape").then((m) => m.HarborLandscape), {
+  loading: () => null,
+})
+const WorldBackdrop = dynamic(() => import("./world-backdrop").then((m) => m.WorldBackdrop), {
+  loading: () => null,
+})
 
 const localRoads: Record<string, string> = {
   "quay-tower": harborRoutes[0],
@@ -32,19 +41,12 @@ function find(points: MapPoint[], id: string) {
 }
 
 const Artwork = memo(function Artwork({ area, atlas, id }: { area: MapArea; atlas: boolean; id: string }) {
-  const [fallback, setFallback] = useState(false)
-  const [failedLocal, setFailedLocal] = useState<string | null>(null)
-  if (atlas) return (
-    <Image alt="" src={fallback ? "/images/world-map.png" : "/images/eldoria-painted-atlas.webp"}
-      fill unoptimized={!fallback} sizes="(min-width: 1000px) 70vw, 100vw" className={styles.painting}
-      onError={fallback ? undefined : () => setFallback(true)} />
-  )
-  const scene = localMapPaintings[area]
-  if (failedLocal !== scene.src) return (
+  const [failedLocal, setFailedLocal] = useState<MapArea | null>(null)
+  if (atlas) return <AtlasPainting className={styles.painting} />
+  if (failedLocal !== area) return (
     <div className={styles.localPainting} data-painted-region={area} aria-hidden="true">
-      <Image alt="" src={scene.src} width={1536} height={1024} unoptimized
-        style={{ left: -100 * scene.column + "%", top: -100 * scene.row + "%" }}
-        onError={() => setFailedLocal(scene.src)} />
+      <Image alt="" src={regionArtUrl(area)} fill unoptimized loading="lazy" fetchPriority="high"
+        onError={() => setFailedLocal(area)} />
     </div>
   )
   if (area === "harbor") return (

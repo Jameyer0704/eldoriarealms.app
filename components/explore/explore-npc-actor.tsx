@@ -1,20 +1,8 @@
 "use client"
 
-import { ExploreSprite, type ExploreSpriteFacing, type ExploreSpriteSheet } from "@/components/explore/explore-sprite"
+import { memo } from "react"
+import { ExploreSprite, npcSpriteSheet } from "@/components/explore/explore-sprite"
 import styles from "./explore.module.css"
-
-const NPC_SHEETS: Record<string, ExploreSpriteSheet> = {
-  "ysra-venn": "npc-ysra-venn",
-  "orren-vale": "npc-orren-vale",
-  miri: "npc-miri",
-  "cael-maren": "npc-cael-maren",
-  "nerissa-solis": "npc-nerissa-solis",
-  "corwin-tamsell": "npc-corwin-tamsell",
-  "pell-ashby": "npc-pell-ashby",
-  mara: "npc-mara",
-  "nyx-arden": "npc-nyx-arden",
-  "dame-ilsa-brennick": "npc-dame-ilsa-brennick",
-}
 
 export type ExploreNpcActorProps = {
   npcId: string
@@ -24,10 +12,9 @@ export type ExploreNpcActorProps = {
   size?: number
 }
 
-export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: ExploreNpcActorProps) {
-  const sheet = NPC_SHEETS[npcId]
+export const ExploreNpcActor = memo(function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: ExploreNpcActorProps) {
+  const sheet = npcSpriteSheet(npcId)
   if (!sheet) return null
-  const spriteFacing: ExploreSpriteFacing = facing === "right" ? "right" : "left"
 
   return (
     <div
@@ -40,7 +27,7 @@ export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: Exp
       aria-hidden
     >
       <div className={styles.spriteShadow} />
-      <ExploreSprite sheet={sheet} facing={spriteFacing} displayHeightPx={size} />
+      <ExploreSprite sheet={sheet} facing={facing} displayHeightPx={size} />
     </div>
   )
-}
+})

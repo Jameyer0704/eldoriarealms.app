@@ -56,7 +56,11 @@ vi.mock("@/components/onboarding", () => ({ Onboarding: () => null }))
 vi.mock("next/link", () => ({ default: "a" }))
 
 let root: ReturnType<typeof createRoot>
-const act = React.act
+async function act(update: () => Promise<void>) {
+  await React.act(update)
+  // A room transition may mount a screen whose chunk has not loaded yet.
+  await React.act(() => vi.dynamicImportSettled())
+}
 beforeEach(() => {
   vi.stubGlobal("React", React)
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
@@ -452,6 +456,9 @@ it.each(["", "sunken-court"])("resumes the active saved hero without a recap for
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(f.create).not.toHaveBeenCalled()
   expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Resume")
+  const art = document.querySelector('header img[data-saved-region="harbor"]')
+  expect(art?.getAttribute("src")).toBe("/images/regions/harbor.webp")
+  expect(art?.getAttribute("loading")).toBe("lazy")
   expect(document.querySelector("header")?.textContent).toContain("First evening in Eldoria")
   expect(document.querySelector("header")?.textContent).toContain("Harbor Docks")
   expect(document.querySelector("header")?.textContent).toContain("You stand at the Harbor Docks")

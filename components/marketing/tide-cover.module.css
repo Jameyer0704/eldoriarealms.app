@@ -457,7 +457,7 @@
 }
 
 /* Returning players see their saved world, not the fixed marketing couple. */
-.savedSceneArt {position:absolute;inset:0;width:100%;height:100%;display:block}
+.savedSceneArt {object-fit:cover}
 .page[data-eldoria-lobby="signed-in"] .plate {background:#25212b}
 .page[data-eldoria-lobby="signed-in"] .returning {padding:.7rem .8rem;border-block:1px solid #d9bc8766;
   background:linear-gradient(90deg,#191a24db,#2b2028a8 78%,transparent);border-radius:.25rem}

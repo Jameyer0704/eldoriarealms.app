@@ -6,7 +6,6 @@ import { locationSlugForId } from "@/lib/art/eldoria-plates"
 import { resolveLocationId } from "@/lib/game/locations"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import type { PortraitMood } from "@/lib/art/eldoria-plates"
-import { useSceneMobile } from "@/components/scene/use-scene-mobile"
 import { boardPortraitSrc } from "./board-cartoon-portraits"
 import styles from "./board-scene-band.module.css"
 import { cn } from "@/lib/utils"
@@ -28,7 +27,6 @@ export function BoardSceneBand({
   className,
   loading = false,
 }: BoardSceneBandProps) {
-  const mobile = useSceneMobile(false)
   const locationId = resolveLocationId(locationLabel)
   const locationSlug = locationId
     ? locationSlugForId(locationId)
@@ -40,7 +38,7 @@ export function BoardSceneBand({
 
   return (
     <section
-      className={cn(styles.band, mobile && styles.mobileCover, className)}
+      className={cn(styles.band, className)}
       aria-label={`Scene at ${locationLabel}`}
       data-testid="board-scene-band"
     >
@@ -49,7 +47,7 @@ export function BoardSceneBand({
         plateVariant={plateVariant}
         preferMobilePlate={false}
         loading={loading}
-        className="w-full"
+        className={styles.boardStage}
       >
         {companionId ? (
           <div className={styles.portraitRow}>

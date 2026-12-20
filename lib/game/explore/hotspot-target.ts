@@ -1,5 +1,5 @@
 import type { ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
-import { isWalkableCell, normToWalkCell } from "@/lib/game/explore/schema"
+import { isWalkableCell, normToWalkCell } from "@/lib/game/explore/walk-grid"
 import type { ExploreTargetKind } from "@/lib/game/explore/action-types"
 
 export function hotspotTargetKind(hotspot: ExploreHotspot): ExploreTargetKind {

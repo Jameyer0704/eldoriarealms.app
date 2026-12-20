@@ -28,15 +28,6 @@ export type LoadAuthoredOptions = {
   strictCrossRefs?: boolean
 }
 
-const KIND_DIRS: Record<AuthoredContentKind, string> = {
-  quests: "quests",
-  items: "items",
-  locations: "locations",
-  dialogue: "dialogue",
-}
-
-const DEFAULT_CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
-
 /** Location ids referenced before their batch lands; empty when the graph is complete. */
 export const PROVISIONAL_LOCATION_IDS = new Set<string>()
 
@@ -57,15 +48,17 @@ export const KNOWN_ONE_WAY_LOCATION_EDGES = new Set<string>([
   "loc-ironspire->emberforge-road",
 ])
 
-function resolveContentRoot(options?: LoadAuthoredOptions): string {
-  return options?.contentRoot ?? DEFAULT_CONTENT_ROOT
-}
-
 function readJsonBatches<T>(
-  kindDir: string,
+  kind: AuthoredContentKind,
   batchSchema: z.ZodType<T[]>,
   recordLabel: string,
+  options?: LoadAuthoredOptions,
 ): T[] {
+  // Keep the runtime path statically rooted under the authored content tree.
+  // Only catalogue tooling and tests supply an alternate directory.
+  const kindDir = options?.contentRoot !== undefined
+    ? path.join(/* turbopackIgnore: true */ options.contentRoot, kind)
+    : path.join(process.cwd(), "content/eldoria", kind)
   if (!fs.existsSync(kindDir)) {
     return []
   }
@@ -211,7 +204,6 @@ function collectCrossKindIssues(input: {
 function maybeAssertStrictCrossRefs(
   kind: AuthoredContentKind,
   options: LoadAuthoredOptions | undefined,
-  contentRoot: string,
   loaded: {
     quests?: QuestRecord[]
     items?: ItemRecord[]
@@ -223,28 +215,16 @@ function maybeAssertStrictCrossRefs(
 
   const quests =
     loaded.quests ??
-    readJsonBatches(
-      path.join(contentRoot, KIND_DIRS.quests),
-      questBatchSchema,
-      "quest",
-    )
+    readJsonBatches("quests", questBatchSchema, "quest", options)
   const items =
     loaded.items ??
-    readJsonBatches(path.join(contentRoot, KIND_DIRS.items), itemBatchSchema, "item")
+    readJsonBatches("items", itemBatchSchema, "item", options)
   const locations =
     loaded.locations ??
-    readJsonBatches(
-      path.join(contentRoot, KIND_DIRS.locations),
-      locationBatchSchema,
-      "location",
-    )
+    readJsonBatches("locations", locationBatchSchema, "location", options)
   const dialogue =
     loaded.dialogue ??
-    readJsonBatches(
-      path.join(contentRoot, KIND_DIRS.dialogue),
-      dialogueBatchSchema,
-      "dialogue",
-    )
+    readJsonBatches("dialogue", dialogueBatchSchema, "dialogue", options)
 
   const issues = collectCrossKindIssues({ quests, items, locations, dialogue }).filter(
     (issue) => !isProvisionalCrossRefWarning(issue),
@@ -335,46 +315,26 @@ export function countMatureRatedRecords(input: {
 }
 
 export function loadAuthoredQuests(options?: LoadAuthoredOptions): QuestRecord[] {
-  const contentRoot = resolveContentRoot(options)
-  const quests = readJsonBatches(
-    path.join(contentRoot, KIND_DIRS.quests),
-    questBatchSchema,
-    "quest",
-  )
-  maybeAssertStrictCrossRefs("quests", options, contentRoot, { quests })
+  const quests = readJsonBatches("quests", questBatchSchema, "quest", options)
+  maybeAssertStrictCrossRefs("quests", options, { quests })
   return quests
 }
 
 export function loadAuthoredItems(options?: LoadAuthoredOptions): ItemRecord[] {
-  const contentRoot = resolveContentRoot(options)
-  const items = readJsonBatches(
-    path.join(contentRoot, KIND_DIRS.items),
-    itemBatchSchema,
-    "item",
-  )
-  maybeAssertStrictCrossRefs("items", options, contentRoot, { items })
+  const items = readJsonBatches("items", itemBatchSchema, "item", options)
+  maybeAssertStrictCrossRefs("items", options, { items })
   return items
 }
 
 export function loadAuthoredLocations(options?: LoadAuthoredOptions): LocationRecord[] {
-  const contentRoot = resolveContentRoot(options)
-  const locations = readJsonBatches(
-    path.join(contentRoot, KIND_DIRS.locations),
-    locationBatchSchema,
-    "location",
-  )
-  maybeAssertStrictCrossRefs("locations", options, contentRoot, { locations })
+  const locations = readJsonBatches("locations", locationBatchSchema, "location", options)
+  maybeAssertStrictCrossRefs("locations", options, { locations })
   return locations
 }
 
 export function loadAuthoredDialogue(options?: LoadAuthoredOptions): DialogueRecord[] {
-  const contentRoot = resolveContentRoot(options)
-  const dialogue = readJsonBatches(
-    path.join(contentRoot, KIND_DIRS.dialogue),
-    dialogueBatchSchema,
-    "dialogue",
-  )
-  maybeAssertStrictCrossRefs("dialogue", options, contentRoot, { dialogue })
+  const dialogue = readJsonBatches("dialogue", dialogueBatchSchema, "dialogue", options)
+  maybeAssertStrictCrossRefs("dialogue", options, { dialogue })
   return dialogue
 }
 

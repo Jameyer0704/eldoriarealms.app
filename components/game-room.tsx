@@ -1,21 +1,29 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import type { GameSession, Player } from "@/lib/types"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
-import { CharacterCreator } from "./character-creator"
-import { WaitingRoom } from "./waiting-room"
-import { Tideglass } from "./game/tideglass"
 import { isTideComplete, readTide, type TideSave } from "@/lib/game/tideglass"
 import { getSessionStoryMemory, resumeGameSession } from "@/app/actions/game-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
-import { GameBoard } from "./game-board"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { useEffect, useState } from "react"
 import { GuestSavePrompt } from "@/components/game/guest-save-prompt"
 import { readGuestTurnUsage } from "@/app/actions/guest-actions"
 import { useSearchParams } from "next/navigation"
+
+function LoadingScreen() {
+  return <div className="grid min-h-dvh place-items-center" role="status">Loading adventure…</div>
+}
+
+// The game route already has a Suspense fallback. A nested loading screen
+// here can replace the server-rendered composer while settings hydrate.
+const GameBoard = dynamic(() => import("./game-board").then((m) => m.GameBoard))
+const CharacterCreator = dynamic(() => import("./character-creator").then((m) => m.CharacterCreator), { loading: LoadingScreen })
+const WaitingRoom = dynamic(() => import("./waiting-room").then((m) => m.WaitingRoom), { loading: LoadingScreen })
+const Tideglass = dynamic(() => import("./game/tideglass").then((m) => m.Tideglass), { loading: LoadingScreen })
 
 async function readSavedTide(sessionId: string) {
   const memory = await getSessionStoryMemory(sessionId)
