@@ -86,6 +86,14 @@ import {
   buildDmSystemPrompt,
 } from "@/lib/ai/dm-context"
 import { storyMemoryFromDb, updateStoryMemoryFromTurn } from "@/lib/ai/story-memory-updater"
+import {
+  applyCanonTags,
+  bumpCanonTurnCount,
+  canonHydrateHeroFields,
+  hydrateCanonFields,
+  type ParseCanonTagsResult,
+  validateTurnAgainstCanon,
+} from "@/lib/game/canon"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import { applyBondTagsToMemory, applyRomanceDecline } from "@/lib/game/bonds"
 import type { ParsedBondTag } from "@/lib/game/bonds/types"
@@ -730,6 +738,13 @@ Continue with the direct consequence of the player's words or action. Use only t
     beatCounts: narration.beatCounts,
     heroGender: activeMeta?.gender,
     heroPronouns: activeMeta?.pronouns ?? storyMemory.player.pronouns,
+    heroSheet: {
+      name: heroNameForMemory,
+      hp: player.hit_points,
+      maxHp: player.max_hit_points,
+      ac: player.armor_class,
+      spellSlotsLine: spellSlotsStr,
+    },
     loveInterest,
     memory: promptMemory,
     storySummary,
@@ -1824,6 +1839,17 @@ async function processPlayerAction(
       tagged,
       parsed.bondEvents,
       moveTags,
+      parsed.canonTags,
+      {
+        damageTaken: parsed.damageTaken,
+        healed: parsed.healed,
+        shortRest: parsed.shortRest,
+        longRest: parsed.longRest,
+        newLocation: parsed.newLocation,
+        inventoryStoryItemIds: [
+          ...new Set([...(campaignMemoryFromSession(session).heldItemIds ?? []), ...tagged]),
+        ],
+      },
     )
   }
 
@@ -2169,6 +2195,32 @@ async function persistStoryMemoryAfterTurn(
   taggedItemIds: string[],
   bondEvents: ParsedBondTag[] = [],
   moveTags: Array<{ npcId: string; locationId: string }> = [],
+  canonTags: ParseCanonTagsResult = {
+    facts: [],
+    wounds: [],
+    vows: [],
+    flags: [],
+    boss: [],
+    itemUsed: [],
+    itemGainedStory: [],
+    quests: [],
+    callbacks: [],
+    rejected: [],
+  },
+  canonMechanics: {
+    damageTaken: number
+    healed: number
+    shortRest: boolean
+    longRest: boolean
+    newLocation?: string
+    inventoryStoryItemIds: string[]
+  } = {
+    damageTaken: 0,
+    healed: 0,
+    shortRest: false,
+    longRest: false,
+    inventoryStoryItemIds: [],
+  },
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
@@ -2204,7 +2256,16 @@ async function persistStoryMemoryAfterTurn(
       dmNarration,
       mature,
     })
-    let updated = memoryResult.memory
+    const withCanon = (memory: StoryMemory) =>
+      hydrateCanonFields(
+        memory,
+        canonHydrateHeroFields({
+          name: actor?.character_name ?? "Hero",
+          pronouns: meta?.pronouns,
+          lookVibe: heroFields.lookVibe,
+        }),
+      )
+    let updated = withCanon(memoryResult.memory)
     const turn = updated.facts?.length ?? 0
     const day = readWorldClock(updated as unknown as Record<string, unknown>).day
     if (playerAction.trim() === MILESTONE_BUTTONS.friendship) {
@@ -2212,19 +2273,58 @@ async function persistStoryMemoryAfterTurn(
       const target = [...updated.companions, ...updated.npcs].find(
         (row) => row.romanceable && present.includes(row.id),
       )
-      if (target) updated = applyRomanceDecline(updated, target.id)
+      if (target) updated = withCanon(applyRomanceDecline(updated, target.id))
     }
-    updated = applyBondTagsToMemory(updated, bondEvents, {
+    const deadNpcIds = new Set(updated.world?.deadNpcIds ?? [])
+    const filteredBonds = bondEvents.filter((tag) => {
+      if (!deadNpcIds.has(tag.npcId)) return true
+      logger.warn("canon_tag_rejected", {
+        sessionId: session_id,
+        tag: `BOND:${tag.npcId}`,
+        reason: "dead_npc",
+      })
+      return false
+    })
+    const filteredMoves = moveTags.filter((tag) => {
+      if (!deadNpcIds.has(tag.npcId)) return true
+      logger.warn("canon_tag_rejected", {
+        sessionId: session_id,
+        tag: `MOVE:${tag.npcId}`,
+        reason: "dead_npc",
+      })
+      return false
+    })
+
+    updated = withCanon(applyBondTagsToMemory(updated, filteredBonds, {
       day,
       turn,
       presentNpcIds: presentNpcIdsFromMemory(updated),
-    })
-    if (moveTags.length) {
-      updated = applyMoveTagsToMemory(
+    }))
+    if (filteredMoves.length) {
+      updated = withCanon(applyMoveTagsToMemory(
         updated,
-        moveTags as Array<{ npcId: string; locationId: import("@/lib/game/locations").LocationId }>,
-      )
+        filteredMoves as Array<{ npcId: string; locationId: import("@/lib/game/locations").LocationId }>,
+      ))
     }
+
+    const canonValidation = validateTurnAgainstCanon(updated, canonTags, {
+      damageTaken: canonMechanics.damageTaken,
+      healed: canonMechanics.healed,
+      shortRest: canonMechanics.shortRest,
+      longRest: canonMechanics.longRest,
+      newLocation: canonMechanics.newLocation,
+      inventoryStoryItemIds: canonMechanics.inventoryStoryItemIds,
+    })
+    for (const row of canonValidation.rejected) {
+      logger.warn("canon_tag_rejected", {
+        sessionId: session_id,
+        tag: row.tag.slice(0, 120),
+        reason: row.reason,
+      })
+    }
+    updated = withCanon(applyCanonTags(updated, canonValidation))
+    updated = withCanon(bumpCanonTurnCount(updated))
+
     const clock = readWorldClock(updated as unknown as Record<string, unknown>)
     const lastAdvance = updated.lastClockAdvanceTurn ?? 0
     const nextClock = clockAfterPlayerTurns(clock, turn, lastAdvance)
@@ -2243,7 +2343,7 @@ async function persistStoryMemoryAfterTurn(
       }
     }
     const { consumePresentedCues } = await import("@/lib/game/relationship-arcs")
-    updated = consumePresentedCues(base, updated)
+    updated = withCanon(consumePresentedCues(base, updated))
     await db.transaction(async (tx) => {
       const [freshRow] = await tx
         .select({ story_memory: gameSessions.story_memory })
@@ -2259,11 +2359,11 @@ async function persistStoryMemoryAfterTurn(
       // Older quest clients may leave the narrator stamp in place. Never
       // attach facts or rewards from a different step or outing revision.
       if (JSON.stringify(base.tideglass) !== JSON.stringify(freshMemory.tideglass)) return
-      updated = replaceBookmarks(updated, freshMemory.bookmarks)
+      updated = withCanon(replaceBookmarks(updated, freshMemory.bookmarks))
       updated.player = { ...updated.player, craft: freshMemory.player.craft }
       if (freshMemory.tideglass) updated.tideglass = freshMemory.tideglass
       if (freshMemory.courtRecord) updated.courtRecord = freshMemory.courtRecord
-      updated = applyFreshTurnReactions(
+      updated = withCanon(applyFreshTurnReactions(
         applyFreshPlayerNotes(
           applyFreshDmLength(
             applyFreshPinnedFacts(
@@ -2275,7 +2375,7 @@ async function persistStoryMemoryAfterTurn(
           freshMemory.playerNotes,
         ),
         freshMemory.turnReactions,
-      )
+      ))
       const before = new Set([...heldBefore, ...(freshMemory.heldItemIds ?? [])])
       const additions = (updated.heldItemIds ?? []).filter((id) => !before.has(id))
       if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {

@@ -1,5 +1,6 @@
 /** Parser for DM responses to extract game state changes */
 
+import { parseCanonTags, stripCanonTags, type ParseCanonTagsResult } from "@/lib/game/canon"
 import { parseBondTags, stripBondTags } from "@/lib/game/bonds/parse-bond-tags"
 import { stripMoveTags } from "@/lib/game/location-presence"
 import type { ParsedBondTag } from "@/lib/game/bonds/types"
@@ -30,6 +31,7 @@ export interface ParsedDMResponse {
    */
   unparsedTags: string[]
   bondEvents: ParsedBondTag[]
+  canonTags: ParseCanonTagsResult
 }
 
 // All tag regexes are case-insensitive and whitespace-tolerant: the model
@@ -70,6 +72,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     conditionsRemoved: [],
     unparsedTags: [],
     bondEvents: [],
+    canonTags: parseCanonTags(text),
   }
 
   parsed.bondEvents = parseBondTags(text)
@@ -159,7 +162,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
   }
 
   // Remove ALL tags from narration (case/whitespace tolerant, matching TAGS)
-  let cleanNarration = stripMoveTags(stripBondTags(text))
+  let cleanNarration = stripCanonTags(stripMoveTags(stripBondTags(text)))
   cleanNarration = cleanNarration
     .replace(/\[\s*ITEM_GAINED\s*:[^\]]+\]/gi, "")
     .replace(/\[\s*GOLD_GAINED\s*:[^\]]+\]/gi, "")
@@ -175,7 +178,7 @@ export function parseDMResponse(response: string): ParsedDMResponse {
     .replace(/\[\s*CONDITION_REMOVE\s*:[^\]]+\]/gi, "")
     .replace(/\[\s*DEATH_SAVE\s*:[^\]]+\]/gi, "")
     .replace(/\[\s*BOND\s*:[^\]]+\]/gi, "")
-    .trim()
+  cleanNarration = stripCanonTags(cleanNarration).trim()
 
   // Anything that still looks like a mechanical tag was NOT understood —
   // surface it so the caller can log the parser miss instead of failing silently.
