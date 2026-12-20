@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
 import { arrivalAt } from "@/lib/game/arrival"
+import { readOpeningChoices } from "@/lib/game/opening-choice-source"
 import { BoardCreatorEntry } from "@/components/game/board-creator-entry"
 import { BoardLivingScene } from "@/components/game/board-living-scene"
 import { BoardPlayLayout } from "@/components/game/board-play-layout"
@@ -127,7 +128,8 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
-import { decodeNarrationMessage, parseStakedChoice, playableNarration, visibleBondLine } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, ensurePlayableChoices, parseStakedChoice, playableNarration, visibleBondLine } from "@/lib/game/dm-choices"
+import { parseRollRequest } from "@/lib/game/roll-request"
 import { DEV_THREAD_FIXTURE_ID, devThreadFixtureEvents } from "@/lib/game/dev-thread-fixture"
 import { toast } from "sonner"
 import { getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
@@ -158,9 +160,8 @@ import {
 } from "@/lib/game/chapter-recap"
 import {
   countPlayerActions,
+  shouldOpenStoryOnLoad,
   shouldOpenStoryOnTurnOne,
-  shouldShowGuestSavePrompt,
-  shouldShowSaveStoryBanner,
 } from "@/lib/game/save-story"
 import {
   evaluateMilestones,
@@ -226,6 +227,7 @@ interface GameBoardProps {
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
   onGuestTurnSettled?: () => void
+  onGuestTurnLimit?: () => void
   guestTurnsUsed?: number
   guestSavePromptDismissed?: boolean
 }
@@ -251,8 +253,9 @@ export function GameBoard({
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
   onGuestTurnSettled,
-  guestTurnsUsed = 0,
-  guestSavePromptDismissed = false,
+  onGuestTurnLimit,
+  guestTurnsUsed: _guestTurnsUsed = 0,
+  guestSavePromptDismissed: _guestSavePromptDismissed = false,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
   const searchParams = useSearchParams()
@@ -295,7 +298,7 @@ export function GameBoard({
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
-  const [reading, setReading] = useState(false)
+  const [reading, setReading] = useState(true)
   const storyPeekRef = useRef(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
@@ -1009,15 +1012,20 @@ export function GameBoard({
   }, [quotaView, initialSession.id, isGuest, isSending, streamingNarration])
 
   const applyTurnError = useCallback((err: unknown, restore?: string) => {
-    if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
-    if (message === "CHARACTER_DEATH") {
-      setError("You fell. Your save is still here.")
+    if (message === "GUEST_TURN_LIMIT") {
+      clearComposerDraft(draftStorage(), initialSession.id)
+      playerActionRef.current = ""
+      setPlayerAction("")
+      setFailedAction(null)
+      setError(null)
+      onGuestTurnLimit?.()
+      onGuestTurnSettled?.()
       return
     }
-    if (message === "GUEST_TURN_LIMIT") {
-      setError(null)
-      onGuestTurnSettled?.()
+    if (restore) setPlayerAction(restore)
+    if (message === "CHARACTER_DEATH") {
+      setError("You fell. Your save is still here.")
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
@@ -1061,7 +1069,7 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }, [currentPlayer.user_id, initialSession.owner_user_id, isGuest, isMultiplayer, onGuestTurnSettled])
+  }, [currentPlayer.user_id, initialSession.id, initialSession.owner_user_id, isGuest, isMultiplayer, onGuestTurnLimit, onGuestTurnSettled])
 
   const streamTurn = useCallback(async (
     body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
@@ -1134,6 +1142,10 @@ export function GameBoard({
       narrationBaseline.current = null
       setIsSending(false)
       const message = err instanceof Error ? err.message : ""
+      if (message === "GUEST_TURN_LIMIT") {
+        applyTurnError(err, restore)
+        return
+      }
       if (body.roll) {
         await loadGameData()
         if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
@@ -1729,16 +1741,28 @@ export function GameBoard({
 
   // Loot and system notes can follow the DM. A newer player action,
   // check or combat beat retires the previous decision immediately.
-  let suggestions: readonly string[] = openingPage?.ideas ?? []
-  for (let i = events.length - 1; i >= 0; i--) {
-    const row = events[i]
-    if (row.event_type === "narration") {
-      suggestions = playableNarration(row.message).choices
-      break
-    }
-    if (["player_action", "dice_roll", "combat"].includes(row.event_type)) {
-      suggestions = []
-      break
+  const openingChoices =
+    readOpeningChoices(currentLocation).length > 0
+      ? readOpeningChoices(currentLocation)
+      : readOpeningChoices(scene.location)
+  const turnZero = countPlayerActions(events) === 0
+  let suggestions: readonly string[] =
+    turnZero && openingChoices.length > 0 ? openingChoices : (openingPage?.ideas ?? [])
+  if (!(turnZero && openingChoices.length > 0)) {
+    for (let i = events.length - 1; i >= 0; i--) {
+      const row = events[i]
+      if (row.event_type === "narration") {
+        const playable = playableNarration(row.message)
+        suggestions = playable.choices
+        if (suggestions.length < 2 && !parseRollRequest(playable.narration)) {
+          suggestions = ensurePlayableChoices([...suggestions], { narration: playable.narration })
+        }
+        break
+      }
+      if (["player_action", "dice_roll", "combat"].includes(row.event_type)) {
+        suggestions = []
+        break
+      }
     }
   }
 
@@ -1773,18 +1797,17 @@ export function GameBoard({
     </div>
   )
 
-  const openedTurnOneStory = useRef(false)
+  const openedStoryOnLoad = useRef(false)
   useEffect(() => {
-    if (openedTurnOneStory.current || isInitializing) return
-    const playerActionCount = countPlayerActions(events)
-    if (!shouldOpenStoryOnTurnOne(playerActionCount)) {
-      openedTurnOneStory.current = true
+    if (openedStoryOnLoad.current || isInitializing) return
+    if (!shouldOpenStoryOnLoad()) {
+      openedStoryOnLoad.current = true
       return
     }
     if (!hasOpeningNarration && !harbor) return
-    openedTurnOneStory.current = true
+    openedStoryOnLoad.current = true
     setReading(true)
-  }, [events, harbor, hasOpeningNarration, isInitializing])
+  }, [harbor, hasOpeningNarration, isInitializing])
 
   useEffect(() => {
     if (canvas && streamingNarration) setReading(true)
@@ -2199,18 +2222,7 @@ export function GameBoard({
           {!isInitializing ? (
             <SaveStoryBanner
               sessionId={initialSession.id}
-              visible={
-                shouldShowSaveStoryBanner({
-                  isGuest,
-                  playerActionCount: countPlayerActions(events),
-                  dismissed: false,
-                }) &&
-                !shouldShowGuestSavePrompt({
-                  isGuest,
-                  guestTurnsUsed,
-                  dismissed: guestSavePromptDismissed,
-                })
-              }
+              visible={false}
             />
           ) : null}
           {!isInitializing ? (
@@ -2378,12 +2390,12 @@ export function GameBoard({
           className={cn(
             play.composer,
             play.composerWithDock,
-            "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
+            "game-composer story-composer-bar max-h-[62dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
           )}
         >
-          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2 pb-16">
+          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-1 md:space-y-2">
             {shouldOpenStoryOnTurnOne(countPlayerActions(events)) ? (
-              <p className="text-sm text-muted-foreground" role="status">
+              <p className={cn(play.composerHint, "text-sm text-muted-foreground")} role="status">
                 Type what you do, or tap a suggestion.
               </p>
             ) : null}

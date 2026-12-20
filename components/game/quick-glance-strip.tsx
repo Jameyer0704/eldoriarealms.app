@@ -17,7 +17,7 @@ export function QuickGlanceStrip({
   if (!model.quest && model.actions.length === 0) return null
 
   return (
-    <section className="min-w-0 max-w-full overflow-x-hidden">
+    <section data-quick-glance="" className="min-w-0 max-w-full overflow-x-hidden">
       <button
         type="button"
         className="min-h-[44px] w-full text-left text-base font-display tracking-wide"

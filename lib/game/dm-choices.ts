@@ -157,8 +157,8 @@ function looksLikeClosedItemList(narration: string): boolean {
 export function playableNarration(message: string) {
   const saved = decodeNarrationMessage(message)
   const cleaned = splitChoicesFromDmText(saved.narration)
-  const stored = ensureDistinctChoices(saved.choices)
-  const parsed = cleaned.choices.length ? cleaned.choices : stored
+  const stored = withoutPronounTalk(ensureDistinctChoices(saved.choices))
+  const parsed = withoutPronounTalk(cleaned.choices.length ? cleaned.choices : stored)
   const narration = stripInlineChoiceProse(cleaned.narration, parsed.length > 0)
   if (parseRollRequest(narration) || parseRollRequest(saved.narration)) {
     return { narration, choices: [] as string[] }
@@ -211,11 +211,38 @@ const PLAYABLE_FALLBACKS = [
   "Step closer",
 ] as const
 
+const PRONOUN_NAMES = new Set([
+  "she",
+  "he",
+  "they",
+  "it",
+  "her",
+  "him",
+  "them",
+  "you",
+  "i",
+  "we",
+  "someone",
+  "anyone",
+])
+
+function isPronounName(name: string): boolean {
+  return PRONOUN_NAMES.has(name.trim().toLowerCase())
+}
+
 function sceneNpcHint(narration: string): string | null {
-  const m = narration.match(
-    /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:says|asks|whispers|calls|warns|nods|watches|stands|waits)/,
+  const matches = narration.matchAll(
+    /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:says|asks|whispers|calls|warns|nods|watches|stands|waits|closes)/g,
   )
-  return m?.[1]?.trim() ?? null
+  for (const match of matches) {
+    const name = match[1]?.trim()
+    if (name && !isPronounName(name)) return name
+  }
+  return null
+}
+
+function withoutPronounTalk(choices: string[]): string[] {
+  return choices.filter((choice) => !/^talk to (she|he|they|her|him|them|it)\b/i.test(choice.trim()))
 }
 
 /** Ensure 2–4 actionable chips for non-roll beats (UI + persistence). */
@@ -224,7 +251,7 @@ export function ensurePlayableChoices(
   opts?: { narration?: string; rollPending?: boolean },
 ): string[] {
   if (opts?.rollPending) return []
-  const out = ensureDistinctChoices(choices)
+  const out = withoutPronounTalk(ensureDistinctChoices(choices))
   if (out.length >= 2) return out.slice(0, 4)
 
   const seen = new Set(out.map((c) => c.toLowerCase()))

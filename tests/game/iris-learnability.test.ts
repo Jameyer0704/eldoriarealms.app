@@ -64,7 +64,7 @@ describe("Iris learnability: one save prompt", () => {
     ).toBe(true)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/shouldShowGuestSavePrompt/)
+    expect(board).toMatch(/visible=\{false\}/)
     expect(board).toMatch(/guestTurnsUsed/)
     const room = read("components/game-room.tsx")
     expect(room).toMatch(/guestTurnsUsed=\{guestTurnsUsed\}/)

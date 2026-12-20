@@ -157,6 +157,15 @@ export function GameRoom({
       usPurchasesAllowed={usPurchasesAllowed}
       exploreScenesByLocationId={exploreScenesByLocationId}
       onGuestTurnSettled={isGuest ? refreshGuestTurns : undefined}
+      onGuestTurnLimit={
+        isGuest
+          ? () => {
+              setGuestTurnsUsed(GUEST_TURN_CAP)
+              setGuestPromptDismissed(false)
+              refreshGuestTurns()
+            }
+          : undefined
+      }
       guestTurnsUsed={guestTurnsUsed}
       guestSavePromptDismissed={guestPromptDismissed}
     />

@@ -24,7 +24,7 @@ describe("save story banner markup", () => {
     expect(src).not.toMatch(/<img|CachedArtImage|prompt/i)
     const board = read("components/game-board.tsx")
     expect(board).toMatch(/SaveStoryBanner/)
-    expect(board).toMatch(/shouldShowSaveStoryBanner/)
+    expect(board).toMatch(/visible=\{false\}/)
     expect(board).toMatch(/countPlayerActions/)
   })
 })

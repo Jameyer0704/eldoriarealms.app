@@ -425,10 +425,10 @@ function EventMessage({
             {playerActionParts?.speaker ? (
               <>
                 <span className="font-medium not-italic text-chart-5">{playerActionParts.speaker}: </span>
-                {formatInline(playerActionParts.body)}
+                {formatInline(playerActionParts.body.replace(/\*\*/g, ""))}
               </>
             ) : (
-              formatInline(event.message)
+              formatInline((playerActionParts?.body ?? event.message).replace(/\*\*/g, ""))
             )}
           </p>
           <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
@@ -584,6 +584,7 @@ function EventMessage({
               readerFontSize={readerFontSize}
               readerLineComfort={readerLineComfort}
               useLegacyChoiceCards={false}
+              isLatest={isLatest}
               choices={isLatest ? choices : []}
               onChoiceSelect={isLatest ? onChoiceSelect : undefined}
             />

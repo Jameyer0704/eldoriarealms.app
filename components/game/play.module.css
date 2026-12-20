@@ -603,8 +603,10 @@
   max-height: 4.8rem;
 }
 .narrationSheetOpen {
-  flex: 0 1 min(56dvh, 30rem);
-  min-height: min(40dvh, 18rem);
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
 }
 .bottomDock {
   display: flex;
@@ -646,6 +648,54 @@
   z-index: 2;
   background-color: #0e2536;
   padding-top: 0.35rem;
+}
+.composer:has(.moves) {
+  max-height: none;
+}
+.composer:has(.moves) .moves {
+  padding-bottom: 0.35rem;
+}
+@media (max-width: 47.99rem) {
+  .composerHint {
+    display: none;
+  }
+  .composer [aria-label="Approach"] {
+    margin-bottom: 0;
+  }
+  .composer [aria-label="Approach"] > p {
+    margin-bottom: 0.2rem;
+  }
+  .composer [aria-label="Approach"] > div {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .composer [aria-label="Approach"] button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 0.15rem;
+    font-size: 0.78rem;
+  }
+  .composer [data-quick-glance] > button {
+    min-height: 2.75rem;
+  }
+  .composer [data-quick-glance] p {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .composer .moves {
+    gap: 0.3rem;
+    padding: 0.1rem;
+  }
+  .worldShell:has(.narrationSheetOpen) {
+    min-height: min(38dvh, 18.25rem);
+  }
+  .narrationSheetOpen [data-story-date] {
+    display: none;
+  }
+  .composer {
+    padding-bottom: 0.2rem;
+  }
 }
 @media (min-width: 48rem) {
   .worldChrome {

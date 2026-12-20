@@ -9,6 +9,11 @@ export function shouldOpenStoryOnTurnOne(playerActionCount: number): boolean {
   return playerActionCount === 0
 }
 
+/** Story starts open on a new game and after a reload. */
+export function shouldOpenStoryOnLoad(): boolean {
+  return true
+}
+
 export function shouldShowGuestSavePrompt(input: {
   isGuest: boolean
   guestTurnsUsed: number
