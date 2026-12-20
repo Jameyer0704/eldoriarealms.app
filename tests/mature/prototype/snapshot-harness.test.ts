@@ -94,3 +94,111 @@ it("requires fresh screening even when a replacement snapshot also qualifies", (
   h.advance()
   expect(h.disclose()).toBe(false)
 })
+
+it.each([1, 3, 5, 12])("checks all records for %i recipients", (size) => {
+  succeeds(snapshotHarness("adult", size))
+  succeeds(snapshotHarness("ordinary", size))
+  const extra = snapshotHarness("adult", size)
+  extra.substitute(`member${size}Recipient`, { name: "visitor" })
+  held(extra)
+})
+
+it("rejects the previously ignored extra denial even outside the typed slot list", () => {
+  const h = snapshotHarness("adult")
+  h.fault("thirdRecipient" as Slot, "denied")
+  held(h)
+  expect(h.recover()).toBe(false)
+  expect(h.effectCount()).toBe(0)
+})
+
+it.each(["member2Recipient", "member2Eligibility", "member2OptIn", "member4OptIn"] as const)(
+  "checks additional recipient evidence %s", (slot) => {
+    for (const fault of ["missing", "denied", "unknown", "conflict"] as const) {
+      const h = snapshotHarness("adult", 5)
+      h.fault(slot, fault)
+      held(h)
+      const pg = snapshotHarness("ordinary", 5)
+      pg.fault(slot, fault)
+      if (slot === "member2Recipient") held(pg)
+      else succeeds(pg)
+    }
+    const swapped = snapshotHarness("adult", 5)
+    swapped.misbind(slot, slot === "member2Recipient" ? "peerRecipient" : "actorOptIn")
+    held(swapped)
+  },
+)
+
+function committed(scenario: "adult" | "ordinary" | "restrictedChoice") {
+  const h = snapshotHarness(scenario, 4)
+  expect(h.recover()).toBe(false)
+  expect(h.prepare()).toBe(true)
+  expect(h.recover()).toBe(false)
+  expect(h.commit()).toBe(true)
+  expect(h.effectCount()).toBe(1)
+  return h
+}
+function withheld(h: Harness) {
+  expect(h.disclose()).toBe(false)
+  expect(h.recover()).toBe(false)
+  expect(h.commit()).toBe(false)
+  expect(h.state()).toEqual({ narrationAndEffects: true, disclosed: false })
+  expect(h.effectCount()).toBe(1)
+}
+function recovered(h: Harness) {
+  expect(h.disclose()).toBe(false)
+  expect(h.recover()).toBe(true)
+  h.advance()
+  expect(h.recover()).toBe(false)
+  expect(h.disclose()).toBe(false)
+  expect(h.commit()).toBe(false)
+  expect(h.effectCount()).toBe(1)
+  expect(h.state()).toEqual({ narrationAndEffects: true, disclosed: true })
+}
+
+it.each(["ordinary", "adult", "restrictedChoice"] as const)("recovers stale eligible %s exactly once", (scenario) => {
+  const h = committed(scenario)
+  h.advance()
+  recovered(h)
+})
+it.each(["join", "leave", "replace"] as const)("never redirects the original turn after %s", (event) => {
+  for (const scenario of ["adult", "ordinary"] as const) {
+    const h = committed(scenario)
+    h.changeAudience(2, event)
+    withheld(h)
+    h.changeAudience(2, "restoreMember")
+    recovered(h)
+  }
+})
+it("rechecks all current consents after commit and waits for both renewals", () => {
+  const h = committed("adult")
+  h.changeAudience(2, "revoke")
+  h.changeAudience(2, "leave")
+  h.changeAudience(2, "restoreMember")
+  withheld(h)
+  h.changeAudience(3, "revoke")
+  withheld(h)
+  h.changeAudience(2, "renew")
+  withheld(h)
+  h.changeAudience(3, "renew")
+  recovered(h)
+})
+it("recovery still requires genuine complete records after renewal", () => {
+  const h = committed("restrictedChoice")
+  h.changeAudience(2, "revoke")
+  h.misbind("member2OptIn", "actorOptIn")
+  h.changeAudience(2, "renew")
+  withheld(h)
+})
+it("ordinary recovery requires membership but no mature opt-in", () => {
+  const h = committed("ordinary")
+  h.changeAudience(2, "revoke")
+  recovered(h)
+})
+it("cannot recover a stale uncommitted turn", () => {
+  const h = snapshotHarness("adult", 3)
+  expect(h.prepare()).toBe(true)
+  h.changeAudience(2, "revoke")
+  held(h)
+  expect(h.recover()).toBe(false)
+  expect(h.effectCount()).toBe(0)
+})
