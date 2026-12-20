@@ -104,6 +104,22 @@ export function CartoonPaperDoll({
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const handleLayerError = useCallback(() => setFailed(true), [])
+  const layerKey = [
+    layers.bodyId,
+    layers.hairBackId ?? "",
+    layers.hairFrontId ?? "",
+    layers.outfitId ?? "",
+    layers.faceIds.join(","),
+    layers.accessoryIds.join(","),
+    colors.hairHex,
+    colors.skinHex,
+  ].join("|")
+  const [seenLayerKey, setSeenLayerKey] = useState(layerKey)
+  if (layerKey !== seenLayerKey) {
+    setSeenLayerKey(layerKey)
+    setFailed(false)
+    setLoaded(false)
+  }
   const frameClass =
     fit === "fill"
       ? "relative h-full w-full"
