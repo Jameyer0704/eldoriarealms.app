@@ -18,7 +18,7 @@ export function explorePlateTime(time: TimeOfDay | string): ExplorePlateTime {
  * See explore-mode-spec.md Amendments + art-direction §10.1i.
  */
 export function wrenExploreKeyToLayerStem(wrenKey: string, slot: ExploreLayerSlot, time: ExplorePlateTime): string {
-  const key = wrenKey.trim()
+  const key = wrenKey.trim().replace(/^TODO:/, "")
   if (slot === "mid") {
     const mid = key.match(/^location-(.+)-(day|dusk|night)$/)
     if (mid) return `location-${mid[1]}-${mid[2]}-mid`
@@ -28,6 +28,8 @@ export function wrenExploreKeyToLayerStem(wrenKey: string, slot: ExploreLayerSlo
     if (sky) return `location-${sky[1]}-${sky[2]}-sky`
   }
   if (slot === "fg") {
+    const layer = key.match(/^location-(.+)-(day|dusk|night)-fg$/)
+    if (layer) return `location-${layer[1]}-${time}-fg`
     const fgTime = key.match(/^scene-(.+)-fg-(day|dusk|night)$/)
     if (fgTime) return `location-${fgTime[1]}-${fgTime[2]}-fg`
     const fg = key.match(/^scene-(.+)-fg$/)

@@ -1,11 +1,14 @@
-import type { TimeOfDay } from "@/lib/game/world-clock"
+import { readWorldClock, type TimeOfDay } from "@/lib/game/world-clock"
+import { readQuestProgress } from "@/lib/game/quests/progress"
+import { stageIndex } from "@/lib/game/bonds/stage-gates"
+import type { RomanceStage } from "@/lib/game/bonds/types"
 import type { ExploreCondition, ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
 
 export type ConditionContext = {
   time: TimeOfDay
   allowMature: boolean
   questFlags: Record<string, boolean | string | number>
-  questProgress?: Record<string, string>
+  questProgress?: Record<string, string | string[]>
   inventoryItemIds: Set<string>
   bondStages: Record<string, string>
 }
@@ -33,8 +36,34 @@ export function questFlagsFromMemory(memory: unknown): Record<string, boolean | 
   return out
 }
 
+/** The board and the DM must agree on which actions are currently offered. */
+export function sceneConditions(
+  memory: Record<string, unknown> | null | undefined,
+  allowMature: boolean,
+): ConditionContext {
+  const bondStages: Record<string, string> = {}
+  for (const rows of [memory?.npcs, memory?.companions]) {
+    if (!Array.isArray(rows)) continue
+    for (const row of rows) {
+      if (typeof row?.id === "string" && typeof row.stage === "string") {
+        bondStages[row.id.replaceAll("_", "-")] = row.stage
+      }
+    }
+  }
+  return {
+    time: readWorldClock(memory).time,
+    allowMature,
+    questFlags: questFlagsFromMemory(memory),
+    questProgress: Object.fromEntries(readQuestProgress(memory)
+      .filter(q => q.status === "active").map(q => [q.questId, q.currentStepIds])),
+    inventoryItemIds: new Set(Array.isArray(memory?.heldItemIds) ? memory.heldItemIds : []),
+    bondStages,
+  }
+}
+
 export function evaluateCondition(cond: ExploreCondition | undefined, ctx: ConditionContext): boolean {
   if (!cond) return true
+  if (cond.any && !cond.any.some(option => evaluateCondition(option, ctx))) return false
 
   if (cond.not) {
     return !evaluateCondition(cond.not, ctx)
@@ -42,8 +71,7 @@ export function evaluateCondition(cond: ExploreCondition | undefined, ctx: Condi
 
   if (cond.flag !== undefined) {
     const got = ctx.questFlags[cond.flag]
-    if (cond.flagValue === undefined) return Boolean(got)
-    return got === cond.flagValue
+    if (cond.flagValue === undefined ? !got : (got ?? false) !== cond.flagValue) return false
   }
 
   if (cond.time?.length) {
@@ -52,7 +80,7 @@ export function evaluateCondition(cond: ExploreCondition | undefined, ctx: Condi
 
   if (cond.questStep) {
     const step = ctx.questProgress?.[cond.questStep.questId]
-    if (step !== cond.questStep.stepId) return false
+    if (Array.isArray(step) ? !step.includes(cond.questStep.stepId) : step !== cond.questStep.stepId) return false
   }
 
   if (cond.hasItem) {
@@ -61,7 +89,7 @@ export function evaluateCondition(cond: ExploreCondition | undefined, ctx: Condi
 
   if (cond.bondMin) {
     const stage = ctx.bondStages[cond.bondMin.npcId]
-    if (!stage || stage < cond.bondMin.stage) return false
+    if (!stage || stageIndex(stage as RomanceStage) < stageIndex(cond.bondMin.stage as RomanceStage)) return false
   }
 
   return true

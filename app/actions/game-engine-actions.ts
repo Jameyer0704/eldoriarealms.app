@@ -2,6 +2,7 @@
 
 import { placeLabel } from "@/lib/game/place-label"
 import { harborDoorJourney } from "@/lib/game/harbor-door"
+import { resolveLocationId } from "@/lib/game/locations"
 import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
@@ -9,7 +10,6 @@ import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
-import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -1207,11 +1207,14 @@ async function processPlayerAction(
 
   if (opts.exploreTurn && !isDiceResult) {
     const parsed = exploreActionRequestSchema.safeParse(opts.exploreTurn)
-    if (!parsed.success) throw new Error("EXPLORE_REFUSED")
+    if (!parsed.success || parsed.data.action.sessionId !== session_id ||
+        resolveLocationId(player.location)?.replaceAll("_", "-") !== parsed.data.locationId) {
+      throw new Error("EXPLORE_REFUSED")
+    }
     const rawScene = getExploreSceneByLocationId(parsed.data.locationId)
     if (!rawScene) throw new Error("EXPLORE_REFUSED")
     const scene = sceneForRenderer(rawScene)
-    const validation = validateExplorePlayerAction(parsed.data, scene)
+    const validation = validateExplorePlayerAction(parsed.data, scene, session.story_memory ?? {}, effectiveNsfw)
     if (!validation.ok) throw new Error("EXPLORE_REFUSED")
     dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
     exploreVolatile = buildExplorePromptBlock({
@@ -1220,21 +1223,8 @@ async function processPlayerAction(
       hotspot: validation.hotspot,
       avatar: parsed.data.exploreState?.pos?.[parsed.data.locationId],
     })
-    if (parsed.data.exploreState) {
-      const merged = mergeExploreIntoStoryMemory(
-        (session.story_memory ?? {}) as Record<string, unknown>,
-        {
-          pos: parsed.data.exploreState.pos,
-          takenLoot: parsed.data.exploreState.takenLoot,
-          shops: parsed.data.exploreState.shops as Record<string, unknown> | undefined,
-        },
-      )
-      await db
-        .update(gameSessions)
-        .set({ story_memory: merged, updated_at: new Date() })
-        .where(eq(gameSessions.id, session_id))
-      session.story_memory = merged as typeof session.story_memory
-    }
+    // Local actions persist their own changes. A narrated action or retry may
+    // carry an older snapshot, so only use its position for the prompt.
   }
 
   // Reject disallowed fiction before quota, audit, or the model call.

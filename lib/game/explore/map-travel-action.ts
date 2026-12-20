@@ -26,6 +26,7 @@ export function buildMapTravelExploreRequest(input: {
   fromLocationId: LocationId
   toLocationId: LocationId
   mode: "walk" | "fast"
+  source?: "map" | "typed"
   clientTurn: number
   exploreState: Pick<ExplorePersistedState, "pos" | "takenLoot" | "shops">
   conditionContext?: ExploreActionRequest["conditionContext"]
@@ -34,7 +35,7 @@ export function buildMapTravelExploreRequest(input: {
   const action: ExploreActionRequest["action"] = {
     id: crypto.randomUUID(),
     sessionId: input.sessionId,
-    source: "map",
+    source: input.source ?? "map",
     verb: "travel",
     target: { kind: "location", id: input.toLocationId },
     clientTurn: input.clientTurn,
@@ -42,7 +43,7 @@ export function buildMapTravelExploreRequest(input: {
   }
   const request: ExploreActionRequest = {
     action,
-    locationId: input.fromLocationId,
+    locationId: input.fromScene?.locationId ?? input.fromLocationId.replaceAll("_", "-"),
     exploreState: {
       takenLoot: input.exploreState.takenLoot,
       pos: input.exploreState.pos,

@@ -1,3 +1,4 @@
+import { bossById } from "@/lib/game/bosses"
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -38,6 +39,7 @@ export function parseExploreCombatState(raw: unknown): ExploreCombatPhase | null
     canTalk: f.canTalk === true,
   }))
 
+  const bossId = parsedFighters.find(f => f.team === "enemy" && f.bossId)?.bossId
   return {
     encounterId: raw.encounterId,
     locationId: raw.locationId,
@@ -45,7 +47,7 @@ export function parseExploreCombatState(raw: unknown): ExploreCombatPhase | null
     turnIndex: Number(raw.turnIndex ?? 0),
     order: raw.order.filter((x): x is string => typeof x === "string"),
     fighters: parsedFighters,
-    bossDef: undefined,
+    bossDef: bossId ? bossById(bossId) : undefined,
     clientTurn: Number(raw.clientTurn ?? 0),
     seed: String(raw.seed ?? raw.encounterId),
     movementRemaining: Number(raw.movementRemaining ?? 6),
