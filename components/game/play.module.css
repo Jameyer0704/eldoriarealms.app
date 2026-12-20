@@ -32,6 +32,45 @@
   border-bottom: 1px solid #f4bd6e42;
   background-color: #0b2031;
 }
+.mastheadBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "status title actions";
+  align-items: center;
+  column-gap: 0.35rem;
+}
+.mastheadStatus {
+  grid-area: status;
+}
+.mastheadTitle {
+  grid-area: title;
+}
+.mastheadActions {
+  grid-area: actions;
+}
+@media (max-width: 47.99rem) {
+  .mastheadTitle.title {
+    display: block;
+    text-align: left;
+    gap: 0;
+  }
+  .mastheadTitle.title::before,
+  .mastheadTitle.title::after {
+    content: none;
+  }
+}
+@media (min-width: 48rem) {
+  .mastheadBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status actions"
+      "title title";
+    row-gap: 0.15rem;
+  }
+  .mastheadStatus {
+    width: 100%;
+  }
+}
 .title {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -614,6 +653,7 @@
     margin-left: auto;
     border-left: 1px solid #39546780;
     background: linear-gradient(165deg, #132f40e8, #0a1d30f0);
+    justify-content: flex-start;
   }
   .narrationSheetOpen {
     max-height: min(70dvh, 36rem);

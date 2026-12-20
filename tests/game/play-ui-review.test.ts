@@ -47,4 +47,17 @@ describe("play UI review regressions", () => {
     const css = read("components/game/play.module.css")
     expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.bottomDock \{\s*display:\s*none/)
   })
+
+  it("hides duplicate header Map and Quests on mobile and fills the desktop story rail", () => {
+    const header = read("components/game/game-header.tsx")
+    expect(header).toMatch(/aria-label="Map"[\s\S]*hidden md:inline-flex/)
+    expect(header).toMatch(/aria-label="Quests"[\s\S]*hidden md:inline-flex/)
+    expect(header).toMatch(/mastheadBar/)
+    const board = read("components/game-board.tsx")
+    expect(board).toMatch(/PlayStoryRail/)
+    expect(board).toMatch(/quest=\{quickGlance\.quest\}/)
+    const rail = read("components/game/play-story-rail.tsx")
+    expect(rail).toMatch(/Current quest/)
+    expect(rail).toMatch(/hidden .*md:flex/)
+  })
 })

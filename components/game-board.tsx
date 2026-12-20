@@ -202,6 +202,7 @@ import {
   PlayAlertRail,
   PlayBottomDock,
   PlayNarrationSheet,
+  PlayStoryRail,
   PlayRollStrip,
   PlayTurnAffordance,
   PlayWorldStage,
@@ -2232,13 +2233,22 @@ export function GameBoard({
             world={worldViewport}
             worldView={world2dView}
             chrome={
-              <PlayNarrationSheet
-                expanded={reading}
-                onExpandedChange={setReading}
-                previewLabel={narrationPeekLabel}
-              >
-                {adventureLogCard}
-              </PlayNarrationSheet>
+              <>
+                {!reading ? (
+                  <PlayStoryRail
+                    player={currentPlayer}
+                    hero={heroCard}
+                    quest={quickGlance.quest}
+                  />
+                ) : null}
+                <PlayNarrationSheet
+                  expanded={reading}
+                  onExpandedChange={setReading}
+                  previewLabel={narrationPeekLabel}
+                >
+                  {adventureLogCard}
+                </PlayNarrationSheet>
+              </>
             }
           />
         ) : (

@@ -10,6 +10,7 @@ describe("play chrome at phone width", () => {
     const header = read("components/game/game-header.tsx")
     expect(header).toMatch(/aria-label="Map"/)
     expect(header).toMatch(/aria-label="Quests"/)
+    expect(header).toMatch(/hidden md:inline-flex/)
     expect(header).toMatch(/min-h-11 min-w-11/)
     expect(header).toMatch(/openPlayChromeNav/)
     const dock = read("components/game/play-bottom-dock.tsx")
@@ -19,8 +20,11 @@ describe("play chrome at phone width", () => {
 
   it("stacks the tale name under the controls", () => {
     const header = read("components/game/game-header.tsx")
-    expect(header).toMatch(/flex flex-col/)
+    expect(header).toMatch(/mastheadBar/)
     expect(header).toMatch(/aria-label="Hit points"/)
+    const css = read("components/game/play.module.css")
+    expect(css).toMatch(/grid-template-areas:\s*"status title actions"/)
+    expect(css).toMatch(/"status actions"\s*"title title"/)
     expect(header).not.toMatch(/<h1[^>]*truncate/)
     expect(header).not.toMatch(/whitespace-nowrap/)
     const h1 = header.slice(header.indexOf("<h1"), header.indexOf("</h1>"))
