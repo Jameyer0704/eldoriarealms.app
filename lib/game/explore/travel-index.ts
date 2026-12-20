@@ -1,0 +1,38 @@
+export type {
+  ExploreTravelWorldState,
+  MapNodeState,
+  PlaceVisitRecord,
+  RegionMapEdge,
+  RegionMapModel,
+  RegionMapNode,
+  TravelBlockers,
+  TravelMode,
+  TravelRequest,
+  TravelResult,
+  TravelSuccess,
+  TravelTurnCost,
+  WorldRegionMapNode,
+} from "@/lib/game/explore/travel-types"
+export {
+  applyTravelClockTurns,
+  formatTimePassage,
+  sumEdgeTravelTurns,
+} from "@/lib/game/explore/travel-clock"
+export {
+  buildRegionMapModel,
+  buildWorldRegionMap,
+  exitKey,
+  exitTravelTurns,
+  neighbors,
+  shortestTravelPath,
+} from "@/lib/game/explore/travel-graph"
+export {
+  applyTravelToMemory,
+  destinationCardCopy,
+  edgeStoryTurnCost,
+  mapAroundTitle,
+  readExploreTravelWorldState,
+  resolveTravel,
+  travelBlockedMessage,
+  travelCostLabel,
+} from "@/lib/game/explore/travel-resolve"

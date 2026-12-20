@@ -1,0 +1,2 @@
+export { RegionMapView, type RegionMapViewProps } from "@/components/explore/map/region-map-view"
+export { WorldRegionsMap, type WorldRegionsMapProps } from "@/components/explore/map/world-regions-map"
