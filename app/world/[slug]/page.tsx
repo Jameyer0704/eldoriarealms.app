@@ -30,6 +30,7 @@ export async function generateMetadata({
       title: `${realm.title} — Eldoria`,
       path: `/world/${realm.slug}`,
       description: realm.summary.slice(0, 160),
+      image: false,
     })
   }
   const page = lorePageBySlug(slug)
@@ -38,6 +39,7 @@ export async function generateMetadata({
     title: `${page.title} — Eldoria`,
     path: `/world/${page.slug}`,
     description: page.summary.slice(0, 160),
+    image: false,
   })
 }
 

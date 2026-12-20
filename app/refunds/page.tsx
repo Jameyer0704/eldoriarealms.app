@@ -10,6 +10,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "Refund Policy — Eldoria",
   path: "/refunds",
+  description:
+    "Eldoria sales are final except where the law requires a refund, such as a defective product, a duplicate charge, or a billing error.",
 })
 
 export default function RefundsPage() {

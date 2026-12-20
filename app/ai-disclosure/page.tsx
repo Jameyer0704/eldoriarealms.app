@@ -9,6 +9,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "AI Disclosure — Eldoria",
   path: "/ai-disclosure",
+  description:
+    "Eldoria writes narration and paints scenes with AI. There is no human dungeon master, and the output can be wrong.",
 })
 
 export default function AiDisclosurePage() {

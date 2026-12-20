@@ -24,7 +24,6 @@ describe("public seo routes", () => {
       "/acceptable-use",
       "/ai-disclosure",
       "/affiliate-terms",
-      "/world",
       "/worlds",
       "/guides",
       "/play/fantasy-romance",
@@ -52,7 +51,7 @@ describe("public seo routes", () => {
       "/api/",
       "/admin/",
       "/game/",
-      "/account/",
+      "/account",
       "/dev/",
       "/join/",
       "/invite/",
@@ -68,7 +67,8 @@ describe("public seo routes", () => {
 
   it("adds lore urls without app surfaces", () => {
     const paths = allPublicSitemapPaths()
-    expect(paths).toContain("/world")
+    expect(paths).not.toContain("/world")
+    expect(paths).toContain("/worlds")
     expect(paths).toContain("/world/rivervale")
     expect(paths).toContain("/world/kael_rivervale")
     expect(paths).toContain("/world/sunken-court")

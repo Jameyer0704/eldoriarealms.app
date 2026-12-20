@@ -9,6 +9,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "Content Policy — Eldoria",
   path: "/content-policy",
+  description:
+    "Rules for fiction on Eldoria, including age checks, what a story may include, and how payments relate to play.",
 })
 
 export default function ContentPolicyPage() {

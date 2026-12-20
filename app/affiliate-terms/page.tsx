@@ -9,6 +9,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "Affiliate Program Terms — Eldoria",
   path: "/affiliate-terms",
+  description:
+    "Terms for the Eldoria affiliate program: contractor status, the share of attributed net profit, and the referral window.",
 })
 
 export default function AffiliateTermsPage() {

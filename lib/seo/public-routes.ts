@@ -36,7 +36,6 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/acceptable-use",
   "/ai-disclosure",
   "/affiliate-terms",
-  "/world",
   "/worlds",
   "/guides",
   "/play/fantasy-romance",
@@ -59,7 +58,7 @@ export const ROBOTS_DISALLOW = [
   "/api/",
   "/admin/",
   "/game/",
-  "/account/",
+  "/account",
   "/dev/",
   "/join/",
   "/invite/",
@@ -82,7 +81,8 @@ export function publicPageMetadata(input: {
   const origin = siteOriginFromEnv()
   const canonical = input.path === "/" ? origin : `${origin}${input.path}`
   const description = input.description ?? SEO_DESCRIPTION
-  const images = input.image ? [OG_IMAGE] : undefined
+  // Omit the image only when a route file supplies its own opengraph-image.
+  const images = input.image === false ? undefined : [OG_IMAGE]
   return {
     title: input.title,
     description,

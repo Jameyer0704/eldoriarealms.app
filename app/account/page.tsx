@@ -16,7 +16,10 @@ import { loadAccountMilestones } from "@/app/actions/milestone-actions"
 import { AccountClient } from "./account-client"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Account — Eldoria" }
+export const metadata = {
+  title: "Account — Eldoria",
+  robots: { index: false, follow: false },
+}
 
 export default async function AccountPage() {
   const session = await getAuthSession()
