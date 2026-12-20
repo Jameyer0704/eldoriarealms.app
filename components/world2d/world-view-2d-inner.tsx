@@ -73,7 +73,7 @@ import {
 import { createWorld2dDmHandlers } from "@/lib/world2d/interact/handoff"
 import { queueMarkerLoads } from "@/lib/world2d/interact"
 import { createNpcAnimations, queueNpcSpriteLoads } from "@/lib/world2d/npc"
-import { getAudioHandle } from "@/lib/world2d/audio/registry"
+import { playWorld2dInteractSfx } from "@/lib/world2d/interact/sfx"
 import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
 import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
@@ -216,6 +216,7 @@ function doorsFromRegion(region: LoadedWorldRegion, contract: LoadedMapContract)
       targetMap:
         source?.targetMap ||
         interiorMapIdForDoor({ id: door.name, locationId: source?.locationId }) ||
+        source?.locationId ||
         "",
       targetSpawn: source?.targetSpawn ?? "default",
       locked: source?.locked ?? false,
@@ -237,7 +238,7 @@ function doorsFromRegion(region: LoadedWorldRegion, contract: LoadedMapContract)
       y: warp.tileY * LOGICAL_TILE_PX,
       width: source?.width ?? LOGICAL_TILE_PX,
       height: source?.height ?? LOGICAL_TILE_PX,
-      targetMap: warp.toRegionId ?? source?.targetMap ?? regionWarp?.toRegionId ?? "",
+      targetMap: warp.toRegionId ?? source?.targetMap ?? regionWarp?.toRegionId ?? source?.locationId ?? "",
       targetSpawn: source?.targetSpawn ?? regionWarp?.toSpawnKey ?? "default",
       locked: source?.locked ?? false,
       label: source?.label ?? regionWarp?.label ?? warp.name,
@@ -498,7 +499,21 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         )
         pendingSpawnKeyRef.current = plan.targetSpawn
         setWarpRegionId(plan.regionId)
+        return
       }
+      const hotspotId = door.locationId
+        ? hubScene.hotspots.find((h) => h.id === door.id || h.refId === door.locationId)?.id ?? door.id
+        : door.id
+      const resolved = resolveWorld2dHotspot(hotspotId, hubScene, sceneMap)
+      if (!resolved) return
+      const req = buildWorld2dHotspotRequest(
+        { ...dmCtx, scene: resolved.scene },
+        "go_through",
+        resolved.hotspotId,
+      )
+      void onSubmitExploreTurn(req, hintForHotspotAction(resolved.scene, req, resolved.hotspotId)).catch(
+        () => undefined,
+      )
     },
     [dmCtx, hubScene, onSubmitExploreTurn, onWarp, region.regionId, region.warps, sceneMap],
   )
@@ -1124,8 +1139,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                     locked: door.locked,
                     label: door.label,
                   } satisfies WorldDoor)
-                getAudioHandle(this)?.sfx("door-open")
-                this.openDoor(match)
+                const target = match.targetMap || door.target_map
+                playWorld2dInteractSfx("door-open")
+                this.openDoor({ ...match, targetMap: target, locked: door.locked || match.locked })
               },
               onTravel: (travel: { target_map: string; target_spawn: string; label: string; hotspotId?: string }) => {
                 const match =
@@ -1160,7 +1176,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               },
               onChest: async (loot: { loot_id: string; once?: boolean; chestId?: string } | string) => {
                 const opened = await dmHandlers.onChest(loot)
-                if (opened) getAudioHandle(this)?.sfx("chest-open")
+                if (opened) playWorld2dInteractSfx("chest-open")
                 return opened
               },
               onHotspot: (id: string) => {

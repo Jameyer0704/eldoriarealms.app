@@ -58,6 +58,7 @@ type NpcSpriteLike = {
   setDepth?: (d: number) => unknown
   setTexture?: (key: string, frame?: number) => unknown
   setPosition?: (x: number, y: number) => unknown
+  texture?: { setFilter?: (mode: number) => unknown }
 }
 
 type HostNpcActor = {
@@ -171,6 +172,7 @@ function dressNpcSprite(
             ? npcIdleTextureKey(sheet)
             : NPC_MARKER_TEXTURE
   if (typeof sprite.setTexture === "function" && texture) sprite.setTexture(texture, 0)
+  sprite.texture?.setFilter?.(0)
   if (typeof sprite.setScale === "function") sprite.setScale(ART_SPRITE_SCALE)
   if (typeof sprite.setOrigin === "function") sprite.setOrigin(0.5, 1)
   if (typeof sprite.setPosition === "function") sprite.setPosition(spawn.x, spawn.y)
@@ -256,7 +258,10 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
         const walking = actor.state.mode === "walk"
         if (sheet && typeof sprite.setTexture === "function") {
           const nextTex = walking ? npcWalkTextureKey(sheet) : npcIdleTextureKey(sheet)
-          if (scene.textures?.exists(nextTex)) sprite.setTexture(nextTex)
+          if (scene.textures?.exists(nextTex)) {
+            sprite.setTexture(nextTex)
+            sprite.texture?.setFilter?.(0)
+          }
         }
         playNpcAnim(sprite, sheet, actor.state.facing, walking)
         syncHostActor(scene, actor)
