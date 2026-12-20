@@ -18,7 +18,7 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toContain("Guests get 4 turns")
     expect(lobby).toContain("More options")
     expect(lobby).toMatch(/LandingHero/)
-    expect(read("components/landing/cartoon-hero-paths.ts")).toMatch(/hero-eldoria-title/)
+    expect(read("components/landing/cartoon-hero-paths.ts")).toMatch(/location-harbor-docks-night/)
     expect(read("components/landing/landing-hero.tsx")).toMatch(/\(min-width: 768px\)/)
     expect(read("lib/art/eldoria-plates.ts")).toMatch(/hero-eldoria-title/)
     expect(lobby).not.toMatch(/HomeExpanse/)

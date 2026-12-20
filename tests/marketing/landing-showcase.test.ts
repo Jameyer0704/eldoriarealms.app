@@ -18,8 +18,10 @@ describe("guest landing showcase layout", () => {
     expect(lobby).not.toContain("Choose a Hero First")
     expect(lobby).not.toContain("Harbor Docks · Midnight")
 
-    expect(css).toMatch(/\.showcase \.title[\s\S]*font-size:\s*68px/)
-    expect(css).toMatch(/\.showcase \.title[\s\S]*font-size:\s*44px/)
+    expect(css).toMatch(/\.showcase \.title[\s\S]*font-size:\s*64px/)
+    expect(css).toMatch(/\.showcase \.title[\s\S]*font-size:\s*40px/)
+    expect(read("components/landing/cartoon-hero-paths.ts")).toMatch(/location-harbor-docks-night/)
+    expect(read("components/landing/cartoon-hero-paths.ts")).not.toMatch(/hero-eldoria-title/)
     expect(css).toMatch(/\.showcase \.plate[\s\S]*height:\s*210px/)
     expect(css).toMatch(/grid-template-areas:[\s\S]*"copy art"/)
     expect(css).toMatch(/grid-template-areas:[\s\S]*"art"[\s\S]*"copy"/)

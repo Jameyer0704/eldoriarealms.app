@@ -627,7 +627,7 @@
 
 .showcase .landmark {
   object-fit: cover;
-  object-position: 74% 42%;
+  object-position: 50% 55%;
 }
 
 .page:has(.showcase) :is(a, button):focus-visible {
@@ -675,7 +675,7 @@
   }
 
   .showcase .title {
-    font-size: 68px;
+    font-size: 64px;
     margin: 0.85rem 0 1.15rem;
   }
 }
@@ -711,7 +711,7 @@
   }
 
   .showcase .landmark {
-    object-position: 50% 22%;
+    object-position: 50% 42%;
   }
 
   .showcase .opening {
@@ -724,7 +724,7 @@
   }
 
   .showcase .title {
-    font-size: 44px;
+    font-size: 40px;
     margin: 0.7rem auto 0.85rem;
   }
 

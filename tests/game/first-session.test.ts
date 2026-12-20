@@ -125,10 +125,10 @@ it("keeps the signed-out painted cover linked to signup", async () => {
   await act(async () => root.render(React.createElement(GameLobby, { ...lobby, signedIn: false, initialCampaigns: [] })))
   const cover = document.querySelector("header")!
   expect(cover.querySelector("picture source")?.getAttribute("srcset")).toContain(
-    "hero-eldoria-title-desktop",
+    "location-harbor-docks-night.webp",
   )
   expect(cover.querySelector("picture img")?.getAttribute("src")).toContain(
-    "hero-eldoria-title-mobile",
+    "location-harbor-docks-night-mobile.webp",
   )
   const play = button("Play Eldoria")
   expect(play.tagName).toBe("BUTTON")
