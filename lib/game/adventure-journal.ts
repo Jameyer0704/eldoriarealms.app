@@ -5,6 +5,7 @@ import { voyageJournal } from "@/lib/game/voyage-journal"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { ELDORIA_FACTIONS } from "@/lib/world/eldoria-bible"
 import { questDefById } from "@/lib/game/quests/authored"
+import { journalQuestDefinition } from "@/lib/game/quests/mirror"
 import {
   QUEST_LOCATION_LABELS,
   type QuestKind,
@@ -77,6 +78,7 @@ export interface QuestJournalView {
   main: QuestJournalCardView[]
   romance: QuestJournalCardView[]
   faction: QuestJournalCardView[]
+  world: QuestJournalCardView[]
   completed: QuestJournalCardView[]
   trackedQuestId?: string
   rumours: { id: string; text: string; source: string }[]
@@ -291,7 +293,8 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
   const cards: QuestJournalCardView[] = []
   for (const row of progress) {
     if (row.status !== "active" && row.status !== "complete") continue
-    const def = questDefById(row.questId)
+    const mirror = memory?.quests?.find((q) => q.id === row.questId)
+    const def = journalQuestDefinition(mirror) ?? questDefById(row.questId)
     if (!def) continue
     const currentId = row.currentStepIds[0]
     const currentStep = def.steps.find((s) => s.id === currentId)
@@ -332,6 +335,9 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
     main: cards.filter((c) => c.kind === "main" && c.status === "active"),
     romance: cards.filter((c) => c.kind === "romance" && c.status === "active"),
     faction: cards.filter((c) => c.kind === "faction" && c.status === "active"),
+    world: cards.filter(
+      (c) => (c.kind === "world" || c.kind === "repeatable") && c.status === "active",
+    ),
     completed: cards.filter((c) => c.status === "complete"),
     ...(trackedQuestId ? { trackedQuestId } : {}),
     rumours,

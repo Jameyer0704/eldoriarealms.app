@@ -2,12 +2,34 @@ import { HARBOR_CATALOG } from "@/lib/game/items/catalog-harbor"
 import { REALM_CATALOG } from "@/lib/game/items/catalog-realm"
 import { isUnsellableRarity, RARITY_BANDS } from "@/lib/game/items/rarity"
 import type { CatalogItem, ItemRarity } from "@/lib/game/items/types"
+import { indexAuthoredItems, type RewardItem } from "./authored"
+import harbor from "@/content/eldoria/items/batch-01-harbor.json"
+import rivervale from "@/content/eldoria/items/batch-02-rivervale.json"
+import llerivalen from "@/content/eldoria/items/batch-03-llerivalen.json"
+import silvergale from "@/content/eldoria/items/batch-04-silvergale.json"
+import frosthold from "@/content/eldoria/items/batch-05-frosthold.json"
+import emberforge from "@/content/eldoria/items/batch-06-emberforge.json"
+import silkwood from "@/content/eldoria/items/batch-07-silkwood.json"
+import ashbound from "@/content/eldoria/items/batch-08-ashbound.json"
 
-export const ITEM_CATALOG: readonly CatalogItem[] = [...HARBOR_CATALOG, ...REALM_CATALOG]
+// Inventory UI imports this module in the browser. Keep filesystem access server-side.
+const lootPool = [...HARBOR_CATALOG, ...REALM_CATALOG]
+const { items, byId } = indexAuthoredItems(
+  [
+    ...harbor,
+    ...rivervale,
+    ...llerivalen,
+    ...silvergale,
+    ...frosthold,
+    ...emberforge,
+    ...silkwood,
+    ...ashbound,
+  ],
+  lootPool,
+)
+export const ITEM_CATALOG: readonly RewardItem[] = items
 
-const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]))
-
-export function catalogItemById(id: string): CatalogItem | undefined {
+export function catalogItemById(id: string): RewardItem | undefined {
   return byId.get(id)
 }
 
@@ -53,7 +75,10 @@ export function validateCatalogIntegrity(): CatalogIntegrityIssue[] {
     }
 
     if (isUnsellableRarity(item.rarity) && item.valueGp !== null) {
-      issues.push({ itemId: item.id, message: "Legendary/boss_drop must be unsellable (valueGp null)" })
+      issues.push({
+        itemId: item.id,
+        message: "Legendary/boss_drop must be unsellable (valueGp null)",
+      })
     }
 
     if (
@@ -72,12 +97,9 @@ export function validateCatalogIntegrity(): CatalogIntegrityIssue[] {
   return issues
 }
 
-export function lootTableByRarity(
-  regionId?: string,
-): Partial<Record<ItemRarity, string[]>> {
-  const items = regionId
-    ? ITEM_CATALOG.filter((i) => i.regionId === regionId)
-    : [...ITEM_CATALOG]
+export function lootTableByRarity(regionId?: string): Partial<Record<ItemRarity, string[]>> {
+  // Being a quest grant must not make a unique story item a random drop.
+  const items = regionId ? lootPool.filter((i) => i.regionId === regionId) : lootPool
   const out: Partial<Record<ItemRarity, string[]>> = {}
   for (const item of items) {
     const list = out[item.rarity] ?? []
