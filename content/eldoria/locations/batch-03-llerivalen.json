@@ -268,9 +268,9 @@
           "label": "Queen's Stair",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
-            "w": 0.08,
+            "w": 0.055,
             "h": 0.14
           },
           "standAt": {
@@ -453,10 +453,10 @@
           "label": "High Queen Vespera",
           "shape": {
             "kind": "rect",
-            "x": 0.4806,
-            "y": 0.1511,
+            "x": 0.4625,
+            "y": 0.1711,
             "w": 0.07,
-            "h": 0.22
+            "h": 0.2
           },
           "standAt": {
             "x": 0.5156,
@@ -1769,7 +1769,7 @@
           "label": "Sunken Court",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2223,7 +2223,7 @@
           "label": "Sunken Court",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2322,9 +2322,9 @@
           "shape": {
             "kind": "rect",
             "x": 0.5431,
-            "y": 0.1511,
+            "y": 0.1711,
             "w": 0.07,
-            "h": 0.22
+            "h": 0.2
           },
           "standAt": {
             "x": 0.5781,
@@ -2615,7 +2615,7 @@
           "label": "Sunken Court",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2968,10 +2968,14 @@
       "template": "room",
       "layers": {
         "midground": {
-          "night": "location-privy-gallery-night-mid",
-          "day": "TODO:location-privy-gallery-day-mid"
+          "day": "location-privy-gallery-day-mid",
+          "night": "location-privy-gallery-night-mid"
         },
-        "foreground": "location-privy-gallery-night-fg"
+        "foreground": "location-privy-gallery-day-fg",
+        "foregroundByTime": {
+          "day": "location-privy-gallery-day-fg",
+          "night": "location-privy-gallery-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -3033,7 +3037,7 @@
           "label": "Queen's Stair",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3433,7 +3437,7 @@
           "label": "Tide Ledger stair",
           "shape": {
             "kind": "rect",
-            "x": 0.2256,
+            "x": 0.2569,
             "y": 0.7356,
             "w": 0.08,
             "h": 0.14
@@ -3784,7 +3788,7 @@
           "label": "Sunken Court",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14

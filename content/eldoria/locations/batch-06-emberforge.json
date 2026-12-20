@@ -82,7 +82,8 @@
       "loc-frosthold-ridge",
       "loc-emberforge",
       "loc-emberforge-caravan-gate",
-      "loc-obsidian-flats"
+      "loc-obsidian-flats",
+      "loc-ironspire"
     ],
     "connections": [
       {
@@ -101,6 +102,10 @@
       {
         "to": "loc-obsidian-flats",
         "turns": 1
+      },
+      {
+        "to": "loc-ironspire",
+        "turns": 2
       }
     ],
     "open_hours": "dawn|morning|afternoon|dusk|night",
@@ -253,6 +258,10 @@
         "from:loc-obsidian-flats": {
           "x": 0.5156,
           "y": 0.8611
+        },
+        "from:loc-ironspire": {
+          "x": 0.2656,
+          "y": 0.3056
         }
       },
       "hotspots": [
@@ -262,7 +271,7 @@
           "label": "Frosthold Ridge",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -343,6 +352,28 @@
             "y": 0.8611
           },
           "refId": "emberforge-road->loc-obsidian-flats",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ironspire",
+          "type": "door",
+          "label": "Ironspire",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "emberforge-road->loc-ironspire",
           "defaultAction": "go_through",
           "actions": [
             "go_through",
@@ -493,6 +524,17 @@
             "x": 0.5156,
             "y": 0.8611
           }
+        },
+        {
+          "hotspotId": "hs-exit-ironspire",
+          "to": "loc-ironspire",
+          "exitKey": "emberforge-road->loc-ironspire",
+          "label": "Ironspire",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          }
         }
       ],
       "combat": {
@@ -520,7 +562,8 @@
     "connection_ids": [
       "emberforge-road",
       "loc-ironspire",
-      "loc-forge-quarter-tavern"
+      "loc-forge-quarter-tavern",
+      "silkwood-road"
     ],
     "connections": [
       {
@@ -773,9 +816,9 @@
           "shape": {
             "kind": "rect",
             "x": 0.4756,
-            "y": 0.18,
+            "y": 0.23,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.09
           },
           "standAt": {
             "x": 0.5156,
@@ -1389,9 +1432,9 @@
           "shape": {
             "kind": "rect",
             "x": 0.4756,
-            "y": 0.18,
+            "y": 0.23,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.09
           },
           "standAt": {
             "x": 0.5156,
@@ -1433,9 +1476,9 @@
           "shape": {
             "kind": "rect",
             "x": 0.2256,
-            "y": 0.18,
+            "y": 0.23,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.09
           },
           "standAt": {
             "x": 0.2656,
@@ -1455,9 +1498,9 @@
           "shape": {
             "kind": "rect",
             "x": 0.7256,
-            "y": 0.18,
+            "y": 0.23,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.09
           },
           "standAt": {
             "x": 0.7656,
@@ -1521,9 +1564,9 @@
           "shape": {
             "kind": "rect",
             "x": 0.3506,
-            "y": 0.18,
+            "y": 0.23,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.09
           },
           "standAt": {
             "x": 0.3906,
@@ -1965,10 +2008,10 @@
           "label": "Ironspire",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
+            "x": 0.16,
+            "y": 0.5056,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.08
           },
           "standAt": {
             "x": 0.1719,
@@ -1987,7 +2030,7 @@
           "label": "Undercroft",
           "shape": {
             "kind": "rect",
-            "x": 0.8819,
+            "x": 0.8,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2462,7 +2505,7 @@
           "label": "Ironspire",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -2835,7 +2878,7 @@
           "label": "Ironspire",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3202,10 +3245,10 @@
           "label": "Ironspire",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
+            "x": 0.16,
+            "y": 0.5056,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.08
           },
           "standAt": {
             "x": 0.1719,
@@ -3224,7 +3267,7 @@
           "label": "Magma Crucibles",
           "shape": {
             "kind": "rect",
-            "x": 0.8819,
+            "x": 0.8,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3592,7 +3635,7 @@
           "label": "Undercroft",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -3982,10 +4025,10 @@
           "label": "Ironspire",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
+            "x": 0.1,
+            "y": 0.4222,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.1
           },
           "standAt": {
             "x": 0.1094,
@@ -4004,10 +4047,10 @@
           "label": "Caravan Gate",
           "shape": {
             "kind": "rect",
-            "x": 0.8819,
-            "y": 0.4578,
+            "x": 0.7881,
+            "y": 0.4222,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.1
           },
           "standAt": {
             "x": 0.8281,
@@ -4442,7 +4485,7 @@
           "label": "Ironspire",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.1,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
@@ -4736,7 +4779,7 @@
           "label": "Emberforge Road",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
+            "x": 0.07,
             "y": 0.4578,
             "w": 0.08,
             "h": 0.14
