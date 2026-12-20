@@ -138,9 +138,58 @@ export function ensureDistinctChoices(choices: string[]): string[] {
     if (!key || legacyPadding.has(key) || seen.has(key)) continue
     seen.add(key)
     out.push(c)
-    if (out.length >= 3) break
+    if (out.length >= 4) break
   }
   return out
+}
+
+const PLAYABLE_FALLBACKS = [
+  "Look around the scene",
+  "Ask a direct question",
+  "Wait and watch",
+  "Step closer",
+] as const
+
+function sceneNpcHint(narration: string): string | null {
+  const m = narration.match(
+    /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:says|asks|whispers|calls|warns|nods|watches|stands|waits)/,
+  )
+  return m?.[1]?.trim() ?? null
+}
+
+/** Ensure 2–4 actionable chips for non-roll beats (UI + persistence). */
+export function ensurePlayableChoices(
+  choices: string[],
+  opts?: { narration?: string; rollPending?: boolean },
+): string[] {
+  if (opts?.rollPending) return []
+  const out = ensureDistinctChoices(choices)
+  if (out.length >= 2) return out.slice(0, 4)
+
+  const seen = new Set(out.map((c) => c.toLowerCase()))
+  const npc = opts?.narration ? sceneNpcHint(opts.narration) : null
+  if (npc) {
+    const line = `Talk to ${npc}`
+    if (!seen.has(line.toLowerCase())) {
+      seen.add(line.toLowerCase())
+      out.push(line)
+    }
+  }
+
+  for (const fb of PLAYABLE_FALLBACKS) {
+    if (out.length >= 4) break
+    const key = fb.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(fb)
+    if (out.length >= 2 && out.length >= 4) break
+  }
+  while (out.length < 2) {
+    const fb = PLAYABLE_FALLBACKS[out.length % PLAYABLE_FALLBACKS.length]!
+    if (!seen.has(fb.toLowerCase())) out.push(fb)
+    else break
+  }
+  return out.slice(0, 4)
 }
 
 /** Persist choices alongside narration without a schema migration. */

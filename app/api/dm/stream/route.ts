@@ -45,6 +45,7 @@ export async function POST(req: Request) {
         type: string
         text?: string
         code?: string
+        reset?: boolean
         roll?: {
           dice: string
           results: number[]
@@ -67,6 +68,10 @@ export async function POST(req: Request) {
       }
       const onDelta = (text: string) => {
         if (text) send({ type: "delta", text })
+      }
+      const onStreamReset = () => {
+        toldClient = false
+        send({ type: "reset" })
       }
       let toldClient = false
       const onNarrationReady = () => {
@@ -104,13 +109,20 @@ export async function POST(req: Request) {
       }
       try {
         if (body.opening) {
-          await streamGameStoryOpening(sessionId, { onDelta, onNarrationReady })
+          await streamGameStoryOpening(sessionId, { onDelta, onNarrationReady, onStreamReset })
         } else if (body.roll) {
-          await resolvePendingRoll(sessionId, { onDelta, onNarrationReady, onRollResolved, requestId: body.requestId })
+          await resolvePendingRoll(sessionId, {
+            onDelta,
+            onNarrationReady,
+            onStreamReset,
+            onRollResolved,
+            requestId: body.requestId,
+          })
         } else {
           await sendPlayerAction(sessionId, body.action ?? "", false, {
             onDelta,
             onNarrationReady,
+            onStreamReset,
             approach: body.approach,
             exploreTurn: body.exploreAction
               ? {
