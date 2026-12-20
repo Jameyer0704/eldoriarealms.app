@@ -16,6 +16,7 @@ import {
 import { chronicleForInstant } from "@/lib/game/daily-chronicle"
 import { lobbyPlanTeaserRows } from "@/lib/billing/plans"
 import { ExploreEldoria } from "@/components/marketing/explore-eldoria"
+import landingHome from "@/components/marketing/landing-home.module.css"
 import {
   homepageVideoGameJsonLd,
   organizationJsonLd,
@@ -87,7 +88,7 @@ export default async function Home() {
   ]
 
   return (
-    <>
+    <div className={landingHome.home}>
       {graph.map((node) => (
         <script
           key={String(node["@type"])}
@@ -106,6 +107,6 @@ export default async function Home() {
         pricingTeaserPlans={pricingTeaserPlans}
       />
       <ExploreEldoria />
-    </>
+    </div>
   )
 }
