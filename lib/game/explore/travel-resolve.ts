@@ -1,5 +1,5 @@
 import type { LocationId } from "@/lib/game/locations"
-import { locationById } from "@/lib/game/locations"
+import { LOCATIONS, locationById } from "@/lib/game/locations"
 import { hasQuestFlag } from "@/lib/game/location-presence"
 import {
   applyTravelClockTurns,
@@ -48,16 +48,22 @@ export function readExploreTravelWorldState(
       }
     }
   }
+  // Older story saves keep visited display names in places. Match whole names
+  // only: clues, landmarks near a place and NPC mentions are not visits.
+  const placeVisits = new Map<LocationId, PlaceVisitRecord>()
   if (Array.isArray(memory?.places)) {
     for (const place of memory.places) {
-      if (typeof place === "string") {
-        const id = place as LocationId
-        discovered.add(id)
-      }
+      if (typeof place !== "string") continue
+      const name = place.trim().toLowerCase()
+      const location = LOCATIONS.find(loc =>
+        [loc.id, loc.name, loc.stop, ...loc.aliases].some(label => label?.toLowerCase() === name))
+      if (!location) continue
+      const id = location.id
+      discovered.add(id)
+      placeVisits.set(id, { visits: (placeVisits.get(id)?.visits ?? 0) + 1 })
     }
   }
 
-  const placeVisits = new Map<LocationId, PlaceVisitRecord>()
   const visitsRaw = memory?.placeVisits
   if (isRecord(visitsRaw)) {
     for (const [key, value] of Object.entries(visitsRaw)) {

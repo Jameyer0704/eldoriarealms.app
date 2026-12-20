@@ -1,10 +1,11 @@
 import { z } from "zod"
 
 import type { ConditionContext } from "@/lib/game/explore/conditions"
-import { evaluateCondition, filterHotspotsForView, hotspotVisible } from "@/lib/game/explore/conditions"
+import { evaluateCondition, filterHotspotsForView, sceneConditions } from "@/lib/game/explore/conditions"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { hotspotTargetKind, rejectNonWalkableHotspot } from "@/lib/game/explore/hotspot-target"
-import type { LocationId } from "@/lib/game/locations"
+import { LOCATIONS } from "@/lib/game/locations"
+import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { travelMapHotspot } from "@/lib/game/explore/map-travel-action"
 import { readExploreTravelWorldState, resolveTravel } from "@/lib/game/explore/travel-resolve"
 import {
@@ -84,25 +85,28 @@ function contextFromRequest(req: ExploreActionRequest): ConditionContext {
 export function validateExplorePlayerAction(
   req: ExploreActionRequest,
   scene: ExploreScene,
+  savedMemory?: Record<string, unknown>,
+  allowMature = false,
 ): ExploreActionValidation {
-  const ctx = contextFromRequest(req)
+  const ctx = savedMemory ? sceneConditions(savedMemory, allowMature) : contextFromRequest(req)
   const action = req.action
+  if (req.locationId !== scene.locationId) return { ok: false, reason: "You are not there." }
 
   if (action.verb === "move") {
     return { ok: false, reason: "Local movement does not use the explore action endpoint." }
   }
 
-  if (
-    action.verb === "travel" &&
-    action.source === "map" &&
-    action.target?.kind === "location"
-  ) {
-    const to = action.target.id as LocationId
-    const memory: Record<string, unknown> = {
+  if (action.verb === "travel") {
+    const from = LOCATIONS.find(loc => loc.id.replaceAll("_", "-") === scene.locationId)?.id
+    const to = LOCATIONS.find(loc => loc.id === action.target?.id)?.id
+    if (!from || !to || from === to || action.target?.kind !== "location" ||
+        (action.source !== "map" && action.source !== "typed")) {
+      return { ok: false, reason: "That way is not open." }
+    }
+    const memory = savedMemory ?? {
       questFlags: ctx.questFlags,
       explore: req.exploreState ? { ...req.exploreState } : {},
     }
-    const from = req.locationId as LocationId
     const state = readExploreTravelWorldState(memory, from)
     const mode = action.choiceId === "fast" ? "fast" : "walk"
     const result = resolveTravel({ from, to, mode }, state, memory)
@@ -125,10 +129,6 @@ export function validateExplorePlayerAction(
     return { ok: false, reason: "That is not here right now." }
   }
 
-  if (!hotspotVisible(hotspot, ctx)) {
-    return { ok: false, reason: "That is not here right now." }
-  }
-
   const blocked = rejectNonWalkableHotspot(scene, hotspot)
   if (blocked) return { ok: false, reason: blocked }
 
@@ -137,17 +137,23 @@ export function validateExplorePlayerAction(
   }
 
   const radial = radialActionSchema.safeParse(action.verb)
-  if (!radial.success && action.verb !== "travel" && action.verb !== "sell") {
+  if (!radial.success && action.verb !== "sell") {
     return { ok: false, reason: "That action is not available here." }
   }
   if (radial.success && !hotspot.actions.includes(radial.data)) {
     return { ok: false, reason: "That action is not available on this target." }
   }
-
-  if (hotspot.once && req.exploreState?.takenLoot?.includes(hotspot.id)) {
-    if (action.verb === "pick_up" || action.verb === "open") {
-      return { ok: false, reason: "There is nothing left to take." }
+  if (action.verb === "go_through") {
+    const exit = scene.exits.find(e => e.hotspotId === hotspot.id)
+    if (!exit || (exit.hidden && exit.revealFlag && !ctx.questFlags[exit.revealFlag]) ||
+        (exit.lockedUntil && !ctx.questFlags[exit.lockedUntil])) {
+      return { ok: false, reason: "Not yet. Something still bars the way." }
     }
+  }
+
+  if (hotspot.once && (action.verb === "pick_up" || action.verb === "open")) {
+    const taken = savedMemory ? parseExploreState(savedMemory.explore).takenLoot : req.exploreState?.takenLoot
+    if (taken?.includes(hotspot.id)) return { ok: false, reason: "There is nothing left to take." }
   }
 
   return { ok: true, hotspot, scene, ctx }

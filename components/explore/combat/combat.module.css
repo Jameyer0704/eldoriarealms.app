@@ -4,10 +4,36 @@
   z-index: 12;
   display: flex;
   flex-direction: column;
-  pointer-events: none;
-  max-width: 390px;
-  margin-inline: auto;
+  overflow: auto;
+  padding: .5rem;
+  color: #fff1d7;
+  background: #101725;
 }
+
+.overlay > * { flex-shrink: 0; }
+.overlay :is(select, button):focus-visible, .overlay:focus-visible {
+  outline: 3px solid #ffdf99;
+  outline-offset: -3px;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  padding: .5rem;
+}
+.options label { flex: 1 0 9rem; min-width: 0; font-size: .9rem; }
+.options select {
+  width: 100%;
+  display: block;
+  min-height: 44px;
+  background: #19253a;
+  color: white;
+  border: 1px solid #b7c9d9;
+  padding-inline: .4rem;
+  border-radius: .5rem;
+  font-size: 1rem;
+}
+.rollLabel { padding: .4rem .75rem; }
 
 .banner {
   pointer-events: auto;
@@ -35,12 +61,11 @@
   flex: 0 0 auto;
   min-width: 44px;
   min-height: 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  padding: .4rem .7rem;
+  border-radius: .6rem;
   display: grid;
   place-items: center;
-  font-size: 0.7rem;
+  font-size: .875rem;
   font-weight: 700;
   border: 2px solid color-mix(in srgb, var(--el-parchment, #f5e6c8) 30%, transparent);
   background: color-mix(in srgb, var(--el-midnight, #1a1228) 85%, transparent);
@@ -74,13 +99,13 @@
   border: 1px solid color-mix(in srgb, var(--el-parchment, #f5e6c8) 22%, transparent);
   background: color-mix(in srgb, var(--el-midnight, #1a1228) 90%, transparent);
   color: var(--el-parchment, #f5e6c8);
-  font-size: 0.75rem;
+  font-size: .9rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .dockBtn:disabled {
-  opacity: 0.45;
+  opacity: .7;
   cursor: not-allowed;
 }
 
@@ -89,7 +114,7 @@
   margin: 0 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  font-size: 0.75rem;
+  font-size: .9rem;
   line-height: 1.35;
   background: color-mix(in srgb, var(--el-midnight, #1a1228) 94%, transparent);
   border: 1px dashed color-mix(in srgb, var(--el-gold, #d4a853) 50%, transparent);
@@ -99,8 +124,7 @@
 .bossBand {
   pointer-events: auto;
   margin: 0 8px 8px;
-  max-height: 42%;
-  overflow: auto;
+
 }
 
 .gridHint {
@@ -121,11 +145,5 @@
 @media (prefers-reduced-motion: reduce) {
   .portraitActive {
     animation: none;
-  }
-}
-
-@media (min-width: 390px) {
-  .overlay {
-    max-width: min(100%, 390px);
   }
 }

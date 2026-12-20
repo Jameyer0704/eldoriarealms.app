@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.35rem 0.75rem;
+  padding: 0 .25rem;
   border-bottom: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 10%, transparent);
   font-size: 0.88rem;
 }
@@ -28,7 +28,7 @@
   position: absolute;
   right: 0.5rem;
   top: 3.25rem;
-  z-index: 16;
+  z-index: 22;
   width: min(16rem, calc(100% - 1rem));
   max-height: 50%;
   overflow: auto;
@@ -36,7 +36,7 @@
   border-radius: 0.75rem;
   background: #12101a;
   border: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
-  color: var(--foreground, #f5f0e8);
+  color: #f5f0e8;
 }
 
 .drawer h4 {

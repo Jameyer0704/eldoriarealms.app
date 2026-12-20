@@ -1,5 +1,8 @@
 "use client"
 
+import { commandText } from "@/lib/game/action-commands"
+import { chartDestination, mapName, runMapNavigation } from "@/lib/game/explore/map-commands"
+import { CommandForm, navigateButtons } from "@/components/game/command-form"
 import { placeLabel } from "@/lib/game/place-label"
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -35,6 +38,44 @@ export function WorldMap({
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
   const [mapView, setMapView] = useState<"map" | "list">("map")
   const selectedPlace = PLACES.find((place) => place.id === selectedPlaceId) ?? null
+
+  function select(location: (typeof WORLD_LOCATIONS)[number]) {
+    setSelectedPlaceId(null)
+    setSelectedLocation(location)
+  }
+
+  function selectPlace(id: string) {
+    setSelectedLocation(null)
+    setSelectedPlaceId(id)
+    setMapView("list")
+  }
+
+  function run(text: string) {
+    const command = commandText(text)
+    if (command === "map" || command === "list") {
+      setMapView(command)
+      return true
+    }
+    if (runMapNavigation(text, onClose)) return true
+    const { travel, name } = chartDestination(text)
+    const landmark = name ? WORLD_LOCATIONS.find(item => mapName(item.name) === name) : selectedLocation
+    const place = name ? PLACES.find(item => mapName(placeLabel(item.name)) === name) : selectedPlace
+    const region = ELDORIA_REGIONS.find(item => mapName(item.name) === name)
+    if (!travel) {
+      if (landmark) { select(landmark); return true }
+      if (place) { selectPlace(place.id); return true }
+    }
+    const log = discovered?.find(item => mapName(placeLabel(item.name)) === name)
+    const destination = landmark?.name ?? place?.name ?? region?.name
+    if (travelDisabled) return "Finish your move or clear your draft to travel."
+    if (log?.current || (destination && currentLocation && mapName(placeLabel(currentLocation)) === mapName(destination))) {
+      return "You’re already here."
+    }
+    if (log && onPrefillTravel) onPrefillTravel(placeLabel(log.name))
+    else if (destination && onLocationSelect) onLocationSelect(destination)
+    else return false
+    return true
+  }
 
   const getLocationIcon = (type: string) => {
     switch (type) {
@@ -104,7 +145,7 @@ export function WorldMap({
   const currentLoc = WORLD_LOCATIONS.find((l) => l.id === currentLocation?.toLowerCase().replace(/\s+/g, "_"))
 
   return (
-    <Card className="flex flex-col bg-stone-900 border-stone-800">
+    <Card className="flex min-w-0 flex-col bg-stone-900 text-stone-100 border-stone-800">
       <CardHeader className="pb-2 flex-row flex-wrap justify-between items-center border-b border-stone-800">
         <div>
           <CardTitle className="flex items-center gap-2 text-amber-100">
@@ -148,14 +189,16 @@ export function WorldMap({
           )}
         </div>
       </CardHeader>
+      <CommandForm label="Landmark command" run={run}
+        hint="Type Map, List, a landmark to inspect it, or Travel to followed by a name to prepare a move." />
       <div className="px-3 pt-0 pb-2 border-b border-stone-800">
-        <p className="text-[10px] uppercase tracking-wide text-stone-500 mb-1.5">Regions of Eldoria</p>
-        <div className="flex flex-wrap gap-1.5 pb-1">
+        <p className="text-xs uppercase tracking-wide text-stone-300 mb-1.5">Regions of Eldoria</p>
+        <div role="group" aria-label="Regions of Eldoria" onKeyDown={event => navigateButtons(event)} className="flex flex-wrap gap-1.5 pb-1">
           {ELDORIA_REGIONS.map((region) => (
             <button
               key={region.id}
               type="button"
-              className="rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-[10px] text-amber-100/90 hover:border-amber-400/60 min-h-11"
+              className="rounded-full border border-amber-500/30 bg-stone-800/80 px-2.5 py-1 text-xs text-amber-100/90 hover:border-amber-400/60 min-h-11"
               onClick={() => onLocationSelect?.(region.name)}
               disabled={travelDisabled || !onLocationSelect}
               title={region.mood}
@@ -166,10 +209,58 @@ export function WorldMap({
         </div>
       </div>
       <CardContent className="flex-1 flex flex-col gap-3 p-3 overflow-hidden">
+        {selectedPlace && !selectedLocation ? (
+          <div aria-live="polite" className="p-3 rounded-lg border border-stone-700 bg-stone-800/50">
+            <p className="font-semibold text-stone-200 text-base break-words">{placeLabel(selectedPlace.name)}</p>
+            <p className="text-stone-400 mt-1 break-words">{selectedPlace.mood}</p>
+            {onLocationSelect && currentLocation?.toLowerCase() !== selectedPlace.name.toLowerCase() ? (
+              <button
+                type="button"
+                disabled={travelDisabled}
+                onClick={() => onLocationSelect(selectedPlace.name)}
+                className="mt-3 min-h-11 w-full rounded-lg bg-amber-300 px-3 text-base text-stone-950 disabled:opacity-50"
+              >
+                Travel to {placeLabel(selectedPlace.name)}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Location Details */}
+        {selectedLocation && (
+          <div aria-live="polite" className="p-3 rounded-lg border border-stone-700 bg-stone-800/50 animate-in fade-in slide-in-from-bottom-2">
+            <div className="flex items-center gap-2 mb-2">
+              <span className={`p-1.5 rounded ${getLocationBadgeColor(selectedLocation.type)}`}>
+                {getLocationIcon(selectedLocation.type)}
+              </span>
+              <span className="font-semibold text-stone-200">{selectedLocation.name}</span>
+              <Badge variant="outline" className={`text-xs capitalize ${getLocationBadgeColor(selectedLocation.type)}`}>
+                {selectedLocation.type}
+              </Badge>
+              {currentLocation?.toLowerCase().replace(/\s+/g, "_") === selectedLocation.id && (
+                <Badge className="bg-emerald-500/20 text-emerald-300 text-xs">You are here</Badge>
+              )}
+            </div>
+            <p className="text-sm text-stone-400 mb-3">{selectedLocation.description}</p>
+            {onLocationSelect && currentLocation?.toLowerCase().replace(/\s+/g, "_") !== selectedLocation.id && (
+              <Button
+                size="sm"
+                onClick={() => onLocationSelect(selectedLocation.name)}
+                disabled={travelDisabled}
+                className="min-h-11 w-full whitespace-normal bg-amber-300 text-stone-950 hover:bg-amber-200"
+              >
+                <Navigation className="w-4 h-4 mr-2" />
+                Travel to {selectedLocation.name}
+              </Button>
+            )}
+          </div>
+        )}
+
         {mapView === "map" ? (
           <>
             {/* Map Image with Location Markers */}
-            <div className="relative w-full aspect-[3/2] rounded-lg overflow-hidden border border-stone-700">
+            <div role="group" aria-label="Landmarks" onKeyDown={event => navigateButtons(event)}
+              className="relative w-full aspect-[3/2] rounded-lg overflow-hidden border border-stone-700">
               <Image
                 src="/images/world-map.png"
                 alt="World Map of Eldoria"
@@ -189,11 +280,13 @@ export function WorldMap({
                   <button
                     key={location.id}
                     type="button"
-                    onClick={() => setSelectedLocation(location)}
+                    onClick={() => select(location)}
+                    aria-pressed={selectedLocation?.id === location.id}
+                    aria-current={isCurrent ? "location" : undefined}
                     className={`absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center transition-all cursor-pointer
                       ${isCurrent ? "z-20" : ""}
                       ${selectedLocation?.id === location.id ? "z-10" : ""}
-                      hover:z-10`}
+                      hover:z-30 focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-white focus-visible:bg-black/65`}
                     style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                     title={location.name}
                     aria-label={`${location.name}${isCurrent ? " (current location)" : ""}`}
@@ -214,18 +307,16 @@ export function WorldMap({
           </>
         ) : (
           <ScrollArea className="flex-1">
-            <div className="space-y-2 pr-2">
-              <p className="text-[10px] uppercase tracking-wide text-stone-500 px-1 pt-1">Places</p>
+            <div role="group" aria-label="Places and landmarks" onKeyDown={event => navigateButtons(event)} className="space-y-2 pr-2">
+              <p className="text-xs uppercase tracking-wide text-stone-300 px-1 pt-1">Places</p>
               {PLACES.map((place) => {
                 const isCurrent = currentLocation?.toLowerCase() === place.name.toLowerCase()
                 return (
                   <button
                     key={place.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedLocation(null)
-                      setSelectedPlaceId(place.id)
-                    }}
+                    onClick={() => selectPlace(place.id)}
+                    aria-current={isCurrent ? "location" : undefined}
                     aria-pressed={selectedPlaceId === place.id}
                     className={cn(
                       "w-full min-h-11 rounded-lg border text-left px-3 py-2 transition-all",
@@ -241,16 +332,16 @@ export function WorldMap({
                   </button>
                 )
               })}
-              <p className="text-[10px] uppercase tracking-wide text-stone-500 px-1 pt-3">Landmarks</p>
+              <p className="text-xs uppercase tracking-wide text-stone-300 px-1 pt-3">Landmarks</p>
               {WORLD_LOCATIONS.map((location) => {
                 const isCurrent = currentLocation?.toLowerCase().replace(/\s+/g, "_") === location.id
                 return (
                   <button
                     key={location.id}
-                    onClick={() => {
-                      setSelectedPlaceId(null)
-                      setSelectedLocation(location)
-                    }}
+                    type="button"
+                    onClick={() => select(location)}
+                    aria-pressed={selectedLocation?.id === location.id}
+                    aria-current={isCurrent ? "location" : undefined}
                     className={`w-full p-3 rounded-lg border text-left transition-all
                       ${
                         selectedLocation?.id === location.id
@@ -266,7 +357,7 @@ export function WorldMap({
                       </span>
                       <span className="font-medium text-stone-200">{location.name}</span>
                       {isCurrent && (
-                        <Badge className="ml-auto bg-emerald-500/20 text-emerald-300 text-[10px]">Here</Badge>
+                        <Badge className="ml-auto bg-emerald-500/20 text-emerald-300 text-xs">Here</Badge>
                       )}
                     </div>
                     <p className="text-xs text-stone-400 mt-1 ml-7">{location.description}</p>
@@ -277,59 +368,12 @@ export function WorldMap({
           </ScrollArea>
         )}
 
-        {selectedPlace && !selectedLocation ? (
-          <div className="p-3 rounded-lg border border-stone-700 bg-stone-800/50">
-            <p className="font-semibold text-stone-200 text-base break-words">{placeLabel(selectedPlace.name)}</p>
-            <p className="text-stone-400 mt-1 break-words">{selectedPlace.mood}</p>
-            {onLocationSelect && currentLocation?.toLowerCase() !== selectedPlace.name.toLowerCase() ? (
-              <button
-                type="button"
-                disabled={travelDisabled}
-                onClick={() => onLocationSelect(selectedPlace.name)}
-                className="mt-3 min-h-11 w-full rounded-lg bg-amber-600 px-3 text-base text-white disabled:opacity-50"
-              >
-                Travel to {placeLabel(selectedPlace.name)}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {/* Location Details */}
-        {selectedLocation && (
-          <div className="p-3 rounded-lg border border-stone-700 bg-stone-800/50 animate-in fade-in slide-in-from-bottom-2">
-            <div className="flex items-center gap-2 mb-2">
-              <span className={`p-1.5 rounded ${getLocationBadgeColor(selectedLocation.type)}`}>
-                {getLocationIcon(selectedLocation.type)}
-              </span>
-              <span className="font-semibold text-stone-200">{selectedLocation.name}</span>
-              <Badge variant="outline" className={`text-xs capitalize ${getLocationBadgeColor(selectedLocation.type)}`}>
-                {selectedLocation.type}
-              </Badge>
-              {currentLocation?.toLowerCase().replace(/\s+/g, "_") === selectedLocation.id && (
-                <Badge className="bg-emerald-500/20 text-emerald-300 text-xs">You are here</Badge>
-              )}
-            </div>
-            <p className="text-sm text-stone-400 mb-3">{selectedLocation.description}</p>
-            {onLocationSelect && currentLocation?.toLowerCase().replace(/\s+/g, "_") !== selectedLocation.id && (
-              <Button
-                size="sm"
-                onClick={() => onLocationSelect(selectedLocation.name)}
-                disabled={travelDisabled}
-                className="w-full bg-amber-600 hover:bg-amber-700"
-              >
-                <Navigation className="w-4 h-4 mr-2" />
-                Travel to {selectedLocation.name}
-              </Button>
-            )}
-          </div>
-        )}
-
         <div className="min-w-0 max-w-full overflow-x-hidden space-y-2 pt-1">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Discovered Places</p>
+          <p className="text-xs uppercase tracking-wide text-stone-300">Discovered Places</p>
           {!discovered?.length ? (
             <p className="text-xs text-stone-400">Places you visit will gather here.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul onKeyDown={event => navigateButtons(event)} className="space-y-2">
               {discovered.map((place) => {
                 const meta: string[] = []
                 if (place.visits > 0) meta.push(`Visited ${place.visits}`)
@@ -342,11 +386,11 @@ export function WorldMap({
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <span className="font-medium text-stone-200 break-words min-w-0">{placeLabel(place.name)}</span>
                       {place.current ? (
-                        <Badge className="bg-emerald-500/20 text-emerald-300 text-[10px] shrink-0">Here</Badge>
+                        <Badge className="bg-emerald-500/20 text-emerald-300 text-xs shrink-0">Here</Badge>
                       ) : null}
                     </div>
                     {meta.length > 0 ? (
-                      <p className="text-xs text-stone-500 mt-1">{meta.join(" · ")}</p>
+                      <p className="text-xs text-stone-300 mt-1">{meta.join(" · ")}</p>
                     ) : null}
                     {place.context ? (
                       <p className="text-xs text-stone-400 mt-1 break-words">{place.context}</p>
@@ -355,7 +399,7 @@ export function WorldMap({
                       <button
                         type="button"
                         disabled={travelDisabled}
-                        className="mt-2 min-h-[44px] w-full min-w-0 whitespace-normal break-words text-base rounded-lg bg-amber-600/90 text-stone-50 px-3 py-2 hover:bg-amber-600 disabled:opacity-50"
+                        className="mt-2 min-h-[44px] w-full min-w-0 whitespace-normal break-words text-base rounded-lg bg-amber-300 text-stone-950 px-3 py-2 hover:bg-amber-200 disabled:opacity-50"
                         onClick={() => onPrefillTravel(placeLabel(place.name))}
                       >
                         Travel to {placeLabel(place.name)}

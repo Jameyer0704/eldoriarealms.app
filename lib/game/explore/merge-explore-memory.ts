@@ -11,5 +11,7 @@ export function mergeExploreIntoStoryMemory(
     takenLoot: patch.takenLoot ?? current.takenLoot,
     mode: patch.mode ?? current.mode,
   }
-  return { ...storyMemory, explore: next }
+  const previous = storyMemory.explore
+  const other = previous && typeof previous === "object" && !Array.isArray(previous) ? previous : {}
+  return { ...storyMemory, explore: { ...other, ...next } }
 }

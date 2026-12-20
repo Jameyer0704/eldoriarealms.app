@@ -50,6 +50,7 @@ function SignalLamp({ path, choice, onSolved }: SignalProps) {
             return (
               <button
                 key={mark}
+                data-reply={mark}
                 ref={mark === shutters[0] ? first : undefined}
                 type="button"
                 aria-disabled={complete}
@@ -79,6 +80,7 @@ function SignalLamp({ path, choice, onSolved }: SignalProps) {
           <button
             type="button"
             className="min-h-12 rounded-xl border px-3 focus-visible:outline-2"
+            data-reply=""
             onClick={() => {
               setLit(0)
               onSolved?.(false)

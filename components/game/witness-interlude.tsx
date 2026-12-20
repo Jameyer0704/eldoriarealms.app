@@ -25,6 +25,7 @@ export function WitnessInterlude({ save }: { save: TideSave }) {
           {scene.choices.map(({ label }) => (
             <button
               key={label}
+              data-reply={label}
               type="button"
               aria-pressed={selected === label}
               aria-controls={answerId}

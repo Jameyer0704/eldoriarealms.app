@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useId, useLayoutEffect, useRef, useState } from "react"
+import { memo, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react"
 import Image from "next/image"
 import { Compass, MapPin, MessageCircle } from "lucide-react"
 import { HarborFigure } from "../character/harbor-figure"
@@ -9,6 +9,9 @@ import { WorldBackdrop } from "./world-backdrop"
 import { companionLook, WorldCompanion, WorldItem } from "./world-props"
 import { locationScene, mapPinAction } from "@/lib/game/location-scenes"
 import { localChart, localMapPaintings, regionPaintings, spriteShift, worldPoints, type MapArea, type MapPoint } from "@/lib/game/world-canvas"
+import { commandText, type CommandHandler } from "@/lib/game/action-commands"
+import { chartDestination, mapName } from "@/lib/game/explore/map-commands"
+import { navigateButtons } from "./command-form"
 import { placeLabel } from "@/lib/game/place-label"
 import styles from "./world-canvas.module.css"
 
@@ -84,15 +87,17 @@ type Props = {
   busy: boolean
   blocked: boolean
   hasDraft: boolean
-  travel: (target: string) => void
-  speak: (name: string) => void
+  travel: (target: string, typed: boolean) => void
+  speak: (name: string, typed: boolean) => void
+  commandRef?: Ref<CommandHandler>
+  initialMap?: "local" | "atlas"
 }
 
 export function WorldCanvas({ area, id, hero, location, look, ancestry, companion, together, item,
-  busy, blocked, hasDraft, travel, speak }: Props) {
+  busy, blocked, hasDraft, travel, speak, commandRef, initialMap }: Props) {
   const tip = useId()
-  const [wide, setWide] = useState(false)
-  const [mapOnlyAt, setMapOnlyAt] = useState<string | null>(null)
+  const [wide, setWide] = useState(initialMap === "atlas")
+  const [mapOnlyAt, setMapOnlyAt] = useState<string | null>(initialMap ? area + ":" + id : null)
   const [last, setLast] = useState({ area, id })
   const crossing = last.area !== area
   const atlas = wide || crossing
@@ -172,6 +177,50 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
   const room = !atlas && !walking && mapOnlyAt !== sceneKey ? confirmedRoom : undefined
   const insideTavern = area === "harbor" && id === "tavern"
   const contacts = room?.contacts ?? []
+  const unavailable = blocked || busy || walking
+  const paused = "Travel is paused. Finish your current move first."
+  function chart(allRegions: boolean) {
+    if (walking) return paused
+    setMapOnlyAt(sceneKey)
+    setWide(allRegions)
+    return true
+  }
+  function pinAction(point: MapPoint, typed: boolean) {
+    return mapPinAction({
+      atlas, here: point.id === current.id, walking, roomAvailable: !!confirmedRoom,
+      blocked: unavailable || (!typed && hasDraft),
+    })
+  }
+  function pick(point: MapPoint, typed: boolean) {
+    switch (pinAction(point, typed)) {
+      case "enter": setMapOnlyAt(null); return true
+      case "travel": travel(point.name, typed); return true
+      case "local": return chart(false)
+      case "disabled": return point.id === current.id ? "You’re already here." : paused
+    }
+  }
+  function run(text: string) {
+    const command = commandText(text)
+    if (command === "local map" || command === "open local map") return chart(false)
+    if (command === "all regions") return chart(true)
+    const contact = [...contacts.map(npc => npc.name), companion].find(name =>
+      name && "write to " + commandText(name) === command)
+    if (contact) {
+      if (unavailable) return "Finish your move before writing."
+      speak(contact, true)
+      return true
+    }
+    if (room) {
+      if (!insideTavern || command !== "back to harbor docks") return false
+      if (unavailable) return paused
+      travel("Harbor Docks", true)
+      return true
+    }
+    const { name } = chartDestination(text)
+    const point = points.find(p => [p.name, p.label, placeLabel(p.name)].some(label => mapName(label) === name))
+    return point ? pick(point, true) : false
+  }
+  useImperativeHandle(commandRef, () => ({ run }))
   return (
     <section className={styles.stage} aria-label="Explore Eldoria">
       <div className={styles.terrain}>
@@ -180,11 +229,7 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
           <small>{atlas ? "Eldoria" : area === "harbor" ? "Tideglass Harbor" : find(worldPoints, area).label}</small>
           <strong>{room?.name ?? placeLabel(location)}</strong>
         </div>
-        <button type="button" disabled={walking} aria-pressed={atlas} onClick={() => {
-          if (room) { setMapOnlyAt(sceneKey); return }
-          if (atlas) setMapOnlyAt(sceneKey)
-          setWide(!wide)
-        }}>
+        <button type="button" disabled={walking} onClick={() => chart(!room && !atlas)}>
           <Compass size={18} aria-hidden />{room || atlas ? "Local map" : "All regions"}
         </button>
       </header>
@@ -198,18 +243,18 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
                 <HarborFigure look={look} ancestry={ancestry} />
               </g>
             </svg>
-            {contacts.length > 0 && <div className={styles.roomCast} aria-label="Local contacts">
-              {contacts.map(npc => <button key={npc.name} type="button" disabled={blocked || busy}
-                onClick={() => speak(npc.name)} aria-label={`Write to ${npc.name}`} title={npc.line}>
+            {contacts.length > 0 && <div className={styles.roomCast} role="group" aria-label="Local contacts" onKeyDown={event => navigateButtons(event)}>
+              {contacts.map(npc => <button key={npc.name} type="button" disabled={unavailable || hasDraft}
+                onClick={() => speak(npc.name, false)} aria-label={`Write to ${npc.name}`} title={npc.line}>
                 <WorldCompanion name={npc.name} size={36} />
                 <span>{npc.name}</span>
               </button>)}
             </div>}
-            {insideTavern && <button className={styles.door} type="button" disabled={blocked || busy}
-              onClick={() => travel("Harbor Docks")}>Back to Harbor Docks</button>}
+            {insideTavern && <button className={styles.door} type="button" disabled={unavailable || hasDraft}
+              onClick={() => travel("Harbor Docks", false)}>Back to Harbor Docks</button>}
           </section>
         ) : <nav aria-label={atlas ? "Regions of Eldoria" : "Nearby destinations"} className={styles.chart}
-          data-art={atlas ? "atlas" : area} aria-describedby={tip}>
+          data-art={atlas ? "atlas" : area} onKeyDown={event => navigateButtons(event)} aria-describedby={tip}>
           <Artwork area={area} atlas={atlas} id={id} />
           <svg className={styles.overlay} viewBox="0 0 720 480" aria-hidden="true" focusable="false">
             {points.map(p => (
@@ -237,22 +282,18 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
           </svg>
           {points.map(p => {
             const here = p.id === current.id
-            const action = mapPinAction({ atlas, here, blocked: blocked || busy, walking, roomAvailable: !!confirmedRoom })
+            const action = pinAction(p, false)
             return (
               <button key={p.id} type="button" data-stop={p.id}
                 className={styles.pin}
                 style={{ left: p.lx / 7.2 + "%", top: p.ly / 4.8 + "%" }}
                 aria-current={here ? "location" : undefined}
                 aria-disabled={action === "disabled"}
-                aria-label={action === "enter" ? `Return to ${confirmedRoom?.name ?? p.label}` :
+                aria-label={action === "enter" ? `${p.label}, return to ${confirmedRoom?.name ?? p.label}` :
                   here ? `${p.label}, you are here${atlas ? ", open local map" : ""}` :
-                  !atlas && p.id === "tavern" ? "Enter the Lantern & Lark" : `Travel to ${p.label}`}
+                  !atlas && p.id === "tavern" ? "Tavern, enter the Lantern & Lark" : `Travel to ${p.label}`}
                 aria-describedby={tip}
-                onClick={() => {
-                  if (action === "enter") setMapOnlyAt(null)
-                  if (action === "travel") travel(p.name)
-                  if (action === "local") { setMapOnlyAt(sceneKey); setWide(false) }
-                }}>
+                onClick={() => pick(p, false)}>
                 {!here && <i aria-hidden style={{
                   left: `calc(50% + ${(p.x - p.lx) / 7.2}cqw)`,
                   top: `calc(50% + ${(p.y - p.ly) / 7.2}cqw)`,
@@ -266,14 +307,14 @@ export function WorldCanvas({ area, id, hero, location, look, ancestry, companio
       <footer className={styles.caption}>
         <span className={styles.traveler}>{hero}</span>
         {item && <span className={styles.reward} key={item} title={item}><WorldItem name={item} size={30} />{item}</span>}
-        {companion && !contacts.some(npc => npc.name === companion) && <button type="button" disabled={blocked} onClick={() => speak(companion)}
+        {companion && !contacts.some(npc => npc.name === companion) && <button type="button" disabled={unavailable || hasDraft} onClick={() => speak(companion, false)}
           aria-label={`Write to ${companion}`}><MessageCircle size={15} aria-hidden />{companion}</button>}
       </footer>
       <p id={tip} className={styles.hint} role="status">
         {walking ? "Arriving…" : busy ? "Waiting for the story…" : hasDraft ? "Send or clear your draft to travel."
           : blocked ? "Travel is paused."
-          : room ? "Talk to someone here, type a move, or open the local map."
-          : "Tap a destination to travel, or type a move. Story travel can use a turn."}
+          : room ? "Type “Write to” and a name, or open the local map."
+          : "Tap a destination or type “Travel to” and its name. Story travel can use a turn."}
       </p>
       </div>
     </section>

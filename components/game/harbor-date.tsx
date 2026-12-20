@@ -1,5 +1,6 @@
 "use client"
 
+import { navigateButtons } from "./command-form"
 import { useId, useLayoutEffect, useRef } from "react"
 import { Compass, Music } from "lucide-react"
 import { harborDate, type DateDecision } from "@/lib/game/harbor-date"
@@ -70,7 +71,7 @@ export function HarborDate({
             {outcome.callback}
           </div>
         ) : (
-          <div className={styles.choices} role="group" aria-label="Choose a promise">
+          <div className={styles.choices} role="group" aria-label="Choose a promise" onKeyDown={event => navigateButtons(event)}>
             {(["vow", "voyage"] as const).map((choice) => {
               const Icon = choice === "vow" ? Music : Compass
               const option = story.choices[choice]

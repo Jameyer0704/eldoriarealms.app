@@ -10,6 +10,8 @@ import {
   type BossTelegraph,
   type PlayerStance,
 } from "@/lib/game/bosses"
+import { bossStances } from "@/lib/game/action-commands"
+import { navigateButtons } from "@/components/game/command-form"
 import { BossPhaseBar } from "./boss-phase-bar"
 import { BossTelegraphOverlay } from "./boss-telegraph"
 import styles from "./bosses.module.css"
@@ -28,6 +30,7 @@ export interface BossEncounterCardProps {
   hpCurrent?: number
   telegraph?: BossTelegraph | null
   reducedMotion?: boolean
+  disabled?: boolean
   onStance?: (stance: PlayerStance) => void
 }
 
@@ -36,6 +39,7 @@ export function BossEncounterCard({
   hpCurrent = boss.hpMax,
   telegraph: telegraphProp,
   reducedMotion = false,
+  disabled,
   onStance,
 }: BossEncounterCardProps) {
   const [bgBroken, setBgBroken] = useState(false)
@@ -58,7 +62,7 @@ export function BossEncounterCard({
   useEffect(() => {
     setSpriteIndex(0)
     setSpriteBroken(false)
-  }, [spriteChain.join("|")])
+  }, [spriteChain])
 
   const spriteSrc = spriteChain[spriteIndex] ?? spriteChain[0]
 
@@ -124,15 +128,16 @@ export function BossEncounterCard({
         <p className={styles.subtitle}>{phaseDef.attackSummary}</p>
       ) : null}
 
-      <div className={styles.dock} aria-label="Boss stance choices">
-        {(["risk", "wit", "heart"] as const).map((stance) => (
+      <div className={styles.dock} role="group" aria-label="Boss stance choices" onKeyDown={event => navigateButtons(event)}>
+        {bossStances.map(({ id: stance, label }) => (
           <button
             key={stance}
             type="button"
             className={styles.dockBtn}
+            disabled={disabled || !onStance}
             onClick={() => onStance?.(stance)}
           >
-            {stance === "risk" ? "Strike" : stance === "wit" ? "Exploit" : "Duet"}
+            {label}
           </button>
         ))}
       </div>

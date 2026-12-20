@@ -45,7 +45,9 @@ export function MapNodeMarker({
         selected && styles.markerSelected,
       )}
       style={style}
-      aria-label={`${name}${state === "current" ? ", you are here" : ""}`}
+      aria-label={[name, state === "current" ? "you are here" : state, tracked && "tracked quest",
+        romancePresent && "romance present"].filter(Boolean).join(", ")}
+      title={name}
       aria-pressed={selected}
       onClick={onClick}
     >

@@ -1,5 +1,6 @@
 "use client"
 
+import { navigateButtons } from "./command-form"
 import { useLayoutEffect, useRef } from "react"
 import { ChevronRight, MessageCircle } from "lucide-react"
 import { HarborSprite } from "../character/harbor-sprite"
@@ -93,7 +94,7 @@ export function HarborStage({
   }, [step])
 
   return (
-    <figure className={styles.stage} aria-label="Harbor map">
+    <figure className={styles.stage} aria-label="Harbor map" onKeyDown={event => navigateButtons(event)}>
       <div className={styles.chart}>
         <div className={styles.landscape} aria-hidden="true">
           <HarborLandscape step={step} ferry={ferry} />

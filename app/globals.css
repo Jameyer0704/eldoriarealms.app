@@ -915,9 +915,9 @@
     --el-dur-slow: 160ms;
     --el-dur-scene: 160ms;
   }
-  button:active,
-  a:active {
-    transform: none !important;
+  /* Disable the press animation without removing marker and menu positioning. */
+  .btn-ember:active {
+    transform: none;
   }
   .library-arrive,
   .bond-swap,

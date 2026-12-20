@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react"
 import { ExploreStage } from "@/components/explore/explore-stage"
 import { patchExploreCombat, patchExploreState } from "@/app/actions/explore-state-actions"
 import type { ActionResult } from "@/lib/game/explore/action-types"
@@ -18,11 +18,12 @@ import { parseExploreState, type ExplorePersistedState } from "@/lib/game/explor
 import type { ExploreHotspot, ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
 import { normToWalkCell } from "@/lib/game/explore/schema"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
-import { readWorldClock } from "@/lib/game/world-clock"
+import { sceneConditions } from "@/lib/game/explore/conditions"
+import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
+import type { CommandHandler } from "@/lib/game/action-commands"
+import type { NormPoint } from "@/lib/game/explore/path"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
-import type { ConditionContext } from "@/lib/game/explore/conditions"
-
-const DM_VERBS = new Set<RadialActionVerb>(["inspect", "talk", "flirt", "cast"])
+const LOCAL_VERBS = new Set<RadialActionVerb>(["open", "pick_up", "buy"])
 
 export type ExploreBoardMountProps = {
   sessionId: string
@@ -32,6 +33,10 @@ export type ExploreBoardMountProps = {
   ancestry?: string
   allowMature: boolean
   disabled?: boolean
+  hasDraft?: boolean
+  commandRef?: Ref<CommandHandler>
+  onCombatChange?: (active: boolean) => void
+  persist?: boolean
   className?: string
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
@@ -44,15 +49,26 @@ export function ExploreBoardMount({
   ancestry,
   allowMature,
   disabled = false,
+  hasDraft,
+  commandRef,
+  onCombatChange,
+  persist = true,
   className,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
   const exploreState = useMemo(() => parseExploreState(storyMemory?.explore), [storyMemory])
   const pos = exploreState.pos[scene.locationId] ?? scene.spawns.default
+  const lastPosition = useRef(pos)
   const [clientTurn, setClientTurn] = useState(0)
-  const [combat, setCombat] = useState<ExploreCombatPhase | null>(() =>
-    readCombatFromMemory(storyMemory ?? {}),
-  )
+  const [combat, setCombat] = useState<ExploreCombatPhase | null>(() => {
+    const saved = readCombatFromMemory(storyMemory)
+    return saved?.status === "active" && saved.locationId === scene.locationId ? saved : null
+  })
+  const fighting = !!combat
+  useEffect(() => {
+    onCombatChange?.(fighting)
+    return () => { if (fighting) onCombatChange?.(false) }
+  }, [fighting, onCombatChange])
   const [combatUi, setCombatUi] = useState<{
     banner?: string
     hitChanceLine?: string
@@ -61,66 +77,51 @@ export function ExploreBoardMount({
   const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const combatTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
-    setCombat(readCombatFromMemory(storyMemory ?? {}))
-  }, [storyMemory])
-
-  const conditionContext = useMemo((): Partial<ConditionContext> => {
-    const clock = readWorldClock(storyMemory)
-    const questFlags =
-      storyMemory?.questFlags && typeof storyMemory.questFlags === "object"
-        ? (storyMemory.questFlags as Record<string, boolean | string | number>)
-        : {}
-    return { time: clock.time, allowMature, questFlags }
-  }, [allowMature, storyMemory])
-
+  const conditionContext = useMemo(() => sceneConditions(storyMemory, allowMature), [storyMemory, allowMature])
+  const pending = useRef<Partial<ExplorePersistedState>>({})
   const schedulePersist = useCallback(
     (patch: Partial<ExplorePersistedState>) => {
+      if (!persist) return
+      pending.current = { ...pending.current, ...patch }
       if (persistTimer.current) clearTimeout(persistTimer.current)
       persistTimer.current = setTimeout(() => {
-        void patchExploreState(sessionId, patch).catch(() => undefined)
+        const changes = pending.current
+        pending.current = {}
+        void patchExploreState(sessionId, changes).catch(() => undefined)
       }, 400)
     },
-    [sessionId],
+    [sessionId, persist],
   )
 
   const persistCombat = useCallback(
     (next: ExploreCombatPhase | null) => {
+      if (!persist) return
       if (combatTimer.current) clearTimeout(combatTimer.current)
       combatTimer.current = setTimeout(() => {
         void patchExploreCombat(sessionId, next).catch(() => undefined)
       }, 200)
     },
-    [sessionId],
+    [sessionId, persist],
   )
 
   const buildRequest = useCallback(
-    (verb: RadialActionVerb, hotspotId: string, extra?: Partial<ExploreActionRequest["action"]>): ExploreActionRequest => {
+    (verb: RadialActionVerb, hotspotId: string, source: "radial" | "typed"): ExploreActionRequest => {
       const hotspot = scene.hotspots.find((h) => h.id === hotspotId)
       const action = makeHotspotPlayerAction({
         sessionId,
-        source: "radial",
+        source,
         verb,
         hotspotId,
         kind: hotspot ? hotspotTargetKind(hotspot) : "object",
         clientTurn,
       })
       return {
-        action: { ...action, ...extra },
+        action,
         locationId: scene.locationId,
-        exploreState: {
-          takenLoot: exploreState.takenLoot,
-          pos: exploreState.pos,
-          shops: exploreState.shops,
-        },
-        conditionContext: {
-          time: conditionContext.time,
-          allowMature: conditionContext.allowMature,
-          questFlags: conditionContext.questFlags,
-        },
+        exploreState: { pos: { [scene.locationId]: lastPosition.current } },
       }
     },
-    [clientTurn, conditionContext, exploreState, scene, sessionId],
+    [clientTurn, scene, sessionId],
   )
 
   const onActionResult = useCallback(
@@ -136,67 +137,53 @@ export function ExploreBoardMount({
   )
 
   const onArriveAtHotspot = useCallback(
-    (hotspotId: string) => {
-      const avatar = exploreState.pos[scene.locationId] ?? pos
-      schedulePersist({
-        pos: { ...exploreState.pos, [scene.locationId]: avatar },
-      })
-      void hotspotId
+    (_id: string, avatar: NormPoint) => {
+      lastPosition.current = avatar
+      schedulePersist({ pos: { [scene.locationId]: avatar } })
     },
-    [exploreState.pos, pos, scene.locationId, schedulePersist],
+    [scene.locationId, schedulePersist],
   )
 
-  const runRadialToDm = useCallback(
-    async (verb: RadialActionVerb, hotspotId: string) => {
-      if (disabled) return
-      const req = buildRequest(verb, hotspotId)
-      await onSubmitExploreTurn(req, `Explore ${verb}`)
-      setClientTurn((t) => t + 1)
-    },
-    [buildRequest, disabled, onSubmitExploreTurn],
-  )
+  function runRadialToDm(verb: RadialActionVerb, hotspotId: string, source: "radial" | "typed") {
+    if (disabled || combat || (hasDraft && source === "radial")) return
+    const req = buildRequest(verb, hotspotId, source)
+    void onSubmitExploreTurn(req, buildExploreCanonicalSentence(scene, req.action))
+    setClientTurn(t => t + 1)
+  }
 
-  const runEnemyTurns = useCallback(
-    (phase: ExploreCombatPhase) => {
-      const actor = phase.fighters.find((f) => f.id === phase.order[phase.turnIndex])
-      if (!actor || actor.team !== "enemy" || phase.status !== "active") return
-      const er = resolveExploreCombatEnemyTurn(phase, scene.walkable)
-      const next = er.combat ?? phase
-      setCombat(next.status === "active" ? next : null)
-      setCombatUi({ banner: er.ui?.banner ?? er.narrationHint, hitChanceLine: er.roll?.label, rollResult: er.roll })
-      persistCombat(next.status === "active" ? next : null)
-      if (next.status === "active") {
-        window.setTimeout(() => runEnemyTurns(next), 400)
-      }
-    },
-    [persistCombat, scene.walkable],
-  )
+  const applyCombat = useCallback((result: CombatActionResult) => {
+    setCombatUi({ banner: result.refused?.reason ?? result.ui?.banner ?? result.narrationHint,
+      hitChanceLine: result.roll?.label, rollResult: result.roll })
+    if (!result.combat || result.refused) return
+    const active = result.combat.status === "active" ? result.combat : null
+    setCombat(active)
+    persistCombat(active)
+  }, [persistCombat])
+
+  // This also resumes an enemy turn after a reload. Leave no scheduled moves behind on scene changes.
+  useEffect(() => {
+    if (!combat || disabled) return
+    const actor = combat.fighters.find(f => f.id === combat.order[combat.turnIndex])
+    if (actor?.team !== "enemy") return
+    const timer = window.setTimeout(() => {
+      applyCombat(resolveExploreCombatEnemyTurn(combat, scene.walkable))
+    }, 400)
+    return () => window.clearTimeout(timer)
+  }, [applyCombat, combat, disabled, scene.walkable])
 
   const onCombatPlayerAction = useCallback(
     (action: PlayerAction) => {
-      if (!combat) return
+      if (disabled || !combat) return
       const contentMode = allowMature ? "mature" : "standard"
-      const res = resolveExploreCombatAction({ action, combat, contentMode }, scene.walkable)
-      const next = res.combat ?? combat
-      const active = next.status === "active" ? next : null
-      setCombat(active)
-      setCombatUi({
-        banner: res.ui?.banner ?? res.narrationHint,
-        hitChanceLine: res.roll?.label,
-        rollResult: res.roll,
-      })
-      persistCombat(active)
-      if (active) {
-        window.setTimeout(() => runEnemyTurns(active), 300)
-      }
+      applyCombat(resolveExploreCombatAction({ action, combat, contentMode }, scene.walkable))
     },
-    [allowMature, combat, persistCombat, runEnemyTurns, scene.walkable],
+    [allowMature, applyCombat, combat, disabled, scene.walkable],
   )
 
   const onRequestCombat = useCallback(
-    (hotspot: ExploreHotspot) => {
+    (hotspot: ExploreHotspot, avatar: NormPoint) => {
       if (disabled || combat) return
-      const cell = normToWalkCell(pos.x, pos.y)
+      const cell = normToWalkCell(avatar.x, avatar.y)
       const input = combatStartFromHotspot({
         sessionId,
         scene,
@@ -206,14 +193,15 @@ export function ExploreBoardMount({
         playerCell: cell,
       })
       if (!input) return
-      const { combat: started } = startExploreCombat(input, scene)
-      setCombat(started)
-      setCombatUi({ banner: started.status === "active" ? undefined : undefined })
-      persistCombat(started)
-      setClientTurn((t) => t + 1)
-      window.setTimeout(() => runEnemyTurns(started), 300)
+      const { combat: started, result } = startExploreCombat(input, scene)
+      if (!started.fighters.some(f => f.team === "enemy")) {
+        setCombatUi({ banner: "That encounter is not available." })
+        return
+      }
+      applyCombat(result)
+      setClientTurn(t => t + 1)
     },
-    [clientTurn, combat, disabled, persistCombat, pos.x, pos.y, runEnemyTurns, scene, sessionId],
+    [applyCombat, clientTurn, combat, disabled, scene, sessionId],
   )
 
   return (
@@ -228,7 +216,8 @@ export function ExploreBoardMount({
       conditionContext={conditionContext}
       initialTakenLoot={exploreState.takenLoot}
       initialShops={exploreState.shops}
-      composerFocused={false}
+      commandRef={commandRef}
+      hasDraft={hasDraft}
       onArriveAtHotspot={onArriveAtHotspot}
       onActionResult={onActionResult}
       combat={combat}
@@ -237,9 +226,9 @@ export function ExploreBoardMount({
       combatRollResult={combatUi.rollResult}
       onCombatPlayerAction={onCombatPlayerAction}
       onRequestCombat={onRequestCombat}
-      onDmVerbSelect={(verb, hotspotId) => {
-        if (!DM_VERBS.has(verb)) return false
-        void runRadialToDm(verb, hotspotId)
+      onDmVerbSelect={(verb, hotspotId, source) => {
+        if (LOCAL_VERBS.has(verb)) return false
+        runRadialToDm(verb, hotspotId, source)
         return true
       }}
       interactionDisabled={disabled}

@@ -406,6 +406,14 @@
 @container first-page (width < 930px) and (height < 660px) {
   .explore[data-reading=false] {grid-template-rows:minmax(0,1fr) min(24cqh,10rem) auto auto}
 }
+@container first-page (width < 930px) {
+  /* Keep combat actions within reach. Read story still opens the full log. */
+  .explore[data-combat=true][data-reading=false] {
+    grid-template-areas: "map" "presence" "write";
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .explore[data-combat=true][data-reading=false] .storyLeaf { display: none; }
+}
 @container first-page (height < 525px) {
   .explore[data-reading=false] {grid-template-areas:"map" "presence" "write";grid-template-rows:minmax(0,1fr) auto auto}
   .explore[data-reading=false] .storyLeaf {display:none}
@@ -444,3 +452,23 @@
     padding-block: .3rem;
   }
 }
+
+/* Keep controls and hints clear of the decorative story/composer overlap. */
+.explore > .hiddenStage { display: none; }
+.first .explore[data-stage=true] .composer,
+.explore[data-stage=true] .storyLeaf { margin-top: 0; }
+.ink :is(button, summary, a, select, input, textarea):focus-visible {
+  outline: 3px solid #ffdf99;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #071527;
+}
+
+.commandHelp, .commandError {
+  max-width: 48rem;
+  margin: .5rem auto;
+  color: #deebf3;
+  font-size: .925rem;
+  line-height: 1.5;
+}
+
+.commandError { color: #ffb9b1; }

@@ -27,7 +27,7 @@ export function buildExploreCanonicalSentence(
     case "open":
       return `I open ${label}.`
     case "go_through":
-      return `I go through ${label}.`
+      return `I set out for ${label}.`
     case "attack":
       return `I attack ${label}.`
     case "buy":

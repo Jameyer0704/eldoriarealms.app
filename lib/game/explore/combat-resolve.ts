@@ -76,12 +76,11 @@ export function resolveExploreCombatAction(
   if (!actor) return refused(action.id, "No active combatant.")
 
   const isPlayerTurn = actor.id === PLAYER_ID
-  if (!isPlayerTurn && action.source === "combat") {
+  if (!isPlayerTurn) {
     return refused(action.id, "Wait for your turn.")
   }
 
   if (action.verb === "move" && action.target?.kind === "cell") {
-    if (!isPlayerTurn) return refused(action.id, EXPLORE_COMBAT_COPY.tooFar)
     const dest = parseCellId(action.target.id)
     if (!dest) return refused(action.id, "That square is not on the field.")
     if (!isWalkableCell(walkable, dest.row, dest.col)) {
@@ -93,6 +92,7 @@ export function resolveExploreCombatAction(
         .map((f) => `${f.cell.row},${f.cell.col}`),
     )
     const dash = action.choiceId === COMBAT_DASH_CHOICE
+    if (dash && combat.actionRemaining < 1) return refused(action.id, "You already acted.")
     const budget = dash ? combat.movementRemaining * 2 : combat.movementRemaining
     if (!isWithinMovement(walkable, actor.cell, dest, budget, blocked)) {
       return refused(action.id, EXPLORE_COMBAT_COPY.tooFar)
@@ -112,8 +112,7 @@ export function resolveExploreCombatAction(
     }
   }
 
-  if (action.choiceId === COMBAT_END_TURN_CHOICE || (action.verb === "wait" && action.choiceId === COMBAT_END_TURN_CHOICE)) {
-    if (!isPlayerTurn) return refused(action.id, "Not your turn.")
+  if (action.choiceId === COMBAT_END_TURN_CHOICE) {
     combat = advanceTurn(combat, ctx.characterClass)
     const next = activeFighter(combat)
     const banner =
@@ -130,7 +129,6 @@ export function resolveExploreCombatAction(
   }
 
   if (action.verb === "attack" && action.target?.kind === "enemy") {
-    if (!isPlayerTurn) return refused(action.id, "Not your turn.")
     if (combat.actionRemaining < 1) return refused(action.id, "You already acted.")
     const target = combat.fighters.find((f) => f.id === action.target!.id && f.team === "enemy")
     if (!target || target.hp <= 0) return refused(action.id, "No valid target.")
@@ -211,8 +209,9 @@ export function resolveExploreCombatAction(
   }
 
   if (action.verb === "talk") {
-    if (!isPlayerTurn) return refused(action.id, "Not your turn.")
-    const target = combat.fighters.find((f) => f.team === "enemy" && f.hp > 0)
+    const target = combat.fighters.find(f =>
+      f.team === "enemy" && f.hp > 0 && (!action.target || action.target.id === f.id),
+    )
     if (target?.canTalk) {
       return {
         actionId: action.id,

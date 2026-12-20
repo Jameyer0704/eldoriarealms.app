@@ -2,12 +2,14 @@
 
 import * as React from "react"
 import type { LocationId } from "@/lib/game/locations"
-import { hasQuestFlag } from "@/lib/game/location-presence"
+import { CommandForm, navigateButtons } from "@/components/game/command-form"
+import { matchMapCommand, runMapNavigation } from "@/lib/game/explore/map-commands"
+import type { CommandResult } from "@/lib/game/action-commands"
 import type { ExploreTravelWorldState, RegionMapModel } from "@/lib/game/explore/travel-types"
 import {
   buildRegionMapModel,
   destinationCardCopy,
-  neighbors,
+  resolveTravel,
   travelCostLabel,
 } from "@/lib/game/explore/travel-index"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
@@ -25,9 +27,11 @@ export type RegionMapViewProps = {
   memory?: Record<string, unknown> | null
   selectedId?: LocationId | null
   onSelectNode?: (id: LocationId) => void
-  onTravelHere?: (to: LocationId) => void
-  onFastTravel?: (to: LocationId) => void
+  onTravelHere?: (to: LocationId, source: "map" | "typed") => void
+  onFastTravel?: (to: LocationId, source: "map" | "typed") => void
   onEnter?: (locationId: LocationId) => void
+  onClose?: () => void
+  onLandmarks?: () => void
   travelBlocked?: boolean
   layout?: "sheet" | "embedded"
   nodeDecor?: Partial<Record<string, RegionMapNodeDecor>>
@@ -45,6 +49,8 @@ export function RegionMapView({
   onTravelHere,
   onFastTravel,
   onEnter,
+  onClose,
+  onLandmarks,
   travelBlocked = false,
   layout = "embedded",
   nodeDecor = {},
@@ -60,10 +66,35 @@ export function RegionMapView({
     [model.nodes],
   )
 
-  const selection =
-    (selectedId && nodesById.get(selectedId)) ??
-    nodesById.get(state.currentLocationId) ??
-    null
+  const [localId, setLocalId] = React.useState<LocationId>()
+  const visibleNodes = model.nodes.filter(n => n.state !== "undiscovered")
+  const selection = visibleNodes.find(node => node.id === (selectedId ?? localId))
+    ?? nodesById.get(state.currentLocationId)
+  const selected = selection?.id as LocationId | undefined
+
+  function select(id: LocationId) {
+    setLocalId(id)
+    onSelectNode?.(id)
+  }
+
+  function route(id: LocationId, mode: "walk" | "fast") {
+    return resolveTravel({ from: state.currentLocationId, to: id, mode }, state, memory)
+  }
+
+  function choose(id: LocationId, action: "select" | "enter" | "walk" | "fast", source: "map" | "typed"): CommandResult {
+    if (action === "select") { select(id); return true }
+    if (action === "enter") {
+      if (!onEnter || id !== state.currentLocationId) return "You can only enter your current location."
+      onEnter(id)
+      return true
+    }
+    const travel = action === "fast" ? onFastTravel : onTravelHere
+    if (!travel || travelBlocked || id === state.currentLocationId) return "Travel is unavailable right now."
+    const result = route(id, action)
+    if (!result.ok) return result.refused
+    travel(id, source)
+    return true
+  }
 
   const width = 360
   const height = 240
@@ -90,36 +121,10 @@ export function RegionMapView({
     )
   })
 
-  const visibleNodes = model.nodes.filter((n) => n.state !== "undiscovered")
-
-  const walkEdge =
-    selection && selection.kind === "location"
-      ? neighbors(state.currentLocationId, memory).find((n) => n.to === selection.id)
-      : undefined
-
-  const walkLocked =
-    walkEdge?.exit.lockedUntil && !hasQuestFlag(memory, walkEdge.exit.lockedUntil)
-
-  const canWalk =
-    Boolean(selection) &&
-    selection!.id !== state.currentLocationId &&
-    selection!.kind === "location" &&
-    Boolean(walkEdge) &&
-    !walkLocked &&
-    !travelBlocked
-
-  const visits =
-    selection && selection.kind === "location"
-      ? state.placeVisits.get(selection.id as LocationId)?.visits ?? 0
-      : 0
-
-  const canFast =
-    Boolean(selection) &&
-    selection!.id !== state.currentLocationId &&
-    selection!.kind === "location" &&
-    visits >= 1 &&
-    state.discoveredLocationIds.has(selection!.id as LocationId) &&
-    !travelBlocked
+  const destination = selected && selected !== state.currentLocationId && selection?.kind === "location"
+  const walk = destination && route(selected, "walk")
+  const canWalk = !!(walk && walk.ok && !travelBlocked && onTravelHere)
+  const canFast = !!(destination && !travelBlocked && onFastTravel && route(selected, "fast").ok)
 
   const hint =
     selection && selection.state === "locked"
@@ -138,10 +143,10 @@ export function RegionMapView({
         <p className={styles.mapTitle}>Map</p>
         <h2 className={styles.regionTitle}>{model.title}</h2>
       </header>
-      <div className={styles.chart} role="group" aria-label="Region map">
+      <div className={styles.chart} role="group" aria-label="Region map" onKeyDown={event => navigateButtons(event)}>
         <div className={styles.atlas} aria-hidden />
         <div className={styles.vignette} aria-hidden />
-        <svg className={styles.svgLayer} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
+        <svg aria-hidden className={styles.svgLayer} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
           {edgeLines}
         </svg>
         {visibleNodes.map((node) => {
@@ -157,21 +162,24 @@ export function RegionMapView({
               selected={selection?.id === node.id}
               tracked={decor?.tracked}
               romancePresent={decor?.romancePresent}
-              style={{ left: `${node.x * 100}%`, top: `${node.y * 100}%` }}
-              onClick={() => onSelectNode?.(node.id as LocationId)}
+              style={{ left: `clamp(3rem, ${node.x * 100}%, 100% - 3rem)`, top: `clamp(2.75rem, ${node.y * 100}%, 100% - 2.75rem)` }}
+              onClick={() => select(node.id as LocationId)}
             />
           )
         })}
       </div>
       {selection ? (
-        <div className={styles.card} aria-label={`Destination: ${selection.name}`}>
-          {hint ? <p className={styles.cardHint}>{hint}</p> : null}
+        <div className={styles.card}>
+          <p role="status" aria-atomic="true" className={styles.cardHint}>
+            <strong>{selection.name}</strong>{hint && " · " + hint}
+            {walk && !walk.ok && !canFast && " · " + walk.refused}
+          </p>
           <div className={styles.actions}>
-            {selection.id === state.currentLocationId ? (
+            {onEnter && selection.id === state.currentLocationId ? (
               <button
                 type="button"
                 className={`${styles.actionButton} ${styles.actionPrimary}`}
-                onClick={() => onEnter?.(selection.id as LocationId)}
+                onClick={() => choose(state.currentLocationId, "enter", "map")}
               >
                 Enter
               </button>
@@ -180,17 +188,17 @@ export function RegionMapView({
               type="button"
               className={`${styles.actionButton} ${canWalk ? styles.actionPrimary : ""}`}
               disabled={!canWalk}
-              onClick={() => onTravelHere?.(selection.id as LocationId)}
+              onClick={() => selected && choose(selected, "walk", "map")}
             >
-              {canWalk && walkEdge
-                ? `Travel · ${travelCostLabel(walkEdge.travelTurns)}`
+              {canWalk && walk && walk.ok
+                ? `Travel · ${travelCostLabel(walk.travelClockTurns)}`
                 : "Travel"}
             </button>
             <button
               type="button"
               className={styles.actionButton}
               disabled={!canFast}
-              onClick={() => onFastTravel?.(selection.id as LocationId)}
+              onClick={() => selected && choose(selected, "fast", "map")}
             >
               Go straight there
             </button>
@@ -199,6 +207,15 @@ export function RegionMapView({
       ) : (
         <p className={`${styles.cardHint} ${styles.card}`}>Tap a place to see the way.</p>
       )}
+      <CommandForm
+        label="Map command"
+        hint="Type a place to select it. Use Travel, Go straight there, or Enter at your current location."
+        run={text => {
+          if (runMapNavigation(text, onClose, onLandmarks)) return true
+          const match = matchMapCommand(text, model, selected)
+          return match ? choose(match.id, match.action, "typed") : "Choose a place shown on this map."
+        }}
+      />
     </section>
   )
 }

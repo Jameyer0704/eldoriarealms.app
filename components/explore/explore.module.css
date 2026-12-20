@@ -3,6 +3,13 @@
   flex-direction: column;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-area: map;
+  position: relative;
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior: contain;
   background: var(--background, #0c0a10);
   color: var(--foreground, #f5f0e8);
 }
@@ -11,8 +18,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  gap: .25rem;
+  flex-wrap: wrap;
+  padding: .35rem .5rem;
   border-bottom: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
 }
 
@@ -26,7 +34,7 @@
 .viewToggle button {
   min-height: 44px;
   min-width: 44px;
-  padding: 0.35rem 0.9rem;
+  padding: .35rem .65rem;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -35,42 +43,34 @@
   cursor: pointer;
 }
 
-.viewToggle button[data-active="true"] {
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 14%, transparent);
+.viewToggle button[aria-pressed="true"], .viewToggle button[aria-expanded="true"] {
+  background: #ffda94;
+  color: #301d07;
+  font-weight: 700;
 }
 
 .sceneBand {
   position: relative;
   width: 100%;
   height: 38dvh;
-  min-height: 220px;
+  min-height: 19rem;
+  flex: 1 0 auto;
   overflow: hidden;
-  touch-action: none;
 }
 
-.sceneBand[data-read="true"] {
-  height: 96px;
-  min-height: 96px;
-}
-
-.plateViewport {
+.plateViewport, .readPanel {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 639px) {
-  .plateViewport[data-mobile="true"] {
-    width: calc(100% / var(--explore-visible-fraction, 0.31640625));
-  }
+  overflow: auto;
 }
 
 .plateInner {
   position: relative;
-  width: 100%;
   height: 100%;
-  will-change: transform;
+  min-width: 34rem;
+  width: 100%;
+  isolation: isolate;
+  overflow: clip;
 }
 
 .plateStack {
@@ -139,20 +139,40 @@
 
 .hotspotButton {
   position: absolute;
-  z-index: 3;
-  min-width: 44px;
-  min-height: 44px;
+  z-index: 1001;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: none;
-  border-radius: 8px;
+  border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 6%, transparent);
   cursor: pointer;
 }
 
-.hotspotButton:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--foreground, #f5f0e8) 80%, transparent);
-  outline-offset: 2px;
+.hotspotButton span, .actionRow > span:first-child {
+  border-radius: 50%;
+  border: 2px solid #ffe2a2;
+  display: inline-grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  font-weight: bold;
+  font-size: .9rem;
+  color: white;
+  background: #151c31;
+  box-shadow: 0 1px 5px #050812;
+}
+
+.hotspotButton:is(:hover, :focus-visible) { z-index: 1002; }
+.hotspotButton:is(:hover, :focus-visible) span { background: #734211; }
+.exploreStage :is(button, input, select):focus-visible {
+  outline: 3px solid #fff1a8;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px #061023;
+}
+
+.exploreStage .walkPlane:focus-visible {
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 8px #061023;
 }
 
 .avatar {
@@ -164,7 +184,7 @@
 }
 
 .avatarReducedMotion {
-  transition: left 160ms ease, top 160ms ease, opacity 160ms ease;
+  transition: none;
 }
 
 .avatarWalking {
@@ -199,55 +219,55 @@
     animation: none;
   }
 
-  .plateInner {
-    transition: transform 160ms ease;
-  }
+  .avatar { transition: none; }
 }
 
 .dpad {
   position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
+  left: .5rem;
+  bottom: 1rem;
   z-index: 6;
   display: grid;
   grid-template-columns: repeat(3, 44px);
-  grid-template-rows: repeat(3, 44px);
-  gap: 4px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease;
+  gap: .35rem;
 }
 
-.dpad[data-visible="true"] {
-  opacity: 1;
-  pointer-events: auto;
-}
+.dpadButton:first-child { grid-column: 2; }
+.dpadButton:nth-child(2) { grid-column: 1; }
 
 .dpadButton {
   min-width: 44px;
   min-height: 44px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 20%, transparent);
-  background: color-mix(in srgb, var(--background, #0c0a10) 75%, transparent);
-  color: inherit;
+  border: 1px solid #f7d89c;
+  background: #111c2c;
+  color: white;
   font-size: 1.1rem;
   cursor: pointer;
 }
 
-.dpadButton:disabled {
-  opacity: 0.4;
-  cursor: default;
+.readPanel { padding: .5rem .75rem; }
+.readPanel p, .help { font-size: .85rem; line-height: 1.45; padding: .45rem .7rem; }
+.help { background: #192134; color: #f3f6ff; }
+.actionRow {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  gap: .75rem;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #8b9ab5;
+  background: #151e2d;
+  color: #fff2cd;
+  padding: .5rem .7rem;
+  border-radius: .6rem;
+  margin: .5rem 0;
+  cursor: pointer;
 }
 
-.readPanel {
-  padding: 1rem 0.75rem 2rem;
-  border-top: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 10%, transparent);
-}
-
-.readPanel h2 {
-  font-size: 1rem;
-  margin: 0 0 0.5rem;
-}
+.actionRow small { display: block; color: #e0e7f3; font-size: .9rem; }
+.actionRow > span:first-child { flex: none; }
+.actionRow:hover { background: #27334a; }
 
 .actionBanner {
   margin: 0 0.75rem;
@@ -260,21 +280,6 @@
 
 .actionBanner[data-tone="refused"] {
   border-color: color-mix(in srgb, #f08a80 55%, transparent);
-}
-
-.hotspotMore {
-  position: absolute;
-  z-index: 4;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, #f2be72 70%, transparent);
-  background: rgba(22, 30, 44, 0.78);
-  color: #f6ecdc;
-  font-size: 1.25rem;
-  line-height: 1;
-  transform: translate(-50%, -120%);
-  cursor: pointer;
 }
 
 @media (min-width: 640px) {

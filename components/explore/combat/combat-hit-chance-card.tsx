@@ -5,16 +5,15 @@ import styles from "./combat.module.css"
 export interface CombatHitChanceCardProps {
   line: string
   rollResult?: { d20: number; total: number; success: boolean }
-  reducedMotion?: boolean
 }
 
-export function CombatHitChanceCard({ line, rollResult, reducedMotion = false }: CombatHitChanceCardProps) {
+export function CombatHitChanceCard({ line, rollResult }: CombatHitChanceCardProps) {
   return (
     <div
       className={styles.hitCard}
       data-testid="combat-hit-chance-card"
       role="status"
-      aria-live={reducedMotion ? "polite" : "off"}
+      aria-live="polite"
     >
       <div>{line}</div>
       {rollResult ? (
