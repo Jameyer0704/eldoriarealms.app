@@ -8,7 +8,9 @@ const DEFAULT_EXPLORE_DIR = path.join(process.cwd(), "content/eldoria/explore")
 
 const SCENE_BATCH_PATTERN = /^batch-\d{2}-.+\.json$/i
 
-let cachedByLocation: Map<string, ExploreScene> | null = null
+// Runtime lookups parse only the requested embedded scene. Keep the full
+// catalogue loader below for validation and tooling.
+let runtimeIndex: ReturnType<typeof indexScenes> | undefined
 
 export type LoadedExploreContent = {
   scenes: ExploreScene[]
@@ -22,7 +24,7 @@ export type ExploreValidationResult = {
 }
 
 export function clearExploreSceneCache(): void {
-  cachedByLocation = null
+  runtimeIndex = undefined
 }
 
 export type ParseExploreSceneOptions = {
@@ -61,9 +63,9 @@ function parseSceneFile(
   }
   const scenes: ExploreScene[] = []
   for (let i = 0; i < raw.length; i++) {
-    const candidate = exploreSceneSchema.safeParse(raw[i])
-    if (candidate.success && options?.skipLocationIds?.has(candidate.data.locationId)) {
-      continue
+    if (options?.skipLocationIds?.size) {
+      const candidate = exploreSceneSchema.safeParse(raw[i])
+      if (candidate.success && options.skipLocationIds.has(candidate.data.locationId)) continue
     }
     scenes.push(parseExploreSceneValue(`${path.basename(filePath)}:${i}`, raw[i], options))
   }
@@ -101,19 +103,21 @@ export function loadExploreScenesFromDir(
   return { scenes, byLocationId }
 }
 
+function parseEmbeddedScene(location: LocationRecord): ExploreScene {
+  const scene = parseExploreSceneValue(`location:${location.id}`, location.explore, { strict: false })
+  if (scene.locationId !== location.id) {
+    throw new Error(`explore_location_id_mismatch:${location.id}:${scene.locationId}`)
+  }
+  return scene
+}
+
 export function loadEmbeddedExploreScenes(locations: LocationRecord[]): LoadedExploreContent {
   const scenes: ExploreScene[] = []
   const byLocationId = new Map<string, ExploreScene>()
 
   for (const location of locations) {
-    if (location.kind === "region") continue
-    const explore = (location as LocationRecord & { explore?: unknown }).explore
-    if (!explore) continue
-    const source = `location:${location.id}`
-    const scene = parseExploreSceneValue(source, explore, { strict: false })
-    if (scene.locationId !== location.id) {
-      throw new Error(`explore_location_id_mismatch:${location.id}:${scene.locationId}`)
-    }
+    if (location.kind === "region" || !location.explore) continue
+    const scene = parseEmbeddedScene(location)
     if (byLocationId.has(scene.locationId)) {
       throw new Error(`explore_duplicate_location:${scene.locationId}`)
     }
@@ -174,18 +178,37 @@ export function loadAllExploreScenes(input?: {
   return { scenes: [...sidecar.scenes, ...embedded.scenes.filter((s) => !sidecar.byLocationId.has(s.locationId))], byLocationId }
 }
 
+function indexScenes(locations: LocationRecord[], exploreDir?: string) {
+  const embedded = new Map<string, LocationRecord>()
+  const aliases = new Map<string, string>()
+  for (const location of locations) {
+    if (location.kind === "region") continue
+    // Map travel uses the graph's repo_id, while hotspots use the authored id.
+    // This applies whether the scene is embedded or in a separate batch.
+    if (typeof location.repo_id === "string") aliases.set(location.repo_id, location.id)
+    if (!location.explore) continue
+    if (embedded.has(location.id)) throw new Error(`explore_duplicate_location:${location.id}`)
+    embedded.set(location.id, location)
+  }
+  const { byLocationId } = loadExploreScenesFromDir(exploreDir, {
+    skipLocationIds: new Set(embedded.keys()),
+  })
+  return { embedded, aliases, byLocationId }
+}
+
 export function getExploreSceneByLocationId(
   locationId: string,
   options?: { exploreDir?: string; locations?: LocationRecord[] },
 ): ExploreScene | undefined {
-  if (!cachedByLocation) {
-    const locations = options?.locations ?? loadAuthoredLocations()
-    cachedByLocation = loadAllExploreScenes({
-      exploreDir: options?.exploreDir,
-      locations,
-    }).byLocationId
+  const index = options
+    ? indexScenes(options.locations ?? loadAuthoredLocations(), options.exploreDir)
+    : (runtimeIndex ??= indexScenes(loadAuthoredLocations()))
+  const id = index.aliases.get(locationId) ?? locationId
+  const record = index.embedded.get(id)
+  if (record && !index.byLocationId.has(id)) {
+    index.byLocationId.set(id, parseEmbeddedScene(record))
   }
-  return cachedByLocation.get(locationId)
+  return index.byLocationId.get(id)
 }
 
 export function requireExploreSceneByLocationId(
