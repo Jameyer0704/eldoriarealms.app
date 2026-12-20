@@ -56,7 +56,10 @@ export function SceneStage({
   const [previous, setPrevious] = useState<DisplayState | null>(null)
   const [transition, setTransition] = useState<"time" | "location" | null>(null)
   const displayRef = useRef(display)
-  displayRef.current = display
+
+  useEffect(() => {
+    displayRef.current = display
+  }, [display])
 
   useEffect(() => {
     if (stackKey === displayRef.current.key) {

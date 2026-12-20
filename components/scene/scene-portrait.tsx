@@ -29,7 +29,10 @@ export function ScenePortrait({
   const [display, setDisplay] = useState({ src, mood })
   const [previous, setPrevious] = useState<{ src: string; mood: typeof mood } | null>(null)
   const displayRef = useRef(display)
-  displayRef.current = display
+
+  useEffect(() => {
+    displayRef.current = display
+  }, [display])
 
   useEffect(() => {
     if (src === displayRef.current.src && mood === displayRef.current.mood) return
