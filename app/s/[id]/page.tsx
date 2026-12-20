@@ -1,9 +1,18 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { readPublicShareSnapshot } from "@/components/share/share-store"
+import { inspectPublicShareSnapshot } from "@/components/share/share-store"
+import { sessionEverMature } from "@/components/share/session-ever-mature"
 import { isShareId } from "@/components/share/share-ids"
 import { siteOriginFromEnv } from "@/lib/seo/default-origin"
+
+async function readViewableSnapshot(id: string) {
+  if (!isShareId(id)) return null
+  const view = await inspectPublicShareSnapshot(id)
+  if (view.kind !== "ok") return null
+  if (await sessionEverMature(view.sessionId)) return null
+  return view.snapshot
+}
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -14,7 +23,7 @@ interface SharePageProps {
 
 export async function generateMetadata({ params }: SharePageProps): Promise<Metadata> {
   const { id } = await params
-  const snapshot = isShareId(id) ? await readPublicShareSnapshot(id) : null
+  const snapshot = await readViewableSnapshot(id)
   if (!snapshot) {
     return {
       title: "Eldoria Realms",
@@ -51,8 +60,7 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
 
 export default async function ShareMomentPage({ params }: SharePageProps) {
   const { id } = await params
-  if (!isShareId(id)) notFound()
-  const snapshot = await readPublicShareSnapshot(id)
+  const snapshot = await readViewableSnapshot(id)
   if (!snapshot) notFound()
 
   return (

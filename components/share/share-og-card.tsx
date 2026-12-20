@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og"
-import { readPublicShareSnapshot } from "@/components/share/share-store"
+import { notFound } from "next/navigation"
+import { inspectPublicShareSnapshot } from "@/components/share/share-store"
+import { sessionEverMature } from "@/components/share/session-ever-mature"
 import { PUBLIC_HOST } from "@/lib/seo/default-origin"
 
 export const SHARE_OG_SIZE = { width: 1200, height: 675 }
@@ -60,7 +62,10 @@ function ShareOgCard({
 }
 
 export async function renderShareOgImage(id: string): Promise<ImageResponse> {
-  const snapshot = await readPublicShareSnapshot(id)
+  const view = await inspectPublicShareSnapshot(id)
+  if (view.kind === "blocked") notFound()
+  if (view.kind === "ok" && (await sessionEverMature(view.sessionId))) notFound()
+  const snapshot = view.kind === "ok" ? view.snapshot : null
   const scene = snapshot
     ? `${snapshot.sceneTitle} · ${snapshot.sceneLocation}`
     : "A moment from the tale"

@@ -1,9 +1,9 @@
 import "server-only"
 
 import { randomBytes } from "node:crypto"
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import { db } from "@/lib/db/index"
-import { gameEngineOutputs, gameEvents, gameSessions, players } from "@/lib/db/schema"
+import { gameEvents, gameSessions, players } from "@/lib/db/schema"
 import { parseStoryMemory } from "@/lib/game/story-memory"
 import { assertSessionAccess, SessionNotFoundError } from "@/lib/auth/assert-session-access"
 import { logger } from "@/lib/logger"
@@ -13,8 +13,14 @@ import {
   type ShareMomentCopy,
 } from "@/components/share/share-excerpt"
 import { isShareId, isSessionUuid } from "@/components/share/share-ids"
+import { sessionEverMature } from "@/components/share/session-ever-mature"
 
 export type PublicShareSnapshot = ShareMomentCopy & { id: string }
+
+export type PublicShareView =
+  | { kind: "missing" }
+  | { kind: "blocked" }
+  | { kind: "ok"; snapshot: PublicShareSnapshot; sessionId: string }
 
 export type ShareStoreError =
   | "NOT_FOUND"
@@ -57,47 +63,36 @@ function rowToPublic(row: Record<string, unknown> | undefined): PublicShareSnaps
 }
 
 /**
- * Public read: snapshot table only. Never loads session events, story memory,
- * or any other campaign row.
+ * Public read of snapshot copy only. session_id stays on the server for the
+ * Mature Mode view gate and is never rendered.
  */
-export async function readPublicShareSnapshot(id: string): Promise<PublicShareSnapshot | null> {
-  if (!isShareId(id)) return null
+export async function inspectPublicShareSnapshot(id: string): Promise<PublicShareView> {
+  if (!isShareId(id)) return { kind: "missing" }
   try {
     const result = await db.execute(sql`
-      SELECT id, scene_title, scene_location, narration_excerpt, quoted_line, hero_name
+      SELECT id, session_id, scene_title, scene_location, narration_excerpt, quoted_line, hero_name
       FROM share_snapshots
       WHERE id = ${id} AND revoked_at IS NULL
       LIMIT 1
     `)
-    return rowToPublic(asRows<Record<string, unknown>>(result)[0])
+    const row = asRows<Record<string, unknown>>(result)[0]
+    if (!row) return { kind: "missing" }
+    const sessionId = typeof row.session_id === "string" ? row.session_id.trim() : ""
+    if (!sessionId) return { kind: "blocked" }
+    if (await sessionEverMature(sessionId)) return { kind: "blocked" }
+    const snapshot = rowToPublic(row)
+    if (!snapshot) return { kind: "missing" }
+    return { kind: "ok", snapshot, sessionId }
   } catch (err) {
-    if (isMissingShareTable(err)) return null
+    if (isMissingShareTable(err)) return { kind: "missing" }
     logger.error("share_snapshot_public_read_failed", { err: String(err) })
-    return null
+    return { kind: "blocked" }
   }
 }
 
-async function turnLooksMature(sessionId: string, eventCreatedAt: Date, narration: string): Promise<boolean> {
-  const outputs = await db
-    .select({
-      content_mode: gameEngineOutputs.content_mode,
-      narration: gameEngineOutputs.narration,
-      created_at: gameEngineOutputs.created_at,
-    })
-    .from(gameEngineOutputs)
-    .where(eq(gameEngineOutputs.session_id, sessionId))
-    .orderBy(desc(gameEngineOutputs.created_at))
-    .limit(40)
-
-  const eventMs = eventCreatedAt.getTime()
-  const needle = narration.replace(/\s+/g, " ").trim().slice(0, 80)
-  for (const output of outputs) {
-    const outputMs = output.created_at instanceof Date ? output.created_at.getTime() : Date.parse(String(output.created_at))
-    const near = Number.isFinite(outputMs) && Math.abs(outputMs - eventMs) <= 5 * 60 * 1000
-    const textMatch = needle.length >= 24 && output.narration.replace(/\s+/g, " ").includes(needle)
-    if ((near || textMatch) && output.content_mode === "mature") return true
-  }
-  return false
+export async function readPublicShareSnapshot(id: string): Promise<PublicShareSnapshot | null> {
+  const view = await inspectPublicShareSnapshot(id)
+  return view.kind === "ok" ? view.snapshot : null
 }
 
 export async function readActiveShareForTurn(input: {
@@ -150,6 +145,10 @@ export async function createShareSnapshot(input: {
     throw err
   }
 
+  if (await sessionEverMature(input.sessionId)) {
+    return { ok: false, code: "MATURE" }
+  }
+
   const existing = await readActiveShareForTurn(input)
   if (existing) return { ok: true, id: existing.id }
 
@@ -157,7 +156,6 @@ export async function createShareSnapshot(input: {
     .select({
       id: gameSessions.id,
       name: gameSessions.name,
-      content_mode: gameSessions.content_mode,
       story_memory: gameSessions.story_memory,
       owner_user_id: gameSessions.owner_user_id,
     })
@@ -168,9 +166,6 @@ export async function createShareSnapshot(input: {
   if (!session || session.owner_user_id !== input.ownerUserId) {
     return { ok: false, code: "NOT_FOUND" }
   }
-  if (session.content_mode === "mature") {
-    return { ok: false, code: "MATURE" }
-  }
 
   const [event] = await db
     .select({
@@ -178,7 +173,6 @@ export async function createShareSnapshot(input: {
       event_type: gameEvents.event_type,
       message: gameEvents.message,
       player_id: gameEvents.player_id,
-      created_at: gameEvents.created_at,
       session_id: gameEvents.session_id,
     })
     .from(gameEvents)
@@ -187,10 +181,6 @@ export async function createShareSnapshot(input: {
 
   if (!event) return { ok: false, code: "NOT_FOUND" }
   if (event.event_type !== "narration") return { ok: false, code: "NOT_NARRATION" }
-
-  if (await turnLooksMature(input.sessionId, event.created_at, event.message)) {
-    return { ok: false, code: "MATURE" }
-  }
 
   const memory = parseStoryMemory(session.story_memory)
   const sceneLocation =
