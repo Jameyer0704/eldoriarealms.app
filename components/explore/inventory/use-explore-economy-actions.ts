@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { ActionResult } from "@/lib/game/explore/action-types"
 import { makeHotspotPlayerAction, submitExplorePlayerAction } from "@/lib/game/explore/action-client"
@@ -34,16 +34,20 @@ export function useExploreEconomyActions(args: {
   condition: ConditionContext
   avatar: { x: number; y: number }
   clientTurn: number
+  initialTakenLoot?: string[]
+  initialShops?: Record<string, unknown>
   onClientTurnBump: () => void
   onActionResult?: (result: ActionResult) => void
 }) {
   const [economy, setEconomy] = useState<EconomyState>({
     inventory: emptyExploreInventory(),
-    takenLoot: [],
-    shops: {},
+    takenLoot: args.initialTakenLoot ?? [],
+    shops: args.initialShops ?? {},
   })
   const economyRef = useRef(economy)
-  economyRef.current = economy
+  useEffect(() => {
+    economyRef.current = economy
+  }, [economy])
 
   const [shopUi, setShopUi] = useState<ShopUiState>(null)
   const [lootToast, setLootToast] = useState<string | null>(null)

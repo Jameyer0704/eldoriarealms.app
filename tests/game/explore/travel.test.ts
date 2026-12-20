@@ -92,8 +92,8 @@ describe("explore travel graph", () => {
 
 describe("travel clock", () => {
   it("advances time bucket every three travel-clock turns", () => {
-    let clock = { day: 1, time: "afternoon" as const }
-    let travelTicks = 0
+    const clock = { day: 1, time: "afternoon" as const }
+    const travelTicks = 0
     const out = applyTravelClockTurns({ clock, travelTicks, turns: TURNS_PER_CLOCK_STEP })
     expect(out.clock.time).toBe("dusk")
     expect(out.travelTicks).toBe(TURNS_PER_CLOCK_STEP)

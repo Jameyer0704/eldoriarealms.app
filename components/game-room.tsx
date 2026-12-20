@@ -10,6 +10,7 @@ import { isTideComplete, readTide, type TideSave } from "@/lib/game/tideglass"
 import { getSessionStoryMemory, resumeGameSession } from "@/app/actions/game-actions"
 import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
 import { useEffect, useState } from "react"
 import { GuestSavePrompt } from "@/components/game/guest-save-prompt"
@@ -32,6 +33,7 @@ interface GameRoomProps {
   isGuest?: boolean
   playStreak?: number
   usPurchasesAllowed?: boolean
+  exploreScenesByLocationId?: Record<string, ExploreScene>
 }
 
 export function GameRoom({
@@ -41,6 +43,7 @@ export function GameRoom({
   isGuest = false,
   playStreak = 0,
   usPurchasesAllowed = true,
+  exploreScenesByLocationId,
 }: GameRoomProps) {
   const [created, setCreated] = useState<Player | null>(null)
   const destination = starterScenarioById(useSearchParams().get("destination"))
@@ -142,6 +145,7 @@ export function GameRoom({
       isGuest={isGuest}
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
+      exploreScenesByLocationId={exploreScenesByLocationId}
     />
     {isGuest ? (
       <GuestSavePrompt

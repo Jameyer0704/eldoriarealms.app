@@ -20,6 +20,12 @@ import { BoardLivingScene } from "@/components/game/board-living-scene"
 import { BoardPlayLayout } from "@/components/game/board-play-layout"
 import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
+import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
+import type { ExploreScene } from "@/lib/game/explore/schema"
+import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
+import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
+import { parseExploreState } from "@/lib/game/explore/parse-state"
+import type { LocationId } from "@/lib/game/locations"
 import { canvasPosition } from "@/lib/game/world-canvas"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -197,6 +203,7 @@ interface GameBoardProps {
   isGuest?: boolean
   playStreak?: number
   usPurchasesAllowed?: boolean
+  exploreScenesByLocationId?: Record<string, ExploreScene>
 }
 
 function draftStorage(): Storage | null {
@@ -218,6 +225,7 @@ export function GameBoard({
   isGuest = false,
   playStreak = 0,
   usPurchasesAllowed = true,
+  exploreScenesByLocationId = {},
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
 
@@ -966,7 +974,7 @@ export function GameBoard({
   }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer])
 
   const streamTurn = useCallback(async (
-    body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId },
+    body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
     restore?: string,
     opts?: { onRoll?: (roll: DiceRoll) => void; mapClick?: boolean },
   ) => {
@@ -1499,6 +1507,59 @@ export function GameBoard({
   const character = characterMetaFromConditions(currentPlayer.conditions)
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
+  const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
+  const exploreScene = exploreLocationId ? exploreScenesByLocationId[exploreLocationId] : undefined
+
+  const submitExploreTurn = useCallback(
+    async (exploreRequest: ExploreActionRequest, hint: string) => {
+      if (muted || isWaitingForRoll || isSending || isInitializing) return
+      setOptimisticAction(hint)
+      await streamTurn({ action: hint, exploreAction: exploreRequest }, hint)
+    },
+    [isInitializing, isSending, isWaitingForRoll, muted, streamTurn],
+  )
+
+  const submitExploreMapTravel = useCallback(
+    async (to: LocationId, mode: "walk" | "fast") => {
+      if (!exploreLocationId || !exploreScene || mapBlocked || isOffline) return
+      const mem = readerMemory as Record<string, unknown> | null | undefined
+      const exploreState = parseExploreState(mem?.explore)
+      const clock = mem ? readWorldClock(mem) : { time: "afternoon" as const }
+      const questFlags =
+        mem?.questFlags && typeof mem.questFlags === "object"
+          ? (mem.questFlags as Record<string, boolean | string | number>)
+          : {}
+      const { request, hint } = buildMapTravelExploreRequest({
+        sessionId: initialSession.id,
+        fromLocationId: exploreLocationId,
+        toLocationId: to,
+        mode,
+        clientTurn: 0,
+        exploreState,
+        fromScene: exploreScene,
+        conditionContext: {
+          time: clock.time,
+          allowMature: initialSession.content_mode === "mature" && nsfwMode,
+          questFlags,
+        },
+      })
+      setRightPanelContent(null)
+      setMobileDrawerOpen(false)
+      await submitExploreTurn(request, hint)
+    },
+    [
+      exploreLocationId,
+      exploreScene,
+      initialSession.content_mode,
+      initialSession.id,
+      isOffline,
+      mapBlocked,
+      nsfwMode,
+      readerMemory,
+      submitExploreTurn,
+    ],
+  )
+
   const position = useMemo(() => canvasPosition(currentLocation), [currentLocation])
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
@@ -1798,7 +1859,18 @@ export function GameBoard({
         )}
 
         <div className={canvas ? play.explore : "contents"} data-reading={reading}>
-        {canvas ? (
+        {canvas && exploreScene && !reading ? (
+          <ExploreBoardMount
+            sessionId={initialSession.id}
+            scene={exploreScene}
+            storyMemory={readerMemory as Record<string, unknown> | null}
+            harborLook={character?.harborLook}
+            ancestry={character?.appearance?.lineage}
+            allowMature={initialSession.content_mode === "mature" && nsfwMode}
+            disabled={isSending || isWaitingForRoll || muted}
+            onSubmitExploreTurn={submitExploreTurn}
+          />
+        ) : canvas ? (
           <WorldCanvas
             area={canvas.area} id={canvas.id} location={currentLocation}
             hero={currentPlayer.character_name || "Hero"}
@@ -2235,6 +2307,15 @@ export function GameBoard({
             locationChipDisabled={locationChipDisabled}
             onStoryItemUse={handleStoryItemUse}
             onStoryItemGift={handleStoryItemGift}
+            exploreRegionMap={
+              canvas && exploreScene && roomLocationId
+                ? {
+                    currentLocationId: roomLocationId,
+                    onTravelHere: (id) => void submitExploreMapTravel(id, "walk"),
+                    onFastTravel: (id) => void submitExploreMapTravel(id, "fast"),
+                  }
+                : undefined
+            }
           />
         </aside>
       )}
@@ -2370,6 +2451,15 @@ export function GameBoard({
                 locationChipDisabled={locationChipDisabled}
                 onStoryItemUse={handleStoryItemUse}
                 onStoryItemGift={handleStoryItemGift}
+                exploreRegionMap={
+                  canvas && exploreScene && roomLocationId
+                    ? {
+                        currentLocationId: roomLocationId,
+                        onTravelHere: (id) => void submitExploreMapTravel(id, "walk"),
+                        onFastTravel: (id) => void submitExploreMapTravel(id, "fast"),
+                      }
+                    : undefined
+                }
               />
             )}
           </div>

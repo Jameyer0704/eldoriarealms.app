@@ -1,4 +1,5 @@
 import { resolvePendingRoll, sendPlayerAction, streamGameStoryOpening } from "@/app/actions/game-engine-actions"
+import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { AuthRequiredError, requirePlayUser } from "@/lib/auth"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { DM_STREAM_MAX_BYTES, parseDmStreamFields, readBoundedJson } from "@/lib/security/request-body"
@@ -111,6 +112,13 @@ export async function POST(req: Request) {
             onDelta,
             onNarrationReady,
             approach: body.approach,
+            exploreTurn: body.exploreAction
+              ? {
+                  action: body.exploreAction.action as ExploreActionRequest["action"],
+                  locationId: body.exploreAction.locationId,
+                  exploreState: body.exploreAction.exploreState as ExploreActionRequest["exploreState"],
+                }
+              : undefined,
           })
         }
         onNarrationReady()

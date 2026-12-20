@@ -9,6 +9,8 @@ import { InventoryPanel } from "@/components/hud"
 import { DicePanelContent } from "@/components/game/dice-panel-content"
 import type { DiscoveredLocation } from "@/lib/game/world-map-log"
 import type { LocationId } from "@/lib/game/locations"
+import { RegionMapView } from "@/components/explore/map"
+import { readExploreTravelWorldState } from "@/lib/game/explore/travel-resolve"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
 import { locationById } from "@/lib/game/locations"
@@ -42,6 +44,11 @@ export interface ToolPanelBodyProps {
   locationChipDisabled?: boolean
   onStoryItemUse?: (storyItemId: string) => Promise<void>
   onStoryItemGift?: (storyItemId: string, npcId: string) => Promise<void>
+  exploreRegionMap?: {
+    currentLocationId: LocationId
+    onTravelHere: (to: LocationId) => void
+    onFastTravel: (to: LocationId) => void
+  }
 }
 
 /**
@@ -75,6 +82,7 @@ export function ToolPanelBody({
   locationChipDisabled,
   onStoryItemUse,
   onStoryItemGift,
+  exploreRegionMap,
 }: ToolPanelBodyProps) {
   const character = content === "map" ? characterMetaFromConditions(currentPlayer.conditions) : undefined
   const playerItems = inventory.filter((item) => item.player_id === currentPlayer.id)
@@ -98,6 +106,21 @@ export function ToolPanelBody({
       )}
       {content === "map" && (
         <div className="min-h-0 flex-1 overflow-y-auto bg-[#0b2031] p-3">
+          {exploreRegionMap ? (
+            <div className="mb-4">
+              <RegionMapView
+                state={readExploreTravelWorldState(
+                  storyMemory,
+                  exploreRegionMap.currentLocationId,
+                )}
+                memory={storyMemory}
+                layout="embedded"
+                travelBlocked={travelDisabled}
+                onTravelHere={exploreRegionMap.onTravelHere}
+                onFastTravel={exploreRegionMap.onFastTravel}
+              />
+            </div>
+          ) : null}
           <TravelGuide
             key={currentLocation}
             hero={currentPlayer.character_name || "Hero"}
