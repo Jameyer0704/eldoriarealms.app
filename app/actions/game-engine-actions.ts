@@ -13,7 +13,7 @@ import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-me
 import { exploreDoorTravelDestinationForScene } from "@/lib/game/explore/explore-door-arrival"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import { confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
-import { resolveLocationId, type LocationId } from "@/lib/game/locations"
+import { locationById, resolveLocationId, type LocationId } from "@/lib/game/locations"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -172,6 +172,7 @@ import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import {
   decodeNarrationMessage,
   encodeNarrationMessage,
+  ensurePlayableChoices,
   parseStakedChoice,
 } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -1114,12 +1115,16 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
     const next = nestTurnSnapshot(before, { capturedAt: now.toISOString(), priorEventId: latest?.id ?? null, memory: before, player: sheet })
     next.scene = { ...next.scene, where: journey.to, present: [] }
     next.places = [...next.places.filter(place => place !== journey.to), journey.to].slice(-36)
+    const destId = resolveLocationId(journey.to)
+    const arrived = destId
+      ? confirmMapArrivalInMemory(next as unknown as Record<string, unknown>, destId)
+      : (next as unknown as Record<string, unknown>)
     await tx.update(players).set({ location: journey.to, updated_at: now }).where(eq(players.id, playerId))
-    await tx.update(gameSessions).set({ story_memory: next as unknown as Record<string, unknown>, updated_at: now })
+    await tx.update(gameSessions).set({ story_memory: arrived, updated_at: now })
       .where(eq(gameSessions.id, sessionId))
     await tx.insert(gameEvents).values([
       { id: randomUUID(), session_id: sessionId, event_type: "player_action", message: `**${player.character_name}:** ${action}`, player_id: playerId, created_at: now },
-      { id: randomUUID(), session_id: sessionId, event_type: "narration", message: encodeNarrationMessage(journey.narration, []), player_id: playerId, created_at: new Date(now.getTime() + 1) },
+      { id: randomUUID(), session_id: sessionId, event_type: "narration", message: encodeNarrationMessage(journey.narration, ensurePlayableChoices([], { narration: journey.narration })), player_id: playerId, created_at: new Date(now.getTime() + 1) },
     ])
     return true
   })
@@ -1536,19 +1541,25 @@ async function processPlayerAction(
     exploreSceneForTurn && opts.exploreTurn
       ? exploreDoorTravelDestinationForScene(opts.exploreTurn, exploreSceneForTurn)
       : undefined
-  const memoryArrivalId: LocationId | undefined =
-    !awaitingRoll
-      ? (parsed.newLocation
-          ? resolveLocationId(parsed.newLocation)
-          : arrival
-            ? resolveLocationId(arrival)
-            : exploreDoorDest) ?? undefined
-      : undefined
+  const memoryArrivalId: LocationId | undefined = !awaitingRoll
+    ? (resolveLocationId(parsed.newLocation)
+        ?? (arrival ? resolveLocationId(arrival) : undefined)
+        ?? exploreDoorDest)
+    : undefined
+  let arrivalLabel = arrival
+  if (!arrivalLabel && memoryArrivalId) {
+    try {
+      const dest = locationById(memoryArrivalId)
+      arrivalLabel = dest.stop ?? dest.name
+    } catch {
+      arrivalLabel = undefined
+    }
+  }
   const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
-    if (arrival) {
+    if (arrivalLabel) {
       await tx
         .update(players)
-        .set({ location: arrival, updated_at: new Date() })
+        .set({ location: arrivalLabel, updated_at: new Date() })
         .where(eq(players.id, player.id))
     }
     if (memoryArrivalId) {
@@ -1618,7 +1629,7 @@ async function processPlayerAction(
       })
     })
     revalidatePath(`/game/${session_id}`)
-  } else if (arrival || memoryArrivalId) {
+  } else if (arrivalLabel || memoryArrivalId) {
     await db.transaction(async tx => {
       await saveArrival(tx)
       await tx.insert(gameEvents).values({
@@ -2015,7 +2026,7 @@ async function processPlayerAction(
         shortRest: parsed.shortRest,
         longRest: parsed.longRest,
         newLocation: parsed.newLocation,
-        mapArrival: arrival ?? undefined,
+        mapArrival: arrivalLabel ?? undefined,
         inventoryStoryItemIds: [
           ...new Set([...(campaignMemoryFromSession(session).heldItemIds ?? []), ...tagged]),
         ],

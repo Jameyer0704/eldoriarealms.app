@@ -2,6 +2,7 @@
 
 import { CartoonPortraitFrame } from "@/components/bonds/cartoon-portrait-frame"
 import { slugFromDisplayName } from "@/components/bonds/cartoon-portrait"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import styles from "./dialogue.module.css"
 
 export function SpeakerChip({
@@ -15,6 +16,7 @@ export function SpeakerChip({
   speaking?: boolean
   size?: 36 | 44
 }) {
+  if (isBlockedSpeakerName(name)) return null
   const id = npcId ?? slugFromDisplayName(name)
   return (
     <div className={styles.speakerChip}>

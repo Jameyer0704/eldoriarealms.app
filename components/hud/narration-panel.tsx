@@ -19,6 +19,7 @@ import { SceneImage } from "@/components/scene-image"
 import { SceneHeaderArt } from "@/components/game/scene-header-art"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } from "@/lib/game/scene-location"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import { NpcPortrait } from "@/components/art/npc-portrait"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { useTTS } from "@/hooks/useTTS"
@@ -506,7 +507,7 @@ function EventMessage({
             {(() => {
               const speaker = detectSpeakingNpcName(event.message)
               const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
-              if (speaker) {
+              if (speaker && !isBlockedSpeakerName(speaker)) {
                 const npc = npcDefinitionByName(speaker)
                 return (
                   <NpcPortrait
@@ -518,7 +519,7 @@ function EventMessage({
                   />
                 )
               }
-              if (speakerName) {
+              if (speakerName && npcDefinitionByName(speakerName) && !isBlockedSpeakerName(speakerName)) {
                 const npc = npcDefinitionByName(speakerName)
                 return (
                   <NpcPortrait

@@ -295,6 +295,7 @@ export function GameBoard({
   }, [destination])
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
+  const dismissedRollKey = useRef<string | null>(null)
   const [sendingTurn, setIsSending] = useState(false)
   const [recovering, setRecovering] = useState<ReturnType<typeof readTurn>>(null)
   const [modeBusy, setModeBusy] = useState(false)
@@ -848,10 +849,21 @@ export function GameBoard({
   }, [events, prefs.sfxEnabled])
 
   useEffect(() => {
-    if (seenSfxIds.current === null) return
-    if (!liveRoll) return
-    if (!pinEligibleD20Roll(events)) setLiveRoll(null)
-  }, [events, liveRoll])
+    if (optimisticAction) {
+      if (liveRoll) setLiveRoll(null)
+      return
+    }
+    const pinned = pinEligibleD20Roll(events)
+    if (!pinned) {
+      dismissedRollKey.current = null
+      if (liveRoll) setLiveRoll(null)
+      return
+    }
+    const lastRollId = [...events].reverse().find((row) => row.event_type === "dice_roll")?.id
+    const key = lastRollId ?? `${pinned.results?.[0] ?? pinned.total}:${pinned.total}:${pinned.dc ?? ""}`
+    if (dismissedRollKey.current === key) return
+    if (liveRoll !== pinned) setLiveRoll(pinned)
+  }, [events, liveRoll, optimisticAction])
 
   const handleBookmarksChange = useCallback((bookmarks: StoryBookmark[]) => {
     setStoryMemory((prev) => (prev ? replaceBookmarks(prev, bookmarks.length > 0 ? bookmarks : undefined) : prev))
@@ -1251,6 +1263,14 @@ export function GameBoard({
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
+  const dismissRollBanner = useCallback(() => {
+    const lastRollId = [...events].reverse().find((row) => row.event_type === "dice_roll")?.id
+    if (lastRollId) dismissedRollKey.current = lastRollId
+    else if (liveRoll) {
+      dismissedRollKey.current = `${liveRoll.results?.[0] ?? liveRoll.total}:${liveRoll.total}:${liveRoll.dc ?? ""}`
+    }
+    setLiveRoll(null)
+  }, [events, liveRoll])
 
   const handleCastSpell = (spell: string) => {
     handleSendAction(`I cast ${spell}!`)
@@ -1878,6 +1898,7 @@ export function GameBoard({
               sessionId={initialSession.id}
               bookmarks={storyMemory?.bookmarks ?? []}
               onBookmarksChange={handleBookmarksChange}
+              onChoiceSelect={(choice) => void handleSendAction(parseStakedChoice(choice, 0).text)}
               highlightedMessageId={transcriptJump?.id ?? null}
               canReact={canReact}
               turnReactions={storyMemory?.turnReactions}
@@ -2322,7 +2343,7 @@ export function GameBoard({
               </div>
             )}
             {rollBannerModel ? (
-              <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
+              <D20RollBanner model={rollBannerModel} onDismiss={dismissRollBanner} />
             ) : null}
             <div className={play.tray}>
               {arriving && !canvas && (

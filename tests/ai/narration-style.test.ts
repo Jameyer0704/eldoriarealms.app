@@ -10,4 +10,11 @@ describe("narration style guide", () => {
     expect(pg).not.toMatch(/third-person/i)
     expect(mature).not.toMatch(/third-person/i)
   })
+
+  it("asks standard beats for [CHOICES] instead of an inline You could list", () => {
+    const pg = buildNarrationStyleGuide(false, "anyone")
+    expect(pg).toContain("[CHOICES]")
+    expect(pg).toMatch(/Do not write an inline "You could/)
+    expect(pg).not.toMatch(/optional choice hints/)
+  })
 })

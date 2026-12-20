@@ -4,6 +4,9 @@ import { exploreDoorTravelDestinationForScene } from "@/lib/game/explore/explore
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { harborDoorJourney } from "@/lib/game/harbor-door"
+import { requestedStop } from "@/lib/game/world-view"
 
 describe("explore door arrival commit", () => {
   it("resolves Lantern & Lark from Harbor Docks door travel", () => {
@@ -26,5 +29,20 @@ describe("explore door arrival commit", () => {
     const memory = confirmMapArrivalInMemory({ scene: { where: "Harbor Docks" } }, destination!)
     expect((memory.world as { currentLocationId: string }).currentLocationId).toBe(destination)
     expect(memory.scene).toMatchObject({ where: expect.stringMatching(/Lantern/i) })
+    expect(
+      resolveExploreBoardLocationId(memory, "Harbor Docks"),
+    ).toBe(destination)
+  })
+
+  it("treats go-through and set-out door hints as tavern travel", () => {
+    expect(requestedStop("I go through Lantern & Lark.")).toBe("tavern")
+    expect(harborDoorJourney("I set out for Lantern & Lark.", "Harbor Docks")?.to).toMatch(/Lantern/)
+    const stale = {
+      world: { currentLocationId: "loc_harbor_docks" },
+      scene: { where: "The Lantern & Lark" },
+    }
+    expect(resolveExploreBoardLocationId(stale, "The Lantern & Lark")).toBe("loc_harbor_docks")
+    const arrived = confirmMapArrivalInMemory(stale, "loc_lantern_lark")
+    expect(resolveExploreBoardLocationId(arrived, "The Lantern & Lark")).toBe("loc_lantern_lark")
   })
 })

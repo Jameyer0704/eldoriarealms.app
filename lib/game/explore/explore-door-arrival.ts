@@ -17,7 +17,7 @@ export function exploreDoorTravelDestination(
   const scene = sceneForRenderer(raw)
   const exit = scene.exits.find((row) => row.hotspotId === target.id)
   if (!exit) return undefined
-  return resolveLocationId(String(exit.to)) ?? (exit.to as LocationId)
+  return resolveLocationId(String(exit.to))
 }
 
 export function exploreDoorTravelDestinationForScene(
@@ -29,5 +29,5 @@ export function exploreDoorTravelDestinationForScene(
   if (verb !== "travel" || target.kind !== "door") return undefined
   const exit = scene.exits.find((row) => row.hotspotId === target.id)
   if (!exit) return undefined
-  return resolveLocationId(String(exit.to)) ?? (exit.to as LocationId)
+  return resolveLocationId(String(exit.to))
 }

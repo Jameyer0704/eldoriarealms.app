@@ -17,4 +17,15 @@ describe("pronoun speaker guard", () => {
     expect(blocks[0]).toMatchObject({ kind: "dialogue", speaker: null })
     expect(detectSpeakingNpcName('**she** whispered, "Hello."')).toBeNull()
   })
+
+  it("does not treat a pronoun as a portrait speaker id", () => {
+    expect(isBlockedSpeakerName("she")).toBe(true)
+    expect(isBlockedSpeakerName("Miri")).toBe(false)
+  })
+
+  it("never requests a portrait for a blocked speaker name", async () => {
+    const fs = await import("node:fs")
+    expect(fs.readFileSync("components/dialogue/speaker-chip.tsx", "utf8")).toMatch(/isBlockedSpeakerName/)
+    expect(fs.readFileSync("components/hud/narration-panel.tsx", "utf8")).toMatch(/isBlockedSpeakerName/)
+  })
 })

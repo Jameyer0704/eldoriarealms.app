@@ -5,6 +5,7 @@ import {
   splitChoicesFromDmText,
   stripInlineChoiceProse,
 } from "@/lib/game/dm-choices"
+import { recoverDmOutput } from "@/lib/game/dm-output"
 
 describe("inline You could choice fallback", () => {
   const inline =
@@ -26,5 +27,20 @@ describe("inline You could choice fallback", () => {
     expect(played.choices.length).toBeGreaterThanOrEqual(2)
     expect(played.narration).not.toMatch(/You could/i)
     expect(stripInlineChoiceProse(inline, true)).toBe("Salt air clings to the rigging.")
+  })
+
+  it("recovers inline hints for persistence instead of leaving prose-only turns", () => {
+    const recovered = recoverDmOutput(inline)
+    expect(recovered.choices).toEqual([
+      "Ask the ferryman",
+      "Inspect the crate",
+      "Wait by the mast",
+    ])
+    expect(recovered.narration).not.toMatch(/You could/i)
+  })
+
+  it("wires latest-beat choice cards to the play action handler", async () => {
+    const fs = await import("node:fs")
+    expect(fs.readFileSync("components/game-board.tsx", "utf8")).toMatch(/onChoiceSelect=/)
   })
 })

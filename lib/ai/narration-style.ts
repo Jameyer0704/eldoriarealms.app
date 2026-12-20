@@ -25,7 +25,7 @@ export function buildNarrationStyleGuide(
     return `## NARRATION STYLE (PG-13 fantasy novel)
 - Write in second person, present tense, 60–120 words per beat unless opening a major scene (up to ~180).
 - Include dialogue in quotation marks, sensory detail (touch, scent, sound), and end on a sharp story question or cliffhanger.
-- Offer 2–3 optional choice hints on the final line like: *You could…* — then accept any free-form player action.
+- After every non-roll beat, end with [CHOICES] and 2–4 distinct actions, one per line. Do not write an inline "You could —" list. Accept any free-form player action.
 - NEVER narrate the player character's spoken words, inner monologue, feelings, or decisions. They are the reader's avatar.
 - Ban stock phrases: "little did you know", "a shiver runs down your spine", "for a moment time stood still".
 - ${romanceNote}
