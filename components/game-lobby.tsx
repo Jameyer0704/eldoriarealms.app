@@ -11,6 +11,7 @@ import { DailyStreakChip } from "@/components/landing/daily-streak-chip"
 import { CliffhangerContinueCard } from "@/components/landing/cliffhanger-continue-card"
 import landingMobile from "@/components/landing/landing-mobile.module.css"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { useHydrated } from "@/hooks/useHydrated"
 import styles from "@/components/marketing/tide-cover.module.css"
 import { HarborPortrait } from "@/components/character/harbor-sprite"
 import { canvasPosition, localMapPaintings } from "@/lib/game/world-canvas"
@@ -63,6 +64,7 @@ export function GameLobby({
   guestReady = false,
 }: GameLobbyProps) {
   const reducedMotion = useReducedMotion()
+  const hydrated = useHydrated()
   const router = useRouter()
   const searchParams = useSearchParams()
   const gameSettings = useGameSettingsSafe()
@@ -246,7 +248,8 @@ export function GameLobby({
               <DailyStreakChip streak={recap.streak} continuesToday={recap.continuesToday} />
             ) : null}
             <Link href="/pricing">Pricing</Link>
-            <AccountMenu />
+            {/* The cached session can resolve before hydration and replace the options trigger. */}
+            {hydrated && <AccountMenu />}
           </nav>
         </div>
         <div className={styles.opening}>

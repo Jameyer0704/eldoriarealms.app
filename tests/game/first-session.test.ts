@@ -451,7 +451,11 @@ it("opens lobby help next to its trigger and returns focus after Got it, includi
     await act(async () =>
       root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [savedAdventure()] })),
     )
+    const options = button("Saved adventures & options")
+    expect(options.getAttribute("aria-haspopup")).toBe("dialog")
+    expect(options.getAttribute("aria-expanded")).toBe("false")
     await click("Saved adventures & options")
+    expect(options.getAttribute("aria-expanded")).toBe("true")
     const trigger = button("How this works")
     expect(document.body.textContent).not.toContain("Start on a choice")
     for (let i = 0; i < 2; i++) {

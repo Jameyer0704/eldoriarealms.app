@@ -306,6 +306,10 @@ test("desktop saved-adventure help is visible and restores focus on dismissal", 
   page,
 }) => {
   await page.setViewportSize({ width: 1360, height: 720 })
+  const hydrationErrors: string[] = []
+  page.on("pageerror", (error) => {
+    if (/hydrat/i.test(error.message)) hydrationErrors.push(error.message)
+  })
   await page.route("**/*", (route) => {
     // The signed-in lobby is simulated. Do not follow or prefetch any account links.
     const url = new URL(route.request().url())
@@ -318,7 +322,8 @@ test("desktop saved-adventure help is visible and restores focus on dismissal", 
     return route.abort()
   })
   await page.goto("/dev/thread-preview?panel=lobby")
-  await page.getByRole("button", { name: "Saved adventures & options" }).click()
+  const options = page.getByRole("button", { name: "Saved adventures & options" })
+  await options.click()
   const trigger = page.getByRole("button", { name: "How this works" })
   const card = page.getByRole("region", { name: "Start on a choice" })
   for (const keyboard of [false, true]) {
@@ -340,4 +345,8 @@ test("desktop saved-adventure help is visible and restores focus on dismissal", 
     await expect(trigger).toBeInViewport()
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
   }
+  await page.keyboard.press("Escape")
+  await expect(options).toBeFocused()
+  await expect(options).toHaveAttribute("aria-expanded", "false")
+  expect(hydrationErrors).toEqual([])
 })
