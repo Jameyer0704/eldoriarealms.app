@@ -8,8 +8,10 @@ function read(rel: string): string {
 describe("hero steps", () => {
   it("uses one filled action and keeps the phone shell", () => {
     const steps = read("components/character-creator/creator-flow.tsx")
-    expect(steps).toMatch(/Choose your hero/)
-    expect(steps).toMatch(/Quick start/)
+    expect(steps).toMatch(/Create your hero/)
+    expect(steps).toMatch(/Quick start & play/)
+    expect(steps).toMatch(/Continue to appearance/)
+    expect(steps).toMatch(/grid-cols-2/)
     expect(steps).toMatch(/Advanced hero builder/)
     expect(steps).not.toMatch(/Advanced heroine builder/)
     expect(steps).toMatch(/Continue/)

@@ -525,7 +525,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
         <header className="mb-4 text-center">
           <div className="mb-3 flex items-center justify-center gap-2">
             <Sparkles className="h-7 w-7 text-primary sm:h-8 sm:w-8" />
-            <h1 className="font-display text-xl font-semibold text-primary sm:text-2xl">Advanced hero builder</h1>
+            <h1 className="font-display text-[22px] font-medium leading-[1.2] text-primary sm:text-[26px]">Advanced hero builder</h1>
           </div>
           <p className="text-muted-foreground text-xs sm:text-sm">
             For experienced players — step {step} of {TOTAL_STEPS}

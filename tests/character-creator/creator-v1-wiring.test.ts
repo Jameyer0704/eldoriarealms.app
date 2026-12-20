@@ -25,4 +25,18 @@ describe("creator v1 art wiring", () => {
     expect(flow).toMatch(/Ability scores/)
     expect(flow).toMatch(/label: "Class"/)
   })
+
+  it("uses the creator redesign grid, footer labels, and wrapping ancestry copy", () => {
+    const flow = read("components/character-creator/creator-flow.tsx")
+    const shell = read("components/character-creator/creator-shell.tsx")
+    const ancestry = read("components/character-creator/ancestry-race-card.tsx")
+    expect(flow).toMatch(/grid-cols-2/)
+    expect(flow).toMatch(/lg:grid-cols-3/)
+    expect(flow).toMatch(/Quick start & play/)
+    expect(flow).toMatch(/Continue to appearance/)
+    expect(shell).toMatch(/min-h-20/)
+    expect(shell).toMatch(/lg:w-\[400px\]/)
+    expect(ancestry).toMatch(/leading-\[1\.45\]/)
+    expect(ancestry).not.toMatch(/line-clamp-1/)
+  })
 })

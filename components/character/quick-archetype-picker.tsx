@@ -32,7 +32,7 @@ export function QuickArchetypePicker({
   }
 
   return (
-    <section className="min-w-0 max-w-full overflow-x-hidden space-y-3">
+    <section className="min-w-0 max-w-full overflow-x-hidden space-y-3 pb-4">
       <div>
         <h2 className="text-base font-display font-semibold text-primary">Quick-Build Hero</h2>
         <p className="text-sm text-muted-foreground mt-1">

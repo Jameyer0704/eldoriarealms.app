@@ -416,27 +416,30 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
         footer={footer(
           <>
             <PrimaryAction disabled={submitting} onClick={() => playNow(archetypeId)}>
-              Quick start
+              Quick start & play
             </PrimaryAction>
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 flex-1"
+              className="min-h-12 flex-1"
               disabled={submitting}
               onClick={() => setScreen("name")}
             >
-              Continue
+              Continue to appearance
             </Button>
           </>,
         )}
       >
         <CreatorMain>
-          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mb-1">
-            Choose your hero
+          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-[22px] font-medium leading-[1.2] text-primary mb-1 lg:text-[26px]">
+            Create your hero
           </h1>
           <p className="text-base text-muted-foreground mb-4">
             Quick start saves a ready hero in one tap. Customize when you want every detail.
           </p>
+          <div className="mb-4 h-1 overflow-hidden rounded-full bg-[var(--el-overlay)]" aria-hidden="true">
+            <div className="h-full w-1/3 bg-[var(--el-gold)]" />
+          </div>
           <button
             type="button"
             className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/35 text-base text-primary"
@@ -460,7 +463,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
               setNameError(null)
             }}
           />
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden pb-4">
+          <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 overflow-y-auto overflow-x-hidden pb-4 lg:grid-cols-3">
             {archetypes.map((row) => (
               <ArchetypeCard
                 key={row.id}
@@ -731,7 +734,7 @@ function ArchetypeCard<T extends CreatorArchetypeRow>({
   return (
     <div
       className={cn(
-        "flex gap-2 rounded-2xl border p-2",
+        "flex min-w-0 flex-col gap-2 rounded-2xl border p-2 sm:flex-row",
         selected ? "border-primary bg-primary/10" : "border-border",
       )}
     >
@@ -740,11 +743,11 @@ function ArchetypeCard<T extends CreatorArchetypeRow>({
         aria-pressed={selected}
         disabled={submitting}
         onClick={onSelect}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left text-base"
+        className="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-2 rounded-xl px-1 text-left text-base sm:flex-row sm:items-center"
       >
         <ArchetypePresetThumb id={row.id} />
         <span className="min-w-0">
-          <span className="font-display block text-primary">{row.title}</span>
+          <span className="font-display block text-pretty text-primary">{row.title}</span>
           {row.preset?.character_race ? (
             <RaceAbilityBonusLine race={row.preset.character_race} className="block py-0.5" />
           ) : null}

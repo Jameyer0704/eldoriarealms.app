@@ -69,7 +69,7 @@ it.each(STORY_ARCHETYPES.map((row) => [row.title, row.preset.label] as const))(
   async (title, label) => {
     await mount()
     await click(title)
-    await click("Continue")
+    await click("Continue to appearance")
     expect(document.querySelector<HTMLInputElement>("#hero-name-quick")?.value).toBe(label)
     await click("Begin")
     expect(savedName()).toBe(label)

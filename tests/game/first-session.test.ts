@@ -182,7 +182,7 @@ it("starts the selected solo prologue, saves a named preset and reaches its play
       React.createElement(GameRoom, { session, currentPlayer: seat, allPlayers: [seat] }),
     ),
   )
-  expect(document.body.textContent).toContain("Choose your hero")
+  expect(document.body.textContent).toContain("Create your hero")
   expect(button("The Enchantress").getAttribute("aria-pressed")).toBe("true")
   await click("The Knight")
   await click("Continue")
