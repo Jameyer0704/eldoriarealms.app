@@ -2,7 +2,7 @@ import type { WalkDirection } from "@/lib/world2d/constants"
 import { WALK_DIRECTIONS, WALK_FRAMES_PER_DIRECTION } from "@/lib/world2d/constants"
 
 export const PLAYER_WALK_V2_URL = "/world/sprites/v1.1/player-walk-v2.png"
-export const PLAYER_IDLE_URL = "/world/sprites/v1.1/player-idle.png"
+export const PLAYER_IDLE_URL = "/world/sprites/v1.1/player-idle-v2.png"
 export const PLAYER_WALK_TEXTURE = "player-walk-v2"
 export const PLAYER_IDLE_TEXTURE = "player-idle-v2"
 
@@ -15,23 +15,23 @@ export const PLAYER_WALK_SHEET = {
   framesPerDirection: 4,
 } as const
 
-/** sprites-v1 player-idle.png is 256×96: one frame per direction, not a 4-frame cycle. */
+/** 4-frame idle cycle derived from Lyra player-idle.png with a 1px breath bob. */
 export const PLAYER_IDLE_SHEET = {
-  file: "player-idle.png",
+  file: "player-idle-v2.png",
   width: 256,
-  height: 96,
+  height: 384,
   columns: 4,
-  rows: 1,
-  framesPerDirection: 1,
+  rows: 4,
+  framesPerDirection: 4,
 } as const
 
 export const PLAYER_IDLE_FRAME_GAP = {
   requiredPerDirection: 4,
   presentPerDirection: PLAYER_IDLE_SHEET.framesPerDirection,
-  missingPerDirection: 3,
-  missingTotal: 12,
+  missingPerDirection: 0,
+  missingTotal: 0,
   directions: [...WALK_DIRECTIONS],
-  note: "player-idle.png has 4 frames total (down/left/right/up). Walk-v2 has 4 frames per direction.",
+  note: "player-idle-v2.png has 4 idle frames per direction, derived from Lyra player-idle.png.",
 } as const
 
 export function playerWalkAnimKey(facing: WalkDirection): string {
@@ -48,8 +48,12 @@ export function walkFramesForDirection(facing: WalkDirection): number[] {
   return [start, start + 1, start + 2, start + 3]
 }
 
+export function idleFramesForDirection(facing: WalkDirection): number[] {
+  return walkFramesForDirection(facing)
+}
+
 export function idleFrameForDirection(facing: WalkDirection): number {
-  return Math.max(0, WALK_DIRECTIONS.indexOf(facing))
+  return idleFramesForDirection(facing)[0] ?? 0
 }
 
 type AnimManagerLike = {
@@ -80,9 +84,12 @@ export function createPlayerWalkV2Animations(anims: AnimManagerLike): void {
     if (!anims.exists(idleKey)) {
       anims.create({
         key: idleKey,
-        frames: [{ key: PLAYER_IDLE_TEXTURE, frame: idleFrameForDirection(facing) }],
-        frameRate: 1,
-        repeat: 0,
+        frames: idleFramesForDirection(facing).map((frame) => ({
+          key: PLAYER_IDLE_TEXTURE,
+          frame,
+        })),
+        frameRate: 4,
+        repeat: -1,
       })
     }
   }

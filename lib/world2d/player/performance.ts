@@ -7,6 +7,18 @@ export function capPixelRatio(devicePixelRatio: number | undefined, cap = MAX_PI
   return Math.min(cap, raw)
 }
 
+/** Phone views keep the 1.5 cap. Wide 1440 layouts drop to 1x to hold frame time. */
+export function pixelRatioForViewport(cssWidth: number, devicePixelRatio: number | undefined): number {
+  const cap = cssWidth >= 1200 ? 1 : MAX_PIXEL_RATIO
+  return capPixelRatio(devicePixelRatio, cap)
+}
+
+/** Wide canvases render at half backing resolution, then stretch to the parent CSS size. */
+export function renderScaleForViewport(cssWidth: number, devicePixelRatio: number | undefined): number {
+  if (cssWidth >= 1200) return 0.5
+  return pixelRatioForViewport(cssWidth, devicePixelRatio)
+}
+
 export function isFpsDebugEnabled(search: string | URLSearchParams | null | undefined): boolean {
   if (!search) return false
   const params = typeof search === "string" ? new URLSearchParams(search.startsWith("?") ? search.slice(1) : search) : search

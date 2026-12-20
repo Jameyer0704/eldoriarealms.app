@@ -45,6 +45,13 @@ describe("world2d scene host boot and persist", () => {
     expect(src).toContain("physics.add.collider")
   })
 
+  it("collides with map footprints, animates water, and y-sorts buildings", () => {
+    expect(src).toContain("resolveRuntimeCollision")
+    expect(src).toContain("collectAnimatedTileCells")
+    expect(src).toContain("YSORT_TILE_LAYERS")
+    expect(src).not.toContain("mapContract.collision ?? region.collision")
+  })
+
   it("places NPCs, doors, and warps from map objects when the objects layer exists", () => {
     expect(src).toContain("desiredActorMarkersFromMap")
     expect(src).toContain("mapContract.objects.npcs")

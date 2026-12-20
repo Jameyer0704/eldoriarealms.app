@@ -128,9 +128,37 @@ export function feetStepBlocked(
   return bodyHitsBlocked(grid, feetX, feetY, tilePx)
 }
 
+function sweepAxis(
+  grid: CollisionGrid,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  tilePx: number,
+): { x: number; y: number; blocked: boolean } {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const dist = Math.hypot(dx, dy)
+  if (dist === 0) {
+    return { x: from.x, y: from.y, blocked: feetStepBlocked(grid, from.x, from.y, tilePx) }
+  }
+  const steps = Math.max(1, Math.ceil(dist / Math.max(1, tilePx / 8)))
+  let last = { x: from.x, y: from.y }
+  if (feetStepBlocked(grid, from.x, from.y, tilePx)) {
+    // Allow leaving a blocked start, but never skip a blocked tile after that.
+  }
+  for (let i = 1; i <= steps; i++) {
+    const x = from.x + (dx * i) / steps
+    const y = from.y + (dy * i) / steps
+    if (feetStepBlocked(grid, x, y, tilePx)) {
+      return { x: last.x, y: last.y, blocked: true }
+    }
+    last = { x, y }
+  }
+  return { x: to.x, y: to.y, blocked: false }
+}
+
 /**
- * Axis-separated WASD/arcade clamp. A step whose dest tile is blocked is refused;
- * the open axis can still slide along the wall, water, or building.
+ * Axis-separated WASD/arcade clamp. Each axis is swept so a long step cannot
+ * jump a blocked tile; the open axis can still slide along the wall, water, or building.
  */
 export function clampFeetMove(
   grid: CollisionGrid,
@@ -138,20 +166,14 @@ export function clampFeetMove(
   to: { x: number; y: number },
   tilePx = LOGICAL_TILE_PX,
 ): { x: number; y: number; blockedX: boolean; blockedY: boolean } {
-  let x = to.x
-  let y = from.y
-  let blockedX = false
-  if (feetStepBlocked(grid, x, y, tilePx)) {
-    x = from.x
-    blockedX = true
+  const sweptX = sweepAxis(grid, from, { x: to.x, y: from.y }, tilePx)
+  const sweptY = sweepAxis(grid, { x: sweptX.x, y: from.y }, { x: sweptX.x, y: to.y }, tilePx)
+  return {
+    x: sweptX.x,
+    y: sweptY.y,
+    blockedX: sweptX.blocked,
+    blockedY: sweptY.blocked,
   }
-  y = to.y
-  let blockedY = false
-  if (feetStepBlocked(grid, x, y, tilePx)) {
-    y = from.y
-    blockedY = true
-  }
-  return { x, y, blockedX, blockedY }
 }
 
 /** Axis-separated slide against blocked tiles. Used by tests and as a physics fallback. */

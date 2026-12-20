@@ -34,6 +34,17 @@ import {
 } from "@/lib/world2d/player/actor-markers"
 import { clampFeetMove, feetStepBlocked, feetTile, mergeBlockedRects } from "@/lib/world2d/player/collision"
 import {
+  ABOVE_LAYER_DEPTH,
+  YSORT_TILE_LAYERS,
+  tileFeetDepth,
+} from "@/lib/world2d/player/depth"
+import { createInteractSubmitGate } from "@/lib/world2d/player/interact-gate"
+import {
+  animatedGidAt,
+  collectAnimatedTileCells,
+  type AnimatedTileCell,
+} from "@/lib/world2d/player/tile-anim"
+import {
   indexExploreScenesByCanonicalId,
   lookupExploreScene,
   sliceRegionIdForExploreLocation,
@@ -45,6 +56,7 @@ import {
 } from "@/lib/world2d/player/persist"
 import {
   readMapContract,
+  resolveRuntimeCollision,
   tilesetImageUrl,
   type LoadedMapContract,
   type TiledMapJson,
@@ -52,9 +64,9 @@ import {
 import { pathSteerVector } from "@/lib/world2d/player/movement"
 import { loadOptionalWorld2dModules, type OptionalWorld2dModules } from "@/lib/world2d/player/optional-modules"
 import {
-  capPixelRatio,
   isFpsDebugEnabled,
   ObjectPool,
+  renderScaleForViewport,
 } from "@/lib/world2d/player/performance"
 import {
   findDoorAt,
@@ -94,7 +106,7 @@ type HubNpcSpawn = ExploreScene["npcSpawns"][number]
 
 const TAP_MOVE_CANCEL_PX = 14
 const WHEEL_ZOOM_STEP = 0.07
-const ABOVE_DEPTH = 100_000
+const ABOVE_DEPTH = ABOVE_LAYER_DEPTH
 const DOOR_TEXTURE = "world2d-door-entrance"
 const TRAVEL_TEXTURE = "world2d-door-threshold"
 
@@ -131,12 +143,23 @@ function measureParentSize(el: HTMLElement): { width: number; height: number } {
 }
 
 function applyPixelRatioCap(game: import("phaser").Game, cssWidth: number, cssHeight: number) {
-  const ratio = capPixelRatio(typeof window === "undefined" ? 1 : window.devicePixelRatio)
+  const ratio = renderScaleForViewport(cssWidth, typeof window === "undefined" ? 1 : window.devicePixelRatio)
   const canvas = game.canvas
   if (!canvas) return
   const targetW = Math.max(1, Math.round(cssWidth * ratio))
   const targetH = Math.max(1, Math.round(cssHeight * ratio))
-  if (canvas.width > targetW * 1.05 || canvas.height > targetH * 1.05) {
+  if (ratio < 1) {
+    canvas.width = targetW
+    canvas.height = targetH
+    canvas.style.width = `${cssWidth}px`
+    canvas.style.height = `${cssHeight}px`
+    game.renderer.resize(targetW, targetH)
+    game.scale.gameSize.setSize(targetW, targetH)
+    game.scale.baseSize.setSize(targetW, targetH)
+    game.scale.displaySize.setSize(cssWidth, cssHeight)
+    const scene = game.scene.getScene("WorldScene") as { cameras?: { main?: { setSize: (w: number, h: number) => void } } } | null
+    scene?.cameras?.main?.setSize(targetW, targetH)
+  } else if (canvas.width > targetW * 1.05 || canvas.height > targetH * 1.05) {
     canvas.width = targetW
     canvas.height = targetH
   }
@@ -200,6 +223,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const persistSchedulerRef = useRef<World2dPersistScheduler | null>(null)
   const persistSaveCountRef = useRef(0)
   const runInteractRef = useRef<() => void>(() => undefined)
+  const interactGateRef = useRef(createInteractSubmitGate())
   const onWarpRef = useRef<(warp: WorldRegionWarp) => void>(() => undefined)
   const onDoorTravelRef = useRef<(door: WorldDoor) => void>(() => undefined)
   const regionRef = useRef<LoadedWorldRegion | null>(null)
@@ -361,12 +385,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const runInteract = useCallback(async () => {
     const hotspotId = nearHotspotRef.current
     if (disabled || !hotspotId) return
+    if (!interactGateRef.current.tryBegin()) return
     const hs = hubScene.hotspots.find((h) => h.id === hotspotId)
     const verb = hs?.defaultAction ?? "inspect"
     const useVerb = isWorld2dDmVerb(verb as never) ? verb : "inspect"
     const req = buildWorld2dHotspotRequest(dmCtx, useVerb as never, hotspotId)
-    await onSubmitExploreTurn(req, hintForHotspotAction(hubScene, req, hotspotId))
-    setClientTurn((t) => t + 1)
+    try {
+      await onSubmitExploreTurn(req, hintForHotspotAction(hubScene, req, hotspotId))
+      setClientTurn((t) => t + 1)
+    } finally {
+      interactGateRef.current.end()
+    }
   }, [disabled, dmCtx, hubScene, onSubmitExploreTurn])
   runInteractRef.current = () => {
     void runInteract()
@@ -410,7 +439,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       if (destroyed) return
 
       const mapContract = readMapContract(mapJson)
-      const collision = mapContract.collision ?? region.collision
+      const collision = resolveRuntimeCollision(mapJson, region.collision, [
+        ...Object.values(region.spawns),
+        ...region.warps.map((warp) => ({ tileX: warp.tileX, tileY: warp.tileY })),
+      ])
       const doors = doorsFromRegion(region, mapContract)
       const optional = await loadOptionalWorld2dModules()
       if (destroyed) return
@@ -490,13 +522,24 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         tapCancelled = false
         cursors!: Phaser.Types.Input.Keyboard.CursorKeys
         wasd!: Record<string, Phaser.Input.Keyboard.Key>
+        paintedLayers = new Map<string, Phaser.Tilemaps.TilemapLayer>()
+        animatedCells: Array<AnimatedTileCell & { current: number }> = []
+        animElapsed = 0
 
         constructor() {
           super("WorldScene")
         }
 
         applyCameraZoom() {
-          this.cameras.main.setZoom(cameraZoomWithUserMultiplier(deps.getBaseZoom(), this.userZoomMult))
+          const canvas = this.game.canvas
+          const cssWidth = canvas?.clientWidth || this.scale.width
+          const scale = renderScaleForViewport(
+            cssWidth,
+            typeof window === "undefined" ? 1 : window.devicePixelRatio,
+          )
+          this.cameras.main.setZoom(
+            cameraZoomWithUserMultiplier(deps.getBaseZoom(), this.userZoomMult) * (scale < 1 ? scale : 1),
+          )
         }
 
         preload() {
@@ -532,13 +575,22 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           for (const layerInfo of deps.mapContract.visualLayers) {
             if (map.getLayerIndex(layerInfo.name) === null) continue
+            if ((YSORT_TILE_LAYERS as readonly string[]).includes(layerInfo.name)) continue
             const layer = map.createLayer(layerInfo.name, tilesets, 0, 0)
             if (!layer) continue
             layer.setScale(deps.mapContract.layerScale)
             if (layerInfo.band === "ground") layer.setDepth(0)
             else if (layerInfo.band === "decor") layer.setDepth(1)
-            else layer.setDepth(ABOVE_DEPTH)
+            else if (layerInfo.band === "above") layer.setDepth(ABOVE_DEPTH)
+            this.paintedLayers.set(layerInfo.name, layer)
           }
+
+          this.paintYSortedFootprints(map, tilesets)
+
+          this.animatedCells = collectAnimatedTileCells(deps.mapJson).map((cell) => ({
+            ...cell,
+            current: animatedGidAt(cell.frames, 0),
+          }))
 
           const collisionIndex = map.getLayerIndex("collision")
           if (collisionIndex !== null) {
@@ -583,14 +635,74 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
         }
 
-        spawnFallbackNpcs() {
-          if (deps.optional.spawnNpcs) {
-            const handle = deps.optional.spawnNpcs(this, deps.mapJson, deps.mapContract.objects.raw)
-            this.npcHandle = handle
-            return
+        paintYSortedFootprints(
+          map: Phaser.Tilemaps.Tilemap,
+          tilesets: Phaser.Tilemaps.Tileset[],
+        ) {
+          void map
+          const cols = deps.mapContract.cols
+          const rows = deps.mapContract.rows
+          const artTile = deps.mapContract.tilewidth
+          const tilesetForGid = (gid: number) => {
+            let chosen = tilesets[0]
+            for (const tileset of tilesets) {
+              if (tileset.firstgid <= gid) chosen = tileset
+            }
+            return chosen
           }
+          const frameName = (tilesetName: string, frameIndex: number) => {
+            const texture = this.textures.get(tilesetName)
+            const key = `tile-${frameIndex}`
+            if (!texture.has(key)) {
+              const source = texture.getSourceImage() as { width: number }
+              const columns = Math.max(1, Math.floor(source.width / artTile))
+              const frameCol = frameIndex % columns
+              const frameRow = Math.floor(frameIndex / columns)
+              texture.add(key, 0, frameCol * artTile, frameRow * artTile, artTile, artTile)
+            }
+            return key
+          }
+          for (const layerName of YSORT_TILE_LAYERS) {
+            const source = deps.mapJson.layers.find((entry) => entry.name === layerName)
+            if (!source?.data) continue
+            for (let row = 0; row < rows; row++) {
+              for (let col = 0; col < cols; col++) {
+                const gid = source.data[row * cols + col] ?? 0
+                if (!gid) continue
+                const tileset = tilesetForGid(gid)
+                if (!tileset) continue
+                const image = this.add.image(
+                  col * LOGICAL_TILE_PX,
+                  row * LOGICAL_TILE_PX,
+                  tileset.name,
+                  frameName(tileset.name, gid - tileset.firstgid),
+                )
+                image.setOrigin(0, 0)
+                image.setScale(deps.mapContract.layerScale)
+                image.setDepth(tileFeetDepth(row))
+              }
+            }
+          }
+        }
+
+        tickWaterAnimation(delta: number) {
+          if (!this.animatedCells.length) return
+          this.animElapsed += delta
+          for (const cell of this.animatedCells) {
+            const gid = animatedGidAt(cell.frames, this.animElapsed)
+            if (gid === cell.current) continue
+            const layer = this.paintedLayers.get(cell.layerName)
+            layer?.putTileAt(gid, cell.col, cell.row)
+            cell.current = gid
+          }
+        }
+
+        spawnFallbackNpcs() {
           createSpritesV1Animations(this.anims)
           this.reconcileFallbackNpcs()
+          if (deps.optional.spawnNpcs) {
+            this.npcHandle = deps.optional.spawnNpcs(this, deps.mapJson, deps.mapContract.objects.raw)
+          }
         }
 
         currentActorSnapshots(): ActorMarkerSnapshot[] {
@@ -678,7 +790,6 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         reconcileFallbackNpcs() {
-          if (deps.optional.spawnNpcs) return
           const mapNpcs = deps.mapContract.objects.npcs
           const desired =
             mapNpcs.length > 0
@@ -764,6 +875,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const cam = this.cameras.main
           cam.setBounds(0, 0, worldW, worldH)
           cam.setRoundPixels(true)
+          const canvas = this.game.canvas
+          applyPixelRatioCap(this.game, canvas.clientWidth || this.scale.width, canvas.clientHeight || this.scale.height)
           this.applyCameraZoom()
           this.camScroll = {
             scrollX: this.playerHandle.sprite.x - cam.width / cam.zoom / 2,
@@ -771,8 +884,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
           cam.setScroll(this.camScroll.scrollX, this.camScroll.scrollY)
 
-          this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
-            deps.setBaseZoom(cameraZoomForViewport(size.width))
+          this.scale.on(Phaser.Scale.Events.RESIZE, () => {
+            const canvas = this.game.canvas
+            const cssWidth = canvas?.clientWidth || this.scale.width
+            const cssHeight = canvas?.clientHeight || this.scale.height
+            applyPixelRatioCap(this.game, cssWidth, cssHeight)
+            deps.setBaseZoom(cameraZoomForViewport(cssWidth))
             this.applyCameraZoom()
           })
 
@@ -918,6 +1035,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           this.playerHandle.setInput(desired)
           this.playerHandle.update(delta)
+          this.tickWaterAnimation(delta)
 
           for (const { sprite } of this.npcFeet) sprite.setDepth(sprite.y)
           this.npcHandle?.update(delta, this.playerHandle.sprite)
@@ -1099,11 +1217,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         return
       }
       if (e.key === "e" || e.key === "E") inputRef.current.pressInteract()
-      if (e.key === "e" || e.key === "E") void runInteract()
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [runInteract])
+  }, [])
+
+  useEffect(() => {
+    interactGateRef.current.setTurnPending(disabled)
+  }, [disabled])
 
   useEffect(() => {
     const onHotspot = (event: Event) => {

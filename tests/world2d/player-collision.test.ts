@@ -30,7 +30,9 @@ describe("world2d player collision", () => {
     expect(bodyHitsBlocked(grid, start.x, start.y)).toBe(false)
     const hitWall = resolveMoveAgainstGrid(grid, start, { x: 80, y: 0 }, 0.5)
     expect(hitWall.blockedX).toBe(true)
-    expect(hitWall.x).toBe(start.x)
+    expect(hitWall.x).toBeGreaterThan(start.x)
+    expect(hitWall.x).toBeLessThan(96)
+    expect(bodyHitsBlocked(grid, hitWall.x, hitWall.y)).toBe(false)
     const walk = resolveMoveAgainstGrid(grid, start, { x: 10, y: 0 }, 0.2)
     expect(walk.blockedX).toBe(false)
     expect(walk.x).toBeGreaterThan(start.x)
@@ -42,13 +44,38 @@ describe("world2d player collision", () => {
     expect(feetTile(start.x, start.y)).toEqual({ col: 1, row: 1 })
     const intoWall = clampFeetMove(grid, start, { x: 112, y: 56 })
     expect(intoWall.blockedX).toBe(true)
-    expect(intoWall.x).toBe(start.x)
-    expect(feetTile(intoWall.x, intoWall.y)).toEqual({ col: 1, row: 1 })
+    expect(intoWall.x).toBeGreaterThan(start.x)
+    expect(intoWall.x).toBeLessThan(96)
+    expect(feetTile(intoWall.x, intoWall.y).row).toBe(1)
+    expect(bodyHitsBlocked(grid, intoWall.x, intoWall.y)).toBe(false)
     const slide = clampFeetMove(grid, start, { x: 112, y: 70 })
     expect(slide.blockedX).toBe(true)
-    expect(slide.x).toBe(start.x)
+    expect(slide.x).toBeGreaterThan(start.x)
+    expect(slide.x).toBeLessThan(96)
     expect(slide.y).toBe(70)
-    expect(feetTile(slide.x, slide.y)).toEqual({ col: 1, row: 2 })
+    expect(feetTile(slide.x, slide.y).row).toBe(2)
+  })
+
+  it("sweeps a long step so the player cannot jump a blocked tile", () => {
+    const openWallOpen = collisionGridFromLayerData(
+      [
+        1, 1, 1, 1, 1,
+        1, 0, 1, 0, 1,
+        1, 1, 1, 1, 1,
+      ],
+      5,
+      3,
+    )
+    const start = { x: 48, y: 56 }
+    expect(feetTile(start.x, start.y)).toEqual({ col: 1, row: 1 })
+    const jumped = clampFeetMove(openWallOpen, start, { x: 112, y: 56 })
+    expect(jumped.blockedX).toBe(true)
+    expect(jumped.x).toBeLessThan(80)
+    expect(feetTile(jumped.x, jumped.y).col).toBe(1)
+
+    const reviewGrid = collisionGridFromLayerData(layer, 4, 4)
+    const reviewJump = clampFeetMove(reviewGrid, { x: 16, y: 48 }, { x: 80, y: 48 })
+    expect(reviewJump.x).not.toBe(80)
   })
 
   it("merges blocked tiles into arcade rectangles", () => {

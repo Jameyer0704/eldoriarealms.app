@@ -23,6 +23,10 @@ export type TiledMapJson = {
     name: string
     image?: string
     firstgid?: number
+    tiles?: Array<{
+      id: number
+      animation?: Array<{ tileid: number; duration: number }>
+    }>
   }>
   layers: Array<
     TiledLayerLike & {
@@ -121,6 +125,47 @@ export function fallbackCollisionFromLegacyLayers(json: TiledMapJson): Collision
     }
   }
   return { cols, rows, walkable }
+}
+
+function blockedFootprintGrid(json: TiledMapJson, layerNames: readonly string[]): CollisionGrid {
+  const cols = json.width
+  const rows = json.height
+  const names = new Set(layerNames)
+  const walkable = Array.from({ length: rows }, () => Array.from({ length: cols }, () => true))
+  for (const layer of json.layers) {
+    if (layer.type !== "tilelayer" || !layer.data || !names.has(layer.name)) continue
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const gid = layer.data[row * cols + col] ?? 0
+        if (gid !== 0) walkable[row]![col] = false
+      }
+    }
+  }
+  return { cols, rows, walkable }
+}
+
+/**
+ * Runtime collision unions the region grid, the map collision layer, and every
+ * building, prop, and water footprint so authored tiles cannot stay walkable.
+ */
+export function resolveRuntimeCollision(
+  json: TiledMapJson,
+  regionCollision: CollisionGrid,
+  keepWalkable: Array<{ tileX: number; tileY: number }> = [],
+): CollisionGrid {
+  let grid = regionCollision
+  const contract = collisionGridFromTiledLayer(findLayer(json, "collision"))
+  if (contract) grid = unionCollision(grid, contract)
+  grid = unionCollision(grid, fallbackCollisionFromLegacyLayers(json))
+  grid = unionCollision(grid, blockedFootprintGrid(json, ["buildings", "props", "water_and_edges"]))
+  if (keepWalkable.length === 0) return grid
+  const walkable = grid.walkable.map((row) => [...row])
+  for (const tile of keepWalkable) {
+    if (tile.tileY < 0 || tile.tileX < 0 || tile.tileY >= grid.rows || tile.tileX >= grid.cols) continue
+    // Travel points and spawns stay reachable when a decorative prop shares the tile.
+    if (regionCollision.walkable[tile.tileY]?.[tile.tileX]) walkable[tile.tileY]![tile.tileX] = true
+  }
+  return { cols: grid.cols, rows: grid.rows, walkable }
 }
 
 export function unionCollision(a: CollisionGrid, b: CollisionGrid): CollisionGrid {

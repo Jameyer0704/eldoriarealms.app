@@ -50,22 +50,18 @@ export async function loadOptionalWorld2dModules(): Promise<OptionalWorld2dModul
   const [npc, interact, ambient, audio] = await Promise.all([
     tryImport(
       () =>
-        // @ts-expect-error optional parallel module may be absent
         import(/* turbopackOptional: true */ "../npc/index") as Promise<Record<string, unknown>>,
     ),
     tryImport(
       () =>
-        // @ts-expect-error optional parallel module may be absent
         import(/* turbopackOptional: true */ "../interact/index") as Promise<Record<string, unknown>>,
     ),
     tryImport(
       () =>
-        // @ts-expect-error optional parallel module may be absent
         import(/* turbopackOptional: true */ "../ambient/index") as Promise<Record<string, unknown>>,
     ),
     tryImport(
       () =>
-        // @ts-expect-error optional parallel module may be absent
         import(/* turbopackOptional: true */ "../audio/index") as Promise<Record<string, unknown>>,
     ),
   ])
