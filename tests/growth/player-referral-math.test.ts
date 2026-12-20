@@ -11,9 +11,8 @@ import {
   referrerIdFromType,
   rewardBillingEventType,
   rewardedBillingEventId,
-  signPlayerInviteCode,
-  verifyPlayerInviteCode,
 } from "@/lib/growth/player-referral-math"
+import { signPlayerInviteCode, verifyPlayerInviteCode } from "@/lib/growth/player-referral-crypto"
 
 const pepper = "test-pepper"
 
