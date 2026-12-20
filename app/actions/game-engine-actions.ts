@@ -56,7 +56,7 @@ import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
 import { arrivalAt } from "@/lib/game/arrival"
 import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
-import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
+import { claimMatches, releaseSavedCheck, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
 import { acceptDiceFollowUp, fallbackDiceOutcome } from "@/lib/game/dice-follow-up"
 import type { DiceRoll, GameEvent } from "@/lib/types"
 import { revalidatePath } from "next/cache"
@@ -3156,11 +3156,10 @@ export async function resolvePendingRoll(
         true, { ...followUp, suppressDeathSaveTags: death })
     }
   } catch (error) {
-    // Release only our own lease. Never clear a newer retry or replay a save.
-    await db.update(gameEvents).set({ dice_data: { ...rollData, requestId: claim.requestId, expires: 0 } })
-      .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
-      .catch(() => {})
     const message = error instanceof Error ? error.message : ""
+    // Resolve the saved check while this attempt still owns it. Releasing first
+    // used to drop `attempt`, so the fallback could not match the claim and the
+    // failed roll stayed locked on "Continue the saved check".
     if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
       const narration = fallbackDiceOutcome(rollData)
       const saved = await db.transaction(async (tx) => {
@@ -3182,6 +3181,10 @@ export async function resolvePendingRoll(
         return rollData
       }
     }
+    // Release only our own lease. Never clear a newer retry or replay a save.
+    await db.update(gameEvents).set({ dice_data: releaseSavedCheck(rollData, claim) })
+      .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
+      .catch(() => {})
     throw error
   }
   revalidatePath(`/game/${session_id}`)

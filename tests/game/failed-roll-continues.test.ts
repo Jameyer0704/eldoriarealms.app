@@ -1,3 +1,4 @@
+import fs from "node:fs"
 import { describe, expect, it } from "vitest"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import { encodeNarrationMessage } from "@/lib/game/dm-choices"
@@ -6,7 +7,7 @@ import {
   fallbackDiceOutcome,
 } from "@/lib/game/dice-follow-up"
 import { parseRollRequest } from "@/lib/game/roll-request"
-import { rollTurn } from "@/lib/game/roll-turn"
+import { claimMatches, releaseSavedCheck, rollTurn } from "@/lib/game/roll-turn"
 
 function sseResponse(chunks: string[]) {
   const stream = new ReadableStream({
@@ -106,5 +107,43 @@ describe("failed roll continues into the next turn", () => {
       (text) => seen.push(text),
     )
     expect(seen.at(-1)).toBe("The lantern finds your sleeve. The guard turns.")
+  })
+
+  it("keeps a released failed check matchable so fallback narration can close it", () => {
+    const claim = { id: "c", requestId: "b", attempt: "attempt-1" }
+    const saved = {
+      ...failedRoll,
+      dice_data: {
+        ...failedRoll.dice_data,
+        requestId: "b",
+        attempt: "attempt-1",
+        expires: Date.now() + 60_000,
+      },
+    }
+    const released = {
+      ...saved,
+      dice_data: releaseSavedCheck(saved.dice_data, claim),
+    }
+    const turn = rollTurn([intent, check, released])
+    expect(claimMatches(turn, claim)).toBe(true)
+
+    const outcome = {
+      id: "e",
+      event_type: "narration",
+      player_id: "p",
+      message: fallbackDiceOutcome(failedRoll.dice_data),
+    }
+    expect(rollTurn([intent, check, released, outcome])).toBeNull()
+  })
+
+  it("clears the paused-check banner once the saved check is gone", () => {
+    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    expect(board).toMatch(/if \(rows && !rollTurn\(rows\)\)/)
+    expect(board).toMatch(/Narration paused/)
+    const engine = fs.readFileSync("app/actions/game-engine-actions.ts", "utf8")
+    const fallbackAt = engine.indexOf("const narration = fallbackDiceOutcome(rollData)")
+    const releaseAt = engine.indexOf("releaseSavedCheck(rollData, claim)")
+    expect(fallbackAt).toBeGreaterThan(-1)
+    expect(releaseAt).toBeGreaterThan(fallbackAt)
   })
 })

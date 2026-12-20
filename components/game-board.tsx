@@ -1236,7 +1236,13 @@ export function GameBoard({
         return
       }
       if (body.roll) {
+        const rows = await getGameEvents(initialSession.id).catch(() => null)
         await loadGameData()
+        if (rows && !rollTurn(rows)) {
+          setError(null)
+          pendingTurnRef.current = null
+          return
+        }
         if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
           setError("Narration paused. Continue the saved check or reload to sync.")
           return

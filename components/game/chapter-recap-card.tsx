@@ -54,6 +54,7 @@ export function ChapterRecapBanner({
   visible: boolean
 }) {
   const [dismissed, setDismissed] = useState(false)
+  const [sessionReady, setSessionReady] = useState(false)
 
   useEffect(() => {
     try {
@@ -61,6 +62,7 @@ export function ChapterRecapBanner({
     } catch {
       /* storage unavailable */
     }
+    setSessionReady(true)
   }, [sessionId])
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export function ChapterRecapBanner({
     }
   }, [visible, dismissed, sessionId])
 
-  if (!visible || dismissed) return null
+  if (!sessionReady || !visible || dismissed) return null
 
   const onDismiss = () => {
     setDismissed(true)
