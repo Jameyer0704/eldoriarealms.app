@@ -8,7 +8,6 @@ import {
 } from "@/lib/world2d/constants"
 import {
   assertSpawnOnWalkable,
-  collisionGridFromWalkable,
   emptyRegionCollision,
   isWalkableTile,
   normPointToSceneTile,
@@ -18,6 +17,11 @@ import {
   validateWalkableDimensions,
 } from "@/lib/world2d/collision-grid"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
+import {
+  collisionGridFromTiledMap,
+  regionTiledMap,
+  spawnsFromTiledMap,
+} from "@/lib/world2d/map-objects"
 import type {
   CollisionGrid,
   LoadedWorldRegion,
@@ -33,9 +37,13 @@ export function chunkOriginTiles(chunkX: number, chunkY: number): { baseCol: num
 }
 
 export function buildCollisionForRegion(
-  region: Pick<WorldRegionJson, "chunks" | "width" | "height">,
+  region: Pick<WorldRegionJson, "chunks" | "width" | "height"> &
+    Partial<Pick<WorldRegionJson, "regionId">>,
   scenesByLocationId: Map<string, ExploreScene>,
 ): CollisionGrid {
+  if (region.regionId === "harbor_estuary" || region.regionId === "rivervale") {
+    return collisionGridFromTiledMap(regionTiledMap(region.regionId))
+  }
   let grid = emptyRegionCollision()
   for (const chunk of region.chunks) {
     const scene = scenesByLocationId.get(chunk.locationId)
@@ -129,19 +137,22 @@ export function loadWorldRegion(
   json: WorldRegionJson,
   scenesByLocationId: Map<string, ExploreScene>,
 ): LoadedWorldRegion {
-  const collision = buildCollisionForRegion(json, scenesByLocationId)
+  const map = regionTiledMap(json.regionId)
+  const collision = collisionGridFromTiledMap(map)
+  const spawns = { ...json.spawns, ...spawnsFromTiledMap(map) }
   const hotspots = mergeHotspotsFromScenes(json, scenesByLocationId)
-  const errors = validateRegionAgainstScenes(json, scenesByLocationId)
+  const errors = validateRegionAgainstScenes({ ...json, spawns }, scenesByLocationId)
   if (errors.length) {
     throw new Error(`world2d_region_invalid:${json.regionId}:${errors.join(",")}`)
   }
-  return { ...json, hotspots, collision }
+  return { ...json, spawns, hotspots, collision }
 }
 
-/** Shipped default spawn for Harbor (designer override 0.42, 0.66). */
-export function harborDefaultSpawnTiles(chunkX = 1, chunkY = 1): { tileX: number; tileY: number } {
-  const { col, row } = normPointToSceneTile(0.42, 0.66)
-  return sceneTileToRegionTile(col, row, chunkX, chunkY)
+/** Harbor default spawn from the authored map object. */
+export function harborDefaultSpawnTiles(): { tileX: number; tileY: number } {
+  const spawn = spawnsFromTiledMap(regionTiledMap("harbor_estuary")).default
+  if (!spawn) throw new Error("world2d_harbor_spawn_missing")
+  return spawn
 }
 
 export function spawnFromSceneNorm(

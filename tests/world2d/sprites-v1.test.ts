@@ -32,9 +32,9 @@ describe("sprites-v1.1 manifest", () => {
   })
 
   it("maps harbor and rivervale npc ids to Lyra character keys", () => {
-    expect(spritesV1CharacterForNpc("ysra-venn")).toBe("mira")
-    expect(spritesV1CharacterForNpc("orren_vale")).toBe("doran")
-    expect(spritesV1CharacterForNpc("nerissa-tide")).toBe("selene")
+    expect(spritesV1CharacterForNpc("ysra-venn")).toBeNull()
+    expect(spritesV1CharacterForNpc("orren_vale")).toBeNull()
+    expect(spritesV1CharacterForNpc("nerissa-tide")).toBeNull()
     expect(spritesV1CharacterForNpc("gran-hesk")).toBe("npc-gran-hesk")
     expect(spritesV1CharacterForNpc("prior_aldrin")).toBe("npc-prior-aldrin")
     expect(spritesV1CharacterForNpc("seraphine-dumont")).toBe("npc-seraphine-dumont")

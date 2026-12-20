@@ -32,7 +32,8 @@
   "maps": {
     "harbor_estuary": "/world/maps/harbor_estuary.tmj",
     "rivervale": "/world/maps/rivervale.tmj",
-    "harbor-street-sample": "/world/maps/harbor-street-sample.tmj"
+    "lantern_lark": "/world/maps/lantern_lark.tmj",
+    "tarnished_flagon": "/world/maps/tarnished_flagon.tmj"
   },
   "objects": {
     "door": "/world/objects/v1/obj-door-wood.png",

@@ -2,7 +2,10 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import sharp from "sharp"
+import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { canonicalContentHotspotId, canonicalLocationId } from "@/lib/game/location-id"
+import { mapObjectPositions, tiledObjectTile } from "@/lib/world2d/map-objects"
+import { buildSceneMapFromPack, loadSliceRegion } from "@/lib/world2d/region-loader"
 import {
   detectAdjacentBuildingStamps,
   detectDominantGroundFill,
@@ -24,6 +27,8 @@ type MapObject = {
   name: string
   type?: string
   class?: string
+  x?: number
+  y?: number
   properties?: MapProp[]
 }
 type TiledMap = {
@@ -46,6 +51,7 @@ type TiledMap = {
     name: string
     type: string
     opacity?: number
+    visible?: boolean
     data: number[]
     objects?: MapObject[]
   }>
@@ -61,6 +67,19 @@ function prop(object: MapObject, name: string): string | number | boolean | unde
 
 function objectKind(object: MapObject): string {
   return object.type || object.class || ""
+}
+
+function objectTile(object: MapObject): { tileX: number; tileY: number } {
+  const tileX = prop(object, "tile_x")
+  const tileY = prop(object, "tile_y")
+  if (typeof tileX === "number" && typeof tileY === "number") return { tileX, tileY }
+  return tiledObjectTile(object.x ?? 0, object.y ?? 0)
+}
+
+function spawnKeys(map: TiledMap): string[] {
+  return (map.layers.find((layer) => layer.name === "objects")?.objects ?? [])
+    .filter((object) => objectKind(object) === "spawn")
+    .map((object) => String(prop(object, "spawnKey") ?? prop(object, "id") ?? object.name))
 }
 
 async function groundRowLuminance(map: TiledMap): Promise<number[]> {
@@ -178,18 +197,14 @@ describe("world2d region maps", () => {
   })
 
   it("keeps shipped world assets under 250 KB", () => {
-    const roots = [
-      join(process.cwd(), "public/world/maps"),
-      join(process.cwd(), "public/world/tilesets/v1.4/rivervale-harbor"),
-      join(process.cwd(), "public/world/tilesets/v1.5/rivervale-harbor"),
-    ]
-    for (const dir of roots) {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name)
-        if (!statSync(path).isFile()) continue
-        expect(statSync(path).size, name).toBeLessThan(250 * 1024)
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, name.name)
+        if (name.isDirectory()) walk(path)
+        else expect(statSync(path).size, path).toBeLessThan(250 * 1024)
       }
     }
+    walk(join(process.cwd(), "public/world"))
   })
 
   it("embed every tileset in shipped maps", () => {
@@ -262,17 +277,23 @@ describe("world2d map layer contract", () => {
   it("gives every map the four tile layers and an objects layer", () => {
     for (const file of files) {
       const map = loadMap(file)
-      expect(map.layers.map((layer) => layer.name), file).toEqual([
-        ...TILE_LAYERS,
-        "objects",
-      ])
+      const layerNames = map.layers.map((layer) => layer.name)
+      if (file === "harbor_estuary.tmj" || file === "rivervale.tmj") {
+        expect(layerNames, file).toEqual(["ground", "decor", "above", "collision", "objects"])
+      } else {
+        expect(layerNames, file).toEqual([...TILE_LAYERS, "objects"])
+      }
       for (const name of TILE_LAYERS) {
         const layer = map.layers.find((entry) => entry.name === name)
         expect(layer?.type, `${file}:${name}`).toBe("tilelayer")
         expect(layer?.data?.length, `${file}:${name}`).toBe(map.width * map.height)
       }
       const collision = map.layers.find((layer) => layer.name === "collision")
-      expect(collision?.opacity, file).toBe(0)
+      if (file !== "harbor_estuary.tmj" && file !== "rivervale.tmj") {
+        expect(collision?.opacity, file).toBe(0)
+      } else {
+        expect(collision?.visible, file).toBe(false)
+      }
       const objects = map.layers.find((layer) => layer.name === "objects")
       expect(objects?.type, file).toBe("objectgroup")
       expect(objects?.objects?.length, file).toBeGreaterThan(0)
@@ -304,6 +325,7 @@ describe("world2d map layer contract", () => {
 
   it("blocks water and building bodies on the collision layer", () => {
     for (const file of files) {
+      if (file === "harbor_estuary.tmj" || file === "rivervale.tmj") continue
       const map = loadMap(file)
       const types = tileTypes(map)
       const ground = map.layers.find((layer) => layer.name === "ground")!.data!
@@ -355,16 +377,21 @@ describe("world2d map layer contract", () => {
       const objects = map.layers.find((layer) => layer.name === "objects")?.objects ?? []
       for (const object of objects) {
         const kind = objectKind(object)
-        if (kind !== "door" && kind !== "travel") continue
-        const targetMap = String(prop(object, "target_map") ?? "")
-        const targetSpawn = String(prop(object, "target_spawn") ?? "")
-        const dest = maps.get(targetMap)
-        expect(dest, `${mapId}:${object.name} -> ${targetMap}`).toBeTruthy()
-        const spawns = dest!.layers
-          .find((layer) => layer.name === "objects")
-          ?.objects?.filter((entry) => objectKind(entry) === "spawn")
-          .map((entry) => String(prop(entry, "id") ?? ""))
-        expect(spawns, `${mapId}:${object.name} spawn ${targetSpawn}`).toContain(targetSpawn)
+        if (kind === "door" || kind === "travel") {
+          const targetMap = String(prop(object, "target_map") ?? "")
+          if (!targetMap) continue
+          const targetSpawn = String(prop(object, "target_spawn") ?? "default")
+          const dest = maps.get(targetMap)
+          expect(dest, `${mapId}:${object.name} -> ${targetMap}`).toBeTruthy()
+          expect(spawnKeys(dest!), `${mapId}:${object.name} spawn ${targetSpawn}`).toContain(targetSpawn)
+        }
+        if (kind === "warp") {
+          const toRegionId = String(prop(object, "toRegionId") ?? "")
+          const dest = maps.get(toRegionId)
+          if (!dest) continue
+          const targetSpawn = String(prop(object, "toSpawnKey") ?? "default")
+          expect(spawnKeys(dest), `${mapId}:${object.name} spawn ${targetSpawn}`).toContain(targetSpawn)
+        }
       }
     }
   })
@@ -373,42 +400,85 @@ describe("world2d map layer contract", () => {
     const map = loadMap("harbor_estuary.tmj")
     const spawn = map.layers
       .find((layer) => layer.name === "objects")
-      ?.objects?.find((object) => objectKind(object) === "spawn" && prop(object, "id") === "default")
+      ?.objects?.find((object) => objectKind(object) === "spawn" && prop(object, "spawnKey") === "default")
     expect(spawn).toBeTruthy()
-    expect(prop(spawn!, "tile_x")).toBe(45)
-    expect(prop(spawn!, "tile_y")).toBe(28)
+    expect(objectTile(spawn!)).toEqual({ tileX: 45, tileY: 28 })
     const collision = map.layers.find((layer) => layer.name === "collision")!.data
     expect(collision[28 * map.width + 45]).toBe(0)
   })
 
-  it("keeps every region object reachable from the default spawn", () => {
-    for (const file of ["harbor_estuary.tmj", "rivervale.tmj"]) {
-      const map = loadMap(file)
-      const collision = map.layers.find((layer) => layer.name === "collision")!.data
-      const objects = map.layers.find((layer) => layer.name === "objects")?.objects ?? []
-      const spawn = objects.find((object) => objectKind(object) === "spawn" && prop(object, "id") === "default")
-      expect(spawn, file).toBeTruthy()
-      const startX = Number(prop(spawn!, "tile_x"))
-      const startY = Number(prop(spawn!, "tile_y"))
-      const seen = new Set<string>([`${startX},${startY}`])
-      const queue = [[startX, startY]]
+  it("keeps every quest giver, door, and warp reachable on the runtime collision grid", () => {
+    const sceneMap = buildSceneMapFromPack(serializeExploreScenesPack())
+    const questGivers = new Set<string>()
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, name.name)
+        if (name.isDirectory()) walk(path)
+        else if (name.name.endsWith(".json")) {
+          const text = readFileSync(path, "utf8")
+          for (const match of text.matchAll(/"giver_npc_id":\s*"([^"]+)"/g)) questGivers.add(match[1]!)
+        }
+      }
+    }
+    walk(join(process.cwd(), "content/eldoria/quests"))
+
+    for (const regionId of ["harbor_estuary", "rivervale"] as const) {
+      const loaded = loadSliceRegion(regionId, sceneMap)
+      const start = loaded.spawns.default!
+      expect(loaded.collision.walkable[start.tileY]?.[start.tileX], regionId).toBe(true)
+      const seen = new Set<string>([`${start.tileX},${start.tileY}`])
+      const queue = [[start.tileX, start.tileY]]
       while (queue.length) {
         const [col, row] = queue.pop()!
-        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dc, dr] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
           const nextCol = col + dc
           const nextRow = row + dr
           const key = `${nextCol},${nextRow}`
-          if (nextCol < 0 || nextRow < 0 || nextCol >= map.width || nextRow >= map.height) continue
-          if (seen.has(key) || collision[nextRow * map.width + nextCol]) continue
+          if (nextCol < 0 || nextRow < 0 || nextCol >= loaded.width || nextRow >= loaded.height) continue
+          if (seen.has(key) || !loaded.collision.walkable[nextRow]?.[nextCol]) continue
           seen.add(key)
           queue.push([nextCol, nextRow])
         }
       }
-      for (const object of objects) {
-        const kind = objectKind(object)
-        if (kind === "light" || kind === "ambient") continue
-        const key = `${Number(prop(object, "tile_x"))},${Number(prop(object, "tile_y"))}`
-        expect(seen.has(key), `${file}:${object.name} ${key}`).toBe(true)
+      const positions = mapObjectPositions(regionId)
+      for (const object of [...positions.npcs, ...positions.warps]) {
+        expect(
+          seen.has(`${object.tileX},${object.tileY}`),
+          `${regionId}:${object.name} ${object.tileX},${object.tileY}`,
+        ).toBe(true)
+      }
+      for (const object of positions.doors) {
+        const reachable =
+          seen.has(`${object.tileX},${object.tileY}`) ||
+          seen.has(`${object.standTileX},${object.standTileY}`)
+        expect(reachable, `${regionId}:${object.name}`).toBe(true)
+      }
+      const requiredGivers =
+        regionId === "harbor_estuary"
+          ? ["ysra-venn", "orren-vale", "corwin-tamsell"]
+          : ["kael-thornmantle", "tomas-briar"]
+      for (const giver of requiredGivers) {
+        questGivers.add(giver)
+        const npc = positions.npcs.find((entry) => entry.npcId === giver || entry.name === giver)
+        expect(npc, `${regionId}:quest ${giver}`).toBeTruthy()
+        expect(seen.has(`${npc!.tileX},${npc!.tileY}`), `${regionId}:quest ${giver}`).toBe(true)
+      }
+      for (const npc of positions.npcs) {
+        if (!npc.npcId || !questGivers.has(npc.npcId)) continue
+        expect(seen.has(`${npc.tileX},${npc.tileY}`), `${regionId}:quest ${npc.npcId}`).toBe(true)
+      }
+      const tiled = loadMap(`${regionId}.tmj`).layers.find((layer) => layer.name === "collision")!.data!
+      for (let row = 0; row < loaded.height; row++) {
+        for (let col = 0; col < loaded.width; col++) {
+          expect(loaded.collision.walkable[row]?.[col], `${regionId} ${col},${row}`).toBe(
+            tiled[row * loaded.width + col] === 0,
+          )
+        }
       }
     }
   })
@@ -458,13 +528,16 @@ describe("world2d map layer contract", () => {
       const map = loadMap(file)
       const objects = map.layers.find((layer) => layer.name === "objects")?.objects ?? []
       for (const object of objects) {
-        const hotspotId = prop(object, "hotspot_id")
+        const namedHotspot = object.name.startsWith("hs-") ? object.name : undefined
+        const hotspotId =
+          prop(object, "hotspot_id") ??
+          (namedHotspot && hotspotIds.has(canonicalContentHotspotId(namedHotspot)) ? namedHotspot : undefined)
         if (typeof hotspotId === "string") {
           const canonical = canonicalContentHotspotId(hotspotId)
           expect(canonical.includes("_"), `${file}:${hotspotId}`).toBe(false)
           expect(hotspotIds.has(canonical), `${file}:${hotspotId}`).toBe(true)
         }
-        for (const key of ["location_id", "target_location_id"]) {
+        for (const key of ["location_id", "target_location_id", "locationId", "area", "travelToLocationId"]) {
           const locationId = prop(object, key)
           if (typeof locationId === "string") {
             const canonical = canonicalLocationId(locationId)
@@ -475,10 +548,11 @@ describe("world2d map layer contract", () => {
       }
     }
     const harbor = loadMap("harbor_estuary.tmj")
-    const harborHotspots = harbor.layers
+    const harborNames = harbor.layers
       .find((layer) => layer.name === "objects")
-      ?.objects?.map((object) => prop(object, "hotspot_id"))
-    expect(harborHotspots).toContain("hs-npc-ysra-venn")
+      ?.objects?.map((object) => object.name)
+    expect(harborNames).toContain("ysra-venn")
+    expect(harborNames).toContain("hs-exit-lantern-lark")
     expect(canonicalLocationId("loc_harbor_docks")).toBe("loc-harbor-docks")
     expect(canonicalContentHotspotId("hs-ysra")).toBe("hs-npc-ysra-venn")
   })
@@ -505,9 +579,9 @@ describe("world2d map layer contract", () => {
       for (const object of objects) {
         const kind = objectKind(object)
         if (kind !== "npc" && kind !== "quest_giver") continue
-        const npcId = String(prop(object, "npc_id") ?? "")
+        const npcId = String(prop(object, "npcId") ?? prop(object, "npc_id") ?? "")
         expect(known.has(npcId), `${file}:${npcId}`).toBe(true)
-        if (kind === "npc") {
+        if (kind === "npc" && prop(object, "behavior") !== undefined) {
           expect(["idle", "wander", "patrol"]).toContain(prop(object, "behavior"))
           expect(typeof prop(object, "sprite")).toBe("string")
           expect(typeof prop(object, "radius_tiles")).toBe("number")

@@ -166,17 +166,6 @@ function main() {
     console.log("wrote", out)
   }
 
-  const packRel = "../tilesets/v1.1/rivervale-harbor"
-  const sampleSrc = path.join(ROOT, "public/world/tilesets/v1.1/rivervale-harbor/harbor-street-sample.tmj")
-  const sampleDst = path.join(ROOT, "public/world/maps/harbor-street-sample.tmj")
-  if (fs.existsSync(sampleSrc)) {
-    let raw = fs.readFileSync(sampleSrc, "utf8")
-    for (const name of ["terrain", "water", "buildings", "props", "interiors", "decals"]) {
-      raw = raw.replaceAll(`"source": "${name}.tsj"`, `"source": "${packRel}/${name}.tsj"`)
-    }
-    fs.writeFileSync(sampleDst, raw)
-    console.log("wrote", sampleDst)
-  }
 }
 
 main()

@@ -882,12 +882,8 @@ export function generateRegionMap(regionId: "harbor_estuary" | "rivervale"): Gen
 }
 
 export function buildAllRegionMaps(): GeneratedRegionMap[] {
-  // Region maps are Lyra's authored files. The generator only builds interiors and the sample.
-  return [
-    generateInteriorMap("lantern_lark"),
-    generateInteriorMap("tarnished_flagon"),
-    convertSampleMap(),
-  ]
+  // Region maps are Lyra's authored files. The generator only builds interiors.
+  return [generateInteriorMap("lantern_lark"), generateInteriorMap("tarnished_flagon")]
 }
 
 export function classifyBlockedGids(
@@ -1181,9 +1177,6 @@ const QUEST_BY_NPC: Record<string, Record<string, string>> = {
 }
 
 const SPRITE_BY_NPC: Record<string, string> = {
-  "ysra-venn": "mira",
-  "orren-vale": "doran",
-  "nerissa-tide": "selene",
   "gran-hesk": "npc-gran-hesk",
   "prior-aldrin": "npc-prior-aldrin",
   "seraphine-dumont": "npc-seraphine-dumont",
@@ -1572,7 +1565,7 @@ export function generateInteriorMap(mapId: "lantern_lark" | "tarnished_flagon"):
     if (kind !== "light" && kind !== "ambient") clearCollision(layers, INTERIOR_COLS, tileX, tileY)
   }
   const exitMap = mapId === "lantern_lark" ? "harbor_estuary" : "rivervale"
-  const exitSpawn = mapId === "lantern_lark" ? "from-lantern-lark" : "from-flagon"
+  const exitSpawn = "default"
   add("spawn", "entry", 16, 14, [prop("id", "entry")])
   add("door", "exit", 16, 16, [
     prop("target_map", exitMap),
@@ -1713,88 +1706,6 @@ export function generateInteriorMap(mapId: "lantern_lark" | "tarnished_flagon"):
       objects,
       loadEmbeddedTilesetsFromSample(),
     ),
-  }
-}
-
-function convertSampleMap(): GeneratedRegionMap {
-  const samplePath = join(process.cwd(), "public/world/maps/harbor-street-sample.tmj")
-  const sample = JSON.parse(readFileSync(samplePath, "utf8")) as {
-    width: number
-    height: number
-    tilesets: TilesetLike[]
-    layers: Array<{ name: string; data?: number[] }>
-  }
-  const width = sample.width
-  const height = sample.height
-  const size = width * height
-  const blank = () => Array.from({ length: size }, () => 0)
-  const alreadySplit = sample.layers.some((layer) => layer.name === "collision")
-  const painted: Layers = {
-    ground: blank(),
-    water_and_edges: blank(),
-    buildings: blank(),
-    decals: blank(),
-    props: blank(),
-    shadows_and_decals: blank(),
-  }
-  if (alreadySplit) {
-    const byName = new Map(sample.layers.map((layer) => [layer.name, layer.data ?? blank()]))
-    const contract: ContractLayers = {
-      ground: byName.get("ground") ?? blank(),
-      decor: byName.get("decor") ?? blank(),
-      collision: byName.get("collision") ?? blank(),
-      above: byName.get("above") ?? blank(),
-    }
-    const objects = [
-      mapObject(1, "spawn", "default", 4, 8, [prop("id", "default")]),
-      mapObject(2, "travel", "east-edge", width - 2, 8, [
-        prop("target_map", "harbor_estuary"),
-        prop("target_spawn", "default"),
-        prop("label", "Harbor docks"),
-      ]),
-    ]
-    clearCollision(contract, width, 4, 8)
-    clearCollision(contract, width, width - 2, 8)
-    return {
-      regionId: "harbor-street-sample",
-      map: assembleContractMap(width, height, contract, objects, sample.tilesets),
-    }
-  }
-  for (const layer of sample.layers) {
-    if (!layer.data) continue
-    if (layer.name === "ground") painted.ground = layer.data
-    if (layer.name === "water_and_edges") painted.water_and_edges = layer.data
-    if (layer.name === "buildings") painted.buildings = layer.data
-    if (layer.name === "props") painted.props = layer.data
-    if (layer.name === "decals") painted.decals = layer.data
-    if (layer.name === "shadows_and_decals") painted.shadows_and_decals = layer.data
-    if (layer.name === "roof_and_light_overlays" || layer.name === "above") {
-      for (let i = 0; i < size; i++) {
-        if (layer.data[i]) painted.buildings[i] = layer.data[i]!
-      }
-    }
-  }
-  const tilesets = sample.tilesets.map((ts) => {
-    const copy = { ...(ts as Record<string, unknown>) }
-    if (typeof copy.image === "string" && !String(copy.image).startsWith("/")) {
-      copy.image = String(copy.image).replace(/^\.\.\/tilesets\//, "/world/tilesets/")
-    }
-    return copy
-  })
-  const contract = splitPaintedLayers(painted, tilesets, width, height)
-  const objects = [
-    mapObject(1, "spawn", "default", 4, 8, [prop("id", "default")]),
-    mapObject(2, "travel", "east-edge", width - 2, 8, [
-      prop("target_map", "harbor_estuary"),
-      prop("target_spawn", "default"),
-      prop("label", "Harbor docks"),
-    ]),
-  ]
-  clearCollision(contract, width, 4, 8)
-  clearCollision(contract, width, width - 2, 8)
-  return {
-    regionId: "harbor-street-sample",
-    map: assembleContractMap(width, height, contract, objects, tilesets),
   }
 }
 

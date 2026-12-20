@@ -18,9 +18,6 @@ export const NPC_MARKER_TEXTURE = "npc-marker"
 
 /** Lyra character sheet keys bound to shipped explore npc ids. */
 export const SPRITES_V1_NPC_BINDINGS: Record<string, readonly string[]> = {
-  mira: ["ysra-venn", "ysra_venn"],
-  doran: ["orren-vale", "orren_vale"],
-  selene: ["nerissa-tide", "nerissa_tide"],
   "npc-gran-hesk": ["gran-hesk", "gran_hesk"],
   "npc-prior-aldrin": ["prior-aldrin", "prior_aldrin"],
   "npc-seraphine-dumont": ["seraphine-dumont", "seraphine_dumont"],
