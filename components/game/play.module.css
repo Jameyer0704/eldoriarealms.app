@@ -23,6 +23,7 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: var(--eldoria-cookie-banner-height, 0px);
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), system-ui, sans-serif;
@@ -30,6 +31,56 @@
 .masthead {
   border-bottom: 1px solid #f4bd6e42;
   background-color: #0b2031;
+}
+.mastheadBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "status title actions";
+  align-items: center;
+  column-gap: 0.35rem;
+}
+.mastheadStatus {
+  grid-area: status;
+}
+.mastheadTitle {
+  grid-area: title;
+}
+.mastheadActions {
+  grid-area: actions;
+}
+@media (max-width: 47.99rem) {
+  .mastheadBar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .mastheadStatus {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .mastheadActions {
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  .mastheadTitle.title {
+    display: none;
+  }
+}
+.mastheadPlace,
+.mastheadHp {
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .mastheadBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status actions"
+      "title title";
+    row-gap: 0.15rem;
+  }
+  .mastheadStatus {
+    width: 100%;
+  }
 }
 .title {
   display: grid;
@@ -247,13 +298,17 @@
 }
 .moves {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: .4rem;
   margin-inline: auto;
   max-width: 48rem;
-  max-height: 15dvh;
-  overflow: auto;
+  overflow: visible;
   padding: .2rem;
+}
+@media (min-width: 48rem) {
+  .moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .moves button {
   min-height: 44px;
@@ -539,9 +594,30 @@
 .narrationSheetPeek {
   flex: 0 0 auto;
 }
+.narrationSheetPeekLog {
+  max-height: 6.5rem;
+  opacity: 1;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.narrationSheetPeekLog :global([data-story-date]),
+.narrationSheetPeekLog :global([data-story-byline]),
+.narrationSheetPeekLog details,
+.narrationSheetPeekLog :global(.story-prose ul) {
+  display: none !important;
+}
+.narrationSheetPeekLog :global([data-story-event="narration"] .story-prose) {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-height: 4.8rem;
+}
 .narrationSheetOpen {
-  flex: 0 1 min(56dvh, 30rem);
-  min-height: min(40dvh, 18rem);
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
 }
 .bottomDock {
   display: flex;
@@ -552,6 +628,11 @@
   border-top: 1px solid #395467;
   background: #0b2031;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 48rem) {
+  .bottomDock {
+    display: none;
+  }
 }
 .turnStrip {
   display: flex;
@@ -569,16 +650,216 @@
   display: none;
 }
 .composerWithDock {
+  flex-shrink: 1;
+  min-height: 0;
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
 }
+.ink .composer .write,
+.composer .write {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background-color: #0e2536;
+  padding-top: 0.35rem;
+}
+.composer:has(.moves) {
+  max-height: none;
+}
+.composer:has(.moves) .moves {
+  padding-bottom: 0.35rem;
+}
+@media (max-width: 47.99rem) {
+  /* Collapsed Story leaves the scene, including the walk pad, uncovered. */
+  .worldShell:has(.narrationSheetPeek) {
+    min-height: min(46dvh, 22rem);
+  }
+  .worldShell:has(.narrationSheetPeek) .worldSlot {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 12.5rem;
+  }
+  .worldShell:has(.narrationSheetPeek) .worldChrome {
+    flex: 0 0 auto;
+  }
+  .composerHint {
+    display: none;
+  }
+  .composer [aria-label="Approach"] {
+    margin-bottom: 0;
+  }
+  .composer [aria-label="Approach"] > p {
+    margin-bottom: 0.2rem;
+  }
+  .composer [aria-label="Approach"] > div {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .composer [aria-label="Approach"] button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 0.15rem;
+    font-size: 0.78rem;
+  }
+  .composer [data-quick-glance] > button {
+    min-height: 2.75rem;
+  }
+  .composer [data-quick-glance] p {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .composer .moves {
+    gap: 0.3rem;
+    padding: 0.1rem;
+  }
+  .worldShell:has(.narrationSheetOpen) {
+    min-height: min(38dvh, 18.25rem);
+  }
+  .narrationSheetOpen [data-story-date] {
+    display: none;
+  }
+  .composer {
+    padding-bottom: 0.2rem;
+  }
+}
+/* Read view keeps scene actions in the uncovered map column.
+   Approach, choices, and the tray live in the composer, outside the world shell. */
+.worldShell:has([data-view-mode="read"]) .narrationSheetPeekLog {
+  display: none;
+}
+@media (max-width: 767px) {
+  .ink:has([data-view-mode="read"]) .composer [aria-label="Approach"],
+  .ink:has([data-view-mode="read"]) .composer [data-quick-glance],
+  .ink:has([data-view-mode="read"]) .composer .moves,
+  .ink:has([data-view-mode="read"]) .composer .tray {
+    display: none;
+  }
+  .ink:has([data-view-mode="read"]) .worldShell {
+    min-height: min(62dvh, 30rem);
+  }
+}
 @media (min-width: 48rem) {
+  .worldShell {
+    min-height: min(56dvh, 32rem);
+  }
   .worldChrome {
     max-width: 28rem;
     margin-left: auto;
     border-left: 1px solid #39546780;
     background: linear-gradient(165deg, #132f40e8, #0a1d30f0);
+    justify-content: flex-start;
   }
   .narrationSheetOpen {
     max-height: min(70dvh, 36rem);
   }
+}
+
+/* slice-hud-v2: choice buttons and the narration frame.
+   Navy fills need cream labels. Side slices stay wide enough for the end gems.
+   Tap targets stay at least 44px. Rights for the art are UNKNOWN. */
+.moves button,
+.first .moves button {
+  box-sizing: border-box;
+  min-height: 44px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px 26px;
+  border-radius: 0;
+  border-image: url("/play/slice-hud-v2/choice-button-default-9slice.png") 18 44 18 44 fill / 10px 26px stretch;
+  background: transparent;
+  color: #fff4dc;
+  padding: 0.05rem 0.1rem;
+}
+.moves button:first-child,
+.first .moves button:first-child {
+  border-image-source: url("/play/slice-hud-v2/choice-button-primary-9slice.png");
+}
+.moves button:enabled:hover,
+.moves button:focus-visible,
+.moves button:enabled:active,
+.first .moves button:enabled:is(:hover, :focus-visible),
+.first .moves button:enabled:active {
+  color: #fff4dc;
+  background: transparent;
+  border-image-source: url("/play/slice-hud-v2/choice-button-pressed-9slice.png");
+}
+.moves button:focus-visible,
+.first .moves button:focus-visible {
+  outline: 2px solid #acece1;
+  outline-offset: 2px;
+}
+.moves button:disabled,
+.first .moves button:disabled {
+  opacity: 0.72;
+}
+/* Desktop choices sit in three columns. Keep the labels on one line so the
+   taller wrapped buttons do not push the composer below the fold. */
+@media (min-width: 48rem) {
+  .moves button,
+  .first .moves button {
+    border-width: 8px 16px;
+    border-image-width: 8px 16px;
+    font-size: 0.84rem;
+    line-height: 1.2;
+  }
+  /* A wrapped choice must not push the composer out of the viewport. */
+  .ink:has(.moves) .worldShell {
+    min-height: 0;
+  }
+}
+
+.reader :global([aria-label="Story choices"] button) {
+  box-sizing: border-box;
+  min-height: 52px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px 26px;
+  border-radius: 0;
+  border-image: url("/play/slice-hud-v2/choice-button-default-9slice.png") 18 44 18 44 fill / 10px 26px stretch;
+  background: transparent;
+  color: #fff4dc;
+  padding: 0.1rem 0.15rem;
+  box-shadow: none;
+}
+.reader :global([aria-label="Story choices"] li:first-child button) {
+  border-image-source: url("/play/slice-hud-v2/choice-button-primary-9slice.png");
+}
+.reader :global([aria-label="Story choices"] button:enabled:hover),
+.reader :global([aria-label="Story choices"] button:focus-visible),
+.reader :global([aria-label="Story choices"] button:enabled:active) {
+  color: #fff4dc;
+  background: transparent;
+  border-image-source: url("/play/slice-hud-v2/choice-button-pressed-9slice.png");
+}
+.reader :global([aria-label="Story choices"] button:focus-visible) {
+  outline: 2px solid #acece1;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.reader :global([aria-label="Story choices"] button span) {
+  color: #fff4dc;
+}
+.reader :global([aria-label="Story choices"] button span:first-child) {
+  color: #f4bd6e;
+}
+
+.reader :global([data-testid="dialogue-glass-frame"]) {
+  border: 12px solid transparent;
+  border-image: url("/play/slice-hud-v2/dialogue-frame-9slice.png") 48 fill / 12px stretch;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 0.3rem 0.4rem;
+  color: #fff0cf;
+}
+/* The collapsed story peek is only three lines tall. Keep that preview unframed
+   so the prose stays readable; the open story uses the narration frame. */
+.narrationSheetPeekLog :global([data-testid="dialogue-glass-frame"]) {
+  border: none;
+  border-image: none;
+  padding: 0;
+  background: transparent;
 }

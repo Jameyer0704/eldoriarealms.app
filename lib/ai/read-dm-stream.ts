@@ -37,6 +37,7 @@ export async function readDmStream(
   const decoder = new TextDecoder()
   let buffer = ""
   let visible = ""
+  let held = ""
   let confirmed = false
   let failed: string | null = null
 
@@ -50,10 +51,12 @@ export async function readDmStream(
       roll?: DmStreamRollPayload
     }
     if (msg.type === "reset") {
+      if (visible.trim()) held = visible
       visible = ""
       onText("")
     } else if (msg.type === "delta" && msg.text) {
       visible += msg.text
+      if (visible.trim()) held = ""
       onText(visible)
     } else if (msg.type === "roll" && msg.roll) {
       onRoll?.(msg.roll)
@@ -61,7 +64,7 @@ export async function readDmStream(
       confirmed = true
       onReady?.()
     } else if (msg.type === "error") {
-      failed = msg.code || "DM_UNAVAILABLE"
+      if (!confirmed) failed = msg.code || "DM_UNAVAILABLE"
     }
   }
 
@@ -78,6 +81,16 @@ export async function readDmStream(
   }
   buffer += decoder.decode()
   if (buffer.trim()) take(buffer)
-  if (failed) throw new Error(failed)
+  if (failed) {
+    // A finished reply must survive a trailing reset and DM_UNAVAILABLE.
+    // The quality retry clears the preview, then the failed retry must not
+    // erase the outcome the player already received.
+    const kept = visible.trim() ? visible : held
+    if (kept.trim()) {
+      if (!visible.trim()) onText(kept)
+      return
+    }
+    throw new Error(failed)
+  }
   if (!confirmed) throw new Error("TURN_UNCONFIRMED")
 }

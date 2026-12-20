@@ -10,11 +10,11 @@ import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pa
 export default async function DevThreadPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ panel?: string }>
+  searchParams: Promise<{ panel?: string; guest?: string }>
 }) {
   if (process.env.NODE_ENV === "production") notFound()
   const player = devThreadFixturePlayer()
-  const { panel } = await searchParams
+  const { panel, guest } = await searchParams
   if (panel === "potions") return <BagFixture potions />
   if (panel === "bag") return <BagFixture />
   const session = devThreadFixtureSession()
@@ -49,6 +49,7 @@ export default async function DevThreadPreviewPage({
         session={session}
         currentPlayer={player}
         allPlayers={[player]}
+        isGuest={guest === "1"}
         exploreScenesByLocationId={panel === "explore" ? serializeExploreScenesPack() : undefined}
       />
     </GameSettingsProvider>

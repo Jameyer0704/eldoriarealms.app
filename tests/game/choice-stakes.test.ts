@@ -44,10 +44,11 @@ describe("choice stakes", () => {
     expect(visibleBondLine(null)).toBeNull()
   })
 
-  it("places the bond line above the choice cards", () => {
+  it("passes latest-beat choices into NarrationLayout and still renders the bond line", () => {
     const panel = readFileSync("components/hud/narration-panel.tsx", "utf8")
     expect(panel.indexOf("bondLine &&")).toBeGreaterThan(-1)
-    expect(panel.indexOf("bondLine &&")).toBeLessThan(panel.indexOf("<StoryChoiceCards"))
+    expect(panel).toMatch(/choices=\{isLatest \? choices : \[\]\}/)
+    expect(panel).toMatch(/onChoiceSelect=\{isLatest \? onChoiceSelect : undefined\}/)
     const board = readFileSync("components/game-board.tsx", "utf8")
     expect(board).toMatch(/bondLine=\{/)
     expect(board).toContain("visibleBondLine(storyMemory)")

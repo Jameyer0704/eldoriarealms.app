@@ -24,7 +24,7 @@ export interface HeroFramingInput {
  */
 export function buildHeroNarratorFraming(input: HeroFramingInput): string {
   const lines: string[] = [
-    `Hero pronouns: ${input.pronouns.trim() || "she/her"}.`,
+    `Hero pronouns: ${input.pronouns.trim() || "they/them"}.`,
     "Always use these pronouns for the hero; never infer gender from class, archetype, outfit, or romance preference.",
   ]
   if (input.gender) {

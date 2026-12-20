@@ -5,6 +5,7 @@ import { cartoonPlateVariantForLocation } from "@/components/scene/scene-plates"
 import { locationSlugForId } from "@/lib/art/eldoria-plates"
 import { resolveLocationId } from "@/lib/game/locations"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import type { PortraitMood } from "@/lib/art/eldoria-plates"
 import { useSceneMobile } from "@/components/scene/use-scene-mobile"
 import { boardPortraitSrc } from "./board-cartoon-portraits"
@@ -35,8 +36,8 @@ export function BoardSceneBand({
     : locationSlugForId(locationLabel.replace(/\s+/g, "_").toLowerCase())
   const plateVariant = cartoonPlateVariantForLocation(locationSlug, timeOfDay)
 
-  const companionDef = companionName ? npcDefinitionByName(companionName) : null
-  const companionId = companionDef?.id ?? companionName?.toLowerCase().replace(/\s+/g, "_")
+  const companionDef = companionName && !isBlockedSpeakerName(companionName) ? npcDefinitionByName(companionName) : null
+  const companionId = companionDef?.id ?? null
 
   return (
     <section

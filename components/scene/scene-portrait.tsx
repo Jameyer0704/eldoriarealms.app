@@ -84,6 +84,26 @@ export function ScenePortrait({
     }
   }, [blinkSrc, reduced, speaking])
 
+  if (!display.src) {
+    return (
+      <div
+        className={cn(styles.wrap, reduced && styles.reduced, className)}
+        data-mood={mood}
+        data-testid="scene-portrait"
+      >
+        <div
+          className={cn(styles.frame, styles.monogram)}
+          role={alt ? "img" : undefined}
+          aria-label={alt || undefined}
+          aria-hidden={alt ? undefined : true}
+          data-testid="scene-portrait-monogram"
+        >
+          <span aria-hidden>{alt ? monogramForName(alt) : "?"}</span>
+        </div>
+      </div>
+    )
+  }
+
   if (failedSrc === display.src) {
     return (
       <div

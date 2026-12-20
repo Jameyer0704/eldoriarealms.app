@@ -42,6 +42,11 @@ export type ExploreBoardMountProps = {
   disabled?: boolean
   persistProgress?: boolean
   className?: string
+  playerGold?: number
+  composerFocused?: boolean
+  onViewModeChange?: (mode: "explore" | "read") => void
+  viewMode?: "explore" | "read"
+  hideSceneChrome?: boolean
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
 
@@ -56,6 +61,11 @@ export function ExploreBoardMount({
   disabled = false,
   persistProgress = true,
   className,
+  playerGold,
+  composerFocused = false,
+  onViewModeChange,
+  viewMode,
+  hideSceneChrome = false,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
   const [travelSceneId, setTravelSceneId] = useState<LocationId | null>(null)
@@ -255,7 +265,11 @@ export function ExploreBoardMount({
       conditionContext={conditionContext}
       initialTakenLoot={exploreState.takenLoot}
       initialShops={exploreState.shops}
-      composerFocused={false}
+      composerFocused={composerFocused}
+      playerGold={playerGold}
+      onViewModeChange={onViewModeChange}
+      viewMode={viewMode}
+      hideSceneChrome={hideSceneChrome}
       onArriveAtHotspot={onArriveAtHotspot}
       onActionResult={onActionResult}
       onTravel={async (exit, actionId, departure) => {

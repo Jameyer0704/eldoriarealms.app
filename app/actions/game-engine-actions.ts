@@ -10,6 +10,8 @@ import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
+import { exploreDoorTravelDestinationForScene } from "@/lib/game/explore/explore-door-arrival"
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import {
   commitHarborDoorArrivalInMemory,
   commitResolvedExploreArrival,
@@ -18,7 +20,7 @@ import {
   type ResolvedExploreArrival,
 } from "@/lib/game/explore/travel-resolve"
 import { completeOpeningScene } from "@/lib/game/quests/opening-complete"
-import { locationById, resolveLocationId } from "@/lib/game/locations"
+import { locationById, resolveLocationId, type LocationId } from "@/lib/game/locations"
 import { sameLocationId } from "@/lib/game/location-id"
 import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
 import { creditQuestCompletions } from "@/lib/game/quests/completion-credit"
@@ -44,6 +46,12 @@ import {
 import { recoverDmOutput } from "@/lib/game/dm-output"
 import { clearFailedAttemptForRetry, discardUnansweredPlayerAction, voidFailedDmTurn } from "@/lib/game/dm-turn-void"
 import { narrationProviderOptions } from "@/lib/ai/openrouter-reasoning"
+import {
+  canStartDmAttempt,
+  dmAttemptTimeoutMs,
+  isDmTimeoutError,
+  remainingDmBudgetMs,
+} from "@/lib/ai/dm-budget"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
 import {
   evaluateSpendBreaker,
@@ -59,7 +67,8 @@ import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
 import { arrivalAt } from "@/lib/game/arrival"
 import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
-import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
+import { claimMatches, releaseSavedCheck, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
+import { acceptDiceFollowUp, fallbackDiceOutcome } from "@/lib/game/dice-follow-up"
 import type { DiceRoll, GameEvent } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -137,7 +146,7 @@ import {
 } from "@/lib/game/world-clock"
 import { STORY_ITEMS, storyItemById } from "@/lib/content/story-items"
 import { buildStoryInventoryProperties } from "@/lib/game/story-item-inventory"
-import { resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
+import { narrationRefusesTravel, resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
   recoverFromDefeat,
@@ -181,6 +190,7 @@ import { sanitizeField, sanitizePlayerAction } from "@/lib/ai/sanitize"
 import {
   decodeNarrationMessage,
   encodeNarrationMessage,
+  ensurePlayableChoices,
   parseStakedChoice,
 } from "@/lib/game/dm-choices"
 import { formatPlainDiceSummary } from "@/lib/game/dice-summary"
@@ -832,12 +842,26 @@ Continue with the direct consequence of the player's words or action. Use only t
   let triedMatureXai = false
 
   // Transient API retries (rate limits) are separate from one quality retry
-  // for truncated or interrupted narration streams.
-  const maxAttempts = world ? 2 : 3
+  // for truncated or interrupted narration streams. Total wall time stays
+  // under the 60s stream route limit.
+  const startedAt = Date.now()
+  const maxAttempts = 2
+  let keptDiceReply: DMCallResult | null = null
+  const rememberDiceReply = (text: string, modelName: string, provider: DMCallResult["provider"]) => {
+    if (!isTrustedDiceResult || !acceptDiceFollowUp(text, action)) return
+    keptDiceReply = { text, modelName, provider }
+  }
   qualityLoop: for (let qualityAttempt = 1; qualityAttempt <= 2; qualityAttempt++) {
     if (qualityAttempt > 1) onStreamReset?.()
     let streamedToClient = false
+    let streamed = ""
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const remainingMs = remainingDmBudgetMs(startedAt)
+      if (!canStartDmAttempt(remainingMs)) {
+        logger.error("dm_unavailable", { sessionId: session_id, err: "DM_WALL_BUDGET" })
+        if (keptDiceReply) return keptDiceReply
+        throw new Error("DM_UNAVAILABLE")
+      }
       try {
         const result = streamText({
           model: route.model,
@@ -846,14 +870,14 @@ Continue with the direct consequence of the player's words or action. Use only t
           maxOutputTokens: isOpeningBeat ? 320 : 360,
           ...(world ? { maxRetries: 0 } : {}),
           temperature: isTrustedDiceResult ? 0.45 : 0.7,
-          abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
+          abortSignal: AbortSignal.timeout(dmAttemptTimeoutMs({ opening: isOpeningBeat, remainingMs })),
           providerOptions: narrationProviderOptions(
             route,
             route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
           ),
         })
         const visible = createVisibleNarrationFilter()
-        let streamed = ""
+        streamed = ""
         const ttftStart = Date.now()
         let loggedTtft = false
         for await (const delta of result.textStream) {
@@ -881,6 +905,7 @@ Continue with the direct consequence of the player's words or action. Use only t
         }
         const text = assertDmCompletion((await result.text) || streamed)
         const finishReason = await result.finishReason
+        rememberDiceReply(text, route.modelName, route.provider)
         if (isTruncatedDmCompletion(text, finishReason)) {
           logger.warn("dm_truncated_completion", {
             sessionId: session_id,
@@ -888,6 +913,7 @@ Continue with the direct consequence of the player's words or action. Use only t
             finishReason,
           })
           if (qualityAttempt < 2) continue qualityLoop
+          if (keptDiceReply) return keptDiceReply
           throw new Error("DM_UNAVAILABLE")
         }
         const usage = await result.usage
@@ -904,7 +930,9 @@ Continue with the direct consequence of the player's words or action. Use only t
         if (msg === AI_NOT_CONFIGURED) throw err
         if (streamedToClient) {
           logger.error("dm_stream_interrupted", { sessionId: session_id, err: msg.slice(0, 140) })
+          if (streamed) rememberDiceReply(streamed, route.modelName, route.provider)
           if (qualityAttempt < 2) continue qualityLoop
+          if (keptDiceReply) return keptDiceReply
           throw new Error("DM_UNAVAILABLE")
         }
         if (route.provider === "xai" && isXaiCreditFailure(err)) {
@@ -940,19 +968,23 @@ Continue with the direct consequence of the player's words or action. Use only t
           continue
         }
         const transient = /rate.?limit|free tier|429|overloaded|temporarily|503|ECONNRESET|fetch failed/i.test(msg)
-        if (transient && attempt < maxAttempts) {
+        const timedOut = isDmTimeoutError(err)
+        const budgetLeft = remainingDmBudgetMs(startedAt)
+        if ((transient || timedOut) && attempt < maxAttempts && canStartDmAttempt(budgetLeft)) {
           logger.warn("dm_retry", { sessionId: session_id, attempt, err: msg.slice(0, 140) })
           await new Promise((r) => setTimeout(r, 1500 * attempt + Math.random() * 500))
           continue
         }
-        if (qualityAttempt < 2 && msg === DM_EMPTY_COMPLETION) {
+        if (qualityAttempt < 2 && (msg === DM_EMPTY_COMPLETION || timedOut) && canStartDmAttempt(budgetLeft)) {
           continue qualityLoop
         }
         logger.error("dm_unavailable", { sessionId: session_id, err: msg })
+        if (keptDiceReply) return keptDiceReply
         throw new Error("DM_UNAVAILABLE")
       }
     }
   }
+  if (keptDiceReply) return keptDiceReply
   throw new Error("DM_UNAVAILABLE")
 }
 
@@ -1132,7 +1164,7 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
       .where(eq(gameSessions.id, sessionId))
     await tx.insert(gameEvents).values([
       { id: randomUUID(), session_id: sessionId, event_type: "player_action", message: `**${player.character_name}:** ${action}`, player_id: playerId, created_at: now },
-      { id: randomUUID(), session_id: sessionId, event_type: "narration", message: encodeNarrationMessage(journey.narration, []), player_id: playerId, created_at: new Date(now.getTime() + 1) },
+      { id: randomUUID(), session_id: sessionId, event_type: "narration", message: encodeNarrationMessage(journey.narration, ensurePlayableChoices([], { narration: journey.narration })), player_id: playerId, created_at: new Date(now.getTime() + 1) },
     ])
     return true
   })
@@ -1227,6 +1259,7 @@ async function processPlayerAction(
   let dmAction = action.trim().slice(0, 2000)
   if (!dmAction) throw new Error("Action cannot be empty")
   let exploreVolatile = opts.exploreVolatile ?? ""
+  let exploreSceneForTurn: ExploreScene | undefined
 
   // Get the player for this user in this session
   const [player] = await db.select().from(players)
@@ -1346,6 +1379,7 @@ async function processPlayerAction(
     const rawScene = getExploreSceneByLocationId(parsed.data.locationId)
     if (!rawScene) throw new Error("EXPLORE_REFUSED")
     const scene = sceneForRenderer(rawScene)
+    exploreSceneForTurn = scene
     const validation = validateExplorePlayerAction(parsed.data, scene, {
       memory: (session.story_memory ?? {}) as Record<string, unknown>,
       allowMature: effectiveNsfw,
@@ -1587,8 +1621,9 @@ async function processPlayerAction(
   // Parse structured tags before persisting anything
   // A model can echo the just-completed check verbatim. Never save that
   // echo as another required roll or count an empty reply as a resolution.
+  const diceFollowUp = opts.claim ? acceptDiceFollowUp(rawNarration, action) : null
   if (opts.claim && !opts.suppressDeathSaveTags) {
-    rawNarration = rawNarration.split("\n").filter(line => {
+    rawNarration = diceFollowUp?.raw ?? rawNarration.split("\n").filter(line => {
       const echo = parseRollRequest(line)
       return !echo || !action.startsWith(`[DICE ROLL RESULT] ${echo.purpose}:`)
     }).join("\n")
@@ -1599,11 +1634,8 @@ async function processPlayerAction(
   const narrationRejected =
     !rawNarration.trim() ||
     recovered.narration === "The scene holds." ||
-    isTruncatedDmCompletion(rawNarration) ||
-    (parsed.diceRollRequested &&
-      !opts.suppressDeathSaveTags &&
-      !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim())
-  if (opts.claim && narrationRejected) {
+    isTruncatedDmCompletion(rawNarration)
+  if (opts.claim && narrationRejected && !diceFollowUp) {
     throw new Error("DM_UNAVAILABLE")
   }
   if (!opts.claim && !isDiceResult && narrationRejected) {
@@ -1648,10 +1680,50 @@ async function processPlayerAction(
 
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
-  const arrival = resolveMapArrival(actionForDm, recovered.narration, parsed.newLocation, !!parsed.diceRollRequested)
+  const awaitingRoll = !!parsed.diceRollRequested
+  const arrival = resolveMapArrival(actionForDm, recovered.narration, parsed.newLocation, awaitingRoll)
+  const exploreDoorDest =
+    exploreSceneForTurn && opts.exploreTurn
+      ? exploreDoorTravelDestinationForScene(opts.exploreTurn, exploreSceneForTurn)
+      : undefined
+  const memoryArrivalId: LocationId | undefined = !awaitingRoll
+    ? (resolveLocationId(parsed.newLocation)
+        ?? (arrival ? resolveLocationId(arrival) : undefined)
+        ?? (narrationRefusesTravel(recovered.narration) ? undefined : exploreDoorDest))
+    : undefined
+  let arrivalLabel = arrival
+  if (!arrivalLabel && memoryArrivalId) {
+    try {
+      const dest = locationById(memoryArrivalId)
+      arrivalLabel = dest.stop ?? dest.name
+    } catch {
+      arrivalLabel = undefined
+    }
+  }
   const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
-    if (arrival) await tx.update(players).set({ location: arrival, updated_at: new Date() })
-      .where(eq(players.id, player.id))
+    if (arrivalLabel) {
+      await tx
+        .update(players)
+        .set({ location: arrivalLabel, updated_at: new Date() })
+        .where(eq(players.id, player.id))
+    }
+    if (memoryArrivalId) {
+      const [row] = await tx
+        .select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(eq(gameSessions.id, session_id))
+        .for("update")
+      if (row?.story_memory) {
+        const merged = confirmMapArrivalInMemory(
+          row.story_memory as Record<string, unknown>,
+          memoryArrivalId,
+        )
+        await tx
+          .update(gameSessions)
+          .set({ story_memory: merged, updated_at: new Date() })
+          .where(eq(gameSessions.id, session_id))
+      }
+    }
   }
   if (opts.claim) {
     const claim = opts.claim
@@ -1678,6 +1750,11 @@ async function processPlayerAction(
       if (!current) throw new Error("TURN_UNCONFIRMED")
       const currentMemory = campaignMemoryFromSession(current)
       await saveArrival(tx)
+      const [arrived] = await tx.select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(eq(gameSessions.id, session_id))
+        .for("update")
+      const arrivedMemory = (arrived?.story_memory ?? current.story_memory) as Record<string, unknown>
       const { tideglass, courtRecord } = currentMemory
       if (tide && JSON.stringify(tide) !== JSON.stringify(tideglass)) throw new Error("TURN_UNCONFIRMED")
       if (atCourt && (!tideglass || !courtRecord)) throw new Error("TURN_UNCONFIRMED")
@@ -1690,7 +1767,7 @@ async function processPlayerAction(
       if (additions.length || (progress && progress !== courtRecord)) {
         await tx.update(gameSessions).set({
           story_memory: {
-            ...current.story_memory,
+            ...arrivedMemory,
             ...(additions.length ? { heldItemIds: [...held].slice(-24) } : {}),
             ...(progress ? { courtRecord: progress } : {}),
           },
@@ -1702,7 +1779,7 @@ async function processPlayerAction(
       })
     })
     revalidatePath(`/game/${session_id}`)
-  } else if (arrival) {
+  } else if (arrivalLabel || memoryArrivalId) {
     await db.transaction(async tx => {
       await saveArrival(tx)
       await tx.insert(gameEvents).values({
@@ -1715,6 +1792,7 @@ async function processPlayerAction(
   }
   opts.onNarrationReady?.()
 
+  try {
   if (!isDiceResult) {
     try {
       const { maybeGrantPlayerReferralOnFirstTurn } = await import("@/lib/growth/player-referral")
@@ -2099,7 +2177,7 @@ async function processPlayerAction(
         shortRest: parsed.shortRest,
         longRest: parsed.longRest,
         newLocation: parsed.newLocation,
-        mapArrival: arrival ?? undefined,
+        mapArrival: arrivalLabel ?? undefined,
         inventoryStoryItemIds: [
           ...new Set([...(campaignMemoryFromSession(session).heldItemIds ?? []), ...tagged]),
         ],
@@ -2135,6 +2213,12 @@ async function processPlayerAction(
   }
 
   revalidatePath(`/game/${session_id}`, "page")
+  } catch (err) {
+    logger.error("dm_turn_bookkeeping_failed", {
+      sessionId: session_id,
+      err: String(err),
+    })
+  }
 }
 
 /** Seed templated story memory before the opening stream (no LLM). */
@@ -3329,8 +3413,33 @@ export async function resolvePendingRoll(
         true, { ...followUp, suppressDeathSaveTags: death })
     }
   } catch (error) {
+    const message = error instanceof Error ? error.message : ""
+    // Resolve the saved check while this attempt still owns it. Releasing first
+    // used to drop `attempt`, so the fallback could not match the claim and the
+    // failed roll stayed locked on "Continue the saved check".
+    if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
+      const narration = fallbackDiceOutcome(rollData)
+      const saved = await db.transaction(async (tx) => {
+        const { turn } = await lockedCheck(tx, session_id)
+        if (!claimMatches(turn, claim)) return false
+        await tx.insert(gameEvents).values({
+          id: randomUUID(),
+          session_id,
+          event_type: "narration",
+          message: encodeNarrationMessage(narration, ensurePlayableChoices([], { narration })),
+          player_id: player.id,
+        })
+        return true
+      }).catch(() => false)
+      if (saved) {
+        opts?.onDelta?.(narration)
+        opts?.onNarrationReady?.()
+        revalidatePath(`/game/${session_id}`)
+        return rollData
+      }
+    }
     // Release only our own lease. Never clear a newer retry or replay a save.
-    await db.update(gameEvents).set({ dice_data: { ...rollData, requestId: claim.requestId, expires: 0 } })
+    await db.update(gameEvents).set({ dice_data: releaseSavedCheck(rollData, claim) })
       .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
       .catch(() => {})
     throw error

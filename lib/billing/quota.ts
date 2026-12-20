@@ -22,6 +22,7 @@ import { postgresErrorCode } from "@/lib/security/postgres-error"
 import { isOwnerUser } from "./owner-access"
 import {
   assertGuestTurnAllowed,
+  GUEST_TURN_CAP,
   GUEST_TURN_LIMIT,
   isGuestUserId,
   onGuestTurnMetered,
@@ -123,7 +124,7 @@ export async function checkAiQuota(
       readCredits(userId),
     ])
     const decision = quotaDecision({ used, limit, credits, cost })
-    if (guest && used >= 4) {
+    if (guest && used >= GUEST_TURN_CAP) {
       return {
         allowed: false,
         tier,

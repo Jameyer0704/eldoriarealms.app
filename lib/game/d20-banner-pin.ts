@@ -5,17 +5,23 @@ export function isStoryAdvancingEventType(eventType: string): boolean {
   return shouldClearD20BannerForLogEvent(eventType)
 }
 
-/** Pin the composer roll card only while the latest log tail is still this d20 check. */
+/** Pin the composer roll card through the roll result until the player acts again. */
 export function pinEligibleD20Roll(
   events: readonly { event_type: string; dice_data?: DiceRoll | null }[],
 ): DiceRoll | null {
-  for (let i = events.length - 1; i >= 0; i -= 1) {
+  let lastRoll: DiceRoll | null = null
+  let lastRollIndex = -1
+  for (let i = 0; i < events.length; i += 1) {
     const row = events[i]
     if (!row) continue
-    if (isStoryAdvancingEventType(row.event_type)) return null
     if (row.event_type === "dice_roll" && row.dice_data && d20BannerModel(row.dice_data)) {
-      return row.dice_data
+      lastRoll = row.dice_data
+      lastRollIndex = i
     }
   }
-  return null
+  if (!lastRoll || lastRollIndex < 0) return null
+  const playerActedAfter = events
+    .slice(lastRollIndex + 1)
+    .some((row) => row.event_type === "player_action")
+  return playerActedAfter ? null : lastRoll
 }

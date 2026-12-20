@@ -72,7 +72,7 @@ function travelCommand(text: string) {
 // Interpret a direct instruction, never an incidental mention, negation or question.
 function requestedDestination(text: string) {
   const command = travelCommand(text).toLowerCase().replace(/[.!]+$/, "").trim()
-  const verb = /^(?:(?:please |i |we |let['’]s |i want to |i would like to |i['’]d like to |take me |can we |i['’]ll )?)(?:go|head|walk|make my way|run|travel|return|ride|sail|move|step|enter|visit|take me)(?: back)?(?: to| into| towards?| over to| inside)? (?:the |a |an |nearest )?/
+  const verb = /^(?:(?:please |i |we |let['’]s |i want to |i would like to |i['’]d like to |take me |can we |i['’]ll )?)(?:go|head|walk|make my way|run|travel|return|ride|sail|move|step|enter|visit|take me)(?: back)?(?: to| into| towards?| over to| inside| through)? (?:the |a |an |nearest )?/
   const destination = command.replace(verb, "")
   if (destination === command && !/^(bar|pub|tavern|inn|garden|quay|harbou?r docks?|docks?|tower|observatory)$/.test(command)) return
   return destination
@@ -106,7 +106,7 @@ function requestedTravelLocation(action: string) {
 
 function travelTarget(action: string) {
   return travelCommand(action).replace(/[.!]+$/, "").match(
-    /^(?:(?:i|we|please|let’s|let's|i want to) )?(?:travel|go|head|sail|ride|return|visit|walk|take me)(?: back)?(?: to| toward| towards| into)? (?:the )?(.+)$/i,
+    /^(?:(?:i|we|please|let’s|let's|i want to) )?(?:travel|go|head|sail|ride|return|visit|walk|take me)(?: back)?(?: to| toward| towards| into| through)? (?:the )?(.+)$/i,
   )?.[1]?.toLowerCase()
 }
 
@@ -143,6 +143,13 @@ export function travelGuidance(action: string) {
  * reached the requested, authored place. Mentions and planned trips are not
  * movement. Keep structured tags authoritative and do not skip a roll.
  */
+/** True when narration keeps the hero outside after a requested trip. */
+export function narrationRefusesTravel(narration: string): boolean {
+  return /\b(?:turned you back|turns you back|turned back|cannot enter|can't enter|cannot go(?: through)?|can't go(?: through)?|way is blocked|door is locked|bars the way)\b/i.test(
+    narration,
+  )
+}
+
 export function resolveMapArrival(
   action: string,
   narration: string,

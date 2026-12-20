@@ -1,4 +1,5 @@
 import { WORLD_LOCATIONS } from "@/lib/types"
+import { canonicalSpeakerName } from "@/lib/game/speaker-guard"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { ELDORIA_REGIONS } from "@/lib/world/eldoria-bible"
 
@@ -34,17 +35,38 @@ export function sceneArtKeyFromLocation(location: string | null | undefined): st
   return "location.rivervale"
 }
 
+const SPEECH_VERB =
+  "says|said|asks|asked|whispers|whispered|murmurs|murmured|replies|replied|shouts|shouted|calls|called"
+
 export function detectSpeakingNpcName(narration: string): string | null {
   const lines = narration.split("\n")
   for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i]
+    const line = lines[i] ?? ""
     const m = line.match(/\*\*([^*]+)\*\*\s*(?:said|asked|murmured|whispered|called|shouted)?\s*[:,]?\s*"/i)
-    if (m?.[1]) return m[1].trim()
+    if (m?.[1]) {
+      const name = canonicalSpeakerName(m[1])
+      if (name) return name
+    }
     const m2 = line.match(/^"[^"]+"\s*[,—-]\s*\*\*([^*]+)\*\*/i)
-    if (m2?.[1]) return m2[1].trim()
+    if (m2?.[1]) {
+      const name = canonicalSpeakerName(m2[1])
+      if (name) return name
+    }
+    const labeled = line.match(/^([A-Za-z][A-Za-z\s.'-]{0,40}?):\s*"/)
+    if (labeled?.[1]) {
+      const name = canonicalSpeakerName(labeled[1])
+      if (name) return name
+    }
+    const tagged = line.match(
+      new RegExp(`"[^"]*,"\\s*([A-Za-z][A-Za-z\\s.'-]{0,40}?)\\s+(?:${SPEECH_VERB})\\b`, "i"),
+    )
+    if (tagged?.[1]) {
+      const name = canonicalSpeakerName(tagged[1])
+      if (name) return name
+    }
   }
   const any = narration.match(/\*\*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\*\*/)
-  return any?.[1]?.trim() ?? null
+  return canonicalSpeakerName(any?.[1])
 }
 
 export function npcAssetKeyFromName(name: string): string | null {

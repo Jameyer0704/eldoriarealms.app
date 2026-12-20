@@ -66,12 +66,17 @@ describe("play-chrome-nav", () => {
     const dock = document.createElement("nav")
     dock.dataset.testid = "play-bottom-dock"
     const quests = document.createElement("button")
-    quests.textContent = "Quests"
+    quests.textContent = "Journal"
+    let journalClicked = false
+    quests.addEventListener("click", () => {
+      journalClicked = true
+    })
     dock.append(quests)
     document.body.append(dock)
 
     fallbackOpenQuests()
     await new Promise((r) => window.setTimeout(r, 250))
+    expect(journalClicked).toBe(true)
     expect(scrollSpy).toHaveBeenCalled()
   })
 })

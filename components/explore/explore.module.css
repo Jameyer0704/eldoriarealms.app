@@ -13,6 +13,10 @@
   color: var(--foreground, #f5f0e8);
 }
 
+.sceneHeader[hidden] {
+  display: none;
+}
+
 .sceneHeader {
   position: relative;
   z-index: 1;
@@ -30,7 +34,7 @@
   display: inline-flex;
   border-radius: 999px;
   padding: 2px;
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 8%, transparent);
+  background: var(--el-overlay, #26324A);
 }
 
 .viewToggle button {
@@ -40,14 +44,14 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: var(--el-parchment, #F5E6C8);
   font: inherit;
   cursor: pointer;
 }
 
 .viewToggle button[data-active="true"] {
-  background: #ffdc9e;
-  color: #0b2031;
+  background: var(--el-gold, #F2BE72);
+  color: var(--el-ink, #1A1208);
 }
 
 .sceneBand {
@@ -86,6 +90,21 @@
   .sceneBand {
     flex: 1 1 auto;
     min-height: min(36dvh, 18rem);
+  }
+}
+
+@media (max-width: 390px) {
+  .exploreStage {
+    min-height: 0;
+    height: 100%;
+  }
+  .sceneBand {
+    min-height: 0;
+  }
+  .dpad {
+    left: 0.4rem;
+    bottom: 0.4rem;
+    max-width: calc(100% - 0.8rem);
   }
 }
 
@@ -223,6 +242,16 @@
   display: grid;
   grid-template-columns: repeat(3, 44px);
   gap: 4px;
+  z-index: 4;
+}
+
+.dpad[data-visible="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dpad[data-visible="false"] .dpadButton {
+  pointer-events: none;
 }
 
 .dpadButton {
@@ -239,12 +268,24 @@
   pointer-events: auto;
 }
 
-.dpadButton:first-child {
+.dpadButton[aria-label="Walk up"] {
   grid-column: 2;
+  grid-row: 1;
 }
 
-.dpadButton:nth-child(2) {
+.dpadButton[aria-label="Walk left"] {
   grid-column: 1;
+  grid-row: 2;
+}
+
+.dpadButton[aria-label="Walk down"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.dpadButton[aria-label="Walk right"] {
+  grid-column: 3;
+  grid-row: 2;
 }
 
 .padToggle {
@@ -254,9 +295,7 @@
 }
 
 .readPanel {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
+  position: relative;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -292,6 +331,32 @@
 .readPanel svg {
   flex: none;
   color: #f4bf76;
+}
+
+.sceneBand[data-read="true"] {
+  flex: 0 0 0;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.exploreStage[data-view-mode="read"] .readPanel {
+  flex: 1 1 auto;
+  min-height: 8rem;
+}
+
+@media (max-width: 767px) {
+  .exploreStage[data-view-mode="read"] {
+    min-height: 0;
+    height: 100%;
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .exploreStage {
+    padding-right: 28rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

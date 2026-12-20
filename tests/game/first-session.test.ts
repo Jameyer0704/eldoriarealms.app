@@ -381,10 +381,16 @@ it("offers a retry on a paused chapter without advancing it", async () => {
       }),
     ),
   )
-  await click("Resume Tideglass")
+  await act(async () => {
+    for (let i = 0; i < 10 && !document.querySelector('[role="alert"]'); i++) {
+      await Promise.resolve()
+    }
+  })
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t resume")
+  expect(document.body.textContent).toContain("Mira Vale")
+  expect(document.body.textContent).not.toContain("Tideglass is paused")
   expect(f.turn).not.toHaveBeenCalled()
-  expect(button("Resume Tideglass").disabled).toBe(false)
+  expect(button("Resume").disabled).toBe(false)
 })
 
 it("keeps a malformed chapter away from both the narrator and the hero builder", async () => {
@@ -466,7 +472,7 @@ it.each(["", "sunken-court"])("resumes the active saved hero without a recap for
   )
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(f.create).not.toHaveBeenCalled()
-  expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Resume")
+  expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Continue")
   expect(button("New adventure").disabled).toBe(false)
   expect(document.querySelector('[aria-label="Tale name"]')).toBeTruthy()
   expect(document.querySelector("header")?.textContent).toContain("First evening in Eldoria")

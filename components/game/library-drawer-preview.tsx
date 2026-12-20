@@ -68,7 +68,7 @@ export function LibraryDrawerPreview({ tab }: { tab: LibraryDrawerPreviewTab }) 
   memory.knownPowerIds = ["rivervale_bridge_light", "rivervale_ferry_silence"]
   memory.heldItemIds = ["lantern_bullseye", "potion_of_healing"]
 
-  const drawerTab = tab === "quests" || tab === "powers" ? "tools" : tab
+  const drawerTab = tab === "powers" ? "tools" : tab === "quests" ? "story" : tab
 
   useEffect(() => {
     const target = tab === "powers" ? "library-powers" : tab === "quests" ? "library-quests" : null

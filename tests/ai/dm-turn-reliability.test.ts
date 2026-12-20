@@ -24,6 +24,8 @@ describe("truncated DM stream detection", () => {
   it("accepts finished narration and roll-only endings", () => {
     expect(isTruncatedDmCompletion("Orren nods. \"We should ring the bell.\"")).toBe(false)
     expect(isTruncatedDmCompletion("The clerk stiffens.\n🎲 ROLL: d20+2 for Persuasion (DC 12)")).toBe(false)
+    expect(isTruncatedDmCompletion("🎲 ROLL: d20+2 Stealth (DC 14)")).toBe(false)
+    expect(isTruncatedDmCompletion("Roll a Stealth check")).toBe(false)
     expect(isTruncatedDmCompletion("You count your breaths.", "stop")).toBe(false)
   })
 
@@ -57,6 +59,14 @@ describe("missing choice block fallback", () => {
     expect(out.parsed.diceRollRequested).toBeFalsy()
     expect(out.choices.length).toBeGreaterThanOrEqual(2)
     expect(out.choices.length).toBeLessThanOrEqual(4)
+  })
+
+  it("keeps a roll-only beat playable", () => {
+    const out = recoverDmOutput("🎲 ROLL: d20+2 for Stealth (DC 14)")
+    expect(out.parsed.diceRollRequested?.purpose).toBe("Stealth")
+    expect(out.narration).toMatch(/ROLL:/)
+    expect(out.narration).not.toBe("The scene holds.")
+    expect(out.choices).toEqual([])
   })
 
   it("ensurePlayableChoices fills malformed or empty blocks for UI", () => {

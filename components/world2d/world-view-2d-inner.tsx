@@ -5,6 +5,7 @@ import { patchExploreState } from "@/app/actions/explore-state-actions"
 import { conditionsForLocation, filterHotspotsForView } from "@/lib/game/explore/conditions"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
+import { isTypingTarget, movementKeysBlocked } from "@/lib/game/typing-target"
 import { cn } from "@/lib/utils"
 import {
   cameraZoomForViewport,
@@ -117,6 +118,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const [loadFailed, setLoadFailed] = useState(false)
   const [regionId, setRegionId] = useState(initialRegionId)
   const [nearHotspot, setNearHotspot] = useState<string | null>(null)
+  const [inspectNote, setInspectNote] = useState<string | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
 
   const exploreState = useMemo(() => parseExploreState(storyMemory?.explore), [storyMemory])
@@ -194,8 +196,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   )
 
   const runInteract = useCallback(async () => {
-    if (disabled || !nearHotspot) return
+    if (!nearHotspot) return
     const hs = hubScene.hotspots.find((h) => h.id === nearHotspot)
+    const look = hs?.inspectText ?? `You take a closer look at ${hs?.label ?? "that"}.`
+    setInspectNote(look)
+    if (disabled) return
     const verb = hs?.defaultAction ?? "inspect"
     const useVerb = isWorld2dDmVerb(verb as never) ? verb : "inspect"
     const req = buildWorld2dHotspotRequest(dmCtx, useVerb as never, nearHotspot)
@@ -557,10 +562,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const speed = 110
           let vx = 0
           let vy = 0
-          if (this.cursors.left?.isDown || this.wasd.A?.isDown) vx = -1
-          else if (this.cursors.right?.isDown || this.wasd.D?.isDown) vx = 1
-          if (this.cursors.up?.isDown || this.wasd.W?.isDown) vy = -1
-          else if (this.cursors.down?.isDown || this.wasd.S?.isDown) vy = 1
+          const typing = movementKeysBlocked({
+            target: typeof document !== "undefined" ? document.activeElement : null,
+          })
+          if (this.input.keyboard) this.input.keyboard.enabled = !typing
+          if (!typing && (this.cursors.left?.isDown || this.wasd.A?.isDown)) vx = -1
+          else if (!typing && (this.cursors.right?.isDown || this.wasd.D?.isDown)) vx = 1
+          if (!typing && (this.cursors.up?.isDown || this.wasd.W?.isDown)) vy = -1
+          else if (!typing && (this.cursors.down?.isDown || this.wasd.S?.isDown)) vy = 1
 
           if (vx !== 0 || vy !== 0) {
             this.path = []
@@ -717,6 +726,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) return
       if (e.key === "e" || e.key === "E") void runInteract()
     }
     window.addEventListener("keydown", onKey)
@@ -731,6 +741,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   return (
     <div className={cn("relative h-full min-h-[38dvh] w-full overflow-hidden", className)}>
       <div ref={containerRef} className="h-full w-full touch-none" aria-label="World map" />
+      {inspectNote ? (
+        <p className="absolute bottom-16 left-3 right-3 z-20 rounded-lg bg-background/90 px-3 py-2 text-sm" role="status">
+          {inspectNote}
+        </p>
+      ) : null}
       {nearHotspot && (
         <button
           type="button"

@@ -18,8 +18,8 @@
   padding: 0.35rem 0.7rem;
   border: none;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
-  color: inherit;
+  background: var(--el-overlay, #26324A);
+  color: var(--el-parchment, #F5E6C8);
   font: inherit;
   cursor: pointer;
 }

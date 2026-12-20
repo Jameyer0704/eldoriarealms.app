@@ -1,3 +1,4 @@
+import { canonicalSpeakerName } from "@/lib/game/speaker-guard"
 import type { StoryBlock } from "./types"
 
 const CHOICES_TAIL = /\[CHOICES\][\s\S]*$/i
@@ -8,8 +9,18 @@ const SHORT_SPEECH_TAG =
 const NAMED_SPEECH_TAG =
   /^"([^"]+)"\s*,?\s*([A-Za-z][A-Za-z\s.'-]{0,30}?)\s+(says|said|asks|asked|whispers|whispered|murmurs|murmured|replies|replied|shouts|shouted)\s*\.?\s*$/i
 
+const STRAY_PRONOUN_LINE = /^(?:she|he|they|it)$/i
+
+/** Drop lines that are only a pronoun token. Sentences that use the pronoun stay. */
+export function stripStrayPronounTokens(narration: string): string {
+  return narration
+    .split("\n")
+    .filter((line) => !STRAY_PRONOUN_LINE.test(line.trim()))
+    .join("\n")
+}
+
 export function parseStoryBeat(narration: string): StoryBlock[] {
-  const stripped = narration.replace(CHOICES_TAIL, "").trim()
+  const stripped = stripStrayPronounTokens(narration.replace(CHOICES_TAIL, "")).trim()
   const rawBlocks = stripped
     .split(/\n{2,}/)
     .map((block) => block.trim())
@@ -18,7 +29,20 @@ export function parseStoryBeat(narration: string): StoryBlock[] {
   const blocks = rawBlocks.map((raw, index) =>
     classifyBlock(raw, index === rawBlocks.length - 1),
   )
-  return capVisibleBlocks(blocks)
+  return capVisibleBlocks(carryForwardSpeakers(blocks))
+}
+
+function carryForwardSpeakers(blocks: StoryBlock[]): StoryBlock[] {
+  let lastNamed: string | null = null
+  return blocks.map((block) => {
+    if (block.kind !== "dialogue") return block
+    if (block.speaker) {
+      lastNamed = block.speaker
+      return block
+    }
+    if (!lastNamed) return block
+    return { ...block, speaker: lastNamed }
+  })
 }
 
 function classifyBlock(raw: string, isLast: boolean): StoryBlock {
@@ -48,12 +72,16 @@ function stripLeadingHeader(block: string): string {
   return block
 }
 
+function dialogueSpeaker(name: string | null | undefined): string | null {
+  return canonicalSpeakerName(name)
+}
+
 function parseDialogue(text: string): StoryBlock | null {
   const speakerQuoted = text.match(SPEAKER_QUOTED)
   if (speakerQuoted) {
     return {
       kind: "dialogue",
-      speaker: speakerQuoted[1]!.trim(),
+      speaker: dialogueSpeaker(speakerQuoted[1]!.trim()),
       text: speakerQuoted[2]!.trim(),
     }
   }
@@ -62,7 +90,7 @@ function parseDialogue(text: string): StoryBlock | null {
   if (namedTag) {
     return {
       kind: "dialogue",
-      speaker: namedTag[2]!.trim(),
+      speaker: dialogueSpeaker(namedTag[2]!.trim()),
       text: cleanQuotedDialogue(namedTag[1]!.trim()),
     }
   }
@@ -77,7 +105,7 @@ function parseDialogue(text: string): StoryBlock | null {
     const nameMatch = tag.match(/^([A-Za-z][A-Za-z\s.'-]{0,30}?)\s+(says|asks)/i)
     return {
       kind: "dialogue",
-      speaker: nameMatch?.[1]?.trim() ?? null,
+      speaker: dialogueSpeaker(nameMatch?.[1]?.trim() ?? null),
       text: cleanQuotedDialogue(quotedWithTag[1]!.trim()),
     }
   }

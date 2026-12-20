@@ -1,20 +1,10 @@
 "use client"
 
-import { useEffect } from "react"
 import type { D20BannerModel } from "@/lib/game/dice-summary"
 import { PaintedDie } from "@/components/game/painted-die"
 import { DndTerm } from "@/components/dnd-term"
 
-const AUTO_DISMISS_MS = 14_000
-
 export function D20RollBanner({ model, onDismiss }: { model: D20BannerModel; onDismiss: () => void }) {
-  const signature = `${model.natural}:${model.total}:${model.dc}:${model.skill}`
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(), AUTO_DISMISS_MS)
-    return () => window.clearTimeout(timer)
-  }, [signature, onDismiss])
-
   const outcomeLabel =
     model.outcome === "success" ? "Success" : model.outcome === "fail" ? "Failure" : null
 
