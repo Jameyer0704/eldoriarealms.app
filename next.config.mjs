@@ -29,11 +29,13 @@ const nextConfig = {
         headers: LAUNCH_SECURITY_HEADERS,
       },
       {
-        source: "/images/:path*",
+        // Match files, not App Router HTML. Legacy PNG URLs still rewrite here.
+        source: "/images/:path*\\.(webp|png|jpg|jpeg|svg)",
         headers: publicAssetCache,
       },
       {
-        source: "/world/:path*",
+        // /world and /world/[slug] are HTML/OG routes; only public/world files match.
+        source: "/world/:path*\\.(webp|png|jpg|jpeg|svg|json|tmj|tsj|md|mp3|ogg|m4a)",
         headers: publicAssetCache,
       },
     ];
