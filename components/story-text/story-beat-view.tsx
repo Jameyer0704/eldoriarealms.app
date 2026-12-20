@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { parseStoryBeat, visiblePaceCount } from "@/lib/game/story-text"
+import { STORY_STEP_MS } from "@/lib/game/story-text/pace"
 import styles from "./story-text.module.css"
 import { StoryChoiceDeck } from "./story-choice-deck"
 import { StoryDetail } from "./story-detail"
@@ -23,31 +25,11 @@ export function StoryBeatView({
 }) {
   const blocks = useMemo(() => parseStoryBeat(narration), [narration])
   const [elapsedMs, setElapsedMs] = useState(0)
-  const [reducedMotion, setReducedMotion] = useState(false)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     setElapsedMs(0)
   }, [narration, streaming])
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const sync = () => setReducedMotion(mq.matches)
-    sync()
-    mq.addEventListener("change", sync)
-    return () => mq.removeEventListener("change", sync)
-  }, [])
-
-  useEffect(() => {
-    if (streaming || reducedMotion || blocks.length === 0) return
-    const start = performance.now()
-    let frame = 0
-    const tick = () => {
-      setElapsedMs(performance.now() - start)
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [blocks.length, streaming, reducedMotion, narration])
 
   const visibleCount = visiblePaceCount({
     blockCount: blocks.length,
@@ -55,6 +37,12 @@ export function StoryBeatView({
     reducedMotion,
     elapsedMs,
   })
+
+  useEffect(() => {
+    if (visibleCount >= blocks.length) return
+    const timer = window.setTimeout(() => setElapsedMs((ms) => ms + STORY_STEP_MS), STORY_STEP_MS)
+    return () => window.clearTimeout(timer)
+  }, [blocks.length, narration, visibleCount])
 
   return (
     <div className={styles.beat}>

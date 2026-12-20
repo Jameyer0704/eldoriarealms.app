@@ -1,10 +1,16 @@
-import { ALL_QUEST_DEFS, questDefById, stepDef } from "@/lib/game/quests/authored"
+import { ALL_QUEST_DEFS, questDefById } from "@/lib/game/quests/authored"
+import { buildPrerequisiteContext, questStartEligible } from "@/lib/game/quests/prerequisites"
 import {
-  buildPrerequisiteContext,
-  questStartEligible,
-} from "@/lib/game/quests/prerequisites"
-import { maintainQuestLibrary } from "@/lib/game/quests/library-engine"
-import { npcRomanceStage } from "@/lib/game/quests/bond-stage-stub"
+  finalizeQuestCompletion,
+  maintainQuestLibrary,
+  type QuestCatalog,
+} from "@/lib/game/quests/library-engine"
+import {
+  isBelovedPartner,
+  npcRomanceStage,
+  romanceBlocked,
+} from "@/lib/game/quests/bond-stage-stub"
+import { readWorldFlags } from "./main-story"
 import { mergeMirroredQuests, mirrorQuestsToStoryMemory } from "@/lib/game/quests/mirror"
 import {
   noteComplete,
@@ -21,11 +27,10 @@ import {
   readTrackedQuestId,
   writeQuestFlags,
   writeQuestProgress,
-  writeRumours,
-  writeStoryBeats,
 } from "@/lib/game/quests/progress"
 import type {
   QuestDef,
+  QuestRewards,
   QuestProgress,
   QuestStep,
   StepCondition,
@@ -45,7 +50,22 @@ import { parseRumourTags, stripRumourTags } from "@/lib/game/rumours/parse-rumou
 
 export type { QuestNotePayload }
 
+export interface QuestSelection {
+  questId: string
+  stepId: string
+  decisionId: string
+  branch: string
+  npcId?: string
+}
+
 export interface QuestTurnInput {
+  catalog?: QuestCatalog
+  selection?: QuestSelection
+  interactedNpcId?: string
+  gift?: { itemId: string; npcId: string }
+  regionId?: string
+  roomId?: string
+  timeOfDay?: string
   memory: unknown
   turn: number
   locationId: string
@@ -69,6 +89,15 @@ export interface QuestTurnResult {
     trackedQuestId?: string
   }
   notes: QuestNotePayload[]
+  decisions: QuestSelection[]
+  choices: (QuestSelection & { text: string })[]
+  completions: {
+    questId: string
+    rewards: QuestRewards
+    completionCount: number
+    grantKey: string
+  }[]
+  itemAwards: { itemId: string; grantKey: string }[]
 }
 
 function campaignStartEligible(memory: unknown, locationId: string): boolean {
@@ -86,15 +115,17 @@ function campaignStartEligible(memory: unknown, locationId: string): boolean {
   return resolved === "loc_harbor_docks"
 }
 
-function startConditionMet(
-  def: QuestDef,
-  memory: unknown,
-  ctx: Omit<QuestTurnInput, "questTags" | "rumourTags" | "beatTags" | "notes">,
-): boolean {
+function startConditionMet(def: QuestDef, memory: unknown, ctx: QuestTurnInput): boolean {
+  if (def.romanceNpcId) {
+    if (romanceBlocked(memory, def.romanceNpcId) || !ctx.presentNpcIds.includes(def.romanceNpcId))
+      return false
+    if (ctx.interactedNpcId && ctx.interactedNpcId !== def.romanceNpcId) return false
+    if (ctx.selection?.npcId && ctx.selection.npcId !== def.romanceNpcId) return false
+  }
   if (def.startWhen === "campaign_start") {
     return campaignStartEligible(memory, ctx.locationId)
   }
-  return conditionMet(def.startWhen, def, null, memory, ctx, [], false)
+  return conditionMet(def.startWhen, def, null, memory, ctx)
 }
 
 function stepLocationOk(step: QuestStep, locationId: string): boolean {
@@ -102,34 +133,60 @@ function stepLocationOk(step: QuestStep, locationId: string): boolean {
   return step.locationId === locationId
 }
 
+function stepAvailable(
+  def: QuestDef,
+  step: QuestStep,
+  ctx: QuestTurnInput,
+  blocked: ReadonlySet<string>,
+) {
+  if (!stepLocationOk(step, ctx.locationId)) return false
+  if (step.roomId && step.roomId !== ctx.roomId) return false
+  if (step.requiresTime?.length && !step.requiresTime.includes(ctx.timeOfDay ?? "")) return false
+  const npc = def.romanceNpcId
+  if (!npc) return true
+  if (blocked.has(npc) || romanceBlocked(ctx.memory, npc)) return false
+  if (step.npcIds?.includes(npc) && !ctx.presentNpcIds.includes(npc)) return false
+  if (
+    def.startWhen !== "campaign_start" &&
+    def.startWhen.type === "bond" &&
+    !conditionMet(def.startWhen, def, null, ctx.memory, ctx)
+  )
+    return false
+  return (
+    !step.milestoneStage ||
+    romanceStageAtLeast(npcRomanceStage(ctx.memory, npc), step.milestoneStage)
+  )
+}
+
 function conditionMet(
   cond: StepCondition,
   def: QuestDef,
   step: QuestStep | null,
   memory: unknown,
-  ctx: Omit<QuestTurnInput, "questTags" | "rumourTags" | "beatTags">,
-  questTags: { questId: string; stepId: string }[],
-  tagRequired: boolean,
+  ctx: QuestTurnInput,
 ): boolean {
+  const tagged = ctx.questTags.some(
+    (t) => t.questId === def.id && t.stepId === (step?.id ?? def.startStepId),
+  )
   switch (cond.type) {
+    case "any":
+      return cond.conditions.some((part) => conditionMet(part, def, step, memory, ctx))
     case "visit":
       return ctx.locationId === cond.locationId
-    case "talk": {
+    case "talk":
       if (!ctx.presentNpcIds.includes(cond.npcId)) return false
-      if (tagRequired && step) {
-        return questTags.some(
-          (t) => t.questId === def.id && t.stepId === step.id,
-        )
-      }
-      return true
-    }
+      if (ctx.interactedNpcId && ctx.interactedNpcId !== cond.npcId) return false
+      if (!ctx.interactedNpcId && ctx.presentNpcIds.length > 1) return false
+      return tagged || (!step && ctx.interactedNpcId === cond.npcId)
     case "have_item":
       return (
-        ctx.storyItemIds.includes(cond.itemId) &&
-        (!step || stepLocationOk(step, ctx.locationId))
+        ctx.storyItemIds.includes(cond.itemId) && (!step || stepLocationOk(step, ctx.locationId))
       )
     case "give_item":
       return (
+        ctx.gift?.npcId === cond.npcId &&
+        ctx.gift.itemId === cond.itemId &&
+        (!ctx.interactedNpcId || ctx.interactedNpcId === cond.npcId) &&
         ctx.storyItemIds.includes(cond.itemId) &&
         ctx.presentNpcIds.includes(cond.npcId)
       )
@@ -138,21 +195,38 @@ function conditionMet(
     case "flag":
       return ctx.flags.includes(cond.flag)
     case "check": {
-      if (!ctx.dice) return false
-      const skill = ctx.dice.skill.toLowerCase()
-      const needed = cond.skill.toLowerCase()
-      if (!skill.includes(needed) && !needed.includes(skill)) return false
-      return ctx.dice.dc === cond.dc
+      if (!ctx.dice || ctx.dice.dc !== cond.dc) return false
+      const skill = ctx.dice.skill.trim().toLowerCase()
+      return (
+        !!skill &&
+        cond.skill
+          .toLowerCase()
+          .split("/")
+          .some((s) => s.trim() === skill || s === "any")
+      )
     }
     case "choice": {
-      const choice = normalizeChoice(ctx.lastChoiceText)
-      if (!choice) return false
-      if (tagRequired && step) {
-        return questTags.some(
-          (t) => t.questId === def.id && t.stepId === step.id,
+      const pick = ctx.selection
+      if (def.romanceNpcId) {
+        if (!ctx.presentNpcIds.includes(def.romanceNpcId)) return false
+        if (!romanceStageAtLeast(npcRomanceStage(memory, def.romanceNpcId), "friend")) return false
+        if (pick && pick.npcId !== def.romanceNpcId) return false
+        if (!pick && ctx.interactedNpcId !== def.romanceNpcId) return false
+        if (ctx.interactedNpcId && ctx.interactedNpcId !== def.romanceNpcId) return false
+      } else if (step?.npcIds?.length) {
+        const target = pick?.npcId ?? ctx.interactedNpcId
+        if (
+          target &&
+          ((!step.npcIds.includes(target) && !step.npcIds.includes("companion")) ||
+            !ctx.presentNpcIds.includes(target))
         )
+          return false
       }
-      return true
+      if (pick)
+        return (
+          pick.questId === def.id && pick.stepId === step?.id && pick.decisionId === cond.decisionId
+        )
+      return tagged && ctx.questTags.length === 1 && !!normalizeChoice(ctx.lastChoiceText)
     }
     default:
       return false
@@ -164,14 +238,62 @@ function normalizeChoice(text: string | undefined): string {
   return text.trim().toLowerCase()
 }
 
-function resolveBranch(
-  step: QuestStep,
-  choiceKey: string,
-): string | undefined {
-  if (!Array.isArray(step.next) && step.next.branch) {
-    return step.next.options[choiceKey]
+/** A choice is a public caption plus the identifiers required to submit it, without its effects. */
+function offeredChoices(
+  progress: QuestProgress[],
+  catalog: QuestCatalog,
+  ctx: QuestTurnInput,
+  blocked: ReadonlySet<string>,
+) {
+  const out: QuestTurnResult["choices"] = []
+  for (const row of progress) {
+    if (row.status !== "active") continue
+    const def = catalog.defById(row.questId)
+    if (!def) continue
+    for (const step of def.steps) {
+      if (
+        !row.currentStepIds.includes(step.id) ||
+        step.completeWhen.type !== "choice" ||
+        !step.choices
+      )
+        continue
+      if (!stepAvailable(def, step, ctx, blocked)) continue
+      const npcId =
+        def.romanceNpcId ??
+        ctx.interactedNpcId ??
+        (step.npcIds?.length === 1 ? step.npcIds[0] : undefined)
+      for (const choice of step.choices) {
+        const selection = {
+          questId: def.id,
+          stepId: step.id,
+          decisionId: step.completeWhen.decisionId,
+          npcId,
+          branch: choice.branch,
+        }
+        if (!conditionMet(step.completeWhen, def, step, ctx.memory, { ...ctx, selection })) continue
+        if (choice.requiresBeloved && (!npcId || !isBelovedPartner(ctx.memory, npcId))) continue
+        out.push({ ...selection, text: choice.text })
+      }
+    }
   }
-  return undefined
+  return out
+}
+
+function branchKey(step: QuestStep, input: QuestTurnInput): string | undefined {
+  const choice = normalizeChoice(input.lastChoiceText)
+  // A branch ID from a structured action takes precedence over any display text.
+  let key = input.selection?.branch
+  if (!input.selection && step.choices) {
+    const matches = step.choices.filter(
+      (c) => c.branch === choice || normalizeChoice(c.text) === choice,
+    )
+    if (matches.length !== 1) return
+    key = matches[0].branch
+  }
+  if (!key && !input.selection && !step.choices) key = inferChoiceKey(step, choice)
+  if (!key || (step.choices && !step.choices.some((c) => c.branch === key))) return
+  if (!Array.isArray(step.next) && !Object.hasOwn(step.next.options, key)) return
+  return key
 }
 
 function applyOnComplete(flags: string[], step: QuestStep): string[] {
@@ -184,8 +306,14 @@ function applyOnComplete(flags: string[], step: QuestStep): string[] {
   return next
 }
 
+function stepGrants(step: QuestStep, key?: string) {
+  return [
+    ...(step.grantItems ?? []),
+    ...(step.choices?.find((c) => c.branch === key)?.grantItems ?? []),
+  ]
+}
+
 function completeStep(
-  def: QuestDef,
   progress: QuestProgress,
   step: QuestStep,
   choiceKey: string | undefined,
@@ -196,13 +324,13 @@ function completeStep(
     ? progress.doneStepIds
     : [...progress.doneStepIds, step.id]
   const branchChoices = { ...progress.branchChoices }
+  if (choiceKey) branchChoices[step.id] = choiceKey
   let nextStepIds: string[] = []
   if (Array.isArray(step.next)) {
     nextStepIds = step.next
   } else if (choiceKey) {
-    branchChoices[step.id] = choiceKey
     const target = step.next.options[choiceKey]
-    if (target) nextStepIds = [target]
+    nextStepIds = Array.isArray(target) ? target : [target]
   }
   return {
     ...progress,
@@ -252,31 +380,38 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
       ? { ...(input.memory as Record<string, unknown>) }
       : {}
   const notes: QuestNotePayload[] = []
+  const decisions: QuestSelection[] = []
+  const blocked = new Set<string>()
+  const completions: QuestTurnResult["completions"] = []
+  const itemAwards: QuestTurnResult["itemAwards"] = []
+  const catalog = input.catalog ?? { defs: ALL_QUEST_DEFS, defById: questDefById }
   let flags = [...new Set([...readQuestFlags(mem), ...input.flags])]
   let progress = readQuestProgress(mem)
+  const worldFlags = readWorldFlags(mem)
   const ctxBase = {
-    memory: mem,
-    turn: input.turn,
+    ...input,
     locationId: input.locationId || readQuestLocationId(mem),
-    presentNpcIds: input.presentNpcIds,
-    storyItemIds: input.storyItemIds,
-    flags,
-    lastChoiceText: input.lastChoiceText,
-    dice: input.dice,
+    flags: [...flags, ...worldFlags],
   }
 
   for (const rumourId of input.rumourTags) {
     const heard = hearRumour(mem, rumourId, input.turn)
     mem = heard.memory
-    flags = readQuestFlags(mem)
-    ctxBase.flags = flags
+    flags = [...new Set([...flags, ...readQuestFlags(mem)])]
+    ctxBase.flags = [...flags, ...worldFlags]
   }
 
   for (const beatId of input.beatTags) {
     let textOverride: string | undefined
     if (beatId === "beat_court" && input.lastChoiceText) {
       const c = inferChoiceKey(
-        { id: "court", title: "", journalText: "", completeWhen: { type: "choice", decisionId: "court_truth" }, next: [] },
+        {
+          id: "court",
+          title: "",
+          journalText: "",
+          completeWhen: { type: "choice", decisionId: "court_truth" },
+          next: [],
+        },
         input.lastChoiceText,
       )
       if (c === "publish" || c === "trade") {
@@ -287,26 +422,26 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
     mem = recorded.memory
   }
 
-  const startedBefore = new Set(progress.map((p) => p.questId))
-  const prereqCtx = buildPrerequisiteContext(mem)
+  const flagged = writeQuestFlags(mem, ctxBase.flags)
+  progress = maintainQuestLibrary(flagged, progress, catalog, input.turn)
+  const prereqCtx = buildPrerequisiteContext(writeQuestProgress(flagged, progress))
+  if (input.regionId) prereqCtx.regionIdsUnlocked.push(input.regionId)
 
-  for (const def of ALL_QUEST_DEFS) {
-      const existing = progress.find((p) => p.questId === def.id)
-      if (existing && existing.status !== "available") continue
-      const baseStart = startConditionMet(def, mem, ctxBase)
-      if (!questStartEligible(def, prereqCtx, baseStart)) continue
-      const row = progressFor(def)
-      row.updatedTurn = input.turn
-      if (existing) {
-        progress = progress.map((p) => (p.questId === def.id ? row : p))
-      } else {
-        progress = [...progress, row]
-      }
-      if (!startedBefore.has(def.id)) {
-        notes.push(noteStart(def))
-        startedBefore.add(def.id)
-      }
+  for (const def of catalog.defs) {
+    const existing = progress.find((p) => p.questId === def.id)
+    if (existing && existing.status !== "available") continue
+    const baseStart = startConditionMet(def, mem, ctxBase)
+    if (!questStartEligible(def, prereqCtx, baseStart)) continue
+    const row = progressFor(def)
+    row.updatedTurn = input.turn
+    if (existing?.completionCount) row.completionCount = existing.completionCount
+    if (existing) {
+      progress = progress.map((p) => (p.questId === def.id ? row : p))
+    } else {
+      progress = [...progress, row]
     }
+    notes.push(noteStart(def))
+  }
 
   let updatedThisPass = true
   while (updatedThisPass) {
@@ -314,67 +449,90 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
     for (let i = 0; i < progress.length; i++) {
       const row = progress[i]
       if (row.status !== "active") continue
-      const def = questDefById(row.questId)
+      const def = catalog.defById(row.questId)
       if (!def) continue
-      for (const stepId of [...row.currentStepIds]) {
-        const step = stepDef(def.id, stepId)
-        if (!step) continue
-        const needsTag =
-          step.completeWhen.type === "talk" || step.completeWhen.type === "choice"
-        const met = conditionMet(
-          step.completeWhen,
-          def,
-          step,
-          mem,
-          ctxBase,
-          input.questTags,
-          needsTag,
-        )
-        if (!met) continue
-        const failForwardHint =
-          step.completeWhen.type === "check" && ctxBase.dice && !ctxBase.dice.success
-            ? step.journalText
+      for (const stepId of row.currentStepIds) {
+        const step = def.steps.find((s) => s.id === stepId)
+        if (!step || row.doneStepIds.includes(stepId)) continue
+        if (!stepAvailable(def, step, ctxBase, blocked)) continue
+        if (!conditionMet(step.completeWhen, def, step, mem, ctxBase)) continue
+        let choiceKey: string | undefined
+        let failForwardHint =
+          step.completeWhen.type === "check" && input.dice && !input.dice.success
+            ? (step.failForwardText ?? step.journalText)
             : undefined
-        if (failForwardHint && row.failHint !== failForwardHint) {
-          notes.push(noteUpdate(def))
+        if (step.completeWhen.type === "choice") {
+          choiceKey = branchKey(step, input)
+          if (!choiceKey) continue
+          const selected = step.choices?.find((c) => c.branch === choiceKey)
+          const target = input.selection?.npcId ?? input.interactedNpcId
+          if (
+            selected?.requiresBeloved &&
+            (!target || !input.presentNpcIds.includes(target) || !isBelovedPartner(mem, target))
+          )
+            continue
+          if (selected?.check) {
+            if (!conditionMet(selected.check, def, step, mem, ctxBase)) continue
+            if (!input.dice?.success) {
+              if (!selected.failForwardText) continue
+              failForwardHint = selected.failForwardText
+            }
+          }
+          flags = [...new Set([...flags, ...(selected?.flags ?? [])])]
+          if (def.romanceNpcId && (choiceKey === "friendship" || choiceKey === "not_yet"))
+            blocked.add(def.romanceNpcId)
+          decisions.push({
+            questId: def.id,
+            stepId,
+            decisionId: step.completeWhen.decisionId,
+            branch: choiceKey,
+            npcId: def.romanceNpcId,
+          })
         }
-        const choiceKey =
-          step.completeWhen.type === "choice"
-            ? inferChoiceKey(step, input.lastChoiceText)
-            : undefined
-        if (step.completeWhen.type === "choice" && !choiceKey) continue
         flags = applyOnComplete(flags, step)
-        ctxBase.flags = flags
-        const nextRow = completeStep(
-          def,
-          progress[i],
-          step,
-          choiceKey,
-          input.turn,
-          failForwardHint,
+        ctxBase.flags = [...flags, ...worldFlags]
+        const runKey = def.id + ":" + ((row.completionCount ?? 0) + 1)
+        // Some packs list a step grant again in the final rewards. Credit it only once per run.
+        const granted = new Set(
+          def.steps.flatMap((s) =>
+            row.doneStepIds.includes(s.id) ? stepGrants(s, row.branchChoices[s.id]) : [],
+          ),
         )
+        const award = (itemId: string) => {
+          if (granted.has(itemId)) return
+          granted.add(itemId)
+          itemAwards.push({ itemId, grantKey: runKey + ":" + itemId })
+        }
+        stepGrants(step, choiceKey).forEach(award)
+        const nextRow = completeStep(row, step, choiceKey, input.turn, failForwardHint)
         progress[i] = nextRow
         notes.push(noteUpdate(def))
         if (nextRow.status === "complete") {
-          notes.push(noteComplete(def))
-          notes.push(noteReward(def))
+          const completed = finalizeQuestCompletion(def, nextRow, input.turn, mem)
+          progress[i] = completed.progress
+          if (completed.rewards) {
+            completed.rewards.items?.forEach(award)
+            flags = [...new Set([...flags, ...(completed.rewards.flags ?? [])])]
+            ctxBase.flags = [...flags, ...worldFlags]
+            completions.push({
+              questId: def.id,
+              rewards: completed.rewards,
+              completionCount: completed.progress.completionCount!,
+              grantKey: runKey,
+            })
+            notes.push(noteComplete(def), noteReward(def))
+          }
         }
         updatedThisPass = true
+        break
       }
     }
   }
 
-  progress = maintainQuestLibrary(mem, progress, {
-    defs: ALL_QUEST_DEFS,
-    defById: questDefById,
-  }, input.turn)
-
   mem = writeQuestFlags(mem, flags)
   mem = writeQuestProgress(mem, progress)
-  const mirrored = mirrorQuestsToStoryMemory(progress)
-  const existingQuests = Array.isArray(mem.quests)
-    ? (mem.quests as StoryMemoryQuest[])
-    : undefined
+  const mirrored = mirrorQuestsToStoryMemory(progress, catalog.defById)
+  const existingQuests = Array.isArray(mem.quests) ? (mem.quests as StoryMemoryQuest[]) : undefined
   const quests = mergeMirroredQuests(existingQuests, mirrored)
   mem = { ...mem, quests }
 
@@ -390,6 +548,10 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
       ...(trackedQuestId ? { trackedQuestId } : {}),
     },
     notes,
+    decisions,
+    completions,
+    itemAwards,
+    choices: offeredChoices(progress, catalog, ctxBase, blocked),
   }
 }
 

@@ -37,7 +37,7 @@ export function NarrationLayout({
         data-reader-leading={readerLineComfort}
       >
         {streaming ? (
-          <div className="story-prose whitespace-pre-wrap break-words" aria-busy="true">
+          <div className="whitespace-pre-wrap" aria-busy="true">
             <StreamingInkText text={narration} />
           </div>
         ) : (

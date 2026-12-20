@@ -4,6 +4,7 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   background: color-mix(in srgb, #0c0a10 92%, transparent);
   color: var(--foreground, #f5f0e8);
   backdrop-filter: blur(6px);
@@ -64,15 +65,13 @@
 }
 
 .body {
-  flex: 1;
-  overflow: auto;
   padding: 0.5rem 0.75rem 1rem;
   -webkit-overflow-scrolling: touch;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(44px, auto);
   gap: 0.5rem;
   align-items: center;
   padding: 0.5rem 0;
@@ -98,7 +97,6 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  white-space: nowrap;
 }
 
 .tradeButton:disabled {

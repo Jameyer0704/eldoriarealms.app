@@ -3,6 +3,7 @@ import path from "node:path"
 
 import { loadAuthoredLocations, type LocationRecord } from "@/lib/content/authored"
 import { exploreSceneSchema, validateExploreScene, type ExploreScene } from "@/lib/game/explore/schema"
+import { logger } from "@/lib/logger"
 
 const DEFAULT_EXPLORE_DIR = path.join(process.cwd(), "content/eldoria/explore")
 
@@ -30,6 +31,12 @@ export type ParseExploreSceneOptions = {
   strict?: boolean
 }
 
+type ReportInvalidScene = (source: string, error: unknown) => void
+type SceneFileOptions = ParseExploreSceneOptions & {
+  skipLocationIds?: Set<string>
+  onInvalidScene?: ReportInvalidScene
+}
+
 export function parseExploreSceneValue(
   source: string,
   raw: unknown,
@@ -51,28 +58,36 @@ export function parseExploreSceneValue(
   return parsed.data
 }
 
-function parseSceneFile(
-  filePath: string,
+/** Keep the error boundary around one record, including ID checks. */
+function indexScene(
+  byLocationId: Map<string, ExploreScene>,
+  source: string,
   raw: unknown,
-  options?: ParseExploreSceneOptions & { skipLocationIds?: Set<string> },
-): ExploreScene[] {
-  if (!Array.isArray(raw)) {
-    throw new Error(`explore_content_not_array:${path.basename(filePath)}`)
-  }
-  const scenes: ExploreScene[] = []
-  for (let i = 0; i < raw.length; i++) {
-    const candidate = exploreSceneSchema.safeParse(raw[i])
-    if (candidate.success && options?.skipLocationIds?.has(candidate.data.locationId)) {
-      continue
+  options: SceneFileOptions,
+  expectedId?: string,
+) {
+  try {
+    if (options.skipLocationIds?.size) {
+      const candidate = exploreSceneSchema.safeParse(raw)
+      if (candidate.success && options.skipLocationIds.has(candidate.data.locationId)) return
     }
-    scenes.push(parseExploreSceneValue(`${path.basename(filePath)}:${i}`, raw[i], options))
+    const scene = parseExploreSceneValue(source, raw, options)
+    if (expectedId !== undefined && scene.locationId !== expectedId) {
+      throw new Error(`explore_location_id_mismatch:${expectedId}:${scene.locationId}`)
+    }
+    if (byLocationId.has(scene.locationId)) {
+      throw new Error(`explore_duplicate_location:${scene.locationId}`)
+    }
+    byLocationId.set(scene.locationId, scene)
+  } catch (error) {
+    if (!options.onInvalidScene) throw error
+    options.onInvalidScene(source, error)
   }
-  return scenes
 }
 
 export function loadExploreScenesFromDir(
   exploreDir = DEFAULT_EXPLORE_DIR,
-  options?: ParseExploreSceneOptions & { skipLocationIds?: Set<string> },
+  options: SceneFileOptions = {},
 ): LoadedExploreContent {
   if (!fs.existsSync(exploreDir)) {
     return { scenes: [], byLocationId: new Map() }
@@ -83,45 +98,44 @@ export function loadExploreScenesFromDir(
     .filter((f) => SCENE_BATCH_PATTERN.test(f))
     .sort()
 
-  const scenes: ExploreScene[] = []
-  for (const file of files) {
-    const filePath = path.join(exploreDir, file)
-    const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as unknown
-    scenes.push(...parseSceneFile(filePath, raw, options))
-  }
-
   const byLocationId = new Map<string, ExploreScene>()
-  for (const scene of scenes) {
-    if (byLocationId.has(scene.locationId)) {
-      throw new Error(`explore_duplicate_location:${scene.locationId}`)
+  for (const file of files) {
+    let rows: unknown
+    try {
+      rows = JSON.parse(fs.readFileSync(path.join(exploreDir, file), "utf8"))
+      if (!Array.isArray(rows)) throw new Error(`explore_content_not_array:${file}`)
+    } catch (error) {
+      if (!options.onInvalidScene) throw error
+      options.onInvalidScene(file, error)
+      continue
     }
-    byLocationId.set(scene.locationId, scene)
+    for (const [index, raw] of rows.entries()) {
+      indexScene(byLocationId, `${file}:${index}`, raw, options)
+    }
   }
 
-  return { scenes, byLocationId }
+  return { scenes: [...byLocationId.values()], byLocationId }
 }
 
-export function loadEmbeddedExploreScenes(locations: LocationRecord[]): LoadedExploreContent {
-  const scenes: ExploreScene[] = []
+export function loadEmbeddedExploreScenes(
+  locations: LocationRecord[],
+  onInvalidScene?: ReportInvalidScene,
+): LoadedExploreContent {
   const byLocationId = new Map<string, ExploreScene>()
 
   for (const location of locations) {
     if (location.kind === "region") continue
-    const explore = (location as LocationRecord & { explore?: unknown }).explore
-    if (!explore) continue
-    const source = `location:${location.id}`
-    const scene = parseExploreSceneValue(source, explore, { strict: false })
-    if (scene.locationId !== location.id) {
-      throw new Error(`explore_location_id_mismatch:${location.id}:${scene.locationId}`)
-    }
-    if (byLocationId.has(scene.locationId)) {
-      throw new Error(`explore_duplicate_location:${scene.locationId}`)
-    }
-    scenes.push(scene)
-    byLocationId.set(scene.locationId, scene)
+    if (!location.explore) continue
+    indexScene(
+      byLocationId,
+      `location:${location.id}`,
+      location.explore,
+      { strict: false, onInvalidScene },
+      location.id,
+    )
   }
 
-  return { scenes, byLocationId }
+  return { scenes: [...byLocationId.values()], byLocationId }
 }
 
 /** Non-throwing validator for Sage-embedded explore blocks on authored locations. */
@@ -156,14 +170,18 @@ export function collectEmbeddedExploreValidationIssues(
 export function loadAllExploreScenes(input?: {
   exploreDir?: string
   locations?: LocationRecord[]
+  onInvalidScene?: ReportInvalidScene
 }): LoadedExploreContent {
   const exploreDir = input?.exploreDir ?? DEFAULT_EXPLORE_DIR
-  const embedded = input?.locations
-    ? loadEmbeddedExploreScenes(input.locations)
-    : { scenes: [], byLocationId: new Map<string, ExploreScene>() }
+  const locations = input?.locations ?? []
+  const embedded = loadEmbeddedExploreScenes(locations, input?.onInvalidScene)
+  // Even an invalid embed supersedes its obsolete sidecar. Only the affected
+  // room should fall back to the map, never to a second version of the scene.
+  const authoredIds = locations.filter((l) => l.kind !== "region" && l.explore).map((l) => l.id)
   const sidecar = loadExploreScenesFromDir(exploreDir, {
-    skipLocationIds: new Set(embedded.byLocationId.keys()),
+    skipLocationIds: new Set(authoredIds),
     strict: true,
+    onInvalidScene: input?.onInvalidScene,
   })
 
   const byLocationId = new Map(sidecar.byLocationId)
@@ -171,7 +189,7 @@ export function loadAllExploreScenes(input?: {
     byLocationId.set(id, scene)
   }
 
-  return { scenes: [...sidecar.scenes, ...embedded.scenes.filter((s) => !sidecar.byLocationId.has(s.locationId))], byLocationId }
+  return { scenes: [...byLocationId.values()], byLocationId }
 }
 
 export function getExploreSceneByLocationId(
@@ -179,13 +197,35 @@ export function getExploreSceneByLocationId(
   options?: { exploreDir?: string; locations?: LocationRecord[] },
 ): ExploreScene | undefined {
   if (!cachedByLocation) {
-    const locations = options?.locations ?? loadAuthoredLocations()
+    // Only the runtime index tolerates partial content. Standalone validators
+    // still throw on invalid records so an author can fix them before release.
+    let incomplete = false
+    const report: ReportInvalidScene = (source, error) => {
+      incomplete = true
+      if (error instanceof SyntaxError) {
+        // JSON.parse can include a fragment of the file in its error message.
+        logger.error("explore_scene_batch_invalid_json", { source })
+        return
+      }
+      logger.error("explore_scene_skipped", { source, reason: String(error).split("\n", 1)[0] })
+    }
+    const locations = options?.locations ?? loadAuthoredLocations({ onInvalidLocation: report })
     cachedByLocation = loadAllExploreScenes({
       exploreDir: options?.exploreDir,
       locations,
+      onInvalidScene: report,
     }).byLocationId
+    if (incomplete) {
+      // Share one index across the synchronous room loop, then let the next
+      // request retry the catalog. Never evict a newer, repaired index.
+      const partial = cachedByLocation
+      queueMicrotask(() => {
+        if (cachedByLocation === partial) clearExploreSceneCache()
+      })
+    }
   }
-  return cachedByLocation.get(locationId)
+  // The board and travel graph use loc_harbor_docks; authored scenes use loc-harbor-docks.
+  return cachedByLocation.get(locationId) ?? cachedByLocation.get(locationId.replaceAll("_", "-"))
 }
 
 export function requireExploreSceneByLocationId(

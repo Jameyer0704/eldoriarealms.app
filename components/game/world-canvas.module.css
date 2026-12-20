@@ -48,6 +48,7 @@
 .stage button {
   cursor:pointer;
   min-height:44px;
+  min-width:44px;
   touch-action:manipulation;
 }
 .heading button,.caption button {
@@ -103,10 +104,9 @@
   display:grid;
   place-items:center;
   position:absolute;
-  transform:translate(-50%,-50%);
+  translate:-50% -50%;
   max-width:30%;
   width:max-content;
-  min-width:min(44px,30%);
   padding:0;
   background:none;
   text-align:center;

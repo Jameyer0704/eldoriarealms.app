@@ -53,6 +53,9 @@ function parseProgressList(raw: unknown): QuestProgress[] {
       ...(typeof o.lastCompletedUtcDay === "string"
         ? { lastCompletedUtcDay: o.lastCompletedUtcDay }
         : {}),
+      ...(typeof o.lastCompletedGameDay === "number"
+        ? { lastCompletedGameDay: o.lastCompletedGameDay }
+        : {}),
     })
   }
   return out
@@ -62,14 +65,27 @@ export function readQuestProgress(memory: unknown): QuestProgress[] {
   return parseProgressList(asRecord(memory).questProgress)
 }
 
-export function writeQuestProgress(memory: unknown, list: QuestProgress[]): Record<string, unknown> {
+export function writeQuestProgress(
+  memory: unknown,
+  list: QuestProgress[],
+): Record<string, unknown> {
   return { ...asRecord(memory), questProgress: list }
 }
 
 export function readQuestFlags(memory: unknown): string[] {
   const raw = asRecord(memory).questFlags
-  if (!Array.isArray(raw)) return []
+  if (!Array.isArray(raw))
+    return Object.entries(asRecord(raw))
+      .filter(([, active]) => active === true)
+      .map(([key]) => key)
   return raw.filter((f): f is string => typeof f === "string")
+}
+
+/** Older quest saves used a list. Room actions also write a map with non-boolean values. */
+export function mergeQuestFlags(memory: unknown, flags: string[]) {
+  const raw = asRecord(memory).questFlags
+  if (Array.isArray(raw)) return [...new Set([...readQuestFlags(memory), ...flags])]
+  return { ...asRecord(raw), ...Object.fromEntries(flags.map((flag) => [flag, true])) }
 }
 
 export function writeQuestFlags(memory: unknown, flags: string[]): Record<string, unknown> {
@@ -128,7 +144,10 @@ export function readTrackedQuestId(memory: unknown): string | undefined {
   return typeof id === "string" && id ? id : undefined
 }
 
-export function setTrackedQuestId(memory: unknown, questId: string | null): Record<string, unknown> {
+export function setTrackedQuestId(
+  memory: unknown,
+  questId: string | null,
+): Record<string, unknown> {
   const base = asRecord(memory)
   if (!questId) {
     const { trackedQuestId: _drop, ...rest } = base

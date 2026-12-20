@@ -16,8 +16,8 @@ import {
   referrerIdFromType,
   rewardBillingEventType,
   rewardedBillingEventId,
-  verifyPlayerInviteCode,
 } from "@/lib/growth/player-referral-math"
+import { verifyPlayerInviteCode } from "@/lib/growth/player-referral-crypto"
 
 function inviteCookieOptions(maxAge: number) {
   return {

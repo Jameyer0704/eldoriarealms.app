@@ -87,6 +87,7 @@
 }
 
 .edge {
+  vector-effect: non-scaling-stroke;
   stroke: var(--map-teal);
   stroke-width: 2;
   stroke-dasharray: 6 5;
@@ -108,14 +109,11 @@
 
 .markerHit {
   position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 6px;
   border: none;
   background: transparent;
   color: inherit;
@@ -141,8 +139,12 @@
 }
 
 .markerLabel {
-  max-width: 11ch;
-  padding: 3px 8px;
+  position: absolute;
+  top: calc(100% - 4px);
+  width: max-content;
+  pointer-events: none;
+  max-width: 14ch;
+  padding: 3px 6px;
   border-radius: 999px;
   background: var(--map-glass);
   backdrop-filter: blur(14px);
@@ -245,6 +247,12 @@
   font-size: 13px;
   line-height: 1.45;
   color: var(--map-muted);
+}
+
+/* The board already reserves space for the sheet header and home indicator. */
+@media (max-width: 767px) {
+  .shell:not(.sheet) { min-height: min(60dvh, 32rem); }
+  .shell:not(.sheet) .card { padding-bottom: 12px; }
 }
 
 .actions {

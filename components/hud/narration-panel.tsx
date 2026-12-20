@@ -24,6 +24,7 @@ import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { useTTS } from "@/hooks/useTTS"
 import { LootReveal } from "@/components/motion/loot-reveal"
 import { NarrationLayout } from "@/components/hud/narration-layout"
+import { NarrationSkeleton } from "@/components/hud/narration-skeleton"
 import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
@@ -159,6 +160,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
       update()
       viewport.addEventListener("scroll", update, { passive: true })
       const resize = new ResizeObserver(update)
+      resize.observe(viewport)
       if (viewport.firstElementChild) resize.observe(viewport.firstElementChild)
       return () => {
         resize.disconnect()
@@ -243,7 +245,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
             return (
               <div key={event.id} data-story-event={event.event_type}>
                 {showDateDivider && (
-                  <div className={cn("flex items-center gap-3", events.length <= 2 ? "my-2" : "my-4")}>
+                  <div data-story-date className={cn("flex items-center gap-3", events.length <= 2 ? "my-2" : "my-4")}>
                     <Separator className="flex-1" />
                     <span className="text-[10px] text-muted-foreground whitespace-nowrap">
                       {new Date(event.created_at).toLocaleDateString([], {
@@ -303,21 +305,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
             </div>
           ) : null}
 
-          {isLoading && (
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-primary/[0.06] border border-primary/15">
-              <div className="size-9 rounded-full bg-primary/15 flex items-center justify-center shrink-0 mt-0.5 animate-pulse">
-                <Sparkles className="size-4 text-primary" />
-              </div>
-              <div className="flex-1 space-y-2 pt-1">
-                <p className="text-sm text-primary/90 font-display tracking-wide italic">
-                  The next page unfurls…
-                </p>
-                <div className="h-3 bg-primary/10 rounded-full w-full animate-pulse" />
-                <div className="h-3 bg-primary/10 rounded-full w-4/5 animate-pulse" />
-                <div className="h-3 bg-primary/10 rounded-full w-2/3 animate-pulse" />
-              </div>
-            </div>
-          )}
+          {isLoading && <NarrationSkeleton label="The next page unfurls…" />}
           {/* Scroll anchor */}
           <div className="h-2" />
         </div>
@@ -406,8 +394,8 @@ function EventMessage({
       data-message-id={event.id}
       id={`story-message-${event.id}`}
       className={cn(
-        "group rounded-xl transition-all duration-300",
-        isLatest && "animate-in fade-in slide-in-from-bottom-2 duration-500",
+        "group rounded-xl motion-safe:transition-shadow",
+        isLatest && "motion-safe:animate-in fade-in slide-in-from-bottom-1 duration-200",
         isNarration && "my-3",
         isAction && "my-2",
         isSystem && "my-1",
@@ -423,7 +411,7 @@ function EventMessage({
           <div className="size-7 rounded-full bg-chart-5/15 flex items-center justify-center shrink-0">
             <Icon className="size-3.5 text-chart-5" />
           </div>
-          <p className="text-[15px] text-chart-5/95 italic font-sans leading-snug flex-1 break-words">{event.message}</p>
+          <p className="min-w-0 flex-1 text-[15px] text-chart-5/95 italic font-sans leading-snug">{event.message}</p>
           <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
         </div>
       )}
@@ -501,7 +489,7 @@ function EventMessage({
             />
           )}
           {/* Header */}
-          <div className="flex items-center gap-3 mb-3 pb-2 border-b border-primary/15">
+          <div data-story-byline className="flex items-center gap-3 mb-3 pb-2 border-b border-primary/15">
             {(() => {
               const speaker = detectSpeakingNpcName(event.message)
               const npcKey = speaker ? npcAssetKeyFromName(speaker) : null

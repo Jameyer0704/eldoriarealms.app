@@ -1,5 +1,4 @@
-const QUEST_TAG =
-  /\[QUEST:\s*([a-z0-9_]+)\s*\|\s*([a-z0-9_]+)\s*\]/gi
+const QUEST_TAG = /\[QUEST:\s*([a-z0-9_-]+)\s*\|\s*([a-z0-9_-]+)\s*\]/gi
 
 export function parseQuestTags(raw: string): { questId: string; stepId: string }[] {
   const out: { questId: string; stepId: string }[] = []

@@ -32,13 +32,13 @@ export function QuickGlanceStrip({
             <p className="min-w-0 break-words text-base text-muted-foreground">{model.quest.line}</p>
           ) : null}
           {model.actions.length > 0 ? (
-            <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
+            <div className="flex min-w-0 max-w-full flex-wrap gap-2 pb-1 sm:flex-nowrap sm:overflow-x-auto">
               {model.actions.map((action) => (
                 <button
                   key={action.id}
                   type="button"
                   disabled={disabled}
-                  className="min-h-[44px] shrink-0 rounded-full border border-border px-3 text-base"
+                  className="min-h-[44px] min-w-11 max-w-full shrink-0 rounded-full border border-border px-3 text-base wrap-anywhere"
                   onClick={() => onPrefill(action.prefill)}
                 >
                   {action.label}

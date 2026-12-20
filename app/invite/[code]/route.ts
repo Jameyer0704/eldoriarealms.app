@@ -6,11 +6,8 @@ import { user } from "@/lib/db/schema"
 import { affiliatePepper } from "@/lib/affiliates/pepper"
 import { hashAffiliateSignal } from "@/lib/affiliates/hash"
 import { checkRateLimit, clientIp } from "@/lib/security/rate-limit"
-import {
-  PLAYER_INVITE_COOKIE,
-  PLAYER_INVITE_MAX_AGE_SECONDS,
-  verifyPlayerInviteCode,
-} from "@/lib/growth/player-referral-math"
+import { PLAYER_INVITE_COOKIE, PLAYER_INVITE_MAX_AGE_SECONDS } from "@/lib/growth/player-referral-math"
+import { verifyPlayerInviteCode } from "@/lib/growth/player-referral-crypto"
 
 export const dynamic = "force-dynamic"
 

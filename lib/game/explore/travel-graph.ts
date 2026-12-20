@@ -1,6 +1,7 @@
 import type { Exit, LocationDef, LocationId } from "@/lib/game/locations"
 import { LOCATIONS, locationById } from "@/lib/game/locations"
 import { hasQuestFlag, isExitRevealed } from "@/lib/game/location-presence"
+import { conditionsForLocation, evaluateCondition } from "@/lib/game/explore/conditions"
 import type {
   ExploreTravelWorldState,
   MapNodeState,
@@ -45,6 +46,16 @@ const HARBOR_LAYOUT: Record<
   loc_maren_manor: { x: 0.72, y: 0.22, label: "Maren Manor" },
   loc_moonpetal_grove: { x: 0.62, y: 0.82, label: "Moonpetal Grove" },
   loc_salt_archive: { x: 0.38, y: 0.78, label: "Salt Archive" },
+  loc_harbor_vaults: { x: 0.3, y: 0.5, label: "Harbor Vaults" },
+  loc_ysras_cove: { x: 0.84, y: 0.42, label: "Ysra's Cove" },
+  loc_nerissa_reef_shrine: { x: 0.49, y: 0.6, label: "Reef Shrine Cove" },
+}
+
+function mapExitVisibility(memory: Record<string, unknown> | null) {
+  const ctx = conditionsForLocation(null, memory, false)
+  return (exit: Exit) =>
+    isExitRevealed(exit, ctx) ||
+    Boolean(exit.alsoRevealWhen && evaluateCondition(exit.alsoRevealWhen, ctx))
 }
 
 function locationsInRegion(regionId: RegionId): LocationDef[] {
@@ -60,18 +71,18 @@ function discoveredSet(state: ExploreTravelWorldState): Set<LocationId> {
 function adjacentDiscovered(
   locId: LocationId,
   state: ExploreTravelWorldState,
-  memory: Record<string, unknown> | null,
+  revealed: ReadonlySet<Exit>,
 ): boolean {
   const discovered = discoveredSet(state)
   const loc = locationById(locId)
   for (const exit of loc.exits) {
-    if (!isExitRevealed(exit, memory)) continue
+    if (!revealed.has(exit)) continue
     if (discovered.has(exit.to)) return true
   }
   for (const other of LOCATIONS) {
     for (const exit of other.exits) {
       if (exit.to !== locId) continue
-      if (!isExitRevealed(exit, memory)) continue
+      if (!revealed.has(exit)) continue
       if (discovered.has(other.id)) return true
     }
   }
@@ -81,12 +92,12 @@ function adjacentDiscovered(
 function nodeState(
   locId: LocationId,
   state: ExploreTravelWorldState,
-  memory: Record<string, unknown> | null,
+  revealed: ReadonlySet<Exit>,
 ): MapNodeState {
   if (locId === state.currentLocationId) return "current"
   const visits = state.placeVisits.get(locId)?.visits ?? 0
   if (state.discoveredLocationIds.has(locId) || visits > 0) return "discovered"
-  if (adjacentDiscovered(locId, state, memory)) return "rumored"
+  if (adjacentDiscovered(locId, state, revealed)) return "rumored"
   return "undiscovered"
 }
 
@@ -107,10 +118,18 @@ export function buildRegionMapModel(
   const region = regionById(regionId)
   const title = region ? `Around ${region.hubLabel}` : `Around ${regionId}`
   const locs = locationsInRegion(regionId)
+  const exits = locs.flatMap((loc) => loc.exits)
+  const revealed = new Set(exits.filter(mapExitVisibility(memory)))
+  // An always-open return door must not reveal a secret room from the outside.
+  const visible = locs.filter((loc) => {
+    if (loc.id === state.currentLocationId) return true
+    const entrances = exits.filter((exit) => exit.to === loc.id)
+    return !entrances.length || entrances.some((exit) => revealed.has(exit))
+  })
   const nodes: RegionMapNode[] = []
   const edges: RegionMapEdge[] = []
 
-  for (const loc of locs) {
+  for (const loc of visible) {
     const layout = HARBOR_LAYOUT[loc.id]
     if (!layout && regionId === "harbor_estuary") continue
     const visits = state.placeVisits.get(loc.id)?.visits ?? 0
@@ -122,7 +141,7 @@ export function buildRegionMapModel(
       regionId,
       x: layout?.x ?? 0.5,
       y: layout?.y ?? 0.5,
-      state: nodeState(loc.id, state, memory),
+      state: nodeState(loc.id, state, revealed),
       visits,
     })
   }
@@ -141,9 +160,9 @@ export function buildRegionMapModel(
     })
   }
 
-  for (const loc of locs) {
+  for (const loc of visible) {
     for (const exit of loc.exits) {
-      if (!isExitRevealed(exit, memory)) continue
+      if (!revealed.has(exit)) continue
       const locked = !!exit.lockedUntil && !hasQuestFlag(memory, exit.lockedUntil)
       edges.push({
         from: loc.id,
@@ -223,8 +242,7 @@ export function neighbors(
 ): Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> {
   const loc = locationById(from)
   const out: Array<{ to: LocationId; exit: Exit; travelTurns: TravelTurnCost }> = []
-  for (const exit of loc.exits) {
-    if (!isExitRevealed(exit, memory)) continue
+  for (const exit of loc.exits.filter(mapExitVisibility(memory))) {
     out.push({ to: exit.to, exit, travelTurns: exitTravelTurns(from, exit) })
   }
   return out

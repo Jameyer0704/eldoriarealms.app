@@ -5,6 +5,11 @@ export function utcDayString(date = new Date()): string {
   return date.toISOString().slice(0, 10)
 }
 
+function gameDay(memory: unknown): number {
+  const world = (memory as { world?: { clock?: unknown } } | undefined)?.world
+  return readClockDay(world?.clock ? world : memory)
+}
+
 export function questRepeatableCadence(def: QuestDef): ResetCadence {
   return def.repeatable?.cadence ?? "none"
 }
@@ -22,6 +27,7 @@ export function shouldResetRepeatableQuest(
   def: QuestDef,
   progress: QuestProgress,
   now = new Date(),
+  memory?: unknown,
 ): boolean {
   if (!isRepeatableQuest(def) || progress.status !== "complete") return false
   const cadence = questRepeatableCadence(def)
@@ -29,34 +35,31 @@ export function shouldResetRepeatableQuest(
   if (max != null && (progress.completionCount ?? 0) >= max) return false
   if (cadence === "daily_utc") {
     const today = utcDayString(now)
-    return progress.lastCompletedUtcDay !== today
+    return !!progress.lastCompletedUtcDay && progress.lastCompletedUtcDay < today
   }
-  return false
+  return (
+    cadence === "in_game_day" &&
+    progress.lastCompletedGameDay != null &&
+    progress.lastCompletedGameDay < gameDay(memory)
+  )
 }
 
 export function shouldExpireInProgressDaily(
   def: QuestDef,
   progress: QuestProgress,
-  memory: unknown,
+  _memory: unknown,
   now = new Date(),
 ): boolean {
   if (questRepeatableCadence(def) !== "daily_utc") return false
-  if (progress.status !== "active" && progress.status !== "available") return false
-  const today = utcDayString(now)
-  if (progress.lastCompletedUtcDay && progress.lastCompletedUtcDay !== today) return true
-  const startedDay = progress.updatedTurn ? undefined : undefined
-  void startedDay
-  void readClockDay(memory)
-  return false
+  if (progress.status !== "active") return false
+  return !!progress.lastCompletedUtcDay && progress.lastCompletedUtcDay < utcDayString(now)
 }
 
 export function resetRepeatableProgress(
   def: QuestDef,
   progress: QuestProgress,
   turn: number,
-  now = new Date(),
 ): QuestProgress {
-  const completions = (progress.completionCount ?? 0) + 1
   return {
     questId: def.id,
     status: "available",
@@ -64,13 +67,15 @@ export function resetRepeatableProgress(
     doneStepIds: [],
     branchChoices: {},
     updatedTurn: turn,
-    completionCount: completions,
-    lastCompletedTurn: progress.updatedTurn,
-    lastCompletedUtcDay: utcDayString(now),
+    completionCount: progress.completionCount ?? 1,
   }
 }
 
-export function markQuestFailed(progress: QuestProgress, turn: number, hint?: string): QuestProgress {
+export function markQuestFailed(
+  progress: QuestProgress,
+  turn: number,
+  hint?: string,
+): QuestProgress {
   return {
     ...progress,
     status: "failed",
@@ -93,6 +98,7 @@ export function onQuestCompleted(
   def: QuestDef,
   turn: number,
   now = new Date(),
+  memory?: unknown,
 ): QuestProgress {
   const base: QuestProgress = {
     ...progress,
@@ -101,7 +107,12 @@ export function onQuestCompleted(
     updatedTurn: turn,
     completionCount: (progress.completionCount ?? 0) + 1,
     lastCompletedTurn: turn,
-    ...(isRepeatableQuest(def) ? { lastCompletedUtcDay: utcDayString(now) } : {}),
+    ...(questRepeatableCadence(def) === "daily_utc"
+      ? { lastCompletedUtcDay: utcDayString(now) }
+      : {}),
+    ...(questRepeatableCadence(def) === "in_game_day"
+      ? { lastCompletedGameDay: gameDay(memory) }
+      : {}),
   }
   return base
 }
