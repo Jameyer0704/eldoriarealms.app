@@ -36,16 +36,16 @@ describe("resolveExplorePlayerAction", () => {
       scene(),
     )
     expect(result.refused).toBeUndefined()
-    expect(result.applied.some((e) => e.type === "grant_item" && e.itemId === "i-salt-glass-bead")).toBe(true)
+    expect(result.applied.some((e) => e.type === "grant_item" && e.itemId === "i_salt_glass_bead")).toBe(true)
   })
 
   it("hides cove exit until the reveal flag is set", () => {
-    const cove = scene().hotspots.find((h) => h.id === "hs-exit-cove")!
+    const coveId = "hs-exit-cove"
     const hidden = resolveExplorePlayerAction(
       {
         action: action({
           verb: "go_through",
-          target: { kind: "door", id: cove.id },
+          target: { kind: "door", id: coveId },
         }),
         locationId: "loc-harbor-docks",
         conditionContext: { questFlags: {} },
@@ -59,7 +59,7 @@ describe("resolveExplorePlayerAction", () => {
         action: action({
           id: "act-cove-open",
           verb: "go_through",
-          target: { kind: "door", id: cove.id },
+          target: { kind: "door", id: coveId },
         }),
         locationId: "loc-harbor-docks",
         conditionContext: { questFlags: { ysra_cove_unlocked: true } },

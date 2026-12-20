@@ -39,6 +39,18 @@ export const exploreActionRequestSchema = z.object({
     .object({
       takenLoot: z.array(z.string()).optional(),
       pos: z.record(z.object({ x: z.number(), y: z.number() })).optional(),
+      shops: z.record(z.unknown()).optional(),
+    })
+    .optional(),
+  economyState: z
+    .object({
+      goldGp: z.number().nonnegative().optional(),
+      stacks: z.array(z.object({ itemId: z.string(), quantity: z.number().int().positive() })).optional(),
+      gameDay: z.number().int().positive().optional(),
+      wantedLevel: z.number().int().nonnegative().optional(),
+      factionRep: z.number().optional(),
+      confirmQuestSell: z.boolean().optional(),
+      activeQuestItems: z.record(z.object({ questTitle: z.string() })).optional(),
     })
     .optional(),
   conditionContext: z
@@ -56,11 +68,12 @@ export type ExploreActionValidation =
 
 function contextFromRequest(req: ExploreActionRequest): ConditionContext {
   const raw = req.conditionContext
+  const stacks = req.economyState?.stacks ?? []
   return {
     time: (raw?.time as ConditionContext["time"]) ?? "afternoon",
     allowMature: raw?.allowMature ?? true,
     questFlags: raw?.questFlags ?? {},
-    inventoryItemIds: new Set(),
+    inventoryItemIds: new Set(stacks.map((s) => s.itemId)),
     bondStages: {},
   }
 }

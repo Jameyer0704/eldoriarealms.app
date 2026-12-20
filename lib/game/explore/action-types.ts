@@ -1,3 +1,4 @@
+import type { InventoryStackRow } from "@/lib/game/items/types"
 import type { PlayerAction } from "@/lib/game/explore/schema"
 
 export type ExploreTargetKind = NonNullable<PlayerAction["target"]>["kind"]
@@ -35,6 +36,11 @@ export type ActionResult = {
   narrationHint: string
   refused?: { reason: string }
   rollPending?: { check: string; dc: number }
+  inventoryState?: { goldGp: number; stacks: InventoryStackRow[] }
+  exploreEconomyState?: {
+    takenLoot: string[]
+    shops: Record<string, unknown>
+  }
 }
 
 export type ExploreActionRequest = {
@@ -43,6 +49,16 @@ export type ExploreActionRequest = {
   exploreState?: {
     takenLoot?: string[]
     pos?: Record<string, { x: number; y: number }>
+    shops?: Record<string, unknown>
+  }
+  economyState?: {
+    goldGp?: number
+    stacks?: InventoryStackRow[]
+    gameDay?: number
+    wantedLevel?: number
+    factionRep?: number
+    confirmQuestSell?: boolean
+    activeQuestItems?: Record<string, { questTitle: string }>
   }
   conditionContext?: {
     time?: string

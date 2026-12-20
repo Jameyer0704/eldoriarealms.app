@@ -15,7 +15,7 @@ describe("explore radial markup", () => {
     expect(css).toMatch(/min-height:\s*44px/)
     expect(read("components/explore/explore-radial-menu.tsx")).toMatch(/role="menu"/)
     expect(read("components/explore/explore-stage.tsx")).toMatch(/ExploreRadialMenu/)
-    expect(read("components/explore/explore-stage.tsx")).toMatch(/submitExplorePlayerAction/)
+    expect(read("components/explore/explore-stage.tsx")).toMatch(/useExploreEconomyActions/)
   })
 
   it("ships Lyra radial icons for every verb label", () => {

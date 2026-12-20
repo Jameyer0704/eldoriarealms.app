@@ -1,5 +1,5 @@
 import type { ActionResult, ExploreActionRequest, EngineEffect } from "@/lib/game/explore/action-types"
-import { exploreEconomyResolverStub } from "@/lib/game/explore/e5-resolver-stub"
+import { isExploreEconomyVerb, resolveExploreEconomyAction } from "@/lib/game/explore/economy-action"
 import { evaluateCondition } from "@/lib/game/explore/conditions"
 import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
 import type { ExploreScene } from "@/lib/game/explore/schema"
@@ -31,7 +31,19 @@ export function resolveExplorePlayerAction(req: ExploreActionRequest, scene: Exp
   let refused: { reason: string } | undefined
   let rollPending: ActionResult["rollPending"]
 
-  const locationId = validScene.locationId
+  if (isExploreEconomyVerb(action.verb)) {
+    const economy = resolveExploreEconomyAction(req, validScene, hotspot, ctx)
+    const result: ActionResult = {
+      actionId: economy.actionId,
+      applied: economy.refused ? [] : economy.applied,
+      narrationHint: economy.refused ? "" : economy.narrationHint,
+      refused: economy.refused,
+      inventoryState: economy.inventoryState,
+      exploreEconomyState: economy.exploreEconomyState,
+    }
+    idempotentResults.set(action.id, result)
+    return result
+  }
 
   switch (action.verb) {
     case "inspect": {
@@ -40,40 +52,6 @@ export function resolveExplorePlayerAction(req: ExploreActionRequest, scene: Exp
     }
     case "talk": {
       narrationHint = `You approach ${hotspot.label} to speak.`
-      break
-    }
-    case "pick_up": {
-      const loot = hotspot.loot?.[0]
-      if (!loot) {
-        refused = { reason: "There is nothing to pick up." }
-        break
-      }
-      effects.push(
-        ...exploreEconomyResolverStub.resolvePickUp({
-          locationId,
-          hotspotId: hotspot.id,
-          itemId: loot.itemId,
-          qty: loot.qty,
-        }),
-      )
-      narrationHint = `You pick up ${hotspot.label}.`
-      break
-    }
-    case "open": {
-      const loot = hotspot.loot ?? []
-      if (!loot.length) {
-        narrationHint = `You open ${hotspot.label}. It is empty.`
-        effects.push({ type: "mark_loot_taken", hotspotId: hotspot.id })
-        break
-      }
-      effects.push(
-        ...exploreEconomyResolverStub.resolveOpenContainer({
-          locationId,
-          hotspotId: hotspot.id,
-          loot,
-        }),
-      )
-      narrationHint = `You open ${hotspot.label} and take what you can carry.`
       break
     }
     case "go_through": {
@@ -102,20 +80,6 @@ export function resolveExplorePlayerAction(req: ExploreActionRequest, scene: Exp
     case "attack": {
       rollPending = { check: "Sleight of Hand", dc: action.verb === "attack" ? 14 : 12 }
       narrationHint = `You attempt ${action.verb.replace("_", " ")} on ${hotspot.label}.`
-      break
-    }
-    case "buy": {
-      const buy = exploreEconomyResolverStub.resolveBuy({
-        locationId,
-        hotspotId: hotspot.id,
-        shopId: hotspot.refId,
-      })
-      if (buy.refused) {
-        refused = { reason: buy.refused }
-      } else {
-        effects.push(...buy.effects)
-        narrationHint = `You browse ${hotspot.label}.`
-      }
       break
     }
     case "flirt":
