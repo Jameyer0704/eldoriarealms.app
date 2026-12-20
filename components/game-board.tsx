@@ -84,7 +84,7 @@ import {
 import { BondChangeNote } from "@/components/bonds/bond-change-note"
 import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
-import { resolveLocationId } from "@/lib/game/locations"
+import { LOCATIONS, resolveLocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
 import {
@@ -225,7 +225,7 @@ export function GameBoard({
   isGuest = false,
   playStreak = 0,
   usPurchasesAllowed = true,
-  exploreScenesByLocationId = {},
+  exploreScenesByLocationId,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
 
@@ -1508,7 +1508,9 @@ export function GameBoard({
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
   const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
-  const exploreScene = exploreLocationId ? exploreScenesByLocationId[exploreLocationId] : undefined
+  const exploreScene = exploreLocationId ? exploreScenesByLocationId?.[exploreLocationId] : undefined
+  const missingScenes = exploreScenesByLocationId &&
+    LOCATIONS.some(({ id }) => !exploreScenesByLocationId[id])
 
   const submitExploreTurn = useCallback(
     async (exploreRequest: ExploreActionRequest, hint: string) => {
@@ -1777,6 +1779,16 @@ export function GameBoard({
           voyage={soloCourt ? storyMemory?.tideglass : undefined}
         />
         <AmbienceHost />
+
+        {!isInitializing && missingScenes && (
+          <p
+            role="status"
+            className="flex shrink-0 items-center gap-2 border-b border-primary/30 bg-primary/10 px-4 py-2 text-sm"
+          >
+            <AlertCircle aria-hidden className="size-4 shrink-0 text-primary" />
+            Some interactive scenes couldn’t load. You can keep playing the story.
+          </p>
+        )}
 
         {!isInitializing && (
           <SaveStoryBanner
