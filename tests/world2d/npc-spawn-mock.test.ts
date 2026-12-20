@@ -182,4 +182,37 @@ describe("spawnNpcs and createInteractions contract", () => {
     interactions.update({ x: 42, y: 40 })
     expect(interactions.prompt().visible).toBe(false)
   })
+
+  it("keeps a once-chest interactable when the open submit fails", async () => {
+    const scene = mockScene()
+    const interactions = createInteractions(
+      scene as never,
+      [
+        {
+          type: "chest",
+          x: 40,
+          y: 40,
+          properties: [
+            { name: "loot_id", value: "i-ferry-rope-bracelet" },
+            { name: "once", value: true },
+          ],
+        },
+      ],
+      {
+        onTalk: () => undefined,
+        onDoor: () => undefined,
+        onTravel: () => undefined,
+        onSign: () => undefined,
+        onChest: () => false,
+        onHotspot: () => undefined,
+        mobile: false,
+      },
+    )
+    interactions.update({ x: 42, y: 40 })
+    expect(interactions.prompt().verb).toBe("Open")
+    await interactions.trigger()
+    interactions.update({ x: 42, y: 40 })
+    expect(interactions.prompt().visible).toBe(true)
+    expect(interactions.prompt().verb).toBe("Open")
+  })
 })

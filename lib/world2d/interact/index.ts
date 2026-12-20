@@ -12,6 +12,7 @@ import {
   type Interactable,
   type PromptVerb,
 } from "@/lib/world2d/interact/objects"
+import { resolveTiledObjects } from "@/lib/world2d/npc/tiled"
 
 export type { Interactable, PromptVerb }
 export { parseInteractables, promptVerbFor, markerFrameFor }
@@ -54,7 +55,7 @@ export type InteractHandlers = {
   onDoor: (door: DoorPayload) => void | Promise<void>
   onTravel: (t: TravelPayload) => void | Promise<void>
   onSign: (text: string) => void | Promise<void>
-  onChest: (loot: ChestLoot | string) => void | Promise<void>
+  onChest: (loot: ChestLoot | string) => void | boolean | Promise<void | boolean>
   onHotspot: (id: string) => void | Promise<void>
   takenLoot?: string[]
   storyMemory?: unknown
@@ -99,13 +100,14 @@ function mapFromScene(scene: SceneLike, objects: unknown): unknown {
   const cached = rec.cache?.tilemap?.get?.("region-map")
   if (cached?.data) return cached.data
   if (cached) return cached
-  const list = Array.isArray(objects) ? objects : []
-  const max = list.reduce((m, obj) => {
-    const o = obj as { x?: number; y?: number }
-    return Math.max(m, o.x ?? 0, o.y ?? 0)
-  }, 0)
-  // 96×54 logical map is 3072×1728; larger coords are 64px Tiled art space.
-  if (max > 3200) return { tileWidth: 64, width: 96, height: 54 }
+  if (objects && typeof objects === "object" && !Array.isArray(objects)) {
+    const tiled = objects as { tilewidth?: number; tileWidth?: number; layers?: unknown }
+    if (tiled.tilewidth || tiled.tileWidth || tiled.layers) return objects
+  }
+  const list = resolveTiledObjects(null, objects)
+  const max = list.reduce((m, obj) => Math.max(m, obj.x ?? 0, obj.y ?? 0), 0)
+  // 96×54 logical map is 3072×1728; maps-v1 uses 64px tiles (6144×3456).
+  if (max > 1728) return { tileWidth: 64, width: 96, height: 54 }
   return { tileWidth: 32, width: 96, height: 54 }
 }
 
@@ -230,12 +232,18 @@ export function createInteractions(
       return
     }
     if (item.kind === "chest") {
-      await handlers.onChest({
-        loot_id: item.lootId ?? item.id,
-        once: item.once !== false,
-        chestId: item.id,
-      })
-      if (item.once !== false) {
+      let opened = true
+      try {
+        const result = await handlers.onChest({
+          loot_id: item.lootId ?? item.id,
+          once: item.once !== false,
+          chestId: item.id,
+        })
+        if (result === false) opened = false
+      } catch {
+        opened = false
+      }
+      if (opened && item.once !== false) {
         openedOnce.add(item.id)
         const idx = items.findIndex((row) => row.id === item.id)
         if (idx >= 0) items.splice(idx, 1)

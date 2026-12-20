@@ -95,7 +95,8 @@ describe("DM handoff reuses the hotspot explore path", () => {
     expect(sign?.request.action.verb).toBe("inspect")
     const chest = buildChestHandoff(ctx, { loot_id: "i-ferry-rope-bracelet", once: true })
     expect(chest?.request.action.verb).toBe("open")
-    expect(chest?.request.exploreState?.takenLoot).toContain("i-ferry-rope-bracelet")
+    expect(chest?.request.exploreState?.takenLoot ?? []).not.toContain("i-ferry-rope-bracelet")
+    expect(chest?.request.exploreState?.takenLoot ?? []).not.toContain(chest?.request.action.target?.id)
     const hotspot = buildHotspotHandoff(ctx, "hs-tide-register")
     expect(hotspot.request.action.target?.id).toBe("hs-tide-register")
     expect(hotspot.request.action.verb).toBe("inspect")
@@ -153,6 +154,11 @@ describe("runtime art copies", () => {
       for (const file of [
         "mira-walk.png",
         "npc-gran-hesk-walk.png",
+        "npc-ysra-venn-walk.png",
+        "npc-ysra-venn-idle.png",
+        "npc-kael-thornmantle-walk.png",
+        "npc-dame-ilsa-brennick-idle.png",
+        "sprites-v1.2-anims.json",
         "slice-markers-atlas.png",
         "door-locked-day.png",
       ]) {

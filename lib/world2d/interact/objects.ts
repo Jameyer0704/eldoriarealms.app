@@ -1,10 +1,11 @@
 import {
-  asObjectList,
   objectFeetLogical,
   objectProps,
   objectType,
   propBool,
   propString,
+  propStringAny,
+  resolveTiledObjects,
   type TiledObjectLike,
 } from "@/lib/world2d/npc/tiled"
 import { canonicalHotspotId, canonicalNpcId, hotspotIdForCanonicalNpc } from "@/lib/world2d/hotspot-ids"
@@ -41,8 +42,9 @@ const KINDS = new Set<InteractKind>([
 export function parseInteractables(map: unknown, objects: unknown): Interactable[] {
   const out: Interactable[] = []
   let i = 0
-  for (const obj of asObjectList(objects) as TiledObjectLike[]) {
-    const kind = objectType(obj) as InteractKind
+  for (const obj of resolveTiledObjects(map, objects) as TiledObjectLike[]) {
+    const rawKind = objectType(obj)
+    const kind = (rawKind === "warp" ? "travel" : rawKind) as InteractKind
     if (!KINDS.has(kind)) continue
     const props = objectProps(obj)
     const feet = objectFeetLogical(map, obj)
@@ -55,27 +57,27 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
       label: propString(props, "label") || obj.name || kind,
     }
     if (kind === "npc" || kind === "quest_giver") {
-      base.npcId = canonicalNpcId(propString(props, "npc_id") || obj.name || id)
-      base.questId = propString(props, "quest_id") || undefined
-      const hotspotProp = propString(props, "hotspot_id")
+      base.npcId = canonicalNpcId(propStringAny(props, ["npc_id", "npcId"]) || obj.name || id)
+      base.questId = propStringAny(props, ["quest_id", "questId"]) || undefined
+      const hotspotProp = propStringAny(props, ["hotspot_id", "hotspotId"])
       base.hotspotId = hotspotProp ? canonicalHotspotId(hotspotProp) : hotspotIdForCanonicalNpc(base.npcId)
     } else if (kind === "door") {
-      base.targetMap = propString(props, "target_map")
-      base.targetSpawn = propString(props, "target_spawn")
+      base.targetMap = propStringAny(props, ["target_map", "targetMap", "locationId", "toRegionId"])
+      base.targetSpawn = propStringAny(props, ["target_spawn", "targetSpawn", "toSpawnKey"])
       base.locked = propBool(props, "locked", false)
       base.label = propString(props, "label") || obj.name || "Door"
     } else if (kind === "travel") {
-      base.targetMap = propString(props, "target_map")
-      base.targetSpawn = propString(props, "target_spawn")
+      base.targetMap = propStringAny(props, ["target_map", "targetMap", "toRegionId", "locationId"])
+      base.targetSpawn = propStringAny(props, ["target_spawn", "targetSpawn", "toSpawnKey"])
       base.label = propString(props, "label") || obj.name || "Travel"
     } else if (kind === "sign") {
       base.text = propString(props, "text") || obj.name || ""
       base.label = base.text || "Sign"
     } else if (kind === "chest") {
-      base.lootId = propString(props, "loot_id") || obj.name || id
+      base.lootId = propStringAny(props, ["loot_id", "lootId"]) || obj.name || id
       base.once = propBool(props, "once", true)
     } else if (kind === "hotspot") {
-      base.hotspotId = canonicalHotspotId(propString(props, "hotspot_id") || obj.name || id)
+      base.hotspotId = canonicalHotspotId(propStringAny(props, ["hotspot_id", "hotspotId"]) || obj.name || id)
       base.label = propString(props, "label") || base.hotspotId
     }
     out.push(base)

@@ -1,11 +1,11 @@
 import {
-  asObjectList,
   objectFeetLogical,
   objectProps,
   objectType,
   parsePathTiles,
-  propNumber,
-  propString,
+  propNumberAny,
+  propStringAny,
+  resolveTiledObjects,
   type TilePoint,
   type TiledObjectLike,
 } from "@/lib/world2d/npc/tiled"
@@ -33,26 +33,26 @@ function behaviorOf(raw: string): NpcBehaviorKind {
 
 export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[] {
   const out: ParsedNpcSpawn[] = []
-  for (const obj of asObjectList(objects) as TiledObjectLike[]) {
+  for (const obj of resolveTiledObjects(map, objects) as TiledObjectLike[]) {
     const type = objectType(obj)
     if (type !== "npc" && type !== "quest_giver") continue
     const props = objectProps(obj)
-    const rawId = propString(props, "npc_id") || obj.name || ""
+    const rawId = propStringAny(props, ["npc_id", "npcId"]) || obj.name || ""
     if (!rawId) continue
     const npcId = canonicalNpcId(rawId)
     const feet = objectFeetLogical(map, obj)
-    const path = parsePathTiles(propString(props, "path"), map)
-    const behavior = type === "quest_giver" ? "idle" : behaviorOf(propString(props, "behavior", "idle"))
-    const hotspotProp = propString(props, "hotspot_id")
+    const path = parsePathTiles(propStringAny(props, ["path"]), map)
+    const behavior = type === "quest_giver" ? "idle" : behaviorOf(propStringAny(props, ["behavior"], "idle"))
+    const hotspotProp = propStringAny(props, ["hotspot_id", "hotspotId"])
     out.push({
       npcId,
-      sprite: propString(props, "sprite"),
+      sprite: propStringAny(props, ["sprite"]),
       behavior: behavior === "patrol" && path.length === 0 ? "idle" : behavior,
-      radiusTiles: propNumber(props, "radius_tiles", behavior === "wander" ? 3 : 0),
+      radiusTiles: propNumberAny(props, ["radius_tiles", "radiusTiles"], behavior === "wander" ? 3 : 0),
       path,
       x: feet.x,
       y: feet.y,
-      questId: propString(props, "quest_id") || undefined,
+      questId: propStringAny(props, ["quest_id", "questId"]) || undefined,
       questGiver: type === "quest_giver",
       hotspotId: hotspotProp ? canonicalHotspotId(hotspotProp) : hotspotIdForCanonicalNpc(npcId),
     })

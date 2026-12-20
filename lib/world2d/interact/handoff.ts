@@ -123,20 +123,7 @@ export function buildChestHandoff(
     : hotspot?.defaultAction === "pick_up" || hotspot?.actions.includes("pick_up")
       ? "pick_up"
       : "open"
-  const turn = turnFor(ctx, verb, hotspotId)
-  if (loot.once !== false) {
-    const taken = new Set(turn.request.exploreState?.takenLoot ?? [])
-    taken.add(loot.loot_id)
-    taken.add(hotspotId)
-    turn.request = {
-      ...turn.request,
-      exploreState: {
-        ...turn.request.exploreState,
-        takenLoot: [...taken],
-      },
-    }
-  }
-  return turn
+  return turnFor(ctx, verb, hotspotId)
 }
 
 export function buildDoorHandoff(
@@ -187,7 +174,7 @@ export function createWorld2dDmHandlers(opts: {
   onDoor: (door: { label?: string; target_map?: string; locked?: boolean }) => Promise<void>
   onTravel: (t: { label?: string; target_map?: string }) => Promise<void>
   onSign: (text: string) => Promise<void>
-  onChest: (loot: { loot_id: string; once?: boolean; chestId?: string } | string) => Promise<void>
+  onChest: (loot: { loot_id: string; once?: boolean; chestId?: string } | string) => Promise<boolean>
   onHotspot: (id: string) => Promise<void>
 } {
   const { dmCtx, submit } = opts
@@ -216,7 +203,7 @@ export function createWorld2dDmHandlers(opts: {
     },
     async onChest(loot) {
       const payload = typeof loot === "string" ? { loot_id: loot, once: true } : loot
-      await submitWorld2dDmTurn(submit, buildChestHandoff(dmCtx, payload))
+      return submitWorld2dDmTurn(submit, buildChestHandoff(dmCtx, payload))
     },
     async onHotspot(id) {
       await submitWorld2dDmTurn(submit, buildHotspotHandoff(dmCtx, id))

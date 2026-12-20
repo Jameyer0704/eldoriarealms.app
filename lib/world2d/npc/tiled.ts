@@ -46,6 +46,31 @@ export function propString(props: Record<string, unknown>, key: string, fallback
   return fallback
 }
 
+/** First non-empty string among snake_case and maps-v1 camelCase keys. */
+export function propStringAny(
+  props: Record<string, unknown>,
+  keys: readonly string[],
+  fallback = "",
+): string {
+  for (const key of keys) {
+    const v = propString(props, key, "")
+    if (v) return v
+  }
+  return fallback
+}
+
+export function propNumberAny(
+  props: Record<string, unknown>,
+  keys: readonly string[],
+  fallback: number,
+): number {
+  for (const key of keys) {
+    if (props[key] === undefined) continue
+    return propNumber(props, key, fallback)
+  }
+  return fallback
+}
+
 export function propNumber(props: Record<string, unknown>, key: string, fallback: number): number {
   const v = props[key]
   if (typeof v === "number" && Number.isFinite(v)) return v
@@ -77,6 +102,35 @@ export function asObjectList(objects: unknown): TiledObjectLike[] {
     }
   }
   return []
+}
+
+function objectsFromMapLayers(map: unknown): TiledObjectLike[] {
+  if (!map || typeof map !== "object") return []
+  const rec = map as {
+    getObjectLayer?: (name: string) => { objects?: unknown } | null
+    layers?: Array<{ name?: string; type?: string; objects?: unknown }>
+  }
+  if (typeof rec.getObjectLayer === "function") {
+    const layer = rec.getObjectLayer("objects")
+    const list = asObjectList(layer)
+    if (list.length) return list
+  }
+  if (!Array.isArray(rec.layers)) return []
+  const named = rec.layers.find(
+    (layer) => layer.name === "objects" && (layer.type === "objectgroup" || Array.isArray(layer.objects)),
+  )
+  if (named) return asObjectList(named)
+  const any = rec.layers.find((layer) => layer.type === "objectgroup" || Array.isArray(layer.objects))
+  return any ? asObjectList(any) : []
+}
+
+/** Object list from the `objects` argument, or from a maps-v1 `.tmj` `objects` layer. */
+export function resolveTiledObjects(map: unknown, objects: unknown): TiledObjectLike[] {
+  const direct = asObjectList(objects)
+  if (direct.length) return direct
+  const fromArg = objectsFromMapLayers(objects)
+  if (fromArg.length) return fromArg
+  return objectsFromMapLayers(map)
 }
 
 export function mapTileWidth(map: unknown): number {

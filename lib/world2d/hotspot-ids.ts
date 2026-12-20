@@ -8,29 +8,62 @@ export const HOTSPOT_ID_ALIASES: Record<string, string> = {
   "hs-npc-orren-vale": "hs-orren",
 }
 
-/** Canonical NPC ids used by map `npc` objects, sprites, and talk context. */
-export const NPC_ID_ALIASES: Record<string, string> = {
-  "ysra-venn": "ysra-venn",
-  ysra_venn: "ysra-venn",
-  "hs-ysra": "ysra-venn",
-  "hs-npc-ysra-venn": "ysra-venn",
-  "orren-vale": "orren-vale",
-  orren_vale: "orren-vale",
-  "hs-orren": "orren-vale",
-  "hs-npc-orren-vale": "orren-vale",
-  "nerissa-tide": "nerissa-tide",
-  nerissa_tide: "nerissa-tide",
-  "hs-npc-nerissa-tide": "nerissa-tide",
-  "gran-hesk": "gran-hesk",
-  gran_hesk: "gran-hesk",
-  "hs-npc-gran-hesk": "gran-hesk",
-  "prior-aldrin": "prior-aldrin",
-  prior_aldrin: "prior-aldrin",
-  "hs-npc-prior-aldrin": "prior-aldrin",
-  "seraphine-dumont": "seraphine-dumont",
-  seraphine_dumont: "seraphine-dumont",
-  "hs-npc-seraphine-dumont": "seraphine-dumont",
+const CANON_NPC_IDS = [
+  "kael-thornmantle",
+  "isyra-vale",
+  "tomas-briar",
+  "ysra-venn",
+  "orren-vale",
+  "miri-lark",
+  "cael-maren",
+  "mara",
+  "corwin-tamsell",
+  "nerissa-tide",
+  "pell-ashby",
+  "nyx-arden",
+  "dame-ilsa-brennick",
+  "gran-hesk",
+  "prior-aldrin",
+  "seraphine-dumont",
+] as const
+
+const NPC_SHORT_ALIASES: Record<string, string> = {
+  kael: "kael-thornmantle",
+  isyra: "isyra-vale",
+  tomas: "tomas-briar",
+  ysra: "ysra-venn",
+  orren: "orren-vale",
+  miri: "miri-lark",
+  cael: "cael-maren",
+  mara: "mara",
+  corwin: "corwin-tamsell",
+  nerissa: "nerissa-tide",
+  pell: "pell-ashby",
+  nyx: "nyx-arden",
+  "dame-ilsa": "dame-ilsa-brennick",
+  dame_ilsa: "dame-ilsa-brennick",
+  gran: "gran-hesk",
+  prior: "prior-aldrin",
+  seraphine: "seraphine-dumont",
 }
+
+function buildNpcIdAliases(): Record<string, string> {
+  const out: Record<string, string> = {
+    "hs-ysra": "ysra-venn",
+    "hs-orren": "orren-vale",
+    ...NPC_SHORT_ALIASES,
+  }
+  for (const id of CANON_NPC_IDS) {
+    out[id] = id
+    out[id.replace(/-/g, "_")] = id
+    out[`hs-npc-${id}`] = id
+    out[`npc-${id}`] = id
+  }
+  return out
+}
+
+/** Canonical NPC ids used by map `npc` objects, sprites, and talk context. */
+export const NPC_ID_ALIASES: Record<string, string> = buildNpcIdAliases()
 
 const NPC_TO_HOTSPOT: Record<string, string> = {
   "ysra-venn": "hs-ysra",
