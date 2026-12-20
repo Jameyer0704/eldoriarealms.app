@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import {
   collisionForRegion,
   detectEdgeWallRows,
+  detectGroundCheckerboard,
+  detectRepeatedFacadeWalls,
   validateGeneratedMap,
   validatePathConnectivity,
 } from "@/lib/world2d/map-generator"
@@ -29,6 +31,11 @@ describe("world2d region maps", () => {
       expect(
         validatePathConnectivity(walkable, regionJson),
         validatePathConnectivity(walkable, regionJson).join("\n"),
+      ).toEqual([])
+      expect(detectGroundCheckerboard(map), detectGroundCheckerboard(map).join("\n")).toEqual([])
+      expect(
+        detectRepeatedFacadeWalls(map),
+        detectRepeatedFacadeWalls(map).join("\n"),
       ).toEqual([])
     })
   }
