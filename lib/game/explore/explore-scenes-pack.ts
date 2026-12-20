@@ -1,23 +1,51 @@
+import { loadAuthoredLocations } from "@/lib/content/authored"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
-import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { loadAllExploreScenes } from "@/lib/game/explore/load-scenes"
 import type { ExploreScene } from "@/lib/game/explore/schema"
-import { LOCATIONS } from "@/lib/game/locations"
 import { logger } from "@/lib/logger"
 
-/** Send only playable rooms, keyed by the same IDs the board resolves on travel. */
+function packKeyForScene(scene: ExploreScene): string {
+  return scene.locationId.replaceAll("-", "_")
+}
+
+/** Send playable rooms from the full authored catalog, keyed like travel-graph location ids. */
 export function serializeExploreScenesPack(): Record<string, ExploreScene> {
   const out: Record<string, ExploreScene> = {}
   const failures: Record<string, string> = {}
-  for (const { id } of LOCATIONS) {
+
+  const reportInvalid = (source: string, error: unknown) => {
+    if (error instanceof SyntaxError) {
+      logger.error("explore_scene_batch_invalid_json", { source })
+      return
+    }
+    logger.error("explore_scene_skipped", {
+      source,
+      reason: String(error).split("\n", 1)[0],
+    })
+  }
+
+  const locations = loadAuthoredLocations({ onInvalidLocation: reportInvalid })
+  let byLocationId: Map<string, ExploreScene>
+  try {
+    byLocationId = loadAllExploreScenes({
+      locations,
+      onInvalidScene: reportInvalid,
+    }).byLocationId
+  } catch (error) {
+    logger.error("explore_scene_pack_failed", { error: String(error) })
+    return {}
+  }
+
+  for (const scene of byLocationId.values()) {
+    const packKey = packKeyForScene(scene)
     try {
-      // Share the action loader's authored locations, sidecar precedence and cache.
-      const scene = getExploreSceneByLocationId(id)
-      if (scene) out[id] = sceneForRenderer(scene)
+      out[packKey] = sceneForRenderer(scene)
     } catch (error) {
       // Only this room falls back to the story and map. Keep rendering later rooms.
-      failures[id] = String(error)
+      failures[packKey] = String(error)
     }
   }
+
   if (Object.keys(failures).length) logger.error("explore_scene_pack_failed", { failures })
   return out
 }
