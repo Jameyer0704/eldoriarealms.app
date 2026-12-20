@@ -7,14 +7,14 @@
   "hubLocationId": "loc-harbor-docks",
   "chunks": [{ "locationId": "loc-harbor-docks", "chunkX": 1, "chunkY": 1 }],
   "spawns": {
-    "default": { "tileX": 45, "tileY": 29 },
-    "from:loc-rivervale": { "tileX": 42, "tileY": 32 }
+    "default": { "tileX": 45, "tileY": 28 },
+    "from:loc-rivervale": { "tileX": 42, "tileY": 31 }
   },
   "warps": [
     {
       "id": "warp-harbor-rivervale",
       "tileX": 42,
-      "tileY": 32,
+      "tileY": 31,
       "toRegionId": "rivervale",
       "toSpawnKey": "from:loc-harbor-docks",
       "turns": 1,

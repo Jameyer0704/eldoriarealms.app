@@ -38,6 +38,7 @@ import { randomUUID } from "crypto"
 import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
 import { omitPlayerNotesFromMemory } from "@/lib/game/player-notes"
+import { GAME_SESSION_ACCESS_DENIED } from "@/lib/auth/game-session-access"
 import { omitTurnReactionsFromMemory } from "@/lib/game/turn-reactions"
 
 // Validation schemas
@@ -552,7 +553,7 @@ export async function getGameSession(
     ))
   
   if (!playerAccess) {
-    throw new Error("You don't have access to this game session")
+    throw new Error(GAME_SESSION_ACCESS_DENIED)
   }
 
   return {

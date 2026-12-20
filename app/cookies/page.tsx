@@ -9,6 +9,8 @@ import { publicPageMetadata } from "@/lib/seo/public-routes"
 export const metadata = publicPageMetadata({
   title: "Cookie Policy — Eldoria",
   path: "/cookies",
+  description:
+    "Cookies Eldoria uses to keep you signed in, and how to turn optional analytics on or off.",
 })
 
 export default function CookiesPage() {

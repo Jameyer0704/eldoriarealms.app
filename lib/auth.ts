@@ -10,6 +10,8 @@ import {
   verifyGuestUserIdForPlay,
 } from "@/lib/auth/guest-session"
 import { readPlayUserBootstrap } from "@/lib/auth/play-user-store"
+import { GUEST_PLAY_COOKIE } from "@/lib/auth/guest-play-cookie"
+import { verifyGuestPlayCookieTicket } from "@/lib/auth/guest-play-ticket"
 
 const ANON_USER_COOKIE = "eldoria_user_id"
 const ANON_USER_NAME_COOKIE = "eldoria_user_name"
@@ -70,7 +72,19 @@ export async function requirePlayUser(options?: RequirePlayUserOptions): Promise
   }
   const guestId = await readVerifiedGuestId()
   if (guestId) return { id: guestId }
+  const playCookieGuestId = await readGuestPlayCookieUserId()
+  if (playCookieGuestId) return { id: playCookieGuestId }
   throw new AuthRequiredError()
+}
+
+async function readGuestPlayCookieUserId(): Promise<string | null> {
+  const secret = process.env.BETTER_AUTH_SECRET?.trim()
+  if (!secret) return null
+  const jar = await cookies()
+  const verified = verifyGuestPlayCookieTicket(jar.get(GUEST_PLAY_COOKIE)?.value, secret)
+  if (!verified) return null
+  if (!(await verifyGuestUserIdForPlay(verified.guestUserId))) return null
+  return verified.guestUserId
 }
 
 /**

@@ -60,7 +60,7 @@ describe("worlds directory", () => {
     expect(crumb.itemListElement.map((item) => item.name)).toEqual(["Eldoria", "Worlds"])
     expect(crumb.itemListElement[1]?.item).toBe(`${origin}/worlds`)
     const lore = breadcrumbJsonLd({ origin, slug: "llerivalen", title: "Llerivalen" })
-    expect(lore.itemListElement[1]).toMatchObject({ name: "World", item: `${origin}/world` })
+    expect(lore.itemListElement[1]).toMatchObject({ name: "Worlds", item: `${origin}/worlds` })
     const realm = breadcrumbJsonLd({
       origin,
       slug: "sunken-court",

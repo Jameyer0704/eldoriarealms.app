@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   PUBLIC_SITEMAP_PATHS,
+  ROBOTS_ALLOW,
   ROBOTS_DISALLOW,
   SEO_DESCRIPTION,
   allPublicSitemapPaths,
@@ -23,7 +24,6 @@ describe("public seo routes", () => {
       "/acceptable-use",
       "/ai-disclosure",
       "/affiliate-terms",
-      "/world",
       "/worlds",
       "/guides",
       "/play/fantasy-romance",
@@ -51,22 +51,24 @@ describe("public seo routes", () => {
       "/api/",
       "/admin/",
       "/game/",
-      "/account/",
+      "/account",
       "/dev/",
       "/join/",
       "/invite/",
       "/adventures",
     ])
+    expect([...ROBOTS_ALLOW]).toEqual(["/", "/s/"])
   })
 
   it("description is PG-13", () => {
     expect(SEO_DESCRIPTION).not.toMatch(/mature|nsfw|21\+/i)
-    expect(SEO_DESCRIPTION).toMatch(/Twelve turns/)
+    expect(SEO_DESCRIPTION).toBe("Eldoria: a free AI fantasy RPG in your browser")
   })
 
   it("adds lore urls without app surfaces", () => {
     const paths = allPublicSitemapPaths()
-    expect(paths).toContain("/world")
+    expect(paths).not.toContain("/world")
+    expect(paths).toContain("/worlds")
     expect(paths).toContain("/world/rivervale")
     expect(paths).toContain("/world/kael_rivervale")
     expect(paths).toContain("/world/sunken-court")

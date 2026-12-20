@@ -14,6 +14,7 @@ export type WorldManifest = {
   sprites: { player: string; npc: string }
   regions: Record<string, string>
   maps: Record<string, string>
+  objects?: Record<string, string>
 }
 
 const m = manifest as WorldManifest
@@ -41,7 +42,12 @@ export function manifestTilesetEntries(): Array<{ name: string; tsj: string; ima
   }))
 }
 
-/** Optional overlay tile layers (painted when present in a `.tmj`). */
+/** Contract tile layers, in draw order. Collision is authored but not rendered. */
+export const WORLD2D_MAP_TILE_LAYERS = ["ground", "decor", "collision", "above"] as const
+
+export const WORLD2D_MAP_OBJECT_LAYER = "objects" as const
+
+/** Layers the current scene host still asks for by name. Kept so that host keeps compiling. */
 export const WORLD2D_OVERLAY_LAYERS = [
   "decals",
   "shadows_and_decals",

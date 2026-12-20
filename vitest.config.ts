@@ -2,6 +2,16 @@ import { defineConfig } from "vitest/config"
 import { fileURLToPath } from "node:url"
 
 export default defineConfig({
+  plugins: [
+    {
+      name: "tmj-json",
+      enforce: "pre",
+      transform(code, id) {
+        if (!id.split("?")[0]?.endsWith(".tmj")) return
+        return { code: `export default ${code}`, map: null }
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),

@@ -3,10 +3,11 @@
 import { useSyncExternalStore } from "react"
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
-import { Menu, DoorOpen, Loader2, Flame, CircleHelp, Map, BookOpen } from "lucide-react"
+import { Menu, DoorOpen, Loader2, CircleHelp, Map, BookOpen } from "lucide-react"
 import { openPlayChromeNav } from "@/lib/game/play-chrome-nav"
 import { cn } from "@/lib/utils"
 import play from "./play.module.css"
+import { TurnsPill } from "@/components/billing/turns-pill"
 import { GameSettingsPanel } from "@/components/hud/settings-panel"
 import { HeroPortrait } from "@/components/game/hero-portrait"
 import type { MatureCraft } from "@/lib/ai/content-mode"
@@ -171,19 +172,7 @@ export function GameHeader({
           <span className="leading-none">Quests</span>
         </button>
         {turnsLabel && onTurnsPillClick && (
-          <button
-            type="button"
-            onClick={onTurnsPillClick}
-            className={cn(
-              "hidden sm:inline-flex min-h-11 min-w-11 items-center gap-1 rounded-md border px-2 py-2 text-xs font-medium transition-colors",
-              turnsExhausted
-                ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
-                : "border-primary/25 bg-primary/5 text-muted-foreground hover:text-primary",
-            )}
-          >
-            <Flame className="size-3 text-primary" />
-            {turnsLabel}
-          </button>
+          <TurnsPill label={turnsLabel} exhausted={turnsExhausted} onClick={onTurnsPillClick} />
         )}
         {onOpenGuide ? (
           <button

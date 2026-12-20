@@ -1,0 +1,7 @@
+.home {
+  font-family: var(--font-crimson);
+}
+
+.home :global(.font-display) {
+  font-family: var(--font-cinzel);
+}

@@ -18,6 +18,7 @@ export const metadata = publicPageMetadata({
   title: "Playstyle guides — Eldoria",
   path: "/guides",
   description: GUIDES_DESCRIPTION,
+  image: true,
 })
 
 export default async function GuidesPage() {
