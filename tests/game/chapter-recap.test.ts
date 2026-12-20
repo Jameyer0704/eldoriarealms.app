@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createEmptyStoryMemory, milestoneForScore } from "@/lib/game/story-memory"
 import { encodeNarrationMessage } from "@/lib/game/dm-choices"
+import { applyStarterScenario, starterScenarioById } from "@/lib/game/starter-scenarios"
 import { buildChapterRecap, CHAPTER_RECAP_MIN_TURNS, shouldShowChapterRecap } from "@/lib/game/chapter-recap"
 
 function actions(n: number) {
@@ -19,7 +20,7 @@ describe("chapter recap", () => {
     expect(shouldShowChapterRecap({ turnCount: 9, dismissed: true })).toBe(false)
   })
 
-  it("builds three parts from memory, the focused player, and the log", () => {
+  it("builds three parts from the session log, the focused player, and named company", () => {
     const memory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "women" })
     memory.scene = { ...memory.scene, where: "The Briarwood" }
     memory.quests = [
@@ -63,7 +64,10 @@ describe("chapter recap", () => {
       ...actions(3),
       {
         event_type: "narration",
-        message: encodeNarrationMessage("Rain ticks the glass. The stool stays empty.", ["Sit", "Stand"]),
+        message: encodeNarrationMessage(
+          "Rain ticks the glass in The Briarwood. Kael Thornmantle waits by the empty stool. Find the regular: Ask who the cider was for.",
+          ["Sit", "Stand"],
+        ),
         player_id: null,
       },
       { event_type: "player_action", message: "**Mira:** Check the yard", player_id: "p1" },
@@ -72,7 +76,7 @@ describe("chapter recap", () => {
     const recap = buildChapterRecap({
       memory,
       players: [
-        { id: "p1", character_name: "Mira", location: "The yard" },
+        { id: "p1", character_name: "Mira", location: "The Briarwood" },
         { id: "p2", character_name: "Other", location: "The road" },
       ],
       events,
@@ -89,7 +93,7 @@ describe("chapter recap", () => {
     expect(`${recap.where} ${recap.unfinished} ${recap.company}`).not.toMatch(/mature|nsfw|21\+|intimacy/i)
   })
 
-  it("falls back to a resolved thread, then a narration, and strips the choice suffix", () => {
+  it("falls back to a resolved thread named in the log, then a narration, and strips the choice suffix", () => {
     const memory = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
     memory.scene = { ...memory.scene, where: "   " }
     memory.quests = []
@@ -100,8 +104,16 @@ describe("chapter recap", () => {
     ]
     const fromThread = buildChapterRecap({
       memory,
-      players: [{ id: "p1", character_name: null, location: "Should not win" }],
-      events: actions(4),
+      players: [{ id: "p1", character_name: null, location: "Rivervale" }],
+      events: [
+        ...actions(3),
+        {
+          event_type: "narration",
+          message: "The warm cider is settled in Rivervale.",
+          player_id: null,
+        },
+        { event_type: "player_action", message: "**Mira:** Choice 4", player_id: "p1" },
+      ],
       focusPlayerId: "p1",
     })
     expect(fromThread.where).toBe("You are in Rivervale.")
@@ -139,8 +151,61 @@ describe("chapter recap", () => {
         romanceable: true,
       },
     ]
-    const recap = buildChapterRecap({ memory, players: [], events: [] })
+    const recap = buildChapterRecap({
+      memory,
+      players: [],
+      events: [
+        {
+          event_type: "narration",
+          message: "Lyra Moonwhisper closes the atlas and waits.",
+          player_id: null,
+        },
+      ],
+    })
     expect(recap.company.startsWith("Lyra Moonwhisper keeps your counsel.")).toBe(true)
     expect(recap.company).not.toMatch(/intimacy/)
+  })
+
+  it("does not name a template place or Seraphine when the session is at Harbor Docks", () => {
+    const memory = applyStarterScenario(
+      createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" }),
+      starterScenarioById("sunken-court")!,
+    )
+    const recap = buildChapterRecap({
+      memory,
+      players: [{ id: "p1", character_name: "Mira", location: "Lantern Quay" }],
+      events: [
+        {
+          event_type: "narration",
+          message: "Salt wind crosses Harbor Docks. Ysra Venn watches the ferry rope.",
+          player_id: null,
+        },
+        { event_type: "player_action", message: "**Mira:** Ask Ysra about the names", player_id: "p1" },
+        {
+          event_type: "narration",
+          message: "Ysra keeps her eyes on the water.",
+          player_id: null,
+        },
+        { event_type: "player_action", message: "**Mira:** Look around", player_id: "p1" },
+        {
+          event_type: "narration",
+          message: "*Lanterns* tick in the wind along Harbor Docks.",
+          player_id: null,
+        },
+        { event_type: "player_action", message: "**Mira:** Wait", player_id: "p1" },
+        {
+          event_type: "narration",
+          message: "The quay stays quiet.",
+          player_id: null,
+        },
+        { event_type: "player_action", message: "**Mira:** Step closer to the rail", player_id: "p1" },
+      ],
+      focusPlayerId: "p1",
+    })
+    const blob = `${recap.where} ${recap.unfinished} ${recap.company}`
+    expect(recap.where).toMatch(/Harbor Docks/)
+    expect(blob).not.toMatch(/Llerivalen|Sunken Court|Seraphine/)
+    expect(blob).not.toMatch(/\*[^*]+\*/)
+    expect(recap.company).not.toMatch(/Seraphine/)
   })
 })

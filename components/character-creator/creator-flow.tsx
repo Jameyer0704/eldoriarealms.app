@@ -64,6 +64,7 @@ import { arrivals, firstPort } from "@/lib/game/arrival"
 import { placeLabel } from "@/lib/game/place-label"
 import { walkingLook } from "@/lib/game/harbor-look"
 import { metaFromArchetypePreset } from "@/lib/character-creator/meta-from-archetype"
+import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
 import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
 import type { CharacterRace } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -167,8 +168,9 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
   const [selection, setSelection] = useState<HeroSelection>(opening)
   const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
   const [appearance, setAppearance] = useState<CharacterAppearance>(openingLook)
-  const [gender, setGender] = useState<CharacterGender>("woman")
-  const [pronouns, setPronouns] = useState("she/her")
+  const openingPreset = STORY_ARCHETYPES.find((row) => row.id === firstId)?.preset
+  const [gender, setGender] = useState<CharacterGender>(openingPreset?.gender ?? "woman")
+  const [pronouns, setPronouns] = useState<string>(openingPreset?.pronouns ?? "she/her")
   const [pronounsTouched, setPronounsTouched] = useState(false)
   const [name, setName] = useState(() => initialName || presetNameFor(firstId))
   const [hair, setHair] = useState(openingLegacy.hair)
@@ -205,8 +207,13 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
       setAccessoryId(null)
       const label = presetNameFor(id)
       if (label) setName(label)
+      const preset = STORY_ARCHETYPES.find((row) => row.id === id)?.preset
+      if (preset) {
+        setGender(preset.gender)
+        if (!pronounsTouched) setPronouns(preset.pronouns)
+      }
     },
-    [],
+    [pronounsTouched],
   )
 
   const draftMeta = useCallback((): CharacterMeta => {

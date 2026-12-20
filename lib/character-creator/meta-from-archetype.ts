@@ -2,6 +2,7 @@ import type { CharacterMeta } from "@/lib/game/character-meta"
 import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { presetAppearance, presetLegacyLook } from "@/lib/game/appearance"
 import { selectionForPreset } from "@/lib/content/hero"
+import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
 
 export function metaFromArchetypePreset(
   archetypeId: string,
@@ -9,9 +10,10 @@ export function metaFromArchetypePreset(
 ): CharacterMeta {
   const legacy = presetLegacyLook(archetypeId)
   const appearance = presetAppearance(archetypeId)
+  const preset = STORY_ARCHETYPES.find((row) => row.id === archetypeId)?.preset
   return {
-    gender: "woman",
-    pronouns: "she/her",
+    gender: preset?.gender ?? "woman",
+    pronouns: preset?.pronouns ?? "she/her",
     hair: legacy.hair,
     eyes: legacy.eyes,
     skinTone: legacy.skinTone,

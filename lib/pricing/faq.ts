@@ -1,3 +1,4 @@
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { FREE_DAILY_AI_TURNS, PLANS, TURN_PACK } from "@/lib/billing/plans"
 import { tierLimits } from "@/lib/billing/tier-limits"
 import type { TierLimitProfile } from "@/lib/billing/tier-limits"
@@ -113,7 +114,7 @@ export function pricingFaqs(): PricingFaqItem[] {
     {
       id: "free",
       question: "How do free turns and friend invites work?",
-      answer: `Guests get 4 turns. Signed-in players get ${FREE_DAILY_AI_TURNS} turns each UTC day before any paid plan. When a friend signs up from your invite and finishes a first turn, you each get ${PLAYER_REFERRAL_BONUS_TURNS} bonus turns, for up to ${PLAYER_REFERRAL_MONTHLY_CAP} friends each month. An invite to yourself does not add turns.`,
+      answer: `Guests get ${GUEST_TURN_CAP} turns in total. Signed-in players get ${FREE_DAILY_AI_TURNS} turns each UTC day before any paid plan. When a friend signs up from your invite and finishes a first turn, you each get ${PLAYER_REFERRAL_BONUS_TURNS} bonus turns, for up to ${PLAYER_REFERRAL_MONTHLY_CAP} friends each month. An invite to yourself does not add turns.`,
     },
     {
       id: "devices",

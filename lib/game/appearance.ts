@@ -371,7 +371,7 @@ export function presetAppearance(archetypeId: string): CharacterAppearance {
     case "knight":
       return base({
         lineage: "human",
-        presentation: "feminine",
+        presentation: "masculine",
         build: "athletic",
         height: "commanding",
         eyeShape: "round",
@@ -397,7 +397,7 @@ export function presetAppearance(archetypeId: string): CharacterAppearance {
     case "devoted":
       return base({
         lineage: "celestial",
-        presentation: "feminine",
+        presentation: "masculine",
         build: "soft",
         height: "average",
         eyeShape: "round",
