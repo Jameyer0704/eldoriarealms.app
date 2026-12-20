@@ -89,6 +89,8 @@ export function contentModeErrorMessage(code: string): string | null {
       return matureRequirementMessage({ signedIn: false, adult: false, dobSet: false })
     case MATURE_AGE_REQUIRED:
       return `Mature mode is only for players whose attested date of birth shows they are ${MATURE_MIN_AGE} or older.`
+    case "MATURE_OPT_IN_REQUIRED":
+      return "Turn on Mature Mode and confirm the separate attestation in your account settings first."
     case "NOT_HOST":
       return "Only the host can change mature mode for this campaign."
     case "NOT_FOUND":

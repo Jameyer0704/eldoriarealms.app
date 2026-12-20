@@ -5,7 +5,8 @@ import { headers } from "next/headers"
 import { db } from "@/lib/db/index"
 import { explicitAttestationAudit, user } from "@/lib/db/schema"
 import { isAtLeastAge, MATURE_MIN_AGE } from "@/lib/ai/content-mode"
-import { isGuest } from "@/lib/auth"
+import { getAuthSession } from "@/lib/auth"
+import { isGuestEmail } from "@/lib/auth/guest-session"
 import { MATURE_ATTESTATION_CHECKBOX_TEXT } from "@/lib/mature/attestation-copy"
 import { matureContentPolicyAttestationHash } from "@/lib/mature/content-policy-snapshot"
 import { hashConsentIpFromHeaders } from "@/lib/mature/consent-ip"
@@ -20,20 +21,25 @@ export type MatureOptInState = {
 
 export async function readMatureOptIn(userId: string): Promise<MatureOptInState> {
   const [row] = await db
-    .select({ matureOptIn: user.matureOptIn, matureAttestedAt: user.matureAttestedAt })
+    .select({ matureOptIn: user.matureOptIn, matureAttestedAt: user.matureAttestedAt,
+      dateOfBirth: user.dateOfBirth, email: user.email })
     .from(user)
     .where(eq(user.id, userId))
-  return {
-    enabled: row?.matureOptIn ?? false,
-    attestedAt: row?.matureAttestedAt ?? null,
-  }
+  const at = row?.matureAttestedAt
+  // Invalid, future and pre-adulthood timestamps cannot establish adult consent.
+  const valid = at instanceof Date && at.getTime() <= Date.now() &&
+    !!row?.dateOfBirth && isAtLeastAge(row.dateOfBirth, MATURE_MIN_AGE, at) && !isGuestEmail(row.email)
+  return { enabled: row?.matureOptIn === true, attestedAt: valid ? at : null }
 }
 
 async function assertAdultAccount(userId: string): Promise<
   | { ok: true; dateOfBirth: Date }
   | { ok: false; code: "GUEST" | "AGE" | "DOB_MISSING" }
 > {
-  if (await isGuest()) return { ok: false, code: "GUEST" }
+  const session = await getAuthSession()
+  if (!session?.user?.id || session.user.id !== userId || isGuestEmail(session.user.email)) {
+    return { ok: false, code: "GUEST" }
+  }
   const [row] = await db
     .select({ dateOfBirth: user.dateOfBirth })
     .from(user)
@@ -48,6 +54,7 @@ export async function writeMatureOptIn(
   enabled: boolean,
   input?: { attestationAccepted?: boolean },
 ): Promise<{ ok: true; enabled: boolean } | { ok: false; code: string }> {
+  if (typeof enabled !== "boolean") return { ok: false, code: "INVALID_MODE" }
   if (!enabled) {
     await db
       .update(user)

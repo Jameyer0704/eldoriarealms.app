@@ -11,6 +11,7 @@ import {
   isAdultAccount,
   isAdultUserId,
 } from "@/lib/auth"
+import { readMatureOptIn } from "@/lib/mature/mature-opt-in"
 import { isGuestEmail } from "@/lib/auth/guest-session"
 import { assertCanJoinSession } from "@/app/actions/party-actions"
 import { canEnableMature } from "@/lib/game/party-gate"
@@ -76,11 +77,20 @@ const joinSessionSchema = z.object({
 export type GameSession = typeof gameSessions.$inferSelect
 export type Player = typeof players.$inferSelect
 
-/** Mature campaigns require a signed-in account with an attested 18+ birthday. */
-async function assertMatureAllowed(): Promise<void> {
+/** Check the account behind the play identity, including same-request guest starts. */
+async function matureModeDenial(userId: string) {
   const authSession = await getAuthSession()
-  if (!authSession?.user?.id) throw new Error(MATURE_SIGN_IN_REQUIRED)
-  if (!(await isAdultAccount())) throw new Error(MATURE_AGE_REQUIRED)
+  if (!authSession?.user?.id || authSession.user.id !== userId || isGuestEmail(authSession.user.email)) {
+    return MATURE_SIGN_IN_REQUIRED
+  }
+  if (!(await isAdultAccount())) return MATURE_AGE_REQUIRED
+  const consent = await readMatureOptIn(userId)
+  return consent.enabled && consent.attestedAt ? null : "MATURE_OPT_IN_REQUIRED"
+}
+
+async function assertMatureAllowed(userId: string): Promise<void> {
+  const denial = await matureModeDenial(userId)
+  if (denial) throw new Error(denial)
 }
 
 // Create a new game session
@@ -91,7 +101,7 @@ export async function createGameSession(
 ): Promise<GameSession> {
   const input = createSessionSchema.parse({ sessionName, isSinglePlayer, matureMode })
   const { id: userId } = await requireAccountUser()
-  if (input.matureMode) await assertMatureAllowed()
+  if (input.matureMode) await assertMatureAllowed(userId)
   await assertCanCreateAdventure(userId)
 
   const sessionId = randomUUID()
@@ -139,7 +149,7 @@ export async function createGameWithEmptyPlayer(
   const playInput = guest
     ? { ...input, isSinglePlayer: true, matureMode: false as const }
     : input
-  if (playInput.matureMode) await assertMatureAllowed()
+  if (playInput.matureMode) await assertMatureAllowed(userId)
   await assertCanCreateAdventure(userId)
 
   const sessionId = randomUUID()
@@ -217,6 +227,7 @@ export async function setSessionContentMode(
   sessionId: string,
   mature: boolean,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
+  if (typeof mature !== "boolean") return { ok: false, code: "INVALID_MODE" }
   const { id: userId } = await requireAccountUser()
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
   if (!session) return { ok: false, code: "NOT_FOUND" }
@@ -232,10 +243,8 @@ export async function setSessionContentMode(
     if (locked.owner_user_id !== userId) return { ok: false as const, code: "NOT_HOST" }
 
     if (mature) {
-      const authSession = await getAuthSession()
-      if (!authSession?.user?.id) return { ok: false as const, code: MATURE_SIGN_IN_REQUIRED }
-      const hostAdult = await isAdultAccount()
-      if (!hostAdult) return { ok: false as const, code: MATURE_AGE_REQUIRED }
+      const denial = await matureModeDenial(userId)
+      if (denial) return { ok: false as const, code: denial }
 
       const seats = await tx
         .select({ user_id: players.user_id })
@@ -244,7 +253,7 @@ export async function setSessionContentMode(
       const flags = await Promise.all(
         seats.map((seat) => (seat.user_id ? isAdultUserId(seat.user_id) : Promise.resolve(false))),
       )
-      if (!canEnableMature({ hostAdult, everySeatAdult: flags.every(Boolean) })) {
+      if (!canEnableMature({ hostAdult: true, everySeatAdult: flags.every(Boolean) })) {
         return { ok: false as const, code: "PARTY_AGE_INCOMPLETE" }
       }
     }

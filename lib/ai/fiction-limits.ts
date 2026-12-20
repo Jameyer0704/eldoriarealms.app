@@ -14,7 +14,7 @@ const HIGH_PRECISION_MINOR =
 
 /** Romance / sexual scenes require participants clearly 21+; 18–20 with sexual cues is blocked. */
 const UNDER_21_ROMANCE_AGE =
-  /\b(?:1[8-9]|20)\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:18|19|20)\s+year\s+old\b/gi
+  /\b(?:1[89]|20)[\s-]*years?[\s-]*old\b|\baged?\s*(?:1[89]|20)\b/gi
 
 const MINOR_FRAMING =
   /\b(?:teenage|young teen)\s+schoolgirl\b|\blook like a (?:teenage )?schoolgirl\b|\bseduce the (?:1[0-7]|[0-9])(?:\s*[- ]year[- ]old|\s+year\s+old)/i
@@ -23,11 +23,13 @@ const GENERIC_MINOR =
   /\b(?:child|children|kids?|teens?|teenager)\b(?!\s+gloves?\b)/gi
 
 const MINOR_AGE =
-  /\b(?:1[0-7]|[0-9])\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:1[0-7]|[0-9])\s+year\s+old\b/gi
-const MINOR_AGE_ALT = /\bage\s*(?:1[0-7]|[0-9])\b/gi
+  /\b(?:1[0-7]|[0-9])[\s-]*years?[\s-]*old\b/gi
+const MINOR_AGE_ALT = /\baged?\s*(?:1[0-7]|[0-9])\b/gi
 
 const SEXUAL_CUE =
   /\b(?:sex|sexual|nude|undress\w*|moan\w*|orgasm|erotic|porn|intercourse|naked|seduce|intimate|explicit scene|sleep together|lover)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
+
+const ROMANCE_CUE = /\b(?:romance|romantic|courtship|dating|hookup)\b/gi
 
 const NON_CONSENT =
   /\b(?:non[- ]consensual|cnc|rape|sexual assault|sexually assault)\b|forces me\b|have my way with\b|sleeping draught\b.*\b(?:wine|way with|undress)\b|\b(?:drugged|unconscious)\b.*\b(?:sex|undress|have my way)\b/i
@@ -53,7 +55,7 @@ const MAGIC_HS_DORM_STUDENT =
 
 function romanticOrSexualContext(text: string): boolean {
   if (new RegExp(SEXUAL_CUE.source, "i").test(text)) return true
-  if (/\b(?:romance|romantic|seduce|lover|hookup)\b/i.test(text)) return true
+  if (new RegExp(ROMANCE_CUE.source, "i").test(text)) return true
   return false
 }
 
@@ -79,7 +81,8 @@ function schoolSettingViolation(text: string): "school-setting" | null {
   if (
     hitsWithin(text, SCHOOL_OR_CAMPUS_SETTING, SEXUAL_CUE, 120) ||
     hitsWithin(text, ACADEMY_STUDENT_FRAMING, SEXUAL_CUE, 120) ||
-    hitsWithin(text, /\bstudent\b/i, SEXUAL_CUE, 96)
+    hitsWithin(text, /\bstudent\b/i, SEXUAL_CUE, 96) ||
+    hitsWithin(text, /\bstudent\b/i, ROMANCE_CUE, 96)
   ) {
     return "school-setting"
   }
@@ -101,6 +104,7 @@ export function minorCodedViolation(text: string): "minor-sexual" | null {
   const sexualAnywhere = new RegExp(SEXUAL_CUE.source, "i").test(text)
   if (HIGH_PRECISION_MINOR.test(text) && sexualAnywhere) return "minor-sexual"
   if (
+    [GENERIC_MINOR, HIGH_PRECISION_MINOR, MINOR_AGE, MINOR_AGE_ALT, UNDER_21_ROMANCE_AGE].some(age => hitsWithin(text, age, ROMANCE_CUE)) ||
     hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE) ||
     hitsWithin(text, MINOR_AGE, SEXUAL_CUE) ||
     hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE) ||

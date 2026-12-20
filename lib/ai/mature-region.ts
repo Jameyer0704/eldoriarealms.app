@@ -34,10 +34,15 @@ function readRequestHeader(
   return undefined
 }
 
+const US_REGIONS = new Set((
+  "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT " +
+  "NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
+).split(" "))
+
 function normalizeUsStateCode(raw: string | null | undefined): string | null {
   if (!raw) return null
   const code = raw.trim().toUpperCase()
-  if (!/^[A-Z]{2}$/.test(code)) return null
+  if (!US_REGIONS.has(code)) return null
   return code
 }
 
@@ -46,7 +51,7 @@ function normalizeUsStateCode(raw: string | null | undefined): string | null {
  */
 export function isRegionBlockedForExplicit(input: ExplicitRegionGeoInput): boolean {
   const ipBlocked =
-    input.country === "US" &&
+    input.country?.trim().toUpperCase() === "US" &&
     !!input.region &&
     isExplicitTextBlockedState(input.region.toUpperCase())
   const billingBlocked =
@@ -55,9 +60,10 @@ export function isRegionBlockedForExplicit(input: ExplicitRegionGeoInput): boole
   return ipBlocked || billingBlocked
 }
 
-/** Inverse of {@link isRegionBlockedForExplicit}; matches mature-mode-guidelines §11.1. */
+/** A missing or unknown location is not evidence of eligibility. */
 export function isRegionEligibleForExplicitGeo(input: ExplicitRegionGeoInput): boolean {
-  return !isRegionBlockedForExplicit(input)
+  return input.country?.trim().toUpperCase() === "US" &&
+    normalizeUsStateCode(input.region) !== null && !isRegionBlockedForExplicit(input)
 }
 
 /**

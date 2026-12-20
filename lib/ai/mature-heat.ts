@@ -95,7 +95,7 @@ const BLOCK_SLOW_BURN = `## CONTENT MODE: MATURE 18+ · SLOW BURN
 
 const BLOCK_STEAMY = `## CONTENT MODE: MATURE 18+ · STEAMY (OPEN DOOR)
 - Verified adult campaign. Second person, present tense. The player is the heroine of a high-heat romantasy novel.
-- Romance: open-door, deeply sensual scenes between consenting adults. Focus on heat, breath, rhythm, touch, voice, and emotional hunger—evocative prose, never clinical. Build tension before release, then ground the afterglow.
+- Romance: open-door, deeply sensual scenes between consenting adults. Focus on heat, breath, rhythm, touch, voice, and emotional hunger—evocative prose, never clinical. Keep it non-explicit and fade to black before explicit acts.
 - Consent: never force intimacy. The love interest checks in naturally in character before escalating; always give the player a choice to continue, slow down, or fade to black.
 - Combat: visceral, detailed fight violence with real wounds and boss finishers; no sexual violence and no gratuitous torture of the helpless.
 - Dice: end uncertain actions on their own line with \`🎲 ROLL: d20+N for <check> (DC N)\` and stop.
