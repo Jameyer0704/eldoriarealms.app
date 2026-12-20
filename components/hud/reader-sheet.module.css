@@ -1,0 +1,83 @@
+.sheet {
+  gap: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
+}
+
+/* Scroll the content independently so Close stays beside the title. */
+.sheet > button {
+  top: calc(env(safe-area-inset-top, 0px) + 0.375rem);
+  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+}
+
+.pages,
+.settings {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pages button,
+.settings button {
+  min-width: 44px;
+  max-width: 100%;
+}
+
+.settings a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Preserve a compact track inside a full 44px touch target. */
+.settings [data-slot="switch"] {
+  height: 44px;
+  padding-inline: 2px;
+  border: solid transparent;
+  border-width: 10px 1px;
+  border-radius: 13px / 22px;
+  background-clip: padding-box;
+  box-shadow: none;
+}
+
+.settings [data-slot="switch"]:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.settings [data-slot="switch-thumb"] {
+  width: 20px;
+  height: 20px;
+}
+
+.pages button[aria-pressed="true"] {
+  border-color: #ffdaa1;
+  background: #ffdaa1;
+  color: #241c16;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[data-state] {
+    animation-duration: 220ms;
+  }
+
+  .pages {
+    scroll-behavior: smooth;
+  }
+
+  .pages button {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-state] {
+    animation: none;
+    transition: none;
+  }
+}
