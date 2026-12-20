@@ -1,0 +1,122 @@
+.root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--el-radius-card, 14px);
+  background: var(--el-bg, #0e1420);
+}
+
+.mobileBand {
+  height: 38dvh;
+  min-height: 200px;
+  max-height: 320px;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.layerFrame {
+  position: absolute;
+  inset: 0;
+}
+
+.layerImg {
+  object-fit: cover;
+  object-position: center;
+}
+
+.plate {
+  z-index: 0;
+}
+
+.sky {
+  z-index: 0;
+}
+
+.mid {
+  z-index: 1;
+}
+
+.fg {
+  z-index: 2;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 9, 16, 0.15) 0%,
+    rgba(6, 9, 16, 0.35) 42%,
+    var(--el-scrim, rgba(6, 9, 16, 0.72)) 100%
+  );
+  pointer-events: none;
+}
+
+.arrival {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 10px 16px;
+  max-width: min(32ch, 92%);
+  text-align: center;
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 15px;
+  color: var(--el-ivory, #f6ecdc);
+  background: var(--el-glass, rgba(22, 30, 44, 0.78));
+  backdrop-filter: blur(var(--el-glass-blur, 14px));
+  border: 1px solid var(--el-outline, rgba(185, 196, 210, 0.18));
+  border-radius: var(--el-radius-chip, 12px);
+  animation: arrivalFade var(--el-motion-scene, 700ms) var(--el-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@keyframes arrivalFade {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.root[data-reduced] .sky,
+.root[data-reduced] .mid,
+.root[data-reduced] .fg {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky {
+    animation: layerDrift 12s ease-in-out infinite alternate;
+  }
+  .mid {
+    animation: layerDrift 10s ease-in-out infinite alternate-reverse;
+  }
+  .fg {
+    animation: layerDrift 8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes layerDrift {
+  from {
+    transform: translate3d(calc(var(--layer-shift, 4px) * -1), 0, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(var(--layer-shift, 4px), 0, 0) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    animation-duration: var(--el-motion-fast, 160ms);
+  }
+}
