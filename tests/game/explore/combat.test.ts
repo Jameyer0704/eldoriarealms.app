@@ -241,15 +241,20 @@ describe("explore combat resolution", () => {
         source: "spawn",
         enemyIds: ["dock-thug"],
         playerCell: defaultPlayerCellForScene(scene),
-        seed: "end-turn",
+        seed: "end-turn-player",
         clientTurn: 1,
       },
       scene,
     )
+    let combat = start
+    while (activeEnemyTurn(combat)) {
+      const er = resolveExploreCombatEnemyTurn(combat, WALKABLE)
+      combat = er.combat!
+    }
     const res = resolveExploreCombatAction(
       {
         action: playerAction({ verb: "wait", choiceId: COMBAT_END_TURN_CHOICE }),
-        combat: start,
+        combat,
         contentMode: "standard",
       },
       WALKABLE,
