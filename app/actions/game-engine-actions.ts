@@ -704,7 +704,7 @@ async function callDungeonMasterAI(
     pronouns: activeMeta?.pronouns ?? "she/her",
     loveInterest,
   })
-  const heroFields = heroMemoryFields(heroNameForMemory, activeMetaForPrompt)
+  const heroFields = heroMemoryFields(heroNameForMemory, activeMetaForPrompt, player.character_race)
   const memoryFallback = createEmptyStoryMemory({
     ...seedBase,
     ...(heroFields.lookVibe ? { lookVibe: heroFields.lookVibe } : {}),
@@ -2037,7 +2037,11 @@ export async function prepareGameStoryOpening(
   const openingMeta = characterMetaFromConditions(
     Array.isArray(firstPlayer.conditions) ? firstPlayer.conditions : [],
   )
-  const openingHeroFields = heroMemoryFields(firstPlayer.character_name ?? "Hero", openingMeta)
+  const openingHeroFields = heroMemoryFields(
+    firstPlayer.character_name ?? "Hero",
+    openingMeta,
+    firstPlayer.character_race,
+  )
   const openingSeed = memorySeedFromMeta(openingMeta, {
     pronouns: openingMeta?.pronouns ?? "she/her",
     loveInterest: openingMeta?.loveInterest ?? "anyone",
@@ -2362,7 +2366,7 @@ async function persistStoryMemoryAfterTurn(
       pronouns: meta?.pronouns ?? "she/her",
       loveInterest: meta?.loveInterest ?? "story-first",
     })
-    const heroFields = heroMemoryFields(actor?.character_name ?? "Hero", meta)
+    const heroFields = heroMemoryFields(actor?.character_name ?? "Hero", meta, actor?.character_race)
     const fallback = createEmptyStoryMemory({
       ...seed,
       ...(heroFields.lookVibe ? { lookVibe: heroFields.lookVibe } : {}),

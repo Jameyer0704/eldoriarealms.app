@@ -44,12 +44,23 @@ export function d20BannerModel(roll: DiceRoll): D20BannerModel | null {
   return { natural, modifier, total, dc, skill: skill || null, mode, outcome, aria }
 }
 
+const SKILL_ALIASES: Record<string, string> = {
+  hiding: "Stealth",
+  hide: "Stealth",
+  sneak: "Stealth",
+  charm: "Charm",
+  persuasion: "Persuasion",
+  attack: "Attack",
+}
+
 function friendlySkill(purpose?: string): string {
   if (!purpose) return ""
   const cleaned = purpose
     .replace(/^(an?\s+)/i, "")
     .replace(/\s*(check|roll|saving throw)\s*$/i, "")
     .trim()
+  const alias = SKILL_ALIASES[cleaned.toLowerCase()]
+  if (alias) return alias
   return cleaned
 }
 
@@ -81,11 +92,11 @@ export function formatPlainDiceSummary(roll: DiceRoll): string {
   const total = roll.total
   const dc = roll.dc !== undefined && Number.isFinite(roll.dc) ? roll.dc : null
 
-  let line = `🎲 Natural ${die}`
+  let line = `You rolled ${die}`
   if (mod !== 0) line += mod >= 0 ? ` + ${mod}` : ` − ${Math.abs(mod)}`
   line += ` = ${total}`
-  if (dc !== null) line += ` vs DC ${dc}`
-  if (skill) line += ` · ${skill}`
+  if (skill) line += ` for ${skill}`
+  else if (dc !== null) line += ` vs DC ${dc}`
 
   let outcome: string
   if (roll.success === true) outcome = "Success"
@@ -93,7 +104,7 @@ export function formatPlainDiceSummary(roll: DiceRoll): string {
   else if (dc !== null) outcome = `Need ${dc}`
   else outcome = ""
 
-  let tail = outcome ? `${line} · ${outcome}` : `${line}!`
+  let tail = outcome ? `${line} · ${outcome}` : `${line}`
 
   if (roll.advantage || roll.disadvantage || (roll.dropped?.length ?? 0) > 0) {
     tail += ` · ${formatDiceBreakdown(roll)}`

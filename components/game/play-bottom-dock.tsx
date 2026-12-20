@@ -4,12 +4,13 @@ import { useEffect } from "react"
 import { BookOpen, Map, Package, Sparkles, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { registerPlayChromeMobileNav, type PlayChromeNavTarget } from "@/lib/game/play-chrome-nav"
+import type { JournalTabId } from "@/components/journal/journal-tabs"
 import type { DrawerTab } from "./mobile-drawer-content"
 import play from "./play.module.css"
 
 export type PlayDockAction =
   | { kind: "focus-play" }
-  | { kind: "drawer"; tab: DrawerTab }
+  | { kind: "drawer"; tab: DrawerTab; journalTab?: JournalTabId }
   | { kind: "panel"; panel: "map" | "dice" | "inventory" }
 
 export interface PlayBottomDockProps {
@@ -47,8 +48,8 @@ const items: {
     id: "quests",
     label: "Quests",
     icon: BookOpen,
-    action: { kind: "drawer", tab: "tools" },
-    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "tools",
+    action: { kind: "drawer", tab: "story", journalTab: "quests" },
+    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "story",
   },
   {
     id: "bag",
@@ -71,12 +72,11 @@ const items: {
  * Persistent mobile navigation for the play screen. Replaces the header hamburger
  * as the primary way to open character, quests, bag, and map surfaces.
  */
-function scrollQuestSheetIntoView(): void {
+function scrollQuestJournalIntoView(): void {
   window.setTimeout(() => {
-    const target =
-      document.getElementById("library-quests") ??
-      [...document.querySelectorAll("h3")].find((node) => /quest/i.test(node.textContent ?? ""))
-    target?.scrollIntoView({ block: "start", behavior: "smooth" })
+    document
+      .getElementById("journal-quests")
+      ?.scrollIntoView({ block: "start", behavior: "smooth" })
   }, 220)
 }
 
@@ -89,8 +89,8 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
         onAction({ kind: "panel", panel: "map" })
         return
       }
-      onAction({ kind: "drawer", tab: "tools" })
-      scrollQuestSheetIntoView()
+      onAction({ kind: "drawer", tab: "story", journalTab: "quests" })
+      scrollQuestJournalIntoView()
     }
     registerPlayChromeMobileNav(handler)
     return () => registerPlayChromeMobileNav(null)
@@ -119,7 +119,7 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
             aria-current={active ? "page" : undefined}
             onClick={() => {
               onAction(item.action)
-              if (item.id === "quests") scrollQuestSheetIntoView()
+              if (item.id === "quests") scrollQuestJournalIntoView()
             }}
           >
             <span

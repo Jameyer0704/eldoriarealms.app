@@ -10,7 +10,7 @@ import type {
   HairStyleId,
   LineageId,
 } from "@/lib/game/appearance"
-import { FEATURE_LABELS, LINEAGE_LABELS } from "@/lib/game/appearance"
+import { FEATURE_LABELS, LINEAGE_LABELS, lineageToCharacterRace } from "@/lib/game/appearance"
 
 export interface PortraitPromptInput {
   gender?: CharacterGender
@@ -70,7 +70,12 @@ export function buildPlayerPortraitPrompt(look: PortraitPromptInput): string {
   })
 
   const traitParts: string[] = []
-  if (look.lineage) traitParts.push(LINEAGE_LABELS[look.lineage])
+  if (look.lineage) {
+    const lineageRace = lineageToCharacterRace(look.lineage)
+    if (!look.characterRace || lineageRace === look.characterRace) {
+      traitParts.push(LINEAGE_LABELS[look.lineage])
+    }
+  }
   if (look.features?.length) {
     for (const f of look.features) traitParts.push(FEATURE_LABELS[f])
   }

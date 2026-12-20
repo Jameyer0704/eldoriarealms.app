@@ -23,6 +23,7 @@ import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 import type { PinnedFact } from "@/lib/game/pinned-facts"
 import type { TranscriptSearchMessage } from "@/lib/game/transcript-search"
 import type { ChapterTimelineMessage } from "@/lib/game/chapter-timeline"
+import type { JournalTabId } from "@/components/journal/journal-tabs"
 
 export type DrawerTab = "character" | "story" | "inventory" | "party" | "tools" | "bonds"
 
@@ -61,6 +62,7 @@ export interface MobileDrawerContentProps {
   onOpenGuide?: () => void
   onOpenStorybook?: () => void
   onComposeAction?: (text: string) => void
+  journalTabRequest?: JournalTabId | null
 }
 
 /**
@@ -102,6 +104,7 @@ export function MobileDrawerContent({
   onOpenGuide,
   onOpenStorybook,
   onComposeAction,
+  journalTabRequest,
 }: MobileDrawerContentProps) {
   const seenIds = useRef<Set<string> | null>(null)
   const [arriveItemIds, setArriveItemIds] = useState<readonly string[]>([])
@@ -180,6 +183,7 @@ export function MobileDrawerContent({
             canReact={isHost}
             searchRequest={searchRequest}
             onOpenStorybook={onOpenStorybook}
+            journalTabRequest={journalTabRequest}
           />
         </TabsContent>
         <TabsContent value="bonds" className="m-0 space-y-3 p-3">

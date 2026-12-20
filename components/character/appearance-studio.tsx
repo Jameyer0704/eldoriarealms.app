@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, type ReactNode } from "react"
 import { CartoonPaperDoll } from "@/components/character/cartoon-paper-doll"
 import { colorsFromLegacyLook, resolveCreatorLayers } from "@/lib/game/cartoon-creator"
+import { defaultAccessoryForArchetype } from "@/lib/character-creator/preview-manifest"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -176,7 +177,14 @@ export function AppearanceStudio({
   })
 
   const appearance = ensureAppearance(meta)
-  const cartoonLayers = useMemo(() => resolveCreatorLayers(appearance), [appearance])
+  const cartoonLayers = useMemo(
+    () =>
+      resolveCreatorLayers(appearance, {
+        accessoryId:
+          meta.accessoryId === undefined ? defaultAccessoryForArchetype(meta.archetypeId) : meta.accessoryId,
+      }),
+    [appearance, meta.accessoryId, meta.archetypeId],
+  )
   const cartoonColors = useMemo(
     () => colorsFromLegacyLook(meta.skinTone, meta.hair, meta.eyes),
     [meta.eyes, meta.hair, meta.skinTone],

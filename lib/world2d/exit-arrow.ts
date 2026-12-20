@@ -17,3 +17,29 @@ export function exitArrowFrameForTile(
 export function exitArrowFrameForWarp(warp: WorldRegionWarp, cols: number, rows: number): string {
   return exitArrowFrameForTile(warp.tileX, warp.tileY, cols, rows)
 }
+
+/** Pixel offset for a readable destination label beside the arrow glyph. */
+export function exitArrowLabelOffset(
+  frame: string,
+  scale: number,
+): { x: number; y: number; align: "center" | "left" | "right" } {
+  const px = 18 * scale
+  switch (frame) {
+    case "exit-arrow-up":
+      return { x: 0, y: -px, align: "center" }
+    case "exit-arrow-down":
+      return { x: 0, y: px, align: "center" }
+    case "exit-arrow-left":
+      return { x: -px, y: 0, align: "right" }
+    case "exit-arrow-right":
+      return { x: px, y: 0, align: "left" }
+    default:
+      return { x: 0, y: px, align: "center" }
+  }
+}
+
+export function shortenExitLabel(label: string, max = 28): string {
+  const trimmed = label.trim()
+  if (trimmed.length <= max) return trimmed
+  return `${trimmed.slice(0, max - 1)}…`
+}

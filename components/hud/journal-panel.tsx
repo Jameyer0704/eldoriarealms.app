@@ -15,7 +15,7 @@ import { ChapterTimeline } from "@/components/hud/chapter-timeline"
 import { PlacesEmpty, ChoicesEmpty } from "@/components/empty-states"
 import { ChevronDown } from "lucide-react"
 import { QuestPath } from "@/components/game/quest-path"
-import { JournalQuests, JournalTabs } from "@/components/journal"
+import { JournalQuests, JournalTabs, type JournalTabId } from "@/components/journal"
 import { RumourList } from "@/components/journal/rumour-list"
 import { BeatList } from "@/components/journal/beat-list"
 import { buildQuestJournalView } from "@/lib/game/adventure-journal"
@@ -52,6 +52,7 @@ export function JournalPanel({
   searchRequest,
   onOpenStorybook,
   onOpenMap,
+  journalTabRequest,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
@@ -71,6 +72,7 @@ export function JournalPanel({
   onOpenStorybook?: () => void
   /** Places empty-state CTA — opens the world map */
   onOpenMap?: () => void
+  journalTabRequest?: JournalTabId | null
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildReaderJournal(memory, useCourtProgress())
@@ -277,8 +279,9 @@ export function JournalPanel({
       </div>
       {/* Journal section tabs: grid-cols-4 at 390px */}
       <JournalTabs
+        requestTab={journalTabRequest}
         quests={
-          <div className="space-y-2">
+          <div id="journal-quests" className="space-y-2">
             {journal.voyage && <VoyageLog voyage={journal.voyage} />}
             <JournalQuests memory={memory} />
             <QuestPath memory={memory} quests={journal.quests} />

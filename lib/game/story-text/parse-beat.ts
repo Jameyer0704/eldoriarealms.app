@@ -150,7 +150,7 @@ function foldBlocksToDetail(blocks: StoryBlock[]): StoryBlock | null {
   return { kind: "detail", summary: summary || body.slice(0, 90), body }
 }
 
-function blockToPlain(block: StoryBlock): string {
+export function blockToPlain(block: StoryBlock): string {
   if (block.kind === "paragraph") return block.text
   if (block.kind === "dialogue") {
     const who = block.speaker ? `${block.speaker}: ` : ""

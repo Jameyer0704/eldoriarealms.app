@@ -42,7 +42,12 @@ export function manifestTilesetEntries(): Array<{ name: string; tsj: string; ima
 }
 
 /** Optional overlay tile layers (painted when present in a `.tmj`). */
-export const WORLD2D_OVERLAY_LAYERS = ["decals", "shadows_and_decals"] as const
+export const WORLD2D_OVERLAY_LAYERS = [
+  "decals",
+  "shadows_and_decals",
+  "props",
+  "roof_and_light_overlays",
+] as const
 
 export function regionMapUrl(regionId: string): string | undefined {
   return m.maps[regionId]

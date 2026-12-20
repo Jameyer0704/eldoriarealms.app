@@ -36,6 +36,7 @@ export interface PortraitLook {
   lineage?: LineageId
   features?: DistinguishingFeatureId[]
   attire?: AttireId
+  accessoryId?: string | null
 }
 
 interface CharacterPortraitPreviewProps {

@@ -41,6 +41,14 @@ describe("prompt hero card", () => {
     expect(card).not.toContain("outfit vibe")
   })
 
+  it("keeps a saved race when the doll lineage is only a fallback", () => {
+    const meta = metaFor("enchantress")
+    meta.appearance = { ...meta.appearance!, lineage: "human" }
+    const card = formatPromptHeroCard("Bruna", meta, "Dwarf")
+    expect(card).toContain("dwarf")
+    expect(card).not.toContain("human")
+  })
+
   it("gives two kits two different cards", () => {
     const knight = formatPromptHeroCard("Rowan", metaFor("knight"))
     const shadow = formatPromptHeroCard("Sable", metaFor("shadow"))
