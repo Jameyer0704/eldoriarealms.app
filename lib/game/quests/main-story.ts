@@ -145,6 +145,11 @@ export function readWorldFlags(memory: unknown): string[] {
     if (Array.isArray(raw)) {
       return raw.filter((f): f is string => typeof f === "string")
     }
+    if (raw && typeof raw === "object") {
+      return Object.entries(raw)
+        .filter(([, value]) => value === true)
+        .map(([key]) => key)
+    }
   }
   const questFlags = (memory as Record<string, unknown>).questFlags
   if (Array.isArray(questFlags)) {

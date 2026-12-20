@@ -61,7 +61,7 @@ export function JournalQuests({
   const trackedId = trackedOverride ?? view.trackedQuestId
 
   const cards = useMemo(() => {
-    const allActive = [...view.main, ...view.romance, ...view.faction]
+    const allActive = [...view.main, ...view.romance, ...view.faction, ...view.world]
     switch (filter) {
       case "Main":
         return { active: view.main, completed: view.completed.filter((c) => c.kind === "main") }
@@ -101,6 +101,7 @@ export function JournalQuests({
           <Section title="Main story" cards={withTracked(view.main)} onTrack={onTrack} />
           <Section title="Romances" cards={withTracked(view.romance)} onTrack={onTrack} />
           <Section title="Factions & the realm" cards={withTracked(view.faction)} onTrack={onTrack} />
+          <Section title="Side quests" cards={withTracked(view.world)} onTrack={onTrack} />
         </>
       )}
       {filter !== "All" &&
