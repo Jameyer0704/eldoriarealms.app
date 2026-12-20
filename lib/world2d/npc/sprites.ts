@@ -33,7 +33,7 @@ export const NAMED_NPC_IDS = [
 
 export type NamedNpcId = (typeof NAMED_NPC_IDS)[number]
 
-/** sprites-v1.2: 13 remaining NPCs; walk and idle are both 4×4 grids. */
+/** sprites-v1.2: 13 remaining NPCs; walk and idle are both 4×4 grids. Pell uses the v1.3 woman sheets on the same layout. */
 export const SPRITES_V12_NPC_IDS = [
   "kael-thornmantle",
   "isyra-vale",

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
@@ -191,5 +192,50 @@ describe("sprites-v1.2 NPC wiring", () => {
     expect(canonicalNpcId("ysra")).toBe("ysra-venn")
     expect(canonicalNpcId("npc-miri-lark")).toBe("miri-lark")
     expect(canonicalNpcId("hs-npc-pell-ashby")).toBe("pell-ashby")
+  })
+
+  it("ships the sprites-v1.3 Pell Ashby sheets under 250 KB", () => {
+    const dir = path.join(process.cwd(), "public/world/sprites/npc")
+    const expected = {
+      walk: {
+        bytes: 55109,
+        sha256: "1ebcf8ad4d02063a2cd804f8dcecd15749302f416f7da069daf187e62d117387",
+      },
+      idle: {
+        bytes: 67366,
+        sha256: "6684a1df48afc6e23899be14a17505c8b571dc3ec583cf3760e0a99daf38256b",
+      },
+    } as const
+    for (const kind of ["walk", "idle"] as const) {
+      const file = path.join(dir, `npc-pell-ashby-${kind}.png`)
+      const data = readFileSync(file)
+      expect(data.byteLength).toBe(expected[kind].bytes)
+      expect(data.byteLength).toBeLessThan(250 * 1024)
+      expect(createHash("sha256").update(data).digest("hex")).toBe(expected[kind].sha256)
+      expect(data.readUInt32BE(16)).toBe(256)
+      expect(data.readUInt32BE(20)).toBe(384)
+    }
+    expect(npcSheetKeyFor("pell-ashby")).toBe("npc-pell-ashby")
+    expect(npcIdleUsesGrid("npc-pell-ashby")).toBe(true)
+  })
+})
+
+describe("Pell Ashby pronouns", () => {
+  it("uses she/her in NPC quest and dialogue text", () => {
+    const roots = [
+      "content/eldoria/quests/batch-01-harbor.json",
+      "content/eldoria/dialogue/batch-01-harbor.json",
+      "content/eldoria/locations/batch-01-harbor.json",
+    ]
+    const quest = readFileSync(path.join(process.cwd(), roots[0]), "utf8")
+    expect(quest).toMatch(/Pell Ashby[\s\S]{0,160}She suspects/)
+    const masculine = /\b(he|him|his|himself)\b/i
+    for (const rel of roots) {
+      const text = readFileSync(path.join(process.cwd(), rel), "utf8")
+      for (const match of text.matchAll(/Pell(?: Ashby)?/g)) {
+        const window = text.slice(Math.max(0, match.index - 160), match.index + match[0].length + 160)
+        expect(window, `${rel} near "${match[0]}"`).not.toMatch(masculine)
+      }
+    }
   })
 })
