@@ -10,7 +10,7 @@ import { REGION_HERO_IMAGE } from "@/lib/world/region-public"
 import type { PlaceRegionId } from "@/lib/content/places"
 
 /** Existing public placeholder used when a library key has no dedicated static plate. */
-export const LIBRARY_ART_PLACEHOLDER_PATH = "/images/hero-banner.png"
+export const LIBRARY_ART_PLACEHOLDER_PATH = "/images/hero-banner.webp"
 
 const STATE_STATIC_PATHS: Record<string, string> = {
   "state.empty_inventory": "/images/eldoria/cartoon/ui/empty-satchel.webp",

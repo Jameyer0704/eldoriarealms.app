@@ -36,10 +36,9 @@ export async function isGuest(): Promise<boolean> {
   return (await getAuthSession()) === null
 }
 
-/** The anonymous-cookie user id, if any (does not create one). */
+/** The verified guest id from the signed accept cookie, if any. */
 export async function getAnonUserId(): Promise<string | null> {
-  const cookieStore = await cookies()
-  return cookieStore.get(ANON_USER_COOKIE)?.value ?? null
+  return readVerifiedGuestId()
 }
 
 export class AuthRequiredError extends Error {

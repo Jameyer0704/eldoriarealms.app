@@ -6,7 +6,6 @@ import {
   requireSignedInAccount,
   requirePlayUser,
   requireAccountUser,
-  requireAuth,
   getAuthSession,
   isAdultAccount,
   isAdultUserId,
@@ -41,6 +40,7 @@ import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
 import { omitPlayerNotesFromMemory } from "@/lib/game/player-notes"
 import { GAME_SESSION_ACCESS_DENIED } from "@/lib/auth/game-session-access"
+import { assertSessionAccess, SESSION_NOT_FOUND } from "@/lib/auth/assert-session-access"
 import { omitTurnReactionsFromMemory } from "@/lib/game/turn-reactions"
 
 // Validation schemas
@@ -746,6 +746,10 @@ export async function joinGameSession(
     return existingPlayer
   }
 
+  if ((session.max_players ?? 1) <= 1) {
+    throw new Error("Game session not found")
+  }
+
   // Calculate stats
   const playerStats = input.stats || { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }
   const conMod = Math.floor((playerStats.con - 10) / 2)
@@ -825,6 +829,12 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
 
   if (session.status === "finished") {
     throw new Error("This game has already finished")
+  }
+
+  if ((session.max_players ?? 1) <= 1) {
+    const [member] = await db.select({ id: players.id }).from(players)
+      .where(and(eq(players.session_id, sessionIdParsed), eq(players.user_id, userId)))
+    if (!member) throw new Error("Game session not found")
   }
 
   if (session.invite_only) {
@@ -1033,14 +1043,17 @@ export async function isMyTurn(session_id: string): Promise<boolean> {
 
 // Get whose turn it is
 export async function getCurrentTurnPlayer(session_id: string): Promise<Player | null> {
-  await requireAuth()
+  await assertSessionAccess(session_id)
 
   const [session] = await db.select().from(gameSessions)
     .where(eq(gameSessions.id, session_id))
   if (!session?.current_turn_player_id) return null
 
   const [player] = await db.select().from(players)
-    .where(eq(players.id, session.current_turn_player_id))
+    .where(and(
+      eq(players.id, session.current_turn_player_id),
+      eq(players.session_id, session_id),
+    ))
   return player ?? null
 }
 
@@ -1177,16 +1190,24 @@ export async function resumeGame(session_id: string): Promise<void> {
 }
 
 // Get game events
-export async function getGameEvents(session_id: string, limit = 50): Promise<typeof gameEvents.$inferSelect[]> {
+const GAME_EVENTS_DEFAULT_LIMIT = 50
+const GAME_EVENTS_MAX_LIMIT = 100
+
+export async function getGameEvents(session_id: string, limit = GAME_EVENTS_DEFAULT_LIMIT): Promise<typeof gameEvents.$inferSelect[]> {
   await requireSignedInAccount()
   
   // Verify access
   await getGameSession(session_id)
+
+  const parsedLimit = Number(limit)
+  const cappedLimit = Number.isFinite(parsedLimit)
+    ? Math.min(GAME_EVENTS_MAX_LIMIT, Math.max(1, Math.floor(parsedLimit)))
+    : GAME_EVENTS_DEFAULT_LIMIT
   
   const events = await db.select().from(gameEvents)
     .where(eq(gameEvents.session_id, session_id))
     .orderBy(desc(gameEvents.created_at))
-    .limit(limit)
+    .limit(cappedLimit)
 
   return events.filter((e) => e.event_type !== "moderation_report").reverse()
 }
@@ -1194,20 +1215,12 @@ export async function getGameEvents(session_id: string, limit = 50): Promise<typ
 // Add a game event
 export async function addGameEvent(
   session_id: string,
-  event_type: string,
-  message: string,
-  diceData?: unknown
+  _event_type: string,
+  _message: string,
+  _diceData?: unknown
 ): Promise<void> {
-  // Verify access
-  await getGameSession(session_id)
-  
-  await db.insert(gameEvents).values({
-    id: randomUUID(),
-    session_id,
-    event_type,
-    message,
-    dice_data: diceData || null,
-  })
-  
-  revalidatePath(`/game/${session_id}`)
+  // Client-callable inserts can forge narration and player actions. Session
+  // writes stay on the engine path.
+  await assertSessionAccess(session_id)
+  throw new Error(SESSION_NOT_FOUND)
 }

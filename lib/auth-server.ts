@@ -77,7 +77,9 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (userData) => {
-          await requireSignupAgeAttestationForCreate(userData.email)
+          const email = userData.email.trim().toLowerCase()
+          await requireSignupAgeAttestationForCreate(email)
+          return { data: { ...userData, email } }
         },
         after: async (created) => {
           try {
