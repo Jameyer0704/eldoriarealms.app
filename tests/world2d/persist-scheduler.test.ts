@@ -35,7 +35,8 @@ describe("world2d persist scheduler", () => {
     expect(saved).toEqual([{ ...start, tileX: 42, facing: "left" }])
   })
 
-  it("saves at most every 5s while walking and immediately on transition", () => {
+  it("saves at most every 2s while walking and immediately on transition", () => {
+    expect(WORLD2D_PERSIST_MAX_INTERVAL_MS).toBe(2000)
     let t = 1000
     const saved: World2dPersistedPosition[] = []
     const scheduler = createWorld2dPersistScheduler({

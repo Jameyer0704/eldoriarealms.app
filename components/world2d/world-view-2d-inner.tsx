@@ -26,7 +26,9 @@ import { createPlayer, queuePlayerSpriteLoads, type PlayerHandle } from "@/lib/w
 import {
   WORLD2D_ACTORS_CHANGED_EVENT,
   desiredActorMarkers,
+  desiredActorMarkersFromMap,
   planActorMarkerSync,
+  visibleMapNpcs,
   world2dActorMarkerKey,
   type ActorMarkerSnapshot,
 } from "@/lib/world2d/player/actor-markers"
@@ -164,6 +166,9 @@ function spawnPixels(
 ): { x: number; y: number } {
   const named = findSpawnPoint(contract.objects.spawns, "default")
   if (named && spawn.tileX === region.spawns.default?.tileX && spawn.tileY === region.spawns.default?.tileY) {
+    if (typeof named.tileX === "number" && typeof named.tileY === "number") {
+      return tileCenterPx(named.tileX, named.tileY)
+    }
     const scale = contract.layerScale
     return { x: named.x * scale, y: named.y * scale }
   }
@@ -538,7 +543,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const collisionIndex = map.getLayerIndex("collision")
           if (collisionIndex !== null) {
             const collisionLayer = map.createLayer("collision", tilesets, 0, 0)
-            collisionLayer?.setScale(deps.mapContract.layerScale).setAlpha(0).setDepth(2)
+            collisionLayer?.setScale(deps.mapContract.layerScale).setVisible(false).setAlpha(0).setDepth(2)
             collisionLayer?.setCollisionByExclusion([-1, 0])
             if (collisionLayer) {
               this.physics.add.collider(this.playerHandle.sprite, collisionLayer)
@@ -674,12 +679,23 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
         reconcileFallbackNpcs() {
           if (deps.optional.spawnNpcs) return
-          const desired = desiredActorMarkers(
-            deps.getVisibleNpcSpawns(),
-            deps.getStoryMemory()?.explore,
-            deps.hubChunk.chunkX,
-            deps.hubChunk.chunkY,
-          )
+          const mapNpcs = deps.mapContract.objects.npcs
+          const desired =
+            mapNpcs.length > 0
+              ? desiredActorMarkersFromMap(
+                  visibleMapNpcs(
+                    mapNpcs,
+                    deps.getVisibleNpcSpawns(),
+                    deps.hubScene.npcSpawns.map((spawn) => spawn.npcId),
+                  ),
+                  deps.getStoryMemory()?.explore,
+                )
+              : desiredActorMarkers(
+                  deps.getVisibleNpcSpawns(),
+                  deps.getStoryMemory()?.explore,
+                  deps.hubChunk.chunkX,
+                  deps.hubChunk.chunkY,
+                )
           const plan = planActorMarkerSync(this.currentActorSnapshots(), desired)
           if (!plan.add.length && !plan.remove.length && !plan.update.length) {
             this.syncNpcFeet()
@@ -721,6 +737,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             this.add.image(0, 0, DOOR_TEXTURE).setVisible(false).setActive(false),
           4)
 
+          this.input.addPointer(1)
           this.cursors = this.input.keyboard!.createCursorKeys()
           this.wasd = this.input.keyboard!.addKeys("W,A,S,D,E") as Record<string, Phaser.Input.Keyboard.Key>
 
@@ -931,12 +948,23 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           let closest: string | null = null
           let closestD = 999
-          for (const hs of deps.region.hotspots) {
-            if (hs.locationId !== deps.hubScene.locationId) continue
-            const d = Math.abs(hs.standTileX - col) + Math.abs(hs.standTileY - row)
-            if (d <= 1.5 && d < closestD) {
-              closestD = d
-              closest = hs.hotspotId
+          const mapHotspots = deps.mapContract.objects.hotspots
+          if (mapHotspots.length > 0) {
+            for (const hs of mapHotspots) {
+              const d = Math.abs(hs.tileX - col) + Math.abs(hs.tileY - row)
+              if (d <= 1.5 && d < closestD) {
+                closestD = d
+                closest = hs.hotspotId
+              }
+            }
+          } else {
+            for (const hs of deps.region.hotspots) {
+              if (hs.locationId !== deps.hubScene.locationId) continue
+              const d = Math.abs(hs.standTileX - col) + Math.abs(hs.standTileY - row)
+              if (d <= 1.5 && d < closestD) {
+                closestD = d
+                closest = hs.hotspotId
+              }
             }
           }
           deps.setNearHotspot(closest)

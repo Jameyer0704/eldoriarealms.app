@@ -1,6 +1,6 @@
 import type { World2dPersistedPosition } from "@/lib/world2d/types"
 
-export const WORLD2D_PERSIST_MAX_INTERVAL_MS = 5000
+export const WORLD2D_PERSIST_MAX_INTERVAL_MS = 2000
 export const WORLD2D_NEAR_HOTSPOT_EVENT = "eldoria-world2d-near-hotspot"
 
 export type World2dPersistSave = (pos: World2dPersistedPosition) => void
@@ -19,7 +19,7 @@ function persistKey(pos: World2dPersistedPosition): string {
 
 /**
  * Position saves stay off the Phaser frame loop.
- * Flush on stop, on demand (warp / interact / hide), or at most every 5s while walking.
+ * Flush on stop, on demand (warp / interact / hide), or at most every 2s while walking.
  */
 export function createWorld2dPersistScheduler(options: {
   save: World2dPersistSave

@@ -30,4 +30,26 @@ describe("world2d scene host boot and persist", () => {
     expect(src).toContain("persistNowRef.current")
     expect(src).toContain("deps.persistNote")
   })
+
+  it("does not rebuild Phaser when storyMemory changes", () => {
+    expect(src).toMatch(/\}, \[regionId\]\)/)
+    expect(src).not.toMatch(/\[regionId,[^\]]*storyMemory/)
+    expect(src).not.toMatch(/\}, \[[^\]]*storyMemory/)
+  })
+
+  it("guards secondary pointers and collides the player with the map collision layer", () => {
+    expect(src).toContain("addPointer")
+    expect(src).not.toMatch(/input\.pointer2\.isDown/)
+    expect(src).toContain('map.getLayerIndex("collision")')
+    expect(src).toContain("setCollisionByExclusion")
+    expect(src).toContain("physics.add.collider")
+  })
+
+  it("places NPCs, doors, and warps from map objects when the objects layer exists", () => {
+    expect(src).toContain("desiredActorMarkersFromMap")
+    expect(src).toContain("mapContract.objects.npcs")
+    expect(src).toContain("mapContract.objects.hotspots")
+    expect(src).not.toContain("spawnFromSceneNorm")
+  })
 })
+

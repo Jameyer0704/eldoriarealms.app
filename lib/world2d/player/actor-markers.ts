@@ -1,6 +1,7 @@
 import { tileCenterPx } from "@/lib/world2d/collision-grid"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
 import { spawnFromSceneNorm } from "@/lib/world2d/map-builder"
+import type { WorldMapNpc } from "@/lib/world2d/player/transitions"
 import { questMarkerKindForNpc, type QuestMarkerKind } from "@/lib/world2d/quest-markers"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 
@@ -42,6 +43,44 @@ function sameMarker(a: ActorMarkerSnapshot, b: ActorMarkerSnapshot): boolean {
     a.facing === b.facing &&
     a.pinKind === b.pinKind
   )
+}
+
+export type MapActorPlacement = {
+  npcId: string
+  hotspotId: string
+  tileX: number
+  tileY: number
+  facing?: "left" | "right"
+}
+
+/** Desired NPC actors and quest pins placed on authored map tiles. */
+export function desiredActorMarkersFromMap(
+  npcs: readonly MapActorPlacement[],
+  questMemory: unknown,
+): ActorMarkerSnapshot[] {
+  return npcs.map((npc) => {
+    const pos = tileCenterPx(npc.tileX, npc.tileY)
+    return {
+      npcId: npc.npcId,
+      hotspotId: canonicalHotspotId(npc.hotspotId),
+      tileX: npc.tileX,
+      tileY: npc.tileY,
+      x: pos.x,
+      y: pos.y,
+      facing: npc.facing,
+      pinKind: questMarkerKindForNpc(questMemory, npc.npcId),
+    }
+  })
+}
+
+export function visibleMapNpcs(
+  mapNpcs: readonly WorldMapNpc[],
+  visibleHubSpawns: readonly { npcId: string }[],
+  hubNpcIds: readonly string[],
+): WorldMapNpc[] {
+  const visible = new Set(visibleHubSpawns.map((spawn) => spawn.npcId))
+  const hubIds = new Set(hubNpcIds)
+  return mapNpcs.filter((npc) => visible.has(npc.npcId) || !hubIds.has(npc.npcId))
 }
 
 /** Desired NPC actors and quest pins for the current visibility and quest memory. */

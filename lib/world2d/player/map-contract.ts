@@ -11,7 +11,8 @@ export const LEGACY_UNDER_LAYERS = [
   "buildings",
   "props",
 ] as const
-export const LEGACY_ABOVE_LAYERS = ["roof_and_light_overlays"] as const
+export const LEGACY_ABOVE_LAYERS = ["roof_and_light_overlays", "above-player"] as const
+export const HIDDEN_TILE_LAYERS = ["collision"] as const
 
 export type TiledMapJson = {
   width: number
@@ -58,6 +59,19 @@ export function findLayer(map: TiledMapJson, name: string) {
   return map.layers.find((layer) => layer.name === name)
 }
 
+export function visualBandForLayer(name: string): "ground" | "decor" | "above" {
+  if (name === "ground") return "ground"
+  if (
+    name === "above" ||
+    name === "above-player" ||
+    name.startsWith("above") ||
+    (LEGACY_ABOVE_LAYERS as readonly string[]).includes(name)
+  ) {
+    return "above"
+  }
+  return "decor"
+}
+
 export function readMapContract(json: TiledMapJson): LoadedMapContract {
   const cols = json.width
   const rows = json.height
@@ -70,25 +84,11 @@ export function readMapContract(json: TiledMapJson): LoadedMapContract {
     json.layers.find((layer) => layer.type === "objectgroup")
   const visualLayers: LoadedMapContract["visualLayers"] = []
 
-  if (findLayer(json, "ground")) visualLayers.push({ name: "ground", band: "ground" })
-  if (findLayer(json, "decor")) visualLayers.push({ name: "decor", band: "decor" })
-
-  const hasContractVisuals = Boolean(findLayer(json, "decor") || findLayer(json, "above") || collision)
-  if (!hasContractVisuals) {
-    for (const name of LEGACY_UNDER_LAYERS) {
-      if (findLayer(json, name)) visualLayers.push({ name, band: "decor" })
-    }
-  } else {
-    for (const name of LEGACY_UNDER_LAYERS) {
-      if (findLayer(json, name) && !visualLayers.some((l) => l.name === name)) {
-        visualLayers.push({ name, band: "decor" })
-      }
-    }
-  }
-
-  if (findLayer(json, "above")) visualLayers.push({ name: "above", band: "above" })
-  for (const name of LEGACY_ABOVE_LAYERS) {
-    if (findLayer(json, name)) visualLayers.push({ name, band: "above" })
+  for (const layer of json.layers) {
+    if (layer.type !== "tilelayer") continue
+    if ((HIDDEN_TILE_LAYERS as readonly string[]).includes(layer.name)) continue
+    if (layer.visible === false) continue
+    visualLayers.push({ name: layer.name, band: visualBandForLayer(layer.name) })
   }
 
   return {
@@ -101,7 +101,7 @@ export function readMapContract(json: TiledMapJson): LoadedMapContract {
     worldHeight: rows * LOGICAL_TILE_PX,
     hasContractCollision: Boolean(collision),
     collision,
-    objects: parseMapObjects(objectLayer?.objects),
+    objects: parseMapObjects(objectLayer?.objects, { tilewidth, scale: layerScale }),
     visualLayers,
   }
 }
