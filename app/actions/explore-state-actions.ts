@@ -3,7 +3,7 @@
 import { db } from "@/lib/db/index"
 import { gameSessions } from "@/lib/db/schema"
 import { assertSessionAccess } from "@/lib/auth/assert-session-access"
-import { writeCombatToMemory } from "@/lib/game/explore/combat-memory"
+import { recordBossVictoryFlags, writeCombatToMemory } from "@/lib/game/explore/combat-memory"
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import { parseExploreState, type ExplorePersistedState } from "@/lib/game/explore/parse-state"
@@ -38,7 +38,8 @@ export async function patchExploreCombat(
   if (!session) throw new Error("SESSION_NOT_FOUND")
 
   const raw = { ...((session.story_memory ?? {}) as Record<string, unknown>) }
-  writeCombatToMemory(raw, combat)
+  recordBossVictoryFlags(raw, combat)
+  writeCombatToMemory(raw, combat?.status === "active" ? combat : null)
   await db
     .update(gameSessions)
     .set({ story_memory: raw, updated_at: new Date() })

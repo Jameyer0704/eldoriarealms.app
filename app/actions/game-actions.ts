@@ -23,7 +23,7 @@ import {
   parseMatureCraft,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { applyHarborCampaignStart, createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import {
   applyStarterScenario,
   sanitizeStarterScenarioId,
@@ -154,9 +154,18 @@ export async function createGameWithEmptyPlayer(
 
   const sessionId = randomUUID()
   const mode = parseDifficultyMode(playInput.difficulty)
-  const seedMemory = createEmptyStoryMemory({ pronouns: "she/her", loveInterest: "anyone" })
-  seedMemory.player.difficulty = mode
   const scenario = starterScenarioById(sanitizeStarterScenarioId(playInput.scenarioId))
+  const harborStart =
+    Boolean(playInput.tideglass) &&
+    scenario?.id === "sunken-court" &&
+    playInput.isSinglePlayer &&
+    !playInput.matureMode
+  const seedMemory = createEmptyStoryMemory({
+    pronouns: "she/her",
+    loveInterest: "anyone",
+    ...(harborStart ? { start: "harbor" as const } : {}),
+  })
+  seedMemory.player.difficulty = mode
   const premiseRaw =
     playInput.customWorld && typeof playInput.customWorld === "object"
       ? (playInput.customWorld as { premise?: unknown }).premise
@@ -170,13 +179,14 @@ export async function createGameWithEmptyPlayer(
           ? { ...(playInput.customWorld as object), premise: premise.premise }
           : undefined,
       )
-  const memory = scenario
+  const seeded = scenario
     ? applyStarterScenario({ ...seedMemory, starterScenarioId: scenario.id }, scenario)
     : custom
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
+  const memory = harborStart ? applyHarborCampaignStart(seeded) : seeded
 
-  if (playInput.tideglass && scenario?.id === "sunken-court" && playInput.isSinglePlayer && !playInput.matureMode) {
+  if (harborStart) {
     memory.tideglass = tideStart()
   }
 

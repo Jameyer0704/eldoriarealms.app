@@ -55,7 +55,7 @@ export function BoardToolPanels({
   }
 
   return (
-    <div data-testid="board-tool-delegate">
+    <div className="flex min-h-0 flex-1 flex-col md:overflow-y-auto" data-testid="board-tool-delegate">
       <ToolPanelBody {...toolProps} includeInventory />
     </div>
   )

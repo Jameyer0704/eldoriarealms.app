@@ -1,11 +1,12 @@
 import { loadAuthoredLocations } from "@/lib/content/authored"
+import { aliasLocationId } from "@/lib/game/location-id"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { loadAllExploreScenes } from "@/lib/game/explore/load-scenes"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import { logger } from "@/lib/logger"
 
 function packKeyForScene(scene: ExploreScene): string {
-  return scene.locationId.replaceAll("-", "_")
+  return aliasLocationId(scene.locationId) ?? scene.locationId.replaceAll("-", "_")
 }
 
 /** Send playable rooms from the full authored catalog, keyed like travel-graph location ids. */

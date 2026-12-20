@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { loadAuthoredLocations, type LocationRecord } from "@/lib/content/authored"
+import { toCanonical, toLegacy } from "@/lib/game/location-id"
 import { exploreSceneSchema, validateExploreScene, type ExploreScene } from "@/lib/game/explore/schema"
 import { logger } from "@/lib/logger"
 
@@ -225,7 +226,13 @@ export function getExploreSceneByLocationId(
     }
   }
   // The board and travel graph use loc_harbor_docks; authored scenes use loc-harbor-docks.
-  return cachedByLocation.get(locationId) ?? cachedByLocation.get(locationId.replaceAll("_", "-"))
+  const canonical = toCanonical(locationId)
+  const legacy = toLegacy(locationId)
+  return (
+    cachedByLocation.get(locationId) ??
+    (canonical ? cachedByLocation.get(canonical) : undefined) ??
+    (legacy ? cachedByLocation.get(legacy) : undefined)
+  )
 }
 
 export function requireExploreSceneByLocationId(
