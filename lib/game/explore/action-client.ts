@@ -19,7 +19,7 @@ export async function submitExplorePlayerAction(
 export function makeHotspotPlayerAction(args: {
   sessionId: string
   source: PlayerAction["source"]
-  verb: PlayerAction["verb"]
+  verb: PlayerAction["verb"] & string
   hotspotId: string
   kind: NonNullable<PlayerAction["target"]>["kind"]
   clientTurn: number

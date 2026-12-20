@@ -17,9 +17,12 @@ import { ExploreActionBanner } from "@/components/explore/explore-action-banner"
 import { ExplorePlate } from "@/components/explore/explore-plate"
 import { ExploreRadialMenu } from "@/components/explore/explore-radial-menu"
 import styles from "@/components/explore/explore.module.css"
-import { makeHotspotPlayerAction, submitExplorePlayerAction } from "@/lib/game/explore/action-client"
+import { ExploreInventoryBar } from "@/components/explore/inventory/explore-inventory-bar"
+import { useExploreEconomyActions } from "@/components/explore/inventory/use-explore-economy-actions"
+import { ExploreLootToast } from "@/components/explore/loot/explore-loot-popup"
+import { ExploreShopSheet } from "@/components/explore/shop/explore-shop-sheet"
 import type { ActionResult } from "@/lib/game/explore/action-types"
-import { hotspotTargetKind, isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
+import { isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
 import type { ExploreHotspot } from "@/lib/game/explore/schema"
 import { filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
@@ -89,10 +92,7 @@ export function ExploreStage({
   const [pointer, setPointer] = useState<NormPoint | null>(null)
   const bandRef = useRef<HTMLDivElement>(null)
   const walkToken = useRef(0)
-  const actionInFlight = useRef(false)
-  const lastActionId = useRef<string | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
-  const [takenLoot, setTakenLoot] = useState<string[]>([])
   const [radialHotspot, setRadialHotspot] = useState<ExploreHotspot | null>(null)
   const [banner, setBanner] = useState<{ text: string; tone: "refused" | "hint" | "ok" } | null>(null)
   const [bandSize, setBandSize] = useState<{ width: number; height: number } | null>(null)
@@ -110,13 +110,24 @@ export function ExploreStage({
   }, [])
 
   const ctx = useMemo(() => defaultContext(conditionContext), [conditionContext])
+
+  const economy = useExploreEconomyActions({
+    scene,
+    sessionId,
+    condition: ctx,
+    avatar,
+    clientTurn,
+    onClientTurnBump: () => setClientTurn((t) => t + 1),
+    onActionResult,
+  })
+
   const hotspots = useMemo(
     () =>
       filterHotspotsForView(scene, ctx).filter((h) => {
-        if (h.once && takenLoot.includes(h.id) && (h.type === "loot" || h.type === "container")) return false
+        if (h.once && economy.takenLoot.includes(h.id) && (h.type === "loot" || h.type === "container")) return false
         return isStandAtWalkable(scene, h)
       }),
-    [scene, ctx, takenLoot],
+    [scene, ctx, economy.takenLoot],
   )
 
   const visibleNpcSpawns = useMemo(() => {
@@ -180,56 +191,26 @@ export function ExploreStage({
 
   const runHotspotAction = useCallback(
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
-      if (actionInFlight.current) return
-      const actionId = crypto.randomUUID()
-      if (lastActionId.current === actionId) return
-      actionInFlight.current = true
-      lastActionId.current = actionId
       setRadialHotspot(null)
-
-      const action = makeHotspotPlayerAction({
-        sessionId,
-        source,
-        verb,
-        hotspotId: hotspot.id,
-        kind: hotspotTargetKind(hotspot),
-        clientTurn,
-      })
-      action.id = actionId
-
       try {
-        const result = await submitExplorePlayerAction({
-          action,
-          locationId: scene.locationId,
-          exploreState: { takenLoot, pos: { [scene.locationId]: { x: avatar.x, y: avatar.y } } },
-          conditionContext: {
-            time: ctx.time,
-            allowMature: ctx.allowMature,
-            questFlags: ctx.questFlags,
-          },
-        })
-        onActionResult?.(result)
+        const result = await economy.onRadialVerb(hotspot, verb)
+        if (!result) return
         if (result.refused) {
           setBanner({ text: result.refused.reason, tone: "refused" })
         } else {
           setBanner({ text: result.narrationHint, tone: "hint" })
           for (const effect of result.applied) {
-            if (effect.type === "mark_loot_taken") {
-              setTakenLoot((prev) => (prev.includes(effect.hotspotId) ? prev : [...prev, effect.hotspotId]))
-            }
             if (effect.type === "move_avatar") {
               setAvatar({ x: effect.x, y: effect.y })
             }
           }
-          setClientTurn((t) => t + 1)
         }
       } catch {
         setBanner({ text: "Something interrupted that action. Try again.", tone: "refused" })
-      } finally {
-        actionInFlight.current = false
       }
+      void source
     },
-    [avatar.x, avatar.y, clientTurn, ctx, onActionResult, scene.locationId, sessionId, takenLoot],
+    [economy],
   )
 
   const engageHotspot = useCallback(
@@ -346,6 +327,7 @@ export function ExploreStage({
       </header>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
+      <ExploreInventoryBar goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
 
       <div
         ref={bandRef}
@@ -421,6 +403,22 @@ export function ExploreStage({
             onClose={() => setRadialHotspot(null)}
           />
         ) : null}
+
+        {economy.shopUi ? (
+          <ExploreShopSheet
+            shopId={economy.shopUi.shopId}
+            shopStateRaw={economy.shopStates[economy.shopUi.shopId]}
+            goldGp={economy.inventory.goldGp}
+            stacks={economy.inventory.stacks}
+            mode={economy.shopUi.mode}
+            busy={economy.busy}
+            onBuy={economy.onShopBuy}
+            onSell={economy.onShopSell}
+            onClose={() => economy.setShopUi(null)}
+          />
+        ) : null}
+
+        {economy.lootToast ? <ExploreLootToast message={economy.lootToast} /> : null}
 
         <div className={styles.dpad} data-visible={dpadVisible ? "true" : "false"} aria-label="Movement pad">
           <span />
