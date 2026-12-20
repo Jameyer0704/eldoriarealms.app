@@ -12,7 +12,7 @@ import { getDefaultRoundActions } from "@/lib/game/combat"
 import {
   enemySpawnCells,
   HARBOR_VAULTS_BOSS_ARENA,
-  MOCK_EXPLORE_ENEMIES,
+  EXPLORE_ENEMIES,
 } from "@/lib/game/explore/combat-encounters"
 import {
   parseExploreCombatState,
@@ -152,7 +152,7 @@ describe("explore combat resolution", () => {
     )
     expect(result.applied.some((e) => e.type === "start_combat")).toBe(true)
     expect(combat.fighters.length).toBeGreaterThanOrEqual(2)
-    expect(MOCK_EXPLORE_ENEMIES["dock-thug"]).toBeTruthy()
+    expect(EXPLORE_ENEMIES["dock-thug"]).toBeTruthy()
   })
 
   it("runs boss arena for Harbor Vaults / Vane", () => {

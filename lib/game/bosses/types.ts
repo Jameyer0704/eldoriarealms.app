@@ -50,6 +50,8 @@ export interface BossDef {
   lore: string
   ac: number
   hpMax: number
+  attackBonus: number
+  damageExpr: string
   phaseMode: BossPhaseMode
   phases: BossPhaseDef[]
   romanceTie: string

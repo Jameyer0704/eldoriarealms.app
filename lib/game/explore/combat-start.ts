@@ -1,3 +1,8 @@
+import { classCombatProfile } from "@/lib/game/combat-balance"
+import { damageExpression } from "@/lib/game/combat"
+import { CANONICAL_CLASSES } from "@/lib/game/content/classes"
+import { scaleEnemyAc } from "@/lib/game/difficulty"
+import { abilityModifier, proficiencyBonus } from "@/lib/game/progression"
 import { bossById } from "@/lib/game/bosses"
 import { EXPLORE_COMBAT_COPY } from "@/lib/game/explore/combat-copy"
 import {
@@ -7,11 +12,15 @@ import {
   fightersFromBoss,
   fightersFromTemplate,
   HARBOR_VAULTS_BOSS_ARENA,
-  resolveBossForScene,
 } from "@/lib/game/explore/combat-encounters"
-import { freshTurnEconomy, rollFighterInitiatives, sortInitiativeOrder } from "@/lib/game/explore/combat-initiative"
+import {
+  freshTurnEconomy,
+  rollFighterInitiatives,
+  sortInitiativeOrder,
+} from "@/lib/game/explore/combat-initiative"
 import type {
   CombatActionResult,
+  CombatHero,
   CombatStartInput,
   ExploreCombatPhase,
   EngineEffect,
@@ -25,19 +34,49 @@ export function buildPlayerFighter(
   cell: { row: number; col: number },
   initiative: number,
   name = "You",
+  hero?: CombatHero,
 ): ExploreCombatPhase["fighters"][number] {
+  const base = { id: PLAYER_ID, name, team: "player" as const, cell, initiative }
+  if (!hero) {
+    return { ...base, ac: 14, maxHp: 24, hp: 24, dexMod: 2, attackBonus: 5, damageExpr: "1d8+3" }
+  }
+  const cls = hero.character_class.trim().toLowerCase()
+  const profile = classCombatProfile(cls, hero.level)
+  const proficiency = proficiencyBonus(hero.level)
+  const dexMod = abilityModifier(hero.dexterity)
+  const strMod = abilityModifier(hero.strength)
+  const finesse = ["rogue", "ranger", "monk", "bard"].includes(cls)
+  const meleeMod = finesse ? Math.max(strMod, dexMod) : strMod
+  const casting = CANONICAL_CLASSES[cls].spellcastingAbility
+  const spellMod = abilityModifier(
+    casting === "Intelligence"
+      ? hero.intelligence
+      : casting === "Wisdom"
+        ? hero.wisdom
+        : hero.charisma,
+  )
   return {
-    id: PLAYER_ID,
-    name,
-    team: "player",
-    cell,
-    ac: 14,
-    maxHp: 24,
-    hp: 24,
-    initiative,
-    dexMod: 2,
-    attackBonus: 5,
-    damageExpr: "1d8+3",
+    ...base,
+    name: hero.character_name,
+    hp: hero.hit_points,
+    maxHp: hero.max_hit_points,
+    ac: hero.armor_class,
+    dexMod,
+    attackBonus: proficiency + meleeMod,
+    damageExpr: profile.cantrip
+      ? damageExpression(1, 6, meleeMod)
+      : damageExpression(profile.diceCount, profile.die, meleeMod),
+    attacksPerAction: profile.attacks,
+    cantrip: profile.cantrip
+      ? {
+          attackBonus: proficiency + spellMod,
+          damageExpr: damageExpression(
+            profile.diceCount,
+            profile.die,
+            profile.addAbilityDamage ? spellMod : 0,
+          ),
+        }
+      : undefined,
   }
 }
 
@@ -46,7 +85,11 @@ export function startExploreCombat(
   scene: ExploreScene,
   opts?: { playerName?: string; walkable?: string[] },
 ): { combat: ExploreCombatPhase; result: CombatActionResult } {
-  const encounterId = encounterIdFor(input.sessionId, input.locationId, input.clientTurn)
+  if (!scene.combat?.enabled || scene.locationId !== input.locationId)
+    throw new Error("No encounter here.")
+  const encounterId = input.ownerPlayerId
+    ? input.seed
+    : encounterIdFor(input.sessionId, input.locationId, input.clientTurn)
   const seed = input.seed || encounterId
 
   const playerCell =
@@ -55,48 +98,49 @@ export function startExploreCombat(
       : input.playerCell
 
   const enemies: ExploreCombatPhase["fighters"] = []
-  const bossFromScene = resolveBossForScene(scene)
-  const bossId = input.bossId ?? scene.combat?.bossId
+  const spawns = enemySpawnCells(scene)
+  const bossId = input.bossId ?? scene.combat.bossId
+  const bossDef = bossId ? bossById(bossId) : undefined
 
-  if (bossId) {
-    const boss = bossById(bossId) ?? bossFromScene
-    if (boss) {
-      const bossCell =
-        input.locationId === HARBOR_VAULTS_BOSS_ARENA.locationId
-          ? HARBOR_VAULTS_BOSS_ARENA.bossSpawn
-          : enemySpawnCells(scene).find((s) => s.enemyId.includes("boss"))?.cell ??
-            enemySpawnCells(scene)[0]?.cell ?? { row: 8, col: 16 }
-      enemies.push(fightersFromBoss(boss, bossCell, 0))
-    }
+  if (bossDef) {
+    const bossCell =
+      input.locationId === HARBOR_VAULTS_BOSS_ARENA.locationId
+        ? HARBOR_VAULTS_BOSS_ARENA.bossSpawn
+        : (spawns.find((s) => s.enemyId === bossId)?.cell ?? spawns[0]?.cell ?? { row: 8, col: 16 })
+    enemies.push(fightersFromBoss(bossDef, bossCell, 0))
   }
 
-  const enemyIds = input.enemyIds.length ? input.enemyIds : enemySpawnCells(scene).map((s) => s.enemyId)
-  for (const id of enemyIds) {
-    if (bossId && (id === bossId || id.includes("boss"))) continue
-    const tpl = enemyTemplate(id)
-    const spawn = enemySpawnCells(scene).find((s) => s.enemyId === id)
-    if (!tpl || !spawn) continue
-    enemies.push(fightersFromTemplate(tpl, spawn.cell, 0, `${id}-${spawn.cell.row}-${spawn.cell.col}`))
+  for (const { enemyId, cell } of spawns) {
+    if (input.enemyIds.length && !input.enemyIds.includes(enemyId)) continue
+    const tpl = enemyTemplate(enemyId)
+    if (!tpl) continue
+    enemies.push(fightersFromTemplate(tpl, cell, 0, `${enemyId}-${cell.row}-${cell.col}`))
   }
+  if (!enemies.length) throw new Error("No opponents here.")
 
-  let fighters = [
-    buildPlayerFighter(playerCell, 0, opts?.playerName ?? "You"),
-    ...enemies.map((e) => ({ ...e, initiative: 0 })),
-  ]
-  fighters = rollFighterInitiatives(seed, fighters)
+  const difficultyMode = input.difficultyMode ?? "standard"
+  const characterClass = input.hero?.character_class ?? input.characterClass
+  const fighters = rollFighterInitiatives(seed, [
+    buildPlayerFighter(playerCell, 0, opts?.playerName, input.hero),
+    ...enemies.map((e) => ({ ...e, ac: scaleEnemyAc(difficultyMode, e.ac) })),
+  ])
   const order = sortInitiativeOrder(fighters)
-
-  const economy = freshTurnEconomy(input.characterClass)
-  const bossDef = bossId ? bossById(bossId) ?? bossFromScene ?? undefined : undefined
+  const economy = freshTurnEconomy(characterClass)
 
   const combat: ExploreCombatPhase = {
     encounterId,
     locationId: input.locationId,
+    characterClass,
+    difficultyMode,
+    ownerPlayerId: input.ownerPlayerId,
+    rescuesUsed: input.rescuesUsed ?? 0,
+    revision: 0,
+    extraAttacksRemaining: 0,
     round: 1,
     turnIndex: 0,
     order,
     fighters,
-    bossDef: bossDef ?? undefined,
+    bossDef,
     clientTurn: input.clientTurn,
     seed,
     initiativeKey: seed,

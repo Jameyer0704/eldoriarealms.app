@@ -1,4 +1,5 @@
-import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
+import { bossById } from "@/lib/game/bosses"
+import { combatSaveSchema, type ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
@@ -6,56 +7,30 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 export function parseExploreCombatState(raw: unknown): ExploreCombatPhase | null {
   if (!isRecord(raw)) return null
-  if (raw.status !== "active" && raw.status !== "victory" && raw.status !== "defeat" && raw.status !== "fled") {
+  const parsed = combatSaveSchema.safeParse(raw)
+  if (!parsed.success) return null
+  const combat = parsed.data
+  const { fighters, order, turnIndex } = combat
+  const ids = new Set(fighters.map((f) => f.id))
+  if (
+    turnIndex >= order.length ||
+    order.length !== fighters.length ||
+    ids.size !== fighters.length ||
+    new Set(order).size !== order.length ||
+    order.some((id) => !ids.has(id))
+  )
     return null
+  if (
+    fighters.filter((f) => f.team === "player").length !== 1 ||
+    fighters.some((f) => f.hp > f.maxHp)
+  )
+    return null
+  if (combat.status === "active") {
+    if (!fighters.some((f) => f.team === "enemy" && f.hp > 0)) return null
+    if (!fighters.some((f) => f.team === "player" && f.hp > 0)) return null
   }
-  if (typeof raw.encounterId !== "string" || typeof raw.locationId !== "string") return null
-  if (!Array.isArray(raw.order) || !Array.isArray(raw.fighters)) return null
-
-  const fighters = raw.fighters
-    .map((f) => (isRecord(f) ? f : null))
-    .filter(Boolean) as Record<string, unknown>[]
-
-  if (!fighters.length) return null
-
-  const parsedFighters = fighters.map((f) => ({
-    id: String(f.id),
-    name: String(f.name ?? "Foe"),
-    team: f.team === "player" ? ("player" as const) : ("enemy" as const),
-    cell: {
-      row: Number(f.cell && isRecord(f.cell) ? f.cell.row : 0),
-      col: Number(f.cell && isRecord(f.cell) ? f.cell.col : 0),
-    },
-    ac: Number(f.ac ?? 10),
-    maxHp: Number(f.maxHp ?? 1),
-    hp: Number(f.hp ?? 1),
-    initiative: Number(f.initiative ?? 0),
-    dexMod: Number(f.dexMod ?? 0),
-    attackBonus: Number(f.attackBonus ?? 0),
-    damageExpr: String(f.damageExpr ?? "1d4"),
-    bossId: typeof f.bossId === "string" ? f.bossId : undefined,
-    enemyTemplateId: typeof f.enemyTemplateId === "string" ? f.enemyTemplateId : undefined,
-    canTalk: f.canTalk === true,
-  }))
-
-  return {
-    encounterId: raw.encounterId,
-    locationId: raw.locationId,
-    round: Number(raw.round ?? 1),
-    turnIndex: Number(raw.turnIndex ?? 0),
-    order: raw.order.filter((x): x is string => typeof x === "string"),
-    fighters: parsedFighters,
-    bossDef: undefined,
-    clientTurn: Number(raw.clientTurn ?? 0),
-    seed: String(raw.seed ?? raw.encounterId),
-    movementRemaining: Number(raw.movementRemaining ?? 6),
-    actionRemaining: Number(raw.actionRemaining ?? 1),
-    bonusActionRemaining: Number(raw.bonusActionRemaining ?? 0),
-    reactionAvailable: raw.reactionAvailable !== false,
-    playerSecondWindUsed: raw.playerSecondWindUsed === true,
-    status: raw.status,
-    initiativeKey: String(raw.initiativeKey ?? raw.seed ?? raw.encounterId),
-  }
+  const bossId = fighters.find((f) => f.bossId)?.bossId
+  return { ...combat, bossDef: bossId ? bossById(bossId) : undefined }
 }
 
 export function serializeExploreCombatState(combat: ExploreCombatPhase): Record<string, unknown> {
@@ -70,7 +45,10 @@ export function readCombatFromMemory(memory: unknown): ExploreCombatPhase | null
   return parseExploreCombatState(explore.combat)
 }
 
-export function writeCombatToMemory(memory: Record<string, unknown>, combat: ExploreCombatPhase | null): void {
+export function writeCombatToMemory(
+  memory: Record<string, unknown>,
+  combat: ExploreCombatPhase | null,
+): void {
   const explore = isRecord(memory.explore) ? { ...memory.explore } : {}
   if (combat && combat.status === "active") {
     explore.combat = serializeExploreCombatState(combat)
@@ -78,4 +56,10 @@ export function writeCombatToMemory(memory: Record<string, unknown>, combat: Exp
     delete explore.combat
   }
   memory.explore = explore
+}
+
+/** Legacy browser snapshots lack an owner and cannot be used to claim rewards. */
+export function activeEncounter(memory: unknown) {
+  const combat = readCombatFromMemory(memory)
+  return combat?.status === "active" && combat.ownerPlayerId ? combat : null
 }

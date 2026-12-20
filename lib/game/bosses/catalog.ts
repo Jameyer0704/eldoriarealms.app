@@ -19,9 +19,11 @@ export const BOSS_HARBOR_BAILIFF_VANE: BossDef = {
   lore: "The Crown's harbor enforcer who forged Lord Cael Maren's wax seal and drowned witnesses under Lantern Quay.",
   ac: 14,
   hpMax: 48,
+  attackBonus: 4,
+  damageExpr: "1d8+2",
   phaseMode: 2,
   artSlug: "vane",
-  dropItemIds: [],
+  dropItemIds: ["i_hollow_crown_signet"],
   storyFlags: ["boss_vane_done"],
   romanceTie:
     "Harbor partner fights beside you; defending them grants defended (+1 affinity, +1 trust, −1 tension).",
@@ -84,6 +86,8 @@ export const BOSS_LORD_INQUISITOR_MALCOR: BossDef = {
   lore: "Keeper of the Privy Vault who harvests living memories into black-gold ink for Queen Vespera.",
   ac: 15,
   hpMax: 72,
+  attackBonus: 5,
+  damageExpr: "2d6",
   phaseMode: 3,
   artSlug: "malcor",
   dropItemIds: ["i_boss_ink_signet"],
@@ -170,6 +174,8 @@ export const BOSS_GENERAL_KORR: BossDef = {
   lore: "Butcher who framed Theron Ashvein for refusing to burn a border village.",
   ac: 16,
   hpMax: 90,
+  attackBonus: 6,
+  damageExpr: "2d8",
   phaseMode: 2,
   artSlug: "korr",
   dropItemIds: ["i_boss_wolf_mantle"],
@@ -231,6 +237,8 @@ export const BOSS_ARCH_ARTIFICER_SOLA: BossDef = {
   lore: "Master of the Ember Pact who tries to seize Cindervow from Daren's forge.",
   ac: 17,
   hpMax: 96,
+  attackBonus: 7,
+  damageExpr: "2d8",
   phaseMode: 3,
   artSlug: "sola",
   dropItemIds: ["i_boss_crucible_heart", "i_leg_cindervow"],
@@ -312,6 +320,8 @@ export const BOSS_SYLPHIRA: BossDef = {
   lore: "Ancient fae sovereign who feeds on forgotten lovers and traps travelers in painless illusions.",
   ac: 15,
   hpMax: 88,
+  attackBonus: 5,
+  damageExpr: "2d8",
   phaseMode: 2,
   artSlug: "sylphira",
   dropItemIds: ["i_boss_briar_thorn"],
@@ -379,6 +389,8 @@ export const BOSS_QUEEN_VESPERA: BossDef = {
   lore: "Monarch bound to the Hollow Crown—half-hollowed by stolen memories, terrified of forgetting her name.",
   ac: 17,
   hpMax: 135,
+  attackBonus: 7,
+  damageExpr: "2d10",
   phaseMode: 3,
   artSlug: "vespera",
   dropItemIds: ["i_boss_vespera_diadem", "i_leg_crown_shard"],
@@ -461,6 +473,10 @@ export const ELDORIA_STORY_BOSSES: BossDef[] = [
 ]
 
 const byId = new Map(ELDORIA_STORY_BOSSES.map((b) => [b.id, b]))
+
+// Scene files use these shorter aliases. Keep the canonical IDs in saves.
+byId.set("boss-malcor", BOSS_LORD_INQUISITOR_MALCOR)
+byId.set("boss-high-queen-vespera", BOSS_QUEEN_VESPERA)
 
 export function bossById(id: string): BossDef | undefined {
   return byId.get(id)
