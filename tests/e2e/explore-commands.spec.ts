@@ -350,3 +350,61 @@ test("desktop saved-adventure help is visible and restores focus on dismissal", 
   await expect(options).toHaveAttribute("aria-expanded", "false")
   expect(hydrationErrors).toEqual([])
 })
+
+test.describe("suggested travel", () => {
+  const plan = "Plan travel to Emberforge — Ironspire"
+  const stay = { name: "Stay", exact: true }
+  const entry = "/dev/thread-preview?panel=explore&destination=ironspire-heist"
+
+  test("Stay and dialogue tone changes keep focus without sending a turn", async ({ page }) => {
+    const sent: string[] = []
+    await page.route("**/api/dm/stream", (route) => {
+      sent.push(route.request().postDataJSON().action)
+      return route.abort()
+    })
+    await page.goto(entry)
+    const field = page.getByRole("textbox", { name: "Player action" })
+    async function submit(text: string) {
+      await field.fill(text)
+      await field.press("Enter")
+    }
+    await expect(page.getByRole("button", stay)).toBeVisible()
+    await submit("Stay")
+    await expect(page.getByRole("button", stay)).toHaveCount(0)
+    await expect(field).toBeFocused()
+    await submit("Options")
+    const bold = page.getByRole("button", { name: "Bold", exact: true })
+    await bold.tap()
+    await submit("Options")
+    await expect(bold).toHaveAttribute("aria-pressed", "true")
+    await submit("Bold")
+    await submit("Options")
+    await expect(bold).toHaveAttribute("aria-pressed", "false")
+    await expect(field).toBeFocused()
+    expect(sent).toEqual([])
+  })
+
+  for (const input of ["command", "tap"]) {
+    test(input + " prepares the same editable route", async ({ page }) => {
+      const sent: string[] = []
+      await page.route("**/api/dm/stream", (route) => {
+        sent.push(route.request().postDataJSON().action)
+        return route.abort()
+      })
+      await page.goto(entry)
+      const field = page.getByRole("textbox", { name: "Player action" })
+      const travel = page.getByRole("button", { name: plan })
+      await expect(travel).toBeVisible()
+      if (input === "command") {
+        await field.fill(plan)
+        await field.press("Enter")
+      } else {
+        await travel.tap()
+      }
+      await expect(field).toBeFocused()
+      await expect(field).toHaveValue("I travel to Emberforge — Ironspire")
+      await expect(page.getByRole("button", stay)).toHaveCount(0)
+      expect(sent).toEqual([])
+    })
+  }
+})

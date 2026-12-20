@@ -168,7 +168,7 @@ import { BossIntro } from "@/components/motion/boss-intro"
 import { JumpToLatestPill } from "@/components/game/jump-to-latest"
 import { playDiceSfx, playMilestoneSfx, playSfx, unlockSfx } from "@/lib/audio/sfx"
 import { d20BannerModel } from "@/lib/game/dice-summary"
-import type { ApproachId } from "@/lib/game/approach"
+import { sanitizeApproach, type ApproachId } from "@/lib/game/approach"
 import { ApproachPills } from "@/components/game/approach-pills"
 import { D20RollBanner } from "@/components/game/d20-roll-banner"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
@@ -1546,6 +1546,28 @@ export function GameBoard({
   const character = characterMetaFromConditions(currentPlayer.conditions)
   const openingPage = !hasOpeningNarration && harbor?.step === 0 ? arrivalAt(currentLocation) : undefined
   const arriving = !!openingPage && !isInitializing && !check && !inCombat
+  const journeyLabel = journey && journey !== currentLocation && !isInitializing
+    ? "Plan travel to " + journey : null
+
+  function chooseApproach(next: ApproachId | null) {
+    setApproach(next)
+    setToolsOpen(false)
+    inputRef.current?.focus()
+  }
+
+  function answerJourney(choice: "plan" | "stay", source: "typed" | "button" = "button"): CommandResult {
+    if (!journeyLabel) return false
+    if (choice === "plan") {
+      const typed = source === "typed"
+      if (courtBlocked || (!typed && playerAction)) return "Travel is unavailable right now."
+      draftCourt("I travel to " + journey, typed)
+    } else {
+      returnToStory()
+    }
+    setJourney(undefined)
+    return true
+  }
+
   const exploreLocationId = useMemo(() => resolveLocationId(currentLocation), [currentLocation])
   const exploreScene = exploreLocationId ? exploreScenesByLocationId[exploreLocationId] : undefined
 
@@ -1581,6 +1603,10 @@ export function GameBoard({
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && !!(position || exploreScene)
+  const optionsLabel = toolsOpen ? "Hide options" : arriving || canvas
+    ? (nsfwMode ? "Mature · Options" : "PG-13 · Options")
+    : "Approach & kit"
+  const optionsText = approach ? optionsLabel + " · " + approach : optionsLabel
   const chartView = !exploreCombat && chartAt?.location === currentLocation ? chartAt?.view : undefined
   const showChart = canvas && !!position && (!exploreScene || !!chartView)
   function switchChart(view?: "local" | "atlas") {
@@ -1670,6 +1696,21 @@ export function GameBoard({
 
   function runCommand(text: string): CommandResult {
     const command = commandText(text)
+    if (journeyLabel) {
+      if (command === "stay") return answerJourney("stay", "typed")
+      if (command === commandText(journeyLabel)) return answerJourney("plan", "typed")
+    }
+    if (command === commandText(optionsLabel) || command === commandText(optionsText)) {
+      setToolsOpen(!toolsOpen)
+      return true
+    }
+    // A bare adjective is prose unless the dialogue tone buttons are visible.
+    const tone = toolsOpen || command.startsWith("approach ")
+      ? sanitizeApproach(command.replace(/^approach /, "")) : undefined
+    if (tone) {
+      chooseApproach(approach === tone ? null : tone)
+      return true
+    }
     if (command === "read story" || command === "back to map") {
       if (!canvas) return false
       setReading(command === "read story")
@@ -2324,7 +2365,7 @@ export function GameBoard({
                 onClick={() => setToolsOpen(!toolsOpen)}
               >
                 <ChevronDown aria-hidden className={cn("size-4 shrink-0", toolsOpen && "rotate-180")} />
-                {toolsOpen ? "Hide options" : arriving || canvas ? (nsfwMode ? "Mature · Options" : "PG-13 · Options") : "Approach & kit"}{approach ? ` · ${approach}` : ""}
+                {optionsText}
               </button>
               {!arriving && !canvas && extraActions}
             </div>
@@ -2363,11 +2404,7 @@ export function GameBoard({
               {canvas && rewindControl}
               <ApproachPills
                 value={approach}
-                onChange={(next) => {
-                  setApproach(next)
-                  setToolsOpen(false)
-                  inputRef.current?.focus()
-                }}
+                onChange={chooseApproach}
                 disabled={isSending || isInitializing || muted}
               />
               <QuickGlanceStrip
@@ -2384,16 +2421,13 @@ export function GameBoard({
             </div>
           </div>
           {commandError && <p className={play.commandError} role="alert" id="move-error">{commandError}</p>}
-          {journey && journey !== currentLocation && !isInitializing ? (
+          {journeyLabel ? (
             <div className="flex items-center gap-2 max-w-3xl mx-auto">
               <button type="button" className="min-h-11 grow rounded-lg border border-primary text-primary"
-                disabled={courtBlocked || !!playerAction} onClick={() => {
-                  draftCourt("I travel to " + journey)
-                  setJourney(undefined)
-                }}>
-                {playerAction ? "Finish your draft before travel" : "Plan travel to " + journey}
+                disabled={courtBlocked || !!playerAction} onClick={() => answerJourney("plan")}>
+                {playerAction ? "Finish your draft before travel" : journeyLabel}
               </button>
-              <button type="button" className="min-h-11 px-3" onClick={() => setJourney(undefined)}>Stay</button>
+              <button type="button" className="min-h-11 px-3" onClick={() => answerJourney("stay")}>Stay</button>
             </div>
           ) : null}
           <div className={cn(play.write, "flex gap-2.5 max-w-3xl mx-auto w-full min-w-0 mt-2")}>
