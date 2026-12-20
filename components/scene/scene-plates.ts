@@ -1,5 +1,6 @@
 import type { LocationPlateVariant } from "@/components/scene/scene-types"
 import {
+  hiddenHarborLayers,
   locationPlateVariant,
   locationSlugForId,
   normalizeTimeOfDay,
@@ -45,6 +46,8 @@ export function cartoonLocationPlateUrl(
   variant: LocationPlateVariant,
   mobile = false,
 ): string {
+  const hidden = hiddenHarborLayers(locationSlug, variant, mobile)
+  if (hidden) return hidden.bg
   const fileVariant = effectiveCartoonPlateVariant(locationSlug, variant)
   return `${CARTOON_LOCATIONS_ROOT}/${cartoonPlateFileName(locationSlug, fileVariant, mobile)}`
 }
@@ -67,6 +70,8 @@ export function defaultCartoonLayers(
   variant: LocationPlateVariant,
   mobile: boolean,
 ): SceneLayerSet {
+  const hidden = hiddenHarborLayers(locationSlug, variant, mobile)
+  if (hidden) return hidden
   const plate = cartoonLocationPlateUrl(locationSlug, variant, mobile)
   return { bg: plate, mid: null, fg: null }
 }

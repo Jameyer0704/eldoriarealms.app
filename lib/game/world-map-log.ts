@@ -1,4 +1,5 @@
 import { locationNamesInText } from "@/lib/game/scene-location"
+import { exactLocation } from "@/lib/game/locations"
 
 export const DISCOVERED_LOCATION_CAP = 12
 
@@ -14,11 +15,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
+function mapPlaceName(name: string): string {
+  if (!/^loc[_-]/i.test(name)) return name
+  return exactLocation(name)?.name ?? name
+}
+
 function qualifyPlaceName(raw: unknown): string | null {
   if (typeof raw !== "string") return null
   const trimmed = raw.trim()
   if (!trimmed || trimmed.length > 80) return null
-  return trimmed
+  return mapPlaceName(trimmed)
 }
 
 function collapseWS(value: string, max: number): string {
@@ -246,5 +252,5 @@ export function travelPrefill(name: string): string {
     .slice(0, 80)
     .trim()
   if (!clean) return "I set out for the road ahead."
-  return `I set out for ${clean}.`
+  return `I set out for ${mapPlaceName(clean)}.`
 }

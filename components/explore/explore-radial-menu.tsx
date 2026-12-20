@@ -1,11 +1,11 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useId, useMemo, useRef } from "react"
+import { useEffect, useId, useMemo, useRef, type CSSProperties } from "react"
+import { X } from "lucide-react"
 
 import type { ExploreHotspot } from "@/lib/game/explore/schema"
 import { radialActionIconSrc, radialActionLabel, radialActionsForHotspot, type RadialActionVerb } from "@/lib/game/explore/radial-actions"
-import { useReducedMotion } from "@/hooks/useReducedMotion"
 import radialStyles from "./explore-radial.module.css"
 
 export type ExploreRadialMenuProps = {
@@ -19,7 +19,6 @@ export type ExploreRadialMenuProps = {
 const RING_RADIUS = 96
 
 export function ExploreRadialMenu({ hotspot, anchorNorm, bandSize, onSelect, onClose }: ExploreRadialMenuProps) {
-  const reducedMotion = useReducedMotion()
   const menuId = useId()
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -32,7 +31,7 @@ export function ExploreRadialMenu({ hotspot, anchorNorm, bandSize, onSelect, onC
   const centerY = anchorNorm.y * bandSize.height
 
   const clampedCenter = useMemo(() => {
-    const margin = RING_RADIUS + 32
+    const margin = RING_RADIUS + 40
     return {
       x: Math.min(bandSize.width - margin, Math.max(margin, centerX)),
       y: Math.min(bandSize.height - margin, Math.max(margin, centerY)),
@@ -51,16 +50,18 @@ export function ExploreRadialMenu({ hotspot, anchorNorm, bandSize, onSelect, onC
   }, [onClose])
 
   useEffect(() => {
-    menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus()
+    menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true })
   }, [])
 
   return (
     <>
-      <button type="button" className={radialStyles.radialBackdrop} aria-label="Close action menu" onClick={onClose} />
+      <button type="button" className={radialStyles.radialBackdrop} aria-label="Close action menu" onClick={onClose}>
+        <X aria-hidden size={20} />
+      </button>
       <div
         ref={menuRef}
         className={radialStyles.radialMenu}
-        style={{ left: clampedCenter.x, top: clampedCenter.y }}
+        style={{ "--center-x": `${clampedCenter.x}px`, "--center-y": `${clampedCenter.y}px` } as CSSProperties}
         role="menu"
         aria-labelledby={menuId}
       >
@@ -78,10 +79,7 @@ export function ExploreRadialMenu({ hotspot, anchorNorm, bandSize, onSelect, onC
                 type="button"
                 role="menuitem"
                 className={radialStyles.radialAction}
-                style={{
-                  transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
-                  transition: reducedMotion ? undefined : `opacity 120ms ease ${index * 20}ms`,
-                }}
+                style={{ "--x": `${x}px`, "--y": `${y}px` } as CSSProperties}
                 onClick={() => onSelect(verb)}
               >
                 <Image src={radialActionIconSrc(verb)} alt="" width={28} height={28} unoptimized />

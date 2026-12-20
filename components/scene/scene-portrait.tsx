@@ -3,6 +3,7 @@
 import type { ScenePortraitProps } from "@/components/scene/scene-types"
 import styles from "@/components/scene/scene-portrait.module.css"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { monogramForName } from "@/components/bonds/cartoon-portrait"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
@@ -27,6 +28,7 @@ export function ScenePortrait({
   const reduced = reducedMotionProp ?? systemReduced
   const [blinking, setBlinking] = useState(false)
   const [display, setDisplay] = useState({ src, mood })
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const [previous, setPrevious] = useState<{ src: string; mood: typeof mood } | null>(null)
   const displayRef = useRef(display)
 
@@ -82,6 +84,26 @@ export function ScenePortrait({
     }
   }, [blinkSrc, reduced, speaking])
 
+  if (failedSrc === display.src) {
+    return (
+      <div
+        className={cn(styles.wrap, reduced && styles.reduced, className)}
+        data-mood={mood}
+        data-testid="scene-portrait"
+      >
+        <div
+          className={cn(styles.frame, styles.monogram)}
+          role={alt ? "img" : undefined}
+          aria-label={alt || undefined}
+          aria-hidden={alt ? undefined : true}
+          data-testid="scene-portrait-monogram"
+        >
+          <span aria-hidden>{alt ? monogramForName(alt) : "?"}</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       className={cn(styles.wrap, reduced && styles.reduced, className)}
@@ -116,6 +138,7 @@ export function ScenePortrait({
             className={styles.image}
             unoptimized
             draggable={false}
+            onError={() => setFailedSrc(display.src)}
           />
         </div>
         {blinkSrc && !reduced ? (

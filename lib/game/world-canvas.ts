@@ -33,7 +33,35 @@ export const harborPoints = [
   point("tower", stops.tower, "Observatory", 374, 156, 375, 235),
   point("garden", stops.garden, "Moon Garden", 590, 303, 607, 159),
   point("quay", placeLabel(stops.quay), "Harbor Docks", 130, 324, 141, 411),
+  point("salt-market", "Salt Market", "Salt Market", 58, 216, 48, 78),
+  point("maren-manor", "Maren Manor", "Maren Manor", 518, 106, 500, 48),
+  point("moonpetal-grove", "Moonpetal Grove", "Moonpetal Grove", 446, 394, 458, 300),
+  point("salt-archive", "Salt Archive", "Salt Archive", 274, 374, 286, 280),
 ]
+
+/** Harbor travel-graph pins only — exact canvas aliases, not substring resolveLocationId. */
+const HARBOR_GRAPH_PIN_BY_ALIAS: Readonly<Record<string, string>> = {
+  "salt market": "salt-market",
+  "night market": "salt-market",
+  loc_salt_market: "salt-market",
+  "maren manor": "maren-manor",
+  "lord maren's manor": "maren-manor",
+  loc_maren_manor: "maren-manor",
+  "moonpetal grove": "moonpetal-grove",
+  loc_moonpetal_grove: "moonpetal-grove",
+  "salt archive": "salt-archive",
+  loc_salt_archive: "salt-archive",
+}
+
+function roadTowardPlace(location: string) {
+  return /\b(?:road|trail|path|bridge|roadside|roadway|turnoff)\s+(?:to|towards?|toward)\b/i.test(location)
+}
+
+function harborGraphPinId(location: string): string | undefined {
+  if (roadTowardPlace(location)) return undefined
+  const norm = key(savedPlace(location))
+  return HARBOR_GRAPH_PIN_BY_ALIAS[norm]
+}
 
 const regions: Record<PlaceRegionId, [number, number, Place]> = {
   frosthold: [141, 80, "court"],
@@ -107,6 +135,8 @@ function placeNamedIn(location: string) {
 // confirmed location supplies the marker, including after reload or rewind.
 export function canvasPosition(location: string): { area: MapArea; id: string } | undefined {
   const name = key(savedPlace(location))
+  const graphPin = harborGraphPinId(location)
+  if (graphPin) return { area: "harbor", id: graphPin }
   const harbor = harborPoints.find(p => key(savedPlace(p.name)) === name || p.id === name)
   if (harbor) return { area: "harbor", id: harbor.id }
   if (["bar", "inn", "pub", "lantern and lark"].includes(name)) return { area: "harbor", id: "tavern" }

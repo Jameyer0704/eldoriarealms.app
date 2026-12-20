@@ -1,0 +1,28 @@
+import type { CharacterMeta } from "@/lib/game/character-meta"
+import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
+import { presetAppearance, presetLegacyLook } from "@/lib/game/appearance"
+import { selectionForPreset } from "@/lib/content/hero"
+
+export function metaFromArchetypePreset(
+  archetypeId: string,
+  title: string,
+): CharacterMeta {
+  const legacy = presetLegacyLook(archetypeId)
+  const appearance = presetAppearance(archetypeId)
+  return {
+    gender: "woman",
+    pronouns: "she/her",
+    hair: legacy.hair,
+    eyes: legacy.eyes,
+    skinTone: legacy.skinTone,
+    palette: legacy.palette,
+    style: legacy.style,
+    archetypeTitle: title,
+    archetypeId,
+    loveInterest: "anyone",
+    storyBackground: ARCHETYPE_DEFAULT_BACKGROUND[archetypeId] ?? "everyfolk",
+    storyHeart: "balanced",
+    appearance,
+    hero: selectionForPreset(archetypeId),
+  }
+}

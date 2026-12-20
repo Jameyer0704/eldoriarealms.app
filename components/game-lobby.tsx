@@ -2,6 +2,7 @@
 
 import { placeLabel } from "@/lib/game/place-label"
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { trackFunnel } from "@/lib/growth/funnel-client"
 import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -108,6 +109,11 @@ export function GameLobby({
   const pending = useRef(false)
   const [failure, setFailure] = useState("")
   const [guestGateOpen, setGuestGateOpen] = useState(false)
+  const [guestGatePortalReady, setGuestGatePortalReady] = useState(false)
+
+  useEffect(() => {
+    setGuestGatePortalReady(true)
+  }, [])
 
   useEffect(() => {
     const root = document.documentElement
@@ -453,31 +459,34 @@ export function GameLobby({
         open={legalStatus === "required" && !legalResolved}
         onResolved={() => setLegalResolved(true)}
       />
-      {guestGateOpen && !signedIn ? (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-background/80"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Before you play"
-        >
-          <div className="flex min-h-full items-end justify-center p-4 pb-[max(1rem,calc(1rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))] sm:items-center">
-            <GuestAgeGate
-              difficulty={difficulty}
-              onContinue={async (sessionId, playTicket) => {
-                setGuestGateOpen(false)
-                const url = new URL(`/game/${sessionId}`, window.location.origin)
-                url.searchParams.set("guest_play", playTicket)
-                if (travelQuery.startsWith("?")) {
-                  for (const [key, value] of new URLSearchParams(travelQuery.slice(1))) {
-                    url.searchParams.set(key, value)
-                  }
-                }
-                window.location.assign(`${url.pathname}${url.search}`)
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
+      {guestGatePortalReady && guestGateOpen && !signedIn
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex flex-col justify-end bg-background/80 sm:items-center sm:justify-center sm:p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Before you play"
+            >
+              <div className="w-full pb-[max(0px,var(--eldoria-cookie-banner-height,0px))] sm:max-w-md sm:pb-0">
+                <GuestAgeGate
+                  difficulty={difficulty}
+                  onContinue={async (sessionId, playTicket) => {
+                    setGuestGateOpen(false)
+                    const url = new URL(`/game/${sessionId}`, window.location.origin)
+                    url.searchParams.set("guest_play", playTicket)
+                    if (travelQuery.startsWith("?")) {
+                      for (const [key, value] of new URLSearchParams(travelQuery.slice(1))) {
+                        url.searchParams.set(key, value)
+                      }
+                    }
+                    window.location.assign(`${url.pathname}${url.search}`)
+                  }}
+                />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   )
 }

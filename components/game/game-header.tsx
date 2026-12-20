@@ -82,7 +82,7 @@ export function GameHeader({
     <header
       className={cn(
         play.masthead,
-        "flex flex-col px-2 sm:px-4 pt-1 pb-2 shrink-0 min-w-0 safe-area-inset-x safe-area-top",
+        "flex flex-col px-2 sm:px-4 pt-1 pb-2 shrink-0 min-w-0",
       )}
     >
       <div className="flex items-center gap-1 min-w-0 w-full">
@@ -91,25 +91,14 @@ export function GameHeader({
             variant="ghost"
             size="icon"
             onClick={onOpenSidebar}
-            className="hidden md:flex min-h-11 min-w-11 size-11 md:min-h-8 md:min-w-8 md:size-8 shrink-0"
+            className="hidden md:flex min-h-11 min-w-11 size-11 shrink-0"
             aria-label="Open sidebar"
           >
             <Menu className="size-4" />
           </Button>
         )}
-        <button
-          type="button"
-          disabled={!interactive}
-          aria-haspopup="dialog"
-          aria-expanded={mobileDrawerOpen}
-          onClick={onOpenMobileDrawer}
-          className="flex md:hidden min-h-11 min-w-11 items-center justify-center gap-1.5 px-1 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
-          aria-label="Open menu — character, quests, and tools"
-        >
-          <Menu aria-hidden className="size-5" />
-          <HeroPortrait player={currentPlayer} size={36} className="sm:hidden" />
-        </button>
-        <HeroPortrait player={currentPlayer} size={32} className="hidden sm:block shrink-0" />
+        <HeroPortrait player={currentPlayer} size={36} className="md:hidden shrink-0" />
+        <HeroPortrait player={currentPlayer} size={32} className="hidden md:block shrink-0" />
 
         <div
           className="flex flex-col items-start gap-1 flex-1 min-w-0 sm:px-2"
@@ -149,7 +138,7 @@ export function GameHeader({
               type="button"
               onClick={onTurnsPillClick}
               className={cn(
-                "hidden sm:inline-flex items-center gap-1 rounded-md border px-2 py-2 text-xs font-medium transition-colors",
+                "hidden sm:inline-flex min-h-11 min-w-11 items-center gap-1 rounded-md border px-2 py-2 text-xs font-medium transition-colors",
                 turnsExhausted
                   ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
                   : "border-primary/25 bg-primary/5 text-muted-foreground hover:text-primary",

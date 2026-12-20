@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { saveDmLength, savePacingNote } from "@/app/actions/pacing-actions"
 import { PACING_PRESETS } from "@/lib/game/pacing-note"
+import { DEV_THREAD_FIXTURE_ID } from "@/lib/game/dev-thread-fixture"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
@@ -28,6 +29,7 @@ import { DifficultyPicker } from "@/components/game/difficulty-picker"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import { cn } from "@/lib/utils"
 import { ReadingComfort } from "@/components/hud/reading-comfort"
+import styles from "./reader-sheet.module.css"
 import {
   DEFAULT_DM_LENGTH,
   DM_LENGTH_OPTIONS,
@@ -155,19 +157,21 @@ export function GameSettingsPanel({
             <Settings className="size-4" />
           </Button>
         </SheetTrigger>
-        <SheetContent className="max-h-[var(--app-height,100dvh)] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <SheetHeader>
+        <SheetContent className={cn(styles.sheet, "w-full max-h-[var(--app-height,100dvh)]")}>
+          <SheetHeader className="shrink-0">
             <SheetTitle className="font-display">Game Settings</SheetTitle>
             <SheetDescription>
               Customize your adventure experience
             </SheetDescription>
           </SheetHeader>
 
-          <div className="mt-6 space-y-6">
+          <div className={cn(styles.settings, "space-y-6 px-4")}>
             {/* Subscription usage */}
-            <div className="rounded-lg border border-primary/15 bg-primary/[0.03] p-3">
-              <QuotaMeter onUpgrade={onUpgrade} sessionId={sessionId} />
-            </div>
+            {(process.env.NODE_ENV === "production" || sessionId !== DEV_THREAD_FIXTURE_ID) && (
+              <div className="rounded-lg border border-primary/15 bg-primary/[0.03] p-3 empty:hidden">
+                <QuotaMeter onUpgrade={onUpgrade} sessionId={sessionId} />
+              </div>
+            )}
 
             {/* AI Features */}
             <div className="space-y-4">

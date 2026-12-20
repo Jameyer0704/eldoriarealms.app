@@ -2,17 +2,27 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  isolation: isolate;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   background: var(--background, #0c0a10);
   color: var(--foreground, #f5f0e8);
 }
 
 .sceneHeader {
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.9rem;
   border-bottom: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 12%, transparent);
 }
 
@@ -26,7 +36,7 @@
 .viewToggle button {
   min-height: 44px;
   min-width: 44px;
-  padding: 0.35rem 0.9rem;
+  padding: 0.25rem 0.7rem;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -36,41 +46,34 @@
 }
 
 .viewToggle button[data-active="true"] {
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 14%, transparent);
+  background: #ffdc9e;
+  color: #0b2031;
 }
 
 .sceneBand {
+  container: scene / size;
   position: relative;
+  isolation: isolate;
   width: 100%;
-  height: 38dvh;
-  min-height: 220px;
-  overflow: hidden;
-  touch-action: none;
+  flex: 1;
+  min-height: 108px;
+  touch-action: manipulation;
 }
 
-.sceneBand[data-read="true"] {
-  height: 96px;
-  min-height: 96px;
-}
-
+/* Only the artwork pans. Keep controls and scrollable panels in viewport coordinates. */
 .plateViewport {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  overflow: clip;
+  isolation: isolate;
 }
 
-@media (max-width: 639px) {
-  .plateViewport[data-mobile="true"] {
-    width: calc(100% / var(--explore-visible-fraction, 0.31640625));
-  }
-}
+.plateViewport[aria-hidden="true"] { visibility: hidden; }
 
 .plateInner {
   position: relative;
-  width: 100%;
   height: 100%;
-  will-change: transform;
+  pointer-events: none;
 }
 
 .plateStack {
@@ -78,14 +81,16 @@
   inset: 0;
 }
 
+.sceneSkeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: linear-gradient(165deg, #132f40 25%, #3b5464 55%, #0a1d30 80%);
+}
+
 .plateLayer {
   position: absolute;
   inset: 0;
-}
-
-.plateLayerOverscan {
-  transform-origin: center center;
-  scale: 1.03;
 }
 
 .spriteActor {
@@ -112,6 +117,8 @@
 }
 
 .plateImage {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center;
 }
@@ -140,19 +147,34 @@
 .hotspotButton {
   position: absolute;
   z-index: 3;
-  min-width: 44px;
-  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
   padding: 0;
-  border: none;
-  border-radius: 8px;
-  transform: translate(-50%, -50%);
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 6%, transparent);
+  border-radius: 50%;
+  translate: -50% -50%;
   cursor: pointer;
 }
 
-.hotspotButton:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--foreground, #f5f0e8) 80%, transparent);
-  outline-offset: 2px;
+.hotspotButton svg {
+  box-sizing: content-box;
+  color: #ffe6ad;
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px solid #f4bf76;
+  background: #071826e6;
+  box-shadow: 0 2px 6px #03091c9c;
+}
+
+.hotspotButton:is(:active, :hover, :focus-visible) svg {
+  background: #ffe6ad;
+  color: #071826;
+}
+
+.exploreStage button:focus-visible {
+  outline: 2px solid #94ede0;
+  outline-offset: -2px;
 }
 
 .avatar {
@@ -160,93 +182,102 @@
   transform: translate(-50%, -90%);
   pointer-events: none;
   z-index: 3;
-  transition: left var(--explore-step-ms, 0ms) linear, top var(--explore-step-ms, 0ms) linear;
-}
-
-.avatarReducedMotion {
-  transition: left 160ms ease, top 160ms ease, opacity 160ms ease;
-}
-
-.avatarWalking {
-  animation: exploreBob 0.45s ease-in-out infinite alternate;
-}
-
-.spriteIdleBob {
-  animation: exploreIdleBob 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes exploreIdleBob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-1px);
-  }
-}
-
-@keyframes exploreBob {
-  from {
-    transform: translate(-50%, -90%);
-  }
-  to {
-    transform: translate(-50%, calc(-90% - 3px));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avatarWalking,
-  .spriteIdleBob {
-    animation: none;
-  }
-
-  .plateInner {
-    transition: transform 160ms ease;
-  }
 }
 
 .dpad {
   position: absolute;
   left: 0.5rem;
   bottom: 0.5rem;
-  z-index: 6;
   display: grid;
   grid-template-columns: repeat(3, 44px);
-  grid-template-rows: repeat(3, 44px);
   gap: 4px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease;
-}
-
-.dpad[data-visible="true"] {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .dpadButton {
   min-width: 44px;
   min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 20%, transparent);
-  background: color-mix(in srgb, var(--background, #0c0a10) 75%, transparent);
-  color: inherit;
-  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid #f4bf7699;
+  background: #081929e6;
+  color: #ffe6ad;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 
-.dpadButton:disabled {
-  opacity: 0.4;
-  cursor: default;
+.dpadButton:first-child {
+  grid-column: 2;
+}
+
+.dpadButton:nth-child(2) {
+  grid-column: 1;
+}
+
+.padToggle {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
 }
 
 .readPanel {
-  padding: 1rem 0.75rem 2rem;
-  border-top: 1px solid color-mix(in srgb, var(--foreground, #f5f0e8) 10%, transparent);
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.5rem;
 }
 
-.readPanel h2 {
-  font-size: 1rem;
-  margin: 0 0 0.5rem;
+.readPanel button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 0.94rem;
+  border-radius: 0.75rem;
+  background: #132e41;
+  color: #fff0cf;
+  cursor: pointer;
+  text-align: left;
+}
+
+.readPanel svg {
+  flex: none;
+  color: #f4bf76;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sceneBand[data-walking="true"] .plateInner {
+    transition: transform var(--explore-step-ms, 0ms) linear;
+  }
+  .sceneBand[data-walking="true"] .hotspotButton {
+    transition: left var(--explore-step-ms, 0ms) linear;
+  }
+  .avatar:not(.avatarReducedMotion) {
+    transition: left var(--explore-step-ms, 0ms) linear, top var(--explore-step-ms, 0ms) linear;
+  }
+  .avatarWalking { animation: exploreBob 450ms ease-in-out infinite alternate; }
+  .spriteIdleBob { animation: exploreIdleBob 2.4s ease-in-out infinite alternate; }
+  .viewToggle button, .hotspotButton svg { transition: color 160ms ease, background-color 160ms ease; }
+  .readPanel, .dpad, .plateViewport { animation: appear 180ms ease-out; }
+  .plateStack:not(:has(.sceneSkeleton)) .plateImage { animation: appear 220ms ease-out; }
+}
+
+@keyframes exploreIdleBob {
+  to { translate: 0 -1px; }
+}
+
+@keyframes exploreBob {
+  to { translate: 0 -3px; }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
 }
 
 .actionBanner {
@@ -260,31 +291,4 @@
 
 .actionBanner[data-tone="refused"] {
   border-color: color-mix(in srgb, #f08a80 55%, transparent);
-}
-
-.hotspotMore {
-  position: absolute;
-  z-index: 4;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, #f2be72 70%, transparent);
-  background: rgba(22, 30, 44, 0.78);
-  color: #f6ecdc;
-  font-size: 1.25rem;
-  line-height: 1;
-  transform: translate(-50%, -120%);
-  cursor: pointer;
-}
-
-@media (min-width: 640px) {
-  .sceneBand {
-    height: 42dvh;
-  }
-}
-
-@media (min-width: 768px) {
-  .sceneBand {
-    height: 45dvh;
-  }
 }

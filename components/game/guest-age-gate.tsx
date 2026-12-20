@@ -48,44 +48,48 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
   const afterPrivacy = afterTerms[1] ?? ""
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-4 rounded-xl border border-border bg-card/90 p-4 shadow-sm">
-      <h2 className="text-xl font-semibold tracking-tight">Before you play</h2>
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Eldoria is for players 13 and older. Guests can play 4 turns. A free account keeps the tale and gets 12
-        turns a day.
-      </p>
-      <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed">
-        <input
-          type="checkbox"
-          className="mt-1 size-5 shrink-0"
-          checked={accepted}
-          onChange={(e) => setAccepted(e.target.checked)}
-        />
-        <span>
-          {beforeTerms}
-          <Link href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4">
-            Terms of Service
-          </Link>
-          {between}
-          <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4">
-            Privacy Policy
-          </Link>
-          {afterPrivacy}
-        </span>
-      </label>
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
+    <div className="mx-auto flex w-full max-w-md max-h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-border bg-card/95 shadow-sm sm:max-h-none sm:rounded-xl">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
+        <h2 className="text-xl font-semibold tracking-tight">Before you play</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Eldoria is for players 13 and older. Guests can play 4 turns. A free account keeps the tale and gets 12
+          turns a day.
         </p>
-      ) : null}
-      <button
-        type="button"
-        disabled={!accepted || busy}
-        onClick={() => void handleContinue()}
-        className="min-h-12 w-full rounded-md bg-primary px-4 text-base font-medium text-primary-foreground disabled:opacity-50"
-      >
-        {busy ? "Continuing…" : "Continue"}
-      </button>
+        <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed">
+          <input
+            type="checkbox"
+            className="mt-1 size-5 shrink-0"
+            checked={accepted}
+            onChange={(e) => setAccepted(e.target.checked)}
+          />
+          <span>
+            {beforeTerms}
+            <Link href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Terms of Service
+            </Link>
+            {between}
+            <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            {afterPrivacy}
+          </span>
+        </label>
+      </div>
+      <div className="sticky bottom-0 shrink-0 space-y-3 border-t border-border bg-card/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="button"
+          disabled={!accepted || busy}
+          onClick={() => void handleContinue()}
+          className="min-h-11 w-full rounded-md bg-primary px-4 text-base font-medium text-primary-foreground disabled:opacity-50"
+        >
+          {busy ? "Continuing…" : "Continue"}
+        </button>
+      </div>
     </div>
   )
 }

@@ -151,7 +151,7 @@ export function ExploreSprite({
     <div
       className={cn(
         styles.spriteActor,
-        useWalk ? styles.avatarWalking : !reducedMotion ? styles.spriteIdleBob : null,
+        !useWalk && !reducedMotion ? styles.spriteIdleBob : null,
         className,
       )}
       style={{

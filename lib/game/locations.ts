@@ -1,4 +1,5 @@
 import type { NpcEventKind, RomanceStage } from "@/lib/game/bonds/types"
+import type { ExploreCondition } from "@/lib/game/explore/schema"
 import type { TimeOfDay } from "@/lib/game/world-clock"
 
 export type LocationId =
@@ -10,6 +11,9 @@ export type LocationId =
   | "loc_maren_manor"
   | "loc_moonpetal_grove"
   | "loc_salt_archive"
+  | "loc_harbor_vaults"
+  | "loc_ysras_cove"
+  | "loc_nerissa_reef_shrine"
 
 export type QuestFlag = string
 
@@ -20,6 +24,7 @@ export interface Exit {
   lockedUntil?: QuestFlag
   hidden?: boolean
   revealFlag?: QuestFlag
+  alsoRevealWhen?: ExploreCondition
 }
 
 export type RoomEffect =
@@ -56,7 +61,8 @@ export interface LocationDef {
   id: LocationId
   name: string
   aliases: string[]
-  kind: "docks" | "tavern" | "courtyard" | "manor" | "grove" | "tower" | "market" | "archive" | "court"
+  kind: "docks" | "tavern" | "courtyard" | "manor" | "grove" | "tower" | "market" | "archive" | "court" | "vault" | "cove"
+  hidden?: boolean
   stop?: string
   rooms: Room[]
   exits: Exit[]
@@ -146,6 +152,33 @@ export const LOCATIONS: readonly LocationDef[] = [
       { to: "loc_moon_garden", label: "Moon Garden", turns: 1 },
       { to: "loc_tide_observatory", label: "Tide Observatory", turns: 1 },
       { to: "loc_salt_market", label: "Salt Market", turns: 0 },
+      {
+        to: "loc_harbor_vaults",
+        label: "Harbor Vaults",
+        turns: 1,
+        hidden: true,
+        revealFlag: "archive_key",
+        alsoRevealWhen: {
+          any: [
+            { hasItem: "archive-key" },
+            { questStep: { questId: "q-harbor-names-that-fade", stepId: "vane-ambush" } },
+          ],
+        },
+      },
+      {
+        to: "loc_ysras_cove",
+        label: "Ysra's Cove",
+        turns: 1,
+        hidden: true,
+        revealFlag: "ysra_cove_unlocked",
+      },
+      {
+        to: "loc_nerissa_reef_shrine",
+        label: "Reef Shrine Cove",
+        turns: 1,
+        hidden: true,
+        revealFlag: "q-harbor-nerissa-salt-gold:outwit-crown-divers",
+      },
     ],
     presence: {
       dawn: [{ npcId: "ysra_venn" }],
@@ -553,6 +586,47 @@ export const LOCATIONS: readonly LocationDef[] = [
     exits: [{ to: "loc_tide_observatory", label: "Tide Observatory", turns: 1 }],
     presence: {},
   },
+  // The three hidden rooms off the Docks have authored Explore hotspots.
+  // Keep their return doors open even after the entrance condition changes.
+  {
+    id: "loc_harbor_vaults",
+    name: "Harbor Vaults",
+    aliases: ["Harbour Vaults"],
+    kind: "vault",
+    hidden: true,
+    artKey: "harbor_vaults",
+    atmosphereDay: "Below the quay, the vault smells of salt and old rope, and the floodgate winch waits to be turned.",
+    atmosphereNight: "Dripping stone, cold iron and tidewater rising under the arches.",
+    rooms: [{ id: "vault-floor", name: "Vault floor", atmosphere: {}, actions: [] }],
+    exits: [{ to: "loc_harbor_docks", label: "Harbor Docks", turns: 1 }],
+    presence: {},
+  },
+  {
+    id: "loc_ysras_cove",
+    name: "Ysra's Cove",
+    aliases: [],
+    kind: "cove",
+    hidden: true,
+    artKey: "ysras_cove",
+    atmosphereDay: "Past the last channel marker, the rocks part on a cove no ferry route names.",
+    atmosphereNight: "Still water, salt grass and a secret kept.",
+    rooms: [{ id: "cove_shore", name: "Cove shore", atmosphere: {}, actions: [] }],
+    exits: [{ to: "loc_harbor_docks", label: "Harbor Docks", turns: 1 }],
+    presence: {},
+  },
+  {
+    id: "loc_nerissa_reef_shrine",
+    name: "The Reef Shrine Cove",
+    aliases: [],
+    kind: "cove",
+    hidden: true,
+    artKey: "nerissa_reef_shrine",
+    atmosphereDay: "Past the harbor rocks, the water turns clear, and a coral shrine waits in a quiet cove.",
+    atmosphereNight: "Clear tidewater, coral, moonlight on still water.",
+    rooms: [{ id: "shrine-pool", name: "Shrine pool", atmosphere: {}, actions: [] }],
+    exits: [{ to: "loc_harbor_docks", label: "Harbor Docks", turns: 1 }],
+    presence: {},
+  },
 ] as const
 
 const byId = new Map(LOCATIONS.map((loc) => [loc.id, loc]))
@@ -563,15 +637,27 @@ export function locationById(id: LocationId): LocationDef {
   return loc
 }
 
+const locationKey = (value: string) =>
+  value.trim().toLowerCase().replace(/^the\s+/, "").replace(/[’‘]/g, "'")
+
+/** Travel commands need an exact destination. Saved prose can use the looser resolver below. */
+export function exactLocation(raw: string): LocationDef | undefined {
+  const key = locationKey(raw)
+  if (key.startsWith("loc_") || key.startsWith("loc-")) {
+    return LOCATIONS.find((loc) => loc.id === key.replaceAll("-", "_"))
+  }
+  return LOCATIONS.find((loc) =>
+    locationKey(loc.name) === key ||
+    (loc.stop && locationKey(loc.stop) === key) ||
+    loc.aliases.some((alias) => locationKey(alias) === key),
+  )
+}
+
 export function resolveLocationId(raw: string | null | undefined): LocationId | undefined {
   if (!raw) return undefined
-  const norm = raw.trim().toLowerCase().replace(/^the\s+/, "")
-  for (const loc of LOCATIONS) {
-    if (loc.id.toLowerCase() === norm) return loc.id
-    if (loc.name.toLowerCase() === norm) return loc.id
-    if (loc.stop?.toLowerCase() === norm) return loc.id
-    if (loc.aliases.some((alias) => alias.toLowerCase().replace(/^the\s+/, "") === norm)) return loc.id
-  }
+  const exact = exactLocation(raw)
+  if (exact) return exact.id
+  const norm = locationKey(raw)
   if (/^(?:harbou?r )?docks?|lantern quay$/.test(norm)) return "loc_harbor_docks"
   if (/lantern (?:&|and) lark/.test(norm)) return "loc_lantern_lark"
   if (/moon garden/.test(norm)) return "loc_moon_garden"
