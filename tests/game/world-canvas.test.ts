@@ -21,10 +21,34 @@ it.each(ELDORIA_REGIONS)("keeps $id and each of its landmarks reachable through 
   }
 })
 
-const classicHarborPins = harborPoints.filter((p) => ["tavern", "tower", "garden", "quay"].includes(p.id))
+/** Pins on the harbor graph without world-view stops yet (Explore-owned travelGuidance). */
+const HARBOR_PINS_PENDING_TRAVEL_GUIDANCE = new Set(["salt-market", "maren-manor", "moonpetal-grove"])
 
-it.each(classicHarborPins)("matches typed and tapped $id travel only on an actual arrival", p => {
-  const route = travelGuidance(travelPrefill(p.name))
+/**
+ * Proposed world-view patch (do not apply here — world-view.ts is Explore-owned):
+ * - Extend `requestedStop` destination regexes for salt market, maren manor, moonpetal grove
+ * - Map each to a `Place` or add `STOP_TO_LOCATION` entries so travelGuidance emits [LOCATION: …]
+ */
+const PROPOSED_WORLD_VIEW_TRAVEL_DIFF = `
+--- a/lib/game/world-view.ts
++++ b/lib/game/world-view.ts
+@@ requestedStop destination checks (after salt archive):
++  if (/^salt market$/.test(destination)) return "quay" // or new graph Place key
++  if (/^maren manor$/.test(destination)) return "court"
++  if (/^moonpetal grove$/.test(destination)) return "garden"
+`.trim()
+
+function mapTapTravelPath(pin: (typeof harborPoints)[number]) {
+  const route = travelGuidance(travelPrefill(pin.name))
+  return { route, pin }
+}
+
+it.each(harborPoints)("matches typed and tapped $id travel only on an actual arrival", p => {
+  const { route } = mapTapTravelPath(p)
+  if (HARBOR_PINS_PENDING_TRAVEL_GUIDANCE.has(p.id)) {
+    expect(route, PROPOSED_WORLD_VIEW_TRAVEL_DIFF).toBe("")
+    return
+  }
   expect(route).toBe(travelGuidance("I go to " + p.label))
   expect(canvasPosition(parseDMResponse(route).newLocation!)).toEqual({ area: "harbor", id: p.id })
   expect(travelGuidance("I never go to " + p.label)).toBe("")
@@ -39,12 +63,51 @@ it.each([
   expect(canvasPosition(name)).toEqual({ area: "harbor", id })
 })
 
-it("does not put a custom location at the default town", () => {
+it("maps Maren Manor (canon library room hs-library-desk in harbor content) to the manor pin", () => {
+  expect(canvasPosition("Maren Manor")).toEqual({ area: "harbor", id: "maren-manor" })
+})
+
+it("keeps unknown-location fixture High Meridian Library undefined", () => {
   expect(canvasPosition("High Meridian Library")).toBeUndefined()
+})
+
+it("does not put a custom location at the default town", () => {
   expect(canvasPosition("Lantern Quay")).toEqual(canvasPosition("Harbor Docks"))
   expect(travelGuidance("I want to go to the bar")).toBe(travelGuidance(travelPrefill("The Lantern & Lark")))
 })
 
+const harborLabelLookalikes: Array<[string, ReturnType<typeof canvasPosition>]> = [
+  ["The road to Salt Market", undefined],
+  ["Llerivalen — Maren Manor", canvasPosition("Llerivalen")],
+  ["the manor", undefined],
+  ["the market", undefined],
+  ["the grove", undefined],
+  ["the archive", undefined],
+]
+
+it.each(harborLabelLookalikes)("canvasPosition lookalike unchanged: %s", (input, expected) => {
+  expect(canvasPosition(input)).toEqual(expected)
+})
+
+it.each(ELDORIA_REGIONS.map((r) => r.name as string))(
+  "canvasPosition(%s) still resolves to the region pin",
+  (name) => {
+    expect(canvasPosition(name)).toEqual({ area: ELDORIA_REGIONS.find((r) => r.name === name)!.id, id: ELDORIA_REGIONS.find((r) => r.name === name)!.id })
+  },
+)
+
+it("keeps harbor map labels from crowding each other", () => {
+  const labels = harborPoints.map((p) => [p.lx, p.ly] as const)
+  let min = Number.POSITIVE_INFINITY
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) {
+      const dx = labels[i]![0] - labels[j]![0]
+      const dy = labels[i]![1] - labels[j]![1]
+      min = Math.min(min, Math.hypot(dx, dy))
+    }
+  }
+  expect(min).toBeGreaterThanOrEqual(55)
+})
 
 it("assigns each region and Harbor Docks a distinct painted panel", () => {
   const areas = ["harbor", ...ELDORIA_REGIONS.map(region => region.id)] as const

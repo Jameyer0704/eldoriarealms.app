@@ -1,3 +1,4 @@
+import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
 
 function inviteSignature(userId: string, pepper: string): string {
