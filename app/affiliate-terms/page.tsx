@@ -3,6 +3,7 @@
  * This comment must never be rendered. Do not add a review banner to the page.
  */
 import { LegalShell } from "@/components/legal/legal-shell"
+import { affiliateHeroCommissionExample } from "@/lib/affiliates/hero-commission-example"
 import { LEGAL_EFFECTIVE_DATE } from "@/lib/legal/versions"
 import { publicPageMetadata } from "@/lib/seo/public-routes"
 
@@ -12,6 +13,7 @@ export const metadata = publicPageMetadata({
 })
 
 export default function AffiliateTermsPage() {
+  const example = affiliateHeroCommissionExample()
   return (
     <LegalShell title="Affiliate Program Terms" effective={LEGAL_EFFECTIVE_DATE}>
       <h2>Independent contractor</h2>
@@ -29,8 +31,9 @@ export default function AffiliateTermsPage() {
         advertising.
       </p>
       <p>
-        Example: a referred player pays $45 in a month. After $1.61 in processing and $4.20 in AI costs, net profit is
-        $39.19 and your 25% share is $9.79 for that player for that month.
+        Example: a referred player pays {example.paidLabel} in a month. After {example.processingLabel} in processing and{" "}
+        {example.aiCostLabel} in AI costs, net profit is {example.netProfitLabel} and your 25% share is {example.shareLabel}{" "}
+        for that player for that month.
       </p>
 
       <h2>Attribution window and term</h2>

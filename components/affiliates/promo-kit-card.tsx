@@ -8,17 +8,24 @@ import {
   AFFILIATE_ESTIMATE_SLIDER_MAX,
   buildAffiliatePromoTemplates,
   estimateMonthlyAffiliateEarnings,
+  type AffiliatePromoPlanRow,
 } from "@/lib/affiliates/promo-kit"
-import { FEATURED_PLAN_ID, PLANS } from "@/lib/billing/plans"
+import { FEATURED_PLAN_ID } from "@/lib/billing/plans"
 
-export function PromoKitCard({ referralUrl }: { referralUrl: string }) {
+export function PromoKitCard({
+  referralUrl,
+  plans,
+}: {
+  referralUrl: string
+  plans: AffiliatePromoPlanRow[]
+}) {
   const templates = useMemo(() => buildAffiliatePromoTemplates(referralUrl), [referralUrl])
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [canShare, setCanShare] = useState(false)
   const [subscribers, setSubscribers] = useState(AFFILIATE_ESTIMATE_DEFAULT_SUBSCRIBERS)
   const [planId, setPlanId] = useState<string>(FEATURED_PLAN_ID)
   const timer = useRef<number | null>(null)
-  const estimate = estimateMonthlyAffiliateEarnings(subscribers, planId)
+  const estimate = estimateMonthlyAffiliateEarnings(subscribers, planId, plans)
   const ratePercent = DEFAULT_COMMISSION_RATE_BPS / 100
 
   useEffect(() => {
@@ -87,7 +94,7 @@ export function PromoKitCard({ referralUrl }: { referralUrl: string }) {
             value={planId}
             onChange={(event) => setPlanId(event.target.value)}
           >
-            {PLANS.map((plan) => (
+            {plans.map((plan) => (
               <option key={plan.id} value={plan.id}>
                 {plan.name} · ${plan.priceUsd}/mo
               </option>

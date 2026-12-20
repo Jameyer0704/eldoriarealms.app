@@ -8,7 +8,7 @@ import type { AffiliateDashboard } from "@/lib/affiliates/queries"
 import { StatementCards } from "@/components/affiliates/statement-cards"
 import { Button } from "@/components/ui/button"
 import { MIN_PAYOUT_CENTS } from "@/lib/affiliates/constants"
-import { AFFILIATE_PROMO_DISCLOSURE } from "@/lib/affiliates/promo-kit"
+import { AFFILIATE_PROMO_DISCLOSURE, type AffiliatePromoPlanRow } from "@/lib/affiliates/promo-kit"
 import { PromoKitCard } from "@/components/affiliates/promo-kit-card"
 import { PrimaryAction } from "@/components/ui/primary-action"
 
@@ -17,10 +17,14 @@ type View =
   | { kind: "status"; status: "pending" | "paused" | "banned" }
   | { kind: "dashboard"; dash: AffiliateDashboard }
 
-export function AffiliatePortal(props: { view: View; openPayout?: boolean }) {
+export function AffiliatePortal(props: {
+  view: View
+  openPayout?: boolean
+  plans?: AffiliatePromoPlanRow[]
+}) {
   if (props.view.kind === "apply") return <ApplyView />
   if (props.view.kind === "status") return <StatusView status={props.view.status} />
-  return <DashboardView dash={props.view.dash} />
+  return <DashboardView dash={props.view.dash} plans={props.plans ?? []} />
 }
 
 function StatusView({ status }: { status: "pending" | "paused" | "banned" }) {
@@ -139,7 +143,13 @@ function copyText(text: string) {
   void navigator.clipboard.writeText(text)
 }
 
-function DashboardView({ dash }: { dash: AffiliateDashboard }) {
+function DashboardView({
+  dash,
+  plans,
+}: {
+  dash: AffiliateDashboard
+  plans: AffiliatePromoPlanRow[]
+}) {
   const [campaign, setCampaign] = useState("")
   const safeCampaign = useMemo(() => sanitizeCampaign(campaign), [campaign])
   const campaignUrl = safeCampaign ? `${dash.referralPath}?c=${safeCampaign}` : dash.referralPath
@@ -215,7 +225,7 @@ function DashboardView({ dash }: { dash: AffiliateDashboard }) {
           Promo kit
         </summary>
         <div className="mt-3">
-          <PromoKitCard referralUrl={dash.referralPath} />
+          <PromoKitCard referralUrl={dash.referralPath} plans={plans} />
         </div>
       </details>
 

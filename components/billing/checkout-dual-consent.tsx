@@ -7,6 +7,12 @@ import {
   checkoutTermsCheckboxText,
 } from "@/lib/legal/checkout-consent-copy"
 
+const consentLabelClass =
+  "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border-2 border-[var(--el-border-strong)] bg-card/40 p-3"
+
+const consentCheckboxClass =
+  "size-11 shrink-0 rounded-md border-2 border-[var(--el-border-strong)] bg-background data-[state=checked]:border-primary [&_svg]:size-5"
+
 export function CheckoutDualConsent({
   subscription,
   termsChecked,
@@ -26,23 +32,25 @@ export function CheckoutDualConsent({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border/70 bg-card/40 p-3">
+      <label className={consentLabelClass}>
         <Checkbox
           checked={termsChecked}
           onCheckedChange={(value) => onTermsCheckedChange(value === true)}
-          className="mt-0.5 size-5 shrink-0"
+          className={consentCheckboxClass}
           aria-required
         />
-        <span className="text-base leading-snug text-foreground">{termsCopy}</span>
+        <span className="text-sm leading-snug text-foreground sm:text-base">{termsCopy}</span>
       </label>
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border/70 bg-card/40 p-3">
+      <label className={consentLabelClass}>
         <Checkbox
           checked={usChecked}
           onCheckedChange={(value) => onUsCheckedChange(value === true)}
-          className="mt-0.5 size-5 shrink-0"
+          className={consentCheckboxClass}
           aria-required
         />
-        <span className="text-base leading-snug text-foreground">{CHECKOUT_US_RESIDENT_CHECKBOX_TEXT}</span>
+        <span className="text-sm leading-snug text-foreground sm:text-base">
+          {CHECKOUT_US_RESIDENT_CHECKBOX_TEXT}
+        </span>
       </label>
     </div>
   )
