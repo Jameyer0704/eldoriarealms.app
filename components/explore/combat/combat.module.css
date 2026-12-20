@@ -1,0 +1,131 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  max-width: 390px;
+  margin-inline: auto;
+}
+
+.banner {
+  pointer-events: auto;
+  align-self: center;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--el-midnight, #1a1228) 88%, transparent);
+  color: var(--el-gold, #d4a853);
+  border: 1px solid color-mix(in srgb, var(--el-gold, #d4a853) 40%, transparent);
+}
+
+.strip {
+  pointer-events: auto;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.portrait {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 2px solid color-mix(in srgb, var(--el-parchment, #f5e6c8) 30%, transparent);
+  background: color-mix(in srgb, var(--el-midnight, #1a1228) 85%, transparent);
+  color: var(--el-parchment, #f5e6c8);
+}
+
+.portraitActive {
+  border-color: var(--el-gold, #d4a853);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--el-gold, #d4a853) 35%, transparent);
+}
+
+.portraitPlayer {
+  background: color-mix(in srgb, var(--el-rose, #c45c7a) 35%, var(--el-midnight, #1a1228));
+}
+
+.dock {
+  pointer-events: auto;
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 8px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, color-mix(in srgb, var(--el-midnight, #1a1228) 92%, transparent), transparent);
+}
+
+.dockBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--el-parchment, #f5e6c8) 22%, transparent);
+  background: color-mix(in srgb, var(--el-midnight, #1a1228) 90%, transparent);
+  color: var(--el-parchment, #f5e6c8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dockBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hitCard {
+  pointer-events: auto;
+  margin: 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--el-midnight, #1a1228) 94%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--el-gold, #d4a853) 50%, transparent);
+  color: var(--el-parchment, #f5e6c8);
+}
+
+.bossBand {
+  pointer-events: auto;
+  margin: 0 8px 8px;
+  max-height: 42%;
+  overflow: auto;
+}
+
+.gridHint {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.cellReachable {
+  position: absolute;
+  width: calc(100% / 32);
+  height: calc(100% / 18);
+  background: color-mix(in srgb, var(--el-gold, #d4a853) 18%, transparent);
+  outline: 1px dotted color-mix(in srgb, var(--el-gold, #d4a853) 55%, transparent);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portraitActive {
+    animation: none;
+  }
+}
+
+@media (min-width: 390px) {
+  .overlay {
+    max-width: min(100%, 390px);
+  }
+}
