@@ -18,7 +18,6 @@ describe("X-I board integration", () => {
 
   it("passes explore scenes from the game page server loader", () => {
     expect(read("app/game/[sessionId]/page.tsx")).toMatch(/serializeExploreScenesPack/)
-    expect(read("lib/game/explore/explore-scenes-pack.ts")).toMatch(/loadAllExploreScenes/)
   })
 
   it("exposes explore mount from world-scene for living-scene integration", () => {

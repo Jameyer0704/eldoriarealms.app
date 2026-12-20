@@ -2,16 +2,18 @@
 
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
+import { logger } from "@/lib/logger"
 import { isStaleDeployClientError, tryAutoReloadForStaleDeploy } from "@/lib/client/stale-deploy"
 
 export default function GameSessionError({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  unstable_retry: () => void
 }) {
   useEffect(() => {
+    logger.error("game_load_failed", { digest: error.digest })
     if (isStaleDeployClientError(error) && tryAutoReloadForStaleDeploy()) return
   }, [error])
 
@@ -29,7 +31,7 @@ export default function GameSessionError({
         Something went wrong loading this adventure. Try again, or return to the lobby.
       </p>
       <div className="flex gap-2">
-        <Button type="button" onClick={() => reset()}>
+        <Button type="button" onClick={unstable_retry}>
           Try again
         </Button>
         <Button type="button" variant="outline" onClick={() => { window.location.href = "/" }}>

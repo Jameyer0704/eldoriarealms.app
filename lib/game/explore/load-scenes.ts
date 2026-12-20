@@ -185,7 +185,8 @@ export function getExploreSceneByLocationId(
       locations,
     }).byLocationId
   }
-  return cachedByLocation.get(locationId)
+  // Travel uses loc_harbor_docks. Scene files and radial actions use loc-harbor-docks.
+  return cachedByLocation.get(locationId) ?? cachedByLocation.get(locationId.replaceAll("_", "-"))
 }
 
 export function requireExploreSceneByLocationId(
