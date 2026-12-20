@@ -11,10 +11,14 @@ describe("json-ld serialization", () => {
 
   it("builds a FAQPage and keeps VideoGame on the audience object", () => {
     const faq = faqPageJsonLd([
-      { question: "How many turns are free?", answer: "Twelve turns a day are free." },
+      {
+        question: "How many turns are free?",
+        answer: "Try 4 turns as a guest; a free account gets 12 turns a day.",
+      },
     ])
     expect(faq["@type"]).toBe("FAQPage")
-    expect(faq.mainEntity[0]?.acceptedAnswer.text).toMatch(/Twelve turns/)
+    expect(faq.mainEntity[0]?.acceptedAnswer.text).toMatch(/4 turns as a guest/)
+    expect(faq.mainEntity[0]?.acceptedAnswer.text).toMatch(/12 turns a day/)
     const game = audienceJsonLd({
       origin: "https://eldoria.app",
       path: "/play/cozy-fantasy",

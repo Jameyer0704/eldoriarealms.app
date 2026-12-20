@@ -1,4 +1,8 @@
+import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 import type { PlayLandingPage } from "@/lib/seo/play-landings"
+
+const GUEST_THEN_FREE =
+  `Try 4 turns as a guest; a free account gets ${FREE_DAILY_AI_TURNS} turns a day.`
 
 /** Single data source for Dec 15 organic SEO /play pages. */
 export const ORGANIC_PLAY_SLUGS = [
@@ -45,14 +49,14 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     slug: "ai-fantasy-rpg",
     title: "AI Fantasy RPG — Play Free in Your Browser | Eldoria",
     description:
-      "Play a free AI fantasy RPG in the browser. Roll dice, make choices, and keep a story that remembers your hero. Twelve turns a day, no download.",
+      `Play a free AI fantasy RPG in the browser. Roll dice, make choices, and keep a story that remembers your hero. ${GUEST_THEN_FREE} No download.`,
     heading: "An AI fantasy RPG you can start in one minute",
     lede:
       "Eldoria is a browser fantasy RPG where you are the hero. Type what you do, roll real dice on skill checks, and watch the next scene change when you miss.",
     points: [
-      "Twelve AI-guided turns per day on the free tier.",
+      `Try 4 AI-guided turns as a guest; a free account gets ${FREE_DAILY_AI_TURNS} turns a day.`,
       "Starter scenarios with companions, quests, and a pinned story memory.",
-      "Play as a guest with 4 turns after a quick 13+ confirmation, then create a free account for 12 turns a day when you want the tale saved.",
+      `Play as a guest with 4 turns after a quick 13+ confirmation, then create a free account for ${FREE_DAILY_AI_TURNS} turns a day when you want the tale saved.`,
     ],
     scenarioId: "blackmere-castle",
     heroImage: {
@@ -83,7 +87,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "Free to try, easy to save",
         paragraphs: [
-          "The free tier includes twelve turns per calendar day. That is enough for a short scene or two while you decide whether the table fits your week.",
+          `Guests get 4 turns. A free account includes ${FREE_DAILY_AI_TURNS} turns per UTC day. That is enough for a short scene or two while you decide whether the table fits your week.`,
           "Guests can play immediately. When you want the campaign tied to your login, sign up and continue from the lobby. Paid plans add monthly turn pools and extras, but you do not need a card to begin.",
         ],
       },
@@ -97,9 +101,9 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "From lobby to last roll",
         paragraphs: [
-          "The lobby lists starter hooks, your remaining daily turns, and whether you are browsing as a guest or a signed-in player. Choosing Blackmere Castle loads quest text, companions, and location context before you spend your first action.",
+          "The lobby lists starter hooks, your remaining turns, and whether you are browsing as a guest or a signed-in player. Choosing Blackmere Castle loads quest text, companions, and location context before you spend your first action.",
           "On a phone, narration stays on top while the tools drawer holds dice, map, and spell shortcuts sized for 44px taps. Desktop layouts keep the same data, so you can switch devices after you create an account.",
-          "When free turns run out for the day, the UI says so directly. You can still read recap text, adjust character notes, or visit pricing if you want a higher monthly turn pool for longer sessions.",
+          "When guest turns run out, or a free account's daily turns are spent, the UI says so directly. You can still read recap text, adjust character notes, or visit pricing if you want a higher monthly turn pool for longer sessions.",
         ],
       },
     ],
@@ -111,7 +115,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How many free turns do I get?",
-        answer: "Twelve AI-guided turns per day on the free tier. Turn packs and subscriptions add more when you need them.",
+        answer: `${GUEST_THEN_FREE} Turn packs and subscriptions add more when you need them.`,
       },
       {
         question: "Do I need a game master?",
@@ -136,7 +140,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Companions with their own goals appear in starter tales across Eldoria's realms.",
       "The public story stays PG-13: tension and chemistry without explicit scenes.",
-      "Twelve free turns per day; accounts keep bookmarks and campaign progress.",
+      `${GUEST_THEN_FREE} Accounts keep bookmarks and campaign progress.`,
     ],
     scenarioId: "sunken-court",
     heroImage: {
@@ -167,7 +171,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "Built for slow evenings",
         paragraphs: [
-          "Each session can be short. The free daily turns are sized for a bedtime chapter rather than an all-night grind.",
+          "Each session can be short. Guest turns and a free account's daily turns are sized for a bedtime chapter rather than an all-night grind.",
           "Recap text and pinned facts help you pick up threads days later without losing emotional context.",
         ],
       },
@@ -203,7 +207,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "Does romance cost extra?",
-        answer: "No. Romance-forward starters are included in the free tier's daily turns.",
+        answer: `No. Romance-forward starters are included in guest play and a free account's ${FREE_DAILY_AI_TURNS} daily turns.`,
       },
     ],
   }),
@@ -218,7 +222,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Type actions in plain English each turn.",
       "See rolls, hit points, gear, and party members on the same screen.",
-      "Twelve free turns per day from any modern browser.",
+      `${GUEST_THEN_FREE} Play from any modern browser.`,
     ],
     scenarioId: "briarwood-mystery",
     heroImage: {
@@ -282,7 +286,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How long is a free session?",
-        answer: "Twelve turns per day on the free tier. Each turn is one player action and the DM response.",
+        answer: `${GUEST_THEN_FREE} Each turn is one player action and the DM response.`,
       },
       {
         question: "Can friends read my story?",
@@ -302,7 +306,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Three suggested choices appear many turns; you can always type your own idea.",
       "Romance arcs advance when you spend time with companions on the road.",
-      "Free daily turns let you sample a chapter before you subscribe.",
+      `${GUEST_THEN_FREE} That is enough to sample a chapter before you subscribe.`,
     ],
     scenarioId: "blackmere-castle",
     heroImage: {
@@ -340,7 +344,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "Pricing when you outgrow free turns",
         paragraphs: [
-          "Twelve turns per day are included at no charge. If you want longer evenings, paid plans add monthly AI turn pools and optional packs.",
+          `${GUEST_THEN_FREE} If you want longer evenings, paid plans add monthly AI turn pools and optional packs.`,
           "See pricing for exact plan names and limits. You can stay on free as long as you like.",
         ],
       },
@@ -383,14 +387,14 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     slug: "ai-dungeon-alternative",
     title: "AI Dungeon Alternative — Browser Fantasy RPG | Eldoria",
     description:
-      "Looking for an AI dungeon alternative? Eldoria runs in the browser with dice, sheets, quests, and PG-13 rules—twelve free turns a day.",
+      `Looking for an AI dungeon alternative? Eldoria runs in the browser with dice, sheets, quests, and PG-13 rules. ${GUEST_THEN_FREE}`,
     heading: "A structured AI dungeon alternative in your browser",
     lede:
       "Open-ended AI writers are fun sandboxes. Eldoria adds tabletop structure: visible dice, character stats, inventory, starter quests, and campaigns you can return to.",
     points: [
       "Starter scenarios with locations, companions, and quest lines.",
       "Dice rolls change scenes instead of faking success every time.",
-      "Twelve free daily turns and optional co-op invites from the lobby.",
+      `${GUEST_THEN_FREE} Optional co-op invites from the lobby.`,
     ],
     scenarioId: "starfall-academy",
     heroImage: {
@@ -428,7 +432,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "Clear free limits",
         paragraphs: [
-          "Daily turn counts are published on the pricing page and FAQ. Free players get twelve AI-guided turns per day without entering a card.",
+          `Turn counts are published on the pricing page and FAQ. ${GUEST_THEN_FREE} No card is required to begin.`,
           "Turn packs and subscriptions are optional when you want marathon sessions.",
         ],
       },
@@ -459,7 +463,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "Does Eldoria cost money?",
-        answer: "Free tier includes twelve turns per day. Paid plans add larger monthly pools.",
+        answer: `${GUEST_THEN_FREE} Paid plans add larger monthly pools.`,
       },
     ],
   }),
@@ -474,7 +478,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Familiar ability checks and combat pacing without a physical table.",
       "Character sheet, spell list, and inventory in the mobile drawer.",
-      "Twelve free turns daily; invite friends later if you want a party.",
+      `${GUEST_THEN_FREE} Invite friends later if you want a party.`,
     ],
     scenarioId: "ashen-frontier",
     heroImage: {
@@ -513,7 +517,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
         heading: "Honest limits",
         paragraphs: [
           "Eldoria is inspired by tabletop fantasy, but it is its own ruleset implemented in software. Expect AI narration with dice—not a licensed D&D product.",
-          "Free players receive twelve AI-guided turns per day. Plans on the pricing page raise monthly caps.",
+          `${GUEST_THEN_FREE} Plans on the pricing page raise monthly caps.`,
         ],
       },
       {
@@ -545,7 +549,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "What happens when I run out of free turns?",
         answer:
-          "Free turns refresh daily. You can wait, buy a turn pack, or upgrade on the pricing page.",
+          `Guest turns do not refill. A free account's ${FREE_DAILY_AI_TURNS} turns refresh each UTC day. You can wait, buy a turn pack, or upgrade on the pricing page.`,
       },
     ],
   }),
@@ -553,7 +557,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     slug: "fantasy-story-game-for-women",
     title: "Fantasy Story Game for Women — Free RPG Online | Eldoria",
     description:
-      "A fantasy story game for women who want agency, companions, and PG-13 adventure in the browser. Twelve free turns a day.",
+      `A fantasy story game for women who want agency, companions, and PG-13 adventure in the browser. ${GUEST_THEN_FREE}`,
     heading: "A fantasy story game built for women who want agency",
     lede:
       "You are the hero—not a side character. Eldoria centers your choices, your competence, and relationships that can be tender, rivalrous, or slow-burn without reducing you to a trophy.",
@@ -598,7 +602,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "Flexible scheduling",
         paragraphs: [
-          "Twelve turns per day fit commutes or lunch breaks. Recap paragraphs greet you when you return days later.",
+          `A guest's 4 turns, or a free account's ${FREE_DAILY_AI_TURNS} turns a day, fit commutes or lunch breaks. Recap paragraphs greet you when you return days later.`,
           "Signing up is optional until you want cloud-saved campaigns.",
         ],
       },
@@ -610,7 +614,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
           "Account settings keep email, billing, and campaign data together when you choose to register after a guest session.",
           "Milestones and hero cards celebrate progress without posting spoilers publicly unless you choose to share an image yourself.",
           "Guides and play pages interlink so you can discover gothic, cozy, or academy hooks without signing up for a mailing list—everything is one tap away in the footer.",
-          "The free tier does not hide companions, dice, or journal tools behind a paywall—you only hit the published daily turn cap listed on pricing.",
+          "The free tier does not hide companions, dice, or journal tools behind a paywall. Guests get 4 turns; a free account then uses the published daily turn cap listed on pricing.",
         ],
       },
     ],
@@ -631,7 +635,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "How do I start free?",
         answer:
-          "Use the button below or sign up from the signup page. Guests can play immediately, and the lobby shows your remaining daily turns before you roll.",
+          "Use the button below or sign up from the signup page. Guests can play 4 turns after a 13+ confirmation, and a free account gets a daily turn count in the lobby before you roll.",
       },
     ],
   }),
@@ -639,14 +643,14 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     slug: "cozy-fantasy-rpg-browser",
     title: "Cozy Fantasy RPG in Your Browser — Free | Eldoria",
     description:
-      "A cozy fantasy RPG in the browser. Warm mysteries, gentle stakes, and twelve free turns a day—no download.",
+      `A cozy fantasy RPG in the browser. Warm mysteries, gentle stakes, and no download. ${GUEST_THEN_FREE}`,
     heading: "A cozy fantasy RPG you can play in the browser",
     lede:
       "Sometimes you want a hearth, rain on the roof, and a mystery small enough to finish before bed. Eldoria's cozy starters keep stakes personal without dumping you into grim slaughter.",
     points: [
       "The Briarwood Mystery and similar starters foreground warmth and curiosity.",
       "Mobile drawers keep inventory and journal one thumb away.",
-      "Twelve free daily turns and optional narration for a relaxed pace.",
+      `${GUEST_THEN_FREE} Optional narration keeps a relaxed pace.`,
     ],
     scenarioId: "briarwood-mystery",
     heroImage: {
@@ -684,7 +688,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         heading: "Grow when you want more",
         paragraphs: [
-          "Stay on twelve turns a day as long as you like. Pricing explains Hero and Legend plans if you want deeper monthly pools.",
+          `Stay with 4 guest turns, then a free account's ${FREE_DAILY_AI_TURNS} turns a day, as long as you like. Pricing explains Hero and Legend plans if you want deeper monthly pools.`,
           "Keepsake cosmetic packs are optional portrait and journal accents—they do not grant random loot boxes.",
         ],
       },

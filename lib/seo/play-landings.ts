@@ -1,4 +1,8 @@
+import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 import { ORGANIC_PLAY_LANDINGS } from "@/lib/seo/organic-play-landings"
+
+const GUEST_THEN_FREE =
+  `Try 4 turns as a guest; a free account gets ${FREE_DAILY_AI_TURNS} turns a day.`
 
 export interface PlayFaq {
   question: string
@@ -38,7 +42,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     lede: "Eldoria is a fantasy romance told one choice at a time. You meet companions with their own wants, and the story remembers who you trusted.",
     points: [
       "Play in the browser. Nothing to install.",
-      "Twelve turns a day are free.",
+      GUEST_THEN_FREE,
       "Dice, danger, and a slow story. The public tale stays PG-13.",
     ],
     scenarioId: "blackmere-castle",
@@ -55,7 +59,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How many turns are free?",
-        answer: "Twelve turns a day are free. Nothing to install.",
+        answer: `${GUEST_THEN_FREE} Nothing to install.`,
       },
     ],
   },
@@ -70,7 +74,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "One hero. You can still meet companions on the road.",
       "Rolls are real. Failed checks change the scene.",
-      "Twelve turns a day are free.",
+      GUEST_THEN_FREE,
     ],
     scenarioId: "starfall-academy",
     playLabel: "Play a solo story",
@@ -86,7 +90,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How many turns are free?",
-        answer: "Twelve turns a day are free.",
+        answer: GUEST_THEN_FREE,
       },
     ],
   },
@@ -101,7 +105,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Play in the browser. Nothing to install.",
       "A night palace, a dripping ledger, and a slow courtship.",
-      "The public tale stays PG-13. Twelve turns a day are free.",
+      `The public tale stays PG-13. ${GUEST_THEN_FREE}`,
     ],
     scenarioId: "sunken-court",
     playLabel: "Play The Sunken Court",
@@ -117,7 +121,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "How do I keep the story?",
         answer:
-          "You can start as a guest with 4 turns after a quick 13+ confirmation. Create a free account for 12 turns a day and to keep the tale on your login.",
+          `You can start as a guest with 4 turns after a quick 13+ confirmation. Create a free account for ${FREE_DAILY_AI_TURNS} turns a day and to keep the tale on your login.`,
       },
     ],
   },
@@ -132,7 +136,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "One hero in a warm tavern mystery.",
       "Companions speak. You choose the next step.",
-      "Twelve turns a day are free. Nothing to install.",
+      `${GUEST_THEN_FREE} Nothing to install.`,
     ],
     scenarioId: "briarwood-mystery",
     playLabel: "Play The Briarwood Mystery",
@@ -147,7 +151,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How many turns are free?",
-        answer: "Twelve turns a day are free.",
+        answer: GUEST_THEN_FREE,
       },
     ],
   },
@@ -162,7 +166,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Ash, weather, and a choice that will not wait.",
       "Rolls are real. The scene changes when you miss.",
-      "The public tale stays PG-13. Twelve turns a day are free.",
+      `The public tale stays PG-13. ${GUEST_THEN_FREE}`,
     ],
     scenarioId: "ashen-frontier",
     playLabel: "Play The Ashen Frontier",
@@ -178,7 +182,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       },
       {
         question: "How many turns are free?",
-        answer: "Twelve turns a day are free. Nothing to install.",
+        answer: `${GUEST_THEN_FREE} Nothing to install.`,
       },
     ],
   },
@@ -192,7 +196,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "The Ironspire Heist is one way in: one vault, one companion, one shift bell.",
       "Play with friends on the lobby opens a campaign and an invite.",
-      "Twelve turns a day are free. Nothing to install.",
+      `${GUEST_THEN_FREE} Nothing to install.`,
     ],
     scenarioId: "ironspire-heist",
     playLabel: "Play The Ironspire Heist",
@@ -210,7 +214,7 @@ const LEGACY_PLAY_LANDINGS: readonly PlayLandingPage[] = [
       {
         question: "Do we each need an account first?",
         answer:
-          "You can start as a guest with 4 turns after a quick 13+ confirmation. A free account gets 12 turns a day and keeps the campaign on your login.",
+          `You can start as a guest with 4 turns after a quick 13+ confirmation. A free account gets ${FREE_DAILY_AI_TURNS} turns a day and keeps the campaign on your login.`,
       },
     ],
   },

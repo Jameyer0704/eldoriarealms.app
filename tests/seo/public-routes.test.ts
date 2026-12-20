@@ -61,7 +61,8 @@ describe("public seo routes", () => {
 
   it("description is PG-13", () => {
     expect(SEO_DESCRIPTION).not.toMatch(/mature|nsfw|21\+/i)
-    expect(SEO_DESCRIPTION).toMatch(/Twelve turns/)
+    expect(SEO_DESCRIPTION).toMatch(/4 turns as a guest/)
+    expect(SEO_DESCRIPTION).toMatch(/12 turns a day/)
   })
 
   it("adds lore urls without app surfaces", () => {
