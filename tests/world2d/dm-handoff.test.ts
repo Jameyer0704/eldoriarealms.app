@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
-import { buildWorld2dHotspotRequest, buildWorld2dWarpRequest } from "@/lib/world2d/dm-handoff"
-import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
+import {
+  buildWorld2dHotspotRequest,
+  buildWorld2dWarpRequest,
+  findWorld2dHotspot,
+  isWorld2dDmVerb,
+  verbForWorld2dHotspot,
+} from "@/lib/world2d/dm-handoff"
+import { canonicalHotspotId, canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 import { getRegionJson } from "@/lib/world2d/region-loader"
 
 describe("world2d DM handoff", () => {
@@ -44,5 +50,34 @@ describe("world2d DM handoff", () => {
     )
     expect(request.action.verb).toBe("go_through")
     expect(request.action.target?.id).toBe("hs-exit-harbor-docks")
+  })
+
+  it("matches shipped hs-npc ids to canonical overlay ids", () => {
+    expect(canonicalHotspotId("hs-npc-ysra-venn")).toBe("hs-ysra")
+    expect(canonicalHotspotId("hs-ysra")).toBe("hs-ysra")
+    expect(canonicalNpcId("hs-npc-ysra-venn")).toBe("ysra-venn")
+    expect(canonicalNpcId("hs-orren")).toBe("orren-vale")
+    const ysra = findWorld2dHotspot(harborScene, "hs-ysra")
+    expect(ysra?.id).toBeTruthy()
+    expect(canonicalHotspotId(ysra!.id)).toBe("hs-ysra")
+  })
+
+  it("keeps talk, go_through, open, pick_up and buy instead of rewriting to inspect", () => {
+    expect(isWorld2dDmVerb("talk")).toBe(true)
+    expect(isWorld2dDmVerb("go_through")).toBe(true)
+    expect(isWorld2dDmVerb("open")).toBe(true)
+    expect(isWorld2dDmVerb("pick_up")).toBe(true)
+    expect(isWorld2dDmVerb("buy")).toBe(true)
+    expect(verbForWorld2dHotspot(harborScene, "hs-ysra")).toBe("talk")
+    expect(verbForWorld2dHotspot(harborScene, "hs-npc-ysra-venn")).toBe("talk")
+    expect(verbForWorld2dHotspot(harborScene, "hs-crates")).toBe("open")
+    expect(verbForWorld2dHotspot(harborScene, "hs-salt-glass-bead")).toBe("pick_up")
+    expect(verbForWorld2dHotspot(harborScene, "hs-rope-seller")).toBe("buy")
+    const door = harborScene.hotspots.find((h) => h.defaultAction === "go_through")
+    expect(door).toBeTruthy()
+    expect(verbForWorld2dHotspot(harborScene, door!.id)).toBe("go_through")
+    const talk = buildWorld2dHotspotRequest(ctx, verbForWorld2dHotspot(harborScene, "hs-ysra"), "hs-ysra")
+    expect(talk.action.verb).toBe("talk")
+    expect(talk.action.target?.id).toBe(findWorld2dHotspot(harborScene, "hs-ysra")!.id)
   })
 })

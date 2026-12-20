@@ -255,7 +255,6 @@ export function ExploreBoardMount({
       conditionContext={conditionContext}
       initialTakenLoot={exploreState.takenLoot}
       initialShops={exploreState.shops}
-      composerFocused={false}
       onArriveAtHotspot={onArriveAtHotspot}
       onActionResult={onActionResult}
       onTravel={async (exit, actionId, departure) => {

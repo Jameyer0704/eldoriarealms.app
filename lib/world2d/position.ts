@@ -2,6 +2,7 @@ import type { World2dPersistedPosition, World2dSliceRegionId } from "@/lib/world
 import type { ExplorePersistedState } from "@/lib/game/explore/parse-state"
 import type { LoadedWorldRegion } from "@/lib/world2d/types"
 import { isWalkableTile } from "@/lib/world2d/collision-grid"
+import { REGION_COLS, REGION_ROWS } from "@/lib/world2d/constants"
 
 export function parseWorld2dPosition(
   explore: ExplorePersistedState,
@@ -42,6 +43,47 @@ export function resolveSpawnPosition(
   }
   const fallback = region.spawns.default!
   return { regionId, tileX: fallback.tileX, tileY: fallback.tileY, facing: "down" }
+}
+
+export function isWorld2dSaveTileInBounds(tileX: number, tileY: number): boolean {
+  return (
+    Number.isInteger(tileX) &&
+    Number.isInteger(tileY) &&
+    tileX >= 0 &&
+    tileY >= 0 &&
+    tileX < REGION_COLS &&
+    tileY < REGION_ROWS
+  )
+}
+
+export function normalizeWorld2dSavePosition(
+  pos: World2dPersistedPosition,
+): World2dPersistedPosition {
+  if (pos.regionId !== "harbor_estuary" && pos.regionId !== "rivervale") {
+    throw new Error("WORLD2D_REGION_INVALID")
+  }
+  if (!isWorld2dSaveTileInBounds(pos.tileX, pos.tileY)) {
+    throw new Error("WORLD2D_POSITION_INVALID")
+  }
+  return {
+    regionId: pos.regionId,
+    tileX: pos.tileX,
+    tileY: pos.tileY,
+    ...(pos.facing === "down" ||
+    pos.facing === "left" ||
+    pos.facing === "right" ||
+    pos.facing === "up"
+      ? { facing: pos.facing }
+      : {}),
+  }
+}
+
+export function canPersistWorld2dPosition(input: {
+  userId: string
+  ownerUserId: string | null | undefined
+  isSessionPlayer: boolean
+}): boolean {
+  return input.ownerUserId === input.userId || input.isSessionPlayer
 }
 
 export function world2dPatch(

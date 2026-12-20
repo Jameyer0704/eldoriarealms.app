@@ -1,0 +1,1483 @@
+{
+  "_comment": "sprites-v1.3: sprites-v1.2 anims unchanged; texture 'pell' now resolves to sprites-v1.3/npc-pell-ashby-walk.png and -idle.png (woman redo). Same 256x384 layout: 64x96 frames, rows down/left/right/up, 4 frames each, origin (0.5,1.0), feetY=93. Load pell from sprites-v1.3/, all other NPCs from sprites-v1.2/.",
+  "frameWidth": 64,
+  "frameHeight": 96,
+  "origin": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "feetY": 93,
+  "textures": {
+    "kael": {
+      "slug": "kael-thornmantle",
+      "walk": {
+        "file": "npc-kael-thornmantle-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-kael-thornmantle-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "isyra": {
+      "slug": "isyra-vale",
+      "walk": {
+        "file": "npc-isyra-vale-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-isyra-vale-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "tomas": {
+      "slug": "tomas-briar",
+      "walk": {
+        "file": "npc-tomas-briar-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-tomas-briar-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "ysra": {
+      "slug": "ysra-venn",
+      "walk": {
+        "file": "npc-ysra-venn-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-ysra-venn-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "orren": {
+      "slug": "orren-vale",
+      "walk": {
+        "file": "npc-orren-vale-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-orren-vale-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "miri": {
+      "slug": "miri-lark",
+      "walk": {
+        "file": "npc-miri-lark-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-miri-lark-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "cael": {
+      "slug": "cael-maren",
+      "walk": {
+        "file": "npc-cael-maren-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-cael-maren-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "mara": {
+      "slug": "mara",
+      "walk": {
+        "file": "npc-mara-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-mara-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "corwin": {
+      "slug": "corwin-tamsell",
+      "walk": {
+        "file": "npc-corwin-tamsell-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-corwin-tamsell-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "nerissa": {
+      "slug": "nerissa-tide",
+      "walk": {
+        "file": "npc-nerissa-tide-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-nerissa-tide-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "pell": {
+      "slug": "pell-ashby",
+      "walk": {
+        "file": "npc-pell-ashby-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-pell-ashby-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "nyx": {
+      "slug": "nyx-arden",
+      "walk": {
+        "file": "npc-nyx-arden-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-nyx-arden-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "dame-ilsa": {
+      "slug": "dame-ilsa-brennick",
+      "walk": {
+        "file": "npc-dame-ilsa-brennick-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-dame-ilsa-brennick-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    }
+  },
+  "anims": [
+    {
+      "key": "npc-kael-walk-down",
+      "texture": "npc-kael-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-idle-down",
+      "texture": "npc-kael-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-walk-left",
+      "texture": "npc-kael-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-idle-left",
+      "texture": "npc-kael-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-walk-right",
+      "texture": "npc-kael-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-idle-right",
+      "texture": "npc-kael-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-walk-up",
+      "texture": "npc-kael-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-kael-idle-up",
+      "texture": "npc-kael-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-walk-down",
+      "texture": "npc-isyra-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-idle-down",
+      "texture": "npc-isyra-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-walk-left",
+      "texture": "npc-isyra-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-idle-left",
+      "texture": "npc-isyra-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-walk-right",
+      "texture": "npc-isyra-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-idle-right",
+      "texture": "npc-isyra-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-walk-up",
+      "texture": "npc-isyra-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-isyra-idle-up",
+      "texture": "npc-isyra-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-walk-down",
+      "texture": "npc-tomas-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-idle-down",
+      "texture": "npc-tomas-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-walk-left",
+      "texture": "npc-tomas-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-idle-left",
+      "texture": "npc-tomas-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-walk-right",
+      "texture": "npc-tomas-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-idle-right",
+      "texture": "npc-tomas-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-walk-up",
+      "texture": "npc-tomas-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-tomas-idle-up",
+      "texture": "npc-tomas-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-walk-down",
+      "texture": "npc-ysra-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-idle-down",
+      "texture": "npc-ysra-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-walk-left",
+      "texture": "npc-ysra-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-idle-left",
+      "texture": "npc-ysra-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-walk-right",
+      "texture": "npc-ysra-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-idle-right",
+      "texture": "npc-ysra-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-walk-up",
+      "texture": "npc-ysra-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-ysra-idle-up",
+      "texture": "npc-ysra-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-walk-down",
+      "texture": "npc-orren-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-idle-down",
+      "texture": "npc-orren-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-walk-left",
+      "texture": "npc-orren-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-idle-left",
+      "texture": "npc-orren-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-walk-right",
+      "texture": "npc-orren-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-idle-right",
+      "texture": "npc-orren-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-walk-up",
+      "texture": "npc-orren-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-orren-idle-up",
+      "texture": "npc-orren-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-walk-down",
+      "texture": "npc-miri-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-idle-down",
+      "texture": "npc-miri-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-walk-left",
+      "texture": "npc-miri-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-idle-left",
+      "texture": "npc-miri-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-walk-right",
+      "texture": "npc-miri-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-idle-right",
+      "texture": "npc-miri-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-walk-up",
+      "texture": "npc-miri-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-miri-idle-up",
+      "texture": "npc-miri-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-walk-down",
+      "texture": "npc-cael-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-idle-down",
+      "texture": "npc-cael-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-walk-left",
+      "texture": "npc-cael-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-idle-left",
+      "texture": "npc-cael-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-walk-right",
+      "texture": "npc-cael-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-idle-right",
+      "texture": "npc-cael-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-walk-up",
+      "texture": "npc-cael-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-cael-idle-up",
+      "texture": "npc-cael-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-walk-down",
+      "texture": "npc-mara-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-idle-down",
+      "texture": "npc-mara-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-walk-left",
+      "texture": "npc-mara-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-idle-left",
+      "texture": "npc-mara-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-walk-right",
+      "texture": "npc-mara-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-idle-right",
+      "texture": "npc-mara-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-walk-up",
+      "texture": "npc-mara-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mara-idle-up",
+      "texture": "npc-mara-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-walk-down",
+      "texture": "npc-corwin-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-idle-down",
+      "texture": "npc-corwin-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-walk-left",
+      "texture": "npc-corwin-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-idle-left",
+      "texture": "npc-corwin-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-walk-right",
+      "texture": "npc-corwin-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-idle-right",
+      "texture": "npc-corwin-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-walk-up",
+      "texture": "npc-corwin-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-corwin-idle-up",
+      "texture": "npc-corwin-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-walk-down",
+      "texture": "npc-nerissa-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-idle-down",
+      "texture": "npc-nerissa-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-walk-left",
+      "texture": "npc-nerissa-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-idle-left",
+      "texture": "npc-nerissa-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-walk-right",
+      "texture": "npc-nerissa-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-idle-right",
+      "texture": "npc-nerissa-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-walk-up",
+      "texture": "npc-nerissa-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nerissa-idle-up",
+      "texture": "npc-nerissa-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-walk-down",
+      "texture": "npc-pell-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-idle-down",
+      "texture": "npc-pell-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-walk-left",
+      "texture": "npc-pell-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-idle-left",
+      "texture": "npc-pell-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-walk-right",
+      "texture": "npc-pell-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-idle-right",
+      "texture": "npc-pell-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-walk-up",
+      "texture": "npc-pell-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-pell-idle-up",
+      "texture": "npc-pell-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-walk-down",
+      "texture": "npc-nyx-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-idle-down",
+      "texture": "npc-nyx-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-walk-left",
+      "texture": "npc-nyx-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-idle-left",
+      "texture": "npc-nyx-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-walk-right",
+      "texture": "npc-nyx-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-idle-right",
+      "texture": "npc-nyx-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-walk-up",
+      "texture": "npc-nyx-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-nyx-idle-up",
+      "texture": "npc-nyx-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-walk-down",
+      "texture": "npc-dame-ilsa-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-idle-down",
+      "texture": "npc-dame-ilsa-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-walk-left",
+      "texture": "npc-dame-ilsa-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-idle-left",
+      "texture": "npc-dame-ilsa-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-walk-right",
+      "texture": "npc-dame-ilsa-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-idle-right",
+      "texture": "npc-dame-ilsa-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-walk-up",
+      "texture": "npc-dame-ilsa-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-dame-ilsa-idle-up",
+      "texture": "npc-dame-ilsa-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    }
+  ]
+}

@@ -1,0 +1,1152 @@
+{
+ "_comment": "sprites-v1.1: superset of sprites-v1-anims.json. Phaser 3: load each *-walk.png / *-idle.png with this.load.spritesheet(key,url,{frameWidth:64,frameHeight:96}); then this.anims.fromJSON or create each animation. Frame index = row*4 + column. Rows: 0 down, 1 left, 2 right, 3 up. Idle sheet is one row: columns 0 down, 1 left, 2 right, 3 up. Origin for placement: (0.5, 1.0) bottom-center; feet sit on y=93 of each 96px frame (2px padding below). Display at native size on 64px tiles; at 0.5 camera scale sprites render ~32x48 CSS px. Walk -v2 sheets keep the same ids, frame layout and animation keys as v1; only the front/back rows changed (alternating strides).",
+ "frameWidth": 64,
+ "frameHeight": 96,
+ "origin": {
+  "x": 0.5,
+  "y": 1.0
+ },
+ "feetY": 93,
+ "textures": {
+  "player": {
+   "walk": {
+    "file": "player-walk-v2.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4,
+    "replaces": "sprites-v1/player-walk.png"
+   },
+   "idle": {
+    "file": "../sprites-v1/player-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   }
+  },
+  "mira": {
+   "walk": {
+    "file": "mira-walk-v2.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4,
+    "replaces": "sprites-v1/mira-walk.png"
+   },
+   "idle": {
+    "file": "../sprites-v1/mira-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   }
+  },
+  "doran": {
+   "walk": {
+    "file": "doran-walk-v2.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4,
+    "replaces": "sprites-v1/doran-walk.png"
+   },
+   "idle": {
+    "file": "../sprites-v1/doran-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   }
+  },
+  "selene": {
+   "walk": {
+    "file": "selene-walk-v2.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4,
+    "replaces": "sprites-v1/selene-walk.png"
+   },
+   "idle": {
+    "file": "../sprites-v1/selene-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   }
+  },
+  "npc-gran-hesk": {
+   "walk": {
+    "file": "npc-gran-hesk-walk.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4
+   },
+   "idle": {
+    "file": "npc-gran-hesk-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   },
+   "npcId": "gran-hesk",
+   "placement": "Rivervale: Hesk Orchard"
+  },
+  "npc-prior-aldrin": {
+   "walk": {
+    "file": "npc-prior-aldrin-walk.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4
+   },
+   "idle": {
+    "file": "npc-prior-aldrin-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   },
+   "npcId": "prior-aldrin",
+   "placement": "Rivervale: Priory"
+  },
+  "npc-seraphine-dumont": {
+   "walk": {
+    "file": "npc-seraphine-dumont-walk.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 4
+   },
+   "idle": {
+    "file": "npc-seraphine-dumont-idle.png",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "columns": 4,
+    "rows": 1
+   },
+   "npcId": "seraphine-dumont",
+   "placement": "Rivervale: Lantern Bridge east bank (Ch 3 carriage beat)"
+  }
+ },
+ "anims": [
+  {
+   "key": "player-walk-down",
+   "texture": "player-walk",
+   "frames": [
+    {
+     "key": "player-walk",
+     "frame": 0
+    },
+    {
+     "key": "player-walk",
+     "frame": 1
+    },
+    {
+     "key": "player-walk",
+     "frame": 2
+    },
+    {
+     "key": "player-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "player-idle-down",
+   "texture": "player-idle",
+   "frames": [
+    {
+     "key": "player-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "player-walk-left",
+   "texture": "player-walk",
+   "frames": [
+    {
+     "key": "player-walk",
+     "frame": 4
+    },
+    {
+     "key": "player-walk",
+     "frame": 5
+    },
+    {
+     "key": "player-walk",
+     "frame": 6
+    },
+    {
+     "key": "player-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "player-idle-left",
+   "texture": "player-idle",
+   "frames": [
+    {
+     "key": "player-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "player-walk-right",
+   "texture": "player-walk",
+   "frames": [
+    {
+     "key": "player-walk",
+     "frame": 8
+    },
+    {
+     "key": "player-walk",
+     "frame": 9
+    },
+    {
+     "key": "player-walk",
+     "frame": 10
+    },
+    {
+     "key": "player-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "player-idle-right",
+   "texture": "player-idle",
+   "frames": [
+    {
+     "key": "player-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "player-walk-up",
+   "texture": "player-walk",
+   "frames": [
+    {
+     "key": "player-walk",
+     "frame": 12
+    },
+    {
+     "key": "player-walk",
+     "frame": 13
+    },
+    {
+     "key": "player-walk",
+     "frame": 14
+    },
+    {
+     "key": "player-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "player-idle-up",
+   "texture": "player-idle",
+   "frames": [
+    {
+     "key": "player-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "mira-walk-down",
+   "texture": "mira-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 0
+    },
+    {
+     "key": "mira-walk",
+     "frame": 1
+    },
+    {
+     "key": "mira-walk",
+     "frame": 2
+    },
+    {
+     "key": "mira-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "mira-idle-down",
+   "texture": "mira-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "mira-walk-left",
+   "texture": "mira-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 4
+    },
+    {
+     "key": "mira-walk",
+     "frame": 5
+    },
+    {
+     "key": "mira-walk",
+     "frame": 6
+    },
+    {
+     "key": "mira-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "mira-idle-left",
+   "texture": "mira-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "mira-walk-right",
+   "texture": "mira-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 8
+    },
+    {
+     "key": "mira-walk",
+     "frame": 9
+    },
+    {
+     "key": "mira-walk",
+     "frame": 10
+    },
+    {
+     "key": "mira-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "mira-idle-right",
+   "texture": "mira-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "mira-walk-up",
+   "texture": "mira-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 12
+    },
+    {
+     "key": "mira-walk",
+     "frame": 13
+    },
+    {
+     "key": "mira-walk",
+     "frame": 14
+    },
+    {
+     "key": "mira-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "mira-idle-up",
+   "texture": "mira-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "doran-walk-down",
+   "texture": "doran-walk",
+   "frames": [
+    {
+     "key": "doran-walk",
+     "frame": 0
+    },
+    {
+     "key": "doran-walk",
+     "frame": 1
+    },
+    {
+     "key": "doran-walk",
+     "frame": 2
+    },
+    {
+     "key": "doran-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "doran-idle-down",
+   "texture": "doran-idle",
+   "frames": [
+    {
+     "key": "doran-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "doran-walk-left",
+   "texture": "doran-walk",
+   "frames": [
+    {
+     "key": "doran-walk",
+     "frame": 4
+    },
+    {
+     "key": "doran-walk",
+     "frame": 5
+    },
+    {
+     "key": "doran-walk",
+     "frame": 6
+    },
+    {
+     "key": "doran-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "doran-idle-left",
+   "texture": "doran-idle",
+   "frames": [
+    {
+     "key": "doran-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "doran-walk-right",
+   "texture": "doran-walk",
+   "frames": [
+    {
+     "key": "doran-walk",
+     "frame": 8
+    },
+    {
+     "key": "doran-walk",
+     "frame": 9
+    },
+    {
+     "key": "doran-walk",
+     "frame": 10
+    },
+    {
+     "key": "doran-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "doran-idle-right",
+   "texture": "doran-idle",
+   "frames": [
+    {
+     "key": "doran-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "doran-walk-up",
+   "texture": "doran-walk",
+   "frames": [
+    {
+     "key": "doran-walk",
+     "frame": 12
+    },
+    {
+     "key": "doran-walk",
+     "frame": 13
+    },
+    {
+     "key": "doran-walk",
+     "frame": 14
+    },
+    {
+     "key": "doran-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "doran-idle-up",
+   "texture": "doran-idle",
+   "frames": [
+    {
+     "key": "doran-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "selene-walk-down",
+   "texture": "selene-walk",
+   "frames": [
+    {
+     "key": "selene-walk",
+     "frame": 0
+    },
+    {
+     "key": "selene-walk",
+     "frame": 1
+    },
+    {
+     "key": "selene-walk",
+     "frame": 2
+    },
+    {
+     "key": "selene-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "selene-idle-down",
+   "texture": "selene-idle",
+   "frames": [
+    {
+     "key": "selene-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "selene-walk-left",
+   "texture": "selene-walk",
+   "frames": [
+    {
+     "key": "selene-walk",
+     "frame": 4
+    },
+    {
+     "key": "selene-walk",
+     "frame": 5
+    },
+    {
+     "key": "selene-walk",
+     "frame": 6
+    },
+    {
+     "key": "selene-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "selene-idle-left",
+   "texture": "selene-idle",
+   "frames": [
+    {
+     "key": "selene-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "selene-walk-right",
+   "texture": "selene-walk",
+   "frames": [
+    {
+     "key": "selene-walk",
+     "frame": 8
+    },
+    {
+     "key": "selene-walk",
+     "frame": 9
+    },
+    {
+     "key": "selene-walk",
+     "frame": 10
+    },
+    {
+     "key": "selene-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "selene-idle-right",
+   "texture": "selene-idle",
+   "frames": [
+    {
+     "key": "selene-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "selene-walk-up",
+   "texture": "selene-walk",
+   "frames": [
+    {
+     "key": "selene-walk",
+     "frame": 12
+    },
+    {
+     "key": "selene-walk",
+     "frame": 13
+    },
+    {
+     "key": "selene-walk",
+     "frame": 14
+    },
+    {
+     "key": "selene-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "selene-idle-up",
+   "texture": "selene-idle",
+   "frames": [
+    {
+     "key": "selene-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-gran-hesk-walk-down",
+   "texture": "npc-gran-hesk-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 0
+    },
+    {
+     "key": "mira-walk",
+     "frame": 1
+    },
+    {
+     "key": "mira-walk",
+     "frame": 2
+    },
+    {
+     "key": "mira-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-gran-hesk-idle-down",
+   "texture": "npc-gran-hesk-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-gran-hesk-walk-left",
+   "texture": "npc-gran-hesk-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 4
+    },
+    {
+     "key": "mira-walk",
+     "frame": 5
+    },
+    {
+     "key": "mira-walk",
+     "frame": 6
+    },
+    {
+     "key": "mira-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-gran-hesk-idle-left",
+   "texture": "npc-gran-hesk-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-gran-hesk-walk-right",
+   "texture": "npc-gran-hesk-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 8
+    },
+    {
+     "key": "mira-walk",
+     "frame": 9
+    },
+    {
+     "key": "mira-walk",
+     "frame": 10
+    },
+    {
+     "key": "mira-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-gran-hesk-idle-right",
+   "texture": "npc-gran-hesk-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-gran-hesk-walk-up",
+   "texture": "npc-gran-hesk-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 12
+    },
+    {
+     "key": "mira-walk",
+     "frame": 13
+    },
+    {
+     "key": "mira-walk",
+     "frame": 14
+    },
+    {
+     "key": "mira-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-gran-hesk-idle-up",
+   "texture": "npc-gran-hesk-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-prior-aldrin-walk-down",
+   "texture": "npc-prior-aldrin-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 0
+    },
+    {
+     "key": "mira-walk",
+     "frame": 1
+    },
+    {
+     "key": "mira-walk",
+     "frame": 2
+    },
+    {
+     "key": "mira-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-prior-aldrin-idle-down",
+   "texture": "npc-prior-aldrin-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-prior-aldrin-walk-left",
+   "texture": "npc-prior-aldrin-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 4
+    },
+    {
+     "key": "mira-walk",
+     "frame": 5
+    },
+    {
+     "key": "mira-walk",
+     "frame": 6
+    },
+    {
+     "key": "mira-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-prior-aldrin-idle-left",
+   "texture": "npc-prior-aldrin-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-prior-aldrin-walk-right",
+   "texture": "npc-prior-aldrin-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 8
+    },
+    {
+     "key": "mira-walk",
+     "frame": 9
+    },
+    {
+     "key": "mira-walk",
+     "frame": 10
+    },
+    {
+     "key": "mira-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-prior-aldrin-idle-right",
+   "texture": "npc-prior-aldrin-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-prior-aldrin-walk-up",
+   "texture": "npc-prior-aldrin-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 12
+    },
+    {
+     "key": "mira-walk",
+     "frame": 13
+    },
+    {
+     "key": "mira-walk",
+     "frame": 14
+    },
+    {
+     "key": "mira-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-prior-aldrin-idle-up",
+   "texture": "npc-prior-aldrin-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-seraphine-dumont-walk-down",
+   "texture": "npc-seraphine-dumont-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 0
+    },
+    {
+     "key": "mira-walk",
+     "frame": 1
+    },
+    {
+     "key": "mira-walk",
+     "frame": 2
+    },
+    {
+     "key": "mira-walk",
+     "frame": 3
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-seraphine-dumont-idle-down",
+   "texture": "npc-seraphine-dumont-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 0
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-seraphine-dumont-walk-left",
+   "texture": "npc-seraphine-dumont-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 4
+    },
+    {
+     "key": "mira-walk",
+     "frame": 5
+    },
+    {
+     "key": "mira-walk",
+     "frame": 6
+    },
+    {
+     "key": "mira-walk",
+     "frame": 7
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-seraphine-dumont-idle-left",
+   "texture": "npc-seraphine-dumont-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 1
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-seraphine-dumont-walk-right",
+   "texture": "npc-seraphine-dumont-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 8
+    },
+    {
+     "key": "mira-walk",
+     "frame": 9
+    },
+    {
+     "key": "mira-walk",
+     "frame": 10
+    },
+    {
+     "key": "mira-walk",
+     "frame": 11
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-seraphine-dumont-idle-right",
+   "texture": "npc-seraphine-dumont-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 2
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  },
+  {
+   "key": "npc-seraphine-dumont-walk-up",
+   "texture": "npc-seraphine-dumont-walk",
+   "frames": [
+    {
+     "key": "mira-walk",
+     "frame": 12
+    },
+    {
+     "key": "mira-walk",
+     "frame": 13
+    },
+    {
+     "key": "mira-walk",
+     "frame": 14
+    },
+    {
+     "key": "mira-walk",
+     "frame": 15
+    }
+   ],
+   "frameRate": 8,
+   "repeat": -1
+  },
+  {
+   "key": "npc-seraphine-dumont-idle-up",
+   "texture": "npc-seraphine-dumont-idle",
+   "frames": [
+    {
+     "key": "mira-idle",
+     "frame": 3
+    }
+   ],
+   "frameRate": 1,
+   "repeat": 0
+  }
+ ],
+ "npcIdMap": {
+  "gran-hesk": "npc-gran-hesk",
+  "prior-aldrin": "npc-prior-aldrin",
+  "seraphine-dumont": "npc-seraphine-dumont",
+  "mira": "base only (not a named slice NPC)",
+  "doran": "base only",
+  "selene": "base only"
+ }
+}

@@ -1,0 +1,501 @@
+{
+ "frames": {
+  "door-threshold-day": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "door-entrance-day": {
+   "frame": {
+    "x": 68,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "door-locked-day": {
+   "frame": {
+    "x": 134,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "interact-sparkle-day-0": {
+   "frame": {
+    "x": 200,
+    "y": 2,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "interact-sparkle-day-1": {
+   "frame": {
+    "x": 250,
+    "y": 2,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "interact-sparkle-day-2": {
+   "frame": {
+    "x": 300,
+    "y": 2,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "inspect-day": {
+   "frame": {
+    "x": 350,
+    "y": 2,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "door-threshold-night": {
+   "frame": {
+    "x": 400,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "door-entrance-night": {
+   "frame": {
+    "x": 2,
+    "y": 68,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "door-locked-night": {
+   "frame": {
+    "x": 68,
+    "y": 68,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "interact-sparkle-night-0": {
+   "frame": {
+    "x": 134,
+    "y": 68,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "interact-sparkle-night-1": {
+   "frame": {
+    "x": 184,
+    "y": 68,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "interact-sparkle-night-2": {
+   "frame": {
+    "x": 234,
+    "y": 68,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "inspect-night": {
+   "frame": {
+    "x": 284,
+    "y": 68,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   }
+  },
+  "quest-marker-available": {
+   "frame": {
+    "x": 334,
+    "y": 68,
+    "w": 48,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 64
+   }
+  },
+  "quest-marker-in-progress": {
+   "frame": {
+    "x": 384,
+    "y": 68,
+    "w": 48,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 64
+   }
+  },
+  "quest-marker-turn-in": {
+   "frame": {
+    "x": 434,
+    "y": 68,
+    "w": 48,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 64
+   }
+  },
+  "talk-bubble": {
+   "frame": {
+    "x": 2,
+    "y": 134,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-up": {
+   "frame": {
+    "x": 68,
+    "y": 134,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-right": {
+   "frame": {
+    "x": 134,
+    "y": 134,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-down": {
+   "frame": {
+    "x": 200,
+    "y": 134,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "exit-arrow-left": {
+   "frame": {
+    "x": 266,
+    "y": 134,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "selection-ring": {
+   "frame": {
+    "x": 332,
+    "y": 134,
+    "w": 96,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 64
+   }
+  }
+ },
+ "animations": {
+  "interact-sparkle-day": [
+   "interact-sparkle-day-0",
+   "interact-sparkle-day-1",
+   "interact-sparkle-day-2"
+  ],
+  "interact-sparkle-night": [
+   "interact-sparkle-night-0",
+   "interact-sparkle-night-1",
+   "interact-sparkle-night-2"
+  ]
+ },
+ "meta": {
+  "app": "Eldoria slice markers v1",
+  "image": "slice-markers-atlas.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 200
+  },
+  "scale": "1"
+ },
+ "usage": {
+  "variants": "Day/night: pick '-night' frames when the time-of-day is dusk or night; quest markers and bubbles are shared.",
+  "scale": "Art is authored at 64px tiles; display at 0.5 on the 32px logical grid.",
+  "hitArea": "Every interactive marker gets a hit area of at least 44x44 CSS px (88x88 art px), centered on the marker.",
+  "anchor": "door-threshold: center on the tile in front of the door; door-entrance/door-locked: bottom-center on the doorstep; sparkle/inspect/quest markers: bottom-center above the target."
+ },
+ "notes": {
+  "door-threshold": "Warm light pool + gold ellipse on the ground in front of an enterable door (tile-sized 64x64 art, drawn at 0.5).",
+  "door-entrance": "Small lit arched door icon floating above a building entrance.",
+  "door-locked": "Grey padlock over a dimmed threshold; use when a door warp is gated.",
+  "interact-sparkle": "3-frame sparkle (frameRate 6, loop) over an interactable; hit area >= 44 CSS px.",
+  "inspect": "Magnifier for Inspect hotspots.",
+  "quest-marker-available / in-progress / turn-in": "NPC ! / ? markers, copied unchanged from sprites-v1/world-ui.",
+  "talk-bubble, exit-arrow-*, selection-ring": "Copied unchanged from sprites-v1/world-ui."
+ }
+}

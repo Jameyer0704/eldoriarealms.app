@@ -1,0 +1,142 @@
+import harborLocations from "@/content/eldoria/locations/batch-01-harbor.json"
+import rivervaleLocations from "@/content/eldoria/locations/batch-02-rivervale.json"
+import harborQuests from "@/content/eldoria/quests/batch-01-harbor.json"
+import rivervaleQuests from "@/content/eldoria/quests/batch-02-rivervale.json"
+import { lookupNpc } from "@/lib/content/npcs"
+import { readQuestProgress } from "@/lib/game/quests/progress"
+import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
+import { npcDefinitionById } from "@/lib/world/npc-cast"
+import { canonicalHotspotId, canonicalNpcId } from "@/lib/world2d/hotspot-ids"
+import { normalizeNpcIdForSprite } from "@/lib/world2d/sprites-v1"
+
+export type NpcActiveQuest = {
+  id: string
+  title: string
+  stepId?: string
+}
+
+export type NpcTalkContext = {
+  npc_id: string
+  name: string
+  role: string
+  lore: string
+  mapId: string
+  locationId: string
+  locationName: string
+  activeQuest: NpcActiveQuest | null
+  hotspotId?: string
+  /** Alias of npc_id for hosts that read camelCase. */
+  npcId?: string
+}
+
+type LocationRow = {
+  id: string
+  name?: string
+  lore?: string
+  description?: string
+  npc_ids?: string[]
+}
+
+type QuestRow = {
+  id: string
+  title?: string
+  giver_npc_id?: string
+  steps?: Array<{ id: string; npc_ids?: string[]; complete_when?: { npc_id?: string } }>
+}
+
+const LOCATION_ROWS: LocationRow[] = [
+  ...(harborLocations as LocationRow[]),
+  ...(rivervaleLocations as LocationRow[]),
+]
+
+const QUEST_ROWS: QuestRow[] = [...(harborQuests as QuestRow[]), ...(rivervaleQuests as QuestRow[])]
+
+const LOCAL_NPC_ALIASES: Record<string, string> = {
+  "gran-hesk": "gran_innkeep",
+  gran_hesk: "gran_innkeep",
+  "prior-aldrin": "prior_aldrin",
+}
+
+function safeLookup(id: string) {
+  try {
+    return lookupNpc(id)
+  } catch {
+    return undefined
+  }
+}
+
+export function resolveNpcContentId(npcId: string): string {
+  const kebab = normalizeNpcIdForSprite(npcId)
+  if (LOCAL_NPC_ALIASES[kebab]) return LOCAL_NPC_ALIASES[kebab]!
+  if (LOCAL_NPC_ALIASES[npcId]) return LOCAL_NPC_ALIASES[npcId]!
+  return resolveCastNpcId(npcId)
+}
+
+function locationRow(locationId: string): LocationRow | undefined {
+  const dashed = locationId.replaceAll("_", "-")
+  const underscored = locationId.replaceAll("-", "_")
+  return LOCATION_ROWS.find((row) => row.id === locationId || row.id === dashed || row.id === underscored)
+}
+
+function npcIdsMatch(a: string, b: string): boolean {
+  return normalizeNpcIdForSprite(a) === normalizeNpcIdForSprite(b) || resolveNpcContentId(a) === resolveNpcContentId(b)
+}
+
+function questInvolvesNpc(quest: QuestRow, npcId: string): boolean {
+  if (quest.giver_npc_id && npcIdsMatch(quest.giver_npc_id, npcId)) return true
+  for (const step of quest.steps ?? []) {
+    if ((step.npc_ids ?? []).some((id) => npcIdsMatch(id, npcId))) return true
+    if (step.complete_when?.npc_id && npcIdsMatch(step.complete_when.npc_id, npcId)) return true
+  }
+  return false
+}
+
+export function activeQuestForNpc(memory: unknown, npcId: string): NpcActiveQuest | null {
+  const progress = readQuestProgress(memory)
+  const active = progress.filter((p) => p.status === "active")
+  for (const row of active) {
+    const quest = QUEST_ROWS.find((q) => q.id === row.questId)
+    if (!quest) continue
+    if (!questInvolvesNpc(quest, npcId)) continue
+    return {
+      id: quest.id,
+      title: quest.title ?? quest.id,
+      stepId: row.currentStepIds[0],
+    }
+  }
+  return null
+}
+
+export function buildNpcTalkContext(input: {
+  npcId: string
+  mapId: string
+  locationId: string
+  memory?: unknown
+  hotspotId?: string
+}): NpcTalkContext {
+  const npcId = canonicalNpcId(input.npcId)
+  const contentId = resolveNpcContentId(npcId)
+  const cast = npcDefinitionById(contentId) ?? npcDefinitionById(input.npcId)
+  const library = safeLookup(contentId) ?? safeLookup(input.npcId.replaceAll("-", "_"))
+  const loc = locationRow(input.locationId)
+  const name = cast?.name ?? library?.name ?? input.npcId.replaceAll("-", " ")
+  const role = cast?.role ?? library?.voice ?? "local"
+  const loreParts = [
+    cast?.want,
+    cast?.voice,
+    library?.sensory,
+    loc?.lore ?? loc?.description,
+  ].filter((part): part is string => Boolean(part && part.trim()))
+  return {
+    npc_id: npcId,
+    name,
+    role,
+    lore: loreParts.join(" "),
+    mapId: input.mapId,
+    locationId: input.locationId,
+    locationName: loc?.name ?? input.locationId,
+    activeQuest: activeQuestForNpc(input.memory, npcId),
+    npcId,
+    ...(input.hotspotId ? { hotspotId: canonicalHotspotId(input.hotspotId) } : {}),
+  }
+}

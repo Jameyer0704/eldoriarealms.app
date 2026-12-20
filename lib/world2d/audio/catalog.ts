@@ -1,5 +1,15 @@
 export const WORLD_AUDIO_BASE = "/world/audio"
 
+/**
+ * Lyra has not shipped CC0 ambient tracks yet. The mute hook stays silent
+ * until a track is registered as present. Do not add other audio here.
+ */
+export const WORLD2D_AUDIO_TRACKS_PRESENT = false
+
+export function world2dAudioTracksPresent(): boolean {
+  return WORLD2D_AUDIO_TRACKS_PRESENT
+}
+
 export const AMBIENT_LOOP_NAMES = [
   "harbor-waves",
   "harbor-gulls",
