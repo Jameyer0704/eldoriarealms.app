@@ -24,6 +24,13 @@ import {
 import { findPath, nearestWalkableTile } from "@/lib/world2d/pathfinding"
 import { createPlayer, queuePlayerSpriteLoads, type PlayerHandle } from "@/lib/world2d/player"
 import {
+  PLAYER_IDLE_TEXTURE,
+  PLAYER_WALK_TEXTURE,
+  probePlayerIdleV14Present,
+  resolvePlayerIdleSheet,
+  setActivePlayerIdleSheet,
+} from "@/lib/world2d/player/anims"
+import {
   WORLD2D_ACTORS_CHANGED_EVENT,
   desiredActorMarkers,
   desiredActorMarkersFromMap,
@@ -109,6 +116,7 @@ import { loadSliceRegion } from "@/lib/world2d/region-loader"
 import { regionMapUrl } from "@/lib/world2d/tile-manifest"
 import {
   NPC_MARKER_TEXTURE,
+  getSpritesV1Textures,
   spritesV1CharacterForNpc,
   spritesV1IdleAnimKey,
   WORLD_UI_ATLAS_KEY,
@@ -615,6 +623,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
       if (destroyed) return
 
+      const idleV14Present = await probePlayerIdleV14Present()
+      if (destroyed) return
+      setActivePlayerIdleSheet(resolvePlayerIdleSheet(idleV14Present))
+
       const mapContract = readMapContract(mapJson)
       let collision = region.collision
       if (interiorId && mapContract.collision) collision = mapContract.collision
@@ -744,6 +756,26 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           } catch (err) {
             logger.warn("world2d_scene_create_failed", { reason: String(err) })
             deps.onSceneCreateFailed()
+          }
+        }
+
+        applyTextureFilters() {
+          for (const tileset of deps.mapJson.tilesets) {
+            if (!this.textures.exists(tileset.name)) continue
+            this.textures.get(tileset.name).setFilter(Phaser.Textures.FilterMode.LINEAR)
+          }
+          const crispKeys = [
+            PLAYER_IDLE_TEXTURE,
+            PLAYER_WALK_TEXTURE,
+            NPC_MARKER_TEXTURE,
+            ...Object.keys(getSpritesV1Textures()).flatMap((character) => [
+              `${character}-walk`,
+              `${character}-idle`,
+            ]),
+          ]
+          for (const key of crispKeys) {
+            if (!this.textures.exists(key)) continue
+            this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
           }
         }
 
@@ -1026,6 +1058,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           })
           this.lastSafeFeet = { x: start.x, y: start.y }
 
+          this.applyTextureFilters()
           this.paintMapLayers()
           this.buildArcadeColliders()
           this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, () => {
