@@ -432,6 +432,22 @@ export function PricingClient({
               <p className="text-base text-muted-foreground break-words">
                 Cosmetic accents for portraits, journals, and hero cards. No extra story turns.
               </p>
+              {usPurchasesAllowed ? (
+                <div className="space-y-3">
+                  {!onceTermsChecked || !onceUsChecked ? (
+                    <p className="text-sm text-muted-foreground" role="status">
+                      Check both purchase agreement boxes before checkout.
+                    </p>
+                  ) : null}
+                  <CheckoutDualConsent
+                    subscription={false}
+                    termsChecked={onceTermsChecked}
+                    usChecked={onceUsChecked}
+                    onTermsCheckedChange={setOnceTermsChecked}
+                    onUsCheckedChange={setOnceUsChecked}
+                  />
+                </div>
+              ) : null}
               {keepsakes.map((item) => {
                 const busy = busyPlan === `keepsake:${item.id}`
                 return (
@@ -482,12 +498,11 @@ export function PricingClient({
             </summary>
             <div className="mt-4 space-y-4">
               {morePlans.map((plan, i) => renderPlanCard(plan, { index: primaryPlans.length + i }))}
-              <PricingCompare model={comparison} interval={interval} />
             </div>
           </details>
-        ) : (
-          <PricingCompare model={comparison} interval={interval} />
-        )}
+        ) : null}
+
+        <PricingCompare model={comparison} interval={interval} />
 
         <PricingFaq items={faqs} />
 

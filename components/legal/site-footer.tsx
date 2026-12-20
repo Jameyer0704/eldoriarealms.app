@@ -78,6 +78,7 @@ export function SiteFooter({ mobileExpanded = false }: { mobileExpanded?: boolea
       <div className="mx-auto mt-6 hidden max-w-5xl justify-start md:flex">
         <CookiePreferencesButton />
       </div>
+      <p className="mx-auto mt-6 max-w-5xl text-base text-muted-foreground">A ValidatedHire product</p>
     </footer>
   )
 }
