@@ -19,11 +19,18 @@ const G = {
   water: (id: number) => 41 + id,
   buildings: (id: number) => 61 + id,
   props: (id: number) => 101 + id,
+  interiors: (id: number) => 149 + id,
   decals: (id: number) => 161 + id,
   terrainRv: (id: number) => 193 + id,
   buildingsRv1: (id: number) => 201 + id,
   buildingsRv2: (id: number) => 233 + id,
 } as const
+
+export const MAP_TILE_LAYERS = ["ground", "decor", "collision", "above"] as const
+export const INTERIOR_COLS = 32
+export const INTERIOR_ROWS = 18
+const COLLISION_GID = 1
+const TILE_PX = 64
 
 const TILESET_PACK: Array<{ file: string; firstgid: number }> = [
   { file: "terrain", firstgid: 1 },
@@ -570,11 +577,11 @@ function paintHarbor(layers: Layers, walkable: boolean[][], scene: ExploreScene)
   paintWater(layers, water, quayRows)
 
   stampStoneHouse(layers, 26, 15)
-  stampTimberHouse(layers, 34, 15, true)
-  stampStoneHouse(layers, 44, 15)
-  stampTimberHouse(layers, 52, 15, false)
-  stampStoneHouse(layers, 62, 15)
-  stampTimberHouse(layers, 70, 15, true)
+  stampTimberHouse(layers, 34, 14, true)
+  stampTimberHouse(layers, 44, 15, false)
+  stampStoneHouse(layers, 54, 15)
+  stampTimberHouse(layers, 63, 14, true)
+  stampTimberHouse(layers, 73, 15, false)
 
   stampTree(layers, 24, 16, true)
   stampTree(layers, 24, 24, false)
@@ -682,16 +689,16 @@ function paintRivervale(layers: Layers, walkable: boolean[][], scene: ExploreSce
     water[29]![col] = false
   }
 
-  // Orchard lane and dawn meadow as single fills, not alternating tiles.
+  // Orchard and meadow stay grass. The lane and meadow tiles read as checker fills.
   for (let row = 40; row <= 46; row++) {
     for (let col = 8; col <= 16; col++) {
       if (water[row]?.[col]) continue
-      setTile(layers, "ground", col, row, G.terrainRv(6))
+      if (hash2(col, row) < 18) setTile(layers, "decals", col, row, G.decals(hash2(col, row) % 2 === 0 ? 9 : 8))
     }
   }
   for (let row = 4; row <= 8; row++) {
     for (let col = 80; col <= 90; col++) {
-      setTile(layers, "ground", col, row, G.terrainRv(7))
+      if (hash2(col, row) < 22) setTile(layers, "decals", col, row, G.decals(10))
     }
   }
 
@@ -741,11 +748,12 @@ function paintRivervale(layers: Layers, walkable: boolean[][], scene: ExploreSce
 function dressRivervaleLandmarks(layers: Layers, water: boolean[][]) {
   const rail = G.props(33)
   const lantern = G.props(34)
+  // Rails sit on the water edge so the two-tile bridge deck stays walkable.
   for (let col = 20; col <= 27; col++) {
-    setTile(layers, "props", col, 28, rail)
+    setTile(layers, "props", col, 27, rail)
   }
   for (let col = 68; col <= 75; col++) {
-    setTile(layers, "props", col, 28, rail)
+    setTile(layers, "props", col, 27, rail)
   }
   setTile(layers, "props", 19, 28, G.props(32))
   setTile(layers, "props", 28, 28, G.props(32))
@@ -781,17 +789,24 @@ function dressRivervaleLandmarks(layers: Layers, water: boolean[][]) {
   }
 }
 
-function layerToTiled(layer: keyof Layers, id: number, data: number[]) {
+function layerToTiled(
+  layer: string,
+  id: number,
+  data: number[],
+  width = REGION_COLS,
+  height = REGION_ROWS,
+  opacity = 1,
+) {
   return {
     id,
     name: layer,
     type: "tilelayer",
-    visible: true,
-    opacity: 1,
+    visible: opacity > 0,
+    opacity,
     x: 0,
     y: 0,
-    width: REGION_COLS,
-    height: REGION_ROWS,
+    width,
+    height,
     data,
   }
 }
@@ -815,37 +830,27 @@ export function generateRegionMap(regionId: "harbor_estuary" | "rivervale"): Gen
   else paintRivervale(layers, walkable, scene)
 
   const tilesets = loadEmbeddedTilesetsFromSample()
+  const contract = splitPaintedLayers(layers, tilesets as TilesetLike[], REGION_COLS, REGION_ROWS)
+  for (let row = 0; row < REGION_ROWS; row++) {
+    for (let col = 0; col < REGION_COLS; col++) {
+      if (!walkable[row]?.[col]) contract.collision[row * REGION_COLS + col] = COLLISION_GID
+    }
+  }
+  const objects = regionObjects(regionId, scene, contract)
   return {
     regionId,
-    map: {
-      compressionlevel: -1,
-      height: REGION_ROWS,
-      width: REGION_COLS,
-      infinite: false,
-      orientation: "orthogonal",
-      renderorder: "right-down",
-      tiledversion: "1.11.0",
-      tileheight: 64,
-      tilewidth: 64,
-      type: "map",
-      version: "1.10",
-      nextlayerid: 7,
-      nextobjectid: 1,
-      layers: [
-        layerToTiled("ground", 1, layers.ground),
-        layerToTiled("water_and_edges", 2, layers.water_and_edges),
-        layerToTiled("buildings", 3, layers.buildings),
-        layerToTiled("shadows_and_decals", 4, layers.shadows_and_decals),
-        layerToTiled("props", 5, layers.props),
-        layerToTiled("decals", 6, layers.decals),
-      ],
-      tilesets,
-    },
+    map: assembleContractMap(REGION_COLS, REGION_ROWS, contract, objects, tilesets),
   }
 }
 
 export function buildAllRegionMaps(): GeneratedRegionMap[] {
-  return [generateRegionMap("harbor_estuary"), generateRegionMap("rivervale")]
+  return [
+    generateRegionMap("harbor_estuary"),
+    generateRegionMap("rivervale"),
+    generateInteriorMap("lantern_lark"),
+    generateInteriorMap("tarnished_flagon"),
+    convertSampleMap(),
+  ]
 }
 
 export function classifyBlockedGids(
@@ -889,12 +894,13 @@ function isFillGid(gid: number): boolean {
 }
 
 export function detectGroundCheckerboard(
-  map: { layers: Array<{ name: string; data: number[] }> },
+  map: { layers: Array<{ name: string; data?: number[] }> },
 ): string[] {
   const ground = map.layers.find((l) => l.name === "ground")
-  if (!ground) return []
+  if (!ground?.data) return []
   const errors: string[] = []
   const data = ground.data
+  if (!data) return []
   for (let row = 0; row < REGION_ROWS - 1; row++) {
     for (let col = 0; col < REGION_COLS - 1; col++) {
       const a = data[idx(col, row)] ?? 0
@@ -911,10 +917,10 @@ export function detectGroundCheckerboard(
 }
 
 export function detectAdjacentBuildingStamps(
-  map: { layers: Array<{ name: string; data: number[] }> },
+  map: { layers: Array<{ name: string; data?: number[] }> },
 ): string[] {
-  const buildings = map.layers.find((l) => l.name === "buildings")
-  if (!buildings) return []
+  const buildings = map.layers.find((l) => l.name === "above") ?? map.layers.find((l) => l.name === "buildings")
+  if (!buildings?.data) return []
   const errors: string[] = []
   const data = buildings.data
   const starts: Array<{ col: number; row: number }> = []
@@ -938,10 +944,10 @@ export function detectAdjacentBuildingStamps(
 }
 
 export function detectRepeatedFacadeWalls(
-  map: { layers: Array<{ name: string; data: number[] }> },
+  map: { layers: Array<{ name: string; data?: number[] }> },
 ): string[] {
-  const buildings = map.layers.find((l) => l.name === "buildings")
-  if (!buildings) return []
+  const buildings = map.layers.find((l) => l.name === "decor") ?? map.layers.find((l) => l.name === "buildings")
+  if (!buildings?.data) return []
   const errors: string[] = []
   const data = buildings.data
   for (let row = 0; row < REGION_ROWS; row++) {
@@ -964,10 +970,10 @@ export function detectRepeatedFacadeWalls(
 }
 
 export function detectEdgeWallRows(
-  map: { layers: Array<{ name: string; data: number[] }> },
+  map: { layers: Array<{ name: string; data?: number[] }> },
 ): string[] {
-  const props = map.layers.find((l) => l.name === "props")
-  if (!props) return []
+  const props = map.layers.find((l) => l.name === "decor") ?? map.layers.find((l) => l.name === "props")
+  if (!props?.data) return []
   const errors: string[] = []
   const h = hubChunkBounds()
   const scanRows = new Set<number>([
@@ -980,7 +986,7 @@ export function detectEdgeWallRows(
     let run = 0
     let wallCount = 0
     for (let col = 0; col < REGION_COLS; col++) {
-      const gid = props.data[idx(col, row)] ?? 0
+      const gid = props.data?.[idx(col, row)] ?? 0
       if (EDGE_WALL_PROP_GIDS.has(gid)) {
         run++
         wallCount++
@@ -1018,7 +1024,7 @@ export function validatePathConnectivity(
 
 export function validateGeneratedMap(
   regionJson: WorldRegionJson,
-  map: { tilesets: unknown[]; layers: Array<{ name: string; data: number[] }> },
+  map: { tilesets: unknown[]; layers: Array<{ name: string; data?: number[]; type?: string }> },
   collisionWalkable: boolean[][],
   minDistinct = 40,
 ): string[] {
@@ -1044,6 +1050,7 @@ export function validateGeneratedMap(
   const usedGids = new Set<number>()
 
   for (const layer of map.layers) {
+    if (!layer.data) continue
     for (const gid of layer.data) {
       if (!gid) continue
       usedGids.add(gid)
@@ -1053,11 +1060,13 @@ export function validateGeneratedMap(
   if (usedGids.size < minDistinct) errors.push(`too_few_tiles:${usedGids.size}`)
 
   for (const layer of map.layers) {
-    if (layer.name !== "water_and_edges" && layer.name !== "buildings") continue
+    if (layer.name !== "water_and_edges" && layer.name !== "buildings" && layer.name !== "decor" && layer.name !== "above") continue
+    if (!layer.data) continue
     for (let row = 0; row < REGION_ROWS; row++) {
       for (let col = 0; col < REGION_COLS; col++) {
         const gid = layer.data[idx(col, row)] ?? 0
-        if (!gid || !blockedGids.has(gid)) continue
+        if (!gid || gid >= G.props(0) && gid < G.interiors(0)) continue
+        if (!blockedGids.has(gid) && !isFacadeRoofGid(gid) && !(gid >= G.buildingsRv1(0) && gid < G.buildingsRv2(0) + 32)) continue
         if (collisionWalkable[row]?.[col]) {
           errors.push(`blocked_on_walkable:${layer.name}:${col},${row}`)
         }
@@ -1086,4 +1095,632 @@ export function collisionForRegion(regionId: "harbor_estuary" | "rivervale"): bo
   const pack = serializeExploreScenesPack()
   const sceneMap = buildSceneMapFromPack(pack)
   return buildCollisionForRegion(json, sceneMap).walkable
+}
+
+type ContractLayers = {
+  ground: number[]
+  decor: number[]
+  collision: number[]
+  above: number[]
+}
+
+type TilesetLike = {
+  name?: string
+  firstgid?: number
+  tilecount?: number
+  tiles?: Array<{ id: number; type?: string; animation?: unknown }>
+}
+
+type MapProp = { name: string; type: string; value: string | number | boolean }
+
+type MapObject = {
+  id: number
+  name: string
+  type: string
+  class: string
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation: number
+  visible: boolean
+  properties: MapProp[]
+}
+
+const QUEST_BY_NPC: Record<string, Record<string, string>> = {
+  harbor_estuary: {
+    "ysra-venn": "q-harbor-ysra-crossing",
+    "orren-vale": "q-harbor-orren-star",
+    "corwin-tamsell": "q-harbor-concord-star-ledger",
+  },
+  rivervale: {
+    "kael-thornmantle": "q-rv-bridge-ledger",
+    "corwin-tamsell": "q-rv-crown-toll-audit",
+    "cael-maren": "q-rv-cael-treaty-debts",
+    "tomas-briar": "q-rv-tomas-wolf-moon",
+  },
+}
+
+const SPRITE_BY_NPC: Record<string, string> = {
+  "ysra-venn": "mira",
+  "orren-vale": "doran",
+  "nerissa-tide": "selene",
+  "gran-hesk": "npc-gran-hesk",
+  "prior-aldrin": "npc-prior-aldrin",
+  "seraphine-dumont": "npc-seraphine-dumont",
+}
+
+function tileTypeMap(tilesets: TilesetLike[]): Map<number, string> {
+  const types = new Map<number, string>()
+  for (const ts of tilesets) {
+    const first = ts.firstgid ?? 1
+    for (const tile of ts.tiles ?? []) types.set(first + tile.id, tile.type ?? "")
+  }
+  return types
+}
+
+function isRoofType(type: string): boolean {
+  return type.startsWith("roof_") || type.startsWith("awning_")
+}
+
+function isCanopyType(type: string): boolean {
+  return type.includes("tree_") && (type.endsWith("_tl") || type.endsWith("_tr"))
+}
+
+function isWaterType(type: string): boolean {
+  return type.startsWith("water_") || type.startsWith("shore_") || type.startsWith("quay_water")
+}
+
+function isPathGid(gid: number): boolean {
+  return (
+    gid === G.terrain(2) ||
+    (gid >= G.terrain(8) && gid <= G.terrain(23))
+  )
+}
+
+function isFacadeRoofGid(gid: number): boolean {
+  for (const first of [G.buildingsRv1(0), G.buildingsRv2(0)]) {
+    if (gid >= first && gid < first + 32 && gid - first < 16) return true
+  }
+  return false
+}
+
+function isAwningGid(gid: number): boolean {
+  return gid === G.props(2) || gid === G.props(14) || gid === G.props(15)
+}
+
+function splitPaintedLayers(
+  layers: Layers,
+  tilesets: TilesetLike[],
+  width: number,
+  height: number,
+): ContractLayers {
+  const types = tileTypeMap(tilesets)
+  const size = width * height
+  const out: ContractLayers = {
+    ground: Array.from({ length: size }, () => 0),
+    decor: Array.from({ length: size }, () => 0),
+    collision: Array.from({ length: size }, () => 0),
+    above: Array.from({ length: size }, () => 0),
+  }
+  for (let i = 0; i < size; i++) {
+    const ground = layers.ground[i] ?? 0
+    const shore = layers.water_and_edges[i] ?? 0
+    const building = layers.buildings[i] ?? 0
+    const prop = layers.props[i] ?? 0
+    const decal = layers.decals[i] || layers.shadows_and_decals[i] || 0
+    const groundType = types.get(shore || ground) ?? ""
+    if (isPathGid(ground)) {
+      out.ground[i] = GRASS
+      out.decor[i] = ground
+    } else {
+      out.ground[i] = shore || ground
+    }
+    if (building) {
+      const type = types.get(building) ?? ""
+      if (isRoofType(type) || isFacadeRoofGid(building)) out.above[i] = building
+      else out.decor[i] = building
+      out.collision[i] = COLLISION_GID
+    }
+    if (prop) {
+      const type = types.get(prop) ?? ""
+      if (isCanopyType(type) || isAwningGid(prop)) out.above[i] = prop
+      else {
+        out.decor[i] = prop
+        if (type !== "bank_reeds" && type !== "lantern_glow_pool" && type !== "reserved_empty") {
+          out.collision[i] = COLLISION_GID
+        }
+      }
+    } else if (decal && !out.decor[i]) {
+      out.decor[i] = decal
+    }
+    if (isWaterType(groundType) || isWaterType(types.get(out.ground[i] ?? 0) ?? "")) {
+      out.collision[i] = COLLISION_GID
+    }
+  }
+  return out
+}
+
+function prop(name: string, value: string | number | boolean): MapProp {
+  const type = typeof value === "boolean" ? "bool" : typeof value === "number" ? "int" : "string"
+  return { name, type, value }
+}
+
+function mapObject(
+  id: number,
+  kind: string,
+  name: string,
+  tileX: number,
+  tileY: number,
+  properties: MapProp[],
+): MapObject {
+  return {
+    id,
+    name,
+    type: kind,
+    class: kind,
+    x: tileX * TILE_PX,
+    y: (tileY + 1) * TILE_PX,
+    width: TILE_PX,
+    height: TILE_PX,
+    rotation: 0,
+    visible: true,
+    properties: [prop("tile_x", tileX), prop("tile_y", tileY), ...properties],
+  }
+}
+
+function clearCollision(layers: ContractLayers, width: number, tileX: number, tileY: number) {
+  if (tileX < 0 || tileY < 0 || tileX >= width) return
+  const i = tileY * width + tileX
+  if (i >= 0 && i < layers.collision.length) layers.collision[i] = 0
+}
+
+function sceneTile(x: number, y: number): { tileX: number; tileY: number } {
+  const { col, row } = normPointToSceneTile(x, y)
+  return { tileX: SCENE_COLS + col, tileY: SCENE_ROWS + row }
+}
+
+function regionObjects(
+  regionId: "harbor_estuary" | "rivervale",
+  scene: ExploreScene,
+  layers: ContractLayers,
+): MapObject[] {
+  const objects: MapObject[] = []
+  let id = 1
+  const add = (kind: string, name: string, tileX: number, tileY: number, properties: MapProp[]) => {
+    objects.push(mapObject(id++, kind, name, tileX, tileY, properties))
+    if (kind !== "light" && kind !== "ambient") clearCollision(layers, REGION_COLS, tileX, tileY)
+  }
+
+  if (regionId === "harbor_estuary") {
+    const spawnX = Math.floor(0.42 * REGION_COLS)
+    const spawnY = Math.floor(0.66 * REGION_ROWS)
+    add("spawn", "default", spawnX, spawnY, [prop("id", "default")])
+    add("spawn", "from-rivervale", 42, 32, [prop("id", "from-rivervale")])
+    add("spawn", "from-lantern-lark", 41, 29, [prop("id", "from-lantern-lark")])
+    add("spawn", "from-boat", 50, 34, [prop("id", "from-boat")])
+    add("travel", "upriver", 42, 32, [
+      prop("target_map", "rivervale"),
+      prop("target_spawn", "from-harbor"),
+      prop("label", "Sail upriver to Rivervale"),
+    ])
+    const gangplank = scene.hotspots.find((h) => h.id === "hs-ferry-gangplank")
+    const boatTile = gangplank ? sceneTile(gangplank.standAt.x, gangplank.standAt.y) : { tileX: 42, tileY: 32 }
+    add("travel", "harbor-boat", boatTile.tileX, boatTile.tileY + 1, [
+      prop("target_map", "rivervale"),
+      prop("target_spawn", "from-boat"),
+      prop("label", "Harbor boat to Rivervale"),
+    ])
+    add("travel", "north-road", 48, 1, [
+      prop("target_map", "rivervale"),
+      prop("target_spawn", "from-harbor"),
+      prop("label", "North road to Rivervale"),
+    ])
+    const lark = scene.hotspots.find((h) => h.id === "hs-exit-lantern-lark")
+    const larkTile = lark ? sceneTile(lark.standAt.x, lark.standAt.y) : { tileX: 41, tileY: 28 }
+    add("door", "lantern-lark", larkTile.tileX, larkTile.tileY, [
+      prop("target_map", "lantern_lark"),
+      prop("target_spawn", "entry"),
+      prop("locked", false),
+      prop("label", "Lantern & Lark"),
+    ])
+    add("sign", "quay-sign", 36, 31, [prop("text", "Lantern Quay. Boats leave for Rivervale from the east slip.")])
+    add("chest", "dock-crates", 38, 30, [prop("loot_id", "i-honey-cakes"), prop("once", true)])
+    add("ambient", "harbor-water", 48, 40, [prop("sound", "harbor-waves"), prop("radius_tiles", 8)])
+  } else {
+    add("spawn", "default", 48, 29, [prop("id", "default")])
+    add("spawn", "from-harbor", 48, 33, [prop("id", "from-harbor")])
+    add("spawn", "from-boat", 48, 34, [prop("id", "from-boat")])
+    add("spawn", "from-flagon", 60, 29, [prop("id", "from-flagon")])
+    add("travel", "downriver", 48, 33, [
+      prop("target_map", "harbor_estuary"),
+      prop("target_spawn", "from-rivervale"),
+      prop("label", "Downriver to the Harbor"),
+    ])
+    add("travel", "south-road", 48, 52, [
+      prop("target_map", "harbor_estuary"),
+      prop("target_spawn", "from-rivervale"),
+      prop("label", "South road to the Harbor"),
+    ])
+    const flagon = scene.hotspots.find((h) => h.id === "hs-exit-tarnished-flagon")
+    const flagonTile = flagon ? sceneTile(flagon.standAt.x, flagon.standAt.y) : { tileX: 61, tileY: 28 }
+    add("door", "tarnished-flagon", flagonTile.tileX, flagonTile.tileY, [
+      prop("target_map", "tarnished_flagon"),
+      prop("target_spawn", "entry"),
+      prop("locked", false),
+      prop("label", "Tarnished Flagon"),
+    ])
+    add("sign", "bridge-sign", 46, 28, [prop("text", "Lantern Bridge. Tolls are chalked on the slate by the west stair.")])
+    add("chest", "coin-tray", 39, 26, [prop("loot_id", "i-rv-blank-toll-coin"), prop("once", true)])
+    add("ambient", "river", 24, 30, [prop("sound", "river-current"), prop("radius_tiles", 6)])
+  }
+
+  for (const hs of scene.hotspots) {
+    const tile = sceneTile(hs.standAt.x, hs.standAt.y)
+    add("hotspot", hs.id, tile.tileX, tile.tileY, [
+      prop("hotspot_id", hs.id),
+      prop("label", hs.label ?? hs.id),
+    ])
+  }
+
+  for (const npc of scene.npcSpawns) {
+    const tile = sceneTile(npc.at.x, npc.at.y)
+    const behavior = npc.npcId === "corwin-tamsell" || npc.npcId === "tomas-briar" ? "patrol" : "wander"
+    const path =
+      behavior === "patrol"
+        ? `${tile.tileX},${tile.tileY};${tile.tileX + 2},${tile.tileY};${tile.tileX + 2},${tile.tileY + 1}`
+        : ""
+    add("npc", npc.npcId, tile.tileX, tile.tileY, [
+      prop("npc_id", npc.npcId),
+      prop("sprite", SPRITE_BY_NPC[npc.npcId] ?? "npc-marker"),
+      prop("behavior", behavior),
+      prop("radius_tiles", behavior === "wander" ? 2 : 0),
+      prop("path", path),
+    ])
+    const questId = QUEST_BY_NPC[regionId]?.[npc.npcId]
+    if (questId) {
+      add("quest_giver", `${npc.npcId}-quest`, tile.tileX, tile.tileY, [
+        prop("npc_id", npc.npcId),
+        prop("quest_id", questId),
+      ])
+    }
+  }
+
+  for (let row = 0; row < REGION_ROWS; row++) {
+    for (let col = 0; col < REGION_COLS; col++) {
+      const gid = layers.decor[row * REGION_COLS + col] ?? 0
+      if (gid === G.props(3) || gid === G.props(34)) {
+        add("light", `lamp-${col}-${row}`, col, row, [prop("kind", "lamp")])
+      }
+    }
+  }
+  return objects
+}
+
+function assembleContractMap(
+  width: number,
+  height: number,
+  layers: ContractLayers,
+  objects: MapObject[],
+  tilesets: unknown[],
+) {
+  return {
+    compressionlevel: -1,
+    height,
+    width,
+    infinite: false,
+    orientation: "orthogonal",
+    renderorder: "right-down",
+    tiledversion: "1.11.0",
+    tileheight: TILE_PX,
+    tilewidth: TILE_PX,
+    type: "map",
+    version: "1.10",
+    nextlayerid: 6,
+    nextobjectid: objects.length + 1,
+    layers: [
+      layerToTiled("ground", 1, layers.ground, width, height),
+      layerToTiled("decor", 2, layers.decor, width, height),
+      layerToTiled("collision", 3, layers.collision, width, height, 0),
+      layerToTiled("above", 4, layers.above, width, height),
+      {
+        id: 5,
+        name: "objects",
+        type: "objectgroup",
+        visible: true,
+        opacity: 1,
+        x: 0,
+        y: 0,
+        draworder: "topdown",
+        objects,
+      },
+    ],
+    tilesets,
+  }
+}
+
+function blankInterior(): ContractLayers {
+  const size = INTERIOR_COLS * INTERIOR_ROWS
+  return {
+    ground: Array.from({ length: size }, () => G.interiors(0)),
+    decor: Array.from({ length: size }, () => 0),
+    collision: Array.from({ length: size }, () => 0),
+    above: Array.from({ length: size }, () => 0),
+  }
+}
+
+function setInterior(layers: ContractLayers, layer: keyof ContractLayers, col: number, row: number, gid: number) {
+  if (col < 0 || row < 0 || col >= INTERIOR_COLS || row >= INTERIOR_ROWS) return
+  layers[layer][row * INTERIOR_COLS + col] = gid
+}
+
+function paintInteriorShell(layers: ContractLayers, stone: boolean) {
+  const wallTop = G.interiors(stone ? 6 : 4)
+  const wallBase = G.interiors(stone ? 7 : 5)
+  const floor = G.interiors(stone ? 2 : 0)
+  const warm = G.interiors(stone ? 3 : 1)
+  for (let row = 0; row < INTERIOR_ROWS; row++) {
+    for (let col = 0; col < INTERIOR_COLS; col++) {
+      const i = row * INTERIOR_COLS + col
+      const inset = col >= 10 && col <= 21 && row >= 5 && row <= 12
+      layers.ground[i] = inset ? warm : floor
+      const edge = row === 0 || col === 0 || col === INTERIOR_COLS - 1 || row === INTERIOR_ROWS - 1
+      if (!edge) continue
+      if (row === INTERIOR_ROWS - 1 && col === 16) {
+        layers.decor[i] = G.interiors(8)
+        continue
+      }
+      layers.above[i] = wallTop
+      layers.decor[i] = wallBase
+      layers.collision[i] = COLLISION_GID
+    }
+  }
+  for (let col = 12; col <= 19; col++) {
+    layers.decor[9 * INTERIOR_COLS + col] = G.interiors(col === 12 || col === 19 ? 11 : 10)
+  }
+  // Bar, tables, and stores use whole prop stamps rather than repeated wall fills.
+  for (const col of [12, 13, 14, 15, 17, 18]) {
+    setInterior(layers, "decor", col, 4, G.props(1))
+    setInterior(layers, "collision", col, 4, COLLISION_GID)
+  }
+  setInterior(layers, "decor", 19, 4, G.props(0))
+  setInterior(layers, "collision", 19, 4, COLLISION_GID)
+  setInterior(layers, "decor", 8, 8, G.props(0))
+  setInterior(layers, "decor", 9, 8, G.props(1))
+  setInterior(layers, "collision", 8, 8, COLLISION_GID)
+  setInterior(layers, "collision", 9, 8, COLLISION_GID)
+  setInterior(layers, "decor", 22, 11, G.props(28))
+  setInterior(layers, "decor", 23, 11, G.props(29))
+  setInterior(layers, "collision", 22, 11, COLLISION_GID)
+  setInterior(layers, "collision", 23, 11, COLLISION_GID)
+  setInterior(layers, "decor", 5, 13, G.interiors(9))
+  setInterior(layers, "above", 4, 2, G.props(2))
+  setInterior(layers, "decor", 4, 3, G.props(3))
+  setInterior(layers, "collision", 4, 3, COLLISION_GID)
+  setInterior(layers, "above", 27, 2, G.props(2))
+  setInterior(layers, "decor", 27, 3, G.props(3))
+  setInterior(layers, "collision", 27, 3, COLLISION_GID)
+  setInterior(layers, "decor", 25, 5, G.buildings(stone ? 29 : 21))
+  setInterior(layers, "collision", 25, 5, COLLISION_GID)
+}
+
+export function generateInteriorMap(mapId: "lantern_lark" | "tarnished_flagon"): GeneratedRegionMap {
+  const layers = blankInterior()
+  paintInteriorShell(layers, mapId === "tarnished_flagon")
+  if (mapId === "tarnished_flagon") {
+    setInterior(layers, "decor", 6, 9, G.props(29))
+    setInterior(layers, "collision", 6, 9, COLLISION_GID)
+    setInterior(layers, "decor", 26, 10, G.props(28))
+    setInterior(layers, "collision", 26, 10, COLLISION_GID)
+    setInterior(layers, "decor", 21, 12, G.props(22))
+  }
+  const objects: MapObject[] = []
+  let id = 1
+  const add = (kind: string, name: string, tileX: number, tileY: number, properties: MapProp[]) => {
+    objects.push(mapObject(id++, kind, name, tileX, tileY, properties))
+    if (kind !== "light" && kind !== "ambient") clearCollision(layers, INTERIOR_COLS, tileX, tileY)
+  }
+  const exitMap = mapId === "lantern_lark" ? "harbor_estuary" : "rivervale"
+  const exitSpawn = mapId === "lantern_lark" ? "from-lantern-lark" : "from-flagon"
+  add("spawn", "entry", 16, 14, [prop("id", "entry")])
+  add("door", "exit", 16, 16, [
+    prop("target_map", exitMap),
+    prop("target_spawn", exitSpawn),
+    prop("locked", false),
+    prop("label", mapId === "lantern_lark" ? "Harbor Docks" : "Lantern Bridge"),
+  ])
+  if (mapId === "lantern_lark") {
+    add("npc", "miri-lark", 16, 7, [
+      prop("npc_id", "miri-lark"),
+      prop("sprite", "npc-marker"),
+      prop("behavior", "idle"),
+      prop("radius_tiles", 0),
+      prop("path", ""),
+    ])
+    add("quest_giver", "miri-quest", 16, 7, [
+      prop("npc_id", "miri-lark"),
+      prop("quest_id", "q-harbor-miri-signed-yesterday"),
+    ])
+    add("npc", "cael-maren", 22, 10, [
+      prop("npc_id", "cael-maren"),
+      prop("sprite", "npc-marker"),
+      prop("behavior", "wander"),
+      prop("radius_tiles", 2),
+      prop("path", ""),
+    ])
+    add("quest_giver", "cael-quest", 22, 10, [
+      prop("npc_id", "cael-maren"),
+      prop("quest_id", "q-harbor-cael-garden-door"),
+    ])
+    add("hotspot", "hs-guest-book", 13, 7, [prop("hotspot_id", "hs-guest-book"), prop("label", "Guest book")])
+    add("hotspot", "hs-hearth", 24, 7, [prop("hotspot_id", "hs-hearth"), prop("label", "Hearth")])
+    add("chest", "hs-cellar-crates", 6, 12, [prop("loot_id", "i-honey-cakes"), prop("once", true)])
+    add("hotspot", "hs-cellar-crates", 6, 12, [
+      prop("hotspot_id", "hs-cellar-crates"),
+      prop("label", "Cellar crates"),
+    ])
+    add("sign", "house-rules", 10, 6, [prop("text", "Rooms upstairs. The guest book stays on the bar.")])
+    add("light", "hearth-light", 24, 6, [prop("kind", "torch")])
+    add("light", "lamp-west", 4, 3, [prop("kind", "lamp")])
+    add("light", "window-east", 25, 5, [prop("kind", "window")])
+    add("ambient", "tavern-room", 16, 9, [prop("sound", "tavern-room"), prop("radius_tiles", 7)])
+  } else {
+    add("npc", "gran-hesk", 16, 6, [
+      prop("npc_id", "gran-hesk"),
+      prop("sprite", "npc-gran-hesk"),
+      prop("behavior", "idle"),
+      prop("radius_tiles", 0),
+      prop("path", ""),
+    ])
+    add("quest_giver", "gran-quest", 16, 6, [
+      prop("npc_id", "gran-hesk"),
+      prop("quest_id", "q-rv-gran-orchard-tithe"),
+    ])
+    add("npc", "kael-thornmantle", 10, 10, [
+      prop("npc_id", "kael-thornmantle"),
+      prop("sprite", "npc-marker"),
+      prop("behavior", "patrol"),
+      prop("radius_tiles", 0),
+      prop("path", "10,10;14,10;14,12"),
+    ])
+    add("quest_giver", "kael-quest", 10, 10, [
+      prop("npc_id", "kael-thornmantle"),
+      prop("quest_id", "q-rv-kael-debt"),
+    ])
+    add("npc", "miri-lark", 22, 10, [
+      prop("npc_id", "miri-lark"),
+      prop("sprite", "npc-marker"),
+      prop("behavior", "wander"),
+      prop("radius_tiles", 2),
+      prop("path", ""),
+    ])
+    add("hotspot", "hs-flagon-bar", 16, 6, [prop("hotspot_id", "hs-flagon-bar"), prop("label", "Gran's bar")])
+    add("hotspot", "hs-barrel-bungs", 7, 10, [prop("hotspot_id", "hs-barrel-bungs"), prop("label", "Cider barrels")])
+    add("hotspot", "hs-old-press", 24, 11, [prop("hotspot_id", "hs-old-press"), prop("label", "Old cider press")])
+    add("chest", "hs-barrel-bungs", 7, 11, [prop("loot_id", "i-rv-cider-note"), prop("once", true)])
+    add("sign", "cider-board", 20, 6, [prop("text", "Cider by the cup. The cellar stair stays shut after dusk.")])
+    add("light", "flagon-hearth", 8, 6, [prop("kind", "torch")])
+    add("light", "flagon-lamp", 27, 3, [prop("kind", "lamp")])
+    add("light", "flagon-window", 25, 5, [prop("kind", "window")])
+    add("ambient", "flagon-room", 16, 9, [prop("sound", "tavern-room"), prop("radius_tiles", 7)])
+  }
+  return {
+    regionId: mapId,
+    map: assembleContractMap(
+      INTERIOR_COLS,
+      INTERIOR_ROWS,
+      layers,
+      objects,
+      loadEmbeddedTilesetsFromSample(),
+    ),
+  }
+}
+
+function convertSampleMap(): GeneratedRegionMap {
+  const samplePath = join(process.cwd(), "public/world/maps/harbor-street-sample.tmj")
+  const sample = JSON.parse(readFileSync(samplePath, "utf8")) as {
+    width: number
+    height: number
+    tilesets: TilesetLike[]
+    layers: Array<{ name: string; data?: number[] }>
+  }
+  const width = sample.width
+  const height = sample.height
+  const size = width * height
+  const blank = () => Array.from({ length: size }, () => 0)
+  const alreadySplit = sample.layers.some((layer) => layer.name === "collision")
+  const painted: Layers = {
+    ground: blank(),
+    water_and_edges: blank(),
+    buildings: blank(),
+    decals: blank(),
+    props: blank(),
+    shadows_and_decals: blank(),
+  }
+  if (alreadySplit) {
+    const byName = new Map(sample.layers.map((layer) => [layer.name, layer.data ?? blank()]))
+    const contract: ContractLayers = {
+      ground: byName.get("ground") ?? blank(),
+      decor: byName.get("decor") ?? blank(),
+      collision: byName.get("collision") ?? blank(),
+      above: byName.get("above") ?? blank(),
+    }
+    const objects = [
+      mapObject(1, "spawn", "default", 4, 8, [prop("id", "default")]),
+      mapObject(2, "travel", "east-edge", width - 2, 8, [
+        prop("target_map", "harbor_estuary"),
+        prop("target_spawn", "default"),
+        prop("label", "Harbor docks"),
+      ]),
+    ]
+    clearCollision(contract, width, 4, 8)
+    clearCollision(contract, width, width - 2, 8)
+    return {
+      regionId: "harbor-street-sample",
+      map: assembleContractMap(width, height, contract, objects, sample.tilesets),
+    }
+  }
+  for (const layer of sample.layers) {
+    if (!layer.data) continue
+    if (layer.name === "ground") painted.ground = layer.data
+    if (layer.name === "water_and_edges") painted.water_and_edges = layer.data
+    if (layer.name === "buildings") painted.buildings = layer.data
+    if (layer.name === "props") painted.props = layer.data
+    if (layer.name === "decals") painted.decals = layer.data
+    if (layer.name === "shadows_and_decals") painted.shadows_and_decals = layer.data
+    if (layer.name === "roof_and_light_overlays" || layer.name === "above") {
+      for (let i = 0; i < size; i++) {
+        if (layer.data[i]) painted.buildings[i] = layer.data[i]!
+      }
+    }
+  }
+  const tilesets = sample.tilesets.map((ts) => {
+    const copy = { ...(ts as Record<string, unknown>) }
+    if (typeof copy.image === "string" && !String(copy.image).startsWith("/")) {
+      copy.image = String(copy.image).replace(/^\.\.\/tilesets\//, "/world/tilesets/")
+    }
+    return copy
+  })
+  const contract = splitPaintedLayers(painted, tilesets, width, height)
+  const objects = [
+    mapObject(1, "spawn", "default", 4, 8, [prop("id", "default")]),
+    mapObject(2, "travel", "east-edge", width - 2, 8, [
+      prop("target_map", "harbor_estuary"),
+      prop("target_spawn", "default"),
+      prop("label", "Harbor docks"),
+    ]),
+  ]
+  clearCollision(contract, width, 4, 8)
+  clearCollision(contract, width, width - 2, 8)
+  return {
+    regionId: "harbor-street-sample",
+    map: assembleContractMap(width, height, contract, objects, tilesets),
+  }
+}
+
+export function detectStripePattern(map: {
+  width?: number
+  height?: number
+  layers: Array<{ name: string; data?: number[] }>
+}): string[] {
+  const ground = map.layers.find((l) => l.name === "ground")
+  if (!ground?.data) return []
+  const width = map.width ?? REGION_COLS
+  const height = map.height ?? REGION_ROWS
+  const errors: string[] = []
+  for (let col = 0; col < width; col++) {
+    let run = 1
+    for (let row = 1; row < height; row++) {
+      const prev = ground.data[(row - 1) * width + col] ?? 0
+      const cur = ground.data[row * width + col] ?? 0
+      if (cur && cur === prev && isWaterGid(cur)) run++
+      else run = 1
+      if (run === 12) {
+        const left = col > 0 ? ground.data[row * width + col - 1] ?? 0 : 0
+        const right = col < width - 1 ? ground.data[row * width + col + 1] ?? 0 : 0
+        if (!isWaterGid(left) && !isWaterGid(right)) errors.push(`water_stripe:${col},${row}`)
+      }
+    }
+  }
+  return errors
 }

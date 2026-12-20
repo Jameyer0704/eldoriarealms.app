@@ -103,7 +103,7 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
           }
           this.load.tilemapTiledJSON(
             "map",
-            `${base}/world/maps/${region}.tmj`,
+            `${base}/world/maps/${region.replace(/-fit$/, "")}.tmj`,
           )
         }
         create() {
@@ -111,24 +111,26 @@ async function capture(page, baseUrl, regionId, outPath, viewport) {
           const tss = map.tilesets
             .map((ts) => map.addTilesetImage(ts.name, ts.name))
             .filter(Boolean)
-          const layerOrder = [
-            "ground",
-            "water_and_edges",
-            "buildings",
-            "shadows_and_decals",
-            "props",
-            "decals",
-            "roof_and_light_overlays",
-          ]
+          const layerOrder = ["ground", "decor", "above"]
           for (const name of layerOrder) {
             const layer = map.getLayer(name)
             if (!layer) continue
-            map.createLayer(name, tss, 0, 0)?.setScale(scale)
+            const created = map.createLayer(name, tss, 0, 0)
+            created?.setScale(scale)
+            if (name === "above") created?.setDepth(4)
+            else if (name === "decor") created?.setDepth(2)
+            else created?.setDepth(0)
           }
-          this.cameras.main.setZoom(1)
+          const collision = map.getLayer("collision")
+          if (collision) collision.visible = false
+          const fit = Math.min(
+            window.innerWidth / (map.widthInPixels * scale),
+            window.innerHeight / (map.heightInPixels * scale),
+          )
+          this.cameras.main.setZoom(region.endsWith("-fit") ? fit : 1)
           this.cameras.main.centerOn(
             (map.widthInPixels * scale) / 2,
-            map.heightInPixels * scale * 0.55,
+            (map.heightInPixels * scale) / 2,
           )
           window.__phaserReady = true
           window.__layerCount = tss.length
@@ -166,6 +168,10 @@ async function main() {
     { region: "harbor_estuary", name: "harbor-mobile", w: 390, h: 844 },
     { region: "rivervale", name: "rivervale-desktop", w: 1440, h: 900 },
     { region: "rivervale", name: "rivervale-mobile", w: 390, h: 844 },
+    { region: "lantern_lark", name: "lantern-lark", w: 1024, h: 576 },
+    { region: "tarnished_flagon", name: "tarnished-flagon", w: 1024, h: 576 },
+    { region: "harbor_estuary-fit", name: "harbor-full", w: 1536, h: 864 },
+    { region: "rivervale-fit", name: "rivervale-full", w: 1536, h: 864 },
   ]
   try {
     for (const shot of shots) {
