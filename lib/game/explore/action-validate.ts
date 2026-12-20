@@ -1,0 +1,134 @@
+import { z } from "zod"
+
+import type { ConditionContext } from "@/lib/game/explore/conditions"
+import { evaluateCondition, filterHotspotsForView, hotspotVisible } from "@/lib/game/explore/conditions"
+import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
+import { hotspotTargetKind, rejectNonWalkableHotspot } from "@/lib/game/explore/hotspot-target"
+import {
+  actionSourceSchema,
+  actionVerbSchema,
+  type ExploreHotspot,
+  type ExploreScene,
+  type PlayerAction,
+  radialActionSchema,
+} from "@/lib/game/explore/schema"
+
+export const playerActionSchema = z.object({
+  id: z.string().min(1),
+  sessionId: z.string().min(1),
+  source: actionSourceSchema,
+  verb: actionVerbSchema,
+  target: z
+    .object({
+      kind: z.enum(["npc", "door", "object", "loot", "container", "shop", "enemy", "location", "cell"]),
+      id: z.string(),
+    })
+    .optional(),
+  itemId: z.string().optional(),
+  spellId: z.string().optional(),
+  choiceId: z.string().optional(),
+  to: z.object({ x: z.number(), y: z.number() }).optional(),
+  text: z.string().max(600).optional(),
+  clientTurn: z.number().int().nonnegative(),
+})
+
+export const exploreActionRequestSchema = z.object({
+  action: playerActionSchema,
+  locationId: z.string().min(1),
+  exploreState: z
+    .object({
+      takenLoot: z.array(z.string()).optional(),
+      pos: z.record(z.object({ x: z.number(), y: z.number() })).optional(),
+    })
+    .optional(),
+  conditionContext: z
+    .object({
+      time: z.string().optional(),
+      allowMature: z.boolean().optional(),
+      questFlags: z.record(z.union([z.boolean(), z.string(), z.number()])).optional(),
+    })
+    .optional(),
+})
+
+export type ExploreActionValidation =
+  | { ok: true; hotspot: ExploreHotspot; scene: ExploreScene; ctx: ConditionContext }
+  | { ok: false; reason: string }
+
+function contextFromRequest(req: ExploreActionRequest): ConditionContext {
+  const raw = req.conditionContext
+  return {
+    time: (raw?.time as ConditionContext["time"]) ?? "afternoon",
+    allowMature: raw?.allowMature ?? true,
+    questFlags: raw?.questFlags ?? {},
+    inventoryItemIds: new Set(),
+    bondStages: {},
+  }
+}
+
+export function validateExplorePlayerAction(
+  req: ExploreActionRequest,
+  scene: ExploreScene,
+): ExploreActionValidation {
+  const ctx = contextFromRequest(req)
+  const action = req.action
+
+  if (action.verb === "move") {
+    return { ok: false, reason: "Local movement does not use the explore action endpoint." }
+  }
+
+  if (!action.target) {
+    return { ok: false, reason: "Pick something in the scene to act on." }
+  }
+
+  const visible = filterHotspotsForView(scene, ctx)
+  const hotspot = visible.find((h) => h.id === action.target!.id || h.refId === action.target!.id)
+  if (!hotspot) {
+    return { ok: false, reason: "That is not here right now." }
+  }
+
+  if (!hotspotVisible(hotspot, ctx)) {
+    return { ok: false, reason: "That is not here right now." }
+  }
+
+  const blocked = rejectNonWalkableHotspot(scene, hotspot)
+  if (blocked) return { ok: false, reason: blocked }
+
+  if (hotspot.lockedWhen && evaluateCondition(hotspot.lockedWhen, ctx)) {
+    return { ok: false, reason: hotspot.lockedWhen.reason }
+  }
+
+  const radial = radialActionSchema.safeParse(action.verb)
+  if (!radial.success && action.verb !== "travel" && action.verb !== "sell") {
+    return { ok: false, reason: "That action is not available here." }
+  }
+  if (radial.success && !hotspot.actions.includes(radial.data)) {
+    return { ok: false, reason: "That action is not available on this target." }
+  }
+
+  if (hotspot.once && req.exploreState?.takenLoot?.includes(hotspot.id)) {
+    if (action.verb === "pick_up" || action.verb === "open") {
+      return { ok: false, reason: "There is nothing left to take." }
+    }
+  }
+
+  return { ok: true, hotspot, scene, ctx }
+}
+
+export function buildPlayerAction(input: {
+  sessionId: string
+  source: PlayerAction["source"]
+  verb: PlayerAction["verb"]
+  hotspot: ExploreHotspot
+  clientTurn: number
+  id?: string
+}): PlayerAction {
+  return {
+    id: input.id ?? globalThis.crypto?.randomUUID?.() ?? `act-${Date.now()}`,
+    sessionId: input.sessionId,
+    source: input.source,
+    verb: input.verb,
+    target: { kind: hotspotTargetKind(input.hotspot), id: input.hotspot.id },
+    itemId: input.hotspot.refId && input.verb === "pick_up" ? input.hotspot.refId : undefined,
+    clientTurn: input.clientTurn,
+  }
+}
