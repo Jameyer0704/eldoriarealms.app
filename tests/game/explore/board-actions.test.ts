@@ -153,12 +153,13 @@ describe("map requests on the board", () => {
       fromScene: docks,
       mode,
       clientTurn: 0,
-      exploreState: { pos: {}, takenLoot: [], shops: {} },
+      position: docks.spawns.default,
     }).request
 
   it("can load the scene referenced by a walking request and validate its graph edge", () => {
     const request = travel("walk")
     expect(request.locationId).toBe("loc-harbor-docks")
+    expect(request.exploreState).toEqual({ pos: { "loc-harbor-docks": docks.spawns.default } })
     expect(
       validateExplorePlayerAction(request, requireExploreSceneByLocationId(request.locationId)).ok,
     ).toBe(true)

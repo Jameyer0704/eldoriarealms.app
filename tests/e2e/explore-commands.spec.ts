@@ -57,6 +57,9 @@ for (const desktop of [true, false]) {
       await expect.poll(() => sent.length).toBe(2)
       for (const [index, turn] of sent.entries()) {
         expect(turn.action).toBe("I talk to Ysra Venn.")
+        expect(turn.exploreAction).not.toHaveProperty("exploreState.shops")
+        expect(turn.exploreAction).not.toHaveProperty("exploreState.takenLoot")
+        expect(turn.exploreAction).not.toHaveProperty("conditionContext")
         expect(turn.exploreAction?.action).toMatchObject({
           source: index ? "typed" : "radial",
           verb: "talk",
@@ -90,6 +93,10 @@ test("map commands stay local and an offered choice submits once", async ({ page
   await expect(map).toBeVisible()
   const close = map.getByRole("button", { name: /^(Close|Close panel)$/ })
   await expect(close).toHaveCount(1)
+  await expect(close).toHaveAccessibleName("Close panel")
+  const bounds = await close.boundingBox()
+  expect(bounds?.width).toBeGreaterThanOrEqual(44)
+  expect(bounds?.height).toBeGreaterThanOrEqual(44)
   await close.click({ trial: true })
   const markers = map.getByRole("group", { name: "Region map" }).getByRole("button")
   expect(await markers.count()).toBeGreaterThan(2)
@@ -138,6 +145,11 @@ test("quest map and world map have distinct commands, and closing either returns
   await quest.press("Enter")
   await expect(input).toHaveValue("")
   await page.getByRole("button", { name: /PG-13 · Options/ }).tap()
+  const travel = page.getByRole("button", { name: "Map", exact: true })
+  await travel.tap()
+  await expect(map).toBeVisible()
+  await page.getByRole("button", { name: "Close panel", exact: true }).tap()
+  await expect(travel).toBeFocused()
   await page.getByRole("button", { name: "Quest map", exact: true }).tap()
   await expect(quest).toBeVisible()
   await page.getByRole("button", { name: "Return to AI story" }).tap()

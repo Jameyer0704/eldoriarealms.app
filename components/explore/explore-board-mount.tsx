@@ -58,6 +58,7 @@ export function ExploreBoardMount({
 }: ExploreBoardMountProps) {
   const exploreState = useMemo(() => parseExploreState(storyMemory?.explore), [storyMemory])
   const pos = exploreState.pos[scene.locationId] ?? scene.spawns.default
+  const lastPosition = useRef(pos)
   const [clientTurn, setClientTurn] = useState(0)
   const [combat, setCombat] = useState<ExploreCombatPhase | null>(() => {
     const saved = readCombatFromMemory(storyMemory)
@@ -117,19 +118,10 @@ export function ExploreBoardMount({
       return {
         action,
         locationId: scene.locationId,
-        exploreState: {
-          takenLoot: exploreState.takenLoot,
-          pos: { ...exploreState.pos, ...pending.current.pos },
-          shops: exploreState.shops,
-        },
-        conditionContext: {
-          time: conditionContext.time,
-          allowMature: conditionContext.allowMature,
-          questFlags: conditionContext.questFlags,
-        },
+        exploreState: { pos: { [scene.locationId]: lastPosition.current } },
       }
     },
-    [clientTurn, conditionContext, exploreState, scene, sessionId],
+    [clientTurn, scene, sessionId],
   )
 
   const onActionResult = useCallback(
@@ -146,6 +138,7 @@ export function ExploreBoardMount({
 
   const onArriveAtHotspot = useCallback(
     (_id: string, avatar: NormPoint) => {
+      lastPosition.current = avatar
       schedulePersist({ pos: { [scene.locationId]: avatar } })
     },
     [scene.locationId, schedulePersist],

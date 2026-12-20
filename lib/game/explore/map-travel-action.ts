@@ -1,6 +1,5 @@
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
-import type { ExplorePersistedState } from "@/lib/game/explore/parse-state"
 import type { ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
 import type { LocationId } from "@/lib/game/locations"
 import { locationById } from "@/lib/game/locations"
@@ -28,8 +27,7 @@ export function buildMapTravelExploreRequest(input: {
   mode: "walk" | "fast"
   source?: "map" | "typed"
   clientTurn: number
-  exploreState: Pick<ExplorePersistedState, "pos" | "takenLoot" | "shops">
-  conditionContext?: ExploreActionRequest["conditionContext"]
+  position?: { x: number; y: number }
   fromScene?: ExploreScene
 }): { request: ExploreActionRequest; hint: string } {
   const action: ExploreActionRequest["action"] = {
@@ -41,15 +39,11 @@ export function buildMapTravelExploreRequest(input: {
     clientTurn: input.clientTurn,
     ...(input.mode === "fast" ? { choiceId: "fast" } : {}),
   }
+  const locationId = input.fromScene?.locationId ?? input.fromLocationId.replaceAll("_", "-")
   const request: ExploreActionRequest = {
     action,
-    locationId: input.fromScene?.locationId ?? input.fromLocationId.replaceAll("_", "-"),
-    exploreState: {
-      takenLoot: input.exploreState.takenLoot,
-      pos: input.exploreState.pos,
-      shops: input.exploreState.shops,
-    },
-    conditionContext: input.conditionContext,
+    locationId,
+    ...(input.position ? { exploreState: { pos: { [locationId]: input.position } } } : {}),
   }
   const standAt = input.fromScene?.spawns.default ?? { x: 0.5, y: 0.7 }
   const hotspot = travelMapHotspot(input.toLocationId, standAt)

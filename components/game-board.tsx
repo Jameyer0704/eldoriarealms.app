@@ -26,7 +26,6 @@ import { MILESTONE_BUTTONS } from "@/lib/game/bonds/milestone-copy"
 import { matchMapCommand } from "@/lib/game/explore/map-commands"
 import { buildRegionMapModel, readExploreTravelWorldState, resolveTravel } from "@/lib/game/explore/travel-index"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
-import { questFlagsFromMemory } from "@/lib/game/explore/conditions"
 import { buildRoomUiState, LOCKED_EXIT_MESSAGE } from "@/lib/game/room-actions"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import type { ExploreScene } from "@/lib/game/explore/schema"
@@ -39,7 +38,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { RoleplayInput } from "./game/roleplay-input"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import {
   ChevronDown,
   Send,
@@ -1568,13 +1567,8 @@ export function GameBoard({
       source,
       mode,
       clientTurn: countPlayerActions(events),
-      exploreState: parseExploreState(memory?.explore),
+      position: parseExploreState(memory?.explore).pos[exploreScene.locationId],
       fromScene: exploreScene,
-      conditionContext: {
-        time: readWorldClock(memory).time,
-        allowMature: initialSession.content_mode === "mature" && nsfwMode,
-        questFlags: questFlagsFromMemory(memory),
-      },
     })
     setRightPanelContent(null)
     setMobileDrawerOpen(false)
@@ -2344,10 +2338,10 @@ export function GameBoard({
                 <button
                   type="button"
                   className="inline-flex min-h-11 items-center gap-2"
+                  title="Travel log & places"
+                  aria-expanded={rightPanelContent === "map"}
                   onClick={() => handleSelectPanel("map")}
-                >
-                  <Map aria-hidden className="size-4" /> {canvas ? "Travel log & places" : "World map"}
-                </button>
+                ><Map aria-hidden className="size-4" /> Map</button>
                 <button
                   type="button"
                   className="inline-flex min-h-11 items-center gap-2"
@@ -2603,6 +2597,7 @@ export function GameBoard({
       >
         <SheetContent
           side="bottom"
+          showCloseButton={false}
           className="h-[80dvh] flex flex-col p-0"
           onCloseAutoFocus={(event) => {
             if (!focusComposerAfterPanelClose.current) {
@@ -2640,8 +2635,11 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            {/* SheetContent supplies the 44px close button in this space. */}
-            <span aria-hidden className="size-11" />
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" className="min-h-11 min-w-11 size-11" aria-label="Close panel">
+                <X aria-hidden className="size-4" />
+              </Button>
+            </SheetClose>
           </div>
           <div className="flex-1 overflow-auto">
             {rightPanelContent && (
