@@ -108,7 +108,7 @@ describe("lobby pricing teaser vs /pricing", () => {
     }
   })
 
-  it("renders chip copy from passed plans (not frozen PLANS)", () => {
+  it("lobbyPlanTeaserRows chip strings match V2 catalog when stripe V2 env is set (resolver only, not DOM)", () => {
     setAllV2StripeEnv()
     const teaser = lobbyPlanTeaserRows()
     const chips = teaser.map((p) => `${p.name} · from $${p.priceUsd}/mo`).join("\n")
