@@ -32,7 +32,9 @@ export function verifyGuestAcceptCookie(
   nowMs: number = Date.now(),
 ): { guestUserId: string; termsVersion: string } | null {
   if (!raw?.trim()) return null
-  const dot = raw.indexOf(".")
+  // The terms version can itself contain "." (e.g. 2026-12-19-v0.4), so split on
+  // the LAST dot: the base64url HMAC signature never contains one.
+  const dot = raw.lastIndexOf(".")
   if (dot <= 0) return null
   const payload = raw.slice(0, dot)
   const sig = raw.slice(dot + 1)
