@@ -199,14 +199,30 @@ export function getExploreSceneByLocationId(
   if (!cachedByLocation) {
     // Only the runtime index tolerates partial content. Standalone validators
     // still throw on invalid records so an author can fix them before release.
-    const report: ReportInvalidScene = (source, error) =>
+    let incomplete = false
+    const report: ReportInvalidScene = (source, error) => {
+      incomplete = true
+      if (error instanceof SyntaxError) {
+        // JSON.parse can include a fragment of the file in its error message.
+        logger.error("explore_scene_batch_invalid_json", { source })
+        return
+      }
       logger.error("explore_scene_skipped", { source, reason: String(error).split("\n", 1)[0] })
+    }
     const locations = options?.locations ?? loadAuthoredLocations({ onInvalidLocation: report })
     cachedByLocation = loadAllExploreScenes({
       exploreDir: options?.exploreDir,
       locations,
       onInvalidScene: report,
     }).byLocationId
+    if (incomplete) {
+      // Share one index across the synchronous room loop, then let the next
+      // request retry the catalog. Never evict a newer, repaired index.
+      const partial = cachedByLocation
+      queueMicrotask(() => {
+        if (cachedByLocation === partial) clearExploreSceneCache()
+      })
+    }
   }
   // Travel uses loc_harbor_docks. Scene files and radial actions use loc-harbor-docks.
   return cachedByLocation.get(locationId) ?? cachedByLocation.get(locationId.replaceAll("_", "-"))

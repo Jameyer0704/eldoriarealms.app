@@ -6,7 +6,7 @@ import * as authored from "@/lib/content/authored"
 import { LOCATIONS, resolveLocationId } from "@/lib/game/locations"
 import * as loader from "@/lib/game/explore/load-scenes"
 import * as overlays from "@/lib/game/explore/hotspot-overlays"
-import { EXPLORE_WALK_COLS, EXPLORE_WALK_ROWS } from "@/lib/game/explore/schema"
+import { syntheticExploreRooms } from "../../fixtures/explore-rooms"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 
 afterEach(() => {
@@ -24,29 +24,7 @@ function syntheticRooms(
   const exploreDir = path.join(root, "explore")
   fs.mkdirSync(exploreDir)
   fs.mkdirSync(path.join(root, "locations"))
-  const rooms = LOCATIONS.map(({ id }): authored.LocationRecord => {
-    const locationId = id.replaceAll("_", "-")
-    return {
-      id: locationId,
-      name: id,
-      kind: "room",
-      region: "test",
-      description: "Test room",
-      rating: "pg13",
-      explore: {
-        schema: 1,
-        locationId,
-        region: "test",
-        rating: "pg13",
-        layers: { midground: { day: "test" } },
-        walkable: Array(EXPLORE_WALK_ROWS).fill(".".repeat(EXPLORE_WALK_COLS)),
-        spawns: { default: { x: 0.5, y: 0.5 } },
-        hotspots: [],
-        npcSpawns: [],
-        exits: [],
-      },
-    }
-  })
+  const rooms = syntheticExploreRooms()
   fs.writeFileSync(path.join(root, "locations", "rooms.json"), JSON.stringify(change(rooms)))
   fs.writeFileSync(path.join(exploreDir, "batch-01-test.json"), JSON.stringify(sidecar))
   const read = authored.loadAuthoredLocations
@@ -57,7 +35,7 @@ function syntheticRooms(
   const lookup = (id: string) => get(id, { exploreDir })
   vi.spyOn(loader, "getExploreSceneByLocationId").mockImplementation(lookup)
   vi.spyOn(overlays, "sceneForRenderer").mockImplementation((scene) => scene)
-  return { lookup, exploreDir }
+  return { lookup, exploreDir, locationsDir: path.join(root, "locations"), rooms }
 }
 
 function expectOnlyGardenMissing() {
@@ -134,6 +112,54 @@ it("keeps all later rooms when a room is genuinely absent from both sources", ()
   expectOnlyGardenMissing()
   expect(loader.getExploreSceneByLocationId("loc-moon-garden")).toBeUndefined()
   expect(log).not.toHaveBeenCalled()
+})
+
+it("reports one JSON failure per broken batch and keeps rooms on either side", () => {
+  const { locationsDir, rooms } = syntheticRooms()
+  const middle = rooms.findIndex((room) => room.id === "loc-moon-garden")
+  fs.writeFileSync(path.join(locationsDir, "before.json"), JSON.stringify(rooms.slice(0, middle)))
+  fs.writeFileSync(path.join(locationsDir, "rooms.json"), '[{"private":"catalog text"}')
+  fs.writeFileSync(path.join(locationsDir, "tail.json"), JSON.stringify(rooms.slice(middle + 1)))
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  expect(() => authored.loadAuthoredLocations()).toThrow(
+    /Invalid JSON in location batch rooms.json/,
+  )
+  expectOnlyGardenMissing()
+  expect(log).toHaveBeenCalledOnce()
+  expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({
+    event: "explore_scene_batch_invalid_json",
+    source: "rooms.json",
+  })
+  expect(log.mock.calls[0][0]).not.toContain("catalog text")
+})
+
+it("retries an unreadable single batch on the next load and caches the repaired catalog", async () => {
+  const { locationsDir, rooms } = syntheticRooms()
+  const file = path.join(locationsDir, "rooms.json")
+  fs.writeFileSync(file, JSON.stringify(rooms).slice(0, -1))
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  expect(serializeExploreScenesPack()).toEqual({})
+  expect(log).toHaveBeenCalledOnce()
+  expect(authored.loadAuthoredLocations).toHaveBeenCalledOnce()
+  await Promise.resolve()
+  fs.writeFileSync(file, JSON.stringify(rooms))
+  const repaired = serializeExploreScenesPack()
+  expect(Object.keys(repaired)).toEqual(LOCATIONS.map(({ id }) => id))
+  await Promise.resolve()
+  expect(serializeExploreScenesPack()).toEqual(repaired)
+  expect(authored.loadAuthoredLocations).toHaveBeenCalledTimes(2)
+  expect(log).toHaveBeenCalledOnce()
+})
+
+it("also retries a partial index after a broken embedded scene is repaired", async () => {
+  const { locationsDir, rooms } = syntheticRooms((rows) =>
+    rows.map((row) => (row.id === "loc-moon-garden" ? { ...row, explore: {} } : row)),
+  )
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  expectOnlyGardenMissing()
+  await Promise.resolve()
+  fs.writeFileSync(path.join(locationsDir, "rooms.json"), JSON.stringify(rooms))
+  expect(serializeExploreScenesPack().loc_moon_garden?.locationId).toBe("loc-moon-garden")
 })
 
 it("keeps later rooms even if the containing location record is malformed", () => {
