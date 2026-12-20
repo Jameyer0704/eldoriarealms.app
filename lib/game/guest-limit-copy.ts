@@ -1,9 +1,7 @@
-import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
+import { GUEST_TURN_CAP, guestTurnCountLabel } from "@/lib/billing/guest-turn-cap"
 import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 
-export function guestTurnCountLabel(): string {
-  return `${GUEST_TURN_CAP} turns`
-}
+export { guestTurnCountLabel }
 
 export function guestHowToPlayLimitCopy(): string {
   return `Guests get ${GUEST_TURN_CAP} turns in total. A free account keeps the tale and adds more turns each day.`

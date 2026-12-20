@@ -26,6 +26,7 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
 import { coachStorageKey } from "@/lib/game/coach-marks"
+import { guestTurnCountLabel } from "@/lib/billing/guest-turn-cap"
 import { FREE_DAILY_AI_TURNS, type LobbyPlanTeaserRow } from "@/lib/billing/plans"
 import { ArrowRight, ChevronDown, Users, LogIn, Plus, BookOpen } from "lucide-react"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
@@ -439,7 +440,7 @@ export function GameLobby({
           </div>
           {!active && !signedIn && (
             <p className={styles.fine}>
-              Guests get 4 turns after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
+              Guests get {guestTurnCountLabel()} after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
             </p>
           )}
           {!taleSheetOpen && failureNotice}

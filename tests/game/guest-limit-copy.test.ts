@@ -3,6 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { GUEST_TURN_CAP as SERVER_GUEST_TURN_CAP } from "@/lib/billing/guest-turns"
+import { guestTurnCountLabel } from "@/lib/billing/guest-turn-cap"
 import {
   guestAgeGateLimitCopy,
   guestCoachLimitCopy,
@@ -21,6 +22,7 @@ function read(rel: string): string {
 describe("guest turn-limit copy", () => {
   it("keeps one client-safe cap of 4 and re-exports it from the server module", () => {
     expect(GUEST_TURN_CAP).toBe(4)
+    expect(guestTurnCountLabel()).toBe(`${GUEST_TURN_CAP} turns`)
     expect(SERVER_GUEST_TURN_CAP).toBe(GUEST_TURN_CAP)
     expect(read("lib/billing/guest-turn-cap.ts")).not.toMatch(/server-only/)
     expect(read("lib/billing/guest-turns.ts")).toMatch(/guest-turn-cap/)
@@ -52,7 +54,7 @@ describe("guest turn-limit copy", () => {
     expect(pricing).toContain(`Guests get ${GUEST_TURN_CAP} turns in total`)
   })
 
-  it("imports the cap in owned UI copy and leaves legal files and the homepage lobby alone", () => {
+  it("imports the cap in owned UI copy and leaves legal files alone", () => {
     const owned = [
       "components/game/guest-age-gate.tsx",
       "components/game/guest-save-prompt.tsx",
@@ -72,6 +74,9 @@ describe("guest turn-limit copy", () => {
     }
     expect(read("lib/legal/guest-consent-copy.ts")).not.toMatch(/guest-turn-cap/)
     expect(read("app/terms/page.tsx")).not.toMatch(/guest-turn-cap/)
-    expect(read("components/game-lobby.tsx")).not.toMatch(/guest-turn-cap/)
+    const lobby = read("components/game-lobby.tsx")
+    expect(lobby).toMatch(/guestTurnCountLabel/)
+    expect(lobby).toMatch(/guest-turn-cap/)
+    expect(lobby).not.toMatch(/Guests get 4 turns/)
   })
 })

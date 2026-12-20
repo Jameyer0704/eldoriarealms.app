@@ -13,7 +13,8 @@ describe("guest landing showcase layout", () => {
     expect(lobby).toMatch(/styles\.showcase/)
     expect(lobby).toContain("One world. <em>Your story.</em>")
     expect(lobby).toContain("Play Eldoria")
-    expect(lobby).toContain("Guests get 4 turns after a quick 13+ confirmation")
+    expect(lobby).toContain("Guests get {guestTurnCountLabel()} after a quick 13+ confirmation")
+    expect(lobby).not.toContain("Guests get 4 turns")
     expect(lobby).not.toContain("Choose a Hero First")
     expect(lobby).not.toContain("Harbor Docks · Midnight")
 
