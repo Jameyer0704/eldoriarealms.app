@@ -125,6 +125,7 @@ describe("launch copy", () => {
     "components/growth/invite-friend-card.tsx",
     "app/invite/[code]/route.ts",
     "lib/growth/player-referral-math.ts",
+    "lib/growth/invite-copy.ts",
     "app/cookies/page.tsx",
     "components/growth/quote-share-card.tsx",
     "components/hud/reading-comfort.tsx",

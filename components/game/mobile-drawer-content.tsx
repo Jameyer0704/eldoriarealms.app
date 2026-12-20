@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ComponentProps } from "react"
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import type { Player, InventoryItem } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
@@ -61,6 +62,27 @@ export interface MobileDrawerContentProps {
   onOpenGuide?: () => void
   onOpenStorybook?: () => void
   onComposeAction?: (text: string) => void
+}
+
+export function MobileGameDrawer({
+  open,
+  onCloseAutoFocus,
+  ...props
+}: MobileDrawerContentProps & {
+  open: boolean
+  onCloseAutoFocus: ComponentProps<typeof DrawerContent>["onCloseAutoFocus"]
+}) {
+  return (
+    <Drawer open={open} onOpenChange={props.setMobileDrawerOpen}>
+      <DrawerContent className="h-[75dvh] flex flex-col" onCloseAutoFocus={onCloseAutoFocus}>
+        <DrawerTitle className="sr-only">Character & Tools</DrawerTitle>
+        <DrawerDescription className="sr-only">
+          Open Story for your journal, Items for keepsakes, or Bonds for companions.
+        </DrawerDescription>
+        <MobileDrawerContent {...props} />
+      </DrawerContent>
+    </Drawer>
+  )
 }
 
 /**

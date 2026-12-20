@@ -1,6 +1,6 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
+import { useHydrated } from "@/hooks/use-hydrated"
 import type { Player } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Menu, DoorOpen, Loader2, Flame, CircleHelp } from "lucide-react"
@@ -11,11 +11,6 @@ import { HeroPortrait } from "@/components/game/hero-portrait"
 import type { MatureCraft } from "@/lib/ai/content-mode"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import type { DmLength } from "@/lib/game/dm-length"
-
-// A resumed board can paint before the drawer has an event handler.
-const subscribe = () => () => {}
-const ready = () => true
-const starting = () => false
 
 export interface GameHeaderProps {
   sessionName: string
@@ -77,7 +72,7 @@ export function GameHeader({
   canEditDmLength,
   onOpenGuide,
 }: GameHeaderProps) {
-  const interactive = useSyncExternalStore(subscribe, ready, starting)
+  const interactive = useHydrated()
   return (
     <header
       className={cn(

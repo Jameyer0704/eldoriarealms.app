@@ -1,8 +1,13 @@
 "use client"
 
 import { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps } from "react"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { cn } from "@/lib/utils"
 import styles from "./roleplay-input.module.css"
+
+function supportsContentSizing() {
+  return typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content")
+}
 
 function fit(field: HTMLTextAreaElement) {
   const scroll = field.scrollTop
@@ -20,17 +25,18 @@ export function RoleplayInput({
   onCompositionEnd,
   ...props
 }: ComponentProps<"textarea"> & { value: string }) {
+  const interactive = useHydrated()
   const field = useRef<HTMLTextAreaElement>(null)
   const composing = useRef(false)
   useImperativeHandle(ref, () => field.current!, [])
 
   // A recovered or prefilled draft may arrive without an input event.
   useLayoutEffect(() => {
-    if (field.current) fit(field.current)
+    if (field.current && !supportsContentSizing()) fit(field.current)
   }, [value])
   useLayoutEffect(() => {
     const element = field.current
-    if (!element || typeof ResizeObserver === "undefined") return
+    if (!element || supportsContentSizing() || typeof ResizeObserver === "undefined") return
     let width = element.offsetWidth
     const observer = new ResizeObserver(() => {
       if (element.offsetWidth === width) return
@@ -44,6 +50,7 @@ export function RoleplayInput({
   return (
     <textarea
       {...props}
+      disabled={!interactive || props.disabled}
       ref={field}
       value={value}
       rows={1}
