@@ -12,19 +12,47 @@ const REAL_PERSON =
 const HIGH_PRECISION_MINOR =
   /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy|little girl|little boy|childlike|aged up|young teen|barely legal)\b/i
 
-// Explicit ages apply throughout the supplied turn, not just near the cue.
-// Keep an unqualified number after "is" ambiguous unless it is clearly a
-// game statistic or has a non-age unit. Never infer adulthood from distance.
-const UNDER_21_AGE =
-  /\b(?:[01]?\d|20)[\s-]*years?[\s-]*old\b|\baged?\s*:?\s*(?:[01]?\d|20)\b/i
-const AGE_DECLARATION =
-  /(?:\b(?:is|am|are|turned|turns)|['’](?:s|m|re))\s+(?:(?:only|just|now|already|nearly|almost)\s+)?(?:[01]?\d|20)\b(?![ \t]+(?:feet|foot|yards?|miles?|paces?|coins?|gold|silver|copper|gp|hp|points?|damage)\b)/gi
+// Check explicit ages throughout the turn before considering any game
+// quantities. A stat or a count elsewhere must never clear an age match.
+// Don't interpret the last word in "twenty one years old" as its own age.
+const UNITS = "one|two|three|four|five|six|seven|eight|nine"
+const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+const UNDER_21 = String.raw`(?:[01]?\d|20|zero|(?<!\b(?:${TENS})[ \t-]+)(?:${UNITS})|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?![- \t]+(?:${UNITS})\b))\b`
+const UNDER_21_AGE = new RegExp(
+  String.raw`\b${UNDER_21}[\s-]*years?[\s-]*old\b|\baged?\s*:?\s*${UNDER_21}`,
+  "i",
+)
+const CHARACTER_AGE = new RegExp(
+  String.raw`\p{L}\s*(?:\(\s*${UNDER_21}\s*\)|,\s*${UNDER_21}\s*,)`,
+  "iu",
+)
+const NOT_YET_21 =
+  /\b(?:nearly|almost|not yet|turns|will turn|about to turn|going to turn|turning)\s+(?:21|twenty[-\s]+one)\b/i
+const AGE_DECLARATION = new RegExp(
+  String.raw`(?:\b(?:is|am|are|turned|turns)|['’](?:s|m|re))\s+(?:(?:only|just|now|already|nearly|almost)\s+)*${UNDER_21}`,
+  "gi",
+)
+
+const STAT_SUBJECT =
+  /\b(?:(?:my|your|the|our|his|her|their|its) (?:roll|total|score|modifier|armou?r class)|DC|AC|HP)[ \t]+$/i
+const GAME_UNIT =
+  /^[ \t]+(?:feet|foot|yards?|miles?|paces?|coins?|gold|silver|copper|gp|hp|points?|damage|gems?|hours?|minutes?|seconds?|pounds?|lbs?)\b/i
 
 function hasUnder21Declaration(text: string): boolean {
-  if (UNDER_21_AGE.test(text)) return true
+  if (UNDER_21_AGE.test(text) || CHARACTER_AGE.test(text) || NOT_YET_21.test(text)) return true
   for (const match of text.matchAll(AGE_DECLARATION)) {
     const prefix = text.slice(Math.max(0, match.index - 32), match.index)
-    if (/^is\b/i.test(match[0]) && /\b(?:(?:my|your|the|our) (?:roll|total|score|modifier)|DC|AC|HP)[ \t]+$/i.test(prefix)) {
+    const suffix = text.slice(match.index + match[0].length, match.index + match[0].length + 64)
+    if (GAME_UNIT.test(suffix)) continue
+    if (/\bone$/i.test(match[0]) && /^[ \t]+of\b/i.test(suffix)) continue
+    if (/^is\b/i.test(match[0]) && STAT_SUBJECT.test(prefix)) continue
+    // "There are 3 guards" is a count. "They are 19" is still ambiguous.
+    if (
+      /\bthere[ \t]+$/i.test(prefix) &&
+      /^(?:are|is)\b/i.test(match[0]) &&
+      (/^[ \t]+(?:people|[a-z]+s)\b/i.test(suffix) ||
+        (/^is\s+(?:one|1)$/i.test(match[0]) && /^[ \t]+[a-z]+\b/i.test(suffix)))
+    ) {
       continue
     }
     return true
