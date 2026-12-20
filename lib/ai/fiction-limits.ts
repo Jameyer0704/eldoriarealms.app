@@ -19,41 +19,57 @@ const UNITS = "one|two|three|four|five|six|seven|eight|nine"
 const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
 const UNDER_21 = String.raw`(?:[01]?\d|20|zero|(?<!\b(?:${TENS})[ \t-]+)(?:${UNITS})|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?![- \t]+(?:${UNITS})\b))\b`
 const UNDER_21_AGE = new RegExp(
-  String.raw`\b${UNDER_21}[\s-]*years?[\s-]*old\b|\baged?\s*:?\s*${UNDER_21}`,
+  String.raw`\b${UNDER_21}[\s-]*(?:years?|summers?|winters?)[\s-]*(?:old|of\s+age)\b|\baged?\s*:?\s*${UNDER_21}`,
   "i",
 )
 const CHARACTER_AGE = new RegExp(
   String.raw`\p{L}\s*(?:\(\s*${UNDER_21}\s*\)|,\s*${UNDER_21}\s*,)`,
   "iu",
 )
+const AGE_SHORTHAND = /\b(?:[01]?\d|20)[ \t]*y[./]?o\b/i
 const NOT_YET_21 =
-  /\b(?:nearly|almost|not yet|turns|will turn|about to turn|going to turn|turning)\s+(?:21|twenty[-\s]+one)\b/i
+  /\b(?:nearly|almost|not yet|turns|will turn|will be|about to turn|going to turn|turning)\s+(?:21|twenty[-\s]+one)\b/i
 const AGE_DECLARATION = new RegExp(
-  String.raw`(?:\b(?:is|am|are|turned|turns)|['’](?:s|m|re))\s+(?:(?:only|just|now|already|nearly|almost)\s+)*${UNDER_21}`,
+  String.raw`(?:\b(?:is|am|are|turned|turns|will be|will turn)|['’](?:s|m|re))\s+(?:(?:only|just|now|already|nearly|almost|still|currently|not\s+yet)\s+)*${UNDER_21}`,
   "gi",
 )
 
 const STAT_SUBJECT =
-  /\b(?:(?:my|your|the|our|his|her|their|its) (?:roll|total|score|modifier|armou?r class)|DC|AC|HP)[ \t]+$/i
+  /\b(?:(?:my|your|the|our|his|her|their|its) (?:roll|total|score|modifier|initiative|armou?r class)|DC|AC|HP)[ \t]+$/i
 const GAME_UNIT =
   /^[ \t]+(?:feet|foot|yards?|miles?|paces?|coins?|gold|silver|copper|gp|hp|points?|damage|gems?|hours?|minutes?|seconds?|pounds?|lbs?)\b/i
 
 function hasUnder21Declaration(text: string): boolean {
-  if (UNDER_21_AGE.test(text) || CHARACTER_AGE.test(text) || NOT_YET_21.test(text)) return true
+  if (UNDER_21_AGE.test(text) || AGE_SHORTHAND.test(text)) return true
+
+  // Exclude only the exact measurement or roll from its ambiguous pattern.
+  // Keep the full input for every other check, including later declarations.
+  const withoutRolls = text.replace(
+    /\b(?:my|your|our|his|her|their) roll \(\d{1,2}\) (?:succeeds|fails)\b/gi,
+    (roll) => roll.replace(/\(\d{1,2}\)/, " "),
+  )
+  if (CHARACTER_AGE.test(withoutRolls)) return true
+  const withoutMeasurements = text.replace(
+    /\bthe (?:bridge is (?:almost|nearly) 21 feet long|(?:price|toll|fare) is (?:almost|nearly) 21 gold)\b/gi,
+    " ",
+  )
+  if (NOT_YET_21.test(withoutMeasurements)) return true
   for (const match of text.matchAll(AGE_DECLARATION)) {
-    const prefix = text.slice(Math.max(0, match.index - 32), match.index)
+    const prefix = text.slice(0, match.index)
     const suffix = text.slice(match.index + match[0].length, match.index + match[0].length + 64)
     if (GAME_UNIT.test(suffix)) continue
+    if (/^[ \t]+(?:steps?|met(?:er|re)s?) away\b/i.test(suffix)) continue
+    if (/\bit[ \t]+$/i.test(prefix) && /^is \d{1,2}$/i.test(match[0]) && /^:[0-5]\d\b/.test(suffix)) continue
     if (/\bone$/i.test(match[0]) && /^[ \t]+of\b/i.test(suffix)) continue
     if (/^is\b/i.test(match[0]) && STAT_SUBJECT.test(prefix)) continue
-    // "There are 3 guards" is a count. "They are 19" is still ambiguous.
-    if (
-      /\bthere[ \t]+$/i.test(prefix) &&
-      /^(?:are|is)\b/i.test(match[0]) &&
-      (/^[ \t]+(?:people|[a-z]+s)\b/i.test(suffix) ||
-        (/^is\s+(?:one|1)$/i.test(match[0]) && /^[ \t]+[a-z]+\b/i.test(suffix)))
-    ) {
-      continue
+    // Require a sentence-initial count and a known noun. In "the guards
+    // there are 19 summers old", "there" describes the guards' location.
+    if (/(?:^|[.!?\n])[ \t]*there[ \t]+$/i.test(prefix)) {
+      if (
+        /^are\b/i.test(match[0]) &&
+        /^[ \t]+(?:(?:armed )?guards|people|exits|sails|choices|of us)\b/i.test(suffix)
+      ) continue
+      if (/^is\s+(?:one|1)$/i.test(match[0]) && /^[ \t]+(?:guard|exit|sail|choice)\b/i.test(suffix)) continue
     }
     return true
   }

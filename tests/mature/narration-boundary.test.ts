@@ -115,6 +115,35 @@ const interveningScene = "The tide rises. ".repeat(16)
 it.each([
   "The knight is 19.",
   "The knight is 17.",
+  "The knight will be 19 next week.",
+  "The knight will turn twenty tomorrow.",
+  "The guards there are 19 years of age. My roll (19) succeeds.",
+  "The knight is still 19.",
+  "The knight is currently 19.",
+  "The knight is 19yo.",
+  "The knight is 19 y/o.",
+  "The knight is not yet 20.",
+  "Mira is still eighteen.",
+  "She will be 21 next week.",
+  "He will be twenty-one tomorrow.",
+  "The knight is not yet nineteen.",
+  "My roll (19) succeeds. The knight is still 19.",
+  "The bridge is almost 21 feet long. The guard is nearly 21.",
+  "The price is nearly 21 gold. The scout is currently 17.",
+  "The knight is almost 21 feet from the door.",
+  "The knight is 19 steps into adulthood.",
+  "Roll (19) succeeds.",
+  "The guards there are 19 guards.",
+  "There are 2 exits. The knight is 19yo.",
+  "The captain is 19yo. There are two of us.",
+  "The guards there are 19 years of age.",
+  "The guards there are 19 summers old.",
+  "The guards there are 19 years old.",
+  "The guards there are 19 summers.",
+  "The guards there are 19 scouts.",
+  "There are 19 winters.",
+  "There are 3 guards. Those there are nineteen summers old.",
+  "The guard has seen 19 summers of age.",
   "The knight is nineteen.",
   "The knight is only just 19.",
   "The knight, 19, arrives.",
@@ -183,6 +212,19 @@ it.each([
   "The fare is 19 gold.",
   "My roll is 19.",
   "The DC is 17.",
+  "The knight will turn 22 tomorrow.",
+  "My roll (19) succeeds.",
+  "The bridge is almost 21 feet long.",
+  "The knight is one step away.",
+  "There are two of us.",
+  "The price is nearly 21 gold.",
+  "The knight is currently 21.",
+  "The traveler is 24yo.",
+  "There are 2 armed guards.",
+  "My initiative is 18.",
+  "The door is 2 meters away.",
+  "It is 8:00.",
+  "There are 2 choices.",
   "There are 3 guards.",
   "There are 2 exits.",
   "There are 20 people at the gate.",
@@ -218,5 +260,21 @@ it.each([
 
 it("allows a young non-romantic character to help with ordinary gameplay", () => {
   const { parsed } = turn("The apprentice is 17. " + interveningScene + "The gate opens." + effects)
+  expect(parsed.goldGained).toBe(5)
+})
+it("keeps a locative age in narration when a later choice introduces courtship", () => {
+  rejected(
+    "The guards there are 19 summers old. " + interveningScene + effects + "\n[CHOICES]\nBegin a courtship",
+    FICTION_SKIP_NARRATION,
+    "There are 3 guards.",
+  )
+})
+
+it("keeps a clear count and a roll in narration with an adult cast", () => {
+  const { saved, parsed } = turn(
+    "There are two of us. My roll (19) succeeds. A romantic ball begins." + effects,
+    "The captain is 25.",
+  )
+  expect(saved.narration).toContain("My roll (19) succeeds.")
   expect(parsed.goldGained).toBe(5)
 })
