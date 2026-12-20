@@ -13,6 +13,7 @@ import { HeroPortrait } from "@/components/game/hero-portrait"
 import type { MatureCraft } from "@/lib/ai/content-mode"
 import type { DifficultyMode } from "@/lib/game/difficulty"
 import type { DmLength } from "@/lib/game/dm-length"
+import { formatGoldLabel } from "@/lib/game/gold-label"
 
 // A resumed board can paint before the drawer has an event handler.
 const subscribe = () => () => {}
@@ -147,7 +148,7 @@ export function GameHeader({
             className={cn(play.mastheadHp, "text-xs tabular-nums text-[#7FD1C8]")}
           >
             {currentPlayer.hit_points} / {currentPlayer.max_hit_points} HP
-            {typeof gold === "number" ? ` · ${gold}g` : ""}
+            {typeof gold === "number" ? ` · ${formatGoldLabel(gold)}` : ""}
           </span>
           <div className="hidden md:block w-16 md:w-full max-w-60 h-1.5 bg-muted rounded-full overflow-hidden min-w-0">
             <div
@@ -238,6 +239,7 @@ export function GameHeader({
           <button
             type="button"
             aria-label="Bonds"
+            title="Bonds show how companions feel about you."
             className="hidden md:inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-medium text-muted-foreground hover:text-primary"
             onClick={onOpenBonds}
           >

@@ -21,6 +21,7 @@ import type { InventoryItem } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { formatGoldLabel } from "@/lib/game/gold-label"
 import styles from "./reader-ledger.module.css"
 import art from "./inventory-items.module.css"
 
@@ -116,7 +117,7 @@ export function InventoryPanel({
       <div className={styles.heading}>
         <h3>{showSatchel ? "Gear" : "Inventory"}</h3>
         <span className={styles.gold}>
-          <WorldItem name="Gold coin" size={24} /> {gold} gold
+          <WorldItem name="Gold coin" size={24} /> {formatGoldLabel(gold)}
         </span>
       </div>
       {(items.length + souvenirs.length + (keepsake ? 1 : 0) >= 6 || query) && (
@@ -302,7 +303,7 @@ function InventoryItemRow({
             {item.item_type && <span>{item.item_type.replaceAll("_", " ")}</span>}
             {item.rarity && <span>{item.rarity.replaceAll("_", " ")}</span>}
             {item.slot && <span>Slot · {item.slot}</span>}
-            {item.value_gp > 0 && <span>Value · {item.value_gp} gp</span>}
+            {item.value_gp > 0 && <span>Value · {formatGoldLabel(item.value_gp)}</span>}
             {item.weight_lb > 0 && <span>Weight · {item.weight_lb} lb</span>}
           </div>
         </div>

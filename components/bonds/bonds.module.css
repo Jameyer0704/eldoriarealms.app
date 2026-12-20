@@ -19,6 +19,13 @@
   margin: 0;
 }
 
+.hint {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--el-text-muted, #b9c4d2);
+}
+
 .cardList {
   display: flex;
   flex-direction: column;

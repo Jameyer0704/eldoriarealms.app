@@ -1,5 +1,6 @@
 "use client"
 
+import { stripStoryMarkdown } from "@/lib/game/story-markdown"
 import { cn } from "@/lib/utils"
 
 /**
@@ -8,9 +9,11 @@ import { cn } from "@/lib/utils"
  */
 export function StreamingInkText({ text, className }: { text: string; className?: string }) {
   if (!text) return null
-  const tailLen = Math.min(10, text.length)
-  const stable = text.slice(0, text.length - tailLen)
-  const tail = text.slice(text.length - tailLen)
+  const visible = stripStoryMarkdown(text)
+  if (!visible) return null
+  const tailLen = Math.min(10, visible.length)
+  const stable = visible.slice(0, visible.length - tailLen)
+  const tail = visible.slice(visible.length - tailLen)
 
   return (
     <span className={cn("motion-ink-stream", className)}>

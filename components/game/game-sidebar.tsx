@@ -190,7 +190,8 @@ export function GameSidebar({
                         pulse && "animate-pulse border-destructive",
                       )}
                       disabled={disabled}
-                      aria-label={`Open ${label}`}
+                      title={disabled ? "No spells known yet. This hero has no spells to cast." : undefined}
+                      aria-label={disabled ? "Spells. No spells known yet." : `Open ${label}`}
                       aria-pressed={rightPanelContent === key}
                     >
                       <Icon className="size-4" />
@@ -199,6 +200,9 @@ export function GameSidebar({
                   )
                 })}
               </div>
+              {playerSpells.length === 0 ? (
+                <p className="text-[11px] text-muted-foreground">No spells known yet. This hero has no spells to cast.</p>
+              ) : null}
 
               {allPlayers.length > 1 && (
                 <PartyPanel
