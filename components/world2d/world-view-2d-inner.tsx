@@ -54,9 +54,9 @@ import {
   WORLD2D_NEAR_HOTSPOT_EVENT,
   type World2dPersistScheduler,
 } from "@/lib/world2d/player/persist"
+import { mapObjectPositions } from "@/lib/world2d/map-objects"
 import {
   readMapContract,
-  resolveRuntimeCollision,
   tilesetImageUrl,
   type LoadedMapContract,
   type TiledMapJson,
@@ -70,6 +70,7 @@ import {
 } from "@/lib/world2d/player/performance"
 import {
   findDoorAt,
+  findDoorAtStand,
   findSpawnPoint,
   persistedPositionAfterTransition,
   planDoorTransition,
@@ -173,6 +174,51 @@ async function fetchMapJson(url: string): Promise<TiledMapJson> {
 }
 
 function doorsFromRegion(region: LoadedWorldRegion, contract: LoadedMapContract): WorldDoor[] {
+  const positions = mapObjectPositions(region.regionId)
+  const parsed = new Map(contract.objects.doors.map((door) => [door.id, door]))
+  const doors: WorldDoor[] = []
+  for (const door of positions.doors) {
+    const source = parsed.get(door.name)
+    doors.push({
+      kind: "door",
+      id: door.name,
+      x: door.tileX * LOGICAL_TILE_PX,
+      y: door.tileY * LOGICAL_TILE_PX,
+      width: LOGICAL_TILE_PX,
+      height: LOGICAL_TILE_PX,
+      targetMap: source?.targetMap ?? "",
+      targetSpawn: source?.targetSpawn ?? "default",
+      locked: source?.locked ?? false,
+      label: source?.label ?? door.name,
+      tileX: door.tileX,
+      tileY: door.tileY,
+      standTileX: door.standTileX,
+      standTileY: door.standTileY,
+      ...(source?.locationId ? { locationId: source.locationId } : {}),
+    })
+  }
+  for (const warp of positions.warps) {
+    const source = parsed.get(warp.name)
+    const regionWarp = region.warps.find((entry) => entry.id === warp.name)
+    doors.push({
+      kind: "travel",
+      id: warp.name,
+      x: warp.tileX * LOGICAL_TILE_PX,
+      y: warp.tileY * LOGICAL_TILE_PX,
+      width: source?.width ?? LOGICAL_TILE_PX,
+      height: source?.height ?? LOGICAL_TILE_PX,
+      targetMap: warp.toRegionId ?? source?.targetMap ?? regionWarp?.toRegionId ?? "",
+      targetSpawn: source?.targetSpawn ?? regionWarp?.toSpawnKey ?? "default",
+      locked: source?.locked ?? false,
+      label: source?.label ?? regionWarp?.label ?? warp.name,
+      tileX: warp.tileX,
+      tileY: warp.tileY,
+      standTileX: warp.standTileX,
+      standTileY: warp.standTileY,
+      ...(source?.locationId ? { locationId: source.locationId } : {}),
+    })
+  }
+  if (doors.length > 0) return doors
   if (contract.objects.doors.length > 0) return contract.objects.doors
   return region.warps.map((warp) =>
     regionWarpAsTravel({
@@ -180,6 +226,21 @@ function doorsFromRegion(region: LoadedWorldRegion, contract: LoadedMapContract)
       tilePx: LOGICAL_TILE_PX,
     }),
   )
+}
+
+function npcsFromMapObjects(regionId: LoadedWorldRegion["regionId"]) {
+  return mapObjectPositions(regionId).npcs.map((npc) => {
+    const npcId = npc.npcId ?? npc.name
+    return {
+      npcId,
+      hotspotId: canonicalHotspotId(`hs-npc-${npcId}`),
+      tileX: npc.tileX,
+      tileY: npc.tileY,
+      x: npc.tileX * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+      y: npc.tileY * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+      locationId: "",
+    }
+  })
 }
 
 function spawnPixels(
@@ -439,10 +500,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       if (destroyed) return
 
       const mapContract = readMapContract(mapJson)
-      const collision = resolveRuntimeCollision(mapJson, region.collision, [
-        ...Object.values(region.spawns),
-        ...region.warps.map((warp) => ({ tileX: warp.tileX, tileY: warp.tileY })),
-      ])
+      const collision = region.collision
       const doors = doorsFromRegion(region, mapContract)
       const optional = await loadOptionalWorld2dModules()
       if (destroyed) return
@@ -790,7 +848,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         reconcileFallbackNpcs() {
-          const mapNpcs = deps.mapContract.objects.npcs
+          const mapNpcs = npcsFromMapObjects(deps.region.regionId)
           const desired =
             mapNpcs.length > 0
               ? desiredActorMarkersFromMap(
@@ -855,7 +913,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           if (deps.optional.createInteractions) {
             this.interactHandle = deps.optional.createInteractions(this, deps.mapContract.objects.raw, {
               onTalk: () => deps.requestInteract(),
-              onDoor: (door: WorldDoor) => this.beginTransition(door),
+              onDoor: (door: WorldDoor) => this.openDoor(door),
               onTravel: (door: WorldDoor) => this.beginTransition(door),
               onSign: () => undefined,
               onChest: () => undefined,
@@ -962,6 +1020,15 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           sprite.setVelocity(0, 0)
         }
 
+        openDoor(door: WorldDoor) {
+          if (door.kind === "travel" || door.targetMap) {
+            this.beginTransition(door)
+            return
+          }
+          deps.setNearHotspot(door.id)
+          deps.requestInteract()
+        }
+
         beginTransition(door: WorldDoor) {
           if (this.fading || door.locked) return
           const plan = planDoorTransition(door)
@@ -999,8 +1066,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           if (snap.interactPressed && deps.input.consumeInteract()) {
             deps.persistNow(this.currentPersistPos())
-            const door = findDoorAt(deps.doors, this.playerHandle.sprite.x, this.playerHandle.sprite.y, 18)
-            if (door) this.beginTransition(door)
+            const tile = feetTile(this.playerHandle.sprite.x, this.playerHandle.sprite.y)
+            const door =
+              findDoorAtStand(deps.doors, tile.col, tile.row) ??
+              findDoorAt(deps.doors, this.playerHandle.sprite.x, this.playerHandle.sprite.y, 18)
+            if (door) this.openDoor(door)
             else {
               this.interactHandle?.trigger()
               deps.requestInteract()
@@ -1085,17 +1155,24 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               }
             }
           }
+          for (const door of deps.doors) {
+            if (door.kind !== "door") continue
+            const standX = door.standTileX ?? door.tileX
+            const standY = door.standTileY ?? door.tileY
+            if (standX === col && standY === row) {
+              closest = door.id
+              closestD = 0
+            }
+          }
           deps.setNearHotspot(closest)
 
           if (this.warpCooldown <= 0) {
             const door =
-              findDoorAt(deps.doors, this.playerHandle.sprite.x, this.playerHandle.sprite.y, 16) ??
               deps.doors.find((candidate) => {
-                const doorCol = Math.floor((candidate.x + candidate.width / 2) / LOGICAL_TILE_PX)
-                const doorRow = Math.floor((candidate.y + candidate.height / 2) / LOGICAL_TILE_PX)
-                return doorCol === col && doorRow === row
-              }) ??
-              null
+                if (candidate.kind !== "travel" || !candidate.targetMap) return false
+                if (candidate.tileX === col && candidate.tileY === row) return true
+                return findDoorAt([candidate], this.playerHandle.sprite.x, this.playerHandle.sprite.y, 8) !== null
+              }) ?? null
             // Spawn keys can land on the return warp. Arm travel only after leaving that tile.
             if (!door) this.warpArmed = true
             else if (this.warpArmed && !door.locked) {

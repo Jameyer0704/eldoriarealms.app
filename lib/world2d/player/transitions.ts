@@ -1,6 +1,7 @@
 import { LOGICAL_TILE_PX } from "@/lib/world2d/constants"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
-import type { World2dPersistedPosition, World2dSliceRegionId } from "@/lib/world2d/types"
+import { tiledObjectTile } from "@/lib/world2d/map-objects"
+import type { CollisionGrid, World2dPersistedPosition, World2dSliceRegionId } from "@/lib/world2d/types"
 import { world2dPatch } from "@/lib/world2d/position"
 
 export type MapObjectProperty = { name: string; value: unknown }
@@ -28,6 +29,11 @@ export type WorldDoor = {
   targetSpawn: string
   locked: boolean
   label: string
+  tileX?: number
+  tileY?: number
+  standTileX?: number
+  standTileY?: number
+  locationId?: string
 }
 
 export type WorldSpawnPoint = {
@@ -67,6 +73,7 @@ export type ParsedMapObjects = {
 export type ParseMapObjectsOptions = {
   tilewidth?: number
   scale?: number
+  collision?: CollisionGrid
 }
 
 function objectKind(obj: TiledMapObject): string {
@@ -114,17 +121,32 @@ function objectTile(
   if (tileX !== null && tileY !== null) return { tileX, tileY }
   if (!options) return null
   const tilewidth = options.tilewidth ?? LOGICAL_TILE_PX
-  if (tilewidth === LOGICAL_TILE_PX) {
-    return {
-      tileX: Math.floor(obj.x / tilewidth),
-      tileY: Math.floor(obj.y / tilewidth),
-    }
-  }
-  const height = obj.height ?? tilewidth
+  if (tilewidth === 64) return tiledObjectTile(obj.x, obj.y, tilewidth)
   return {
     tileX: Math.floor(obj.x / tilewidth),
-    tileY: Math.floor((obj.y - height) / tilewidth),
+    tileY: Math.floor(obj.y / tilewidth),
   }
+}
+
+function standTile(
+  collision: CollisionGrid | undefined,
+  tileX: number,
+  tileY: number,
+): { standTileX: number; standTileY: number } {
+  if (!collision || collision.walkable[tileY]?.[tileX]) {
+    return { standTileX: tileX, standTileY: tileY }
+  }
+  for (const [dx, dy] of [
+    [0, 1],
+    [0, -1],
+    [1, 0],
+    [-1, 0],
+  ] as const) {
+    const nextX = tileX + dx
+    const nextY = tileY + dy
+    if (collision.walkable[nextY]?.[nextX]) return { standTileX: nextX, standTileY: nextY }
+  }
+  return { standTileX: tileX, standTileY: tileY }
 }
 
 function logicalRect(
@@ -192,26 +214,44 @@ export function parseMapObjects(
     const tile = objectTile(obj, options)
     if (kind === "spawn") {
       spawns.push({
-        id: asString(propValue(obj, "id"), obj.name || "default"),
+        id: asString(propValue(obj, "spawnKey"), asString(propValue(obj, "id"), obj.name || "default")),
         x: tile && options ? tile.tileX * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2 : obj.x + (obj.width ?? 0) / 2,
         y: tile && options ? tile.tileY * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2 : obj.y + (obj.height ?? 0),
         ...(tile ? { tileX: tile.tileX, tileY: tile.tileY } : {}),
       })
       continue
     }
-    if (kind === "door" || kind === "travel") {
+    if (kind === "door" || kind === "travel" || kind === "warp") {
+      const doorKind = kind === "door" ? "door" : "travel"
       const rect = logicalRect(obj, tile, options)
+      const scale = options?.scale ?? 1
+      const stand = tile ? standTile(options?.collision, tile.tileX, tile.tileY) : null
       doors.push({
-        kind,
-        id: obj.name || `${kind}-${obj.id ?? doors.length}`,
+        kind: doorKind,
+        id: obj.name || `${doorKind}-${obj.id ?? doors.length}`,
         x: rect.x,
         y: rect.y,
-        width: rect.width,
-        height: rect.height,
-        targetMap: asString(propValue(obj, "target_map")),
-        targetSpawn: asString(propValue(obj, "target_spawn"), "default"),
+        width: doorKind === "travel" && options ? (obj.width ?? options.tilewidth ?? LOGICAL_TILE_PX) * scale : rect.width,
+        height:
+          doorKind === "travel" && options ? (obj.height ?? options.tilewidth ?? LOGICAL_TILE_PX) * scale : rect.height,
+        targetMap: asString(propValue(obj, "toRegionId"), asString(propValue(obj, "target_map"))),
+        targetSpawn: asString(
+          propValue(obj, "toSpawnKey"),
+          asString(propValue(obj, "target_spawn"), "default"),
+        ),
         locked: asBool(propValue(obj, "locked")),
-        label: asString(propValue(obj, "label"), obj.name || kind),
+        label: asString(propValue(obj, "label"), obj.name || doorKind),
+        ...(tile
+          ? {
+              tileX: tile.tileX,
+              tileY: tile.tileY,
+              standTileX: stand?.standTileX ?? tile.tileX,
+              standTileY: stand?.standTileY ?? tile.tileY,
+            }
+          : {}),
+        ...(asString(propValue(obj, "locationId"), asString(propValue(obj, "location_id")))
+          ? { locationId: asString(propValue(obj, "locationId"), asString(propValue(obj, "location_id"))) }
+          : {}),
       })
       continue
     }
@@ -222,12 +262,12 @@ export function parseMapObjects(
         ),
         tileX: tile.tileX,
         tileY: tile.tileY,
-        locationId: asString(propValue(obj, "location_id")),
+        locationId: asString(propValue(obj, "locationId"), asString(propValue(obj, "location_id"))),
       })
       continue
     }
     if ((kind === "npc" || kind === "quest_giver") && tile) {
-      const npcId = asString(propValue(obj, "npc_id"), obj.name || "")
+      const npcId = asString(propValue(obj, "npcId"), asString(propValue(obj, "npc_id"), obj.name || ""))
       if (!npcId) continue
       if (npcSeeds.some((seed) => seed.npcId === npcId)) continue
       const facingRaw = asString(propValue(obj, "facing"))
@@ -235,7 +275,10 @@ export function parseMapObjects(
         npcId,
         tileX: tile.tileX,
         tileY: tile.tileY,
-        locationId: asString(propValue(obj, "location_id")),
+        locationId: asString(
+          propValue(obj, "locationId"),
+          asString(propValue(obj, "location_id"), asString(propValue(obj, "area"))),
+        ),
         ...(facingRaw === "left" || facingRaw === "right" ? { facing: facingRaw } : {}),
       })
     }
@@ -293,6 +336,20 @@ export function doorContainsPoint(door: WorldDoor, x: number, y: number, pad = 6
 
 export function findDoorAt(doors: WorldDoor[], x: number, y: number, pad = 6): WorldDoor | null {
   return doors.find((door) => doorContainsPoint(door, x, y, pad)) ?? null
+}
+
+/** Location doors sit on blocked tiles. Interact from the adjacent stand tile. */
+export function findDoorAtStand(doors: WorldDoor[], tileX: number, tileY: number): WorldDoor | null {
+  return (
+    doors.find((door) => {
+      if (door.kind === "travel") {
+        return door.tileX === tileX && door.tileY === tileY
+      }
+      const standX = door.standTileX ?? door.tileX
+      const standY = door.standTileY ?? door.tileY
+      return standX === tileX && standY === tileY
+    }) ?? null
+  )
 }
 
 export type TransitionPlan = {
@@ -358,5 +415,9 @@ export function regionWarpAsTravel(warp: {
     targetSpawn: warp.toSpawnKey,
     locked: false,
     label: warp.label,
+    tileX: warp.tileX,
+    tileY: warp.tileY,
+    standTileX: warp.tileX,
+    standTileY: warp.tileY,
   }
 }

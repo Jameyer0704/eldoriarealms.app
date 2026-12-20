@@ -73,7 +73,7 @@ describe("world2d runtime collision", () => {
     }
   })
 
-  it("collides against the map collision layer and still blocks prop footprints", () => {
+  it("uses the Tiled collision layer and ignores decorative prop footprints", () => {
     const region = {
       cols: 2,
       rows: 1,
@@ -94,6 +94,29 @@ describe("world2d runtime collision", () => {
       },
       region,
     )
-    expect(collision.walkable[0]).toEqual([false, false])
+    expect(collision.walkable[0]).toEqual([false, true])
+  })
+
+  it("blocks legacy prop footprints when the map has no collision layer", () => {
+    const region = {
+      cols: 2,
+      rows: 1,
+      walkable: [[true, true]],
+    }
+    const collision = resolveRuntimeCollision(
+      {
+        width: 2,
+        height: 1,
+        tilewidth: 32,
+        tileheight: 32,
+        tilesets: [],
+        layers: [
+          { name: "ground", type: "tilelayer", width: 2, height: 1, data: [1, 1] },
+          { name: "props", type: "tilelayer", width: 2, height: 1, data: [0, 101] },
+        ],
+      },
+      region,
+    )
+    expect(collision.walkable[0]).toEqual([true, false])
   })
 })

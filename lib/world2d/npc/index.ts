@@ -81,7 +81,9 @@ export function spawnNpcs(scene: unknown, map: unknown, objects: unknown) {
       : LOGICAL_TILE_PX
   const parsed = parseMapObjects(raw, { tilewidth, scale: tilewidth === 64 ? 0.5 : 1 })
   const actors: NpcActorState[] = parsed.npcs.map((npc, index) => {
-    const source = raw.find((obj) => String(propValue(obj, "npc_id") ?? "") === npc.npcId)
+    const source = raw.find(
+      (obj) => String(propValue(obj, "npcId") ?? propValue(obj, "npc_id") ?? "") === npc.npcId,
+    )
     const behaviorRaw = String(propValue(source ?? { x: 0, y: 0 }, "behavior") ?? "wander")
     const behavior = behaviorRaw === "idle" || behaviorRaw === "patrol" ? behaviorRaw : "wander"
     const radiusTiles = Number(propValue(source ?? { x: 0, y: 0 }, "radius_tiles") ?? 2)

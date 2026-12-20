@@ -33,7 +33,8 @@ function propValue(obj: TiledMapObject, name: string): unknown {
 export function createInteractions(scene: unknown, objects: unknown, handlers: InteractHandlers) {
   const interactScene = (scene ?? {}) as InteractSceneLike
   const raw = Array.isArray(objects) ? (objects as TiledMapObject[]) : []
-  const parsed = parseMapObjects(raw, { tilewidth: 32, scale: 1 })
+  const artObjects = raw.some((obj) => (obj.width ?? 0) >= 64 || obj.x >= 96 * 32)
+  const parsed = parseMapObjects(raw, artObjects ? { tilewidth: 64, scale: 0.5 } : { tilewidth: 32, scale: 1 })
   const prompt = interactScene.add?.text?.(0, 0, "Talk", {
     fontSize: "12px",
     color: "#f4e8c1",
@@ -64,8 +65,10 @@ export function createInteractions(scene: unknown, objects: unknown, handlers: I
         }
       }
       for (const door of parsed.doors) {
-        const cx = door.x + door.width / 2
-        const cy = door.y + door.height
+        const standX = door.standTileX ?? door.tileX
+        const standY = door.standTileY ?? door.tileY
+        const cx = typeof standX === "number" ? standX * 32 + 16 : door.x + door.width / 2
+        const cy = typeof standY === "number" ? standY * 32 + 16 : door.y + door.height
         const d = Math.hypot(player.x - cx, player.y - cy)
         if (d <= best) {
           best = d

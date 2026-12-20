@@ -105,7 +105,11 @@ export function readMapContract(json: TiledMapJson): LoadedMapContract {
     worldHeight: rows * LOGICAL_TILE_PX,
     hasContractCollision: Boolean(collision),
     collision,
-    objects: parseMapObjects(objectLayer?.objects, { tilewidth, scale: layerScale }),
+    objects: parseMapObjects(objectLayer?.objects, {
+      tilewidth,
+      scale: layerScale,
+      ...(collision ? { collision } : {}),
+    }),
     visualLayers,
   }
 }
@@ -145,24 +149,22 @@ function blockedFootprintGrid(json: TiledMapJson, layerNames: readonly string[])
 }
 
 /**
- * Runtime collision unions the region grid, the map collision layer, and every
- * building, prop, and water footprint so authored tiles cannot stay walkable.
+ * Runtime collision comes from the Tiled collision layer when the map has one.
+ * Legacy maps without that layer still union region walkable data with footprints.
  */
 export function resolveRuntimeCollision(
   json: TiledMapJson,
   regionCollision: CollisionGrid,
   keepWalkable: Array<{ tileX: number; tileY: number }> = [],
 ): CollisionGrid {
-  let grid = regionCollision
   const contract = collisionGridFromTiledLayer(findLayer(json, "collision"))
-  if (contract) grid = unionCollision(grid, contract)
-  grid = unionCollision(grid, fallbackCollisionFromLegacyLayers(json))
+  if (contract) return contract
+  let grid = unionCollision(regionCollision, fallbackCollisionFromLegacyLayers(json))
   grid = unionCollision(grid, blockedFootprintGrid(json, ["buildings", "props", "water_and_edges"]))
   if (keepWalkable.length === 0) return grid
   const walkable = grid.walkable.map((row) => [...row])
   for (const tile of keepWalkable) {
     if (tile.tileY < 0 || tile.tileX < 0 || tile.tileY >= grid.rows || tile.tileX >= grid.cols) continue
-    // Travel points and spawns stay reachable when a decorative prop shares the tile.
     if (regionCollision.walkable[tile.tileY]?.[tile.tileX]) walkable[tile.tileY]![tile.tileX] = true
   }
   return { cols: grid.cols, rows: grid.rows, walkable }
