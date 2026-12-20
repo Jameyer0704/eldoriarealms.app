@@ -11,7 +11,7 @@ import { CourtProgress, CourtReturn } from "@/components/game/court-progress"
 import { CourtThreads } from "@/components/game/court-threads"
 import play from "@/components/game/play.module.css"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
 import { arrivalAt } from "@/lib/game/arrival"
@@ -26,6 +26,7 @@ import { isWorld2dSliceRegion } from "@/lib/world2d/region-slice"
 import { regionMapUrl } from "@/lib/world2d/tile-manifest"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { isWorld2dEnabled } from "@/lib/world2d/kill-switch"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
@@ -242,6 +243,11 @@ export function GameBoard({
   exploreScenesByLocationId,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
+  const searchParams = useSearchParams()
+  const world2dKillSwitchOn = useMemo(
+    () => isWorld2dEnabled({ worldQuery: searchParams.get("world") }),
+    [searchParams],
+  )
 
   // Server-synced game data (player, party members, event log, inventory)
   // extracted into a hook for testability and to keep this container smaller.
@@ -1599,7 +1605,9 @@ export function GameBoard({
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
   const hasWorld2dMap = Boolean(world2dRegionId && regionMapUrl(world2dRegionId))
-  const useWorld2D = Boolean(canvas && world2dRegionId && exploreScene && hasWorld2dMap)
+  const useWorld2D = Boolean(
+    world2dKillSwitchOn && canvas && world2dRegionId && exploreScene && hasWorld2dMap,
+  )
   const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
     scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
       harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)

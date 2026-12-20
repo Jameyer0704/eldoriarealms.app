@@ -23,8 +23,32 @@ export function configuredAppBaseUrl(): string {
 }
 
 /**
- * Better Auth may build action links from the deployment host when BETTER_AUTH_URL
- * is unset. In production, send players to the public apex instead.
+ * Make a Better Auth email `callbackURL` absolute on the public site so GET handlers
+ * do not resolve it against BETTER_AUTH_URL (the OAuth callback host).
+ */
+export function absolutizeAuthEmailCallbackUrl(
+  callbackURL: string,
+  publicOrigin: string = configuredPublicAppOrigin(),
+): string {
+  const trimmed = callbackURL.trim()
+  const origin = publicOrigin.replace(/\/$/, "") || DEFAULT_PUBLIC_ORIGIN
+  if (!trimmed) return new URL("/", origin).href
+  if (trimmed.startsWith("/")) return new URL(trimmed, origin).href
+  try {
+    const parsed = new URL(trimmed)
+    const target = new URL(origin)
+    parsed.protocol = target.protocol
+    parsed.hostname = target.hostname
+    parsed.port = target.port
+    return parsed.href
+  } catch {
+    return new URL(trimmed, origin).href
+  }
+}
+
+/**
+ * Better Auth builds action links from BETTER_AUTH_URL. In production, email links
+ * must hit the public apex and carry an absolute callbackURL on that same origin.
  */
 export function rewriteAuthEmailActionUrl(url: string): string {
   if (process.env.NODE_ENV !== "production") return url
@@ -38,5 +62,22 @@ export function rewriteAuthEmailActionUrl(url: string): string {
   parsed.protocol = target.protocol
   parsed.hostname = target.hostname
   parsed.port = target.port
+  const callbackRaw = parsed.searchParams.get("callbackURL")
+  if (callbackRaw !== null) {
+    parsed.searchParams.set("callbackURL", absolutizeAuthEmailCallbackUrl(callbackRaw, target.origin))
+  }
   return parsed.toString()
+}
+
+/** Matches Better Auth `redirectCallback` (reset-password GET). For tests only. */
+export function betterAuthResetPasswordRedirectTarget(
+  callbackURL: string,
+  authBaseUrl: string,
+  query: Record<string, string> = { token: "test-token" },
+): string {
+  const url = new URL(callbackURL, authBaseUrl.replace(/\/$/, "") || authBaseUrl)
+  for (const [key, value] of Object.entries(query)) {
+    url.searchParams.set(key, value)
+  }
+  return url.href
 }

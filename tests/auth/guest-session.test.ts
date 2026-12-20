@@ -9,6 +9,14 @@ describe("guest session", () => {
     expect(src).toMatch(/GUEST_LEGAL_CHECKBOX_TEXT/)
   })
 
+  it("guest-age-gate keeps Continue in a sticky footer under a capped scroll body", () => {
+    const src = fs.readFileSync("components/game/guest-age-gate.tsx", "utf8")
+    expect(src).toMatch(/max-h-\[88dvh\]/)
+    expect(src).toMatch(/overflow-y-auto/)
+    expect(src).toMatch(/sticky bottom-0/)
+    expect(src.indexOf("sticky bottom-0")).toBeLessThan(src.indexOf('onClick={() => void handleContinue()}'))
+  })
+
   it("attestGuestPlay rejects missing acceptance", () => {
     const src = fs.readFileSync("app/actions/guest-actions.ts", "utf8")
     expect(src).toMatch(/CHECKBOX_REQUIRED/)
