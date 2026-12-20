@@ -65,6 +65,7 @@ function readJsonBatches<T>(
   kindDir: string,
   batchSchema: z.ZodType<T[]>,
   recordLabel: string,
+  onInvalid?: (source: string, error: unknown) => void,
 ): T[] {
   if (!fs.existsSync(kindDir)) {
     return []
@@ -81,30 +82,52 @@ function readJsonBatches<T>(
 
   for (const fileName of files) {
     const filePath = path.join(kindDir, fileName)
-    const raw = fs.readFileSync(filePath, "utf8")
     let parsed: unknown
     try {
-      parsed = JSON.parse(raw) as unknown
+      parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as unknown
     } catch (cause) {
+      if (onInvalid) {
+        onInvalid(fileName, cause)
+        continue
+      }
       throw new Error(
         `Invalid JSON in ${recordLabel} batch ${fileName}: ${cause instanceof Error ? cause.message : String(cause)}`,
       )
     }
 
+    // The play board can use the valid siblings of a malformed location.
+    // Validation tools and all other content loads still reject a bad batch.
     const batch = batchSchema.safeParse(parsed)
-    if (!batch.success) {
-      throw new Error(
-        `Validation failed for ${recordLabel} batch ${fileName}: ${batch.error.message}`,
-      )
+    let rows: T[]
+    if (batch.success) {
+      rows = batch.data
+    } else {
+      if (!onInvalid) {
+        throw new Error(
+          `Validation failed for ${recordLabel} batch ${fileName}: ${batch.error.message}`,
+        )
+      }
+      if (!Array.isArray(parsed)) {
+        onInvalid(fileName, batch.error)
+        continue
+      }
+      rows = parsed.flatMap((row, index) => {
+        const one = batchSchema.safeParse([row])
+        if (one.success) return one.data
+        onInvalid(`${fileName}:${index}`, one.error)
+        return []
+      })
     }
-
-    for (const record of batch.data) {
+    for (const record of rows) {
       const id = (record as { id: string }).id
       const prev = seenIds.get(id)
       if (prev) {
-        throw new Error(
+        const error = new Error(
           `Duplicate ${recordLabel} id "${id}" in ${fileName} (already defined in ${prev})`,
         )
+        if (!onInvalid) throw error
+        onInvalid(fileName, error)
+        continue
       }
       seenIds.set(id, fileName)
       records.push(record)
@@ -356,12 +379,15 @@ export function loadAuthoredItems(options?: LoadAuthoredOptions): ItemRecord[] {
   return items
 }
 
-export function loadAuthoredLocations(options?: LoadAuthoredOptions): LocationRecord[] {
+export function loadAuthoredLocations(
+  options?: LoadAuthoredOptions & { onInvalidLocation?: (source: string, error: unknown) => void },
+): LocationRecord[] {
   const contentRoot = resolveContentRoot(options)
   const locations = readJsonBatches(
     path.join(contentRoot, KIND_DIRS.locations),
     locationBatchSchema,
     "location",
+    options?.onInvalidLocation,
   )
   maybeAssertStrictCrossRefs("locations", options, contentRoot, { locations })
   return locations

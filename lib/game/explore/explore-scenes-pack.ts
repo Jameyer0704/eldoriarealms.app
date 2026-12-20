@@ -7,16 +7,17 @@ import { logger } from "@/lib/logger"
 /** Send only playable rooms, keyed by the same IDs the board resolves on travel. */
 export function serializeExploreScenesPack(): Record<string, ExploreScene> {
   const out: Record<string, ExploreScene> = {}
-  try {
-    for (const { id } of LOCATIONS) {
+  const failures: Record<string, string> = {}
+  for (const { id } of LOCATIONS) {
+    try {
       // Share the action loader's authored locations, sidecar precedence and cache.
       const scene = getExploreSceneByLocationId(id)
       if (scene) out[id] = sceneForRenderer(scene)
+    } catch (error) {
+      // Only this room falls back to the story and map. Keep rendering later rooms.
+      failures[id] = String(error)
     }
-  } catch (error) {
-    // A bad content release must not lock players out of the creator or their saves.
-    // GameBoard already renders the story and map when a scene is unavailable.
-    logger.error("explore_scene_pack_failed", { reason: String(error) })
   }
+  if (Object.keys(failures).length) logger.error("explore_scene_pack_failed", { failures })
   return out
 }
