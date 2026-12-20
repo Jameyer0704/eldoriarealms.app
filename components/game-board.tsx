@@ -1892,8 +1892,10 @@ export function GameBoard({
         }
         return
       }
-      if (streamingNarration) {
+      if (streamingNarration || (turnBusy && !streamingNarration)) {
         scrollStoryLogToEnd(logRoot)
+        stickToEndRef.current = true
+        setPinnedToEnd(true)
         return
       }
       revealLatestNarration(logRoot)
@@ -1902,7 +1904,7 @@ export function GameBoard({
       setPinnedToEnd(atEnd)
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [canvas, reading, logRoot, events, streamingNarration])
+  }, [canvas, reading, logRoot, events, streamingNarration, turnBusy])
 
   const openQuestJournal = useCallback(() => {
     setJournalTabRequest("quests")

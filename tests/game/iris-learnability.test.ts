@@ -100,7 +100,7 @@ describe("Iris learnability: scroll and Quests", () => {
     expect(board).toMatch(/play-journal/)
     expect(board).not.toMatch(/play-journal"\)\?\.scrollIntoView/)
     expect(board).toMatch(/isStoryLogNearEnd\(logRoot\)/)
-    expect(board).toMatch(/\[canvas, reading, logRoot, events, streamingNarration\]/)
+    expect(board).toMatch(/\[canvas, reading, logRoot, events, streamingNarration, turnBusy\]/)
   })
 
   it("keeps top-bar Quests on the Journal Quests tab", () => {

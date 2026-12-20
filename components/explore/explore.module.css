@@ -30,7 +30,7 @@
   display: inline-flex;
   border-radius: 999px;
   padding: 2px;
-  background: color-mix(in srgb, var(--foreground, #f5f0e8) 8%, transparent);
+  background: var(--el-overlay, #26324A);
 }
 
 .viewToggle button {
@@ -40,14 +40,14 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: var(--el-parchment, #F5E6C8);
   font: inherit;
   cursor: pointer;
 }
 
 .viewToggle button[data-active="true"] {
-  background: #ffdc9e;
-  color: #0b2031;
+  background: var(--el-gold, #F2BE72);
+  color: var(--el-ink, #1A1208);
 }
 
 .sceneBand {
@@ -335,7 +335,7 @@
 
 @media (min-width: 48rem) {
   .exploreStage {
-    padding-right: min(28rem, 42vw);
+    padding-right: 28rem;
   }
 }
 
