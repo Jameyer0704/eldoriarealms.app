@@ -1,6 +1,7 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type ReactNode } from "react"
+import { ExploreBoardMount, type ExploreBoardMountProps } from "@/components/explore/explore-board-mount"
 import type { InventoryItem } from "@/lib/types"
 import { HarborSprite } from "../character/harbor-sprite"
 import { WorldCompanion, WorldItem } from "./world-props"
@@ -78,10 +79,15 @@ export function WorldScene(props: WorldSceneProps) {
 }
 
 // Opening the reader never submits an action or replays a completed strike.
-export function StoryStage({travel, blocked, inventory, ...props}: WorldSceneProps & {
+export type { ExploreBoardMountProps }
+export { ExploreBoardMount }
+
+export function StoryStage({travel, blocked, inventory, exploreBand, ...props}: WorldSceneProps & {
   inventory?: readonly InventoryItem[]
   travel?: (location: string) => void
   blocked?: boolean
+  /** When set, replaces the static `WorldScene` band (explore mode on the living scene). */
+  exploreBand?: ReactNode
 }) {
   const [folded, setFolded] = useState(false)
   const full = useRef<HTMLDialogElement>(null)
@@ -89,7 +95,7 @@ export function StoryStage({travel, blocked, inventory, ...props}: WorldScenePro
   const [chartOpen, setChartOpen] = useState(false)
   return (
     <section className={styles.dock} data-folded={folded} aria-label="Living scene">
-      {!folded && <WorldScene {...props} />}
+      {!folded && (exploreBand ?? <WorldScene {...props} />)}
       <button type="button" className={styles.fold} aria-expanded={!folded}
         onClick={() => setFolded(!folded)}>{folded ? "Show scene" : "Hide scene"}</button>
       {!folded && <button type="button" className={styles.expand} aria-label="Enlarge scene"

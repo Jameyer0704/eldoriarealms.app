@@ -4,6 +4,9 @@ import type { ConditionContext } from "@/lib/game/explore/conditions"
 import { evaluateCondition, filterHotspotsForView, hotspotVisible } from "@/lib/game/explore/conditions"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { hotspotTargetKind, rejectNonWalkableHotspot } from "@/lib/game/explore/hotspot-target"
+import type { LocationId } from "@/lib/game/locations"
+import { travelMapHotspot } from "@/lib/game/explore/map-travel-action"
+import { readExploreTravelWorldState, resolveTravel } from "@/lib/game/explore/travel-resolve"
 import {
   actionSourceSchema,
   actionVerbSchema,
@@ -63,7 +66,7 @@ export const exploreActionRequestSchema = z.object({
 })
 
 export type ExploreActionValidation =
-  | { ok: true; hotspot: ExploreHotspot; scene: ExploreScene; ctx: ConditionContext }
+  | { ok: true; hotspot?: ExploreHotspot; scene: ExploreScene; ctx: ConditionContext }
   | { ok: false; reason: string }
 
 function contextFromRequest(req: ExploreActionRequest): ConditionContext {
@@ -87,6 +90,29 @@ export function validateExplorePlayerAction(
 
   if (action.verb === "move") {
     return { ok: false, reason: "Local movement does not use the explore action endpoint." }
+  }
+
+  if (
+    action.verb === "travel" &&
+    action.source === "map" &&
+    action.target?.kind === "location"
+  ) {
+    const to = action.target.id as LocationId
+    const memory: Record<string, unknown> = {
+      questFlags: ctx.questFlags,
+      explore: req.exploreState ? { ...req.exploreState } : {},
+    }
+    const from = req.locationId as LocationId
+    const state = readExploreTravelWorldState(memory, from)
+    const mode = action.choiceId === "fast" ? "fast" : "walk"
+    const result = resolveTravel({ from, to, mode }, state, memory)
+    if (!result.ok) return { ok: false, reason: result.refused }
+    return {
+      ok: true,
+      hotspot: travelMapHotspot(to, scene.spawns.default),
+      scene,
+      ctx,
+    }
   }
 
   if (!action.target) {

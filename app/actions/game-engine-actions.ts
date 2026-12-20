@@ -2,6 +2,14 @@
 
 import { placeLabel } from "@/lib/game/place-label"
 import { harborDoorJourney } from "@/lib/game/harbor-door"
+import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
+import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
+import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
+import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
+import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block"
+import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
+import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
 import { players, gameSessions, gameEvents, gameEngineOutputs, inventory } from "@/lib/db/schema"
@@ -582,6 +590,7 @@ async function callDungeonMasterAI(
   _tier: Tier = "free",
   onDelta?: (text: string) => void,
   approach?: string,
+  exploreVolatile?: string,
 ): Promise<DMCallResult> {
   const nsfwMode = narration.contentMode === "mature"
   // One round trip for the context the prompt needs. These used to run one
@@ -763,6 +772,7 @@ Continue with the direct consequence of the player's words or action. Use only t
       dexMod,
       playerDying: player.is_dying,
     },
+    exploreVolatile,
     extraGuidance: `${romanceGuidance}\n${storyBgGuidance}\n${storyHeartGuidance}${courtContext}${stage}${travelGuidance(action)}${isOpeningBeat ? `\n${((): string => {
       const heroOpening = activeMetaForPrompt?.hero
         ? "The hero card under STORY MEMORY is the only description of this hero. Let the kit and the fear change the first sentence. Do not recite the card.\n"
@@ -984,7 +994,12 @@ export async function sendPlayerAction(
   session_id: string,
   action: string,
   nsfwMode = false,
-  opts?: { onDelta?: (text: string) => void; onNarrationReady?: () => void; approach?: string },
+  opts?: {
+    onDelta?: (text: string) => void
+    onNarrationReady?: () => void
+    approach?: string
+    exploreTurn?: ExploreActionRequest
+  },
 ): Promise<void> {
   // Server-authoritative dice: clients may NOT submit roll results. Rolls are
   // resolved via resolvePendingRoll(), which rolls server-side (crypto RNG)
@@ -998,6 +1013,7 @@ export async function sendPlayerAction(
     onDelta: opts?.onDelta,
     onNarrationReady: opts?.onNarrationReady,
     approach: opts?.approach,
+    exploreTurn: opts?.exploreTurn,
   })
 }
 
@@ -1012,6 +1028,8 @@ interface ProcessActionOpts {
   /** Called once the narration row is saved, before slower follow-up work. */
   onNarrationReady?: () => void
   approach?: string
+  exploreTurn?: ExploreActionRequest
+  exploreVolatile?: string
 }
 
 type DoorTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
@@ -1084,8 +1102,9 @@ async function processPlayerAction(
   const { id: userId } = await requireSignedInAccount()
 
   // Task E: Input validation — trim, cap at 2000 chars, reject empty
-  const a = action.trim().slice(0, 2000)
-  if (!a) throw new Error("Action cannot be empty")
+  let dmAction = action.trim().slice(0, 2000)
+  if (!dmAction) throw new Error("Action cannot be empty")
+  let exploreVolatile = opts.exploreVolatile ?? ""
 
   // Get the player for this user in this session
   const [player] = await db.select().from(players)
@@ -1186,18 +1205,50 @@ async function processPlayerAction(
   })
   const effectiveNsfw = narrationContent.contentMode === "mature"
 
+  if (opts.exploreTurn && !isDiceResult) {
+    const parsed = exploreActionRequestSchema.safeParse(opts.exploreTurn)
+    if (!parsed.success) throw new Error("EXPLORE_REFUSED")
+    const rawScene = getExploreSceneByLocationId(parsed.data.locationId)
+    if (!rawScene) throw new Error("EXPLORE_REFUSED")
+    const scene = sceneForRenderer(rawScene)
+    const validation = validateExplorePlayerAction(parsed.data, scene)
+    if (!validation.ok) throw new Error("EXPLORE_REFUSED")
+    dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
+    exploreVolatile = buildExplorePromptBlock({
+      scene,
+      action: parsed.data.action,
+      hotspot: validation.hotspot,
+      avatar: parsed.data.exploreState?.pos?.[parsed.data.locationId],
+    })
+    if (parsed.data.exploreState) {
+      const merged = mergeExploreIntoStoryMemory(
+        (session.story_memory ?? {}) as Record<string, unknown>,
+        {
+          pos: parsed.data.exploreState.pos,
+          takenLoot: parsed.data.exploreState.takenLoot,
+          shops: parsed.data.exploreState.shops as Record<string, unknown> | undefined,
+        },
+      )
+      await db
+        .update(gameSessions)
+        .set({ story_memory: merged, updated_at: new Date() })
+        .where(eq(gameSessions.id, session_id))
+      session.story_memory = merged as typeof session.story_memory
+    }
+  }
+
   // Reject disallowed fiction before quota, audit, or the model call.
-  if (!isDiceResult && fictionLimitViolation(a)) {
-    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${a}`, player.id)
+  if (!isDiceResult && fictionLimitViolation(dmAction)) {
+    await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${dmAction}`, player.id)
     await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
     revalidatePath(`/game/${session_id}`, "page")
     return
   }
 
-  if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorJourney(a, player.location ?? "")) {
+  if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorJourney(dmAction, player.location ?? "")) {
     const doorRate = await checkRateLimit(`harbor-door:${userId}`, { limit: 24, windowSeconds: 60 })
     if (!doorRate.allowed) throw new Error("RATE_LIMITED")
-    if (await crossHarborDoor(session_id, player.id, userId, a)) {
+    if (await crossHarborDoor(session_id, player.id, userId, dmAction)) {
       revalidatePath(`/game/${session_id}`)
       opts.onNarrationReady?.()
       return
@@ -1251,10 +1302,10 @@ async function processPlayerAction(
     if (!breaker.allowed && breaker.code) throw new Error(breaker.code)
   }
 
-  const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(a) ? parseStakedChoice(a, 0) : null
+  const staked = !isDiceResult && /^\s*(risk|heart|wit)\s*:/i.test(dmAction) ? parseStakedChoice(dmAction, 0) : null
   const choice =
     staked?.text && staked.stake != null ? { stake: staked.stake, text: staked.text } : undefined
-  const actionForDm = choice?.text ?? a
+  const actionForDm = choice?.text ?? dmAction
   const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, tide)
 
   // Record the action in audit log (token usage + actual model filled in
@@ -1289,6 +1340,7 @@ async function processPlayerAction(
       quota.tier,
       opts.onDelta,
       isDiceResult ? undefined : opts.approach,
+      exploreVolatile || undefined,
     )
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -1831,7 +1883,7 @@ async function processPlayerAction(
   if (turnStamp) {
     void persistStoryMemoryAfterTurn(
       session_id,
-      a,
+      actionForDm,
       recovered.narration,
       effectiveNsfw,
       player.id,

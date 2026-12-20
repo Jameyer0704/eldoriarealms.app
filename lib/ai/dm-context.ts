@@ -53,6 +53,7 @@ export interface DmContextInput {
   heroGender?: "woman" | "man" | "nonbinary"
   heroPronouns?: string
   heroSheet?: CanonHeroPromptSlice
+  exploreVolatile?: string
 }
 
 export interface ChatTurn {
@@ -195,11 +196,14 @@ export function buildDmVolatileTail(input: DmContextInput): string {
       )
     : ""
   const canonBlock = input.heroSheet ? buildCanonContext(memory, input.heroSheet) : ""
+  const exploreBlock = input.exploreVolatile?.trim()
+    ? `## EXPLORE\n${input.exploreVolatile.trim()}\n`
+    : ""
 
   return `${styleVolatile}${lengthBlock}
 ${formatWorldBibleForPrompt(location)}
 
-${libraryBlock}${canonBlock ? `${canonBlock}\n` : ""}${compactMemoryForPrompt(memory, memoryBudget)}
+${libraryBlock}${canonBlock ? `${canonBlock}\n` : ""}${exploreBlock}${compactMemoryForPrompt(memory, memoryBudget)}
 ${locationBlock ? `## LOCATION\n${locationBlock}\n` : ""}${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.

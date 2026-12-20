@@ -34,16 +34,17 @@ export function useExploreEconomyActions(args: {
   condition: ConditionContext
   avatar: { x: number; y: number }
   clientTurn: number
+  initialTakenLoot?: string[]
+  initialShops?: Record<string, unknown>
   onClientTurnBump: () => void
   onActionResult?: (result: ActionResult) => void
 }) {
   const [economy, setEconomy] = useState<EconomyState>({
     inventory: emptyExploreInventory(),
-    takenLoot: [],
-    shops: {},
+    takenLoot: args.initialTakenLoot ?? [],
+    shops: args.initialShops ?? {},
   })
   const economyRef = useRef(economy)
-
   useEffect(() => {
     economyRef.current = economy
   }, [economy])

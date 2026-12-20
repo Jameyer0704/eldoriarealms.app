@@ -37,7 +37,9 @@ import {
   type NormPoint,
 } from "@/lib/game/explore/path"
 import { normalizeTimeOfDay } from "@/lib/art/eldoria-plates"
-import type { ExploreScene } from "@/lib/game/explore/schema"
+import type { ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
+import { ExploreCombatOverlay } from "@/components/explore/combat/explore-combat-overlay"
+import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { cn } from "@/lib/utils"
 
@@ -55,6 +57,16 @@ export type ExploreStageProps = {
   sessionId?: string
   onArriveAtHotspot?: (hotspotId: string) => void
   onActionResult?: (result: ActionResult) => void
+  onDmVerbSelect?: (verb: RadialActionVerb, hotspotId: string) => boolean
+  interactionDisabled?: boolean
+  initialTakenLoot?: string[]
+  initialShops?: Record<string, unknown>
+  combat?: ExploreCombatPhase | null
+  combatBanner?: string
+  combatHitChanceLine?: string
+  combatRollResult?: { d20: number; total: number; success: boolean; label?: string }
+  onCombatPlayerAction?: (action: PlayerAction) => void
+  onRequestCombat?: (hotspot: ExploreHotspot) => void
 }
 
 function defaultContext(partial?: Partial<ConditionContext>): ConditionContext {
@@ -80,6 +92,16 @@ export function ExploreStage({
   sessionId = "explore-dev-preview",
   onArriveAtHotspot,
   onActionResult,
+  onDmVerbSelect,
+  interactionDisabled = false,
+  initialTakenLoot,
+  initialShops,
+  combat = null,
+  combatBanner,
+  combatHitChanceLine,
+  combatRollResult,
+  onCombatPlayerAction,
+  onRequestCombat,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
   const spawn = initialPosition ?? scene.spawns.default
@@ -117,6 +139,8 @@ export function ExploreStage({
     condition: ctx,
     avatar,
     clientTurn,
+    initialTakenLoot,
+    initialShops,
     onClientTurnBump: () => setClientTurn((t) => t + 1),
     onActionResult,
   })
@@ -192,6 +216,12 @@ export function ExploreStage({
   const runHotspotAction = useCallback(
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
       setRadialHotspot(null)
+      if (interactionDisabled) return
+      if (verb === "attack" && hotspot.type === "enemy" && onRequestCombat) {
+        onRequestCombat(hotspot)
+        return
+      }
+      if (onDmVerbSelect?.(verb, hotspot.id)) return
       try {
         const result = await economy.onRadialVerb(hotspot, verb)
         if (!result) return
@@ -210,7 +240,7 @@ export function ExploreStage({
       }
       void source
     },
-    [economy],
+    [economy, interactionDisabled, onDmVerbSelect, onRequestCombat],
   )
 
   const engageHotspot = useCallback(
@@ -226,7 +256,7 @@ export function ExploreStage({
   )
 
   const handlePlateClick = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (viewMode === "read") return
+    if (viewMode === "read" || combat?.status === "active") return
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
@@ -420,7 +450,31 @@ export function ExploreStage({
 
         {economy.lootToast ? <ExploreLootToast message={economy.lootToast} /> : null}
 
-        <div className={styles.dpad} data-visible={dpadVisible ? "true" : "false"} aria-label="Movement pad">
+        {combat && combat.status === "active" && onCombatPlayerAction ? (
+          <ExploreCombatOverlay
+            combat={combat}
+            banner={combatBanner}
+            hitChanceLine={combatHitChanceLine}
+            rollResult={
+              combatRollResult
+                ? {
+                    d20: combatRollResult.d20,
+                    total: combatRollResult.total,
+                    success: combatRollResult.success,
+                  }
+                : undefined
+            }
+            sessionId={sessionId ?? "explore-session"}
+            clientTurn={clientTurn}
+            onPlayerAction={onCombatPlayerAction}
+          />
+        ) : null}
+
+        <div
+          className={styles.dpad}
+          data-visible={dpadVisible && combat?.status !== "active" ? "true" : "false"}
+          aria-label="Movement pad"
+        >
           <span />
           <button type="button" className={styles.dpadButton} aria-label="Walk up" onClick={() => stepByCell(0, -1)}>
             ↑

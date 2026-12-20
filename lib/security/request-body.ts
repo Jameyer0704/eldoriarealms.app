@@ -71,6 +71,12 @@ export async function readBoundedJson(req: Request, maxBytes: number): Promise<J
   }
 }
 
+export interface DmStreamExploreAction {
+  action: Record<string, unknown>
+  locationId: string
+  exploreState?: Record<string, unknown>
+}
+
 export interface DmStreamBody {
   sessionId: string
   action?: string
@@ -78,6 +84,7 @@ export interface DmStreamBody {
   requestId?: string
   opening?: boolean
   approach?: string
+  exploreAction?: DmStreamExploreAction
 }
 
 export function parseDmStreamFields(
@@ -115,6 +122,26 @@ export function parseDmStreamFields(
   if (value.opening !== undefined) {
     if (typeof value.opening !== "boolean") return { ok: false, status: 400, error: "Invalid request" }
     body.opening = value.opening
+  }
+  if (value.exploreAction !== undefined) {
+    if (!value.exploreAction || typeof value.exploreAction !== "object" || Array.isArray(value.exploreAction)) {
+      return { ok: false, status: 400, error: "Invalid request" }
+    }
+    const ea = value.exploreAction as Record<string, unknown>
+    if (typeof ea.locationId !== "string" || !ea.locationId.trim() || ea.locationId.length > 128) {
+      return { ok: false, status: 400, error: "Invalid request" }
+    }
+    if (!ea.action || typeof ea.action !== "object" || Array.isArray(ea.action)) {
+      return { ok: false, status: 400, error: "Invalid request" }
+    }
+    const exploreAction: DmStreamExploreAction = {
+      locationId: ea.locationId.trim(),
+      action: ea.action as Record<string, unknown>,
+      ...(ea.exploreState && typeof ea.exploreState === "object" && !Array.isArray(ea.exploreState)
+        ? { exploreState: ea.exploreState as Record<string, unknown> }
+        : {}),
+    }
+    body.exploreAction = exploreAction
   }
   return { ok: true, body }
 }

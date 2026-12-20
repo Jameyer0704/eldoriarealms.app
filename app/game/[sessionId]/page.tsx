@@ -7,6 +7,7 @@ import { verifyGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
 import { runWithPlayUserBootstrap } from "@/lib/auth/play-user-store"
 import { redirect } from "next/navigation"
 import { GameRoom } from "@/components/game-room"
+import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { Suspense } from "react"
 import { Loader2 } from "lucide-react"
 
@@ -51,6 +52,8 @@ async function GameContent({ sessionId, playUserId }: { sessionId: string; playU
 
   const players = await getSessionPlayers(sessionId, playUserId)
 
+  const exploreScenesByLocationId = serializeExploreScenesPack()
+
   return (
     <GameRoom
       session={session}
@@ -59,6 +62,7 @@ async function GameContent({ sessionId, playUserId }: { sessionId: string; playU
       isGuest={guest}
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
+      exploreScenesByLocationId={exploreScenesByLocationId}
     />
   )
 }

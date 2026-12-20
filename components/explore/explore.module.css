@@ -171,6 +171,19 @@
   animation: exploreBob 0.45s ease-in-out infinite alternate;
 }
 
+.spriteIdleBob {
+  animation: exploreIdleBob 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes exploreIdleBob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1px);
+  }
+}
+
 @keyframes exploreBob {
   from {
     transform: translate(-50%, -90%);
@@ -181,7 +194,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .avatarWalking {
+  .avatarWalking,
+  .spriteIdleBob {
     animation: none;
   }
 

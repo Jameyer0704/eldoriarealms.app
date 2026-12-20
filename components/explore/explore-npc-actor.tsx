@@ -1,11 +1,20 @@
 "use client"
 
-import { ExploreSprite, type ExploreSpriteFacing } from "@/components/explore/explore-sprite"
+import { ExploreSprite, type ExploreSpriteFacing, type ExploreSpriteSheet } from "@/components/explore/explore-sprite"
 import styles from "./explore.module.css"
 
-const NPC_SHEETS = {
+const NPC_SHEETS: Record<string, ExploreSpriteSheet> = {
   "ysra-venn": "npc-ysra-venn",
-} as const
+  "orren-vale": "npc-orren-vale",
+  miri: "npc-miri",
+  "cael-maren": "npc-cael-maren",
+  "nerissa-solis": "npc-nerissa-solis",
+  "corwin-tamsell": "npc-corwin-tamsell",
+  "pell-ashby": "npc-pell-ashby",
+  mara: "npc-mara",
+  "nyx-arden": "npc-nyx-arden",
+  "dame-ilsa-brennick": "npc-dame-ilsa-brennick",
+}
 
 export type ExploreNpcActorProps = {
   npcId: string
@@ -16,7 +25,7 @@ export type ExploreNpcActorProps = {
 }
 
 export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: ExploreNpcActorProps) {
-  const sheet = NPC_SHEETS[npcId as keyof typeof NPC_SHEETS]
+  const sheet = NPC_SHEETS[npcId]
   if (!sheet) return null
   const spriteFacing: ExploreSpriteFacing = facing === "right" ? "right" : "left"
 

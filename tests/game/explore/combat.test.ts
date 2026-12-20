@@ -246,10 +246,10 @@ describe("explore combat resolution", () => {
       },
       scene,
     )
-    let combat = start
-    while (activeEnemyTurn(combat)) {
-      const er = resolveExploreCombatEnemyTurn(combat, WALKABLE)
-      combat = er.combat!
+    let combat = start!
+    for (let i = 0; i < 8 && activeEnemyTurn(combat); i++) {
+      const ai = resolveExploreCombatEnemyTurn(combat, WALKABLE)
+      combat = ai.combat!
     }
     const res = resolveExploreCombatAction(
       {

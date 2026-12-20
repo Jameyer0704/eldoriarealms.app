@@ -25,6 +25,14 @@ export function resolveExplorePlayerAction(req: ExploreActionRequest, scene: Exp
   }
 
   const { hotspot, scene: validScene, ctx } = validation
+  if (!hotspot) {
+    return {
+      actionId: req.action.id,
+      applied: [],
+      narrationHint: "",
+      refused: { reason: "Pick something in the scene to act on." },
+    }
+  }
   const action = req.action
   const effects: EngineEffect[] = []
   let narrationHint = ""
