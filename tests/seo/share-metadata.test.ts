@@ -16,7 +16,7 @@ describe("share metadata", () => {
     expect(read("app/layout.tsx")).toContain("POSITIONING_LINE")
     expect(read("app/manifest.ts")).toContain("POSITIONING_LINE")
     expect(POSITIONING_LINE).toBe("Eldoria: a free AI fantasy RPG in your browser")
-    expect(read("components/game-lobby.tsx")).toContain("HOME_H1")
+    expect(read("components/game-lobby.tsx")).toContain("One world. <em>Your story.</em>")
     expect(read("app/page.tsx")).toContain("websiteJsonLd")
     expect(read("app/page.tsx")).toContain("organizationJsonLd")
     expect(read("app/page.tsx")).toContain("homepageVideoGameJsonLd")

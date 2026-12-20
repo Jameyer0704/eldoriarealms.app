@@ -8,6 +8,7 @@ import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { LandingHero, landingTitleMotionClass } from "@/components/landing/landing-hero"
+import { landingBody, landingDisplay } from "@/components/landing/landing-fonts"
 import { DailyStreakChip } from "@/components/landing/daily-streak-chip"
 import { CliffhangerContinueCard } from "@/components/landing/cliffhanger-continue-card"
 import landingMobile from "@/components/landing/landing-mobile.module.css"
@@ -25,6 +26,7 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
 import { coachStorageKey } from "@/lib/game/coach-marks"
+import { guestTurnCountLabel } from "@/lib/billing/guest-turn-cap"
 import { FREE_DAILY_AI_TURNS, type LobbyPlanTeaserRow } from "@/lib/billing/plans"
 import { ArrowRight, ChevronDown, Users, LogIn, Plus, BookOpen } from "lucide-react"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
@@ -43,8 +45,6 @@ import { PrimaryAction } from "@/components/ui/primary-action"
 import { DisclosureSheet } from "@/components/ui/disclosure-sheet"
 import { signupRedirect } from "@/lib/auth-return-path"
 import { GuestAgeGate } from "@/components/game/guest-age-gate"
-import { HOME_H1, POSITIONING_LINE } from "@/lib/seo/positioning"
-
 interface GameLobbyProps {
   libraryFailed?: boolean
   initialCampaigns: CampaignLibraryCard[]
@@ -175,12 +175,21 @@ export function GameLobby({
     }
   }
 
-  const playEldoria = () =>
+  const playEldoria = (taleName = "Eldoria") =>
     openTale(
-      () => createGameWithEmptyPlayer("Eldoria", true, false, difficulty, "sunken-court", undefined, true),
+      () => createGameWithEmptyPlayer(taleName, true, false, difficulty, "sunken-court", undefined, true),
       false,
       travelQuery,
     )
+
+  const startNewAdventure = () => {
+    const taleName = newGameName.trim()
+    if (!taleName) {
+      reportFailure("Name your tale before starting a new adventure.")
+      return
+    }
+    return playEldoria(taleName)
+  }
 
   const startGuestOrSignedPlay = () => {
     if (signedIn) return void playEldoria()
@@ -219,10 +228,14 @@ export function GameLobby({
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
   const heroAlt = "Lantern light over the harbor — Eldoria title art."
   const guestHeroMotion = landingTitleMotionClass(reducedMotion)
-  const coverClass = `${styles.cover}${!signedIn && !active ? ` ${landingMobile.playFirstCover}` : ""}`
+  const showcaseLanding = !signedIn && !active
+  const coverClass = `${styles.cover}${showcaseLanding ? ` ${landingMobile.playFirstCover} ${styles.showcase}` : ""}`
 
   return (
-    <div className={styles.page} data-eldoria-lobby={signedIn ? "signed-in" : undefined}>
+    <div
+      className={`${styles.page}${showcaseLanding ? ` ${landingDisplay.variable} ${landingBody.variable}` : ""}`}
+      data-eldoria-lobby={signedIn ? "signed-in" : undefined}
+    >
       <header className={coverClass}>
         {signedIn ? (
           <div className={styles.plate} aria-hidden="true">
@@ -247,7 +260,7 @@ export function GameLobby({
           />
         )}
         <div className={styles.masthead}>
-          <p className={`${styles.brand} ${!signedIn ? guestHeroMotion : ""}`}>Eldoria</p>
+          <h1 className={`${styles.brand} ${!signedIn ? guestHeroMotion : ""}`}>Eldoria</h1>
           <nav className={styles.navigation} aria-label="Explore">
             {recap && recap.streak > 0 ? (
               <DailyStreakChip streak={recap.streak} continuesToday={recap.continuesToday} />
@@ -261,7 +274,6 @@ export function GameLobby({
         <div className={styles.opening}>
           {active ? (
             <>
-              <h1 className="sr-only">{HOME_H1}</h1>
               <p className={styles.overline}>Your adventure</p>
               <h2 className={`${styles.title} ${styles.resume}`}>{active.name}</h2>
               <div className={active.traveler ? styles.returning : undefined}>
@@ -287,8 +299,12 @@ export function GameLobby({
           ) : (
             <>
               <p className={styles.overline}>A living fantasy RPG</p>
-              <h1 className={`${styles.title} ${guestHeroMotion}`}>{HOME_H1}</h1>
-              <p className={styles.summary}>{POSITIONING_LINE}</p>
+              <h2 className={`${styles.title} ${guestHeroMotion}`}>
+                One world. <em>Your story.</em>
+              </h2>
+              <p className={styles.summary}>
+                Choose a hero and take the first choice. Start at the Harbor Docks, the Tide Observatory, the Moon Garden, or the Lantern and Lark.
+              </p>
             </>
           )}
           {hasContinue && recap?.continueAdventure?.returnLine ? (
@@ -312,7 +328,7 @@ export function GameLobby({
                 onClick={(event) => {
                   event.preventDefault()
                   if (busy || !legalResolved) return
-                  void playEldoria()
+                  void playEldoria(newGameName.trim() || "Eldoria")
                 }}
               >
                 {isCreating ? "Opening your tale…" : "Play Eldoria"}
@@ -333,6 +349,46 @@ export function GameLobby({
                 <ArrowRight size={18} aria-hidden />
               </Link>
             )}
+            {signedIn && active ? (
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[16rem]">
+                <label htmlFor="new-adventure-name" className="text-sm text-[color:var(--ivory,#fff0cf)]">
+                  Tale name
+                </label>
+                <Input
+                  id="new-adventure-name"
+                  aria-label="Tale name"
+                  maxLength={80}
+                  placeholder="Name your tale…"
+                  value={newGameName}
+                  disabled={busy || !legalResolved}
+                  onChange={(event) => setNewGameName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") void startNewAdventure()
+                  }}
+                  className="min-h-11 text-base"
+                />
+                <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startNewAdventure()}>
+                  {isCreating ? "Opening your tale…" : "New adventure"}
+                  <ArrowRight size={18} aria-hidden />
+                </PrimaryAction>
+              </div>
+            ) : signedIn && !libraryFailed ? (
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[16rem]">
+                <label htmlFor="new-adventure-name" className="sr-only">
+                  Tale name
+                </label>
+                <Input
+                  id="new-adventure-name"
+                  aria-label="Tale name"
+                  maxLength={80}
+                  placeholder="Name your tale…"
+                  value={newGameName}
+                  disabled={busy || !legalResolved}
+                  onChange={(event) => setNewGameName(event.target.value)}
+                  className="min-h-11 text-base"
+                />
+              </div>
+            ) : null}
             <DisclosureSheet
               trigger={<>{hasAdventures ? "Saved adventures & options" : "Options"}<ChevronDown size={16} aria-hidden /></>}
               title="More options"
@@ -461,7 +517,7 @@ export function GameLobby({
           )}
           {!active && !signedIn && (
             <p className={styles.fine}>
-              Guests get 4 turns after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
+              Guests get {guestTurnCountLabel()} after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
             </p>
           )}
           {!taleSheetOpen && failureNotice}

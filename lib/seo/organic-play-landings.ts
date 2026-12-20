@@ -1,4 +1,6 @@
 import type { PlayLandingPage } from "@/lib/seo/play-landings"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
+import { FREE_DAILY_AI_TURNS } from "@/lib/billing/plans"
 
 /** Single data source for Dec 15 organic SEO /play pages. */
 export const ORGANIC_PLAY_SLUGS = [
@@ -52,7 +54,7 @@ export const ORGANIC_PLAY_LANDINGS: readonly PlayLandingPage[] = [
     points: [
       "Twelve AI-guided turns per day on the free tier.",
       "Starter scenarios with companions, quests, and a pinned story memory.",
-      "Play as a guest with 4 turns after a quick 13+ confirmation, then create a free account for 12 turns a day when you want the tale saved.",
+      `Play as a guest with ${GUEST_TURN_CAP} turns in total after a quick 13+ confirmation, then create a free account for ${FREE_DAILY_AI_TURNS} turns a day when you want the tale saved.`,
     ],
     scenarioId: "blackmere-castle",
     heroImage: {
