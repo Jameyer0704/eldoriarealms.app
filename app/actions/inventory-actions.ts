@@ -162,12 +162,14 @@ async function spendFromBag(sessionId: string, itemId: string, mode: "use" | "dr
       }
       const missing = player.max_hit_points - player.hit_points
       if (missing <= 0) return { message: "Already at full health. Item kept.", used: false }
-      const result = roll({ expression: effect.formula, rollType: "generic" })
-      const healed = Math.min(missing, result.total)
+      const flat = /^\d+$/.test(effect.formula)
+      const amount = flat ? Number(effect.formula) : roll({ expression: effect.formula, rollType: "generic" }).total
+      const healed = Math.min(missing, amount)
       await tx.update(players)
         .set({ hit_points: player.hit_points + healed, updated_at: new Date() })
         .where(eq(players.id, player.id))
-      message = `${row.item_name} · ${effect.formula} rolled ${result.total}. Restored ${healed} HP.`
+      const detail = flat ? "" : `${effect.formula} rolled ${amount}. `
+      message = `${row.item_name} · ${detail}Restored ${healed} HP.`
     }
 
     if (mode === "use" && (row.quantity ?? 1) > 1) {

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { classCombatProfile, expectedDamageMilli, simulateEncounter } from "@/lib/game/combat-balance"
+import {
+  classCombatProfile,
+  expectedDamageMilli,
+  simulateEncounter,
+} from "@/lib/game/combat-balance"
 
 const CLASS_IDS = [
   "fighter",
@@ -17,6 +21,37 @@ const CLASS_IDS = [
 ]
 
 describe("combat-balance", () => {
+  it("a rescue ends a losing encounter even when the simulation has rounds left", () => {
+    const result = simulateEncounter({
+      classId: "fighter",
+      monsterName: "young dragon",
+      level: 1,
+      mode: "hard",
+      seed: 8,
+      maxRounds: 1000,
+    })
+    expect(result.playerWon).toBe(false)
+    expect(result.playerHpLeft).toBe(1)
+    expect(result.rounds).toBeLessThan(20)
+  })
+
+  it("gives cantrips and martial attacks their own tier upgrades", () => {
+    expect(
+      [4, 5, 10, 11, 16, 17].map((level) => classCombatProfile("wizard", level).diceCount),
+    ).toEqual([1, 2, 2, 3, 3, 4])
+    expect([4, 5, 11, 19, 20].map((level) => classCombatProfile("fighter", level).attacks)).toEqual(
+      [1, 2, 3, 3, 4],
+    )
+    expect(classCombatProfile("ranger", 11).attacks).toBe(2)
+  })
+
+  it.each([5, 11, 17, 20])("keeps at-will damage within a threefold range at level %i", (level) => {
+    const values = CLASS_IDS.map((classId) => {
+      const p = classCombatProfile(classId, level)
+      return p.attacks * expectedDamageMilli(p.attackBonus, 15, p.die, p.diceCount, p.damageMod)
+    })
+    expect(Math.max(...values)).toBeLessThan(3 * Math.min(...values))
+  })
   it("golden expected damage milli", () => {
     expect(expectedDamageMilli(5, 15, 8, 1, 3)).toBe(4350)
   })
@@ -32,19 +67,21 @@ describe("combat-balance", () => {
     expect(simulateEncounter(input)).toEqual(simulateEncounter(input))
   })
 
-  it("story mode wins more than hard vs ogre", () => {
+  it("an ogre outmatches a novice wizard but difficulty matters at level 5", () => {
+    let noviceWins = 0
     let storyWins = 0
     let standardWins = 0
     let hardWins = 0
-    for (let seed = 1; seed <= 100; seed++) {
-      const base = { classId: "wizard", level: 1, monsterName: "ogre", seed, maxRounds: 30 }
+    for (let seed = 1; seed <= 500; seed++) {
+      const base = { classId: "wizard", level: 5, monsterName: "ogre", seed, maxRounds: 30 }
+      if (simulateEncounter({ ...base, level: 1, mode: "story" }).playerWon) noviceWins++
       if (simulateEncounter({ ...base, mode: "story" }).playerWon) storyWins++
       if (simulateEncounter({ ...base, mode: "standard" }).playerWon) standardWins++
       if (simulateEncounter({ ...base, mode: "hard" }).playerWon) hardWins++
     }
-    expect(storyWins).toBeGreaterThanOrEqual(standardWins)
-    expect(standardWins).toBeGreaterThanOrEqual(hardWins)
-    expect(storyWins).toBeGreaterThan(hardWins)
+    expect(noviceWins).toBeLessThan(25)
+    expect(storyWins).toBeGreaterThan(standardWins)
+    expect(standardWins).toBeGreaterThan(hardWins)
   })
 
   it("level 1 classes win goblin often on standard", () => {

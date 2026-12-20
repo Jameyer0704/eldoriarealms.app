@@ -29,11 +29,12 @@ describe("lookupMonster", () => {
     expect(lookupMonster("floating mind flayer")).toBeNull()
   })
 
-  it("fuzzy substring matching can fire on coincidental substrings (documented behavior)", () => {
-    // "bureaucrat" contains "rat"; the fuzzy matcher resolves it to the rat
-    // block. This is intentional (DM-flavored names), documented here so the
-    // behavior is not changed by accident.
-    expect(lookupMonster("gelatinous bureaucrat")?.name).toBe("rat")
+  it("does not give pirates rat stats or turn Harbor enforcers into orcs", () => {
+    expect(lookupMonster("pirate")).toBeNull()
+    expect(lookupMonster("Harbor enforcer")).toBeNull()
+    expect(lookupMonster("gelatinous bureaucrat")).toBeNull()
+    expect(lookupMonster("two goblins")?.name).toBe("goblin")
+    expect(lookupMonster("dire-wolf alpha")?.name).toBe("dire wolf")
   })
 
   it("every stat block is internally coherent", () => {
@@ -47,6 +48,17 @@ describe("lookupMonster", () => {
 })
 
 describe("defaultMonsterStats", () => {
+  it("ramps HP gradually instead of doubling it at proficiency boundaries", () => {
+    let previous = 0
+    for (let level = 1; level <= 20; level++) {
+      const stats = defaultMonsterStats("mystery beast", level)
+      const [, dice, bonus] = /^(\d+)d8\+(\d+)$/.exec(stats.hitDice)!
+      expect(stats.avgHp).toBe(Math.floor(Number(dice) * 4.5 + Number(bonus)))
+      expect(stats.avgHp - previous).toBeGreaterThan(0)
+      expect(stats.avgHp - previous).toBeLessThanOrEqual(13)
+      previous = stats.avgHp
+    }
+  })
   it("bands AC up with party level instead of a flat 12", () => {
     const lowAc = defaultMonsterStats("mystery beast", 1).ac
     const highAc = defaultMonsterStats("mystery beast", 20).ac
