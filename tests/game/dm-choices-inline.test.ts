@@ -56,6 +56,8 @@ describe("inline You could choice fallback", () => {
     const buttons = src.indexOf("{(!journey || journey === currentLocation) && actionButtons}")
     expect(buttons).toBeGreaterThan(-1)
     expect(tray).toBeGreaterThan(buttons)
+    expect(src.indexOf("<ApproachPills")).toBeLessThan(tray)
+    expect(src.indexOf("<QuickGlanceStrip")).toBeLessThan(tray)
   })
 
   it("pads playableNarration for a choiceless non-roll beat", () => {

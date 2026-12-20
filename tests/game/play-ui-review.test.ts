@@ -12,6 +12,8 @@ describe("play UI review regressions", () => {
     const buttons = board.indexOf("{(!journey || journey === currentLocation) && actionButtons}")
     expect(buttons).toBeGreaterThan(-1)
     expect(tray).toBeGreaterThan(buttons)
+    expect(board.indexOf("<ApproachPills")).toBeLessThan(buttons)
+    expect(board.indexOf("<QuickGlanceStrip")).toBeLessThan(buttons)
     expect(board).toMatch(/choices=\{\[\.\.\.suggestions\]\}/)
     expect(board).toMatch(/onChoiceSelect=/)
   })

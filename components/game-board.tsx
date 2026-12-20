@@ -58,7 +58,7 @@ import {
   SPEND_BREAKER_FREE_MESSAGE,
   SPEND_BREAKER_GLOBAL_MESSAGE,
 } from "@/lib/billing/spend-breaker-math"
-import { showLatestScene, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
+import { showLatestScene, revealLatestNarration, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { rollTurn } from "@/lib/game/roll-turn"
 import { useGameEvents } from "@/hooks/useGameEvents"
@@ -158,6 +158,8 @@ import {
 } from "@/lib/game/chapter-recap"
 import {
   countPlayerActions,
+  shouldOpenStoryOnTurnOne,
+  shouldShowGuestSavePrompt,
   shouldShowSaveStoryBanner,
 } from "@/lib/game/save-story"
 import {
@@ -224,6 +226,8 @@ interface GameBoardProps {
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
   onGuestTurnSettled?: () => void
+  guestTurnsUsed?: number
+  guestSavePromptDismissed?: boolean
 }
 
 function draftStorage(): Storage | null {
@@ -247,6 +251,8 @@ export function GameBoard({
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
   onGuestTurnSettled,
+  guestTurnsUsed = 0,
+  guestSavePromptDismissed = false,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
   const searchParams = useSearchParams()
@@ -1767,20 +1773,44 @@ export function GameBoard({
     </div>
   )
 
+  const openedTurnOneStory = useRef(false)
+  useEffect(() => {
+    if (openedTurnOneStory.current || isInitializing) return
+    const playerActionCount = countPlayerActions(events)
+    if (!shouldOpenStoryOnTurnOne(playerActionCount)) {
+      openedTurnOneStory.current = true
+      return
+    }
+    if (!hasOpeningNarration && !harbor) return
+    openedTurnOneStory.current = true
+    setReading(true)
+  }, [events, harbor, hasOpeningNarration, isInitializing])
+
   useEffect(() => {
     if (canvas && streamingNarration) setReading(true)
   }, [canvas, streamingNarration])
 
   useEffect(() => {
-    if (!canvas || reading || !logRoot) return
+    if (!logRoot) return
     const frame = window.requestAnimationFrame(() => {
-      showLatestScene(logRoot)
-      const viewport = logRoot.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? logRoot
-      const proses = viewport.querySelectorAll<HTMLElement>('[data-story-event="narration"] .story-prose')
-      const prose = proses[proses.length - 1]
-      if (prose) {
-        viewport.scrollTop += prose.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+      if (canvas && !reading) {
+        showLatestScene(logRoot)
+        const viewport = logRoot.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? logRoot
+        const proses = viewport.querySelectorAll<HTMLElement>('[data-story-event="narration"] .story-prose')
+        const prose = proses[proses.length - 1]
+        if (prose) {
+          viewport.scrollTop += prose.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+        }
+        return
       }
+      if (streamingNarration) {
+        scrollStoryLogToEnd(logRoot)
+        return
+      }
+      revealLatestNarration(logRoot)
+      const atEnd = isStoryLogNearEnd(logRoot)
+      stickToEndRef.current = atEnd
+      setPinnedToEnd(atEnd)
     })
     return () => window.cancelAnimationFrame(frame)
   }, [canvas, reading, logRoot, events, streamingNarration])
@@ -1794,7 +1824,10 @@ export function GameBoard({
     } else {
       setLeftSidebarOpen(true)
       window.setTimeout(() => {
-        document.getElementById("play-journal")?.scrollIntoView({ block: "start", behavior: "smooth" })
+        const journal = document.getElementById("play-journal")
+        const viewport = journal?.closest("[data-slot='scroll-area']")?.querySelector<HTMLElement>("[data-slot='scroll-area-viewport']")
+        if (!journal || !viewport) return
+        viewport.scrollTop += journal.getBoundingClientRect().top - viewport.getBoundingClientRect().top
       }, 320)
     }
   }, [])
@@ -2166,11 +2199,18 @@ export function GameBoard({
           {!isInitializing ? (
             <SaveStoryBanner
               sessionId={initialSession.id}
-              visible={shouldShowSaveStoryBanner({
-                isGuest,
-                playerActionCount: countPlayerActions(events),
-                dismissed: false,
-              })}
+              visible={
+                shouldShowSaveStoryBanner({
+                  isGuest,
+                  playerActionCount: countPlayerActions(events),
+                  dismissed: false,
+                }) &&
+                !shouldShowGuestSavePrompt({
+                  isGuest,
+                  guestTurnsUsed,
+                  dismissed: guestSavePromptDismissed,
+                })
+              }
             />
           ) : null}
           {!isInitializing ? (
@@ -2341,7 +2381,12 @@ export function GameBoard({
             "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
           )}
         >
-          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
+          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2 pb-16">
+            {shouldOpenStoryOnTurnOne(countPlayerActions(events)) ? (
+              <p className="text-sm text-muted-foreground" role="status">
+                Type what you do, or tap a suggestion.
+              </p>
+            ) : null}
             {recovering && (
               <p role="status" className="text-sm text-primary">
                 Waiting for the saved reply. Your words are safe. We’ll check without sending again.
@@ -2408,6 +2453,19 @@ export function GameBoard({
             {rollBannerModel ? (
               <D20RollBanner model={rollBannerModel} onDismiss={dismissRollBanner} />
             ) : null}
+            <ApproachPills
+              value={approach}
+              onChange={(next) => {
+                setApproach(next)
+                inputRef.current?.focus()
+              }}
+              disabled={isSending || isInitializing || muted}
+            />
+            <QuickGlanceStrip
+              model={quickGlance}
+              disabled={isSending || isInitializing || muted || isWaitingForRoll}
+              onPrefill={prefillCompanionPrompt}
+            />
             {(!journey || journey === currentLocation) && actionButtons}
             <div className={play.tray}>
               {arriving && !canvas && (
@@ -2460,20 +2518,6 @@ export function GameBoard({
                 </span>
               </div>
               {canvas && rewindControl}
-              <ApproachPills
-                value={approach}
-                onChange={(next) => {
-                  setApproach(next)
-                  setToolsOpen(false)
-                  inputRef.current?.focus()
-                }}
-                disabled={isSending || isInitializing || muted}
-              />
-              <QuickGlanceStrip
-                model={quickGlance}
-                disabled={isSending || isInitializing || muted || isWaitingForRoll}
-                onPrefill={prefillCompanionPrompt}
-              />
             </div>
           </div>
           {journey && journey !== currentLocation && !isInitializing ? (

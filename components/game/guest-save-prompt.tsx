@@ -2,7 +2,11 @@
 
 import Link from "next/link"
 import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
-import { saveStoryLoginHref, saveStorySignupHref } from "@/lib/game/save-story"
+import {
+  saveStoryLoginHref,
+  saveStorySignupHref,
+  shouldShowGuestSavePrompt,
+} from "@/lib/game/save-story"
 
 type Props = {
   sessionId: string
@@ -15,9 +19,7 @@ const BODY = "Save your tale and keep playing: free accounts get 12 turns a day.
 
 export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, onDismiss }: Props) {
   const atLimit = guestTurnsUsed >= GUEST_TURN_CAP
-  const showFromTurnThree = guestTurnsUsed >= 3
-  if (!showFromTurnThree) return null
-  if (dismissed && !atLimit) return null
+  if (!shouldShowGuestSavePrompt({ isGuest: true, guestTurnsUsed, dismissed })) return null
 
   const signupHref = saveStorySignupHref(sessionId)
   const loginHref = saveStoryLoginHref(sessionId)
